@@ -625,65 +625,21 @@ const entries: WorkEntry[] = [
 
 export const regentsShownWorkContent = workContent(entries);
 
-const mapping = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({ templateId, facetId, extent: "partial", rationale });
+const mapping = (templateId: string, facetId: string): FacetMapping => ({
+  templateId,
+  facetId,
+  extent: "partial",
+});
 export const regentsShownWorkFacetMappings: FacetMapping[] = [
-  mapping(
-    "density-volume-steps",
-    "solid-volume-models.core",
-    "Written work: the radius, the volume and the weight of a cylinder of soil; the volume and mass of one pyramid, the clay in grams and the number of whole pyramids; or the prism and pyramid volumes, their total and the mass of a trophy. Each an exact step. Does not assess cones, spheres or a density that needs a unit change of length.",
-  ),
-  mapping(
-    "sas-area-steps",
-    "trigonometric-area.core",
-    "Written work: half the product of two sides, the sine of an acute or obtuse included angle to four decimals and the area to the nearest tenth. Does not assess finding an angle from an area or the law of sines.",
-  ),
-  mapping(
-    "trig-leg-steps",
-    "right-triangle-trigonometry.core",
-    "Written work: the sine or cosine of an acute angle to four decimals and the opposite or adjacent leg from the hypotenuse to the nearest tenth. Does not assess finding an angle, tangent, or a hypotenuse from a leg.",
-  ),
-  mapping(
-    "elevation-depression-steps",
-    "right-triangle-trigonometry.core",
-    "Written work: the heights above and below the horizontal line from tangents of an angle of elevation and an angle of depression, and the whole height to the nearest foot. Does not assess two different distances or angles from two positions.",
-  ),
-  mapping(
-    "isosceles-perimeter-steps",
-    "right-triangle-trigonometry.core",
-    "Written work: half the apex angle, half the base and an equal side from the altitude, and the perimeter to the nearest tenth. Does not assess a base angle from the base and height or the area.",
-  ),
-  mapping(
-    "ring-area-steps",
-    "composite-measurement.core",
-    "Written work: the outer radius of a border from a pool's radius or diameter, the number multiplying pi in the difference of areas and the area to a whole unit. Does not assess a border that is not uniform or a ring given by two radii.",
-  ),
-  mapping(
-    "parallelogram-angle-steps",
-    "parallelogram-proofs.core",
-    "Written work: the angle at the vertex of a right triangle formed by a perpendicular from a vertex of a parallelogram, on the side or on the extended line, and the third angle. Does not assess written proofs or other segments in a parallelogram.",
-  ),
-  mapping(
-    "parallel-segment-steps",
-    "similarity-theorems.core",
-    "Written work: the scale factor from two parts of the sides cut by a segment, the missing part and, when asked, the whole side. Does not assess a segment not parallel to a side or a midsegment proof.",
-  ),
-  mapping(
-    "two-radical-steps",
-    "radical-equations.core",
-    "Written work: the coefficients of the quadratic after two squarings, the solution that satisfies the equation and the extraneous one, for equations with two square roots and integer solutions. Does not assess one radical, cube roots or radicands that need a rational solution.",
-  ),
-  mapping(
-    "grouped-both-sides-steps",
-    "linear-equations.core",
-    "Written work: the grouped side with the parentheses removed as a typed expression, the coefficient of the variable and the number after collecting terms, and an integer solution. Does not assess fraction or decimal solutions or equations with no solution.",
-  ),
-  mapping(
-    "exponential-time-steps",
-    "exponential-models.core",
-    "Written work: the ratio of the target to the starting amount, the natural logarithms of the ratio and of the growth factor, and the time to the nearest hundredth, for a base-b model or a natural-rate model. Does not assess logarithms of other bases or decay models.",
-  ),
+  mapping("density-volume-steps", "solid-volume-models.core"),
+  mapping("sas-area-steps", "trigonometric-area.core"),
+  mapping("trig-leg-steps", "right-triangle-trigonometry.core"),
+  mapping("elevation-depression-steps", "right-triangle-trigonometry.core"),
+  mapping("isosceles-perimeter-steps", "right-triangle-trigonometry.core"),
+  mapping("ring-area-steps", "composite-measurement.core"),
+  mapping("parallelogram-angle-steps", "parallelogram-proofs.core"),
+  mapping("parallel-segment-steps", "similarity-theorems.core"),
+  mapping("two-radical-steps", "radical-equations.core"),
+  mapping("grouped-both-sides-steps", "linear-equations.core"),
+  mapping("exponential-time-steps", "exponential-models.core"),
 ];

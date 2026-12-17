@@ -23,7 +23,7 @@ const evidence = (stage: ArtifactEvidence["stage"]): ArtifactEvidence => ({
   actorId: stage === "independently-reviewed" ? "reviewer" : "writer",
   reference: `review-record:${stage}`,
   checks: ["independent answer verification"],
-  facetIds: [skill.facets[0]!.id],
+  facetIds: skill.facets.map((f) => f.id),
 });
 
 test("catalog presence never implies tested reviewed published or full coverage", () => {
@@ -72,14 +72,11 @@ test("explicit complete facet mapping and digest-bound separate review establish
   const report = buildCoverageManifest({
     ...fixture,
     artifactDigests: { "template.example": sha256 },
-    facetMappings: [
-      {
-        templateId: "example",
-        facetId: skill.facets[0]!.id,
-        extent: "complete",
-        rationale: "Reviewed against this bounded facet.",
-      },
-    ],
+    facetMappings: skill.facets.map((f) => ({
+      templateId: "example",
+      facetId: f.id,
+      extent: "complete" as const,
+    })),
     evidence: [
       "generated",
       "tested",
@@ -113,7 +110,6 @@ test("self review stale evidence partial mappings and missing stages cannot esta
         templateId: "example",
         facetId: skill.facets[0]!.id,
         extent: "partial",
-        rationale: "Only the calculation is checked.",
       },
     ],
   });
@@ -140,7 +136,6 @@ test("orphan artifacts invalid facet links and conflicting authors fail the audi
         templateId: "example",
         facetId: skill.facets[0]!.id,
         extent: "complete",
-        rationale: "Bad link",
       },
     ],
     artifactDigests: { "template.example": sha256 },

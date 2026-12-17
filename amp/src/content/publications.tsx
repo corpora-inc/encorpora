@@ -1,3 +1,4 @@
+import { displayMathFitScript } from "./display-math-styles";
 import { areaVolumeWorksheet } from "./area-volume-worksheets";
 import { areaVolumeTemplates } from "../math/area-volume-practice";
 import { transformationWorksheet } from "./transformation-worksheets";
@@ -68,6 +69,7 @@ import type { Lesson } from "./lessons";
 import { PrintMathText } from "./PrintMathText";
 import {
   PrintExerciseBody,
+  printFitCss,
   printTokens,
   publicationCss,
 } from "./print-exercise";
@@ -93,15 +95,16 @@ export const publicationHtml = (
 /** A shown-work exercise (figure, table, word bank and workspace) can be taller
  * than a page, so it may break between its parts; each part stays whole. */
 const workbookTallExerciseCss =
-  ".exercise:has(>.print-work,>.print-work-order){break-inside:auto}" +
+  ".exercise:has(>.print-work,>.print-work-order){break-inside:auto;display:block;max-height:none}" +
   ".exercise>h2,.exercise>.figure,.exercise>.print-work,.exercise>.print-work-order,.exercise>.print-work-start,.exercise>.print-work-bank,.exercise>.print-work-order-line,.exercise>.writing{break-inside:avoid}" +
   ".exercise>h2,.exercise>.figure,.exercise>.print-work-start{break-after:avoid}";
-function buildPublicationHtml(
-  lesson: Lesson,
-  kind: PublicationKind,
-  edition: string,
-) {
-  const problems = lesson.templateIds.flatMap((id) =>
+/** The exact worksheet input used by every publication kind. Kept separate
+ * from HTML/PDF rendering so completeness can be checked on pull requests. */
+export const publicationProblems = (lesson: Lesson, edition = "1") =>
+  withLegacySurfaces(() => buildPublicationProblems(lesson, edition));
+
+function buildPublicationProblems(lesson: Lesson, edition: string) {
+  return lesson.templateIds.flatMap((id) =>
     areaVolumeTemplates.some((t) => t.id === id)
       ? areaVolumeWorksheet(id, lesson.id, edition)
       : transformationTemplates.some((t) => t.id === id)
@@ -258,6 +261,14 @@ function buildPublicationHtml(
                                                                     ),
                                                                 ))),
   );
+}
+
+function buildPublicationHtml(
+  lesson: Lesson,
+  kind: PublicationKind,
+  edition: string,
+) {
+  const problems = publicationProblems(lesson, edition);
   const kindLabel =
     kind === "lesson"
       ? "Reference lesson"
@@ -281,11 +292,13 @@ function buildPublicationHtml(
             lesson.includeGeneratedRepresentation !== false &&
             problems[0]?.public.figure ? (
               <section className="representation">
-                <h3>Explore the representation</h3>
-                <p>
-                  <PrintMathText text={problems[0].public.prompt} />
-                </p>
-                <Figure figure={problems[0].public.figure} />
+                <div className="print-question">
+                  <h3>Explore the representation</h3>
+                  <p>
+                    <PrintMathText text={problems[0].public.prompt} />
+                  </p>
+                  <Figure figure={problems[0].public.figure} />
+                </div>
                 <p>
                   <PrintMathText text={problems[0].explanation.join(" ")} />
                 </p>
@@ -337,11 +350,20 @@ function buildPublicationHtml(
           <style>{printMathCss()}</style>
           <style>{printTokens()}</style>
           <style>{publicationCss}</style>
+          <style>{printFitCss}</style>
           {kind !== "solutions" && /class="print-work/.test(bodyMarkup) ? (
             <style>{workbookTallExerciseCss}</style>
           ) : null}
         </head>
-        <body dangerouslySetInnerHTML={{ __html: bodyMarkup }} />
+        <body>
+          <div dangerouslySetInnerHTML={{ __html: bodyMarkup }} />
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `${displayMathFitScript}
+document.fonts.ready.then(function () { fitDisplayMath(document); });`,
+            }}
+          />
+        </body>
       </html>,
     )
   );

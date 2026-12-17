@@ -392,6 +392,7 @@ export const decimalMethods: Record<string, ProblemMethod> = {
     method: [
       "Count the full columns or strips. Each one is one tenth.",
       "Count the single small squares left over. Each one is one hundredth.",
+      "A circle cut into 10 equal parts counts tenths. Two sets of grids are read the same way, then added, and 100 hundredths make 1 whole.",
       "Write the tenths in the first place after the point, and the hundredths in the second place.",
     ],
     watch: "4 shaded hundredths is 0.04, not 0.4.",
@@ -405,8 +406,9 @@ export const decimalMethods: Record<string, ProblemMethod> = {
       "Add hundredths to hundredths.",
       "As a decimal, the tenths go in the first place after the point and the hundredths in the second.",
       "The same rename works above one: 2 3/10 is 2 wholes and 30 hundredths, written 2.30.",
+      "A two-place decimal is already hundredths. 0.37 is 37 hundredths, written 37/100.",
     ],
-    watch: "3/10 + 5/100 is 35/100, not 8/100.",
+    watch: "0.37 is 37/100, not 37/10 and not 3/7. 3/10 + 5/100 is 35/100, not 8/100.",
   },
   "decimal-line-point": {
     goal: "Read a point on a number line cut into tenths or hundredths.",
@@ -438,8 +440,10 @@ export const decimalMethods: Record<string, ProblemMethod> = {
     method: [
       "Name the digit's place: tenths, hundredths or thousandths.",
       "Multiply the digit by the value of that place: 7 × 0.01 = 0.07.",
+      "To name the digit in a place, count from the decimal point. Tenths is the first digit after the point.",
     ],
-    watch: "The value uses the place, not only the digit.",
+    watch:
+      "The value uses the place, not only the digit. The tenths digit is not the ones digit and not the last digit.",
   },
   "expanded-decimal": {
     goal: "Write a decimal from ones, tenths, hundredths and thousandths.",

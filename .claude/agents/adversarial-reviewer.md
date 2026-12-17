@@ -11,9 +11,10 @@ round-trip through the merge queue. You never edit files; you report.
 
 ## What you are mirroring
 
-`.github/workflows/adversarial-review.yml` runs `.github/scripts/adversarial_review.py`
-on every PR and every merge_group. It is a required status check named
-`adversarial-review`, alongside `ci-gate` and `hygiene`.
+`.github/scripts/adversarial_review.py`, the review that ran in CI on every PR
+until 2026-11-30. It is now optional and manual (`workflow_dispatch`); the
+required checks are `ci-gate` and `hygiene`. Your review, or
+`scripts/local-review.sh`, is the review a PR gets.
 
 Its behaviour, verbatim from the script:
 

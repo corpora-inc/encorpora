@@ -36,7 +36,7 @@ existing verified-signup action.
 Exports require verification and delivery within 24 hours of the signup
 context. Google applies the consent state from the matching web interaction;
 ad user data and personalization are explicitly denied. Learning screens and
-learning activity remain outside GA4. DNT/GPC and Google-sharing withdrawal
+learning activity remain outside GA4. GPC and Google-sharing withdrawal
 prevent export. Browser identifiers are cleared after dispatch or expiry;
 account export/deletion includes the remaining receipt, which expires after
 90 days.
@@ -65,3 +65,66 @@ hashed JavaScript bundle location found within a bounded stack scan. Only the
 public asset basename, line and column leave the browser. React's numeric
 production error code is retained when present. Render events distinguish
 caught and uncaught errors; a caught error does not prove the visitor recovered.
+
+## Google milestone conversions
+
+Google can also receive later conversions through the same Data Manager path. Each goes to its own conversion action. Which ones a campaign bids on is set in Google Ads, not here: a nationwide Performance Max bids on a weighted goal of the verified signup, the engaged learner and the study join (2026-12-15); `first_answer` is for observation, so set its action as secondary.
+
+| Event             | Meaning                                                                                   | Source of truth                                                                                        | Event time                   | Count            |
+| ----------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------- | ---------------- |
+| `learner_added`   | The account holder added a child or student.                                              | `amp_activation_milestones`, step `learner_added` (the funnel reports' step)                           | the milestone's `first_at`   | one per account  |
+| `invoice_started` | An education-funds invoice was created for the account.                                   | the account's first `amp_funding_requests` row; an invoice made on the public form counts once claimed | that row's `created_at`      | one per account  |
+| `first_answer`    | The account's learners answered their first problem.                                      | `amp_activation_milestones`, step `first_answer`                                                       | the milestone's `first_at`   | one per account  |
+| `answers_20`      | The account's learners reached 20 answers in total, within 30 days of the verified signup. | `amp_activation_milestones`, step `answers_20`                                                         | when the 20th answer was recorded | one per account  |
+| `study_joined`    | Someone joined the AMP study (`/research/pilot`, docs/research-join.md).                  | `amp_research_consents`, with its click in `amp_ad_study_join_attribution`                             | the choice's `consented_at`  | one per join     |
+
+**The first four** use the signup export's eligibility: a new parent account whose verified email is still its sign-in email, an unexpired ad journey owned by the account, Google click evidence observed before verification, and no Google collection withdrawal. The milestone must come after that click, within 90 days of it, and less than 89 days ago. `answers_20` must also come no more than 30 days after the verified signup. So a run backfills only milestones still inside Google's window, and only for accounts eligible now. Delivery rechecks the account, the withdrawal and the milestone's own record at the exported time. If learning-data deletion or retention has erased that record, the row stops unsent; a later invoice does not stand in for an erased first one. `first_answer` and `answers_20` are account milestones: any of the account's learners, the adult's own practice included, and the server writes them where the answer is saved. A visit's answers before an account (`/try-it`) count only once kept, since the server keeps no record of a visit (docs/parent-signup.md).
+
+**A study join** needs no signup record: teachers and schools join too, often with accounts made elsewhere. `POST /api/v1/research/join` binds the click when the choice is new, in the join's own transaction and under the account's lock (`bindAdClickToStudyJoin`, `src/advertising/click-evidence.ts`): the last Google click observed before the join on the browser's journey (the acquisition cookie), else on the account's signup journey. A journey bound to another account is never used, and the browser's journey becomes the account's, as an order's does. Nothing is bound under Global Privacy Control or while Google collection is withdrawn, and a failed binding never fails the join. Joining again after stopping is a new join with its own binding; joining while already sharing is not. When queued and again when sent, the join must still be in force (a stop, including the stop for a birth year under 18, means it is never sent), its own click must sit on an unexpired journey the account owns, the address must be confirmed, and Google collection must not be withdrawn. Removing the click (withdrawal, expiry, deletion) removes the binding and its row.
+
+An event carries the original Google click identifier, a random transaction reference (`amp_<event>_` and 32 hex digits), the event time and denied ad personalization. Nothing else: no email, name, account id, learner id, birth year, grade, answer, score, level, study application or value. The request schema refuses any other field. Other learning activity (`workbook_opened`, the class steps, mastery, levels) has no event, and the configuration refuses its names.
+
+The privacy notice's "Ad clicks, signups and purchases" section named `learner_added` and `invoice_started` from 2026-12-06T22:45:00Z, and names `first_answer`, `answers_20` and `study_joined` from its next publication after 2026-12-15. Events before a notice named them are never sent: production sets `notBefore` to the first time, and each later event's own `notBefore` to the second (see Configuration).
+
+### Delivery
+
+Delivery matches the signup export and shares its code (`src/advertising/google-account-conversions.ts`). The outbox `amp_google_milestone_exports` (migrations 0170 and 0182) holds one row per account, event and destination, and for a study join one per join (`occurrence`, the choice's id). Its rows go with the sign-in account. A worker leases a row, takes the account's privacy lock, rechecks eligibility and sends. A failed or uncertain send retries the same transaction reference 15 minutes later; Google deduplicates it. Stop reasons: `attribution-withdrawn`, `milestone-removed`, `before-not-before` (queued before `notBefore` was set), `attempts-exhausted` (after eight tries) and `event-expired` (89 days). Accepted means Google returned a receipt, not that it matched a click. Removing the click evidence (withdrawal, expiry, learning-consent withdrawal, learning-data deletion) removes the rows; account deletion does too. The family export lists them as `milestone-ad-measurement`.
+
+### Configuration
+
+Off by default. Set `AMP_GOOGLE_MILESTONE_CONFIG` to a private JSON file (mode `0600`, like the signup configuration). Each key is optional. A missing key means that event is neither collected nor sent. Adding one later is configuration only.
+
+```json
+{
+  "notBefore": "2026-12-06T22:45:00Z",
+  "learner_added": {
+    "conversionCustomerId": "1234567890",
+    "conversionActionId": "111"
+  },
+  "invoice_started": {
+    "conversionCustomerId": "1234567890",
+    "loginCustomerId": "2345678901",
+    "conversionActionId": "222"
+  },
+  "answers_20": {
+    "conversionCustomerId": "1234567890",
+    "conversionActionId": "333",
+    "notBefore": "2026-12-16T00:00:00Z"
+  }
+}
+```
+
+`notBefore` is a UTC instant (`YYYY-MM-DDTHH:MM:SSZ`). At the top it applies to every event; inside an event it applies to that event, and the later of the two wins. An event earlier than its start is never queued, sent or counted by `dry-run`, and a row queued before the start was set stops unsent. `first_answer`, `answers_20` and `study_joined` require their own `notBefore`: set it to when the privacy notice naming them went public on corpora.inc (`curl -sI https://corpora.inc/legal/privacy/` after the publisher ran), never to a merge time. Without one, `learner_added` and `invoice_started` would backfill the last 89 days. Production uses `2026-12-06T22:45:00Z` at the top, when the notice first named those two. The job refuses a value that is not such an instant or is more than a day ahead. Moving it earlier admits events not yet queued that are now on or after it; rows already stopped stay stopped. An image older than a key refuses the file and runs no milestones, so deploy the code before the configuration.
+
+`loginCustomerId` is optional, as in the signup destination. Each event needs its own conversion action, separate from the signup's and the purchase's. The job refuses two events sharing an action, and an event sharing the signup's action when `AMP_GOOGLE_SIGNUP_CONFIG` is also set (the scheduled signup job always has it). It cannot check the purchase action; keep it distinct by hand. Create each as a click-import (`UPLOAD_CLICKS`) action counting one conversion per click, without a value.
+
+The scheduled `npm run advertising:signup` also runs the milestones when `AMP_GOOGLE_MILESTONE_CONFIG` is set. It uses the same `AMP_DATABASE_URL` and `AMP_GOOGLE_MEASUREMENT_CREDENTIALS`, and logs a separate `milestone-measurement` line of counts. The signup configuration's `enabled: false` does not pause milestones; remove a key, or the variable, to stop one. Operators can run it alone from `amp/`:
+
+```sh
+npm run advertising:milestones -- report       # queue rows by event and state; works unconfigured
+npm run advertising:milestones -- dry-run      # reached and eligible counts; writes and sends nothing
+npm run advertising:milestones -- run          # collect, deliver up to 20 per event, diagnose
+npm run advertising:milestones -- diagnostics  # Google's processing status of accepted events
+```
+
+`report` and `dry-run` also print each event's start (`starts`). Output is counts only: no payloads, emails, account ids, click ids or receipts.

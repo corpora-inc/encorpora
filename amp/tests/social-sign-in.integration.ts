@@ -293,7 +293,7 @@ test(
           assert.equal(state.account.emailVerified, true);
           // No step is skipped: no consent yet, so practice is not reachable.
           assert.equal(state.consent.status, "none");
-          assert.equal(state.next, "try");
+          assert.equal(state.next, "start");
           assert.deepEqual(state.learners, []);
           // A password parent who has confirmed their email is in the same place.
           const signup = await post("/sign-up/email", {
@@ -302,9 +302,9 @@ test(
             name: "Password Parent",
           });
           assert.equal(signup.statusCode, 200);
-          // Unconfirmed: the trial is open; consent and purchase wait.
+          // Unconfirmed: the starter is open; consent and purchase wait.
           const unconfirmed = await me(cookies(signup));
-          assert.equal(unconfirmed.next, "try");
+          assert.equal(unconfirmed.next, "start");
           assert.ok(unconfirmed.signedIn);
           assert.equal(unconfirmed.account.confirmationRequired, true);
           await repo.pool.query(
@@ -326,6 +326,18 @@ test(
           assert.equal(
             (await accountRows("new.parent@example.com")).rowCount,
             1,
+          );
+          // The provider answered with an access and an ID token, at sign-up
+          // and again at sign-in; AMP stores neither (#2555).
+          assert.deepEqual(
+            (
+              await repo.pool.query(
+                `SELECT a."accessToken", a."refreshToken", a."idToken" FROM amp_auth_accounts a
+                  JOIN amp_auth_users u ON u.id = a."userId" WHERE u.email = $1`,
+                ["new.parent@example.com"],
+              )
+            ).rows,
+            [{ accessToken: null, refreshToken: null, idToken: null }],
           );
         },
       );

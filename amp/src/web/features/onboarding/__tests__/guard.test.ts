@@ -1,6 +1,12 @@
 import { expect, test } from "vitest";
 import type { Me, SignedInMe } from "../../../../account/contracts";
-import { homePlace, placeOfPath, placesFor, startDestination } from "../guard";
+import {
+  homePlace,
+  isStarterPath,
+  placeOfPath,
+  placesFor,
+  startDestination,
+} from "../guard";
 
 function me(overrides: Partial<SignedInMe> = {}): SignedInMe {
   return {
@@ -27,7 +33,7 @@ function me(overrides: Partial<SignedInMe> = {}): SignedInMe {
         privacyAuditDays: 30,
       },
     },
-    next: "choose-plan",
+    next: "start",
     ...overrides,
   };
 }
@@ -52,48 +58,60 @@ test("signed-out visitors go to sign in from every step", () => {
   );
 });
 
-test("an unconfirmed parent practices free and confirms the address on the way into the plan", () => {
-  const unconfirmed = (next: SignedInMe["next"]) =>
-    me({
-      next,
-      account: {
-        id: "parent",
-        email: "parent@example.test",
-        emailVerified: false,
-        confirmationRequired: true,
-      },
-    });
-  expect(table(unconfirmed("try"))).toEqual({
-    "/start": "/try",
-    "/start/verify-email": null,
-    "/start/plan": "/start/verify-email",
-    "/start/purchase": "/start/verify-email",
-    "/start/consent": "/start/verify-email",
-    "/start/name": "/try",
-    "/start/birth-year": "/try",
-  });
-  // A plan chosen before sign-up leads to the confirmation step first.
-  expect(startDestination(unconfirmed("try"), "/start", true)).toBe(
-    "/start/verify-email",
-  );
-  expect(table(unconfirmed("choose-plan"))["/start"]).toBe(
-    "/start/verify-email",
-  );
-});
-
-test("a parent without consent chooses a plan first; consent is never a forced detour", () => {
-  expect(table(me({ next: "choose-plan" }))).toEqual({
-    "/start": "/start/plan",
-    "/start/verify-email": "/start/plan",
-    "/start/plan": null,
+test("a new account answers the starter; every old first-run step leads there", () => {
+  const fresh = me({ next: "start" });
+  expect(table(fresh)).toEqual({
+    "/start": null,
+    "/start/verify-email": "/start",
+    "/start/plan": "/start",
     "/start/purchase": null,
-    "/start/consent": null,
-    "/start/name": "/start/plan",
-    "/start/birth-year": "/start/plan",
+    "/start/consent": "/start",
+    "/start/name": "/start",
+    "/start/birth-year": "/start",
   });
+  // `/` sends a new account to the starter.
+  expect(startDestination(fresh, "/")).toBe("/start");
+  // Each answer has its own URL on the same screen; an unknown one doesn't.
+  for (const choice of ["myself", "parent", "tutor", "teacher", "school"])
+    expect(startDestination(fresh, `/start/${choice}`)).toBeNull();
+  expect(isStarterPath("/start/parent/")).toBe(true);
+  expect(isStarterPath("/start/plan")).toBe(false);
+  expect(isStarterPath("/start/anything")).toBe(false);
 });
 
-test("after verified payment the parent adds the learner; checkout steps close", () => {
+test("anyone with a place may open the starter to add one; old steps go home", () => {
+  const family = me({
+    next: "practice",
+    learners: [
+      {
+        id: "fox",
+        name: "Fox",
+        birthYear: 2016,
+        entitlement: {
+          active: true,
+          licensed: false,
+          plan: null,
+          endsAt: null,
+        },
+      },
+    ],
+  });
+  expect(startDestination(family, "/start")).toBeNull();
+  expect(startDestination(family, "/start/teacher")).toBeNull();
+  expect(startDestination(family, "/")).toBeNull();
+  for (const path of [
+    "/start/plan",
+    "/start/consent",
+    "/start/name",
+    "/start/birth-year",
+    "/start/verify-email",
+  ])
+    expect(startDestination(family, path), path).toBe("/");
+  // Stripe's enrollment return always reads the purchase itself.
+  expect(startDestination(family, "/start/purchase")).toBeNull();
+});
+
+test("after a verified payment no learner holds, the parent chooses who it is for", () => {
   expect(
     table(
       me({
@@ -102,7 +120,7 @@ test("after verified payment the parent adds the learner; checkout steps close",
       }),
     ),
   ).toEqual({
-    "/start": "/start/name",
+    "/start": null,
     "/start/verify-email": "/start/name",
     "/start/plan": "/start/name",
     "/start/purchase": null,
@@ -112,79 +130,67 @@ test("after verified payment the parent adds the learner; checkout steps close",
   });
 });
 
-test("a consented family with unlicensed learners buys per learner in billing", () => {
+test("a parent approving another family's child pays first; the plan before any learner is theirs", () => {
+  const approving = me({ next: "start", familyApproval: { id: "approval" } });
+  expect(startDestination(approving, "/")).toBe("/family/approvals/approval");
+  expect(startDestination(approving, "/start/plan")).toBeNull();
+  // Card checkout never waits for an email confirmation link.
   expect(
-    table(
-      me({
-        next: "choose-plan",
-        consent: { status: "active", method: "verified" },
-      }),
+    startDestination(
+      {
+        ...approving,
+        account: { ...approving.account, confirmationRequired: true },
+      },
+      "/start/plan",
     ),
-  ).toEqual({
-    "/start": "/purchase",
-    "/start/verify-email": "/purchase",
-    "/start/plan": "/purchase",
-    "/start/purchase": "/purchase",
-    "/start/consent": "/purchase",
-    "/start/name": null,
-    "/start/birth-year": null,
-  });
-});
-
-test("a practicing family may add another learner; everything else opens practice", () => {
+  ).toBeNull();
+  // With consent the approval page approves.
   expect(
-    table(
-      me({
+    startDestination(
+      {
+        ...approving,
         next: "practice",
         consent: { status: "active", method: "monetary-transaction" },
-      }),
-    ),
-  ).toEqual({
-    "/start": "/practice",
-    "/start/verify-email": "/practice",
-    "/start/plan": "/practice",
-    "/start/purchase": "/practice",
-    "/start/consent": "/practice",
-    "/start/name": null,
-    "/start/birth-year": null,
-  });
-});
-
-test("a signed-in parent without a purchase gets the free trial; plan steps open only when they choose to buy", () => {
-  expect(table(me({ next: "try" }))).toEqual({
-    "/start": "/try",
-    "/start/verify-email": "/start/plan",
-    "/start/plan": null,
-    "/start/purchase": null,
-    "/start/consent": null,
-    "/start/name": "/try",
-    "/start/birth-year": "/try",
-  });
-  // Chose a plan on the paywall before signing up: continue to it from
-  // any step, including after email verification.
-  for (const step of ["/start", "/start/verify-email", "/start/name"])
-    expect(startDestination(me({ next: "try" }), step, true)).toBe(
-      "/start/plan",
-    );
-});
-
-test("funded entry requires confirmation and active consent before learner details", () => {
-  for (const path of steps) {
-    const unconfirmed = me({
-      account: {
-        id: "parent",
-        email: "parent@example.test",
-        emailVerified: false,
-        confirmationRequired: true,
       },
-    });
-    expect(startDestination(unconfirmed, path, false, true)).toBe(
-      path === "/start/verify-email" ? null : "/start/verify-email",
-    );
-    expect(startDestination(me(), path, false, true)).toBe(
-      path === "/start/consent" ? null : "/start/consent",
-    );
-  }
+      "/start/plan",
+    ),
+  ).toBe("/family/approvals/approval");
+});
+
+const unconfirmed = (value: SignedInMe): SignedInMe => ({
+  ...value,
+  account: {
+    ...value.account,
+    emailVerified: false,
+    confirmationRequired: true,
+  },
+});
+const child = {
+  id: "child",
+  name: "Child",
+  birthYear: 2016,
+  entitlement: { active: false, plan: null, endsAt: null },
+};
+
+test("funded entry has no consent or confirmation step before learning", () => {
+  for (const parent of [
+    me(),
+    me({ learners: [child] }),
+    me({ consent: { status: "none", method: "internal-email-plus-v1" } }),
+    unconfirmed(me()),
+    unconfirmed(me({ learners: [child] })),
+  ])
+    for (const path of steps)
+      // Learner details stay; everything else goes to the program's page,
+      // where invoices are made with or without a learner.
+      expect(startDestination(parent, path, false, true)).toBe(
+        path === "/start/name" || path === "/start/birth-year"
+          ? null
+          : path === "/start/verify-email" &&
+              parent.account.confirmationRequired
+            ? null
+            : "/purchase/arkansas-efa",
+      );
   expect(
     startDestination(
       { signedIn: false, next: "sign-in" },
@@ -194,74 +200,90 @@ test("funded entry requires confirmation and active consent before learner detai
     ),
   ).toBe("/sign-in");
 });
-test("funded setup returns to Arkansas purchase without requiring a Stripe checkout", () => {
-  const consent = { status: "active" as const, method: "verified" };
-  expect(
-    startDestination(me({ consent, next: "try" }), "/start", false, true),
-  ).toBe("/start/name");
-  const learner = {
-    id: "sample",
-    name: "Sample",
-    birthYear: 2016,
-    entitlement: { active: false, plan: null, endsAt: null },
-  };
-  const parent = me({ consent, learners: [learner] });
-  expect(startDestination(parent, "/start/consent", false, true)).toBe(
-    "/purchase/arkansas-efa",
-  );
-  expect(startDestination(parent, "/start/birth-year", false, true)).toBeNull();
-  expect(
-    startDestination(
-      me({
-        consent: { status: "withdrawn", method: null },
-        learners: [learner],
-      }),
-      "/start/birth-year",
-      false,
-      true,
-    ),
-  ).toBe("/start/consent");
-});
 
-test("funded learner setup returns to its selected state without a card purchase", () => {
-  const consent = { status: "active" as const, method: "verified" };
-  const learner = {
-    id: "sample",
-    name: "Sample",
-    birthYear: 2016,
-    entitlement: { active: false, plan: null, endsAt: null },
-  };
+test("funded setup returns to each program's page without a card purchase or consent", () => {
   for (const slug of [
     "arkansas-efa",
     "new-hampshire-efa",
     "arizona-esa",
-  ] as const) {
-    expect(
-      startDestination(
-        me({ consent, learners: [learner] }),
-        "/start/consent",
-        false,
-        slug,
-      ),
-    ).toBe(`/purchase/${slug}`);
-    expect(
-      startDestination(me({ consent, learners: [] }), "/start", false, slug),
-    ).toBe("/start/name");
-    expect(
-      startDestination(
-        me({
-          consent: { status: "withdrawn", method: null },
-          learners: [learner],
-        }),
-        "/start",
-        false,
-        slug,
-      ),
-    ).toBe("/start/consent");
-  }
+  ] as const)
+    for (const consent of [
+      { status: "active" as const, method: "verified" },
+      { status: "none" as const, method: null },
+    ]) {
+      const parent = me({ consent, learners: [child] });
+      for (const path of ["/start", "/start/consent", "/start/plan"])
+        expect(startDestination(parent, path, false, slug)).toBe(
+          `/purchase/${slug}`,
+        );
+      expect(startDestination(parent, "/start/birth-year", false, slug)).toBe(
+        null,
+      );
+    }
 });
 
-test("an email gift routes around checkout but never around verification or consent", () => {
+test("only a withdrawn consent sends a funded parent's new child through consent", () => {
+  const withdrawn = me({
+    consent: { status: "withdrawn", method: null },
+    learners: [child],
+  });
+  for (const path of ["/start/name", "/start/birth-year"])
+    expect(startDestination(withdrawn, path, false, "arizona-esa")).toBe(
+      "/start/consent",
+    );
+  expect(
+    startDestination(withdrawn, "/start/consent", false, "arizona-esa"),
+  ).toBeNull();
+  expect(startDestination(withdrawn, "/start", false, "arizona-esa")).toBe(
+    "/purchase/arizona-esa",
+  );
+});
+
+test("an adult buying for herself goes to the program, never through parent consent or a child's setup", () => {
+  const own = {
+    eligible: false,
+    learner: { id: "own", name: "Student", active: true },
+  };
+  const myself = me({ adultPractice: own, next: "practice" });
+  for (const slug of ["arizona-esa", "arkansas-efa"] as const) {
+    for (const path of [
+      "/start",
+      `/purchase/${slug}`,
+      "/start/plan",
+      "/start/consent",
+    ])
+      expect(startDestination(myself, path, false, slug)).toBe(
+        `/purchase/${slug}`,
+      );
+    // Adding a child uses the existing parent-entry first run.
+    expect(startDestination(myself, "/start/name", false, slug)).toBeNull();
+  }
+  // An unconfirmed email waits until an invoice is connected.
+  expect(
+    startDestination(unconfirmed(myself), "/start", false, "arizona-esa"),
+  ).toBe("/purchase/arizona-esa");
+});
+
+test("a gift for an adult on her own goes to the gift; a child's setup stays open", () => {
+  const myself = me({
+    next: "accept-gift",
+    adultPractice: {
+      eligible: false,
+      learner: { id: "own", name: "Student", active: true },
+    },
+    availableAccessGrant: {
+      id: "b24d441b-38d5-42ec-ae99-dbe186b1ffba",
+      months: 1,
+      claimBy: null,
+    },
+  });
+  for (const path of ["/start/plan", "/start/consent", "/"])
+    expect(startDestination(myself, path)).toBe("/access");
+  for (const path of ["/start/name", "/start/birth-year"])
+    expect(startDestination(myself, path)).toBeNull();
+});
+
+test("an email gift routes around checkout and consent, never around the address it was sent to", () => {
   const gift = me({
     next: "accept-gift",
     availableAccessGrant: {
@@ -270,65 +292,39 @@ test("an email gift routes around checkout but never around verification or cons
       claimBy: null,
     },
   });
-  for (const path of [
-    "/start",
-    "/start/plan",
-    "/start/purchase",
-    "/start/name",
-    "/start/birth-year",
-  ]) {
+  // No consent first: the child is set up on the restricted basis.
+  for (const path of ["/start/name", "/start/birth-year"])
+    expect(startDestination(gift, path)).toBeNull();
+  for (const path of ["/start/plan", "/start/consent"])
     expect(startDestination(gift, path)).toBe("/access");
-  }
-  expect(startDestination(gift, "/start/consent")).toBeNull();
-  const ready = {
-    ...gift,
-    consent: { status: "active" as const, method: "fixture" },
-  };
-  expect(startDestination(ready, "/start/name")).toBeNull();
-  expect(startDestination(ready, "/start/birth-year")).toBeNull();
-  expect(startDestination(ready, "/start/consent")).toBe("/start/name");
-  expect(startDestination(ready, "/start/purchase", true)).toBe("/access");
+  // The starter adds a place; Stripe's return reads its own purchase.
+  expect(startDestination(gift, "/start")).toBeNull();
+  expect(startDestination(gift, "/start/purchase")).toBeNull();
+  // The gift is found by its address: that address is confirmed first.
+  expect(startDestination(unconfirmed(gift), "/start/name")).toBe(
+    "/start/verify-email",
+  );
+});
+
+test("an unconfirmed account can always open the confirmation page; a confirmed one moves on", () => {
+  const parent = me({ next: "practice", learners: [child] });
   expect(
-    startDestination(
-      { ...gift, account: { ...gift.account, confirmationRequired: true } },
-      "/start/name",
-    ),
-  ).toBe("/start/verify-email");
+    startDestination(unconfirmed(parent), "/start/verify-email"),
+  ).toBeNull();
+  expect(startDestination(parent, "/start/verify-email")).toBe("/");
+  // Nothing else waits for it: learning stays open.
+  expect(startDestination(unconfirmed(parent), "/start/plan")).toBe("/");
 });
 
 const staffOf = [
   { orgId: "school", orgName: "Alder Street School", role: "teacher" as const },
 ];
-test("staff with no learners start at their school, not the parent trial", () => {
-  const staff = me({ staffOf, next: "try" });
-  expect(startDestination(staff, "/")).toBe("/school");
-  expect(startDestination(staff, "/start/plan")).toBe("/school");
-});
-test("staff can still buy for a family, and a parent who teaches stays a parent", () => {
-  const staff = me({ staffOf, next: "try" });
-  expect(startDestination(staff, "/start/plan", true)).toBeNull();
-  const learner = {
-    id: "jordan",
-    name: "Jordan",
-    birthYear: 2015,
-    entitlement: { active: true, plan: "annual", endsAt: null },
-  };
-  expect(
-    startDestination(
-      me({ staffOf, learners: [learner], next: "practice" }),
-      "/",
-    ),
-  ).toBe("/practice");
-  expect(
-    startDestination(
-      me({
-        staffOf,
-        next: "add-learner",
-        consent: { status: "active", method: "verified" },
-      }),
-      "/",
-    ),
-  ).toBe("/start/name");
+test("staff open their school from `/`; the starter stays open to add a family", () => {
+  const staff = me({ staffOf, next: "practice" });
+  expect(startDestination(staff, "/")).toBeNull();
+  expect(homePlace(staff, null)).toBe("school:school");
+  expect(startDestination(staff, "/start/parent")).toBeNull();
+  expect(startDestination(staff, "/start/plan")).toBe("/");
 });
 
 /* One account, several roles: a parent, a free assessment and school staff. */
@@ -346,14 +342,19 @@ const jordan = {
   entitlement: { active: true, plan: "annual", endsAt: null },
 };
 
-test("a teacher with a free assessment under way keeps it at `/`, and the school a tap away", () => {
+test("a teacher who tutors keeps their family class at `/`, and the school a tap away", () => {
   const teacher = me({
     staffOf: [school(alder, "Alder Street School")],
-    trial: true,
-    next: "try",
+    familyClass: {
+      orgId: birch,
+      classId: birch,
+      className: "Casey’s class",
+      notice: false,
+    },
+    next: "practice",
   });
-  expect(startDestination(teacher, "/")).toBe("/try");
-  expect(startDestination(teacher, "/start/plan")).toBeNull();
+  expect(startDestination(teacher, "/")).toBeNull();
+  expect(startDestination(teacher, "/start/plan")).toBe("/");
   expect(homePlace(teacher, null)).toBe("home");
   expect(placesFor(teacher)).toEqual(["home", `school:${alder}`]);
   // Last worked at the school: `/` goes back there.
@@ -377,8 +378,11 @@ test("a teacher who is also a parent opens where they last worked", () => {
 });
 
 test("staff only start at their school; with several they choose", () => {
-  const one = me({ staffOf: [school(alder, "Alder Street School")] });
-  expect(startDestination(one, "/")).toBe("/school");
+  const one = me({
+    staffOf: [school(alder, "Alder Street School")],
+    next: "practice",
+  });
+  expect(startDestination(one, "/")).toBeNull();
   expect(homePlace(one, null)).toBe(`school:${alder}`);
   // Nothing on the family side to return to: the school it is.
   expect(homePlace(one, "home")).toBe(`school:${alder}`);
@@ -396,8 +400,17 @@ test("staff only start at their school; with several they choose", () => {
 
 test("a half-finished setup never captures `/` from someone with a family side", () => {
   const pending = school(alder, "Alder Street School", { setupPending: true });
-  const founder = me({ staffOf: [pending], trial: true, next: "try" });
-  expect(startDestination(founder, "/")).toBe("/try");
+  const founder = me({
+    staffOf: [pending],
+    familyClass: {
+      orgId: birch,
+      classId: birch,
+      className: "Casey’s class",
+      notice: false,
+    },
+    next: "practice",
+  });
+  expect(startDestination(founder, "/")).toBeNull();
   expect(homePlace(founder, null)).toBe("home");
   expect(homePlace(founder, `school:${alder}`)).toBe("home");
   // Still in the switcher, to finish whenever they choose.
@@ -410,10 +423,10 @@ test("a half-finished setup never captures `/` from someone with a family side",
   });
   expect(homePlace(parent, `school:${alder}`)).toBe("home");
   // An admin with nothing else carries on with their setup.
-  const admin = me({ staffOf: [pending] });
+  const admin = me({ staffOf: [pending], next: "practice" });
   expect(homePlace(admin, null)).toBe(`school:${alder}`);
   expect(homePlace(admin, `school:${alder}`)).toBe(`school:${alder}`);
-  expect(startDestination(admin, "/")).toBe("/school");
+  expect(startDestination(admin, "/")).toBeNull();
 });
 
 test("each screen belongs to a place, or to neither", () => {
@@ -425,7 +438,6 @@ test("each screen belongs to a place, or to neither", () => {
   for (const path of [
     "/",
     "/practice",
-    "/try/practice",
     "/start/plan",
     "/family/learners",
     "/pathways/n-1",
@@ -441,4 +453,38 @@ test("each screen belongs to a place, or to neither", () => {
     "/school/not-an-id",
   ])
     expect(placeOfPath(path)).toBeNull();
+});
+
+test("a tutor's class is their family side before any child of their own", () => {
+  const tutor = me({
+    next: "practice",
+    familyClass: {
+      orgId: alder,
+      classId: birch,
+      className: "Casey’s class",
+      notice: false,
+    },
+  });
+  expect(placesFor(tutor)).toEqual(["home"]);
+  expect(homePlace(tutor, null)).toBe("home");
+});
+
+test("trying personal practice never replaces a parent's family home", () => {
+  const adultPractice = {
+    eligible: false,
+    learner: { id: "own", name: "Student", active: true },
+  };
+  const parent = me({
+    adultPractice,
+    learners: [
+      {
+        id: "child",
+        name: "Child",
+        birthYear: 2016,
+        entitlement: { active: true, plan: "annual", endsAt: null },
+      },
+    ],
+  });
+  expect(homePlace(parent, "me")).toBe("home");
+  expect(homePlace(me({ adultPractice }), "me")).toBe("me");
 });

@@ -1,5 +1,17 @@
 import type { RefundPolicy } from "./contracts.js";
 
+/*
+ * Card purchases a family pays first and a scholarship program reimburses
+ * (Utah's Carson Smith Opportunity Scholarship through Children First
+ * Education Fund, Utah Fits All and Wyoming's ESA through Odyssey, Florida
+ * through Step Up) have no entry here: they buy through card checkout, not
+ * a funded offer. Their refund belongs to the program, never the parent
+ * (CFEF Fund Use Guide: "any refunds will be returned directly to the
+ * Children First Education Fund"). The rule as parents read it is
+ * `REIMBURSED_REFUND_RULE` (web/features/billing/guarantee.ts); support's
+ * procedure is docs/commerce-experience.md, "Refunds after reimbursement".
+ */
+
 /**
  * The researched refund terms for each program AMP sells through, to copy
  * into the private offers file (`refundPolicy`, `refundSummary`). Offers read

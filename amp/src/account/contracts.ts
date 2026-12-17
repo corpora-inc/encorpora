@@ -1,6 +1,10 @@
+import { STARTER_ANSWERS } from "../analytics/events.js";
 import { availableGiftSchema } from "../access-grants/contracts.js";
 import { purchaseMeasurementSchema } from "../advertising/permission-contracts.js";
 import { z } from "zod";
+import { freeAllowanceSchema } from "../learning/free-allowance.js";
+import { practiceProfileSchema } from "../learning/practice-profiles.js";
+import { adultStarts } from "../learning/starting-point.js";
 export const familySummarySchema = z.object({
   purchaseMeasurement: purchaseMeasurementSchema.optional(),
   metaPurchaseMeasurement: purchaseMeasurementSchema.optional(),
@@ -24,12 +28,27 @@ export const familySummarySchema = z.object({
           status: z.string(),
           startsAt: z.string(),
           endsAt: z.string(),
+          /** Study access: no term, so no date is shown. */
+          study: z.literal(true).optional(),
         }),
       ),
       stripeLinked: z.boolean(),
       canPractice: z.boolean().optional(),
+      learningAllowed: z.boolean().optional(),
+      hasAccess: z.boolean().optional(),
+      namePending: z.boolean().optional(),
+      /** Goes by their number ("Child 2"): no nickname chosen yet. */
+      defaultName: z.literal(true).optional(),
+      /** Nothing yet in their name (no problem shown, no purchase): a
+       * parent's setup can still take them back out. */
+      removable: z.literal(true).optional(),
+      freeAllowance: freeAllowanceSchema.optional(),
       /** The account holder's own learner (docs/families.md), not a child. */
       adult: z.literal(true).optional(),
+      /** The adult's own learner: where their practice starts. */
+      start: z.enum(adultStarts).nullable().optional(),
+      /** A practice profile: the adult practicing as someone else. */
+      simulation: z.literal(true).optional(),
     }),
   ),
   retained: z.object({
@@ -39,16 +58,63 @@ export const familySummarySchema = z.object({
     privacyAuditDays: z.number(),
   }),
 });
+/** A family's child as `/me` lists them. */
+const childSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  birthYear: z.number().nullable(),
+  namePending: z.boolean().optional(),
+  defaultName: z.literal(true).optional(),
+  /** Nothing yet in their name: setup can take them back out. */
+  removable: z.literal(true).optional(),
+  freeAllowance: freeAllowanceSchema.optional(),
+  entitlement: z.object({
+    /** Permission for online practice, including a free allowance. */
+    active: z.boolean(),
+    /** Actual grant coverage; absent on older providers. */
+    licensed: z.boolean().optional(),
+    plan: z.string().nullable(),
+    endsAt: z.string().nullable(),
+  }),
+});
+/** Every program AMP sells through (web `lib/program-choice.ts`
+ * `PROGRAM_CHOICES`, `lib/funded-entry.ts` ids). */
+export const ACCOUNT_PROGRAMS = ["ar-efa", "az-esa", "nh-efa"] as const;
+export type AccountProgramId = (typeof ACCOUNT_PROGRAMS)[number];
+export const ACCOUNT_PROGRAM_SOURCES = [
+  "arrival",
+  "invoice",
+  "account",
+] as const;
+export type AccountProgramSource = (typeof ACCOUNT_PROGRAM_SOURCES)[number];
+/** The education-funds program the account pays with (account/program.ts):
+ * `id` null is the account's own "none". */
+export const accountProgramSchema = z.object({
+  id: z.enum(ACCOUNT_PROGRAMS).nullable(),
+  source: z.enum(ACCOUNT_PROGRAM_SOURCES),
+});
+export type AccountProgram = z.infer<typeof accountProgramSchema>;
 const accountSchema = z.object({
   id: z.string(),
   email: z.string().nullable(),
   emailVerified: z.boolean(),
+  givenName: z.string().nullable().optional(),
+  familyName: z.string().nullable().optional(),
+  displayName: z.string().nullable().optional(),
   /** The parent must confirm the address before consent or purchase. The
    * account works meanwhile: sign-in, the free trial and Family. */
   confirmationRequired: z.boolean().optional(),
   /** Set for a school student, whose token and learner the school manages.
    * Staff are ordinary accounts: one person can be a teacher and a parent. */
-  kind: z.literal("student").optional(),
+  kind: z.enum(["student", "provider"]).optional(),
+  /** A school-only (Clever) account's district, by Clever's name for it:
+   * shown with whose session this is. */
+  districtName: z.string().optional(),
+  /** Which asks to buy this account sees (features/ask): `none` for an
+   * account the operator marked internal or friends and family, `school`
+   * (only the school ask) for one marked school staff. Absent: all that
+   * apply. */
+  asks: z.enum(["none", "school"]).optional(),
 });
 export const meSchema = z.discriminatedUnion("signedIn", [
   z.object({ signedIn: z.literal(false), next: z.literal("sign-in") }),
@@ -59,18 +125,7 @@ export const meSchema = z.discriminatedUnion("signedIn", [
       status: z.enum(["none", "pending", "active", "withdrawn"]),
       method: z.string().nullable(),
     }),
-    learners: z.array(
-      z.object({
-        id: z.string(),
-        name: z.string(),
-        birthYear: z.number().nullable(),
-        entitlement: z.object({
-          active: z.boolean(),
-          plan: z.string().nullable(),
-          endsAt: z.string().nullable(),
-        }),
-      }),
-    ),
+    learners: z.array(childSchema),
     family: familySummarySchema,
     availableAccessGrant: availableGiftSchema.optional(),
     unassignedPurchase: z
@@ -84,8 +139,15 @@ export const meSchema = z.discriminatedUnion("signedIn", [
     school: z
       .object({
         orgName: z.string(),
+        /** A family's child, in the family's class: not a school's
+         * student. */
+        family: z.literal(true).optional(),
         className: z.string().optional(),
         levels: z.enum(["hidden", "choice", "shown"]),
+        /** Why this student can't practice now: they're in no class yet,
+         * their teacher hasn't started practice, it has ended, or they need
+         * a seat. */
+        practice: z.enum(["noClass", "waiting", "ended", "seat"]).optional(),
         /** A current class has a board this student can open. */
         standings: z.boolean().optional(),
       })
@@ -100,6 +162,8 @@ export const meSchema = z.discriminatedUnion("signedIn", [
           role: z.enum(["admin", "teacher", "aide", "viewer"]),
           /** This admin hasn't finished the school's guided setup. */
           setupPending: z.literal(true).optional(),
+          /** A demo place: made-up students, there to explore. */
+          demo: z.literal(true).optional(),
         }),
       )
       .optional(),
@@ -117,12 +181,22 @@ export const meSchema = z.discriminatedUnion("signedIn", [
     /** A link from another family's teacher (docs/families.md, step 5) this
      * parent opened and hasn't approved yet. */
     familyApproval: z.object({ id: z.string() }).optional(),
-    /** A free assessment in progress: the family side has something to open
-     * even before there's a learner. */
-    trial: z.literal(true).optional(),
-    /** The adult's own practice, when they have it or may start it: free while
-     * they teach at a licensed school or a child of theirs has access. Their
-     * learner is never among `learners`, which are the family's. */
+    /** Families this account is the second parent of (docs/families.md): their
+     * class, which she teaches, and their children, whose progress she reads
+     * and whom she can let practice on her device. Their purchases, consent
+     * and names stay the account holder's. */
+    secondParentOf: z
+      .array(
+        z.object({
+          orgId: z.string(),
+          classId: z.string(),
+          className: z.string(),
+          learners: z.array(childSchema),
+        }),
+      )
+      .optional(),
+    /** The adult's own practice, with a free allowance and access supplied by
+     * their children or school. It is separate from the family's children. */
     adultPractice: z
       .object({
         /** May practice now: their access is active, or they may start. */
@@ -136,15 +210,39 @@ export const meSchema = z.discriminatedUnion("signedIn", [
           .nullable(),
       })
       .optional(),
-    /** `try`: no purchase or consent yet, so the parent gets the anonymous
-     * free trial; the plan opens when they choose to buy or reach the limit. */
-    next: z.enum([
-      "try",
-      "add-learner",
-      "choose-plan",
-      "practice",
-      "accept-gift",
-    ]),
+    /** Practice profiles (docs/families.md): the adult practicing as someone
+     * else, newest first, each with its label and starting levels. */
+    practiceProfiles: z.array(practiceProfileSchema).optional(),
+    /** `start`: the account has no place yet, so it answers "What brings you
+     * to AMP?". `practice`: it has one, and `/` opens it. `add-learner`: a
+     * paid purchase no learner holds yet. `accept-gift`: an invitation's
+     * access to accept. */
+    next: z.enum(["start", "add-learner", "practice", "accept-gift"]),
+    /** The first run (docs/product-model.md, "First run"): the answer given
+     * to "What brings you to AMP?" and whether that first run is done. The
+     * one owner of first-run progress; absent from older providers. */
+    setup: z
+      .object({
+        persona: z.enum(STARTER_ANSWERS).nullable(),
+        done: z.boolean(),
+      })
+      .optional(),
+    /** The AMP study (docs/research-join.md): the account's newest
+     * data-sharing choice and whether its study access is in force. Absent
+     * when it never joined. */
+    research: z
+      .object({
+        study: z.string(),
+        sharing: z.boolean(),
+        since: z.string(),
+        stoppedAt: z.string().nullable(),
+        access: z.boolean(),
+      })
+      .optional(),
+    /** The education-funds program the account pays with
+     * (account/program.ts); null when nothing is known. Absent from older
+     * providers. */
+    fundedProgram: accountProgramSchema.nullable().optional(),
   }),
 ]);
 export type Me = z.infer<typeof meSchema>;

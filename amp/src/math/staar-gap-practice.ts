@@ -1,4 +1,4 @@
-import { isAre, article } from "./agreement";
+import { withArticle, isAre, article } from "./agreement";
 import { isSweepId, sweepChoose, sweepVariant } from "./number-domain-axes";
 import { axisRecord, chooseAxes, defineAxis } from "./variation/axes";
 import type { SemanticFigure, TemplateMetadata } from "./contracts";
@@ -15,12 +15,27 @@ import {
 /** Thousandths is the legacy surface, out of grade-4 scope (TEKS 4.2F,
  * CCSS 4.NF.C.7 stop at hundredths). Versions 1–2 reprint it; from version 3
  * new problems are always hundredths. */
+/** Read a decimal numeral into words. Version 1 keeps expanded form and place counts. */
+export const wordFormAxes = {
+  direction: defineAxis("direction", ["legacy", "numeral-to-words"] as const, {
+    weights: [3, 1],
+    silentLegacy: true,
+    since: 2,
+  }),
+} as const;
+
 export const orderDecimalAxes = {
   places: defineAxis("places", ["thousandths", "hundredths"] as const, {
     legacy: "thousandths",
     weights: [1, 4],
     since: 2,
     legacyRetiredSince: 3,
+  }),
+  // `order` is the list or the place-in-order question stored before tables.
+  kind: defineAxis("kind", ["order", "table-statement"] as const, {
+    silentLegacy: true,
+    since: 4,
+    needs: { "table-statement": "scenes-v1" },
   }),
 } as const;
 
@@ -59,6 +74,7 @@ export const staarGapTemplates: readonly TemplateMetadata[] = [
     "3–5",
     0.4,
     "Evaluate whole-number expressions with brackets around parenthesized groups, or a product or difference written in words with a sum or difference inside it.",
+    { version: 2, reprintsFrom: 1 },
   ),
   meta(
     "staar-signed-exponent-order",
@@ -74,8 +90,8 @@ export const staarGapTemplates: readonly TemplateMetadata[] = [
     "decimal-place-value",
     "3–5",
     0.1,
-    "Choose the words for a number written in expanded form, or the number named by counts of hundreds, tens and ones, for whole numbers and decimals to thousandths.",
-    choice,
+    "Choose the words for a number written in expanded form, the words for a decimal numeral with one or two places, or the number named by counts of hundreds, tens and ones.",
+    { ...choice, version: 2, reprintsFrom: 1 },
   ),
   meta(
     "staar-rename-percent-fraction-decimal",
@@ -119,8 +135,8 @@ export const staarGapTemplates: readonly TemplateMetadata[] = [
     "compare-decimals",
     "3–5",
     0.2,
-    "Choose the list of four decimals in order, or the decimal in a stated position when four decimals with different numbers of places are ordered.",
-    { ...choice, version: 3, reprintsFrom: 1 },
+    "Choose the list of four decimals in order, the decimal in a stated position, or the one true comparison of four times in a table.",
+    { ...choice, version: 4, reprintsFrom: 1 },
   ),
   meta(
     "staar-order-mixed-forms",
@@ -516,11 +532,77 @@ export function numberWords(n: number): string {
     .filter(Boolean)
     .join(", ");
 }
-const an = (noun: string) => `${/^[aeiou]/.test(noun) ? "an" : "a"} ${noun}`;
+const an = withArticle;
 const groupText = (n: number) => commas(n);
 const groupTex = (n: number) => commas(n).replace(/,/g, "{,}");
 
-function numberWordForm(r: Random): Built {
+function decimalInWords(
+  whole: number,
+  count: number,
+  place: "tenth" | "hundredth" | "thousandth",
+): string {
+  const name = count === 1 ? place : `${place}s`;
+  // 0.32 is read "thirty-two hundredths", with no "zero and".
+  const part = `${below100(count)} ${name}`;
+  return whole === 0 ? part : `${below100(whole)} and ${part}`;
+}
+
+function numeralToWords(r: Random): Built {
+  const places = r(1, 2);
+  const whole = r(0, 99);
+  const tenths = places === 2 && r(0, 2) === 0 ? 0 : r(1, 9);
+  const hundredths = places === 2 ? r(1, 9) : 0;
+  const count = places === 1 ? tenths : tenths * 10 + hundredths;
+  const text =
+    places === 1 ? `${whole}.${tenths}` : `${whole}.${tenths}${hundredths}`;
+  const correctPlace = places === 1 ? "tenth" : "hundredth";
+  const correct = decimalInWords(whole, count, correctPlace);
+  const misread = decimalInWords(
+    whole,
+    count,
+    places === 1 ? "hundredth" : "tenth",
+  );
+  const tooFar = decimalInWords(whole, count, "thousandth");
+  const ignored = numberWords(Number(text.replace(".", "")));
+  return {
+    variant: "numeral-to-words",
+    prompt: `How is ${text} written in words?`,
+    answer: "",
+    hint:
+      whole === 0
+        ? `Find the last place of ${text}. There are no wholes, so say the digits after the point as one number, with the name of that place.`
+        : `Find the last place of ${text}. Say the whole-number part, then say “and” for the decimal point. Then say the digits after the point as one number, with the name of that place.`,
+    explanation: [
+      `${text} has ${places === 1 ? "one digit" : "two digits"} after the decimal point, so the last place is ${places === 1 ? "tenths" : "hundredths"}.`,
+      `${whole === 0 ? "There are no wholes, so the words start after the point." : `The whole part is ${below100(whole)}.`} The digits after the point are ${below100(count)} ${count === 1 ? correctPlace : `${correctPlace}s`}.`,
+      `In words: ${correct}.`,
+    ],
+    choices: choicesFrom(r, correct, [
+      {
+        label: misread,
+        feedback:
+          places === 1
+            ? "The last digit is in the tenths place. Hundredths is the second place, and this number has one decimal place."
+            : "The last digit is in the hundredths place, not the tenths place.",
+      },
+      {
+        label: tooFar,
+        feedback:
+          places === 1
+            ? "Thousandths is the third place after the point. This number has one decimal place."
+            : "Thousandths is the third place after the point. This number has two decimal places.",
+      },
+      {
+        label: ignored,
+        feedback:
+          "The decimal point was left out, so the digits were read as a whole number.",
+      },
+    ]),
+  };
+}
+
+function numberWordForm(r: Random, axes?: Record<string, string>): Built {
+  if (axes?.direction === "numeral-to-words") return numeralToWords(r);
   const variant = pick(r, ["whole-words", "decimal-words", "place-units"]);
   if (variant === "whole-words") {
     let digits: number[] = [];
@@ -1498,7 +1580,111 @@ function orderHundredths(r: Random): Built {
   };
 }
 
+const showCents = (cents: number) => {
+  const whole = Math.floor(Math.abs(cents) / 100);
+  const part = Math.abs(cents) % 100;
+  const sign = cents < 0 ? "-" : "";
+  if (part === 0) return `${sign}${whole}`;
+  if (part % 10 === 0) return `${sign}${whole}.${part / 10}`;
+  return `${sign}${whole}.${String(part).padStart(2, "0")}`;
+};
+
+function orderDecimalTable(r: Random): Built {
+  const whole = r(20, 80);
+  const tenthsDigit = r(2, 9);
+  const zeroDigit = r(1, 9);
+  const one = whole * 100 + tenthsDigit * 10;
+  const zeroTenths = whole * 100 + zeroDigit;
+  const between = [];
+  for (let cents = zeroTenths + 1; cents < one; cents++)
+    if (cents % 10 !== 0) between.push(cents);
+  if (!between.length) throw new Error("No decimal comparison found");
+  const mid = between[r(0, between.length - 1)]!;
+  const lowPart = r(50, 99);
+  const low = (whole - 1) * 100 + lowPart;
+  if (!(
+    zeroTenths < mid &&
+    mid < one &&
+    low < zeroTenths &&
+    lowPart > zeroDigit
+  ))
+    throw new Error("No decimal comparison found");
+  const runners = ["Ada", "Ben", "Cora", "Diego"] as const;
+  // Times in any row order, so the table's layout never gives the answer away.
+  const times = shuffle(r, [one, zeroTenths, mid, low]);
+  const rows = runners.map((name, i) => ({
+    name,
+    cents: times[i]!,
+    text: showCents(times[i]!),
+  }));
+  // Each statement is written either way round: a < b or b > a.
+  const cmp = (left: number, op: "<" | ">" | "=", right: number) => {
+    if (r(0, 1) === 1) {
+      [left, right] = [right, left];
+      op = op === "<" ? ">" : op === ">" ? "<" : "=";
+    }
+    const text = `${showCents(left)} ${op} ${showCents(right)}`;
+    const holds =
+      op === "<" ? left < right : op === ">" ? left > right : left === right;
+    return { text, holds };
+  };
+  const statements = [
+    {
+      ...cmp(zeroTenths, "<", mid),
+      feedback: "",
+    },
+    {
+      ...cmp(one, "<", mid),
+      feedback:
+        "The one-place time is not smaller just because it is written with fewer digits. Write a zero in the hundredths place and compare again.",
+    },
+    {
+      ...cmp(low, ">", zeroTenths),
+      feedback:
+        "The digits after the decimal point are not a whole number. Compare the whole-number part first.",
+    },
+    {
+      ...cmp(one, "=", zeroTenths),
+      feedback:
+        "A zero in the tenths place changes the value. It is not the same as dropping that zero.",
+    },
+  ];
+  if (statements.filter((s) => s.holds).length !== 1)
+    throw new Error("No decimal comparison found");
+  if (new Set(statements.map((s) => s.text)).size !== 4)
+    throw new Error("No decimal comparison found");
+  const trueOne = statements.find((s) => s.holds)!;
+  return {
+    variant: "table-statement",
+    prompt: "Which statement is true?",
+    answer: "",
+    figure: {
+      kind: "scene",
+      scene: table({
+        id: "times",
+        corner: "Runner",
+        columns: ["Seconds"],
+        rows: rows.map((row) => ({ label: row.name, cells: [row.text] })),
+      }).scene({ title: "Race times in seconds" }),
+    },
+    hint: "Line up the decimal points and compare from the left. A time written with one decimal place is the same as that time with a zero in the hundredths place.",
+    explanation: [
+      `Write every time with two decimal places. ${showCents(one)} is ${(one / 100).toFixed(2)}, because a zero at the end of the decimal does not change the value.`,
+      `Compare from the left. ${showCents(zeroTenths)} is less than ${showCents(mid)}, and ${showCents(mid)} is less than ${showCents(one)}. ${showCents(low)} has a smaller whole-number part.`,
+      `${trueOne.text} is the only true statement. A longer decimal is not automatically greater, and a zero in the tenths place is not the same as leaving it out.`,
+    ],
+    choices: choicesFrom(
+      r,
+      trueOne.text,
+      statements
+        .filter((s) => !s.holds)
+        .map((s) => ({ label: s.text, feedback: s.feedback })),
+    ),
+  };
+}
+
 function orderDecimals(r: Random, axes?: Record<string, string>): Built {
+  if (axes?.kind === "table-statement") return orderDecimalTable(r);
   if (axes?.places === "hundredths") return orderHundredths(r);
   const items = randomDecimals(r);
   const sorted = items.slice().sort((a, b) => a.v - b.v);
@@ -2485,7 +2671,7 @@ function dotPlotThreshold(r: Random): Built {
   };
   return {
     variant: mode,
-    prompt: `${intro(n)} Each dot is one of the ${people}. How many of the ${people} had a ${measure} ${phrase}?`,
+    prompt: `${intro(n)} Each dot is one of the ${people}. How many of the ${people} had ${withArticle(measure)} ${phrase}?`,
     figure,
     answer: String(count),
     hint: `Decide which values count: those ${phrase}. Count the dots above each of those values, not just the values themselves.`,
@@ -2493,12 +2679,12 @@ function dotPlotThreshold(r: Random): Built {
       ...(matched.length === 1
         ? [
             `The only value ${phrase} is ${matched[0]}.`,
-            `There are ${count} dots above ${matched[0]}. So ${count} of the ${people} had a ${measure} ${phrase}.`,
+            `There are ${count} dots above ${matched[0]}. So ${count} of the ${people} had ${withArticle(measure)} ${phrase}.`,
           ]
         : [
             `The values ${phrase} are ${matched.slice(0, -1).join(", ")} and ${matched[matched.length - 1]}.`,
             `Count the dots above each: ${matched.map((v, i) => `${counts[i]} above ${v}`).join(", ")}.`,
-            `Add: ${counts.join(" + ")} = ${count}. So ${count} of the ${people} had a ${measure} ${phrase}.`,
+            `Add: ${counts.join(" + ")} = ${count}. So ${count} of the ${people} had ${withArticle(measure)} ${phrase}.`,
           ]),
     ],
   };
@@ -2630,7 +2816,7 @@ function moneyVocabulary(r: Random): Built {
     hint: `Compare the three amounts in each row. A fixed expense has the same amount every month, and a variable expense has amounts that differ.`,
     explanation: [
       `${target.name} is ${target.amounts.join(", ")} dollars in the three months, so it is ${wantVariable ? "different each month" : "the same each month"}.`,
-      `That makes ${target.name} a ${word} expense.`,
+      `That makes ${target.name} ${withArticle(word)} expense.`,
     ],
     choices: choicesFrom(
       r,
@@ -2906,7 +3092,7 @@ function experimentProbability(r: Random): Built {
     return {
       variant: "experimental",
       model: { colors, counts, i, j, trials },
-      prompt: `A bag has tiles of four colors. A tile is drawn, its color is recorded and it is put back, ${trials} times. The table shows the results. Based on the results, what is the experimental probability of drawing a ${colors[i]} tile or a ${colors[j]} tile? Give a fraction in simplest form.`,
+      prompt: `A bag has tiles of four colors. A tile is drawn, its color is recorded and it is put back, ${trials} times. The table shows the results. Based on the results, what is the experimental probability of drawing ${withArticle(colors[i])} tile or ${withArticle(colors[j])} tile? Give a fraction in simplest form.`,
       figure,
       answer: reduce(wanted, trials),
       fraction: true,
@@ -3132,10 +3318,21 @@ export function staarGapCase(templateId: string, seed: string) {
     templateId === "staar-order-decimals"
       ? chooseAxes(templateId, seed, orderDecimalAxes)
       : undefined;
+  const wordForm =
+    templateId === "staar-number-word-form"
+      ? chooseAxes(templateId, seed, wordFormAxes)
+      : undefined;
   for (let attempt = 0; attempt < 80; attempt++) {
     let draft: Built;
     try {
-      draft = build(r, places ?? sweep);
+      draft = build(
+        r,
+        places ??
+          sweep ??
+          (wordForm?.direction === "numeral-to-words"
+            ? { direction: "numeral-to-words" }
+            : undefined),
+      );
     } catch (error) {
       if (error instanceof Error && error.message.startsWith("Need three"))
         continue;
@@ -3143,11 +3340,31 @@ export function staarGapCase(templateId: string, seed: string) {
       throw error;
     }
     if (leaks(draft, draft.selects)) continue;
+    const recordedPlaces =
+      places == null
+        ? undefined
+        : {
+            ...(places.places === "hundredths"
+              ? { places: places.places }
+              : {}),
+            ...(places.kind !== "order" ? { kind: places.kind } : {}),
+          };
     const attached = sweep
       ? sweepVariant(draft.variant, sweep)
-      : places?.places === "hundredths"
-        ? { id: draft.variant, axes: axisRecord(places) }
-        : undefined;
+      : recordedPlaces && Object.keys(recordedPlaces).length
+        ? {
+            id:
+              places?.kind === "table-statement"
+                ? "table-statement"
+                : draft.variant,
+            axes: axisRecord(recordedPlaces),
+          }
+        : wordForm?.direction === "numeral-to-words"
+          ? {
+              id: "numeral-to-words",
+              axes: axisRecord({ direction: "numeral-to-words" }),
+            }
+          : undefined;
     return {
       variant: draft.variant,
       model: draft.model,

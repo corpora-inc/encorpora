@@ -1,0 +1,2799 @@
+{
+  "id": "absolute-value-affine-equation--sa",
+  "title": "Solving absolute-value equations",
+  "skill": "absolute-value-equations",
+  "teaches": [
+    "absolute-value-equation-formulate",
+    "absolute-value-direct-equation",
+    "absolute-value-transformed-equation",
+    "abs-equals-linear-unique",
+    "absolute-value-linear"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -3.9,
+          14.6,
+          3.5
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "E": [
+            14,
+            0
+          ],
+          "T": [
+            10,
+            1.95
+          ],
+          "D": [
+            10,
+            0
+          ],
+          "D1": [
+            10,
+            -2
+          ],
+          "D2": [
+            10,
+            -3.65
+          ],
+          "A": [
+            0,
+            0.3
+          ],
+          "B": [
+            13,
+            0.3
+          ],
+          "C": [
+            13,
+            1.5
+          ],
+          "F": [
+            0,
+            1.5
+          ],
+          "G": [
+            0,
+            -2.2
+          ],
+          "I": [
+            7,
+            -2.2
+          ],
+          "J": [
+            7,
+            -3.4
+          ],
+          "K": [
+            0,
+            -3.4
+          ],
+          "P": {
+            "on": "orbit",
+            "deg": 0
+          },
+          "Q": [
+            13,
+            1.95
+          ],
+          "Long": [
+            6.5,
+            0.9
+          ],
+          "Short": [
+            3.5,
+            -2.8
+          ],
+          "Ten": [
+            10,
+            0
+          ],
+          "Seven": [
+            7,
+            0
+          ],
+          "Thirteen": [
+            13,
+            0
+          ],
+          "U0": [
+            0,
+            0
+          ],
+          "V0": [
+            0,
+            -0.14
+          ],
+          "U1": [
+            1,
+            0
+          ],
+          "V1": [
+            1,
+            -0.14
+          ],
+          "U2": [
+            2,
+            0
+          ],
+          "V2": [
+            2,
+            -0.14
+          ],
+          "U3": [
+            3,
+            0
+          ],
+          "V3": [
+            3,
+            -0.14
+          ],
+          "U4": [
+            4,
+            0
+          ],
+          "V4": [
+            4,
+            -0.14
+          ],
+          "U5": [
+            5,
+            0
+          ],
+          "V5": [
+            5,
+            -0.14
+          ],
+          "U6": [
+            6,
+            0
+          ],
+          "V6": [
+            6,
+            -0.14
+          ],
+          "U7": [
+            7,
+            0
+          ],
+          "V7": [
+            7,
+            -0.14
+          ],
+          "U8": [
+            8,
+            0
+          ],
+          "V8": [
+            8,
+            -0.14
+          ],
+          "U9": [
+            9,
+            0
+          ],
+          "V9": [
+            9,
+            -0.14
+          ],
+          "U10": [
+            10,
+            0
+          ],
+          "V10": [
+            10,
+            -0.14
+          ],
+          "U11": [
+            11,
+            0
+          ],
+          "V11": [
+            11,
+            -0.14
+          ],
+          "U12": [
+            12,
+            0
+          ],
+          "V12": [
+            12,
+            -0.14
+          ],
+          "U13": [
+            13,
+            0
+          ],
+          "V13": [
+            13,
+            -0.14
+          ],
+          "U14": [
+            14,
+            0
+          ],
+          "V14": [
+            14,
+            -0.14
+          ]
+        },
+        "parts": [
+          {
+            "id": "ruler",
+            "seg": [
+              "O",
+              "E"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tick0",
+            "seg": [
+              "U0",
+              "V0"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tick1",
+            "seg": [
+              "U1",
+              "V1"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tick2",
+            "seg": [
+              "U2",
+              "V2"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tick3",
+            "seg": [
+              "U3",
+              "V3"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tick4",
+            "seg": [
+              "U4",
+              "V4"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tick5",
+            "seg": [
+              "U5",
+              "V5"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tick6",
+            "seg": [
+              "U6",
+              "V6"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tick7",
+            "seg": [
+              "U7",
+              "V7"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tick8",
+            "seg": [
+              "U8",
+              "V8"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tick9",
+            "seg": [
+              "U9",
+              "V9"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tick10",
+            "seg": [
+              "U10",
+              "V10"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tick11",
+            "seg": [
+              "U11",
+              "V11"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tick12",
+            "seg": [
+              "U12",
+              "V12"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tick13",
+            "seg": [
+              "U13",
+              "V13"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tick14",
+            "seg": [
+              "U14",
+              "V14"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "target",
+            "seg": [
+              "D",
+              "T"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "targetLow",
+            "seg": [
+              "D1",
+              "D2"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "long",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "F"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true
+          },
+          {
+            "id": "short",
+            "poly": [
+              "G",
+              "I",
+              "J",
+              "K"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true
+          },
+          {
+            "id": "orbit",
+            "circle": "T",
+            "r": 3
+          },
+          {
+            "id": "fixedGap",
+            "seg": [
+              "T",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "swing",
+            "seg": [
+              "T",
+              "P"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "pivot",
+            "dot": "T",
+            "ink": "ink",
+            "r": 8
+          },
+          {
+            "id": "longLabel",
+            "label": "13\\text{ cm}",
+            "at": "Long",
+            "size": "m",
+            "dir": "c"
+          },
+          {
+            "id": "shortLabel",
+            "label": "7\\text{ cm}",
+            "at": "Short",
+            "size": "m",
+            "dir": "c"
+          },
+          {
+            "id": "zero",
+            "label": "0",
+            "at": "O",
+            "size": "m",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "ten",
+            "label": "10",
+            "at": "Ten",
+            "size": "m",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "thirteen",
+            "label": "13",
+            "at": "Thirteen",
+            "size": "m",
+            "dir": "s"
+          },
+          {
+            "id": "seven",
+            "label": "7",
+            "at": "Seven",
+            "size": "m",
+            "dir": "s"
+          },
+          {
+            "id": "gapLabel",
+            "label": "3\\text{ cm}",
+            "at": "fixedGap",
+            "size": "m",
+            "dir": "n",
+            "ink": "gold"
+          },
+          {
+            "id": "leftGapLabel",
+            "label": "3\\text{ cm}",
+            "at": "swing",
+            "size": "m",
+            "dir": "n",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A strip should be ten centimeters long. It is off by exactly three centimeters. How long could it be?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How long is the strip?"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Target: }10\\text{ cm}",
+              "fresh": true,
+              "at": "ten"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Off by exactly }3\\text{ cm}",
+              "fresh": true,
+              "at": "off"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "target",
+                "targetLow"
+              ],
+              "at": "ten",
+              "until": "off"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three centimeters too long is thirteen.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "fixedGap",
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": "gapLabel",
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "long",
+                "longLabel",
+                "thirteen"
+              ],
+              "at": "thirteen"
+            },
+            {
+              "do": "write",
+              "tex": "13\\text{ cm: 3 too long}",
+              "fresh": true,
+              "at": "thirteen"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Is that the only length? Keep one end of the three-centimeter gap at ten, and swing the other end across.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "swing",
+                "pivot"
+              ],
+              "at": "Keep"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 180,
+              "at": "swing",
+              "dur": 1.6
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "It lands on seven. A seven-centimeter strip is three too short.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "seven",
+                "leftGapLabel"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": [
+                "short",
+                "shortLabel"
+              ],
+              "at": "strip"
+            },
+            {
+              "do": "write",
+              "tex": "7\\text{ cm: 3 too short}",
+              "fresh": true,
+              "at": "short"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two lengths fit: seven and thirteen.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "L\\;\\text{=}\\;7\\quad\\text{or}\\quad L\\;\\text{=}\\;13",
+              "fresh": true,
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "short",
+                "long"
+              ],
+              "at": "Two"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -2.4,
+          4.8,
+          3.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "R": [
+            3,
+            0
+          ],
+          "L": [
+            -3,
+            0
+          ],
+          "Name": [
+            0,
+            -1.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              -4,
+              4
+            ],
+            "step": 1,
+            "every": 1,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "right",
+            "seg": [
+              "O",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "left",
+            "seg": [
+              "O",
+              "L"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "r",
+            "dot": "R",
+            "ink": "blue",
+            "r": 8
+          },
+          {
+            "id": "l",
+            "dot": "L",
+            "ink": "warm",
+            "r": 8
+          },
+          {
+            "id": "name",
+            "label": "L-10",
+            "at": "Name",
+            "size": "m",
+            "dir": "c",
+            "start": true
+          },
+          {
+            "id": "pos",
+            "label": "13-10=3",
+            "at": "R",
+            "size": "m",
+            "dir": "n",
+            "ink": "blue"
+          },
+          {
+            "id": "neg",
+            "label": "7-10=-3",
+            "at": "L",
+            "size": "m",
+            "dir": "n",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Call the length *L*. *L* minus ten is how far *L* is from ten, with a sign: positive three for thirteen, negative three for seven.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "L-10",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r",
+                "pos"
+              ],
+              "at": "positive"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l",
+                "neg"
+              ],
+              "at": "negative"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Absolute value is distance from zero. Three and negative three are both three from zero, so both have absolute value three.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "right",
+              "at": "distance"
+            },
+            {
+              "do": "draw",
+              "target": "left",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "right",
+                "left"
+              ],
+              "at": "both"
+            },
+            {
+              "do": "write",
+              "tex": "|3|=3",
+              "fresh": true,
+              "at": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "|-3|=3",
+              "fresh": true,
+              "at": "negative"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the absolute value of *L* minus ten is the distance between *L* and ten. The strip says that distance is three.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "|L-10|=3",
+              "fresh": true,
+              "id": "stripEq",
+              "at": "absolute"
+            },
+            {
+              "do": "highlight",
+              "target": "name",
+              "at": "between",
+              "until": "strip"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "right",
+                "left"
+              ],
+              "at": "three"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Without the bars, *L* minus ten is three, or *L* minus ten is negative three.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "L-10=3",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r",
+                "pos"
+              ],
+              "at": "three",
+              "until": "or"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{or}\\quad L-10=-3",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "l",
+                "neg"
+              ],
+              "at": "negative"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add ten to both sides of each. *L* is thirteen or seven.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "L=13",
+              "fresh": true,
+              "at": "thirteen"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{or}\\quad L=7",
+              "fresh": true,
+              "at": "seven"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirteen and seven are the solutions. Together they are the solution set: every value that makes the equation true, and no others.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "pos",
+                "neg"
+              ],
+              "at": "Thirteen",
+              "until": "Together"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r",
+                "l"
+              ],
+              "at": "every"
+            },
+            {
+              "do": "term",
+              "word": "solution set",
+              "meaning": "Every value that makes the equation true, and no others.",
+              "at": "Together"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -9.5,
+          -2.9,
+          3.5,
+          2.2
+        ],
+        "points": {
+          "L": [
+            -8,
+            0
+          ],
+          "R": [
+            2,
+            0
+          ],
+          "P": [
+            -8,
+            0
+          ],
+          "Q": [
+            2,
+            0
+          ],
+          "Center": [
+            -3,
+            0
+          ],
+          "NL": [
+            -8,
+            -1.35
+          ],
+          "NR": [
+            2,
+            -1.35
+          ],
+          "NC": [
+            -3,
+            -1.35
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              -9,
+              3
+            ],
+            "step": 1,
+            "every": 2,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "fromLeft",
+            "seg": [
+              "L",
+              "P"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "fromRight",
+            "seg": [
+              "R",
+              "Q"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "left",
+            "dot": "L",
+            "ink": "blue",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "right",
+            "dot": "R",
+            "ink": "warm",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "center",
+            "dot": "Center",
+            "ink": "gold",
+            "r": 8
+          },
+          {
+            "id": "cl",
+            "label": "-3",
+            "at": "Center",
+            "size": "l",
+            "dir": "n",
+            "ink": "gold"
+          },
+          {
+            "id": "ld",
+            "dim": [
+              "NL",
+              "NC"
+            ],
+            "side": "s",
+            "tex": "5",
+            "ink": "blue"
+          },
+          {
+            "id": "rd",
+            "dim": [
+              "NC",
+              "NR"
+            ],
+            "side": "s",
+            "tex": "5",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now go the other way. Write an equation whose solutions are negative eight and two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{Solutions: }-8\\text{ and }2"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "left",
+                "right"
+              ],
+              "at": "negative"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "The center, *c*, is halfway between them: negative eight plus two, over two, is negative three.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "fromLeft",
+                "fromRight"
+              ],
+              "at": "halfway"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  -3,
+                  0
+                ],
+                "Q": [
+                  -3,
+                  0
+                ]
+              },
+              "at": "halfway",
+              "dur": 2
+            },
+            {
+              "do": "write",
+              "tex": "c=\\frac{-8+2}{2}=-3",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": [
+                "center",
+                "cl"
+              ],
+              "at": "three"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "The distance, *d*, from the center to each solution is five.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "ld",
+                "rd"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "d=2-(-3)=5",
+              "fresh": true,
+              "at": "five"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The distance from *x* to *c* is the absolute value of *x* minus *c*, and it must equal *d*.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Distance from $x$ to $c$ is $d$.",
+              "tone": "muted",
+              "at": "distance"
+            },
+            {
+              "do": "write",
+              "tex": "|x-c|=d",
+              "fresh": true,
+              "at": "absolute"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "center",
+                "cl"
+              ],
+              "at": "c",
+              "nth": 2,
+              "until": "d"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ld",
+                "rd"
+              ],
+              "at": "d"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put in negative three and five.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "|x-(-3)|=5",
+              "fresh": true,
+              "at": "Put"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtracting negative three is adding three.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "|x+3|=5",
+              "at": "adding"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: negative eight plus three is negative five, and two plus three is five. Both are five from zero.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\lvert-8+3\\rvert=\\lvert-5\\rvert=5",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "left",
+              "at": "eight",
+              "until": "two"
+            },
+            {
+              "do": "write",
+              "tex": "|2+3|=|5|=5",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "right",
+              "at": "two",
+              "until": "Both"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -0.6,
+          1,
+          0.7
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "L": [
+            -0.5,
+            0
+          ],
+          "R": [
+            0.5,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              -0.85,
+              0.85
+            ],
+            "step": 0.5,
+            "every": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "left",
+            "seg": [
+              "O",
+              "L"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "right",
+            "seg": [
+              "O",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "l",
+            "dot": "L",
+            "ink": "warm",
+            "r": 8
+          },
+          {
+            "id": "r",
+            "dot": "R",
+            "ink": "blue",
+            "r": 8
+          },
+          {
+            "id": "z",
+            "dot": "O",
+            "ink": "gold",
+            "r": 8
+          },
+          {
+            "id": "ll",
+            "label": "-\\tfrac12",
+            "at": "L",
+            "size": "m",
+            "dir": "n",
+            "ink": "warm"
+          },
+          {
+            "id": "rl",
+            "label": "\\tfrac12",
+            "at": "R",
+            "size": "m",
+            "dir": "n",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Absolute value of *x* equals one half asks which numbers are one half from zero. There is one on each side.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "|x|=\\tfrac12"
+            },
+            {
+              "do": "show",
+              "target": "z",
+              "at": "zero"
+            },
+            {
+              "do": "draw",
+              "target": "right",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "r",
+                "rl"
+              ],
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "left",
+              "at": "side"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l",
+                "ll"
+              ],
+              "at": "side"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *x* is negative one half or one half.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "x=-\\tfrac12\\quad\\text{or}\\quad x=\\tfrac12",
+              "at": "negative"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Shrink the distance to zero. The two points meet, so there is one solution: *x* equals zero.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "|x|=0"
+            },
+            {
+              "do": "show",
+              "target": [
+                "left",
+                "right",
+                "l",
+                "r"
+              ]
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ll",
+                "rl"
+              ],
+              "at": "Shrink"
+            },
+            {
+              "do": "move",
+              "points": {
+                "L": [
+                  0,
+                  0
+                ],
+                "R": [
+                  0,
+                  0
+                ]
+              },
+              "at": "Shrink",
+              "dur": 2
+            },
+            {
+              "do": "answer",
+              "tex": "x=0",
+              "at": "equals"
+            }
+          ],
+          "pause": 1.93
+        },
+        {
+          "speaker": "teacher",
+          "say": "Absolute value of *x* equals negative one half asks for a negative distance. A distance is never negative, so no number works.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "|x|=-\\tfrac12"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "left",
+                "right",
+                "l",
+                "r",
+                "z"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "|x|\\ge0",
+              "fresh": true,
+              "at": "never"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{No real solutions}",
+              "at": "no"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Call the inside of the bars *A*, and the other side *d*, once the bars are alone.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "|A|=d",
+              "label": "Any expression A inside the bars"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "This says *A* is *d* away from zero. If *d* is positive, two numbers are that far: *d* and negative *d*.",
+          "do": [
+            {
+              "do": "text",
+              "text": "$A$ is $d$ away from zero.",
+              "tone": "muted",
+              "at": "This"
+            },
+            {
+              "do": "write",
+              "tex": "d>0:\\quad A\\;\\text{=}\\;d\\ \\text{ or }\\ A\\;\\text{=}\\;{-d}",
+              "fresh": true,
+              "at": "positive"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "If *d* is zero, only zero is that far, so *A* is zero. If *d* is negative, nothing is a negative distance away: no solution.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "d\\;\\text{=}\\;0:\\quad A\\;\\text{=}\\;0",
+              "fresh": true,
+              "at": "If"
+            },
+            {
+              "do": "write",
+              "tex": "d<0:\\quad \\text{no solution}",
+              "fresh": true,
+              "at": "If",
+              "nth": 2
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Solve this. First get the bars alone.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "-2|2x-3|+4=-6"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Undo the plus four: subtract four from both sides.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "-2|2x-3|=-10",
+              "note": "-4",
+              "id": "m1",
+              "at": "subtract"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Undo the times negative two: divide both sides by negative two. The bars are alone.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "|2x-3|=5",
+              "note": "\\div(-2)",
+              "id": "m2",
+              "at": "divide"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five is positive, so the whole inside, two *x* minus three, is five or negative five.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2x-3=5\\quad\\text{or}\\quad 2x-3=-5",
+              "id": "m3",
+              "at": "inside"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Solve both cases the same way: add three to both sides, then divide both sides by two.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2x=8\\quad\\text{or}\\quad 2x=-2",
+              "note": "+3",
+              "id": "m4",
+              "at": "add"
+            },
+            {
+              "do": "write",
+              "tex": "x=4\\quad\\text{or}\\quad x=-1",
+              "note": "\\div2",
+              "id": "m5",
+              "at": "divide"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four and negative one are candidates: possible solutions. Check each in the original equation.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "-2|2(4)-3|+4",
+              "fresh": true,
+              "id": "m6",
+              "at": "Check"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "For four, the inside is two times four minus three: five.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=-2|5|+4",
+              "id": "m6b",
+              "at": "five"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative two times five, plus four, is negative six: the right side. True.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=-6\\ \\checkmark",
+              "id": "m6c",
+              "at": "six"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "For negative one, the inside is negative five. Its absolute value is also five.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "-2|2(-1)-3|+4",
+              "fresh": true,
+              "id": "m7",
+              "at": "For"
+            },
+            {
+              "do": "write",
+              "tex": "=-2\\lvert-5\\rvert+4",
+              "id": "m7b",
+              "at": "negative",
+              "nth": 2
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the left side is negative six again. True.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=-6\\ \\checkmark",
+              "id": "m7c",
+              "at": "six"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both make the equation true, so both are solutions.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "x=-1\\quad\\text{or}\\quad x=4",
+              "id": "m8",
+              "at": "Both"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here the bars are multiplied by zero. Getting the bars alone would mean dividing both sides by zero, and dividing by zero is not allowed. So simplify instead.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "0|x-3|+4=4"
+            },
+            {
+              "do": "text",
+              "text": "Bars alone would need $\\div 0$: not allowed.",
+              "tone": "muted",
+              "at": "dividing"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero times any number is zero, so the left side is four, whatever *x* is.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "0|x-3|+4=0+4",
+              "fresh": true,
+              "at": "Zero"
+            },
+            {
+              "do": "write",
+              "tex": "=4",
+              "at": "four"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four equals four is always true, so every real number is a solution.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "4=4\\ \\checkmark",
+              "fresh": true,
+              "at": "Four"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{All real numbers}",
+              "at": "every"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "A different case: here no *x* is left. Inside the bars is a plain number, negative six.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "4\\lvert-6\\rvert+9=37"
+            },
+            {
+              "do": "write",
+              "tex": "\\lvert-6\\rvert=6",
+              "fresh": true,
+              "at": "negative"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its absolute value is six. Four times six, plus nine, is thirty-three.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "4(6)+9=33",
+              "fresh": true,
+              "at": "Four"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty-three is not thirty-seven. With no *x* in it, that is false for every *x*, so no number works.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "33\\ne37",
+              "fresh": true,
+              "at": "Thirty-three"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{No real solutions}",
+              "at": "no",
+              "nth": 2
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Where are *f* and *g* equal? *f* of *x* is two times the absolute value of *x* minus five, plus one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Where are $f$ and $g$ equal?"
+            },
+            {
+              "do": "write",
+              "tex": "f(x)=2|x-5|+1",
+              "fresh": true,
+              "nth": 2,
+              "at": "f"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "*g* of *x* is four *x* minus seven.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "g(x)=4x-7",
+              "fresh": true,
+              "at": "g"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "*f* and *g* are equal at an *x* where both give the same output. So set the two rules equal.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2|x-5|+1=4x-7",
+              "fresh": true,
+              "at": "same"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Get the bars alone: subtract one from both sides, then divide both sides by two.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2|x-5|=4x-8",
+              "note": "-1",
+              "at": "subtract"
+            },
+            {
+              "do": "write",
+              "tex": "|x-5|=2x-4",
+              "note": "\\div2",
+              "at": "divide"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "The right side, two *x* minus four, contains *x*, so its sign is not known yet. Solve both cases; each gives only a candidate.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Right side contains $x$: solve both cases, then check.",
+              "tone": "muted",
+              "at": "contains"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "First case: *x* minus five equals two *x* minus four. Subtract *x* and add four to both sides: *x* is negative one.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "First"
+            },
+            {
+              "do": "header",
+              "tex": "|x-5|=2x-4",
+              "label": "Bars alone",
+              "at": "First"
+            },
+            {
+              "do": "write",
+              "tex": "x-5=2x-4",
+              "fresh": true,
+              "at": "First"
+            },
+            {
+              "do": "write",
+              "tex": "-1=x",
+              "note": "-x,\\ +4",
+              "at": "Subtract"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Second case: *x* minus five equals the opposite of the whole right side.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "x-5=-(2x-4)",
+              "fresh": true,
+              "at": "Second"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The opposite of two *x* minus four is negative two *x* plus four.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "x-5=-2x+4",
+              "at": "opposite"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add two *x* and five to both sides, then divide by three: *x* is three.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "3x=9",
+              "note": "+2x,\\ +5",
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "x=3",
+              "note": "\\div3",
+              "at": "divide"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "The candidates are negative one and three.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "x=-1\\quad\\text{or}\\quad x=3",
+              "fresh": true,
+              "at": "candidates"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -3.6,
+          -15.6,
+          8.8,
+          20.2
+        ],
+        "points": {
+          "S": [
+            3,
+            5
+          ],
+          "Fk": [
+            -1,
+            -11
+          ],
+          "Vt": [
+            -1,
+            13
+          ],
+          "X5": [
+            5,
+            1
+          ],
+          "R8": [
+            8.4,
+            7.8
+          ],
+          "Ext": [
+            -2,
+            -13
+          ],
+          "LV": [
+            7.9,
+            4.2
+          ],
+          "LG": [
+            5.6,
+            17.6
+          ],
+          "LS": [
+            3.55,
+            5.9
+          ],
+          "LF": [
+            -1.3,
+            -10.4
+          ],
+          "LT": [
+            -1.3,
+            12.6
+          ],
+          "LE": [
+            2.3,
+            -6.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "ystep": 2,
+            "yevery": 8,
+            "xrange": [
+              -3.2,
+              8.4
+            ],
+            "yrange": [
+              -14.8,
+              19.4
+            ],
+            "start": true
+          },
+          {
+            "id": "ext",
+            "seg": [
+              "X5",
+              "Ext"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "V",
+            "plot": "2abs(x-5)+1",
+            "from": -2.35,
+            "to": 8.4,
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "line",
+            "plot": "4x-7",
+            "from": -1.65,
+            "to": 6.3,
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "arm",
+            "seg": [
+              "X5",
+              "R8"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "lv",
+            "label": "\\ca{f}",
+            "at": "LV",
+            "size": "l",
+            "dir": "e",
+            "ink": "accent"
+          },
+          {
+            "id": "lg",
+            "label": "\\cv{g}",
+            "at": "LG",
+            "size": "l",
+            "dir": "w",
+            "ink": "violet"
+          },
+          {
+            "id": "lE",
+            "label": "\\cb{2(x-5)+1}",
+            "at": "LE",
+            "size": "m",
+            "dir": "se",
+            "ink": "blue"
+          },
+          {
+            "id": "dS",
+            "dot": "S",
+            "ink": "gold",
+            "r": 12
+          },
+          {
+            "id": "dV",
+            "dot": "Vt",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "dF",
+            "dot": "Fk",
+            "ink": "warm",
+            "r": 12
+          },
+          {
+            "id": "lS",
+            "label": "(3,\\,5)",
+            "at": "LS",
+            "size": "m",
+            "dir": "e",
+            "far": 0,
+            "ink": "gold"
+          },
+          {
+            "id": "lT",
+            "label": "(-1,\\,13)",
+            "at": "LT",
+            "size": "m",
+            "dir": "w",
+            "far": 0,
+            "ink": "accent"
+          },
+          {
+            "id": "lF",
+            "label": "(-1,\\,-11)",
+            "at": "LF",
+            "size": "m",
+            "dir": "w",
+            "far": 0,
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Check both in the original equation. Graph each side: *f* is a V, and *g* is a straight line.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "2|x-5|+1=4x-7",
+              "label": "Original equation"
+            },
+            {
+              "do": "draw",
+              "target": "V",
+              "at": "V"
+            },
+            {
+              "do": "show",
+              "target": "lv",
+              "at": "V"
+            },
+            {
+              "do": "draw",
+              "target": "line",
+              "at": "straight"
+            },
+            {
+              "do": "show",
+              "target": "lg",
+              "at": "straight"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check three. Three is two from five, so *f* is two times two, plus one: five. *g* is twelve minus seven: five.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "f(3)=2(2)+1=5",
+              "fresh": true,
+              "at": "f"
+            },
+            {
+              "do": "write",
+              "tex": "g(3)=12-7=5",
+              "fresh": true,
+              "at": "g"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both are five: the graphs cross here. Three is a solution.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dS",
+                "lS"
+              ],
+              "at": "cross"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check negative one. It is six from five, so *f* is two times six, plus one: thirteen.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "f(-1)=2(6)+1=13",
+              "fresh": true,
+              "at": "f"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dV",
+                "lT"
+              ],
+              "at": "thirteen"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "But *g* is negative four minus seven: negative eleven.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "g(-1)=-4-7=-11",
+              "fresh": true,
+              "at": "g"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dF",
+                "lF"
+              ],
+              "at": "eleven"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirteen is not negative eleven, so negative one fails.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "13\\ne-11",
+              "fresh": true,
+              "at": "Thirteen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dV",
+                "dF"
+              ],
+              "at": "fails"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The algebra gave two candidates, but the graphs cross only once. Where did negative one come from?",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dS",
+              "at": "once",
+              "until": "Where"
+            },
+            {
+              "do": "highlight",
+              "target": "dF",
+              "at": "negative"
+            }
+          ],
+          "pause": 2.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first case used *x* minus five without the bars. That matches the absolute value only when *x* is five or more: *f*'s right arm.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "|x-5|=\\cb{x-5}\\ \\text{if}\\ x\\ge5",
+              "fresh": true,
+              "at": "matches"
+            },
+            {
+              "do": "show",
+              "target": "arm",
+              "at": "right"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Continue that arm to the left, dashed. The line *g* meets the dashed arm at negative one, not the V.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "ext",
+              "at": "Continue",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "lE",
+              "at": "dashed"
+            },
+            {
+              "do": "highlight",
+              "target": "dF",
+              "at": "meets"
+            }
+          ],
+          "pause": 2.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So negative one is extraneous: it came from the algebra, but fails the original equation.",
+          "do": [
+            {
+              "do": "text",
+              "text": "$-1$ is extraneous: it fails the original equation.",
+              "at": "extraneous"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dF",
+                "lF"
+              ],
+              "at": "fails"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *f* and *g* are equal only at *x* equals three, where both are five.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "x=3",
+              "at": "only"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dS",
+                "lS"
+              ],
+              "at": "five"
+            }
+          ],
+          "pause": 1.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -1.6,
+          -1.6,
+          16.6,
+          11.6
+        ],
+        "points": {
+          "A": [
+            14,
+            9
+          ],
+          "Bp": [
+            2,
+            3
+          ],
+          "LV": [
+            9.5,
+            4.5
+          ],
+          "LG": [
+            10.5,
+            9.2
+          ],
+          "LA": [
+            14.3,
+            8.5
+          ],
+          "LB": [
+            3.4,
+            2.95
+          ],
+          "Vertex": [
+            5,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "ystep": 1,
+            "yevery": 2,
+            "xrange": [
+              -1,
+              16
+            ],
+            "yrange": [
+              -1,
+              11
+            ],
+            "start": true
+          },
+          {
+            "id": "V",
+            "plot": "abs(x-5)",
+            "from": 0.3,
+            "to": 15.9,
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "line",
+            "plot": "x/2+2",
+            "from": 0.3,
+            "to": 15.9,
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "lv",
+            "label": "\\ca{|x-5|}",
+            "at": "LV",
+            "size": "m",
+            "dir": "se",
+            "ink": "accent"
+          },
+          {
+            "id": "lg",
+            "label": "\\cv{\\tfrac{x}{2}+2}",
+            "at": "LG",
+            "size": "m",
+            "dir": "n",
+            "ink": "violet"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "gold",
+            "r": 12
+          },
+          {
+            "id": "dB",
+            "dot": "Bp",
+            "ink": "gold",
+            "r": 12
+          },
+          {
+            "id": "lA",
+            "label": "(14,\\,9)",
+            "at": "LA",
+            "size": "m",
+            "dir": "e",
+            "far": 0,
+            "ink": "gold"
+          },
+          {
+            "id": "lB",
+            "label": "(2,\\,3)",
+            "at": "LB",
+            "size": "m",
+            "dir": "e",
+            "far": 0,
+            "ink": "gold"
+          },
+          {
+            "id": "vertex",
+            "dot": "Vertex",
+            "ink": "accent",
+            "r": 12
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more. The right side, *x* over two, plus two, again contains *x*. Graph both sides.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "|x-5|=\\tfrac{x}{2}+2"
+            },
+            {
+              "do": "draw",
+              "target": "V",
+              "at": "Graph"
+            },
+            {
+              "do": "show",
+              "target": "lv",
+              "at": "Graph"
+            },
+            {
+              "do": "draw",
+              "target": "line",
+              "at": "sides"
+            },
+            {
+              "do": "show",
+              "target": "lg",
+              "at": "sides"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "First case: *x* minus five equals *x* over two, plus two. Subtract *x* over two and add five: *x* over two is seven, so *x* is fourteen.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "x-5=\\tfrac{x}{2}+2",
+              "fresh": true,
+              "at": "First"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{x}{2}=7",
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "x=14",
+              "at": "fourteen"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Second case: *x* minus five equals negative *x* over two, minus two. Add *x* over two and five: three *x* over two is three, so *x* is two.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "x-5=-\\tfrac{x}{2}-2",
+              "fresh": true,
+              "at": "Second"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{3x}{2}=3",
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "x=2",
+              "nth": 5,
+              "at": "two"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check both. Fourteen is nine from five, and seven plus two is nine. Two is three from five, and one plus two is three.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "|14-5|=9=\\tfrac{14}{2}+2",
+              "fresh": true,
+              "at": "Fourteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dA",
+                "lA"
+              ],
+              "at": "nine",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "|2-5|=3=\\tfrac{2}{2}+2",
+              "fresh": true,
+              "at": "Two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "dB",
+                "lB"
+              ],
+              "at": "three",
+              "nth": 2
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both are true, so both are solutions.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "x=2\\quad\\text{or}\\quad x=14",
+              "at": "Both"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The line is less steep than the V's arms and passes above the V's point, so it crosses each arm once: two crossings, two solutions.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "line",
+              "at": "less",
+              "until": "passes"
+            },
+            {
+              "do": "show",
+              "target": "vertex",
+              "at": "passes"
+            },
+            {
+              "do": "highlight",
+              "target": "vertex",
+              "at": "point",
+              "until": "so"
+            },
+            {
+              "do": "hide",
+              "target": "vertex",
+              "at": "so"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "crossings"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "When the bars can be got alone, the method has four steps.",
+          "do": [
+            {
+              "do": "overview",
+              "of": "m2",
+              "at": "method"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One: get the bars alone.",
+          "do": [
+            {
+              "do": "recap",
+              "text": "Get the bars alone.",
+              "marks": [
+                "m1",
+                "m2"
+              ],
+              "at": "One"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two: look at the other side. Positive, or containing *x*: two cases. Zero: one case. Negative: no solution.",
+          "do": [
+            {
+              "do": "recap",
+              "text": "Other side positive or containing $x$: two cases. Zero: one case. Negative: no solution.",
+              "marks": [
+                "m3"
+              ],
+              "at": "Positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three: solve each case.",
+          "do": [
+            {
+              "do": "recap",
+              "text": "Solve each case.",
+              "marks": [
+                "m4",
+                "m5"
+              ],
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four: check every candidate in the original equation, and keep the ones that make it true.",
+          "do": [
+            {
+              "do": "recap",
+              "text": "Check each candidate in the original equation. Keep the true ones.",
+              "marks": [
+                "m6",
+                "m6b",
+                "m6c",
+                "m7",
+                "m7b",
+                "m7c",
+                "m8"
+              ],
+              "at": "Four"
+            }
+          ],
+          "pause": 2.5
+        }
+      ]
+    }
+  ]
+}

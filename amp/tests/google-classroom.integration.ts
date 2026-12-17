@@ -49,9 +49,23 @@ function fakeGoogle(grantedScope: () => string) {
       assert.equal(url.searchParams.get("teacherId"), "me");
       assert.equal(url.searchParams.get("courseStates"), "ACTIVE");
       return void response.end(
-        JSON.stringify({ courses: [{ id: "c-1", name: "Period 2 Math" }] }),
+        JSON.stringify({
+          courses: [
+            { id: "c-1", name: "Period 2 Math" },
+            { id: "c-2", name: "Period 5 Math" },
+          ],
+        }),
       );
     }
+    if (url.pathname === "/v1/courses/c-2/students")
+      return void response.end(
+        JSON.stringify({
+          students: ["Iris", "Omar"].map((givenName) => ({
+            userId: `g-${givenName}`,
+            profile: { name: { givenName, familyName: "Fixture" } },
+          })),
+        }),
+      );
     if (url.pathname === "/v1/courses/c-1/students") {
       const second = url.searchParams.get("pageToken") === "p2";
       return void response.end(
@@ -217,7 +231,7 @@ test(
         // A forged state is refused; so is consent missing a scope.
         assert.match(
           String((await callback("wrong")).headers.location),
-          /google=failed/,
+          /\/import\/google-failed$/,
         );
         granted = CLASSROOM_SCOPES.slice(0, 2).join(" ");
         assert.match(
@@ -225,7 +239,7 @@ test(
             (await callback(target.searchParams.get("state")!)).headers
               .location,
           ),
-          /google=scopes/,
+          /\/import\/google-scopes$/,
         );
         assert.equal(
           (await get(`${base}/google-classroom`, head)).json().authorized,
@@ -236,7 +250,7 @@ test(
         assert.equal(done.statusCode, 302);
         assert.equal(
           done.headers.location,
-          `/school/${issued.orgId}/import?google=ready`,
+          `/school/${issued.orgId}/import/google-ready`,
         );
         assert.equal(
           (await get(`${base}/google-classroom`, head)).json().authorized,
@@ -258,6 +272,7 @@ test(
         const courses = await get(`${base}/google-classroom/courses`, head);
         assert.deepEqual(courses.json().courses, [
           { id: "c-1", name: "Period 2 Math" },
+          { id: "c-2", name: "Period 5 Math" },
         ]);
         const found = await post(`${base}/google-classroom/students`, head, {
           courseId: "c-1",
@@ -321,6 +336,67 @@ test(
         [source],
       );
       assert.equal(classes.rows[0].n, 1);
+    });
+
+    await t.test("a class's own teacher imports into that class", async () => {
+      const klass = await schools.createClass(issued.orgId, {
+        name: "Homeroom 7B",
+        courseBands: [],
+      });
+      const other = await schools.createClass(issued.orgId, {
+        name: "Homeroom 7C",
+        courseBands: [],
+      });
+      const person = await schools.addStaff({
+        orgId: issued.orgId,
+        role: "teacher",
+        givenName: "Ravi",
+        familyName: "Teller",
+        accountId: "amp|teacher",
+      });
+      await schools.transaction((client) =>
+        schools.enroll(client, klass.id, person.personId, "teacher", day(0)),
+      );
+      const own = `/api/v1/school/classes/${klass.id}`;
+      const teacher = "amp|teacher";
+      // Not the school's import, and not a class they don't teach.
+      for (const path of [
+        `${base}/google-classroom`,
+        `/api/v1/school/classes/${other.id}/google-classroom`,
+      ])
+        assert.ok((await get(path, teacher)).statusCode >= 403, path);
+      assert.equal(
+        (await get(`${own}/google-classroom`, teacher)).json().enabled,
+        true,
+      );
+      const start = await post(`${own}/google-classroom/authorize`, teacher);
+      assert.equal(start.statusCode, 200, start.body);
+      const state = new URL(start.json().url).searchParams.get("state")!;
+      const done = await get(
+        `/api/v1/school/google-classroom/callback?code=abc&state=${state}`,
+        teacher,
+        { cookie: String(start.headers["set-cookie"]).split(";")[0]! },
+      );
+      assert.equal(
+        done.headers.location,
+        `/school/${issued.orgId}/classes/${klass.id}/import/google-ready`,
+      );
+      const found = (
+        await post(`${own}/google-classroom/students`, teacher, {
+          courseId: "c-2",
+        })
+      ).json();
+      const body = { source: found.source, rows: found.rows };
+      const applied = await post(`${own}/roster/apply`, teacher, {
+        ...body,
+        resolutions: {},
+      });
+      assert.equal(applied.statusCode, 200, applied.body);
+      const enrolled = await db.query(
+        "SELECT count(*)::int AS n FROM amp_enrollments WHERE class_id=$1 AND role='student'",
+        [klass.id],
+      );
+      assert.equal(enrolled.rows[0].n, 2, applied.body);
     });
 
     await t.test(

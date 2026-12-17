@@ -1,0 +1,7445 @@
+{
+  "id": "combine-like-coefficient--sc",
+  "title": "Expanding and factoring keep the amount the same",
+  "skill": "linear-expressions",
+  "teaches": [
+    "percent-change-multiplier-form",
+    "expression-form-insight",
+    "expression-form-two-part"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          0.3,
+          6.8,
+          6.0
+        ],
+        "points": {
+          "C11": [
+            -0.3,
+            4.1
+          ],
+          "C12": [
+            5.3,
+            4.1
+          ],
+          "C13": [
+            5.3,
+            5.7
+          ],
+          "C14": [
+            -0.3,
+            5.7
+          ],
+          "C21": [
+            -0.3,
+            2.3
+          ],
+          "C22": [
+            5.3,
+            2.3
+          ],
+          "C23": [
+            5.3,
+            3.9
+          ],
+          "C24": [
+            -0.3,
+            3.9
+          ],
+          "C31": [
+            -0.3,
+            0.5
+          ],
+          "C32": [
+            5.3,
+            0.5
+          ],
+          "C33": [
+            5.3,
+            2.1
+          ],
+          "C34": [
+            -0.3,
+            2.1
+          ],
+          "B11": [
+            0,
+            4.4
+          ],
+          "B12": [
+            2.6,
+            4.4
+          ],
+          "B13": [
+            2.6,
+            5.4
+          ],
+          "B14": [
+            0,
+            5.4
+          ],
+          "B1l": [
+            1.3,
+            4.9
+          ],
+          "B21": [
+            0,
+            2.6
+          ],
+          "B22": [
+            2.6,
+            2.6
+          ],
+          "B23": [
+            2.6,
+            3.6
+          ],
+          "B24": [
+            0,
+            3.6
+          ],
+          "B2l": [
+            1.3,
+            3.1
+          ],
+          "B31": [
+            0,
+            0.8
+          ],
+          "B32": [
+            2.6,
+            0.8
+          ],
+          "B33": [
+            2.6,
+            1.8
+          ],
+          "B34": [
+            0,
+            1.8
+          ],
+          "B3l": [
+            1.3,
+            1.3
+          ],
+          "P11": [
+            2.8,
+            4.4
+          ],
+          "P12": [
+            3.8,
+            4.4
+          ],
+          "P13": [
+            3.8,
+            5.4
+          ],
+          "P14": [
+            2.8,
+            5.4
+          ],
+          "P1l": [
+            3.3,
+            4.9
+          ],
+          "P21": [
+            2.8,
+            2.6
+          ],
+          "P22": [
+            3.8,
+            2.6
+          ],
+          "P23": [
+            3.8,
+            3.6
+          ],
+          "P24": [
+            2.8,
+            3.6
+          ],
+          "P2l": [
+            3.3,
+            3.1
+          ],
+          "P31": [
+            2.8,
+            0.8
+          ],
+          "P32": [
+            3.8,
+            0.8
+          ],
+          "P33": [
+            3.8,
+            1.8
+          ],
+          "P34": [
+            2.8,
+            1.8
+          ],
+          "P3l": [
+            3.3,
+            1.3
+          ],
+          "Q11": [
+            4,
+            4.4
+          ],
+          "Q12": [
+            5,
+            4.4
+          ],
+          "Q13": [
+            5,
+            5.4
+          ],
+          "Q14": [
+            4,
+            5.4
+          ],
+          "Q1l": [
+            4.5,
+            4.9
+          ],
+          "Q21": [
+            4,
+            2.6
+          ],
+          "Q22": [
+            5,
+            2.6
+          ],
+          "Q23": [
+            5,
+            3.6
+          ],
+          "Q24": [
+            4,
+            3.6
+          ],
+          "Q2l": [
+            4.5,
+            3.1
+          ],
+          "Q31": [
+            4,
+            0.8
+          ],
+          "Q32": [
+            5,
+            0.8
+          ],
+          "Q33": [
+            5,
+            1.8
+          ],
+          "Q34": [
+            4,
+            1.8
+          ],
+          "Q3l": [
+            4.5,
+            1.3
+          ],
+          "L3x": [
+            0.0,
+            1.0
+          ],
+          "Lpl": [
+            2.8,
+            3.1
+          ],
+          "L6": [
+            5.3,
+            1.0
+          ],
+          "G1": [
+            0,
+            5.4
+          ],
+          "G2": [
+            0,
+            3.6
+          ],
+          "G3": [
+            0,
+            1.8
+          ],
+          "N1l": [
+            1.3,
+            4.9
+          ],
+          "N2l": [
+            1.3,
+            3.1
+          ],
+          "N3l": [
+            1.3,
+            1.3
+          ],
+          "Nb1": [
+            -0.6,
+            -0.6
+          ],
+          "Nb2": [
+            -0.6,
+            5.7
+          ],
+          "Nts": [
+            2.5,
+            6.3
+          ],
+          "Ndots": [
+            2.5,
+            -0.15
+          ]
+        },
+        "parts": [
+          {
+            "id": "card1",
+            "poly": [
+              "C11",
+              "C12",
+              "C13",
+              "C14"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "card2",
+            "poly": [
+              "C21",
+              "C22",
+              "C23",
+              "C24"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "card3",
+            "poly": [
+              "C31",
+              "C32",
+              "C33",
+              "C34"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "x1",
+            "poly": [
+              "B11",
+              "B12",
+              "B13",
+              "B14"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "group": "X1"
+          },
+          {
+            "id": "x1l",
+            "label": "x",
+            "at": "B1l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "group": "X1"
+          },
+          {
+            "id": "x2",
+            "poly": [
+              "B21",
+              "B22",
+              "B23",
+              "B24"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "group": "X2"
+          },
+          {
+            "id": "x2l",
+            "label": "x",
+            "at": "B2l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "group": "X2"
+          },
+          {
+            "id": "x3",
+            "poly": [
+              "B31",
+              "B32",
+              "B33",
+              "B34"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "group": "X3"
+          },
+          {
+            "id": "x3l",
+            "label": "x",
+            "at": "B3l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "group": "X3"
+          },
+          {
+            "id": "p1l",
+            "label": "20",
+            "at": "N1l",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "p2l",
+            "label": "20",
+            "at": "N2l",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "p3l",
+            "label": "20",
+            "at": "N3l",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "ua1",
+            "poly": [
+              "P11",
+              "P12",
+              "P13",
+              "P14"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "A1"
+          },
+          {
+            "id": "ua1l",
+            "label": "1",
+            "at": "P1l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "A1"
+          },
+          {
+            "id": "ua2",
+            "poly": [
+              "P21",
+              "P22",
+              "P23",
+              "P24"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "A2"
+          },
+          {
+            "id": "ua2l",
+            "label": "1",
+            "at": "P2l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "A2"
+          },
+          {
+            "id": "ua3",
+            "poly": [
+              "P31",
+              "P32",
+              "P33",
+              "P34"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "A3"
+          },
+          {
+            "id": "ua3l",
+            "label": "1",
+            "at": "P3l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "A3"
+          },
+          {
+            "id": "ub1",
+            "poly": [
+              "Q11",
+              "Q12",
+              "Q13",
+              "Q14"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "U1"
+          },
+          {
+            "id": "ub1l",
+            "label": "1",
+            "at": "Q1l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "U1"
+          },
+          {
+            "id": "ub2",
+            "poly": [
+              "Q21",
+              "Q22",
+              "Q23",
+              "Q24"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "U2"
+          },
+          {
+            "id": "ub2l",
+            "label": "1",
+            "at": "Q2l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "U2"
+          },
+          {
+            "id": "ub3",
+            "poly": [
+              "Q31",
+              "Q32",
+              "Q33",
+              "Q34"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "U3"
+          },
+          {
+            "id": "ub3l",
+            "label": "1",
+            "at": "Q3l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "U3"
+          },
+          {
+            "id": "lab3x",
+            "label": "3x",
+            "at": "L3x",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "labpl",
+            "label": "+",
+            "at": "Lpl",
+            "dir": "c",
+            "size": "l",
+            "flies": true
+          },
+          {
+            "id": "lab6",
+            "label": "6",
+            "at": "L6",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "g1",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "G1",
+            "size": 1,
+            "fill": "none",
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "g2",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "G2",
+            "size": 1,
+            "fill": "none",
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "g3",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "G3",
+            "size": 1,
+            "fill": "none",
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "nrows",
+            "dim": [
+              "Nb1",
+              "Nb2"
+            ],
+            "side": "w",
+            "tex": "n\\text{ tickets}",
+            "ink": "muted"
+          },
+          {
+            "id": "nts",
+            "label": "\\text{bars not to scale}",
+            "at": "Nts",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "ndots",
+            "label": "\\vdots",
+            "at": "Ndots",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Each of three tickets costs *x* dollars, plus its own two dollar fee. What is the total cost?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Write the total cost of three tickets."
+            },
+            {
+              "do": "problem",
+              "text": "Each of three tickets costs $x$ dollars plus its own 2-dollar fee. Write an expression for the total cost."
+            },
+            {
+              "do": "show",
+              "target": [
+                "card1",
+                "X1",
+                "A1",
+                "U1"
+              ],
+              "at": "Each"
+            },
+            {
+              "do": "show",
+              "target": [
+                "card2",
+                "X2",
+                "A2",
+                "U2"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "card3",
+                "X3",
+                "A3",
+                "U3"
+              ],
+              "at": "tickets"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x1",
+                "x2",
+                "x3"
+              ],
+              "at": "x",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ua1",
+                "ub1",
+                "ua2",
+                "ub2",
+                "ua3",
+                "ub3"
+              ],
+              "at": "fee",
+              "until": "total"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "total"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each row is one ticket: a blue bar for the price, *x*, and two gold squares, one dollar each, for the fee.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "card1",
+              "at": "row",
+              "until": "blue"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x1",
+                "x2",
+                "x3"
+              ],
+              "at": "blue",
+              "until": "gold"
+            },
+            {
+              "do": "text",
+              "text": "Blue bar: the price, $x$ dollars.",
+              "at": "price"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ua1",
+                "ub1",
+                "ua2",
+                "ub2",
+                "ua3",
+                "ub3"
+              ],
+              "at": "gold"
+            },
+            {
+              "do": "text",
+              "text": "Gold square: 1 dollar of fee. Each ticket has 2.",
+              "at": "fee"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One ticket costs *x* plus two. Three tickets are three equal groups: three times *x* plus two.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "card1",
+              "at": "One",
+              "until": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "equal"
+            },
+            {
+              "do": "write",
+              "tex": "3(x+2)",
+              "at": "times"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*x* is a variable: a letter that stands for a number. The whole thing is an expression: it names the total cost.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3(x+2)",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x1",
+                "x2",
+                "x3"
+              ],
+              "at": "variable",
+              "until": "whole"
+            },
+            {
+              "do": "term",
+              "word": "variable",
+              "meaning": "A letter that stands for a number.",
+              "at": "variable"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "whole"
+            },
+            {
+              "do": "term",
+              "word": "expression",
+              "meaning": "Numbers, letters and operations that name an amount.",
+              "at": "expression"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*x* plus two is a sum of two terms, and the two is a constant: it never changes. The three is a factor: it multiplies the group.",
+          "pause": 1.31,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "card1",
+              "at": "sum",
+              "until": "constant"
+            },
+            {
+              "do": "term",
+              "word": "term",
+              "meaning": "One part of a sum, joined to the rest by $+$ or $-$.",
+              "at": "terms"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ua1",
+                "ub1"
+              ],
+              "at": "constant",
+              "until": "factor"
+            },
+            {
+              "do": "term",
+              "word": "constant",
+              "meaning": "A term with no variable. Its value never changes.",
+              "at": "constant"
+            },
+            {
+              "do": "term",
+              "word": "factor",
+              "meaning": "One of the numbers or expressions being multiplied.",
+              "at": "factor"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "multiplies"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now open the rows. Every price bar slides into one collection, and every dollar square into another.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3(x+2)",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "open"
+            },
+            {
+              "do": "slide",
+              "target": "X1",
+              "by": [
+                -1.3,
+                -0.8
+              ],
+              "at": "price"
+            },
+            {
+              "do": "slide",
+              "target": "X2",
+              "by": [
+                -1.3,
+                0
+              ],
+              "at": "price"
+            },
+            {
+              "do": "slide",
+              "target": "X3",
+              "by": [
+                -1.3,
+                0.8
+              ],
+              "at": "price"
+            },
+            {
+              "do": "slide",
+              "target": "A1",
+              "by": [
+                1.5,
+                -0.8
+              ],
+              "at": "dollar"
+            },
+            {
+              "do": "slide",
+              "target": "A2",
+              "by": [
+                1.5,
+                0
+              ],
+              "at": "dollar"
+            },
+            {
+              "do": "slide",
+              "target": "A3",
+              "by": [
+                1.5,
+                0.8
+              ],
+              "at": "dollar"
+            },
+            {
+              "do": "slide",
+              "target": "U1",
+              "by": [
+                1.3,
+                -0.8
+              ],
+              "at": "dollar"
+            },
+            {
+              "do": "slide",
+              "target": "U2",
+              "by": [
+                1.3,
+                0
+              ],
+              "at": "dollar"
+            },
+            {
+              "do": "slide",
+              "target": "U3",
+              "by": [
+                1.3,
+                0.8
+              ],
+              "at": "dollar"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bars join bars, and squares join squares, because only pieces of the same kind add up: three *x* plus six.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "show",
+              "target": "lab3x",
+              "at": "Bars"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x1",
+                "x2",
+                "x3"
+              ],
+              "at": "Bars",
+              "until": "squares"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ua1",
+                "ub1",
+                "ua2",
+                "ub2",
+                "ua3",
+                "ub3"
+              ],
+              "at": "squares",
+              "until": "because"
+            },
+            {
+              "do": "show",
+              "target": [
+                "labpl",
+                "lab6"
+              ],
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is expanding, the distributive property: multiply every term inside the parentheses by the factor outside. Three times *x* is three *x*. Three times two is six.",
+          "pause": 1.78,
+          "do": [
+            {
+              "do": "term",
+              "word": "expanding",
+              "meaning": "Multiply every term inside the parentheses by the factor outside: the distributive property.",
+              "at": "expanding"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x1",
+                "x2",
+                "x3",
+                "ua1",
+                "ub1",
+                "ua2",
+                "ub2",
+                "ua3",
+                "ub3"
+              ],
+              "at": "every",
+              "until": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "3(x+2) = 3\\cdot x + 3\\cdot 2",
+              "at": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x1",
+                "x2",
+                "x3"
+              ],
+              "at": "Three",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ua1",
+                "ub1",
+                "ua2",
+                "ub2",
+                "ua3",
+                "ub3"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "= 3x + 6",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In three *x*, the three is the coefficient: the number that multiplies *x*.",
+          "pause": 0.88,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3(x+2) = 3x + 6",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lab3x",
+                "x1",
+                "x2",
+                "x3"
+              ],
+              "at": "coefficient"
+            },
+            {
+              "do": "term",
+              "word": "coefficient",
+              "meaning": "The number that multiplies a variable, with its sign.",
+              "at": "coefficient"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now run it backward. The six squares pair up, and each pair returns to a price bar: three equal groups again.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3x + 6",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lab3x",
+                "labpl",
+                "lab6"
+              ],
+              "at": "backward"
+            },
+            {
+              "do": "slide",
+              "target": "A1",
+              "by": [
+                -1.5,
+                0.8
+              ],
+              "at": "pair"
+            },
+            {
+              "do": "slide",
+              "target": "A2",
+              "by": [
+                -1.5,
+                0
+              ],
+              "at": "pair"
+            },
+            {
+              "do": "slide",
+              "target": "A3",
+              "by": [
+                -1.5,
+                -0.8
+              ],
+              "at": "pair"
+            },
+            {
+              "do": "slide",
+              "target": "U1",
+              "by": [
+                -1.3,
+                0.8
+              ],
+              "at": "pair"
+            },
+            {
+              "do": "slide",
+              "target": "U2",
+              "by": [
+                -1.3,
+                0
+              ],
+              "at": "pair"
+            },
+            {
+              "do": "slide",
+              "target": "U3",
+              "by": [
+                -1.3,
+                -0.8
+              ],
+              "at": "pair"
+            },
+            {
+              "do": "slide",
+              "target": "X1",
+              "by": [
+                1.3,
+                0.8
+              ],
+              "at": "returns"
+            },
+            {
+              "do": "slide",
+              "target": "X2",
+              "by": [
+                1.3,
+                0
+              ],
+              "at": "returns"
+            },
+            {
+              "do": "slide",
+              "target": "X3",
+              "by": [
+                1.3,
+                -0.8
+              ],
+              "at": "returns"
+            },
+            {
+              "do": "show",
+              "target": [
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "groups"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is factoring: find a factor every term shares, and write it outside the parentheses. Divide each term by three: three *x* gives *x*, and six gives two.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "term",
+              "word": "factoring",
+              "meaning": "Find a factor every term shares and write it outside the parentheses.",
+              "at": "factoring"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "outside",
+              "until": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "3x \\div 3 = x",
+              "at": "gives"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x1",
+                "x2",
+                "x3"
+              ],
+              "at": "gives",
+              "until": "six"
+            },
+            {
+              "do": "write",
+              "tex": "6 \\div 3 = 2",
+              "fresh": true,
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ua1",
+                "ub1",
+                "ua2",
+                "ub2",
+                "ua3",
+                "ub3"
+              ],
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So three *x* plus six equals three times *x* plus two: prices plus fees, or three equal purchases.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3x + 6 = 3(x+2)",
+              "fresh": true,
+              "at": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x1",
+                "x2",
+                "x3"
+              ],
+              "at": "prices",
+              "until": "fees"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ua1",
+                "ub1",
+                "ua2",
+                "ub2",
+                "ua3",
+                "ub3"
+              ],
+              "at": "fees",
+              "until": "or"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "purchases"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now raise the price: open the rows and stretch every bar. The six dollar squares do not move.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3(x+2) = 3x + 6",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "open"
+            },
+            {
+              "do": "slide",
+              "target": "X1",
+              "by": [
+                -1.3,
+                -0.8
+              ],
+              "at": "open"
+            },
+            {
+              "do": "slide",
+              "target": "X2",
+              "by": [
+                -1.3,
+                0
+              ],
+              "at": "open"
+            },
+            {
+              "do": "slide",
+              "target": "X3",
+              "by": [
+                -1.3,
+                0.8
+              ],
+              "at": "open"
+            },
+            {
+              "do": "slide",
+              "target": "A1",
+              "by": [
+                1.5,
+                -0.8
+              ],
+              "at": "open"
+            },
+            {
+              "do": "slide",
+              "target": "A2",
+              "by": [
+                1.5,
+                0
+              ],
+              "at": "open"
+            },
+            {
+              "do": "slide",
+              "target": "A3",
+              "by": [
+                1.5,
+                0.8
+              ],
+              "at": "open"
+            },
+            {
+              "do": "slide",
+              "target": "U1",
+              "by": [
+                1.3,
+                -0.8
+              ],
+              "at": "open"
+            },
+            {
+              "do": "slide",
+              "target": "U2",
+              "by": [
+                1.3,
+                0
+              ],
+              "at": "open"
+            },
+            {
+              "do": "slide",
+              "target": "U3",
+              "by": [
+                1.3,
+                0.8
+              ],
+              "at": "open"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lab3x",
+                "labpl",
+                "lab6"
+              ],
+              "at": "rows"
+            },
+            {
+              "do": "move",
+              "at": "stretch",
+              "points": {
+                "B12": [
+                  4,
+                  4.4
+                ],
+                "B13": [
+                  4,
+                  5.4
+                ],
+                "B1l": [
+                  2,
+                  4.9
+                ],
+                "B22": [
+                  4,
+                  2.6
+                ],
+                "B23": [
+                  4,
+                  3.6
+                ],
+                "B2l": [
+                  2,
+                  3.1
+                ],
+                "B32": [
+                  4,
+                  0.8
+                ],
+                "B33": [
+                  4,
+                  1.8
+                ],
+                "B3l": [
+                  2,
+                  1.3
+                ],
+                "L3x": [
+                  0.7,
+                  1.0
+                ],
+                "Lpl": [
+                  3.5,
+                  3.1
+                ],
+                "C11": [
+                  -1.0,
+                  4.1
+                ],
+                "C14": [
+                  -1.0,
+                  5.7
+                ],
+                "C21": [
+                  -1.0,
+                  2.3
+                ],
+                "C24": [
+                  -1.0,
+                  3.9
+                ],
+                "C31": [
+                  -1.0,
+                  0.5
+                ],
+                "C34": [
+                  -1.0,
+                  2.1
+                ],
+                "C12": [
+                  6.0,
+                  4.1
+                ],
+                "C13": [
+                  6.0,
+                  5.7
+                ],
+                "C22": [
+                  6.0,
+                  2.3
+                ],
+                "C23": [
+                  6.0,
+                  3.9
+                ],
+                "C32": [
+                  6.0,
+                  0.5
+                ],
+                "C33": [
+                  6.0,
+                  2.1
+                ],
+                "G1": [
+                  -0.7,
+                  5.4
+                ],
+                "G2": [
+                  -0.7,
+                  3.6
+                ],
+                "G3": [
+                  -0.7,
+                  1.8
+                ]
+              }
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ua1",
+                "ub1",
+                "ua2",
+                "ub2",
+                "ua3",
+                "ub3"
+              ],
+              "at": "squares"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Regroup. Each pair of squares still fits beside a bar. The two forms match for every value of *x*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lab3x",
+                "labpl",
+                "lab6"
+              ],
+              "at": "Regroup"
+            },
+            {
+              "do": "slide",
+              "target": "X1",
+              "by": [
+                0.6,
+                0.8
+              ],
+              "at": "Regroup"
+            },
+            {
+              "do": "slide",
+              "target": "X2",
+              "by": [
+                0.6,
+                0
+              ],
+              "at": "Regroup"
+            },
+            {
+              "do": "slide",
+              "target": "X3",
+              "by": [
+                0.6,
+                -0.8
+              ],
+              "at": "Regroup"
+            },
+            {
+              "do": "slide",
+              "target": "A1",
+              "by": [
+                -0.8,
+                0.8
+              ],
+              "at": "Regroup"
+            },
+            {
+              "do": "slide",
+              "target": "A2",
+              "by": [
+                -0.8,
+                0
+              ],
+              "at": "Regroup"
+            },
+            {
+              "do": "slide",
+              "target": "A3",
+              "by": [
+                -0.8,
+                -0.8
+              ],
+              "at": "Regroup"
+            },
+            {
+              "do": "slide",
+              "target": "U1",
+              "by": [
+                -0.6,
+                0.8
+              ],
+              "at": "Regroup"
+            },
+            {
+              "do": "slide",
+              "target": "U2",
+              "by": [
+                -0.6,
+                0
+              ],
+              "at": "Regroup"
+            },
+            {
+              "do": "slide",
+              "target": "U3",
+              "by": [
+                -0.6,
+                -0.8
+              ],
+              "at": "Regroup"
+            },
+            {
+              "do": "show",
+              "target": [
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "fits"
+            },
+            {
+              "do": "text",
+              "text": "The price changed. The two forms still match.",
+              "at": "match"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check one value: a price of four dollars, four squares long.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "x = 4",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x1",
+                "x2",
+                "x3"
+              ],
+              "at": "four",
+              "until": "long"
+            },
+            {
+              "do": "show",
+              "target": [
+                "g1",
+                "g2",
+                "g3"
+              ],
+              "at": "squares"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "x1l",
+                "x2l",
+                "x3l"
+              ],
+              "at": "squares"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Grouped, parentheses come first: four plus two is six, and three times six is eighteen.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3(4+2) = 3\\cdot 6 = 18",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "card1",
+              "at": "four",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Expanded, multiply before adding: three times four is twelve, plus six is eighteen.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3\\cdot 4 + 6 = 12 + 6 = 18",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x1",
+                "x2",
+                "x3"
+              ],
+              "at": "twelve",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ua1",
+                "ub1",
+                "ua2",
+                "ub2",
+                "ua3",
+                "ub3"
+              ],
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both are eighteen. One value checks the equality; regrouping the pieces shows why it is always true.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "Both",
+              "until": "regrouping"
+            },
+            {
+              "do": "answer",
+              "tex": "3(x+2) = 3x + 6",
+              "at": "regrouping"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          0.9,
+          7.4,
+          6.2
+        ],
+        "points": {
+          "W11": [
+            0.75,
+            3.6
+          ],
+          "W12": [
+            3.35,
+            3.6
+          ],
+          "W13": [
+            3.35,
+            4.6
+          ],
+          "W14": [
+            0.75,
+            4.6
+          ],
+          "W1l": [
+            2.05,
+            4.1
+          ],
+          "W21": [
+            0.75,
+            2.6
+          ],
+          "W22": [
+            3.35,
+            2.6
+          ],
+          "W23": [
+            3.35,
+            3.6
+          ],
+          "W24": [
+            0.75,
+            3.6
+          ],
+          "W2l": [
+            2.05,
+            3.1
+          ],
+          "W31": [
+            0.75,
+            1.6
+          ],
+          "W32": [
+            3.35,
+            1.6
+          ],
+          "W33": [
+            3.35,
+            2.6
+          ],
+          "W34": [
+            0.75,
+            2.6
+          ],
+          "W3l": [
+            2.05,
+            2.1
+          ],
+          "H11": [
+            0.75,
+            3.6
+          ],
+          "H12": [
+            2.05,
+            3.6
+          ],
+          "H13": [
+            2.05,
+            4.6
+          ],
+          "H14": [
+            0.75,
+            4.6
+          ],
+          "H1l": [
+            1.4,
+            4.1
+          ],
+          "H21": [
+            0.75,
+            2.6
+          ],
+          "H22": [
+            2.05,
+            2.6
+          ],
+          "H23": [
+            2.05,
+            3.6
+          ],
+          "H24": [
+            0.75,
+            3.6
+          ],
+          "H2l": [
+            1.4,
+            3.1
+          ],
+          "H31": [
+            0.75,
+            1.6
+          ],
+          "H32": [
+            2.05,
+            1.6
+          ],
+          "H33": [
+            2.05,
+            2.6
+          ],
+          "H34": [
+            0.75,
+            2.6
+          ],
+          "H3l": [
+            1.4,
+            2.1
+          ],
+          "K11": [
+            2.05,
+            3.6
+          ],
+          "K12": [
+            3.35,
+            3.6
+          ],
+          "K13": [
+            3.35,
+            4.6
+          ],
+          "K14": [
+            2.05,
+            4.6
+          ],
+          "K1l": [
+            2.7,
+            4.1
+          ],
+          "K21": [
+            2.05,
+            2.6
+          ],
+          "K22": [
+            3.35,
+            2.6
+          ],
+          "K23": [
+            3.35,
+            3.6
+          ],
+          "K24": [
+            2.05,
+            3.6
+          ],
+          "K2l": [
+            2.7,
+            3.1
+          ],
+          "K31": [
+            2.05,
+            1.6
+          ],
+          "K32": [
+            3.35,
+            1.6
+          ],
+          "K33": [
+            3.35,
+            2.6
+          ],
+          "K34": [
+            2.05,
+            2.6
+          ],
+          "K3l": [
+            2.7,
+            2.1
+          ],
+          "u1a": [
+            4.35,
+            3.6
+          ],
+          "u1b": [
+            5.35,
+            3.6
+          ],
+          "u1c": [
+            5.35,
+            4.6
+          ],
+          "u1d": [
+            4.35,
+            4.6
+          ],
+          "u1l": [
+            4.85,
+            4.1
+          ],
+          "u2a": [
+            5.35,
+            3.6
+          ],
+          "u2b": [
+            6.35,
+            3.6
+          ],
+          "u2c": [
+            6.35,
+            4.6
+          ],
+          "u2d": [
+            5.35,
+            4.6
+          ],
+          "u2l": [
+            5.85,
+            4.1
+          ],
+          "u3a": [
+            4.35,
+            2.6
+          ],
+          "u3b": [
+            5.35,
+            2.6
+          ],
+          "u3c": [
+            5.35,
+            3.6
+          ],
+          "u3d": [
+            4.35,
+            3.6
+          ],
+          "u3l": [
+            4.85,
+            3.1
+          ],
+          "u4a": [
+            5.35,
+            2.6
+          ],
+          "u4b": [
+            6.35,
+            2.6
+          ],
+          "u4c": [
+            6.35,
+            3.6
+          ],
+          "u4d": [
+            5.35,
+            3.6
+          ],
+          "u4l": [
+            5.85,
+            3.1
+          ],
+          "u5a": [
+            4.35,
+            1.6
+          ],
+          "u5b": [
+            5.35,
+            1.6
+          ],
+          "u5c": [
+            5.35,
+            2.6
+          ],
+          "u5d": [
+            4.35,
+            2.6
+          ],
+          "u5l": [
+            4.85,
+            2.1
+          ],
+          "u6a": [
+            5.35,
+            1.6
+          ],
+          "u6b": [
+            6.35,
+            1.6
+          ],
+          "u6c": [
+            6.35,
+            2.6
+          ],
+          "u6d": [
+            5.35,
+            2.6
+          ],
+          "u6l": [
+            5.85,
+            2.1
+          ],
+          "Ltop": [
+            3.55,
+            4.6
+          ],
+          "LA": [
+            3.55,
+            5
+          ],
+          "LB": [
+            3.55,
+            2.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "w1",
+            "poly": [
+              "W11",
+              "W12",
+              "W13",
+              "W14"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "start": true
+          },
+          {
+            "id": "w2",
+            "poly": [
+              "W21",
+              "W22",
+              "W23",
+              "W24"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "start": true
+          },
+          {
+            "id": "w3",
+            "poly": [
+              "W31",
+              "W32",
+              "W33",
+              "W34"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "start": true
+          },
+          {
+            "id": "w1l",
+            "label": "x",
+            "at": "W1l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "w2l",
+            "label": "x",
+            "at": "W2l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "w3l",
+            "label": "x",
+            "at": "W3l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "h1",
+            "poly": [
+              "H11",
+              "H12",
+              "H13",
+              "H14"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "group": "HA1"
+          },
+          {
+            "id": "h1l",
+            "label": "\\tfrac{x}{2}",
+            "at": "H1l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "group": "HA1"
+          },
+          {
+            "id": "h2",
+            "poly": [
+              "H21",
+              "H22",
+              "H23",
+              "H24"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "group": "HA2"
+          },
+          {
+            "id": "h2l",
+            "label": "\\tfrac{x}{2}",
+            "at": "H2l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "group": "HA2"
+          },
+          {
+            "id": "h3",
+            "poly": [
+              "H31",
+              "H32",
+              "H33",
+              "H34"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "group": "HA3"
+          },
+          {
+            "id": "h3l",
+            "label": "\\tfrac{x}{2}",
+            "at": "H3l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "group": "HA3"
+          },
+          {
+            "id": "k1",
+            "poly": [
+              "K11",
+              "K12",
+              "K13",
+              "K14"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "group": "HB1"
+          },
+          {
+            "id": "k1l",
+            "label": "\\tfrac{x}{2}",
+            "at": "K1l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "group": "HB1"
+          },
+          {
+            "id": "k2",
+            "poly": [
+              "K21",
+              "K22",
+              "K23",
+              "K24"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "group": "HB2"
+          },
+          {
+            "id": "k2l",
+            "label": "\\tfrac{x}{2}",
+            "at": "K2l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "group": "HB2"
+          },
+          {
+            "id": "k3",
+            "poly": [
+              "K31",
+              "K32",
+              "K33",
+              "K34"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "group": "HB3"
+          },
+          {
+            "id": "k3l",
+            "label": "\\tfrac{x}{2}",
+            "at": "K3l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "group": "HB3"
+          },
+          {
+            "id": "u1",
+            "poly": [
+              "u1a",
+              "u1b",
+              "u1c",
+              "u1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "N1",
+            "start": true
+          },
+          {
+            "id": "u1t",
+            "label": "1",
+            "at": "u1l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "N1",
+            "start": true
+          },
+          {
+            "id": "u2",
+            "poly": [
+              "u2a",
+              "u2b",
+              "u2c",
+              "u2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "N2",
+            "start": true
+          },
+          {
+            "id": "u2t",
+            "label": "1",
+            "at": "u2l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "N2",
+            "start": true
+          },
+          {
+            "id": "u3",
+            "poly": [
+              "u3a",
+              "u3b",
+              "u3c",
+              "u3d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "N3",
+            "start": true
+          },
+          {
+            "id": "u3t",
+            "label": "1",
+            "at": "u3l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "N3",
+            "start": true
+          },
+          {
+            "id": "u4",
+            "poly": [
+              "u4a",
+              "u4b",
+              "u4c",
+              "u4d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "N4",
+            "start": true
+          },
+          {
+            "id": "u4t",
+            "label": "1",
+            "at": "u4l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "N4",
+            "start": true
+          },
+          {
+            "id": "u5",
+            "poly": [
+              "u5a",
+              "u5b",
+              "u5c",
+              "u5d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "N5",
+            "start": true
+          },
+          {
+            "id": "u5t",
+            "label": "1",
+            "at": "u5l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "N5",
+            "start": true
+          },
+          {
+            "id": "u6",
+            "poly": [
+              "u6a",
+              "u6b",
+              "u6c",
+              "u6d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "N6",
+            "start": true
+          },
+          {
+            "id": "u6t",
+            "label": "1",
+            "at": "u6l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "N6",
+            "start": true
+          },
+          {
+            "id": "ltop",
+            "label": "3x + 6",
+            "at": "Ltop",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "1\\tfrac{1}{2}x + 3",
+            "at": "LA",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lb",
+            "label": "1\\tfrac{1}{2}x + 3",
+            "at": "LB",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A fraction can be the outside factor too. What is one half of three *x* plus six?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A fraction factor multiplies every term."
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{1}{2}(3x+6)"
+            },
+            {
+              "do": "highlight",
+              "target": "ltop",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut every price bar in half. Each half is *x* over two: a quotient, *x* divided by two.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "w1",
+                "w2",
+                "w3",
+                "w1l",
+                "w2l",
+                "w3l"
+              ],
+              "at": "Cut"
+            },
+            {
+              "do": "show",
+              "target": [
+                "HA1",
+                "HA2",
+                "HA3",
+                "HB1",
+                "HB2",
+                "HB3"
+              ],
+              "at": "Cut"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "h1",
+                "h2",
+                "h3",
+                "k1",
+                "k2",
+                "k3"
+              ],
+              "at": "Each",
+              "until": "quotient"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{x}{2} = x \\div 2 = \\tfrac{1}{2}x",
+              "fresh": true,
+              "at": "quotient"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now share everything equally between two collections.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "ltop",
+              "at": "share"
+            },
+            {
+              "do": "slide",
+              "target": "HA1",
+              "by": [
+                -0.75,
+                1.4
+              ],
+              "at": "share"
+            },
+            {
+              "do": "slide",
+              "target": "HA2",
+              "by": [
+                0.55,
+                2.4
+              ],
+              "at": "share"
+            },
+            {
+              "do": "slide",
+              "target": "HA3",
+              "by": [
+                1.85,
+                3.4
+              ],
+              "at": "share"
+            },
+            {
+              "do": "slide",
+              "target": "HB1",
+              "by": [
+                -2.05,
+                -1.3
+              ],
+              "at": "share"
+            },
+            {
+              "do": "slide",
+              "target": "HB2",
+              "by": [
+                -0.75,
+                -0.3
+              ],
+              "at": "share"
+            },
+            {
+              "do": "slide",
+              "target": "HB3",
+              "by": [
+                0.55,
+                0.7
+              ],
+              "at": "share"
+            },
+            {
+              "do": "slide",
+              "target": "N1",
+              "by": [
+                -0.25,
+                1.4
+              ],
+              "at": "equally"
+            },
+            {
+              "do": "slide",
+              "target": "N3",
+              "by": [
+                0.75,
+                2.4
+              ],
+              "at": "equally"
+            },
+            {
+              "do": "slide",
+              "target": "N5",
+              "by": [
+                1.75,
+                3.4
+              ],
+              "at": "equally"
+            },
+            {
+              "do": "slide",
+              "target": "N2",
+              "by": [
+                -1.25,
+                -1.3
+              ],
+              "at": "equally"
+            },
+            {
+              "do": "slide",
+              "target": "N4",
+              "by": [
+                -0.25,
+                -0.3
+              ],
+              "at": "equally"
+            },
+            {
+              "do": "slide",
+              "target": "N6",
+              "by": [
+                0.75,
+                0.7
+              ],
+              "at": "equally"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each collection gets three halves of *x*, which make one and a half *x*, and three dollars.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "h1",
+                "h2",
+                "h3"
+              ],
+              "at": "halves",
+              "until": "dollars"
+            },
+            {
+              "do": "show",
+              "target": [
+                "la",
+                "lb"
+              ],
+              "at": "make"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u1",
+                "u3",
+                "u5"
+              ],
+              "at": "dollars"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So halve every term. Half of three *x* is one and a half *x*. Half of six is three.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tfrac{1}{2}(3x+6) = \\tfrac{1}{2}\\cdot 3x + \\tfrac{1}{2}\\cdot 6",
+              "fresh": true,
+              "at": "every"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "h1",
+                "h2",
+                "h3"
+              ],
+              "at": "three",
+              "until": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u1",
+                "u3",
+                "u5"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "= 1\\tfrac{1}{2}x + 3",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read backward, it is factoring: three *x* plus six is two collections of one and a half *x* plus three, so one collection is one half of it. This is the distributive property. It works for fractions, and for negative numbers too.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "h1",
+                "h2",
+                "h3",
+                "k1",
+                "k2",
+                "k3",
+                "u1",
+                "u2",
+                "u3",
+                "u4",
+                "u5",
+                "u6"
+              ],
+              "at": "Read",
+              "until": "two"
+            },
+            {
+              "do": "write",
+              "tex": "3x+6 = 2\\,(1\\tfrac{1}{2}x+3)",
+              "fresh": true,
+              "at": "collections"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "la",
+                "lb"
+              ],
+              "at": "two",
+              "until": "This"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "h1",
+                "h2",
+                "h3",
+                "k1",
+                "k2",
+                "k3"
+              ],
+              "at": "fractions"
+            },
+            {
+              "do": "text",
+              "text": "The distributive property: for fractions, and for negatives too.",
+              "at": "distributive"
+            },
+            {
+              "do": "highlight",
+              "target": "la",
+              "at": "collection",
+              "until": "This"
+            },
+            {
+              "do": "write",
+              "tex": "1\\tfrac{1}{2}x+3 = \\tfrac{1}{2}(3x+6)",
+              "fresh": true,
+              "at": "half"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "Z1": [
+            1.3,
+            3.2
+          ],
+          "Z2": [
+            2.3,
+            3.2
+          ],
+          "Z3": [
+            2.3,
+            4.2
+          ],
+          "Z4": [
+            1.3,
+            4.2
+          ],
+          "Zl": [
+            1.8,
+            3.7
+          ],
+          "Y1": [
+            2.3,
+            3.2
+          ],
+          "Y2": [
+            3.3,
+            3.2
+          ],
+          "Y3": [
+            3.3,
+            4.2
+          ],
+          "Y4": [
+            2.3,
+            4.2
+          ],
+          "Yl": [
+            2.8,
+            3.7
+          ],
+          "Ze": [
+            3.3,
+            3.7
+          ],
+          "N11": [
+            0,
+            1.2
+          ],
+          "N12": [
+            2.6,
+            1.2
+          ],
+          "N13": [
+            2.6,
+            2.2
+          ],
+          "N14": [
+            0,
+            2.2
+          ],
+          "N1l": [
+            1.3,
+            1.7
+          ],
+          "M11": [
+            2.8,
+            1.2
+          ],
+          "M12": [
+            3.8,
+            1.2
+          ],
+          "M13": [
+            3.8,
+            2.2
+          ],
+          "M14": [
+            2.8,
+            2.2
+          ],
+          "M1l": [
+            3.3,
+            1.7
+          ],
+          "M21": [
+            3.8,
+            1.2
+          ],
+          "M22": [
+            4.8,
+            1.2
+          ],
+          "M23": [
+            4.8,
+            2.2
+          ],
+          "M24": [
+            3.8,
+            2.2
+          ],
+          "M2l": [
+            4.3,
+            1.7
+          ],
+          "M31": [
+            4.8,
+            1.2
+          ],
+          "M32": [
+            5.8,
+            1.2
+          ],
+          "M33": [
+            5.8,
+            2.2
+          ],
+          "M34": [
+            4.8,
+            2.2
+          ],
+          "M3l": [
+            5.3,
+            1.7
+          ],
+          "N21": [
+            0,
+            -0.2
+          ],
+          "N22": [
+            2.6,
+            -0.2
+          ],
+          "N23": [
+            2.6,
+            0.8
+          ],
+          "N24": [
+            0,
+            0.8
+          ],
+          "N2l": [
+            1.3,
+            0.3
+          ],
+          "M41": [
+            2.8,
+            -0.2
+          ],
+          "M42": [
+            3.8,
+            -0.2
+          ],
+          "M43": [
+            3.8,
+            0.8
+          ],
+          "M44": [
+            2.8,
+            0.8
+          ],
+          "M4l": [
+            3.3,
+            0.3
+          ],
+          "M51": [
+            3.8,
+            -0.2
+          ],
+          "M52": [
+            4.8,
+            -0.2
+          ],
+          "M53": [
+            4.8,
+            0.8
+          ],
+          "M54": [
+            3.8,
+            0.8
+          ],
+          "M5l": [
+            4.3,
+            0.3
+          ],
+          "M61": [
+            4.8,
+            -0.2
+          ],
+          "M62": [
+            5.8,
+            -0.2
+          ],
+          "M63": [
+            5.8,
+            0.8
+          ],
+          "M64": [
+            4.8,
+            0.8
+          ],
+          "M6l": [
+            5.3,
+            0.3
+          ],
+          "F1": [
+            0,
+            1.0
+          ],
+          "F2": [
+            5.8,
+            1.0
+          ]
+        },
+        "parts": [
+          {
+            "id": "zp",
+            "poly": [
+              "Z1",
+              "Z2",
+              "Z3",
+              "Z4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "start": true
+          },
+          {
+            "id": "zpl",
+            "label": "1",
+            "at": "Zl",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "zm",
+            "poly": [
+              "Y1",
+              "Y2",
+              "Y3",
+              "Y4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.4,
+            "start": true
+          },
+          {
+            "id": "zml",
+            "label": "-1",
+            "at": "Yl",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "ze",
+            "label": "= 0",
+            "at": "Ze",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "n1",
+            "poly": [
+              "N11",
+              "N12",
+              "N13",
+              "N14"
+            ],
+            "fill": "blue-fill",
+            "back": "violet-fill",
+            "ink": "ink",
+            "w": 1.4
+          },
+          {
+            "id": "m1",
+            "poly": [
+              "M11",
+              "M12",
+              "M13",
+              "M14"
+            ],
+            "fill": "warm-fill",
+            "back": "gold-fill",
+            "ink": "ink",
+            "w": 1.2
+          },
+          {
+            "id": "m2",
+            "poly": [
+              "M21",
+              "M22",
+              "M23",
+              "M24"
+            ],
+            "fill": "warm-fill",
+            "back": "gold-fill",
+            "ink": "ink",
+            "w": 1.2
+          },
+          {
+            "id": "m3",
+            "poly": [
+              "M31",
+              "M32",
+              "M33",
+              "M34"
+            ],
+            "fill": "warm-fill",
+            "back": "gold-fill",
+            "ink": "ink",
+            "w": 1.2
+          },
+          {
+            "id": "n2",
+            "poly": [
+              "N21",
+              "N22",
+              "N23",
+              "N24"
+            ],
+            "fill": "blue-fill",
+            "back": "violet-fill",
+            "ink": "ink",
+            "w": 1.4
+          },
+          {
+            "id": "m4",
+            "poly": [
+              "M41",
+              "M42",
+              "M43",
+              "M44"
+            ],
+            "fill": "warm-fill",
+            "back": "gold-fill",
+            "ink": "ink",
+            "w": 1.2
+          },
+          {
+            "id": "m5",
+            "poly": [
+              "M51",
+              "M52",
+              "M53",
+              "M54"
+            ],
+            "fill": "warm-fill",
+            "back": "gold-fill",
+            "ink": "ink",
+            "w": 1.2
+          },
+          {
+            "id": "m6",
+            "poly": [
+              "M61",
+              "M62",
+              "M63",
+              "M64"
+            ],
+            "fill": "warm-fill",
+            "back": "gold-fill",
+            "ink": "ink",
+            "w": 1.2
+          },
+          {
+            "id": "n1o",
+            "label": "x",
+            "at": "N1l",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "m1o",
+            "label": "-1",
+            "at": "M1l",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "m2o",
+            "label": "-1",
+            "at": "M2l",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "m3o",
+            "label": "-1",
+            "at": "M3l",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "n2o",
+            "label": "x",
+            "at": "N2l",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "m4o",
+            "label": "-1",
+            "at": "M4l",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "m5o",
+            "label": "-1",
+            "at": "M5l",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "m6o",
+            "label": "-1",
+            "at": "M6l",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "n1n",
+            "label": "-x",
+            "at": "N1l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "newl"
+          },
+          {
+            "id": "m1n",
+            "label": "1",
+            "at": "M1l",
+            "dir": "c",
+            "size": "s",
+            "group": "newl"
+          },
+          {
+            "id": "m2n",
+            "label": "1",
+            "at": "M2l",
+            "dir": "c",
+            "size": "s",
+            "group": "newl"
+          },
+          {
+            "id": "m3n",
+            "label": "1",
+            "at": "M3l",
+            "dir": "c",
+            "size": "s",
+            "group": "newl"
+          },
+          {
+            "id": "n2n",
+            "label": "-x",
+            "at": "N2l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "newl"
+          },
+          {
+            "id": "m4n",
+            "label": "1",
+            "at": "M4l",
+            "dir": "c",
+            "size": "s",
+            "group": "newl"
+          },
+          {
+            "id": "m5n",
+            "label": "1",
+            "at": "M5l",
+            "dir": "c",
+            "size": "s",
+            "group": "newl"
+          },
+          {
+            "id": "m6n",
+            "label": "1",
+            "at": "M6l",
+            "dir": "c",
+            "size": "s",
+            "group": "newl"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a negative factor: negative two, times *x* minus three.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A negative factor changes the sign of every term."
+            },
+            {
+              "do": "write",
+              "tex": "-2(x-3)"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A red square is negative one. A gold square and a red square together make zero: they are opposites.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "zm",
+              "at": "red",
+              "until": "gold"
+            },
+            {
+              "do": "highlight",
+              "target": "zp",
+              "at": "gold",
+              "until": "zero"
+            },
+            {
+              "do": "show",
+              "target": "ze",
+              "at": "zero"
+            },
+            {
+              "do": "text",
+              "text": "Opposites: $1 + (-1) = 0$",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "zp",
+                "zm"
+              ],
+              "at": "opposites"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*x* minus three is one bar and three red squares. The minus sign belongs to the three: it is negative three.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "n1",
+                "n1o"
+              ],
+              "at": "bar"
+            },
+            {
+              "do": "show",
+              "target": [
+                "m1",
+                "m2",
+                "m3",
+                "m1o",
+                "m2o",
+                "m3o"
+              ],
+              "at": "red"
+            },
+            {
+              "do": "text",
+              "text": "A sign belongs to the term after it: $x - 3 = x + (-3)$",
+              "at": "belongs"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2",
+                "m3"
+              ],
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two copies make two *x* minus six.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "n2",
+                "m4",
+                "m5",
+                "m6",
+                "n2o",
+                "m4o",
+                "m5o",
+                "m6o"
+              ],
+              "at": "copies"
+            },
+            {
+              "do": "write",
+              "tex": "2(x-3) = 2x - 6",
+              "fresh": true,
+              "at": "make"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative two is the opposite of two, so turn the whole collection over. Every piece becomes its opposite: negative two *x*, plus six.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "n1",
+                "m1",
+                "m2",
+                "m3",
+                "n2",
+                "m4",
+                "m5",
+                "m6"
+              ],
+              "at": "opposite",
+              "until": "turn"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "n1o",
+                "m1o",
+                "m2o",
+                "m3o",
+                "n2o",
+                "m4o",
+                "m5o",
+                "m6o"
+              ],
+              "at": "turn"
+            },
+            {
+              "do": "flip",
+              "target": [
+                "n1",
+                "m1",
+                "m2",
+                "m3",
+                "n2",
+                "m4",
+                "m5",
+                "m6"
+              ],
+              "over": [
+                "F1",
+                "F2"
+              ],
+              "at": "turn"
+            },
+            {
+              "do": "show",
+              "target": "newl",
+              "at": "Every"
+            },
+            {
+              "do": "write",
+              "tex": "-(2x - 6) = -2x + 6",
+              "fresh": true,
+              "at": "Every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The same steps without pieces: multiply every term by negative two. Negative two times *x* is negative two *x*. Negative two times negative three is positive six.",
+          "pause": 1.52,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-2(x-3)",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "= -2\\cdot x + (-2)(-3)",
+              "at": "multiply"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n1",
+                "n2"
+              ],
+              "at": "times",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2",
+                "m3",
+                "m4",
+                "m5",
+                "m6"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "= -2x + 6",
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both terms changed sign. To check, factor: divide each term by negative two. Negative two *x* gives *x*, and six gives negative three. We are back to negative two times *x* minus three.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-2x + 6",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n1",
+                "n2",
+                "m1",
+                "m2",
+                "m3",
+                "m4",
+                "m5",
+                "m6"
+              ],
+              "at": "Both",
+              "until": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "-2x \\div (-2) = x",
+              "fresh": true,
+              "at": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "6 \\div (-2) = -3",
+              "fresh": true,
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n1",
+                "n2"
+              ],
+              "at": "gives",
+              "until": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2",
+                "m3",
+                "m4",
+                "m5",
+                "m6"
+              ],
+              "at": "six",
+              "until": "back"
+            },
+            {
+              "do": "answer",
+              "tex": "-2(x-3)",
+              "at": "back"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "Ha": [
+            0,
+            4
+          ],
+          "Hb": [
+            1.3,
+            4
+          ],
+          "Hc": [
+            1.3,
+            5
+          ],
+          "Hd": [
+            0,
+            5
+          ],
+          "Hl": [
+            0.65,
+            4.5
+          ],
+          "G1a": [
+            6,
+            4
+          ],
+          "G1b": [
+            7,
+            4
+          ],
+          "G1c": [
+            7,
+            5
+          ],
+          "G1d": [
+            6,
+            5
+          ],
+          "G1l": [
+            6.5,
+            4.5
+          ],
+          "G2a": [
+            7,
+            4
+          ],
+          "G2b": [
+            8,
+            4
+          ],
+          "G2c": [
+            8,
+            5
+          ],
+          "G2d": [
+            7,
+            5
+          ],
+          "G2l": [
+            7.5,
+            4.5
+          ],
+          "Ka": [
+            0,
+            2.5
+          ],
+          "Kb": [
+            3.9,
+            2.5
+          ],
+          "Kc": [
+            3.9,
+            3.5
+          ],
+          "Kd": [
+            0,
+            3.5
+          ],
+          "Kl": [
+            1.75,
+            3.0
+          ],
+          "Km1": [
+            2.6,
+            2.5
+          ],
+          "Km2": [
+            2.6,
+            3.5
+          ],
+          "R1a": [
+            6,
+            2.5
+          ],
+          "R1b": [
+            7,
+            2.5
+          ],
+          "R1c": [
+            7,
+            3.5
+          ],
+          "R1d": [
+            6,
+            3.5
+          ],
+          "R1l": [
+            6.5,
+            3.0
+          ],
+          "R2a": [
+            7,
+            2.5
+          ],
+          "R2b": [
+            8,
+            2.5
+          ],
+          "R2c": [
+            8,
+            3.5
+          ],
+          "R2d": [
+            7,
+            3.5
+          ],
+          "R2l": [
+            7.5,
+            3.0
+          ],
+          "R3a": [
+            6,
+            1.5
+          ],
+          "R3b": [
+            7,
+            1.5
+          ],
+          "R3c": [
+            7,
+            2.5
+          ],
+          "R3d": [
+            6,
+            2.5
+          ],
+          "R3l": [
+            6.5,
+            2.0
+          ],
+          "R4a": [
+            7,
+            1.5
+          ],
+          "R4b": [
+            8,
+            1.5
+          ],
+          "R4c": [
+            8,
+            2.5
+          ],
+          "R4d": [
+            7,
+            2.5
+          ],
+          "R4l": [
+            7.5,
+            2.0
+          ],
+          "R5a": [
+            6,
+            0.5
+          ],
+          "R5b": [
+            7,
+            0.5
+          ],
+          "R5c": [
+            7,
+            1.5
+          ],
+          "R5d": [
+            6,
+            1.5
+          ],
+          "R5l": [
+            6.5,
+            1.0
+          ],
+          "D0": [
+            0,
+            2.5
+          ],
+          "D1": [
+            5.2,
+            2.5
+          ],
+          "Em": [
+            8.1,
+            1.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "hb",
+            "poly": [
+              "Ha",
+              "Hb",
+              "Hc",
+              "Hd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "group": "HH",
+            "start": true
+          },
+          {
+            "id": "hbl",
+            "label": "\\tfrac{1}{2}x",
+            "at": "Hl",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "flies": true,
+            "group": "HH",
+            "start": true
+          },
+          {
+            "id": "kb",
+            "poly": [
+              "Ka",
+              "Kb",
+              "Kc",
+              "Kd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "start": true
+          },
+          {
+            "id": "kmid",
+            "seg": [
+              "Km1",
+              "Km2"
+            ],
+            "ink": "blue",
+            "w": 1.2,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "kbl",
+            "label": "1\\tfrac{1}{2}x",
+            "at": "Kl",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "r1",
+            "poly": [
+              "R1a",
+              "R1b",
+              "R1c",
+              "R1d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.4,
+            "start": true
+          },
+          {
+            "id": "r1l",
+            "label": "-1",
+            "at": "R1l",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "r2",
+            "poly": [
+              "R2a",
+              "R2b",
+              "R2c",
+              "R2d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.4,
+            "start": true
+          },
+          {
+            "id": "r2l",
+            "label": "-1",
+            "at": "R2l",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "r3",
+            "poly": [
+              "R3a",
+              "R3b",
+              "R3c",
+              "R3d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.4,
+            "start": true
+          },
+          {
+            "id": "r3l",
+            "label": "-1",
+            "at": "R3l",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "r4",
+            "poly": [
+              "R4a",
+              "R4b",
+              "R4c",
+              "R4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.4,
+            "start": true
+          },
+          {
+            "id": "r4l",
+            "label": "-1",
+            "at": "R4l",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "r5",
+            "poly": [
+              "R5a",
+              "R5b",
+              "R5c",
+              "R5d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.4,
+            "start": true
+          },
+          {
+            "id": "r5l",
+            "label": "-1",
+            "at": "R5l",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "gg1",
+            "poly": [
+              "G1a",
+              "G1b",
+              "G1c",
+              "G1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "GG1",
+            "start": true
+          },
+          {
+            "id": "gg1l",
+            "label": "1",
+            "at": "G1l",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "gg2",
+            "poly": [
+              "G2a",
+              "G2b",
+              "G2c",
+              "G2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "GG2",
+            "start": true
+          },
+          {
+            "id": "gg2l",
+            "label": "1",
+            "at": "G2l",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "d2x",
+            "dim": [
+              "D0",
+              "D1"
+            ],
+            "side": "s",
+            "tex": "2x",
+            "ink": "blue"
+          },
+          {
+            "id": "lm3",
+            "label": "-3",
+            "at": "Em",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now add two expressions: one half *x* plus two, and one and a half *x* minus five.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Combine like terms: add their coefficients.",
+              "label": "Like terms: same variable part"
+            },
+            {
+              "do": "write",
+              "tex": "(\\tfrac{1}{2}x+2) + (1\\tfrac{1}{2}x-5)"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "hb",
+                "gg1",
+                "gg2"
+              ],
+              "at": "half",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "kb",
+                "r1",
+                "r2",
+                "r3",
+                "r4",
+                "r5"
+              ],
+              "at": "and"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Like terms are pieces of the same kind. Join the bar pieces: one half plus one and a half is two. Two whole bars, two *x*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "hb",
+                "kb"
+              ],
+              "at": "Like",
+              "until": "Join"
+            },
+            {
+              "do": "slide",
+              "target": "HH",
+              "by": [
+                3.9,
+                -1.5
+              ],
+              "at": "Join"
+            },
+            {
+              "do": "write",
+              "tex": "(\\tfrac{1}{2} + 1\\tfrac{1}{2})x = 2x",
+              "fresh": true,
+              "at": "is"
+            },
+            {
+              "do": "show",
+              "target": "d2x",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the squares. Each gold square cancels a red one. Two zero pairs vanish, and three red squares are left: negative three.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "gg1l",
+                "gg2l",
+                "r1l",
+                "r2l"
+              ],
+              "at": "squares"
+            },
+            {
+              "do": "slide",
+              "target": "GG1",
+              "by": [
+                0,
+                -1.5
+              ],
+              "at": "cancels"
+            },
+            {
+              "do": "slide",
+              "target": "GG2",
+              "by": [
+                0,
+                -1.5
+              ],
+              "at": "cancels"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "gg1",
+                "gg2",
+                "r1",
+                "r2"
+              ],
+              "at": "vanish"
+            },
+            {
+              "do": "write",
+              "tex": "2 + (-5) = -3",
+              "fresh": true,
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": "lm3",
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two *x* minus three. The coefficient of *x* is two, and the constant is negative three.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "2x - 3"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d2x",
+                "hb",
+                "kb"
+              ],
+              "at": "coefficient",
+              "until": "constant"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lm3",
+                "r3",
+                "r4",
+                "r5"
+              ],
+              "at": "constant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "V1a": [
+            0,
+            0
+          ],
+          "V1b": [
+            2.6,
+            0
+          ],
+          "V1c": [
+            2.6,
+            0.8
+          ],
+          "V1d": [
+            0,
+            0.8
+          ],
+          "V1l": [
+            1.3,
+            0.4
+          ],
+          "V2a": [
+            0,
+            0.8
+          ],
+          "V2b": [
+            2.6,
+            0.8
+          ],
+          "V2c": [
+            2.6,
+            1.6
+          ],
+          "V2d": [
+            0,
+            1.6
+          ],
+          "V2l": [
+            1.3,
+            1.2
+          ],
+          "V3a": [
+            0,
+            1.6
+          ],
+          "V3b": [
+            2.6,
+            1.6
+          ],
+          "V3c": [
+            2.6,
+            2.4
+          ],
+          "V3d": [
+            0,
+            2.4
+          ],
+          "V3l": [
+            1.3,
+            2.0
+          ],
+          "V4a": [
+            0,
+            2.4
+          ],
+          "V4b": [
+            2.6,
+            2.4
+          ],
+          "V4c": [
+            2.6,
+            3.2
+          ],
+          "V4d": [
+            0,
+            3.2
+          ],
+          "V4l": [
+            1.3,
+            2.8
+          ],
+          "V5a": [
+            0,
+            3.2
+          ],
+          "V5b": [
+            2.6,
+            3.2
+          ],
+          "V5c": [
+            2.6,
+            4.0
+          ],
+          "V5d": [
+            0,
+            4.0
+          ],
+          "V5l": [
+            1.3,
+            3.6
+          ],
+          "V6a": [
+            3.4,
+            2.0
+          ],
+          "V6b": [
+            6.0,
+            2.0
+          ],
+          "V6c": [
+            6.0,
+            2.8
+          ],
+          "V6d": [
+            3.4,
+            2.8
+          ],
+          "V6l": [
+            4.7,
+            2.4
+          ],
+          "T1a": [
+            7,
+            0
+          ],
+          "T1b": [
+            8,
+            0
+          ],
+          "T1c": [
+            8,
+            1
+          ],
+          "T1d": [
+            7,
+            1
+          ],
+          "T1l": [
+            7.5,
+            0.5
+          ],
+          "T2a": [
+            7,
+            1
+          ],
+          "T2b": [
+            8,
+            1
+          ],
+          "T2c": [
+            8,
+            2
+          ],
+          "T2d": [
+            7,
+            2
+          ],
+          "T2l": [
+            7.5,
+            1.5
+          ],
+          "T3a": [
+            7,
+            2
+          ],
+          "T3b": [
+            8,
+            2
+          ],
+          "T3c": [
+            8,
+            3
+          ],
+          "T3d": [
+            7,
+            3
+          ],
+          "T3l": [
+            7.5,
+            2.5
+          ],
+          "S0": [
+            0,
+            0
+          ],
+          "S5": [
+            0,
+            4.0
+          ],
+          "S6": [
+            0,
+            4.8
+          ],
+          "Tt": [
+            7.5,
+            3.0
+          ]
+        },
+        "parts": [
+          {
+            "id": "v1",
+            "poly": [
+              "V1a",
+              "V1b",
+              "V1c",
+              "V1d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 1.4,
+            "start": true
+          },
+          {
+            "id": "v1l",
+            "label": "-x",
+            "at": "V1l",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "v2",
+            "poly": [
+              "V2a",
+              "V2b",
+              "V2c",
+              "V2d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 1.4,
+            "start": true
+          },
+          {
+            "id": "v2l",
+            "label": "-x",
+            "at": "V2l",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "v3",
+            "poly": [
+              "V3a",
+              "V3b",
+              "V3c",
+              "V3d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 1.4,
+            "start": true
+          },
+          {
+            "id": "v3l",
+            "label": "-x",
+            "at": "V3l",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "v4",
+            "poly": [
+              "V4a",
+              "V4b",
+              "V4c",
+              "V4d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 1.4,
+            "start": true
+          },
+          {
+            "id": "v4l",
+            "label": "-x",
+            "at": "V4l",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "v5",
+            "poly": [
+              "V5a",
+              "V5b",
+              "V5c",
+              "V5d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 1.4,
+            "start": true
+          },
+          {
+            "id": "v5l",
+            "label": "-x",
+            "at": "V5l",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "v6",
+            "poly": [
+              "V6a",
+              "V6b",
+              "V6c",
+              "V6d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 1.4,
+            "group": "VV",
+            "start": true
+          },
+          {
+            "id": "v6l",
+            "label": "-x",
+            "at": "V6l",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "flies": true,
+            "group": "VV",
+            "start": true
+          },
+          {
+            "id": "t1",
+            "poly": [
+              "T1a",
+              "T1b",
+              "T1c",
+              "T1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "start": true
+          },
+          {
+            "id": "t1l",
+            "label": "1",
+            "at": "T1l",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "t2",
+            "poly": [
+              "T2a",
+              "T2b",
+              "T2c",
+              "T2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "start": true
+          },
+          {
+            "id": "t2l",
+            "label": "1",
+            "at": "T2l",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "t3",
+            "poly": [
+              "T3a",
+              "T3b",
+              "T3c",
+              "T3d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "start": true
+          },
+          {
+            "id": "t3l",
+            "label": "1",
+            "at": "T3l",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "tt",
+            "label": "+3",
+            "at": "Tt",
+            "dir": "n",
+            "size": "l",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "dim5",
+            "dim": [
+              "S0",
+              "S5"
+            ],
+            "side": "w",
+            "tex": "-5x",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "dim6",
+            "dim": [
+              "S0",
+              "S6"
+            ],
+            "side": "w",
+            "tex": "-6x",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A practice question. Combine like terms in negative five *x* minus *x* plus three. What is the coefficient of *x*?",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Combine like terms: add their coefficients.",
+              "label": "Like terms: same variable part"
+            },
+            {
+              "do": "problem",
+              "text": "Combine like terms in $-5x - x + 3$. What is the coefficient of $x$?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5"
+              ],
+              "at": "five",
+              "until": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": "v6",
+              "at": "minus",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2",
+                "t3"
+              ],
+              "at": "plus",
+              "until": "coefficient"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5",
+                "v6"
+              ],
+              "at": "coefficient"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The *x* terms are negative five *x* and negative *x*. A lone negative *x* means negative one *x*: one negative bar.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5"
+              ],
+              "at": "five",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "v6",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "-x = -1x",
+              "fresh": true,
+              "at": "means"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Join them. Negative five plus negative one is negative six.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "slide",
+              "target": "VV",
+              "by": [
+                -3.4,
+                2.0
+              ],
+              "at": "Join"
+            },
+            {
+              "do": "hide",
+              "target": "dim5",
+              "at": "Negative"
+            },
+            {
+              "do": "write",
+              "tex": "-5 + (-1) = -6",
+              "fresh": true,
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": "dim6",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The three has no *x*. A constant is not another *x*, so it stays out of the coefficient. The coefficient of *x* is negative six.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2",
+                "t3"
+              ],
+              "at": "three",
+              "until": "stays"
+            },
+            {
+              "do": "watch",
+              "text": "The 3 is not an $x$ term: it stays in the expression, but not in the coefficient.",
+              "at": "constant"
+            },
+            {
+              "do": "write",
+              "tex": "-5x - x + 3 = -6x + 3",
+              "fresh": true,
+              "at": "stays"
+            },
+            {
+              "do": "highlight",
+              "target": "dim6",
+              "at": "stays"
+            },
+            {
+              "do": "answer",
+              "tex": "-6",
+              "at": "negative"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "T1a": [
+            0,
+            4.4
+          ],
+          "T1b": [
+            2.6,
+            4.4
+          ],
+          "T1c": [
+            2.6,
+            5.4
+          ],
+          "T1d": [
+            0,
+            5.4
+          ],
+          "T1l": [
+            1.3,
+            4.9
+          ],
+          "T2a": [
+            0,
+            3.4
+          ],
+          "T2b": [
+            2.6,
+            3.4
+          ],
+          "T2c": [
+            2.6,
+            4.4
+          ],
+          "T2d": [
+            0,
+            4.4
+          ],
+          "T2l": [
+            1.3,
+            3.9
+          ],
+          "T3a": [
+            0,
+            2.4
+          ],
+          "T3b": [
+            2.6,
+            2.4
+          ],
+          "T3c": [
+            2.6,
+            3.4
+          ],
+          "T3d": [
+            0,
+            3.4
+          ],
+          "T3l": [
+            1.3,
+            2.9
+          ],
+          "Y1a": [
+            3.4,
+            2.4
+          ],
+          "Y1b": [
+            4.4,
+            2.4
+          ],
+          "Y1c": [
+            4.4,
+            3.4
+          ],
+          "Y1d": [
+            3.4,
+            3.4
+          ],
+          "Y1l": [
+            3.9,
+            2.9
+          ],
+          "Y2a": [
+            4.4,
+            2.4
+          ],
+          "Y2b": [
+            5.4,
+            2.4
+          ],
+          "Y2c": [
+            5.4,
+            3.4
+          ],
+          "Y2d": [
+            4.4,
+            3.4
+          ],
+          "Y2l": [
+            4.9,
+            2.9
+          ],
+          "Sa": [
+            0,
+            0.5
+          ],
+          "Sb": [
+            2.6,
+            0.5
+          ],
+          "Sc": [
+            2.6,
+            1.5
+          ],
+          "Sd": [
+            0,
+            1.5
+          ],
+          "Sl": [
+            1.3,
+            1.0
+          ],
+          "W1a": [
+            3.4,
+            0.5
+          ],
+          "W1b": [
+            4.4,
+            0.5
+          ],
+          "W1c": [
+            4.4,
+            1.5
+          ],
+          "W1d": [
+            3.4,
+            1.5
+          ],
+          "W1l": [
+            3.9,
+            1.0
+          ],
+          "W2a": [
+            4.4,
+            0.5
+          ],
+          "W2b": [
+            5.4,
+            0.5
+          ],
+          "W2c": [
+            5.4,
+            1.5
+          ],
+          "W2d": [
+            4.4,
+            1.5
+          ],
+          "W2l": [
+            4.9,
+            1.0
+          ],
+          "W3a": [
+            5.4,
+            0.5
+          ],
+          "W3b": [
+            6.4,
+            0.5
+          ],
+          "W3c": [
+            6.4,
+            1.5
+          ],
+          "W3d": [
+            5.4,
+            1.5
+          ],
+          "W3l": [
+            5.9,
+            1.0
+          ],
+          "W4a": [
+            6.4,
+            0.5
+          ],
+          "W4b": [
+            7.4,
+            0.5
+          ],
+          "W4c": [
+            7.4,
+            1.5
+          ],
+          "W4d": [
+            6.4,
+            1.5
+          ],
+          "W4l": [
+            6.9,
+            1.0
+          ],
+          "Fr1": [
+            -0.2,
+            0.3
+          ],
+          "Fr2": [
+            7.6,
+            0.3
+          ],
+          "Fr3": [
+            7.6,
+            1.7
+          ],
+          "Fr4": [
+            -0.2,
+            1.7
+          ],
+          "Frs": [
+            -0.3,
+            1.0
+          ],
+          "L1": [
+            0,
+            1.0
+          ],
+          "L2": [
+            7.4,
+            1.0
+          ],
+          "X0": [
+            0,
+            3.4
+          ],
+          "X2": [
+            0,
+            5.4
+          ],
+          "Six": [
+            7.5,
+            2.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "fr",
+            "poly": [
+              "Fr1",
+              "Fr2",
+              "Fr3",
+              "Fr4"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "frm",
+            "label": "-",
+            "at": "Frs",
+            "dir": "w",
+            "size": "xl",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "frp",
+            "label": "+",
+            "at": "Frs",
+            "dir": "w",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "t1",
+            "poly": [
+              "T1a",
+              "T1b",
+              "T1c",
+              "T1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "start": true
+          },
+          {
+            "id": "t1l",
+            "label": "x",
+            "at": "T1l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "t2",
+            "poly": [
+              "T2a",
+              "T2b",
+              "T2c",
+              "T2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "start": true
+          },
+          {
+            "id": "t2l",
+            "label": "x",
+            "at": "T2l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "t3",
+            "poly": [
+              "T3a",
+              "T3b",
+              "T3c",
+              "T3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "start": true
+          },
+          {
+            "id": "t3l",
+            "label": "x",
+            "at": "T3l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "y1",
+            "poly": [
+              "Y1a",
+              "Y1b",
+              "Y1c",
+              "Y1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "YY",
+            "start": true
+          },
+          {
+            "id": "y1l",
+            "label": "1",
+            "at": "Y1l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "YY",
+            "start": true
+          },
+          {
+            "id": "y2",
+            "poly": [
+              "Y2a",
+              "Y2b",
+              "Y2c",
+              "Y2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "YY",
+            "start": true
+          },
+          {
+            "id": "y2l",
+            "label": "1",
+            "at": "Y2l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "YY",
+            "start": true
+          },
+          {
+            "id": "sb",
+            "poly": [
+              "Sa",
+              "Sb",
+              "Sc",
+              "Sd"
+            ],
+            "fill": "blue-fill",
+            "back": "violet-fill",
+            "ink": "ink",
+            "w": 1.4,
+            "group": "SB",
+            "start": true
+          },
+          {
+            "id": "sbo",
+            "label": "x",
+            "at": "Sl",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "sbn",
+            "label": "-x",
+            "at": "Sl",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "group": "SB"
+          },
+          {
+            "id": "w1",
+            "poly": [
+              "W1a",
+              "W1b",
+              "W1c",
+              "W1d"
+            ],
+            "fill": "warm-fill",
+            "back": "gold-fill",
+            "ink": "ink",
+            "w": 1.2,
+            "group": "WW",
+            "start": true
+          },
+          {
+            "id": "w2",
+            "poly": [
+              "W2a",
+              "W2b",
+              "W2c",
+              "W2d"
+            ],
+            "fill": "warm-fill",
+            "back": "gold-fill",
+            "ink": "ink",
+            "w": 1.2,
+            "group": "WW",
+            "start": true
+          },
+          {
+            "id": "w3",
+            "poly": [
+              "W3a",
+              "W3b",
+              "W3c",
+              "W3d"
+            ],
+            "fill": "warm-fill",
+            "back": "gold-fill",
+            "ink": "ink",
+            "w": 1.2,
+            "group": "WW",
+            "start": true
+          },
+          {
+            "id": "w4",
+            "poly": [
+              "W4a",
+              "W4b",
+              "W4c",
+              "W4d"
+            ],
+            "fill": "warm-fill",
+            "back": "gold-fill",
+            "ink": "ink",
+            "w": 1.2,
+            "group": "WW",
+            "start": true
+          },
+          {
+            "id": "w1o",
+            "label": "-1",
+            "at": "W1l",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "w2o",
+            "label": "-1",
+            "at": "W2l",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "w3o",
+            "label": "-1",
+            "at": "W3l",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "w4o",
+            "label": "-1",
+            "at": "W4l",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "w1n",
+            "label": "1",
+            "at": "W1l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "WW"
+          },
+          {
+            "id": "w2n",
+            "label": "1",
+            "at": "W2l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "WW"
+          },
+          {
+            "id": "w3n",
+            "label": "1",
+            "at": "W3l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "WW"
+          },
+          {
+            "id": "w4n",
+            "label": "1",
+            "at": "W4l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "WW"
+          },
+          {
+            "id": "d2",
+            "dim": [
+              "X0",
+              "X2"
+            ],
+            "side": "w",
+            "tex": "2x",
+            "ink": "blue"
+          },
+          {
+            "id": "six",
+            "label": "6",
+            "at": "Six",
+            "dir": "e",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now subtract a whole group: three *x* plus two, minus the group *x* minus four.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Subtracting a group subtracts every term in it."
+            },
+            {
+              "do": "write",
+              "tex": "(3x+2) - (x-4)"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2",
+                "t3",
+                "y1",
+                "y2"
+              ],
+              "at": "three",
+              "until": "group",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sb",
+                "w1",
+                "w2",
+                "w3",
+                "w4"
+              ],
+              "at": "group",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The minus sign applies to the whole group, not just its first term. Subtracting a group means adding its opposite, so turn every piece in it over.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "frm",
+              "at": "minus",
+              "until": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sb",
+                "w1",
+                "w2",
+                "w3",
+                "w4"
+              ],
+              "at": "whole",
+              "until": "Subtracting"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "frm",
+                "fr"
+              ],
+              "at": "Subtracting",
+              "until": "turn"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sbo",
+                "w1o",
+                "w2o",
+                "w3o",
+                "w4o",
+                "frm"
+              ],
+              "at": "turn"
+            },
+            {
+              "do": "flip",
+              "target": [
+                "sb",
+                "w1",
+                "w2",
+                "w3",
+                "w4"
+              ],
+              "over": [
+                "L1",
+                "L2"
+              ],
+              "at": "turn"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sbn",
+                "w1n",
+                "w2n",
+                "w3n",
+                "w4n",
+                "frp"
+              ],
+              "at": "over"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*x* becomes negative *x*, and each negative one becomes positive one.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sb",
+              "at": "becomes",
+              "until": "each"
+            },
+            {
+              "do": "write",
+              "tex": "= 3x + 2 - x + 4",
+              "at": "becomes"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w1",
+                "w2",
+                "w3",
+                "w4"
+              ],
+              "at": "each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A tip to remember it: keep, change, change. Keep the first expression, change minus to plus, and change every sign in the second.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "Keep, change, change.",
+              "at": "keep"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2",
+                "t3",
+                "y1",
+                "y2"
+              ],
+              "at": "first",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "frp",
+              "at": "plus",
+              "until": "second"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sb",
+                "w1",
+                "w2",
+                "w3",
+                "w4"
+              ],
+              "at": "second"
+            },
+            {
+              "do": "write",
+              "tex": "(3x+2) + (-x+4)",
+              "fresh": true,
+              "at": "every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative *x* is negative one *x*, a coefficient of negative one. It cancels one *x*, and two *x* are left.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3x + 2 - x + 4",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "= (3 - 1)x + (2 + 4)",
+              "at": "coefficient"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "fr",
+                "frp",
+                "sbn",
+                "t3l"
+              ],
+              "at": "cancels"
+            },
+            {
+              "do": "slide",
+              "target": "SB",
+              "by": [
+                0,
+                1.9
+              ],
+              "at": "cancels"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sb",
+                "sbn",
+                "t3",
+                "t3l"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "d2",
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The four gold squares join the two: six. Two *x* plus six. The subtraction reached both terms of the group.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "slide",
+              "target": "YY",
+              "by": [
+                0,
+                1
+              ],
+              "at": "join"
+            },
+            {
+              "do": "slide",
+              "target": "WW",
+              "by": [
+                0,
+                1.9
+              ],
+              "at": "join"
+            },
+            {
+              "do": "show",
+              "target": "six",
+              "at": "six"
+            },
+            {
+              "do": "answer",
+              "tex": "2x + 6",
+              "at": "Two",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d2",
+                "t1",
+                "t2",
+                "six",
+                "y1",
+                "y2",
+                "w1",
+                "w2",
+                "w3",
+                "w4"
+              ],
+              "at": "both"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "P0": [
+            0,
+            0
+          ],
+          "P1": [
+            8,
+            0
+          ],
+          "P2": [
+            8,
+            2
+          ],
+          "P3": [
+            0,
+            2
+          ],
+          "Pl": [
+            4,
+            1
+          ],
+          "R0": [
+            8,
+            3
+          ],
+          "R1": [
+            8.4,
+            3
+          ],
+          "R2": [
+            8.4,
+            5
+          ],
+          "R3": [
+            8,
+            5
+          ],
+          "Rl": [
+            8.5,
+            4
+          ],
+          "Q8": [
+            8.4,
+            0
+          ],
+          "Gw": [
+            0,
+            2
+          ]
+        },
+        "parts": [
+          {
+            "id": "wb",
+            "poly": [
+              "P0",
+              "P1",
+              "P2",
+              "P3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "start": true
+          },
+          {
+            "id": "wgrid",
+            "grid": [
+              20,
+              1
+            ],
+            "at": "Gw",
+            "size": [
+              0.4,
+              2
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 0.8
+          },
+          {
+            "id": "wl",
+            "label": "w",
+            "at": "Pl",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "w1l",
+            "label": "1w",
+            "at": "Pl",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "rp",
+            "poly": [
+              "R0",
+              "R1",
+              "R2",
+              "R3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "RP"
+          },
+          {
+            "id": "rpl",
+            "label": "0.05w",
+            "at": "Rl",
+            "dir": "e",
+            "size": "m",
+            "flies": true,
+            "group": "RP"
+          },
+          {
+            "id": "rpd",
+            "label": "\\$1",
+            "at": "Rl",
+            "dir": "e",
+            "size": "m",
+            "ink": "gold",
+            "flies": true,
+            "group": "RP"
+          },
+          {
+            "id": "dtot",
+            "dim": [
+              "P0",
+              "Q8"
+            ],
+            "side": "s",
+            "tex": "1.05w",
+            "ink": "accent"
+          },
+          {
+            "id": "d20",
+            "dim": [
+              "P3",
+              "P2"
+            ],
+            "side": "n",
+            "tex": "\\$20",
+            "ink": "blue"
+          },
+          {
+            "id": "d21",
+            "dim": [
+              "P0",
+              "Q8"
+            ],
+            "side": "s",
+            "tex": "1.05w = \\$21",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Percents use the same property. A worker earns *w* dollars an hour and gets a five percent raise.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A wage of $w$ dollars an hour gets a 5% raise. Which is the new wage?",
+              "choices": [
+                "$1.5w$",
+                "$1.05w$",
+                "$w + 5$",
+                "$0.05w$"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "wb",
+              "at": "earns"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rp",
+                "rpl"
+              ],
+              "at": "raise"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Percent means per hundred. Five percent is five hundredths, zero point zero five. So the raise is zero point zero five *w*: a small piece of the wage.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "5\\% = \\tfrac{5}{100} = 0.05",
+              "fresh": true,
+              "at": "hundredths"
+            },
+            {
+              "do": "highlight",
+              "target": "rp",
+              "at": "raise",
+              "until": "wage"
+            },
+            {
+              "do": "highlight",
+              "target": "wb",
+              "at": "wage"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Attach that piece to the whole wage bar. The new wage is *w* plus zero point zero five *w*.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What is the new wage after a 5% raise?"
+            },
+            {
+              "do": "write",
+              "tex": "w + 0.05w",
+              "fresh": true,
+              "at": "new"
+            },
+            {
+              "do": "slide",
+              "target": "RP",
+              "by": [
+                0,
+                -3
+              ],
+              "at": "Attach"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is the hidden part: *w* by itself means one *w*, the original wage. Add the coefficients: one plus zero point zero five makes one point zero five *w*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "wl",
+              "at": "hidden",
+              "until": "means"
+            },
+            {
+              "do": "hide",
+              "target": "wl",
+              "at": "means"
+            },
+            {
+              "do": "show",
+              "target": "w1l",
+              "at": "means"
+            },
+            {
+              "do": "write",
+              "tex": "= 1w + 0.05w",
+              "at": "original"
+            },
+            {
+              "do": "highlight",
+              "target": "wb",
+              "at": "original",
+              "until": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "= (1 + 0.05)w",
+              "at": "Add"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wb",
+                "rp"
+              ],
+              "at": "Add",
+              "until": "makes"
+            },
+            {
+              "do": "write",
+              "tex": "= 1.05w",
+              "at": "makes"
+            },
+            {
+              "do": "show",
+              "target": "dtot",
+              "at": "makes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each form tells something. *w* plus zero point zero five *w* shows the old wage plus the raise. One point zero five *w* says the new wage is one hundred five percent of the old.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "wb",
+                "rp"
+              ],
+              "at": "form",
+              "until": "old"
+            },
+            {
+              "do": "highlight",
+              "target": "wb",
+              "at": "old",
+              "until": "raise"
+            },
+            {
+              "do": "highlight",
+              "target": "rp",
+              "at": "raise",
+              "until": "new"
+            },
+            {
+              "do": "highlight",
+              "target": "dtot",
+              "at": "new"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the answer is one point zero five *w*. Raising by five percent is the same as multiplying by one point zero five.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "w + 0.05w = 1.05w",
+              "at": "answer"
+            },
+            {
+              "do": "text",
+              "text": "Raise by 5%: multiply by 1.05. The new wage is 105% of $w$.",
+              "at": "Raising"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try twenty dollars an hour. Five percent of twenty is one dollar, exactly one twentieth of the bar. The new wage is twenty-one dollars.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "0.05 \\cdot 20 = 1",
+              "fresh": true,
+              "note": "\\text{one twentieth of } \\$20"
+            },
+            {
+              "do": "show",
+              "target": "d20",
+              "at": "Try"
+            },
+            {
+              "do": "hide",
+              "target": "rpl",
+              "at": "dollar"
+            },
+            {
+              "do": "show",
+              "target": "rpd",
+              "at": "dollar"
+            },
+            {
+              "do": "show",
+              "target": "wgrid",
+              "at": "twentieth"
+            },
+            {
+              "do": "hide",
+              "target": "w1l",
+              "at": "twentieth"
+            },
+            {
+              "do": "write",
+              "tex": "20 + 1 = 21",
+              "fresh": true,
+              "at": "new"
+            },
+            {
+              "do": "hide",
+              "target": "dtot",
+              "at": "new"
+            },
+            {
+              "do": "show",
+              "target": "d21",
+              "at": "new"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch for two traps. Zero point zero five *w* alone is only the raise, not the new wage. And *w* plus zero point zero five adds just five cents, not five percent.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rp",
+              "at": "alone",
+              "until": "new"
+            },
+            {
+              "do": "watch",
+              "text": "$0.05w$ is only the raise. The new wage is $1.05w$.",
+              "at": "alone"
+            },
+            {
+              "do": "highlight",
+              "target": "d21",
+              "at": "new",
+              "until": "cents"
+            },
+            {
+              "do": "text",
+              "text": "$w + 0.05$ adds 5 cents, not 5%.",
+              "at": "cents"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -1.6,
+          9.0,
+          5.6
+        ],
+        "points": {
+          "J0": [
+            0,
+            0
+          ],
+          "J8": [
+            8,
+            0
+          ],
+          "J8t": [
+            8,
+            2
+          ],
+          "J0t": [
+            0,
+            2
+          ],
+          "Jl": [
+            4,
+            1
+          ],
+          "K64": [
+            6.4,
+            0
+          ],
+          "K64t": [
+            6.4,
+            2
+          ],
+          "F0": [
+            6.4,
+            0
+          ],
+          "F1": [
+            8,
+            0
+          ],
+          "F2": [
+            8,
+            2
+          ],
+          "F3": [
+            6.4,
+            2
+          ],
+          "Fl": [
+            7.2,
+            1
+          ],
+          "Ft": [
+            7.2,
+            2
+          ],
+          "D1": [
+            0.8,
+            1
+          ],
+          "D2": [
+            2.4,
+            1
+          ],
+          "D3": [
+            4.0,
+            1
+          ],
+          "D4": [
+            5.6,
+            1
+          ],
+          "Gj": [
+            0,
+            2
+          ]
+        },
+        "parts": [
+          {
+            "id": "jall",
+            "poly": [
+              "J0",
+              "J8",
+              "J8t",
+              "J0t"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "start": true
+          },
+          {
+            "id": "jm",
+            "poly": [
+              "J0",
+              "K64",
+              "K64t",
+              "J0t"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6
+          },
+          {
+            "id": "jgrid",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "Gj",
+            "size": [
+              1.6,
+              2
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 1.2
+          },
+          {
+            "id": "f5",
+            "poly": [
+              "F0",
+              "F1",
+              "F2",
+              "F3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.6,
+            "group": "F5"
+          },
+          {
+            "id": "f5d",
+            "label": "\\$10",
+            "at": "Fl",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "F5"
+          },
+          {
+            "id": "f5s",
+            "label": "0.2j\\ \\text{saved}",
+            "at": "Ft",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm",
+            "flies": true,
+            "group": "F5"
+          },
+          {
+            "id": "jl",
+            "label": "j",
+            "at": "Jl",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "dd1",
+            "label": "\\$10",
+            "at": "D1",
+            "dir": "c",
+            "size": "s",
+            "halo": true
+          },
+          {
+            "id": "dd2",
+            "label": "\\$10",
+            "at": "D2",
+            "dir": "c",
+            "size": "s",
+            "halo": true
+          },
+          {
+            "id": "dd3",
+            "label": "\\$10",
+            "at": "D3",
+            "dir": "c",
+            "size": "s",
+            "halo": true
+          },
+          {
+            "id": "dd4",
+            "label": "\\$10",
+            "at": "D4",
+            "dir": "c",
+            "size": "s",
+            "halo": true
+          },
+          {
+            "id": "dpaid",
+            "dim": [
+              "J0",
+              "K64"
+            ],
+            "side": "s",
+            "tex": "0.8j\\ \\text{paid}",
+            "ink": "blue"
+          },
+          {
+            "id": "d40",
+            "dim": [
+              "J0",
+              "K64"
+            ],
+            "side": "s",
+            "tex": "0.8j = \\$40\\ \\text{paid}",
+            "ink": "blue"
+          },
+          {
+            "id": "dj",
+            "dim": [
+              "J0t",
+              "J8t"
+            ],
+            "side": "n",
+            "tex": "j",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a decrease. A jacket costs *j* dollars, and it is marked down twenty percent.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Write the sale price as one multiple of j."
+            },
+            {
+              "do": "problem",
+              "text": "A jacket costs $j$ dollars and is 20% off. Write the sale price $j - 0.2j$ as one multiple of $j$. What does it tell you?"
+            },
+            {
+              "do": "show",
+              "target": "dj",
+              "at": "costs"
+            },
+            {
+              "do": "highlight",
+              "target": "jall",
+              "at": "jacket",
+              "until": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "jl",
+                "dj"
+              ],
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty percent is zero point two, which is one fifth. Cut the price bar into five equal parts, and take one part away.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "20\\% = 0.2 = \\tfrac{1}{5}",
+              "fresh": true,
+              "at": "fifth"
+            },
+            {
+              "do": "hide",
+              "target": "jall",
+              "at": "Cut"
+            },
+            {
+              "do": "hide",
+              "target": "jl",
+              "at": "Cut"
+            },
+            {
+              "do": "show",
+              "target": [
+                "jm",
+                "jgrid",
+                "f5"
+              ],
+              "at": "Cut"
+            },
+            {
+              "do": "slide",
+              "target": "F5",
+              "by": [
+                0.8,
+                2.6
+              ],
+              "at": "away"
+            },
+            {
+              "do": "hide",
+              "target": "dj",
+              "at": "away"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The part taken away is zero point two *j*: the amount saved. The price paid is *j* minus zero point two *j*.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "paid"
+            },
+            {
+              "do": "write",
+              "tex": "j - 0.2j",
+              "fresh": true,
+              "at": "paid"
+            },
+            {
+              "do": "show",
+              "target": "f5s",
+              "at": "saved"
+            },
+            {
+              "do": "show",
+              "target": "dpaid",
+              "at": "paid"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Again, *j* means one *j*. One minus zero point two is zero point eight, so the price paid is zero point eight *j*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "jm",
+                "f5"
+              ],
+              "at": "means",
+              "until": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "= (1 - 0.2)j",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "= 0.8j",
+              "at": "paid"
+            },
+            {
+              "do": "highlight",
+              "target": "dpaid",
+              "at": "paid"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero point eight *j* says the sale price is eighty percent of the original price. Read it backward too: paying eighty percent means twenty percent off.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "j - 0.2j = 0.8j"
+            },
+            {
+              "do": "highlight",
+              "target": "jm",
+              "at": "eighty",
+              "until": "twenty"
+            },
+            {
+              "do": "text",
+              "text": "The sale price is 80% of the original price.",
+              "at": "eighty"
+            },
+            {
+              "do": "highlight",
+              "target": "f5",
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At fifty dollars, each fifth is ten dollars. You save ten dollars, and you pay forty.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "0.2 \\cdot 50 = 10",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "dd1",
+                "dd2",
+                "dd3",
+                "dd4",
+                "f5d"
+              ],
+              "at": "fifth"
+            },
+            {
+              "do": "highlight",
+              "target": "f5",
+              "at": "save",
+              "until": "pay"
+            },
+            {
+              "do": "write",
+              "tex": "50 - 10 = 40",
+              "fresh": true,
+              "at": "pay"
+            },
+            {
+              "do": "hide",
+              "target": "dpaid",
+              "at": "pay",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "d40",
+              "at": "forty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          0.3,
+          6.8,
+          6.0
+        ],
+        "points": {
+          "C11": [
+            -0.3,
+            4.1
+          ],
+          "C12": [
+            5.3,
+            4.1
+          ],
+          "C13": [
+            5.3,
+            5.7
+          ],
+          "C14": [
+            -0.3,
+            5.7
+          ],
+          "C21": [
+            -0.3,
+            2.3
+          ],
+          "C22": [
+            5.3,
+            2.3
+          ],
+          "C23": [
+            5.3,
+            3.9
+          ],
+          "C24": [
+            -0.3,
+            3.9
+          ],
+          "C31": [
+            -0.3,
+            0.5
+          ],
+          "C32": [
+            5.3,
+            0.5
+          ],
+          "C33": [
+            5.3,
+            2.1
+          ],
+          "C34": [
+            -0.3,
+            2.1
+          ],
+          "B11": [
+            0,
+            4.4
+          ],
+          "B12": [
+            2.6,
+            4.4
+          ],
+          "B13": [
+            2.6,
+            5.4
+          ],
+          "B14": [
+            0,
+            5.4
+          ],
+          "B1l": [
+            1.3,
+            4.9
+          ],
+          "B21": [
+            0,
+            2.6
+          ],
+          "B22": [
+            2.6,
+            2.6
+          ],
+          "B23": [
+            2.6,
+            3.6
+          ],
+          "B24": [
+            0,
+            3.6
+          ],
+          "B2l": [
+            1.3,
+            3.1
+          ],
+          "B31": [
+            0,
+            0.8
+          ],
+          "B32": [
+            2.6,
+            0.8
+          ],
+          "B33": [
+            2.6,
+            1.8
+          ],
+          "B34": [
+            0,
+            1.8
+          ],
+          "B3l": [
+            1.3,
+            1.3
+          ],
+          "P11": [
+            2.8,
+            4.4
+          ],
+          "P12": [
+            3.8,
+            4.4
+          ],
+          "P13": [
+            3.8,
+            5.4
+          ],
+          "P14": [
+            2.8,
+            5.4
+          ],
+          "P1l": [
+            3.3,
+            4.9
+          ],
+          "P21": [
+            2.8,
+            2.6
+          ],
+          "P22": [
+            3.8,
+            2.6
+          ],
+          "P23": [
+            3.8,
+            3.6
+          ],
+          "P24": [
+            2.8,
+            3.6
+          ],
+          "P2l": [
+            3.3,
+            3.1
+          ],
+          "P31": [
+            2.8,
+            0.8
+          ],
+          "P32": [
+            3.8,
+            0.8
+          ],
+          "P33": [
+            3.8,
+            1.8
+          ],
+          "P34": [
+            2.8,
+            1.8
+          ],
+          "P3l": [
+            3.3,
+            1.3
+          ],
+          "Q11": [
+            4,
+            4.4
+          ],
+          "Q12": [
+            5,
+            4.4
+          ],
+          "Q13": [
+            5,
+            5.4
+          ],
+          "Q14": [
+            4,
+            5.4
+          ],
+          "Q1l": [
+            4.5,
+            4.9
+          ],
+          "Q21": [
+            4,
+            2.6
+          ],
+          "Q22": [
+            5,
+            2.6
+          ],
+          "Q23": [
+            5,
+            3.6
+          ],
+          "Q24": [
+            4,
+            3.6
+          ],
+          "Q2l": [
+            4.5,
+            3.1
+          ],
+          "Q31": [
+            4,
+            0.8
+          ],
+          "Q32": [
+            5,
+            0.8
+          ],
+          "Q33": [
+            5,
+            1.8
+          ],
+          "Q34": [
+            4,
+            1.8
+          ],
+          "Q3l": [
+            4.5,
+            1.3
+          ],
+          "L3x": [
+            0.0,
+            1.0
+          ],
+          "Lpl": [
+            2.8,
+            3.1
+          ],
+          "L6": [
+            5.3,
+            1.0
+          ]
+        },
+        "parts": [
+          {
+            "id": "card1",
+            "poly": [
+              "C11",
+              "C12",
+              "C13",
+              "C14"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "card2",
+            "poly": [
+              "C21",
+              "C22",
+              "C23",
+              "C24"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "card3",
+            "poly": [
+              "C31",
+              "C32",
+              "C33",
+              "C34"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "x1",
+            "poly": [
+              "B11",
+              "B12",
+              "B13",
+              "B14"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "group": "X1",
+            "start": true
+          },
+          {
+            "id": "x1l",
+            "label": "x",
+            "at": "B1l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "group": "X1",
+            "start": true
+          },
+          {
+            "id": "x2",
+            "poly": [
+              "B21",
+              "B22",
+              "B23",
+              "B24"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "group": "X2",
+            "start": true
+          },
+          {
+            "id": "x2l",
+            "label": "x",
+            "at": "B2l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "group": "X2",
+            "start": true
+          },
+          {
+            "id": "x3",
+            "poly": [
+              "B31",
+              "B32",
+              "B33",
+              "B34"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.6,
+            "group": "X3",
+            "start": true
+          },
+          {
+            "id": "x3l",
+            "label": "x",
+            "at": "B3l",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "group": "X3",
+            "start": true
+          },
+          {
+            "id": "ua1",
+            "poly": [
+              "P11",
+              "P12",
+              "P13",
+              "P14"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "A1",
+            "start": true
+          },
+          {
+            "id": "ua1l",
+            "label": "1",
+            "at": "P1l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "A1",
+            "start": true
+          },
+          {
+            "id": "ua2",
+            "poly": [
+              "P21",
+              "P22",
+              "P23",
+              "P24"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "A2",
+            "start": true
+          },
+          {
+            "id": "ua2l",
+            "label": "1",
+            "at": "P2l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "A2",
+            "start": true
+          },
+          {
+            "id": "ua3",
+            "poly": [
+              "P31",
+              "P32",
+              "P33",
+              "P34"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "A3",
+            "start": true
+          },
+          {
+            "id": "ua3l",
+            "label": "1",
+            "at": "P3l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "A3",
+            "start": true
+          },
+          {
+            "id": "ub1",
+            "poly": [
+              "Q11",
+              "Q12",
+              "Q13",
+              "Q14"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "U1",
+            "start": true
+          },
+          {
+            "id": "ub1l",
+            "label": "1",
+            "at": "Q1l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "U1",
+            "start": true
+          },
+          {
+            "id": "ub2",
+            "poly": [
+              "Q21",
+              "Q22",
+              "Q23",
+              "Q24"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "U2",
+            "start": true
+          },
+          {
+            "id": "ub2l",
+            "label": "1",
+            "at": "Q2l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "U2",
+            "start": true
+          },
+          {
+            "id": "ub3",
+            "poly": [
+              "Q31",
+              "Q32",
+              "Q33",
+              "Q34"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.4,
+            "group": "U3",
+            "start": true
+          },
+          {
+            "id": "ub3l",
+            "label": "1",
+            "at": "Q3l",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "U3",
+            "start": true
+          },
+          {
+            "id": "lab3x",
+            "label": "3x",
+            "at": "L3x",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "labpl",
+            "label": "+",
+            "at": "Lpl",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "lab6",
+            "label": "6",
+            "at": "L6",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One last look at the three tickets. Expanding multiplies every part.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "3(x+2) = 3x + 6"
+            },
+            {
+              "do": "write",
+              "tex": "3(x+2) = 3x + 6",
+              "note": "\\text{expanding}"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "tickets",
+              "until": "Expanding"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "Expanding"
+            },
+            {
+              "do": "slide",
+              "target": "X1",
+              "by": [
+                -1.3,
+                -0.8
+              ],
+              "at": "Expanding"
+            },
+            {
+              "do": "slide",
+              "target": "X2",
+              "by": [
+                -1.3,
+                0
+              ],
+              "at": "Expanding"
+            },
+            {
+              "do": "slide",
+              "target": "X3",
+              "by": [
+                -1.3,
+                0.8
+              ],
+              "at": "Expanding"
+            },
+            {
+              "do": "slide",
+              "target": "A1",
+              "by": [
+                1.5,
+                -0.8
+              ],
+              "at": "Expanding"
+            },
+            {
+              "do": "slide",
+              "target": "A2",
+              "by": [
+                1.5,
+                0
+              ],
+              "at": "Expanding"
+            },
+            {
+              "do": "slide",
+              "target": "A3",
+              "by": [
+                1.5,
+                0.8
+              ],
+              "at": "Expanding"
+            },
+            {
+              "do": "slide",
+              "target": "U1",
+              "by": [
+                1.3,
+                -0.8
+              ],
+              "at": "Expanding"
+            },
+            {
+              "do": "slide",
+              "target": "U2",
+              "by": [
+                1.3,
+                0
+              ],
+              "at": "Expanding"
+            },
+            {
+              "do": "slide",
+              "target": "U3",
+              "by": [
+                1.3,
+                0.8
+              ],
+              "at": "Expanding"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lab3x",
+                "labpl",
+                "lab6"
+              ],
+              "at": "part"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Factoring gathers a common factor.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lab3x",
+                "labpl",
+                "lab6"
+              ],
+              "at": "Factoring"
+            },
+            {
+              "do": "slide",
+              "target": "A1",
+              "by": [
+                -1.5,
+                0.8
+              ],
+              "at": "Factoring"
+            },
+            {
+              "do": "slide",
+              "target": "A2",
+              "by": [
+                -1.5,
+                0
+              ],
+              "at": "Factoring"
+            },
+            {
+              "do": "slide",
+              "target": "A3",
+              "by": [
+                -1.5,
+                -0.8
+              ],
+              "at": "Factoring"
+            },
+            {
+              "do": "slide",
+              "target": "U1",
+              "by": [
+                -1.3,
+                0.8
+              ],
+              "at": "Factoring"
+            },
+            {
+              "do": "slide",
+              "target": "U2",
+              "by": [
+                -1.3,
+                0
+              ],
+              "at": "Factoring"
+            },
+            {
+              "do": "slide",
+              "target": "U3",
+              "by": [
+                -1.3,
+                -0.8
+              ],
+              "at": "Factoring"
+            },
+            {
+              "do": "slide",
+              "target": "X1",
+              "by": [
+                1.3,
+                0.8
+              ],
+              "at": "Factoring"
+            },
+            {
+              "do": "slide",
+              "target": "X2",
+              "by": [
+                1.3,
+                0
+              ],
+              "at": "Factoring"
+            },
+            {
+              "do": "slide",
+              "target": "X3",
+              "by": [
+                1.3,
+                -0.8
+              ],
+              "at": "Factoring"
+            },
+            {
+              "do": "show",
+              "target": [
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "common"
+            },
+            {
+              "do": "write",
+              "tex": "3x + 6 = 3(x+2)",
+              "note": "\\text{factoring}",
+              "fresh": true,
+              "at": "common"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The amount stays the same, and each form shows us something different.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{same amount, different form}",
+              "at": "amount"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "form"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

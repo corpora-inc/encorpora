@@ -39,5 +39,4 @@ export const addSubtractFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: facetId!,
   extent: "partial",
-  rationale: `${scope} The response is the numeric result only; written work, estimation and choice of strategy require separate assessment.`,
 }));

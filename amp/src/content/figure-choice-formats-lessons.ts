@@ -185,21 +185,15 @@ export const figureChoiceFormatsFacetMappings: readonly FacetMapping[] = [
     templateId: "graph-of-paired-values",
     facetId: "coordinate-first-quadrant.ordered-pairs",
     extent: "partial",
-    rationale:
-      "Choose the first-quadrant graph whose points are every pair of a table of three to seven pairs, or of a stated relationship (a whole or decimal multiple, or a number more or less than x) for three given x-values, among graphs with swapped coordinates, mismatched columns, a left-out pair, a wrong operation or a rounded multiplier. Does not assess plotting points by hand, graphs scaled by more than one per gridline, or reading a relationship back from a graph.",
   },
   {
     templateId: "point-on-signed-grid",
     facetId: "coordinate-four-quadrants.core",
     extent: "partial",
-    rationale:
-      "Choose the graph showing one point given as a pair of nonzero integers from −6 to 6 or as distances from the axes, among points with a sign flipped or the coordinates swapped. Does not assess points on an axis, distances between points, reflections, or plotting the point by hand.",
   },
   {
     templateId: "graph-after-shift",
     facetId: "function-transformations.core",
     extent: "partial",
-    rationale:
-      "Choose the graph of f moved up, down, left or right by one to three units, stated in words or as f(x) + k, f(x − h) or both, for a line, absolute-value graph, parabola or zigzag, among graphs moved the wrong way, only partly, or with the two moves swapped. Does not assess stretches, reflections, scaled inputs such as f(2x), writing the new rule, or a graph that is not shown.",
   },
 ];

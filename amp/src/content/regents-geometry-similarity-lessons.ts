@@ -407,45 +407,16 @@ export const regentsGeometrySimilarityLessons = [
   },
 ];
 
-const fm = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({
+const fm = (templateId: string, facetId: string): FacetMapping => ({
   templateId,
   facetId,
   extent: "partial",
-  rationale,
 });
 export const regentsGeometrySimilarityFacetMappings: FacetMapping[] = [
-  fm(
-    "geo-altitude-ratio",
-    "right-triangle-trigonometry.core",
-    "Single choice of the true sine, cosine or tangent equation for angle $A$ or $B$ using sides of the small triangles made by the altitude to the hypotenuse, with leg lengths stated. Does not assess a drawn figure, solving for a side, or the geometric mean theorems.",
-  ),
-  fm(
-    "geo-parallel-perimeter",
-    "similarity-theorems.core",
-    "Numeric entry of the perimeter of a triangle from a segment parallel to a side, with integer lengths stated in words. Does not assess a drawn figure, algebraic lengths or a written proof of similarity.",
-  ),
-  fm(
-    "geo-parallel-statement",
-    "similarity-theorems.core",
-    "Single choice of the one statement not always true for nested or crossing triangles formed by parallel segments. Does not assess a drawn figure, proofs, or other parallel-line configurations.",
-  ),
-  fm(
-    "geo-equal-legs-radical",
-    "special-right-triangles.core",
-    "Single choice of a hypotenuse or leg of a similar triangle with equal legs, as a whole number or a multiple of $\\sqrt{2}$. Does not assess 30-60-90 triangles, rationalizing other denominators or drawn figures.",
-  ),
-  fm(
-    "geo-elevation-depression",
-    "right-triangle-trigonometry.core",
-    "Numeric entry of a height as the sum of two tangent heights from one point, rounded to a foot or a tenth. Does not assess a drawn figure, showing work, or angles of elevation from different points.",
-  ),
-  fm(
-    "geo-density-rank",
-    "density-modeling.core",
-    "Single choice of the ranking of four counties by population density from a table, in either direction. Does not assess computing a single density, units conversion, or comparisons with different area units.",
-  ),
+  fm("geo-altitude-ratio", "right-triangle-trigonometry.core"),
+  fm("geo-parallel-perimeter", "similarity-theorems.core"),
+  fm("geo-parallel-statement", "similarity-theorems.core"),
+  fm("geo-equal-legs-radical", "special-right-triangles.core"),
+  fm("geo-elevation-depression", "right-triangle-trigonometry.core"),
+  fm("geo-density-rank", "density-modeling.core"),
 ];

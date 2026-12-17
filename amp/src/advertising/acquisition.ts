@@ -2,7 +2,10 @@ import type { Pool } from "pg";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { clickEvidenceSchema } from "./click-identifiers.js";
+import { adClickSourceUrl, keepsClickFrom } from "./ad-click-sources.js";
+import { APP_ORIGIN, SITE_ORIGIN } from "./landing-paths.js";
 import {
+  AD_CLICK_SOURCE_URL,
   retainAdClick,
   bindAdClicksToOrder,
   eraseAccountAdClicks,
@@ -33,16 +36,8 @@ export function acquisitionToken(headers: Record<string, unknown>) {
 const cookie = (token: string, seconds: number) =>
   `${ACQUISITION_COOKIE}=${token}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${Math.max(0, Math.floor(seconds))}`;
 const captureSchema = z.strictObject({
-  sourcePath: z
-    .enum([
-      "/",
-      "/sign-up",
-      "/amp/",
-      "/esa/arkansas-efa/",
-      "/esa/arizona-esa/",
-      "/esa/new-hampshire-efa/",
-    ])
-    .optional(),
+  // Checked against the real landing pages below (`ad-click-sources.ts`).
+  sourcePath: z.string().max(200).optional(),
   clicks: z
     .array(clickEvidenceSchema)
     .min(1)
@@ -58,7 +53,7 @@ export async function registerAcquisitionRoutes(
   options: { pool: Pool; origin?: string },
 ) {
   if (!options.origin) return;
-  if (options.origin !== "https://corpora.inc")
+  if (options.origin !== SITE_ORIGIN)
     throw new Error("Invalid acquisition origin");
   let inFlight = 0;
   await app.register(async (scope) => {
@@ -69,7 +64,7 @@ export async function registerAcquisitionRoutes(
         .header("X-Content-Type-Options", "nosniff");
       if (
         request.headers.origin !== options.origin &&
-        request.headers.origin !== "https://amp.corpora.inc"
+        request.headers.origin !== APP_ORIGIN
       )
         return reply.code(403).send({ error: "origin_not_allowed" });
       reply
@@ -109,13 +104,24 @@ export async function registerAcquisitionRoutes(
         const parsed = captureSchema.safeParse(request.body);
         if (!parsed.success)
           return reply.code(400).send({ error: "invalid_acquisition_request" });
-        // The app accepts acquisition only at its public entrance. Other
-        // routes and arbitrary source URLs cannot be recorded as landing pages.
-        const appEntry = request.headers.origin === "https://amp.corpora.inc";
-        if (
-          appEntry !== ["/", "/sign-up"].includes(parsed.data.sourcePath ?? "")
-        )
+        // Only a real landing page, named by the origin that serves it, is
+        // recorded: the app's home, sign-up and comparisons; the site's
+        // overview and education-funds guides. Learning routes and arbitrary
+        // URLs are refused. The site's oldest client names no page.
+        const origin = request.headers.origin!;
+        const sourceUrl =
+          parsed.data.sourcePath === undefined
+            ? origin === SITE_ORIGIN
+              ? AD_CLICK_SOURCE_URL
+              : undefined
+            : adClickSourceUrl(origin, parsed.data.sourcePath);
+        if (!sourceUrl)
           return reply.code(400).send({ error: "invalid_acquisition_request" });
+        const clicks = parsed.data.clicks.filter((click) =>
+          keepsClickFrom(click.provider, sourceUrl),
+        );
+        // Nothing this page may keep: no record and no cookie change.
+        if (!clicks.length) return reply.code(204).send();
         if (inFlight >= 2)
           return reply.code(503).send({ error: "acquisition_busy" });
         inFlight++;
@@ -131,17 +137,14 @@ export async function registerAcquisitionRoutes(
           let token = acquisitionToken(request.headers);
           const predecessorToken = token;
           let expiresAt = "";
-          for (const click of parsed.data.clicks) {
+          for (const click of clicks) {
             const retained = await retainAdClick(
               client,
               click,
               token,
               parsed.data.labels,
               predecessorToken,
-              new URL(
-                parsed.data.sourcePath ?? "/esa/arkansas-efa/",
-                request.headers.origin,
-              ).href,
+              sourceUrl,
             );
             token = retained.token;
             expiresAt = retained.expiresAt;

@@ -1,3 +1,8 @@
+import { resources, resourceByPath } from "./resources/catalog.js";
+import { ResourcePage, resourceStructuredData } from "./resources/page.js";
+import { PlansPage, plansMeta } from "./resources/plans-page.js";
+import { articleByPath, libraryRoutes } from "./library/catalog.js";
+import { ArticlePage, articleStructuredData } from "./library/page.js";
 import { StateIdentity, stateNames } from "./state-identity.js";
 import React from "./react.js";
 import type { ReactNode } from "react";
@@ -12,7 +17,7 @@ import {
 import { pageCopy } from "./page-copy.js";
 import { cardHeight, cardWidth } from "./social-card.js";
 import { Contact, Legal, legalTitles, type LegalPage } from "./legal.js";
-import { formatPrice, type SiteConfig } from "./config.js";
+import { formatPrice, reviewExpired, type SiteConfig } from "./config.js";
 import {
   FundingPage,
   fundingForPath,
@@ -21,6 +26,17 @@ import {
   fundingStructuredData,
 } from "./funding.js";
 import { darkSurface, lightSurface, siteStructuredData } from "./icons.js";
+export function RedirectPage({ destination, config }: { destination: string; config: SiteConfig }) {
+  return <html lang="en"><head>
+    <meta charSet="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How AMP works · Corpora</title>
+    {config.mode === "preview" && <meta name="robots" content="noindex, nofollow" />}
+    {config.siteUrl && <link rel="canonical" href={new URL(destination, config.siteUrl).href} />}
+    <script dangerouslySetInnerHTML={{ __html: `location.replace(${JSON.stringify(destination)} + location.search + location.hash);` }} />
+    <meta httpEquiv="refresh" content={`0;url=${destination}`} />
+    <link rel="stylesheet" href="/assets/site.css" />
+  </head><body><main id="main"><div className="page-intro"><h1>How AMP works</h1><p><a href={destination}>Continue to the AMP guide →</a></p></div></main></body></html>;
+}
 export const routes = [
   "/",
   "/amp/",
@@ -30,6 +46,9 @@ export const routes = [
   "/support/",
   "/try/",
   "/samples/",
+  ...libraryRoutes,
+  ...resources.map(r=>r.path),
+  plansMeta.path,
   ...Object.keys(legalTitles).map((p) => `/legal/${p}/`),
 ];
 export const routesFor = (config: SiteConfig) => [
@@ -37,6 +56,7 @@ export const routesFor = (config: SiteConfig) => [
   ...config.funding.flatMap((r) => (r.page ? [fundingPath(r.page.slug)] : [])),
 ];
 const titles: Record<string, string> = {
+  "/404/": "Page not found · AMP Mathematics",
   "/": "Corpora · AMP Mathematics",
   "/amp/": "AMP Mathematics · A complete math curriculum",
   "/esa/": "Pay with education funds · Corpora",
@@ -48,6 +68,7 @@ const titles: Record<string, string> = {
 };
 /** What a search result says about each page, in the page's own words. */
 const descriptions: Record<string, string> = {
+  "/404/": "Find AMP’s math curriculum, free lessons and printable workbooks.",
   "/": "A complete math curriculum, from counting to precalculus. AMP finds your child’s level and chooses each next problem, with lessons and printable workbooks.",
   "/amp/":
     "AMP moves at your child’s pace, from counting to precalculus: ahead as fast as they’re ready, back to fill every gap. Thirty minutes a day, nothing to plan.",
@@ -71,6 +92,11 @@ const descriptions: Record<string, string> = {
     "Corpora’s accessibility statement for AMP, and how to report a barrier.",
 };
 export const title = (route: string, config?: SiteConfig) => {
+  const resource = resourceByPath.get(route);
+  const article = articleByPath.get(route);
+  if (article) return `${article.label} · AMP Mathematics`;
+  if (resource) return `${resource.label} · AMP Mathematics`;
+  if (route===plansMeta.path) return `${plansMeta.label} · Corpora`;
   const funding = config && fundingForPath(route, config);
   if (funding) {
     // Search results cut titles at about 60 characters: drop words, not meaning.
@@ -286,8 +312,9 @@ function Home({ config }: { config: SiteConfig }) {
           </h1>
           <p className="lead">
             AMP is a complete math curriculum, from counting to precalculus,
-            that moves at your child’s pace: ahead as fast as they’re ready,
-            back to fill every gap. Thirty minutes a day, nothing to plan.
+            that chooses the next problem, brings lessons within reach and keeps
+            earlier learning in practice. Fresh problems and personalized
+            workbooks, without the daily planning.
           </p>
           <div className="actions">
             <Try config={config} />
@@ -323,7 +350,7 @@ function Home({ config }: { config: SiteConfig }) {
             Your child presses Next. AMP builds the best next problem every
             time, with the lesson and the paper work attached.
           </p>
-          <a href="/amp/">How AMP works ↗</a>
+          <a href="/amp/how-it-works/">How AMP works ↗</a>
         </div>
         <Steps />
       </section>
@@ -376,8 +403,10 @@ function Amp({ config }: { config: SiteConfig }) {
         heading={pageCopy["/amp/"].heading}
       >
         <p className="lead">
-          AMP moves at your child’s pace: ahead as fast as they’re ready, back
-          to fill every gap. Thirty minutes a day, nothing to plan.
+          A complete math curriculum, from counting to precalculus. AMP chooses
+          the next problem, keeps explanations close and brings earlier ideas
+          back for review. Infinite fresh practice and personalized workbooks,
+          with the daily planning taken care of.
         </p>
         <Try config={config} />
         <p className="fine">{tryFreeNote}</p>
@@ -493,8 +522,13 @@ function Esa({ config }: { config: SiteConfig }) {
                       {/* Eligibility line stays: administrators, not vendors,
                           approve each purchase (amp/docs/funded-purchases.md). */}
                       <p className="fine">
-                        Guidance review valid through {route.reviewedUntil}.
-                        Your program decides eligibility.
+                        {`${
+                          !reviewExpired(route)
+                            ? `Guidance review valid through ${route.reviewedUntil}. `
+                            : route.page
+                              ? `Guidance last reviewed ${route.page.reviewedOn}. `
+                              : ""
+                        }Your program decides eligibility.`}
                       </p>
                     </article>
                   ))}
@@ -759,15 +793,26 @@ export function Page({
   socialImage?: SocialImage;
 }) {
   const funding = fundingForPath(route, config);
-  const structuredData = funding
+  const article = articleByPath.get(route);
+  const resource = resourceByPath.get(route);
+  const structuredData = resource ? resourceStructuredData(resource, config) : article ? articleStructuredData(article, config) : funding
     ? fundingStructuredData(funding, config)
     : route === "/"
       ? siteStructuredData(config)
       : undefined;
   const description =
-    funding?.page?.summary ?? descriptions[route] ?? descriptions["/"]!;
+    resource?.description ?? (route===plansMeta.path?plansMeta.description:undefined) ?? article?.description ?? funding?.page?.summary ?? descriptions[route] ?? descriptions["/"]!;
   let content: ReactNode;
-  if (route === "/") content = <Home config={config} />;
+  if (route === "/404/") content = <>
+    <Intro label="Page not found" heading="Find your next math resource." />
+    <div className="prose"><p>This address does not lead to a page. Explore AMP’s curriculum, free lessons and printable workbooks below.</p><ul>
+      <li><a href="/grades/">Math by grade and course</a></li><li><a href="/workbooks/">Free printable workbooks</a></li><li><a href="/lessons/">Video and written lessons</a></li><li><a href="/compare/">Compare math programs</a></li><li><a href="/support/">Contact Corpora</a></li>
+    </ul></div>
+  </>;
+  else if (resource) content = <ResourcePage page={resource} config={config}/>;
+  else if (route===plansMeta.path) content = <PlansPage config={config}/>;
+  else if (article) content = <ArticlePage article={article} config={config} />;
+  else if (route === "/") content = <Home config={config} />;
   else if (route === "/amp/") content = <Amp config={config} />;
   else if (route === "/esa/") content = <Esa config={config} />;
   else if (funding) content = <FundingPage funding={funding} supportEmail={config.supportEmail} appUrl={config.appUrl} plans={config.plans} />;
@@ -864,17 +909,18 @@ export function Page({
           content={darkSurface}
         />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
-        {config.mode === "preview" && (
-          <meta name="robots" content="noindex, nofollow" />
-        )}
-        {config.siteUrl && (
+        <meta name="robots" content={config.mode === "preview" ? "noindex, nofollow" : route === "/404/" ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
+        {config.mode === "production" && config.discovery?.googleSiteVerification && <meta name="google-site-verification" content={config.discovery.googleSiteVerification} />}
+        {config.mode === "production" && config.discovery?.bingSiteVerification && <meta name="msvalidate.01" content={config.discovery.bingSiteVerification} />}
+        {config.mode === "production" && <link rel="alternate" type="application/json" title="AMP public resources" href="/resource-catalog.json" />}
+        {config.siteUrl && route !== "/404/" && (
           <link rel="canonical" href={new URL(route, config.siteUrl).href} />
         )}
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Corpora" />
         <meta property="og:title" content={title(route, config)} />
         <meta property="og:description" content={description} />
-        {config.siteUrl && (
+        {config.siteUrl && route !== "/404/" && (
           <meta property="og:url" content={new URL(route, config.siteUrl).href} />
         )}
         <meta name="twitter:card" content="summary_large_image" />
@@ -915,6 +961,8 @@ export function Page({
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
         <link rel="stylesheet" href="/assets/site.css" />
+        <link rel="stylesheet" href="/assets/library.css" />
+        <link rel="stylesheet" href="/assets/resources.css" />
         <link rel="stylesheet" href="/assets/katex.min.css" />
         {fundingForPath(route, config)?.page?.presentation?.invoiceForm && <script src="/assets/invoice.js" defer />}
         {route === "/samples/" && <script src="/assets/print.js" defer />}
@@ -923,8 +971,9 @@ export function Page({
           <script src="/assets/campaign.js" data-campaign-endpoint={new URL("/api/v1/campaign-events", config.appUrl).href} defer />
           </>
         )}
-        {config.mode === "production" && config.appUrl && ["/amp/", "/esa/arkansas-efa/", "/esa/arizona-esa/", "/esa/new-hampshire-efa/"].includes(route) && (
-          <script src="/assets/acquisition.js" data-acquisition-endpoint={new URL("/api/v1/advertising/acquisition", config.appUrl).href} defer />
+        {/* Ad clicks land on the overview, the education-funds index and every guide the configuration publishes. */}
+        {config.mode === "production" && config.appUrl && (route === "/amp/" || route === "/esa/" || fundingForPath(route, config)) && (
+          <script src="/assets/acquisition.js" data-acquisition-endpoint={new URL("/api/v1/advertising/acquisition", config.appUrl).href} data-acquisition-source={route} defer />
         )}
       </head>
       <body>
@@ -945,12 +994,14 @@ export function Page({
             <a className="nav-secondary" href="/esa/">
               Education funds
             </a>
-            <a className="nav-secondary" href="/parents/">
-              Parents
-            </a>
-            <a className="nav-secondary" href="/schools/">
-              Schools
-            </a>
+            <details className="site-menu"><summary>Explore</summary><div className="site-menu-links">
+              <a href="/amp/how-it-works/">How AMP works</a><a href="/science/">The science</a>
+              <a href="/philosophy/spiraling/">Spiraling &amp; mastery</a><a href="/philosophy/guided-discovery/">Guided discovery</a>
+              <a href="/grades/">Math by grade</a><a href="/resources/">Free resources</a>
+              <a href="/workbooks/">Printable workbooks</a><a href="/compare/">Compare programs</a>
+              <a href="/tutors/">For tutors</a><a href="/adult-learners/">For adult learners</a>
+              <a href="/plans/">Plans and access</a><a href="/parents/">Parents’ questions</a><a href="/schools/">Schools</a>
+            </div></details>
             <Try config={config} />
           </nav>
         </header>
@@ -964,6 +1015,12 @@ export function Page({
           </div>
           <nav aria-label="Footer navigation">
             <a href="/amp/">AMP Mathematics</a>
+            <a href="/amp/how-it-works/">How AMP works</a>
+            <a href="/science/">Learning science</a>
+            <a href="/grades/">Math by grade</a><a href="/resources/">Free resources</a>
+            <a href="/lessons/">Math lessons</a><a href="/workbooks/">Free workbooks</a>
+            <a href="/personalized-workbooks/">Personalized workbooks</a><a href="/compare/">Compare programs</a>
+            <a href="/tutors/">Tutors</a><a href="/adult-learners/">Adult learners</a><a href="/plans/">Plans and access</a>
             <a href="/esa/">Education funds</a>
             <a href="/parents/">Parents FAQ</a>
             <a href="/schools/">Schools & districts</a>

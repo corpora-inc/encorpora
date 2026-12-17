@@ -8,8 +8,10 @@ import {
 import { metaContextResultSchema } from "../../../advertising/meta-context-contracts";
 import { AppError } from "../../lib/AppError";
 import { nativeRuntime } from "../../native-runtime";
+import { keepaliveFetch } from "../../lib/keepalive";
 
-/** Only the adult payment-confirmation screen calls this. A local request,
+/** Only the payment confirmations call this (`/start/purchase`, and a pay
+ * overlay's `…/pay/done`, features/pay/address.ts). A local request,
  * never a Meta browser SDK; server-owned payment evidence is authoritative. */
 export function useMetaPurchaseContext(
   session: AuthSession,
@@ -31,18 +33,18 @@ export function useMetaPurchaseContext(
       phase !== "paid" ||
       returned !== "processing" ||
       returnedFrom !== checkoutId ||
-      location.pathname !== "/start/purchase" ||
+      !/^\/start\/purchase$|\/pay(?:\/[^/]+)?\/done$/.test(
+        location.pathname,
+      ) ||
       (navigator as Navigator & { globalPrivacyControl?: boolean })
-        .globalPrivacyControl === true ||
-      navigator.doNotTrack === "1"
+        .globalPrivacyControl === true
     )
       return;
     // Let this small, account-bound request finish when the parent continues
     // to learner setup. Its response never updates account or learner state.
     let observing = true;
-    void fetch("/api/v1/advertising/meta/purchase-context", {
+    void keepaliveFetch("/api/v1/advertising/meta/purchase-context", {
       method: "POST",
-      keepalive: true,
       headers: {
         Authorization: `Bearer ${session.token}`,
         "Content-Type": "application/json",

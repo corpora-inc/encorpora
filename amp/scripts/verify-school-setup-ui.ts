@@ -13,6 +13,7 @@
  *
  *     AMP_TEST_DATABASE_URL=... npx tsx scripts/verify-school-setup-ui.ts [--port 4398]
  */
+import type { LinkedMessage } from "../src/email/email.js";
 import { secureChromium } from "../browser-security.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -51,6 +52,7 @@ import {
 import { migrate } from "./migrate";
 import { schoolAdmin } from "./school-admin";
 import { assertTestDatabaseTarget } from "./test-database-preflight";
+import { openHome } from "./launcher";
 
 const chromium = secureChromium(rawChromium);
 const portArgument = process.argv.indexOf("--port");
@@ -58,7 +60,7 @@ const webPort =
   portArgument >= 0 ? Number(process.argv[portArgument + 1]) : 4398;
 const apiPort = webPort + 1;
 const origin = `http://127.0.0.1:${webPort}`;
-const committed = "docs/reviews/school-setup";
+const committed = process.env.AMP_UI_REVIEW ?? "docs/reviews/school-setup";
 const scratch = "artifacts/school-setup";
 await mkdir(committed, { recursive: true });
 await mkdir(scratch, { recursive: true });
@@ -95,7 +97,7 @@ console.info = (...args: unknown[]) => {
 const services = {
   secret: accounts.config.secret,
   origin,
-  mail: async (to: string, subject: string, text: string, link: string) => {
+  mail: async (to: string, { subject, text, url: link }: LinkedMessage) => {
     mail.push({ to, subject, text, url: link });
   },
 };
@@ -115,8 +117,11 @@ await registerSchoolRoutes(app, {
 });
 await app.listen({ host: "127.0.0.1", port: apiPort });
 const vite = await createServer({
-  cacheDir: "node_modules/.vite-school-setup",
+  // Its own dependency cache; a shared node_modules names one outside it.
+  cacheDir: process.env.AMP_VITE_CACHE_DIR ?? "node_modules/.vite-school-setup",
   server: {
+    // Other work edits the source while a check runs: no live reloads mid-check.
+    hmr: false,
     host: "127.0.0.1",
     port: webPort,
     strictPort: true,
@@ -218,10 +223,10 @@ const linkParts = (setupUrl: string) => {
   const [token, proof] = setupUrl.split("#")[1]!.split(".");
   return { token, proof };
 };
-/** Where each step of the list on the left sits. An answer arriving under a
- * step must move nothing. */
+/** Where each step of the shared stepper sits. An answer saved under a step
+ * must move nothing. */
 const ledgerRows = (page: Page) =>
-  page.locator("aside ol > li").evaluateAll((rows) =>
+  page.locator('nav[aria-label="Setup"] ol > li').evaluateAll((rows) =>
     rows.map((row) => {
       const box = row.getBoundingClientRect();
       return [Math.round(box.top), Math.round(box.height)];
@@ -230,12 +235,24 @@ const ledgerRows = (page: Page) =>
 /** What a failed run was looking at. */
 const last: { page: Page | null } = { page: null };
 
+/** The invitation's one way forward (InviteScreen): "Continue" opens the
+ * screen the invited address needs. Nobody here has an account yet, so it
+ * opens creating one, with nothing to choose on the way. */
+async function continueToSignUp(page: Page) {
+  await page.getByRole("link", { name: "Continue", exact: true }).click();
+  await page.waitForURL(/\/sign-(in|up)/);
+  assert.equal(
+    new URL(page.url()).pathname,
+    "/sign-up",
+    "an invited address with no account opens creating one",
+  );
+}
 async function signUp(page: Page, email: string) {
   // The default on a device with passkeys; a password is the second choice.
   const fallback = page.getByRole("button", {
     name: "Use a password instead",
   });
-  const password = page.getByLabel("AMP password");
+  const password = page.getByLabel("Password", { exact: true });
   await Promise.race([
     fallback.waitFor({ timeout: 20_000 }),
     password.waitFor({ timeout: 20_000 }),
@@ -299,8 +316,7 @@ async function journey(
   await page.goto(issued.setupUrl);
   await heading(page, "Set up Alder Street School");
   await shot(page, "invite-setup-signed-out", width, theme);
-  await page.getByRole("link", { name: "Create an account" }).click();
-  await page.waitForURL(/\/sign-up/);
+  await continueToSignUp(page);
   await page.getByText("Your invitation continues").waitFor();
   await shot(page, "sign-up-school", width, theme);
   await signUp(page, email);
@@ -311,8 +327,7 @@ async function journey(
   await heading(page, "When does your school year run?");
   check(
     `${label} setup opens at the calendar`,
-    page.url().includes(`org=${issued.orgId}`) &&
-      page.url().includes("step=calendar"),
+    page.url().endsWith(`/school/${issued.orgId}/setup/calendar`),
     page.url(),
   );
   const confirmed = confirmations.filter((to) => to === email).length;
@@ -324,22 +339,24 @@ async function journey(
   const wide = width >= 1024;
   const rows = wide ? await ledgerRows(page) : [];
   if (wide) {
-    const ledger = await page.locator("aside ol > li").allInnerTexts();
+    const ledger = await page
+      .locator('nav[aria-label="Setup"] ol > li')
+      .allInnerTexts();
     check(
-      `${label} the school step shows its answer`,
-      /School\s+Alder Street School/.test(ledger[0] ?? ""),
-      ledger,
-    );
-    check(
-      `${label} every step has its line before it's answered`,
-      /When the year runs/.test(ledger[1] ?? "") &&
-        /What students see/.test(ledger[2] ?? "") &&
-        /Read and accept/.test(ledger[3] ?? ""),
+      `${label} the stepper names every step`,
+      /School/.test(ledger[0] ?? "") &&
+        /Calendar/.test(ledger[1] ?? "") &&
+        /Student experience/.test(ledger[2] ?? "") &&
+        /Data agreement/.test(ledger[3] ?? ""),
       ledger,
     );
   }
   // The school step stays editable: its name, who it's for, the time zone.
-  await page.getByRole("link", { name: "Back" }).click();
+  // No in-page Back: the stepper's done step is the way back.
+  await page
+    .getByRole("navigation", { name: "Setup" })
+    .getByRole("link", { name: /School/ })
+    .click();
   await heading(page, "Where will you use AMP?");
   check(
     `${label} the name is filled in`,
@@ -362,7 +379,7 @@ async function journey(
   await page.getByRole("radio", { name: /A school/ }).click();
   await next.click();
   await heading(page, "When does your school year run?");
-  check(`${label} step in the URL`, page.url().includes("step=calendar"));
+  check(`${label} step in the URL`, page.url().endsWith("/setup/calendar"));
   if (wide)
     check(
       `${label} the step list holds still`,
@@ -405,12 +422,12 @@ async function journey(
   await page.goForward();
   await heading(page, "When does your school year run?");
   // A step further on than the answers go waits for them.
-  const orgId = new URL(page.url()).searchParams.get("org")!;
-  await page.goto(`${origin}/school/new?org=${orgId}&step=students`);
+  const orgId = new URL(page.url()).pathname.split("/")[2]!;
+  await page.goto(`${origin}/school/${orgId}/setup/students`);
   await heading(page, "When does your school year run?");
   check(
     `${label} a later step waits`,
-    page.url().includes("step=calendar"),
+    page.url().endsWith("/setup/calendar"),
     page.url(),
   );
   await page.getByRole("radio", { name: "Trimesters" }).click();
@@ -421,12 +438,6 @@ async function journey(
       `${label} the calendar's answer arrives in place`,
       JSON.stringify(await ledgerRows(page)) === JSON.stringify(rows),
       { rows, now: await ledgerRows(page) },
-    );
-    check(
-      `${label} the calendar's answer`,
-      /trimesters/.test(
-        (await page.locator("aside ol > li").nth(1).innerText()) ?? "",
-      ),
     );
   }
   await page.getByRole("radio", { name: /Levels visible/ }).click();
@@ -443,7 +454,8 @@ async function journey(
       { rows, now: await ledgerRows(page) },
     );
   await shot(page, "setup-4-agreement", width, theme);
-  await page.getByRole("button", { name: "Read the agreement" }).click();
+  // The one agreement control: the text opens from its name in the tick's line.
+  await page.getByRole("button", { name: "student data agreement" }).click();
   const sheet = page.getByRole("dialog");
   await sheet.getByText("3. FERPA").waitFor();
   await pause(page);
@@ -458,7 +470,8 @@ async function journey(
   await sheet.getByRole("button", { name: "Close" }).click();
   await sheet.waitFor({ state: "detached" });
   await page.getByLabel("Your name").fill("Grace Okafor");
-  await page.getByLabel("Your title").fill("Head of School");
+  assert.equal(await page.getByLabel("Your role").count(), 0, "no role");
+  await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Accept" }).click();
   await heading(page, "Add your students");
   if (wide)
@@ -487,10 +500,11 @@ async function journey(
     buffer: Buffer.from(rosterCsv()),
   });
   await heading(page, "Check the columns");
-  check(`${label} step in the URL`, page.url().includes("step=map"));
+  check(`${label} step in the URL`, page.url().endsWith("/import/columns"));
   await shot(page, "import-2-columns", width, theme);
   await page.getByRole("button", { name: "What Period holds" }).click();
-  const fields = page.getByRole("dialog");
+  // A select: its list anchored under the field, never a dialog.
+  const fields = page.getByRole("listbox");
   await fields.getByRole("option", { name: "Class", exact: true }).waitFor();
   await pause(page);
   await page.screenshot({
@@ -514,8 +528,7 @@ async function journey(
     .getByText(/1 need|1 needs/)
     .first()
     .waitFor();
-  await page.getByRole("button", { name: "Grade", exact: true }).click();
-  await page.getByRole("option", { name: "Grade 5", exact: true }).click();
+  await page.getByRole("radio", { name: "Grade 5", exact: true }).click();
   await page.getByText(/0 need attention/).waitFor();
   // A dropped connection on the apply: inline, resumable, nothing moves.
   await page.route("**/roster/apply", (route) => route.abort());
@@ -535,7 +548,7 @@ async function journey(
   await page.unroute("**/roster/apply");
   await page.getByRole("button", { name: "Try again" }).click();
   await heading(page, /24 students added, 1 teacher invited/);
-  check(`${label} step in the URL`, page.url().includes("step=done"));
+  check(`${label} step in the URL`, page.url().endsWith("/import/done"));
   await shot(page, "import-5-done", width, theme);
   const teacherMail = mail.find((entry) => entry.to === "okafor@alder.example");
   check(
@@ -547,10 +560,14 @@ async function journey(
   await page.getByText("24 students, all with seats").waitFor();
   await pause(page);
   await shot(page, "students", width, theme);
-  // Search stays in the URL and survives reload.
+  // Search is the screen's view: never in the address, and it survives reload.
   await page.getByRole("textbox", { name: "Search students" }).fill("Cher");
   await page.getByText("1 match", { exact: true }).waitFor();
-  check(`${label} search in the URL`, page.url().includes("q=Cher"));
+  check(
+    `${label} search stays out of the URL`,
+    !new URL(page.url()).search,
+    page.url(),
+  );
   await page.reload();
   await page.getByText("1 match", { exact: true }).waitFor();
   // Open one: every action is real.
@@ -558,7 +575,11 @@ async function journey(
   await row.click();
   const studentSheet = page.getByRole("dialog");
   await studentSheet.getByLabel("Display name").waitFor();
-  check(`${label} sheet in the URL`, page.url().includes("student="));
+  check(
+    `${label} the sheet adds nothing to the URL`,
+    !new URL(page.url()).search,
+    page.url(),
+  );
   await studentSheet.getByLabel("Display name").fill("Cher R.");
   await studentSheet.getByRole("button", { name: "Save changes" }).click();
   await studentSheet.waitFor({ state: "detached" });
@@ -620,8 +641,7 @@ async function journey(
     teacher.url(),
   );
   await shot(teacher, "invite-signed-out", width, theme);
-  await teacher.getByRole("link", { name: "Create an account" }).click();
-  await teacher.waitForURL(/\/sign-up/);
+  await continueToSignUp(teacher);
   check(
     `${label} the token isn't carried in the URL`,
     !teacher.url().includes(invitation.url.split("#")[1]!.slice(0, 20)),
@@ -650,8 +670,8 @@ async function journey(
     (await teacher.getByRole("link", { name: "License" }).count()) === 0 &&
       (await teacher.getByRole("link", { name: "Import" }).count()) === 0,
   );
-  // A staff account with no learners starts at /school, not the parent trial.
-  await teacher.goto(`${origin}/`);
+  // A staff account with no learners starts at /school, not the starter.
+  await openHome(teacher, origin);
   await teacher.waitForURL(/\/school\//);
   // The same link, again, from someone else: it has been used.
   const third = await browser.newContext({ colorScheme: theme });
@@ -684,17 +704,20 @@ async function loneTeacher(
   const issued = await issue("Ms. Vega’s Class", email);
   await page.goto(issued.setupUrl);
   await heading(page, "Set up Ms. Vega’s Class");
-  await page.getByRole("link", { name: "Create an account" }).click();
-  await page.waitForURL(/\/sign-up/);
+  await continueToSignUp(page);
   await signUp(page, email);
   await heading(page, "Set up Ms. Vega’s Class");
   await page.getByLabel(/Your name/).fill("Ines Vega");
   await page.getByRole("button", { name: "Start setup" }).click();
   await heading(page, "When does your school year run?");
   // One teacher and one class: said on the school step.
-  await page.getByRole("link", { name: "Back" }).click();
+  // No in-page Back: the stepper's done step is the way back.
+  await page
+    .getByRole("navigation", { name: "Setup" })
+    .getByRole("link", { name: /School/ })
+    .click();
   await heading(page, "Where will you use AMP?");
-  await page.getByRole("radio", { name: /Just my class/ }).click();
+  await page.getByRole("radio", { name: /One class/ }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await heading(page, "When does your school year run?");
   await page.getByRole("button", { name: "Decide later" }).click();
@@ -702,7 +725,7 @@ async function loneTeacher(
   await page.getByRole("button", { name: "Continue" }).click();
   await heading(page, "Accept the data agreement");
   await page.getByLabel("Your name").fill("Ines Vega");
-  await page.getByLabel("Your title").fill("Teacher");
+  await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Accept" }).click();
   await heading(page, "Add your students");
   await page.getByRole("link", { name: /Type their names/ }).click();
@@ -712,12 +735,16 @@ async function loneTeacher(
   await page.getByRole("button", { name: "Add 3 students" }).click();
   // A new class opens on Today, with the next step that works.
   await page.waitForURL(/\/classes\/[0-9a-f-]{36}\/today$/);
-  await page.getByRole("link", { name: "Start class" }).first().waitFor();
+  // Today's own session control: Start class starts a live session (#2465).
+  await page
+    .getByRole("button", { name: "Start class", exact: true })
+    .waitFor();
   await pause(page);
   await shot(page, "class-landing", width, theme);
   // Adding one more, from the class's settings.
   await page.goto(page.url().replace(/\/today$/, "/settings"));
-  await page.getByRole("heading", { name: "My class", level: 1 }).waitFor();
+  // The screen's one h1 is what it is; the class is named in the bar.
+  await page.getByRole("heading", { name: "Settings", level: 1 }).waitFor();
   await page.getByText("Noor Haddad").waitFor();
   await pause(page);
   await page.getByRole("button", { name: "Add student" }).click();
@@ -726,13 +753,18 @@ async function loneTeacher(
   await addSheet.getByLabel("Last name").fill("Tran");
   await addSheet.getByRole("button", { name: "Add student" }).click();
   await addSheet.getByText("Mei is in this class.").waitFor();
-  check("adding keeps the URL", page.url().includes("add=1"));
+  check(
+    "adding keeps the address as it was",
+    /\/settings$/.test(new URL(page.url()).pathname) &&
+      !new URL(page.url()).search,
+    page.url(),
+  );
   await addSheet.getByRole("button", { name: "Close" }).click();
   await addSheet.waitFor({ state: "detached" });
   await page.getByText("Mei Tran").waitFor();
   if (width >= 1024) {
     const nav = await page
-      .getByRole("complementary")
+      .locator("[data-app-bar]")
       .getByRole("link")
       .allTextContents();
     check("a lone teacher sees no Staff", !nav.includes("Staff"), nav);
@@ -758,7 +790,7 @@ async function teacherWhoIsAParent(browser: Browser, width: number) {
   page.setDefaultTimeout(30_000);
   await page.goto(`${origin}/sign-up`);
   await signUp(page, `parent-${randomUUID().slice(0, 8)}@example.com`);
-  await page.waitForURL(/\/account\/ready|\/try|\/start/);
+  await page.waitForURL(/\/account\/ready|\/start/);
   const session = await (
     await context.request.get(`${origin}/api/auth/get-session`)
   ).json();
@@ -811,21 +843,21 @@ async function teacherWhoIsAParent(browser: Browser, width: number) {
     [account],
   );
   check(`${label} a parent keeps what a parent has`, !suppressed.rowCount);
-  await page.goto(`${origin}/`);
+  await openHome(page, origin);
   await page.getByRole("button", { name: "Open AMP menu" }).click();
   const drawer = page.getByRole("dialog");
   await drawer.waitFor();
-  await drawer
-    .getByRole("button", { name: "Family and practice: switch place" })
-    .click();
+  await drawer.getByRole("button", { name: /switch place$/ }).click();
   const places = await page
     .getByRole("menu")
-    .getByRole("menuitem")
+    .locator('[data-place="home"], [data-place^="school:"]')
     .allInnerTexts();
+  // The switcher holds places only (no learners): the family is one place,
+  // "Your family", whose children are its own rows.
   check(
     `${label} the switcher lists the family and both schools`,
     places.length === 3 &&
-      /Jordan/.test(places[0]!) &&
+      /^Your family/.test(places[0]!) &&
       /Alder Street School\s+Admin/.test(places[1]!) &&
       /Birch Road School\s+Admin/.test(places[2]!),
     places,
@@ -960,10 +992,17 @@ async function sweep(
       )
     ).json();
     await context.close();
-    return { classId: json.classes[0].id, studentId: students.students[0].id };
+    const student = students.students[0];
+    return {
+      classId: json.classes[0].id,
+      studentName: (student.displayName ??
+        [student.givenName, student.familyName]
+          .filter(Boolean)
+          .join(" ")) as string,
+    };
   })();
   const setupPath = (step: string, extra = "") =>
-    `/school/new?org=${pendingOrg}&step=${step}${extra}`;
+    `/school/${pendingOrg}/setup${step === "school" ? "" : `/${step}`}${extra}`;
   const setupScreens = [
     ["school", "Where will you use AMP?"],
     ["calendar", "When does your school year run?"],
@@ -976,7 +1015,8 @@ async function sweep(
     [
       "class",
       `/school/${orgId}/classes/${classes.classId}/settings`,
-      "Grade 5 Math",
+      // The screen's one h1 is what it is; the class is named in the bar.
+      "Settings",
     ],
     ["students", `/school/${orgId}/students`, "Students"],
     ["staff", `/school/${orgId}/staff`, "Staff"],
@@ -1006,9 +1046,14 @@ async function sweep(
         await measure(setupPage, `${label} setup ${step}`, width);
         await resetRecord(setupPage);
       }
-      await setupPage.goto(`${origin}${setupPath("students", "&by=names")}`);
+      await setupPage.goto(`${origin}${setupPath("students", "/names")}`);
       await heading(setupPage, "Who’s in your class?");
-      await measure(setupPage, `${label} setup names`, width);
+      // Names, then the class's grade tiles: the page runs under its pinned
+      // Back / Add class bar mid-scroll, as it should; nothing overlaps at
+      // its end.
+      await measure(setupPage, `${label} setup names`, width, {
+        atBottom: true,
+      });
       // A failed save says so where the person is looking, and moves nothing.
       await setupPage.goto(`${origin}${setupPath("calendar")}`);
       await heading(setupPage, "When does your school year run?");
@@ -1037,12 +1082,23 @@ async function sweep(
         await shot(page, `screen-${name}`, width, theme);
         await resetRecord(page);
       }
-      // A sheet over the roster.
-      await page.goto(
-        `${origin}/school/${orgId}/students?student=${classes.studentId}`,
-      );
+      // A sheet over the roster: opened from its row, never from the address.
+      await page.goto(`${origin}/school/${orgId}/students`);
+      await heading(page, "Students");
+      await page
+        .getByRole("textbox", { name: "Search students" })
+        .fill(classes.studentName);
+      await page.getByText("1 match", { exact: true }).waitFor();
+      await page
+        .getByText(classes.studentName, { exact: true })
+        .first()
+        .click();
       await page.getByRole("dialog").getByLabel("Display name").waitFor();
       await measure(page, `${label} student sheet`, width);
+      // The sheet lives in this history entry (nav/sheet.ts), so loading the
+      // same address again would reopen it: put it down first.
+      await page.keyboard.press("Escape");
+      await page.getByRole("dialog").waitFor({ state: "detached" });
       // A failed search moves nothing either.
       await page.goto(`${origin}/school/${orgId}/students`);
       await heading(page, "Students");
@@ -1132,7 +1188,7 @@ try {
       const pending = await issue("Cedar Lane School", pendingEmail);
       await page.goto(`${origin}/sign-up`);
       await signUp(page, pendingEmail);
-      await page.waitForURL(/\/account\/ready|\/try|\/start/);
+      await page.waitForURL(/\/account\/ready|\/start/);
       const accepted = await context.request.post(
         `${origin}/api/v1/school/invites/accept`,
         {

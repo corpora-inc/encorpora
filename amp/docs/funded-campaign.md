@@ -4,13 +4,13 @@ The funding-request API accepts optional `campaignAttribution` with three requir
 
 Labels are supplied by the caller, not independently verified by an ad platform. They support first-party campaign reporting; they do not prove that an ad caused a purchase. This API does not install tracking pixels, export conversions, or join the anonymous assessment to a parent account. The Arkansas and Arizona browser purchase flows supply matching permitted labels when preparing a purchase request. Existing requests are not backfilled.
 
-The original request keeps its labels across retries. Retrying an unattributed request cannot attach a later campaign. The HTTP endpoint ignores new attribution when the request carries `Sec-GPC: 1` or `DNT: 1`; purchasing continues normally. Privacy preferences must also suppress forwarding in any calling interface.
+The original request keeps its labels across retries. Retrying an unattributed request cannot attach a later campaign. The HTTP endpoint ignores new attribution when the request carries `Sec-GPC: 1` (Do Not Track is ignored, #2334); purchasing continues normally. Privacy preferences must also suppress forwarding in any calling interface.
 
 `npm run report:campaign -- 30` includes `fundedCampaign` alongside the distinct operational `arkansasOrders` and `arizonaOrders` and public page/link activity. Apply the migrations shipped with the API using `npm run db:migrate` before serving requests.
 
 | Action | Evidence | Date |
 | --- | --- | --- |
-| `request_prepared` | A new authenticated, consent-authorized funding request with campaign labels | Request creation |
+| `request_prepared` | A new authenticated funding request with campaign labels | Request creation |
 | `order_created` | Verified operator provisioning links an ESA order to that request | Order creation event |
 | `order_settled` | The commerce ledger accepts positive settled payment | Settlement event |
 | `refund_completed` | The ledger accepts a completed positive refund | Refund event |
@@ -21,7 +21,7 @@ Daily aggregate rows contain only date, campaign, source, medium, action and cou
 
 `amp_campaign_creative_daily` provides an optional creative breakdown of the landing activity and funded-purchase counters. Its rows contain only date, campaign, source, medium, creative, action and count. These are subsets of the existing coarse totals, not extra conversions. The same financial transaction and deduplication marker protect both counts. An absent or unknown creative is omitted rather than inferred; existing records are not backfilled. First-party labels do not establish a causal effect or independently verify the originating ad.
 
-The Arkansas and Arizona landing scripts and parent purchase routes preserve only allowlisted `utm_content` values. Invalid content is discarded while valid campaign/source/medium labels can continue. GPC/DNT suppress forwarding and collection; the campaign endpoint also honors those request headers. Creative labels are not added to learner profiles, anonymous assessment records or learning events. `report:campaign` emits this breakdown separately from coarse totals and platform-attributed reporting.
+The Arkansas and Arizona landing scripts and parent purchase routes preserve only allowlisted `utm_content` values. Invalid content is discarded while valid campaign/source/medium labels can continue. The site's campaign script skips forwarding and collection under GPC or DNT; the campaign endpoint and the app honor GPC. Creative labels are not added to learner profiles, anonymous assessment records or learning events. `report:campaign` emits this breakdown separately from coarse totals and platform-attributed reporting.
 
 Apply migration `0028-creative-campaign.sql` before serving the supporting API. Deploy compatible API instances before forwarding creative labels from the public site or creating attributed funded requests: older strict schemas reject the additional field. Enable live offers and campaign traffic only after deployment and an end-to-end check. The additive table preserves the existing coarse counter tables and their keys.
 
@@ -73,7 +73,7 @@ Registering a label does not enable an offer, publish an ad or export a conversi
 Keep exact asset hashes and platform IDs in the private campaign registry, and
 assign a new creative label when a materially different asset replaces a variant.
 
-## Parent entry and consent continuation
+## Parent entry
 
 Each entry link opens only the selected program's offers and requests:
 
@@ -83,17 +83,17 @@ Each entry link opens only the selected program's offers and requests:
 | `/purchase/new-hampshire-efa` | `nh-efa` | `NH` |
 | `/purchase/arizona-esa` | `az-esa` | `AZ` |
 
-These links open the authenticated invoice or quote form. They do not send an email request, collect payment or grant access. The server verifies offer availability, consent and learner ownership. An unavailable offer is explained before a new parent is asked for learner details, with a link to that program's purchase help. An existing family can view retained requests even when no new offer is available.
+Signed in, these links open the learner's pay screen (`/pay/<learner>`, one hop) on its education-funds tab with the program chosen; with several children and none named, Billing, whose "Choose a plan" opens it. Signed out, they open the program's public invoice form (`/invoice/<program>`), with campaign labels kept. Opening a link does not send an email request, collect payment or grant access. The server verifies offer availability and learner ownership. An unavailable offer is explained before a new parent is asked for learner details, with a link to that program's purchase help. An existing family can view retained requests even when no new offer is available.
 
-The Arkansas site's free-practice link carries `program=ar-efa`, a functional purchase preference. It survives trial navigation without requiring campaign measurement. The plan page offers **Use Arkansas EFA funds** independently of card checkout availability. Sign-in, email verification and learner setup return to the funded route. Consent must be active before learner setup; this route does not turn on an unavailable consent method or waive its required confirmations.
+The Arkansas site's free-practice link carries `program=ar-efa`, a functional purchase preference. It survives trial navigation without requiring campaign measurement. The plan page offers **Use Arkansas EFA funds** independently of card checkout availability. Sign-in and learner setup return to the funded route. There is no consent or email-confirmation step before learning: a learner 13 or older is outside COPPA ([16 CFR 312.2](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.2)), and a funded child under 13 learns on the same restricted internal-operations basis as any family child ([16 CFR 312.5(c)(7)](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.5); [parent consent](parent-consent.md#learning-before-verified-consent)). Only a parent who withdrew consent is asked to renew it before adding a child (16 CFR 312.6(a)(2)).
 
-The router retains only complete, allowlisted campaign labels. GPC and DNT remove them during navigation and immediately before request creation. Authentication callback URLs include only a fixed internal destination and permitted labels. No learner, visitor or click identifier is forwarded.
+The router retains only complete, allowlisted campaign labels. GPC removes them during navigation and immediately before request creation. Authentication callback URLs include only a fixed internal destination and permitted labels. No learner, visitor or click identifier is forwarded.
 
-When consent starts, a pending funded-purchase continuation is stored in this browser for up to seven days, under the authenticated parent account. It contains the allowlisted program destination, permitted campaign labels and an expiration time, never a consent token or learner details. Consent emails opened in another tab on the same device can return that account to the purchase. Another account cannot use the entry; an expired entry is removed when read. Opting out removes retained labels without removing the purchase route. Preparing the quote or leaving the funded consent flow clears the entry. With blocked storage or a different device, use the original tab or reopen the selected program purchase link; campaign attribution may be absent.
+When funded setup starts, a pending funded-purchase continuation is stored in this browser for up to seven days, under the authenticated parent account. It contains the allowlisted program destination, permitted campaign labels and an expiration time, never a token or learner details. An email confirmation link opened in another tab on the same device can return that account to the purchase. Another account cannot use the entry; an expired entry is removed when read. Opting out removes retained labels without removing the purchase route. Preparing the quote clears the entry. With blocked storage or a different device, use the original tab or reopen the selected program purchase link; campaign attribution may be absent.
 
-Public invoice buttons should link to the corresponding app entry after the live offer and consent configuration pass a complete purchase check. A route's existence does not establish live offer readiness. Program selection survives signup, email verification, consent and learner setup; it does not require a card purchase.
+Public invoice buttons should link to the corresponding app entry after the live offer passes a complete purchase check. A route's existence does not establish live offer readiness. Program selection survives signup, email confirmation and learner setup; it does not require a card purchase.
 
-`npm run test:funded-entry-ui` exercises signup, email verification, consent continuation in a separate tab, learner setup, quote retries, privacy signals, unavailable offers and mobile layouts against synthetic services. Funding API database tests verify the actual authorization and financial counters separately.
+`npm run test:funded-entry-ui` exercises signup, email confirmation, learner setup, quote retries, privacy signals, unavailable offers and mobile layouts against synthetic services. Funding API database tests verify the actual authorization and financial counters separately.
 
 ## Payment amounts
 
@@ -105,7 +105,7 @@ These rows partition the included cash movements; the creative rows are not extr
 
 ## Acquisition deployment boundary
 
-The capture endpoint accepts an optional `sourcePath` from exactly `/amp/`, `/esa/arkansas-efa/` and `/esa/arizona-esa/`. It stores only the corresponding canonical Corpora URL, never query strings or arbitrary destinations. Requests from an older client without this field retain the legacy Arkansas source URL; historical rows are not rewritten or treated as proof of a different landing page.
+The capture endpoint accepts an optional `sourcePath` naming one of the landing pages listed in [ad click attribution](ad-click-attribution.md#where-a-click-is-recorded). It stores only the corresponding canonical URL, never query strings or arbitrary destinations. Requests from an older client without this field retain the legacy Arkansas source URL; historical rows are not rewritten or treated as proof of a different landing page.
 
 Deploy the API and migration before publishing a client that sends `sourcePath` or Arizona labels. The older strict API rejects these fields. Accepting Arizona labels does not establish an enabled Arizona offer, a complete browser purchase route or Google/Meta delivery support. Those integrations need their own deployment and verified-payment checks before Arizona ads can run.
 
@@ -122,9 +122,13 @@ exists. Retries require the original random idempotency key and identical billin
 fields. The form keeps its draft in memory, including after a failed request; it
 does not put names, emails or retrieval credentials in URLs or browser storage.
 
-A parent signs in with the same verified email to recover invoices. Linking an
-invoice to a learner requires active learning consent and server-verified learner
-ownership. Linking preserves the original invoice number and offer snapshot. It
+A parent signs in with the same confirmed email to recover invoices. The invoice
+is made out to that address and found by it, so confirming the address is what
+stops anyone else from taking it; it is a binding, not a consent step. Linking an
+invoice to a learner requires server-verified learner ownership and nothing more:
+the learner takes the access on the basis they already learn on (an adult, 13 or
+older, the restricted basis, or consent). Only a withdrawn consent for a named
+child under 13 refuses it. Linking preserves the original invoice number and offer snapshot. It
 does not confirm payment or grant access. Only trusted program payment evidence
 can provision the purchase. Payment received before learner setup must be retained
 by the reconciliation adapter until the invoice is claimed. An expired invoice
@@ -179,7 +183,7 @@ Arkansas routes use `ar-efa-launch` and `/esa/arkansas-efa/`; Arizona routes use
 
 The report separates unclaimed invoices, parent-reported submission, linked orders, program approval, bank settlement, issued grants, current usable access and observed use. A verified provider record waiting for an invoice claim is reported separately; it does not imply a settled order or an active learner. Approval may authorize access before settlement under the offer's delivery policy. Only verified settled money supports a paid conversion.
 
-Current usable access requires the exact learner's current projected grant, an undeleted learner and the same consent decision used by the product. Observed use means at least one retained server-recorded online answer for that learner after the activation evidence and import, within the grant term and before revocation. Pre-access trial work and sibling activity do not qualify. The settled-with-use count can include authorized practice before settlement and can overlap refunded orders; it is not net sales or another conversion. Overlapping grants may share observed activity, so counts do not establish which license caused practice.
+Current usable access requires the exact learner's current projected grant, an undeleted learner and the same per-learner learning decision used by the product. Observed use means at least one retained server-recorded online answer for that learner after the activation evidence and import, within the grant term and before revocation. Pre-access trial work and sibling activity do not qualify. The settled-with-use count can include authorized practice before settlement and can overlap refunded orders; it is not net sales or another conversion. Overlapping grants may share observed activity, so counts do not establish which license caused practice.
 
 Activation mail counts distinguish provider acceptance, pending work, stopped work and issued grants with no mail record. Acceptance does not establish inbox delivery or an open. Waiting ages identify the oldest unclaimed invoice, approved order awaiting settlement and currently usable grant with no retained observed use. Ages are whole hours from the relevant retained creation/approval/activation evidence; null means no qualifying timing evidence.
 

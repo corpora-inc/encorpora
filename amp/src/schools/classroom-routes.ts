@@ -1,3 +1,5 @@
+import { workbookFilename, workbookDisposition } from "../workbook/filename.js";
+import { recordStaffCheckin } from "../learning/checkins.js";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
@@ -11,6 +13,8 @@ import {
 } from "./classroom-contracts.js";
 import {
   experienceView,
+  orgWeeklyTargetView,
+  writeOrgWeeklyTarget,
   setLeftOff,
   setTeacherShown,
   writeExperience,
@@ -59,6 +63,31 @@ export function defineClassroomRoutes(define: typeof defineSchoolRoute) {
     bodyLimit: 1024,
     handler: ({ request, actor, target, repository }) =>
       writeExperience(
+        repository,
+        actor,
+        target,
+        request.body,
+        actorPerson(actor, target),
+      ),
+  });
+  /* A school's weekly practice target, which its classes follow unless they
+     set their own (term-grades.ts). */
+  define({
+    method: "GET",
+    url: "/api/v1/school/orgs/:org/weekly-target",
+    action: "settings.read",
+    target: orgParam,
+    handler: ({ actor, target, pool }) =>
+      orgWeeklyTargetView(pool, actor, target),
+  });
+  define({
+    method: "POST",
+    url: "/api/v1/school/orgs/:org/weekly-target",
+    action: "settings.write",
+    target: orgParam,
+    bodyLimit: 256,
+    handler: ({ request, actor, target, repository }) =>
+      writeOrgWeeklyTarget(
         repository,
         actor,
         target,
@@ -150,14 +179,24 @@ export function defineClassroomRoutes(define: typeof defineSchoolRoute) {
     action: "workbooks.write",
     target: classParam,
     bodyLimit: 1024,
-    handler: async ({ request, reply, target, pool, services }) => {
+    handler: async ({ request, reply, actor, target, pool, services }) => {
+      const student = studentOf(request);
       const made = await makeStudentWorkbook(
         pool,
         learningFrom(services),
         target,
-        studentOf(request),
+        student,
         stackWorkbookSchema.parse(request.body),
       );
+      // A workbook made for one student is work assigned to them.
+      if (made.status === 201)
+        await recordStaffCheckin(
+          pool,
+          request.log,
+          actor,
+          { ...target, personId: student },
+          "assign",
+        );
       return reply.code(made.status).send(made.body);
     },
   });
@@ -176,6 +215,7 @@ export function defineClassroomRoutes(define: typeof defineSchoolRoute) {
         pdf,
         record,
         format: used,
+        learnerName,
       } = await studentWorkbookPdf(
         pool,
         learningFrom(services),
@@ -191,7 +231,9 @@ export function defineClassroomRoutes(define: typeof defineSchoolRoute) {
         .type("application/pdf")
         .header(
           "Content-Disposition",
-          `attachment; filename="amp-workbook-${record.date}-${record.number}-${used}.pdf"`,
+          workbookDisposition(
+            workbookFilename(record, learnerName, "pdf", used),
+          ),
         )
         .send(pdf);
     },
@@ -215,6 +257,14 @@ export function defineClassroomRoutes(define: typeof defineSchoolRoute) {
         workbook,
         entries,
       );
+      if (saved.recorded)
+        await recordStaffCheckin(
+          pool,
+          request.log,
+          actor,
+          { ...target, personId: student },
+          "score",
+        );
       if (saved.recorded)
         await recordEvent(pool, {
           orgId: target.orgId,

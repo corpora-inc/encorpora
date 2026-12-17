@@ -180,3 +180,204 @@ export async function probePracticeLayout(page: Page) {
     return issues;
   });
 }
+
+/**
+ * A choice among the figure's own lettered parts ("Prism A" … "Prism F"):
+ * the learner chooses by looking, so nothing they choose by may be hidden.
+ *
+ * On the page: every item drawn in the figure (its whole SVG, a superset of
+ * the lettered items) lies inside the problem stage as first shown, with no
+ * scrolling; every option and Check lie inside the window and the option
+ * list does not scroll; and no figure label renders below 12 px.
+ * In the answer sheet (only where the page cannot hold both at that size):
+ * the sheet shows the figure whole above its options as it opens, or, where
+ * the sheet itself is shorter than the figure at 12 px labels (a phone on
+ * its side), the figure at that floor, first in the sheet.
+ */
+export async function probeFigureLetters(page: Page) {
+  return page.evaluate(() => {
+    const issues: {
+      kind: string;
+      selector: string;
+      text: string;
+      detail: string;
+    }[] = [];
+    const add = (kind: string, detail: string, text = "") =>
+      issues.push({ kind, selector: "figure-letters", text, detail });
+    const inside = (
+      r: DOMRect,
+      b: { top: number; bottom: number; left: number; right: number },
+    ) =>
+      r.top >= b.top - 1 &&
+      r.bottom <= b.bottom + 1 &&
+      r.left >= b.left - 1 &&
+      r.right <= b.right + 1;
+    const fmt = (r: DOMRect) => `${Math.round(r.top)}..${Math.round(r.bottom)}`;
+    const win = { top: 0, bottom: innerHeight, left: 0, right: innerWidth };
+    const labelSizes = (svg: SVGSVGElement) => {
+      const scale =
+        svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      return [...svg.querySelectorAll("text")].map((text) => ({
+        text,
+        size: parseFloat(getComputedStyle(text).fontSize) * scale,
+      }));
+    };
+    const labelsLegible = (svg: SVGSVGElement) => {
+      for (const { text, size } of labelSizes(svg))
+        if (size < 11.9)
+          add(
+            "figure-label-too-small",
+            `${size.toFixed(1)}px label`,
+            text.textContent ?? "",
+          );
+    };
+    const dialog = document.querySelector("dialog[open]");
+    if (dialog) {
+      const svg = dialog.querySelector<SVGSVGElement>(
+        ".choice-model svg.scene-figure",
+      );
+      if (!svg) {
+        add("referenced-figure-hidden", "the answer sheet shows no figure");
+        return issues;
+      }
+      const scroller = (svg.closest(".multi-select-context-scroll") ??
+        dialog) as HTMLElement;
+      scroller.scrollTop = 0;
+      const area = scroller.getBoundingClientRect();
+      const view = {
+        top: Math.max(0, area.top),
+        bottom: Math.min(innerHeight, area.top + scroller.clientHeight),
+        left: area.left,
+        right: area.right,
+      };
+      const r = svg.getBoundingClientRect();
+      // Where the figure does not read beside its options at all (a phone
+      // on its side), it is drawn at its floor, after the options.
+      const listEnd =
+        dialog.querySelector(".choice-options")?.getBoundingClientRect()
+          .bottom ?? Infinity;
+      const atFloor =
+        Math.min(...labelSizes(svg).map((l) => l.size)) < 12.6 &&
+        r.top >= listEnd;
+      if (!inside(r, view) && !atFloor)
+        add(
+          "referenced-figure-hidden",
+          `sheet figure ${fmt(r)} outside ${Math.round(view.top)}..${Math.round(view.bottom)}`,
+        );
+      labelsLegible(svg);
+      // The question is on the page the sheet opened from, and the action
+      // that opened it names the task: the sheet goes straight to choosing.
+      if (dialog.querySelector(".answer-prompt-summary, .question"))
+        add("sheet-repeats-question", "the sheet repeats the question");
+      const options = [
+        ...dialog.querySelectorAll<HTMLElement>(".choice-option"),
+      ];
+      const list = dialog.querySelector<HTMLElement>(".choice-options");
+      if (!options.length || !list) {
+        add("referenced-options-hidden", "the answer sheet lists no options");
+        return issues;
+      }
+      // Options in a scroll area of their own show only through it.
+      const pane =
+        list.scrollHeight > list.clientHeight + 1
+          ? list
+          : list.closest<HTMLElement>(
+              ".multi-select-context-scroll, .letter-sheet-options",
+            );
+      if (pane) pane.scrollTop = 0;
+      const paneBox = pane?.getBoundingClientRect();
+      const seen = paneBox
+        ? {
+            top: Math.max(view.top, paneBox.top),
+            bottom: Math.min(view.bottom, paneBox.top + pane!.clientHeight),
+            left: view.left,
+            right: view.right,
+          }
+        : view;
+      // At least the first full row is in view as the sheet opens.
+      const firstTop = options[0].getBoundingClientRect().top;
+      const firstRow = options.filter(
+        (o) => Math.abs(o.getBoundingClientRect().top - firstTop) < 2,
+      );
+      for (const o of firstRow) {
+        const b = o.getBoundingClientRect();
+        if (!inside(b, seen))
+          add(
+            "referenced-options-hidden",
+            `first option row ${fmt(b)} outside the sheet's ${Math.round(seen.top)}..${Math.round(seen.bottom)}`,
+            o.textContent ?? "",
+          );
+      }
+      // And all of them, wherever the figure at its least legible size and
+      // the whole list fit together in the room the sheet gives them.
+      const smallest = Math.min(...labelSizes(svg).map((l) => l.size));
+      const floor = smallest > 12.05 ? (r.height * 12.05) / smallest : r.height;
+      const listBox = list.getBoundingClientRect();
+      const beside = listBox.left >= r.right - 1 || r.left >= listBox.right - 1;
+      const room = beside
+        ? seen.bottom - seen.top
+        : seen.bottom - Math.min(r.top, listBox.top);
+      // The whole list, scrolled or not.
+      const listHeight = Math.max(listBox.height, list.scrollHeight);
+      const need = beside
+        ? listHeight
+        : floor + Math.max(0, listBox.top - r.bottom) + listHeight;
+      if (need <= room)
+        for (const o of options) {
+          const b = o.getBoundingClientRect();
+          if (!inside(b, seen))
+            add(
+              "referenced-options-hidden",
+              `option ${fmt(b)} outside the sheet's ${Math.round(seen.top)}..${Math.round(seen.bottom)}, though figure and list fit (${Math.round(need)}px)`,
+              o.textContent ?? "",
+            );
+        }
+      const check = dialog.querySelector<HTMLElement>(".choice-submit");
+      if (check && !inside(check.getBoundingClientRect(), win))
+        add("referenced-options-hidden", "Check is outside the window");
+      return issues;
+    }
+    if (document.querySelector(".compact-answer-action")) return issues;
+    const stage = document.querySelector<HTMLElement>(".problem-stage");
+    const svg = stage?.querySelector<SVGSVGElement>("svg.scene-figure");
+    if (!stage || !svg) {
+      add("referenced-figure-hidden", "no figure in the problem stage");
+      return issues;
+    }
+    stage.scrollTop = 0;
+    const box = stage.getBoundingClientRect();
+    const view = {
+      top: box.top + stage.clientTop,
+      bottom: box.top + stage.clientTop + stage.clientHeight,
+      left: box.left,
+      right: box.right,
+    };
+    const r = svg.getBoundingClientRect();
+    if (!inside(r, view))
+      add(
+        "referenced-figure-hidden",
+        `figure ${fmt(r)} outside the stage's ${Math.round(view.top)}..${Math.round(view.bottom)}`,
+      );
+    labelsLegible(svg);
+    for (const e of document.querySelectorAll(
+      ".answer-dock .choice-option, .answer-dock .choice-submit",
+    )) {
+      const b = e.getBoundingClientRect();
+      if (!inside(b, win))
+        add(
+          "referenced-options-hidden",
+          `${fmt(b)} outside the window`,
+          e.textContent ?? "",
+        );
+    }
+    const list = document.querySelector<HTMLElement>(
+      ".answer-dock .choice-options",
+    );
+    if (list && list.scrollHeight > list.clientHeight + 1)
+      add(
+        "referenced-options-hidden",
+        `the option list scrolls (${list.scrollHeight}>${list.clientHeight})`,
+      );
+    return issues;
+  });
+}

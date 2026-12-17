@@ -1,50 +1,47 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  Link,
-  useNavigate,
-  useParams,
-  useSearch,
-} from "@tanstack/react-router";
+import { Link, useParams, useSearch } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { normalizeJoinCode } from "../../../../schools/contracts";
+import {
+  formatJoinCode,
+  normalizeJoinCode,
+} from "../../../../schools/contracts";
 import { Avatar } from "../../../ui/Avatar";
 import { buttonClass } from "../../../ui/Button";
 import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { ProviderMark } from "../../auth/ProviderButtons";
+import { PracticeGate } from "../../practice/StudentWaiting";
 import { joinRosterOptions } from "./api";
 import { JoinFrame } from "./JoinFrame";
 import styles from "./Join.module.css";
 
-export function BackLink({
-  label,
-  ...to
-}: { label: string } & (
-  | { to: "/join"; params?: undefined }
-  | {
-      to: "/join/$code";
-      params: { code: string };
-    }
-)) {
-  return (
-    <Link {...to} className={styles.back} aria-label={label}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M15 5l-7 7 7 7" />
-      </svg>
-    </Link>
-  );
-}
-
 /** A code that doesn't lead anywhere: why, and the way back. */
-export function JoinProblem({ message }: { message: string }) {
+export function JoinProblem({
+  message,
+  code,
+}: {
+  message: string;
+  /** The class to go back to, when its names are the next step. */
+  code?: string;
+}) {
   return (
     <JoinFrame>
       <div className={styles.column} data-centered>
         <div role="alert">
           <h1 className={styles.title}>{message}</h1>
         </div>
-        <Link to="/join" className={buttonClass("primary", styles.bigButton)}>
-          Type a class code
-        </Link>
+        {code ? (
+          <Link
+            to="/join/$code"
+            params={{ code }}
+            className={buttonClass("primary", styles.bigButton)}
+          >
+            Pick your name
+          </Link>
+        ) : (
+          <Link to="/join" className={buttonClass("primary", styles.bigButton)}>
+            Type a code
+          </Link>
+        )}
       </div>
     </JoinFrame>
   );
@@ -64,27 +61,41 @@ const PROVIDER_NAMES = { google: "Google", microsoft: "Microsoft" } as const;
 export function ClassScreen() {
   const params = useParams({ from: "/join/$code" });
   const code = normalizeJoinCode(params.code);
-  const navigate = useNavigate();
+  // The one address for this code says it as it's shown, dash and all.
+  const shown = formatJoinCode(code);
   const roster = useQuery(joinRosterOptions(code));
   const { sso } = useSearch({ strict: false }) as { sso?: unknown };
   const problem = typeof sso === "string" ? SSO_MESSAGES[sso] : undefined;
   useEffect(() => {
     if (problem) console.error("School account sign-in stopped", sso);
   }, [problem, sso]);
-  // A shared link's `abc-def` becomes the one address for this class.
+  // `abc-def` or `ABCDEF` reaches here as the one address, `ABC-DEF`, on
+  // its one hop (app/legacy-aliases.ts), `?sso=` kept.
+  // The tab names whose code this is: "Achterberg family", or the class.
+  const placeName = roster.data?.class.name;
   useEffect(() => {
-    if (code && code !== params.code)
-      void navigate({
-        to: "/join/$code",
-        params: { code },
-        replace: true,
-      });
-  }, [code, params.code, navigate]);
+    if (!placeName) return;
+    const previous = document.title;
+    document.title = `${placeName} | AMP`;
+    return () => {
+      document.title = previous;
+    };
+  }, [placeName]);
   if (roster.isError && !roster.data)
     return <JoinProblem message={roster.error.message} />;
   if (!roster.data) return <LoadingScreen />;
+  // Practice isn't open: say so here, before a name and three pictures.
+  if (roster.data.practice)
+    return (
+      <JoinFrame step="name" code={shown}>
+        <PracticeGate
+          gate={roster.data.practice}
+          className={roster.data.class.name}
+        />
+      </JoinFrame>
+    );
   return (
-    <JoinFrame lead={<BackLink to="/join" label="Back to class code" />}>
+    <JoinFrame step="name" code={shown} width="wide">
       <div className={styles.wide}>
         <h1 className={styles.title}>Tap your name</h1>
         <p className={styles.subtitle}>{roster.data.class.name}</p>
@@ -117,7 +128,7 @@ export function ClassScreen() {
               <li key={student.id}>
                 <Link
                   to="/join/$code/$person"
-                  params={{ code, person: student.id }}
+                  params={{ code: shown, person: student.id }}
                   className={styles.nameTile}
                 >
                   <Avatar name={student.name} size="fill" />
@@ -128,7 +139,9 @@ export function ClassScreen() {
           </ul>
         ) : (
           <p className={styles.problem}>
-            No names here yet. Ask your teacher to add you.
+            {roster.data.class.kind === "family"
+              ? "No names here yet. Ask a grown-up to add you."
+              : "No names here yet. Ask your teacher to add you."}
           </p>
         )}
       </div>

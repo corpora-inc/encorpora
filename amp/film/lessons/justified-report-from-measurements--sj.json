@@ -1,0 +1,7123 @@
+{
+  "id": "justified-report-from-measurements--sj",
+  "title": "Choosing units and sensible precision",
+  "skill": "units-and-precision",
+  "teaches": [
+    "measurement-report-meaning",
+    "measurement-error-bound",
+    "precision-report-critique",
+    "rate-unit-chain"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1,
+          -3.7,
+          14,
+          4.3
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            12,
+            0
+          ],
+          "C": [
+            12,
+            2
+          ],
+          "D": [
+            0,
+            2
+          ],
+          "BL": [
+            6,
+            1
+          ],
+          "O": [
+            0,
+            3
+          ],
+          "E": [
+            12.204724409448819,
+            3
+          ],
+          "F": [
+            12.204724409448819,
+            -0.2
+          ],
+          "G": [
+            12.204724409448819,
+            3.4
+          ],
+          "Z": [
+            0,
+            -0.5
+          ],
+          "T": [
+            12,
+            -0.5
+          ],
+          "CZ": [
+            0,
+            -2.3
+          ],
+          "CT": [
+            12.204724409448819,
+            -2.3
+          ],
+          "IL0": [
+            0,
+            -1.4
+          ],
+          "IL12": [
+            12,
+            -1.4
+          ],
+          "CL0": [
+            0,
+            -3.3
+          ],
+          "CL31": [
+            12.204724409448819,
+            -3.3
+          ],
+          "U0": [
+            11,
+            -0.5
+          ],
+          "U1": [
+            12,
+            -0.5
+          ],
+          "V0": [
+            11.811023622047244,
+            -2.3
+          ],
+          "V1": [
+            12.204724409448819,
+            -2.3
+          ],
+          "I0": [
+            0,
+            -0.5
+          ],
+          "IT0": [
+            0,
+            -0.8
+          ],
+          "I1": [
+            1,
+            -0.5
+          ],
+          "IT1": [
+            1,
+            -0.8
+          ],
+          "I2": [
+            2,
+            -0.5
+          ],
+          "IT2": [
+            2,
+            -0.8
+          ],
+          "I3": [
+            3,
+            -0.5
+          ],
+          "IT3": [
+            3,
+            -0.8
+          ],
+          "I4": [
+            4,
+            -0.5
+          ],
+          "IT4": [
+            4,
+            -0.8
+          ],
+          "I5": [
+            5,
+            -0.5
+          ],
+          "IT5": [
+            5,
+            -0.8
+          ],
+          "I6": [
+            6,
+            -0.5
+          ],
+          "IT6": [
+            6,
+            -0.8
+          ],
+          "I7": [
+            7,
+            -0.5
+          ],
+          "IT7": [
+            7,
+            -0.8
+          ],
+          "I8": [
+            8,
+            -0.5
+          ],
+          "IT8": [
+            8,
+            -0.8
+          ],
+          "I9": [
+            9,
+            -0.5
+          ],
+          "IT9": [
+            9,
+            -0.8
+          ],
+          "I10": [
+            10,
+            -0.5
+          ],
+          "IT10": [
+            10,
+            -0.8
+          ],
+          "I11": [
+            11,
+            -0.5
+          ],
+          "IT11": [
+            11,
+            -0.8
+          ],
+          "I12": [
+            12,
+            -0.5
+          ],
+          "IT12": [
+            12,
+            -0.8
+          ],
+          "K0": [
+            0,
+            -2.3
+          ],
+          "KT0": [
+            0,
+            -2.62
+          ],
+          "K1": [
+            0.39370078740157477,
+            -2.3
+          ],
+          "KT1": [
+            0.39370078740157477,
+            -2.47
+          ],
+          "K2": [
+            0.7874015748031495,
+            -2.3
+          ],
+          "KT2": [
+            0.7874015748031495,
+            -2.47
+          ],
+          "K3": [
+            1.1811023622047243,
+            -2.3
+          ],
+          "KT3": [
+            1.1811023622047243,
+            -2.47
+          ],
+          "K4": [
+            1.574803149606299,
+            -2.3
+          ],
+          "KT4": [
+            1.574803149606299,
+            -2.47
+          ],
+          "K5": [
+            1.968503937007874,
+            -2.3
+          ],
+          "KT5": [
+            1.968503937007874,
+            -2.62
+          ],
+          "K6": [
+            2.3622047244094486,
+            -2.3
+          ],
+          "KT6": [
+            2.3622047244094486,
+            -2.47
+          ],
+          "K7": [
+            2.7559055118110236,
+            -2.3
+          ],
+          "KT7": [
+            2.7559055118110236,
+            -2.47
+          ],
+          "K8": [
+            3.149606299212598,
+            -2.3
+          ],
+          "KT8": [
+            3.149606299212598,
+            -2.47
+          ],
+          "K9": [
+            3.543307086614173,
+            -2.3
+          ],
+          "KT9": [
+            3.543307086614173,
+            -2.47
+          ],
+          "K10": [
+            3.937007874015748,
+            -2.3
+          ],
+          "KT10": [
+            3.937007874015748,
+            -2.62
+          ],
+          "K11": [
+            4.330708661417323,
+            -2.3
+          ],
+          "KT11": [
+            4.330708661417323,
+            -2.47
+          ],
+          "K12": [
+            4.724409448818897,
+            -2.3
+          ],
+          "KT12": [
+            4.724409448818897,
+            -2.47
+          ],
+          "K13": [
+            5.118110236220472,
+            -2.3
+          ],
+          "KT13": [
+            5.118110236220472,
+            -2.47
+          ],
+          "K14": [
+            5.511811023622047,
+            -2.3
+          ],
+          "KT14": [
+            5.511811023622047,
+            -2.47
+          ],
+          "K15": [
+            5.905511811023622,
+            -2.3
+          ],
+          "KT15": [
+            5.905511811023622,
+            -2.62
+          ],
+          "K16": [
+            6.299212598425196,
+            -2.3
+          ],
+          "KT16": [
+            6.299212598425196,
+            -2.47
+          ],
+          "K17": [
+            6.692913385826771,
+            -2.3
+          ],
+          "KT17": [
+            6.692913385826771,
+            -2.47
+          ],
+          "K18": [
+            7.086614173228346,
+            -2.3
+          ],
+          "KT18": [
+            7.086614173228346,
+            -2.47
+          ],
+          "K19": [
+            7.480314960629921,
+            -2.3
+          ],
+          "KT19": [
+            7.480314960629921,
+            -2.47
+          ],
+          "K20": [
+            7.874015748031496,
+            -2.3
+          ],
+          "KT20": [
+            7.874015748031496,
+            -2.62
+          ],
+          "K21": [
+            8.26771653543307,
+            -2.3
+          ],
+          "KT21": [
+            8.26771653543307,
+            -2.47
+          ],
+          "K22": [
+            8.661417322834646,
+            -2.3
+          ],
+          "KT22": [
+            8.661417322834646,
+            -2.47
+          ],
+          "K23": [
+            9.05511811023622,
+            -2.3
+          ],
+          "KT23": [
+            9.05511811023622,
+            -2.47
+          ],
+          "K24": [
+            9.448818897637794,
+            -2.3
+          ],
+          "KT24": [
+            9.448818897637794,
+            -2.47
+          ],
+          "K25": [
+            9.84251968503937,
+            -2.3
+          ],
+          "KT25": [
+            9.84251968503937,
+            -2.62
+          ],
+          "K26": [
+            10.236220472440944,
+            -2.3
+          ],
+          "KT26": [
+            10.236220472440944,
+            -2.47
+          ],
+          "K27": [
+            10.62992125984252,
+            -2.3
+          ],
+          "KT27": [
+            10.62992125984252,
+            -2.47
+          ],
+          "K28": [
+            11.023622047244094,
+            -2.3
+          ],
+          "KT28": [
+            11.023622047244094,
+            -2.47
+          ],
+          "K29": [
+            11.417322834645669,
+            -2.3
+          ],
+          "KT29": [
+            11.417322834645669,
+            -2.47
+          ],
+          "K30": [
+            11.811023622047244,
+            -2.3
+          ],
+          "KT30": [
+            11.811023622047244,
+            -2.62
+          ],
+          "K31": [
+            12.204724409448819,
+            -2.3
+          ],
+          "KT31": [
+            12.204724409448819,
+            -2.62
+          ],
+          "EQ": [
+            6,
+            -1.4
+          ],
+          "GP0": [
+            12,
+            2.5
+          ],
+          "GP1": [
+            12.204724409448819,
+            2.5
+          ],
+          "GPL": [
+            8.4,
+            2.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "board",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "wood",
+            "ink": "accent",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "boardName",
+            "label": "\\text{12 in, to the nearest inch}",
+            "at": "BL",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "opening",
+            "dim": [
+              "O",
+              "E"
+            ],
+            "side": "n",
+            "tex": "\\text{opening: }31\\text{ cm}",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "limit",
+            "seg": [
+              "F",
+              "G"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "inch",
+            "seg": [
+              "Z",
+              "T"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "it0",
+            "seg": [
+              "I0",
+              "IT0"
+            ],
+            "ink": "ink",
+            "start": true,
+            "group": "inTicks"
+          },
+          {
+            "id": "it1",
+            "seg": [
+              "I1",
+              "IT1"
+            ],
+            "ink": "ink",
+            "start": true,
+            "group": "inTicks"
+          },
+          {
+            "id": "it2",
+            "seg": [
+              "I2",
+              "IT2"
+            ],
+            "ink": "ink",
+            "start": true,
+            "group": "inTicks"
+          },
+          {
+            "id": "it3",
+            "seg": [
+              "I3",
+              "IT3"
+            ],
+            "ink": "ink",
+            "start": true,
+            "group": "inTicks"
+          },
+          {
+            "id": "it4",
+            "seg": [
+              "I4",
+              "IT4"
+            ],
+            "ink": "ink",
+            "start": true,
+            "group": "inTicks"
+          },
+          {
+            "id": "it5",
+            "seg": [
+              "I5",
+              "IT5"
+            ],
+            "ink": "ink",
+            "start": true,
+            "group": "inTicks"
+          },
+          {
+            "id": "it6",
+            "seg": [
+              "I6",
+              "IT6"
+            ],
+            "ink": "ink",
+            "start": true,
+            "group": "inTicks"
+          },
+          {
+            "id": "it7",
+            "seg": [
+              "I7",
+              "IT7"
+            ],
+            "ink": "ink",
+            "start": true,
+            "group": "inTicks"
+          },
+          {
+            "id": "it8",
+            "seg": [
+              "I8",
+              "IT8"
+            ],
+            "ink": "ink",
+            "start": true,
+            "group": "inTicks"
+          },
+          {
+            "id": "it9",
+            "seg": [
+              "I9",
+              "IT9"
+            ],
+            "ink": "ink",
+            "start": true,
+            "group": "inTicks"
+          },
+          {
+            "id": "it10",
+            "seg": [
+              "I10",
+              "IT10"
+            ],
+            "ink": "ink",
+            "start": true,
+            "group": "inTicks"
+          },
+          {
+            "id": "it11",
+            "seg": [
+              "I11",
+              "IT11"
+            ],
+            "ink": "ink",
+            "start": true,
+            "group": "inTicks"
+          },
+          {
+            "id": "it12",
+            "seg": [
+              "I12",
+              "IT12"
+            ],
+            "ink": "ink",
+            "start": true,
+            "group": "inTicks"
+          },
+          {
+            "id": "zero",
+            "label": "0",
+            "at": "IL0",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "twelve",
+            "label": "12\\text{ in}",
+            "at": "IL12",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "cmScale",
+            "seg": [
+              "CZ",
+              "CT"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ct0",
+            "seg": [
+              "K0",
+              "KT0"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct1",
+            "seg": [
+              "K1",
+              "KT1"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct2",
+            "seg": [
+              "K2",
+              "KT2"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct3",
+            "seg": [
+              "K3",
+              "KT3"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct4",
+            "seg": [
+              "K4",
+              "KT4"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct5",
+            "seg": [
+              "K5",
+              "KT5"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct6",
+            "seg": [
+              "K6",
+              "KT6"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct7",
+            "seg": [
+              "K7",
+              "KT7"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct8",
+            "seg": [
+              "K8",
+              "KT8"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct9",
+            "seg": [
+              "K9",
+              "KT9"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct10",
+            "seg": [
+              "K10",
+              "KT10"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct11",
+            "seg": [
+              "K11",
+              "KT11"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct12",
+            "seg": [
+              "K12",
+              "KT12"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct13",
+            "seg": [
+              "K13",
+              "KT13"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct14",
+            "seg": [
+              "K14",
+              "KT14"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct15",
+            "seg": [
+              "K15",
+              "KT15"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct16",
+            "seg": [
+              "K16",
+              "KT16"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct17",
+            "seg": [
+              "K17",
+              "KT17"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct18",
+            "seg": [
+              "K18",
+              "KT18"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct19",
+            "seg": [
+              "K19",
+              "KT19"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct20",
+            "seg": [
+              "K20",
+              "KT20"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct21",
+            "seg": [
+              "K21",
+              "KT21"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct22",
+            "seg": [
+              "K22",
+              "KT22"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct23",
+            "seg": [
+              "K23",
+              "KT23"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct24",
+            "seg": [
+              "K24",
+              "KT24"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct25",
+            "seg": [
+              "K25",
+              "KT25"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct26",
+            "seg": [
+              "K26",
+              "KT26"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct27",
+            "seg": [
+              "K27",
+              "KT27"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct28",
+            "seg": [
+              "K28",
+              "KT28"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct29",
+            "seg": [
+              "K29",
+              "KT29"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct30",
+            "seg": [
+              "K30",
+              "KT30"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "ct31",
+            "seg": [
+              "K31",
+              "KT31"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "cmTicks"
+          },
+          {
+            "id": "cmZero",
+            "label": "0",
+            "at": "CL0",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cmEnd",
+            "label": "31\\text{ cm}",
+            "at": "CL31",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "oneIn",
+            "seg": [
+              "U0",
+              "U1"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "oneCm",
+            "seg": [
+              "V0",
+              "V1"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "eq",
+            "label": "1\\text{ in}=2.54\\text{ cm}",
+            "at": "EQ",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "GP0",
+              "GP1"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "gapName",
+            "label": "0.52\\text{ cm to spare}",
+            "at": "GPL",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A board must fit an opening thirty-one centimeters wide. Its length was measured as twelve inches, to the nearest inch.",
+          "do": [
+            {
+              "do": "header",
+              "text": "Will a 12 in board fit a 31 cm opening?",
+              "keep": true
+            },
+            {
+              "do": "highlight",
+              "target": "opening",
+              "at": "opening",
+              "until": "Its"
+            },
+            {
+              "do": "highlight",
+              "target": "board",
+              "at": "twelve"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Call its true length *L*. To fit, *L* must be thirty-one centimeters or less.",
+          "do": [
+            {
+              "do": "text",
+              "text": "$L$: the board's true length.",
+              "at": "Call"
+            },
+            {
+              "do": "text",
+              "text": "Fits if $L \\le 31$ cm.",
+              "at": "fit"
+            },
+            {
+              "do": "highlight",
+              "target": "limit",
+              "at": "less"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "A unit is a fixed amount we measure in: one inch on the top ruler, one centimeter below. Precision is the step a reading uses: here, one whole inch.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Unit: a fixed amount (1 in, 1 cm).",
+              "at": "unit"
+            },
+            {
+              "do": "show",
+              "target": "oneIn",
+              "at": "inch"
+            },
+            {
+              "do": "highlight",
+              "target": "oneIn",
+              "at": "inch",
+              "until": "centimeter"
+            },
+            {
+              "do": "show",
+              "target": "oneCm",
+              "at": "centimeter"
+            },
+            {
+              "do": "highlight",
+              "target": "oneCm",
+              "at": "centimeter",
+              "until": "Precision"
+            },
+            {
+              "do": "text",
+              "text": "Precision: the step, here 1 in.",
+              "at": "Precision"
+            },
+            {
+              "do": "highlight",
+              "target": "oneIn",
+              "at": "step"
+            },
+            {
+              "do": "hide",
+              "target": "oneIn",
+              "at": "centimeter"
+            },
+            {
+              "do": "hide",
+              "target": "oneCm",
+              "at": "Precision"
+            },
+            {
+              "do": "show",
+              "target": "oneIn",
+              "at": "step"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "One inch is exactly two point five four centimeters. So two point five four centimeters over one inch is worth one: a conversion factor.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "oneIn",
+                "oneCm"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "eq",
+              "at": "One"
+            },
+            {
+              "do": "highlight",
+              "target": "eq",
+              "at": "exactly",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{2.54\\text{ cm}}{1\\text{ in}}=1",
+              "fresh": true,
+              "at": "So"
+            },
+            {
+              "do": "term",
+              "word": "Conversion factor",
+              "meaning": "A fraction worth 1: the same amount on top and bottom, in different units.",
+              "at": "worth"
+            }
+          ],
+          "pause": 3.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply twelve inches by it. Inches cancel, and twelve times two point five four is thirty point four eight centimeters.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "by"
+            },
+            {
+              "do": "write",
+              "tex": "12\\cancel{\\text{ in}}\\times\\frac{2.54\\text{ cm}}{1\\cancel{\\text{ in}}}",
+              "fresh": true,
+              "at": "by"
+            },
+            {
+              "do": "write",
+              "tex": "=30.48\\text{ cm}",
+              "fresh": true,
+              "at": "thirty"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is under thirty-one. So does the board fit?",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "gap",
+                "gapName"
+              ],
+              "at": "under"
+            },
+            {
+              "do": "highlight",
+              "target": "limit",
+              "at": "under",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "board",
+              "at": "board"
+            }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -3.4,
+          7.3,
+          2.9
+        ],
+        "points": {
+          "A": [
+            -0.7,
+            0
+          ],
+          "B": [
+            4,
+            0
+          ],
+          "C": [
+            4,
+            1
+          ],
+          "D": [
+            -0.7,
+            1
+          ],
+          "W1": [
+            4.818898,
+            -0.15
+          ],
+          "W2": [
+            7.1,
+            -0.15
+          ],
+          "W3": [
+            7.1,
+            1.15
+          ],
+          "W4": [
+            4.818898,
+            1.15
+          ],
+          "WL": [
+            5.96,
+            1.6
+          ],
+          "BN": [
+            0.75,
+            0.5
+          ],
+          "F": [
+            4.818898,
+            -2.4
+          ],
+          "G": [
+            4.818898,
+            1.75
+          ],
+          "OV0": [
+            4.818898,
+            0
+          ],
+          "OV1": [
+            4.818898,
+            1
+          ],
+          "IL0": [
+            -0.7,
+            -0.6
+          ],
+          "IL1": [
+            7.1,
+            -0.6
+          ],
+          "CL0": [
+            -0.7,
+            -2.4
+          ],
+          "CL1": [
+            7.1,
+            -2.4
+          ],
+          "SA": [
+            2,
+            -0.6
+          ],
+          "SB": [
+            6,
+            -0.6
+          ],
+          "SC": [
+            6,
+            1
+          ],
+          "SD": [
+            2,
+            1
+          ],
+          "RA": [
+            4.818898,
+            -0.6
+          ],
+          "RB": [
+            6,
+            -0.6
+          ],
+          "RC": [
+            6,
+            1
+          ],
+          "RD": [
+            4.818898,
+            1
+          ],
+          "P1": [
+            2,
+            -0.6
+          ],
+          "P2": [
+            6,
+            -0.6
+          ],
+          "Q1": [
+            2,
+            -2.4
+          ],
+          "Q2": [
+            6,
+            -2.4
+          ],
+          "QL1": [
+            2,
+            -1.9
+          ],
+          "QL2": [
+            6,
+            -1.9
+          ],
+          "QM": [
+            4,
+            -1.9
+          ],
+          "CAP": [
+            1.6,
+            2.45
+          ],
+          "t0": [
+            0,
+            -0.6
+          ],
+          "tt0": [
+            0,
+            -0.8999999999999999
+          ],
+          "t1": [
+            0.4,
+            -0.6
+          ],
+          "tt1": [
+            0.4,
+            -0.75
+          ],
+          "t2": [
+            0.8,
+            -0.6
+          ],
+          "tt2": [
+            0.8,
+            -0.75
+          ],
+          "t3": [
+            1.2,
+            -0.6
+          ],
+          "tt3": [
+            1.2,
+            -0.75
+          ],
+          "t4": [
+            1.6,
+            -0.6
+          ],
+          "tt4": [
+            1.6,
+            -0.75
+          ],
+          "t5": [
+            2,
+            -0.6
+          ],
+          "tt5": [
+            2,
+            -0.8999999999999999
+          ],
+          "t6": [
+            2.4,
+            -0.6
+          ],
+          "tt6": [
+            2.4,
+            -0.75
+          ],
+          "t7": [
+            2.8,
+            -0.6
+          ],
+          "tt7": [
+            2.8,
+            -0.75
+          ],
+          "t8": [
+            3.2,
+            -0.6
+          ],
+          "tt8": [
+            3.2,
+            -0.75
+          ],
+          "t9": [
+            3.6,
+            -0.6
+          ],
+          "tt9": [
+            3.6,
+            -0.75
+          ],
+          "t10": [
+            4,
+            -0.6
+          ],
+          "tt10": [
+            4,
+            -0.8999999999999999
+          ],
+          "t11": [
+            4.4,
+            -0.6
+          ],
+          "tt11": [
+            4.4,
+            -0.75
+          ],
+          "t12": [
+            4.8,
+            -0.6
+          ],
+          "tt12": [
+            4.8,
+            -0.75
+          ],
+          "t13": [
+            5.2,
+            -0.6
+          ],
+          "tt13": [
+            5.2,
+            -0.75
+          ],
+          "t14": [
+            5.6,
+            -0.6
+          ],
+          "tt14": [
+            5.6,
+            -0.75
+          ],
+          "t15": [
+            6,
+            -0.6
+          ],
+          "tt15": [
+            6,
+            -0.8999999999999999
+          ],
+          "t16": [
+            6.4,
+            -0.6
+          ],
+          "tt16": [
+            6.4,
+            -0.75
+          ],
+          "t17": [
+            6.8,
+            -0.6
+          ],
+          "tt17": [
+            6.8,
+            -0.75
+          ],
+          "L11": [
+            0,
+            -1.18
+          ],
+          "L115": [
+            2,
+            -1.18
+          ],
+          "L12": [
+            4,
+            -1.18
+          ],
+          "L125": [
+            6,
+            -1.18
+          ],
+          "c28": [
+            0.094488,
+            -2.4
+          ],
+          "cc28": [
+            0.094488,
+            -2.6999999999999997
+          ],
+          "cl28": [
+            0.094488,
+            -3.02
+          ],
+          "c29": [
+            1.669291,
+            -2.4
+          ],
+          "cc29": [
+            1.669291,
+            -2.6999999999999997
+          ],
+          "cl29": [
+            1.669291,
+            -3.02
+          ],
+          "c30": [
+            3.244094,
+            -2.4
+          ],
+          "cc30": [
+            3.244094,
+            -2.6999999999999997
+          ],
+          "cl30": [
+            3.244094,
+            -3.02
+          ],
+          "c31": [
+            4.818898,
+            -2.4
+          ],
+          "cc31": [
+            4.818898,
+            -2.6999999999999997
+          ],
+          "cl31": [
+            4.818898,
+            -3.02
+          ],
+          "c32": [
+            6.393701,
+            -2.4
+          ],
+          "cc32": [
+            6.393701,
+            -2.6999999999999997
+          ],
+          "cl32": [
+            6.393701,
+            -3.02
+          ]
+        },
+        "parts": [
+          {
+            "id": "strip",
+            "poly": [
+              "SA",
+              "SB",
+              "SC",
+              "SD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "sheer": true
+          },
+          {
+            "id": "wall",
+            "poly": [
+              "W1",
+              "W2",
+              "W3",
+              "W4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "wallName",
+            "label": "\\text{too long}",
+            "at": "WL",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "board",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "wood",
+            "ink": "accent",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "over",
+            "poly": [
+              "OV0",
+              "B",
+              "C",
+              "OV1"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "risk",
+            "poly": [
+              "RA",
+              "RB",
+              "RC",
+              "RD"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "sheer": true
+          },
+          {
+            "id": "edge",
+            "seg": [
+              "F",
+              "G"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "caption",
+            "label": "\\text{Close-up of the board's end}",
+            "at": "CAP",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "inLine",
+            "seg": [
+              "IL0",
+              "IL1"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "cmLine",
+            "seg": [
+              "CL0",
+              "CL1"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "tick0",
+            "seg": [
+              "t0",
+              "tt0"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick1",
+            "seg": [
+              "t1",
+              "tt1"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick2",
+            "seg": [
+              "t2",
+              "tt2"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick3",
+            "seg": [
+              "t3",
+              "tt3"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick4",
+            "seg": [
+              "t4",
+              "tt4"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick5",
+            "seg": [
+              "t5",
+              "tt5"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick6",
+            "seg": [
+              "t6",
+              "tt6"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick7",
+            "seg": [
+              "t7",
+              "tt7"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick8",
+            "seg": [
+              "t8",
+              "tt8"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick9",
+            "seg": [
+              "t9",
+              "tt9"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick10",
+            "seg": [
+              "t10",
+              "tt10"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick11",
+            "seg": [
+              "t11",
+              "tt11"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick12",
+            "seg": [
+              "t12",
+              "tt12"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick13",
+            "seg": [
+              "t13",
+              "tt13"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick14",
+            "seg": [
+              "t14",
+              "tt14"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick15",
+            "seg": [
+              "t15",
+              "tt15"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick16",
+            "seg": [
+              "t16",
+              "tt16"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick17",
+            "seg": [
+              "t17",
+              "tt17"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "l11",
+            "label": "11",
+            "at": "L11",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "l115",
+            "label": "11.5",
+            "at": "L115",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "l12",
+            "label": "12",
+            "at": "L12",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "l125",
+            "label": "12.5\\text{ in}",
+            "at": "L125",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "cmt28",
+            "seg": [
+              "c28",
+              "cc28"
+            ],
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cml28",
+            "label": "28",
+            "at": "cl28",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cmt29",
+            "seg": [
+              "c29",
+              "cc29"
+            ],
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cml29",
+            "label": "29",
+            "at": "cl29",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cmt30",
+            "seg": [
+              "c30",
+              "cc30"
+            ],
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cml30",
+            "label": "30",
+            "at": "cl30",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cmt31",
+            "seg": [
+              "c31",
+              "cc31"
+            ],
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cml31",
+            "label": "31",
+            "at": "cl31",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "cmt32",
+            "seg": [
+              "c32",
+              "cc32"
+            ],
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cml32",
+            "label": "32\\text{ cm}",
+            "at": "cl32",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "rangeIn",
+            "seg": [
+              "P1",
+              "P2"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "closedIn",
+            "dot": "P1",
+            "ink": "blue",
+            "r": 15
+          },
+          {
+            "id": "openIn",
+            "circle": "P2",
+            "r": 0.13,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "rangeCm",
+            "seg": [
+              "Q1",
+              "Q2"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "closedCm",
+            "dot": "Q1",
+            "ink": "blue",
+            "r": 15
+          },
+          {
+            "id": "openCm",
+            "circle": "Q2",
+            "r": 0.13,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "loCm",
+            "label": "29.21",
+            "at": "QL1",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "hiCm",
+            "label": "31.75",
+            "at": "QL2",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "midCm",
+            "label": "30.48",
+            "at": "QM",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "b117",
+            "label": "11.7\\text{ in}",
+            "at": "BN",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "b124",
+            "label": "12.4\\text{ in}",
+            "at": "BN",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "b121",
+            "label": "12.1\\text{ in}",
+            "at": "BN",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "b122",
+            "label": "12.2\\text{ in}",
+            "at": "BN",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "b123",
+            "label": "12.3\\text{ in}",
+            "at": "BN",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Not so fast. Twelve inches is a rounded reading. Any length nearer twelve than eleven or thirteen reads twelve: up to half an inch either way.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Twelve"
+            },
+            {
+              "do": "text",
+              "text": "12 in is a rounded reading.",
+              "at": "rounded"
+            },
+            {
+              "do": "highlight",
+              "target": "l12",
+              "at": "twelve",
+              "until": "than",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "strip",
+                "rangeIn",
+                "closedIn",
+                "openIn"
+              ],
+              "at": "nearer"
+            },
+            {
+              "do": "highlight",
+              "target": "strip",
+              "at": "half"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "A length exactly halfway rounds up. So eleven point five counts, but twelve point five rounds to thirteen and does not.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "11.5\\le L<12.5\\text{ in}",
+              "fresh": true,
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "closedIn",
+              "at": "counts",
+              "until": "but"
+            },
+            {
+              "do": "highlight",
+              "target": "openIn",
+              "at": "not"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So two boards can both read twelve inches. One is eleven point seven inches, which is twenty-nine point seven one eight centimeters. It fits.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  2.8,
+                  0
+                ],
+                "C": [
+                  2.8,
+                  1
+                ]
+              },
+              "at": "One",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "b117",
+              "at": "eleven"
+            },
+            {
+              "do": "write",
+              "tex": "11.7\\times2.54=29.718\\text{ cm}",
+              "fresh": true,
+              "at": "twenty-nine"
+            },
+            {
+              "do": "highlight",
+              "target": "board",
+              "at": "fits"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other is twelve point four inches: thirty-one point four nine six centimeters. It runs into the wall.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "b117",
+              "at": "other"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  5.6,
+                  0
+                ],
+                "C": [
+                  5.6,
+                  1
+                ]
+              },
+              "at": "other",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "b124",
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "12.4\\times2.54=31.496\\text{ cm}",
+              "fresh": true,
+              "at": "thirty-one"
+            },
+            {
+              "do": "show",
+              "target": "over",
+              "at": "wall"
+            },
+            {
+              "do": "highlight",
+              "target": "over",
+              "at": "wall"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Convert the ends of the range: multiply each by two point five four. The true length is from twenty-nine point two one centimeters to just under thirty-one point seven five.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "over",
+                "b124"
+              ],
+              "at": "Convert"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  4,
+                  0
+                ],
+                "C": [
+                  4,
+                  1
+                ]
+              },
+              "at": "Convert",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "rangeCm",
+                "closedCm",
+                "openCm"
+              ],
+              "at": "Convert"
+            },
+            {
+              "do": "clear",
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "\\small 11.5\\times2.54\\le L<12.5\\times2.54",
+              "fresh": true,
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "\\small 29.21\\le L<31.75\\text{ cm}",
+              "fresh": true,
+              "at": "true"
+            },
+            {
+              "do": "show",
+              "target": "loCm",
+              "at": "twenty-nine"
+            },
+            {
+              "do": "show",
+              "target": "hiCm",
+              "at": "thirty-one"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty point four eight is in there, but so are lengths over thirty-one. From this reading, no one can promise the board fits.",
+          "do": [
+            {
+              "do": "show",
+              "target": "midCm",
+              "at": "Thirty"
+            },
+            {
+              "do": "show",
+              "target": "risk",
+              "at": "over"
+            },
+            {
+              "do": "highlight",
+              "target": "risk",
+              "at": "over"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Can't promise it fits}",
+              "at": "promise"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So measure more finely, to the nearest tenth of an inch. Suppose it reads twelve point two: from twelve point one five to twelve point two five inches.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "risk",
+                "loCm",
+                "hiCm",
+                "midCm"
+              ],
+              "at": "measure"
+            },
+            {
+              "do": "move",
+              "points": {
+                "SA": [
+                  4.600000000000001,
+                  -0.6
+                ],
+                "SB": [
+                  5,
+                  -0.6
+                ],
+                "SC": [
+                  5,
+                  1
+                ],
+                "SD": [
+                  4.600000000000001,
+                  1
+                ],
+                "P1": [
+                  4.600000000000001,
+                  -0.6
+                ],
+                "P2": [
+                  5,
+                  -0.6
+                ],
+                "Q1": [
+                  4.600000000000001,
+                  -2.4
+                ],
+                "Q2": [
+                  5,
+                  -2.4
+                ],
+                "RB": [
+                  5,
+                  -0.6
+                ],
+                "RC": [
+                  5,
+                  1
+                ]
+              },
+              "at": "two",
+              "dur": 1.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  4.799999999999997,
+                  0
+                ],
+                "C": [
+                  4.799999999999997,
+                  1
+                ]
+              },
+              "at": "two",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "b122",
+              "at": "two"
+            },
+            {
+              "do": "clear",
+              "at": "from"
+            },
+            {
+              "do": "write",
+              "tex": "\\small 12.2\\text{ in}:\\ 12.15\\le L<12.25\\text{ in}",
+              "fresh": true,
+              "at": "from"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "In centimeters, that is thirty point eight six one to just under thirty-one point one one five. It crosses thirty-one, so there is still no promise.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "30.861\\le L<31.115\\text{ cm}",
+              "fresh": true,
+              "at": "centimeters"
+            },
+            {
+              "do": "highlight",
+              "target": "rangeCm",
+              "at": "just",
+              "until": "It"
+            },
+            {
+              "do": "show",
+              "target": "risk",
+              "at": "crosses"
+            },
+            {
+              "do": "highlight",
+              "target": "risk",
+              "at": "crosses"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "A reading of twelve point one runs from twelve point zero five to twelve point one five inches.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "risk",
+                "b122"
+              ],
+              "at": "reading"
+            },
+            {
+              "do": "move",
+              "points": {
+                "SA": [
+                  4.200000000000003,
+                  -0.6
+                ],
+                "SB": [
+                  4.600000000000001,
+                  -0.6
+                ],
+                "SC": [
+                  4.600000000000001,
+                  1
+                ],
+                "SD": [
+                  4.200000000000003,
+                  1
+                ],
+                "P1": [
+                  4.200000000000003,
+                  -0.6
+                ],
+                "P2": [
+                  4.600000000000001,
+                  -0.6
+                ],
+                "Q1": [
+                  4.200000000000003,
+                  -2.4
+                ],
+                "Q2": [
+                  4.600000000000001,
+                  -2.4
+                ]
+              },
+              "at": "one",
+              "dur": 1.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  4.399999999999999,
+                  0
+                ],
+                "C": [
+                  4.399999999999999,
+                  1
+                ]
+              },
+              "at": "one",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "b121",
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "\\small 12.1\\text{ in}:\\ 12.05\\le L<12.15\\text{ in}",
+              "fresh": true,
+              "at": "runs"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Times two point five four, that is thirty point six zero seven to just under thirty point eight six one centimeters. All of it is under thirty-one: it fits.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "30.607\\le L<30.861\\text{ cm}",
+              "fresh": true,
+              "at": "Times"
+            },
+            {
+              "do": "highlight",
+              "target": "strip",
+              "at": "All"
+            },
+            {
+              "do": "highlight",
+              "target": "edge",
+              "at": "thirty-one"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{It fits}",
+              "at": "fits"
+            },
+            {
+              "do": "highlight",
+              "target": "rangeCm",
+              "at": "under",
+              "until": "All"
+            }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          10.85,
+          -1,
+          13.15,
+          1.2
+        ],
+        "points": {
+          "L0": [
+            10.86,
+            0
+          ],
+          "L1": [
+            13.14,
+            0
+          ],
+          "a0": [
+            11.5,
+            0
+          ],
+          "a1": [
+            12.5,
+            0
+          ],
+          "a2": [
+            12.5,
+            0.3
+          ],
+          "a3": [
+            11.5,
+            0.3
+          ],
+          "AL": [
+            11.68,
+            0.15
+          ],
+          "b0": [
+            11.95,
+            0
+          ],
+          "b1": [
+            12.05,
+            0
+          ],
+          "b2": [
+            12.05,
+            0.3
+          ],
+          "b3": [
+            11.95,
+            0.3
+          ],
+          "BLt": [
+            12,
+            0.68
+          ],
+          "c0": [
+            12,
+            0
+          ],
+          "c1": [
+            12,
+            0
+          ],
+          "c2": [
+            12,
+            0.3
+          ],
+          "c3": [
+            12,
+            0.3
+          ],
+          "CLt": [
+            12,
+            0.9
+          ],
+          "f11": [
+            11,
+            0
+          ],
+          "ff11": [
+            11,
+            -0.07
+          ],
+          "f11_5": [
+            11.5,
+            0
+          ],
+          "ff11_5": [
+            11.5,
+            -0.07
+          ],
+          "f12": [
+            12,
+            0
+          ],
+          "ff12": [
+            12,
+            -0.07
+          ],
+          "f12_5": [
+            12.5,
+            0
+          ],
+          "ff12_5": [
+            12.5,
+            -0.07
+          ],
+          "f13": [
+            13,
+            0
+          ],
+          "ff13": [
+            13,
+            -0.07
+          ],
+          "g5": [
+            12,
+            0
+          ],
+          "gg5": [
+            12,
+            -0.45
+          ],
+          "g10": [
+            12,
+            0
+          ],
+          "gg10": [
+            12,
+            -0.45
+          ],
+          "g15": [
+            12,
+            0
+          ],
+          "gg15": [
+            12,
+            -0.45
+          ],
+          "tLoAnchor": [
+            11.78,
+            0.42
+          ],
+          "tHiAnchor": [
+            12.22,
+            0.42
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "seg": [
+              "L0",
+              "L1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "wide",
+            "poly": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "sheer": true
+          },
+          {
+            "id": "wideName",
+            "label": "10\\text{ in, to the nearest ten}",
+            "at": "CLt",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "flies": true
+          },
+          {
+            "id": "inch",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "sheer": true
+          },
+          {
+            "id": "inchName",
+            "label": "12\\text{ in}",
+            "at": "AL",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "tenth",
+            "poly": [
+              "b0",
+              "b1",
+              "b2",
+              "b3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "tenthName",
+            "label": "12.0\\text{ in}",
+            "at": "BLt",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "tLo",
+            "label": "11.95",
+            "at": "tLoAnchor",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "tHi",
+            "label": "12.05",
+            "at": "tHiAnchor",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "ft11",
+            "seg": [
+              "f11",
+              "ff11"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "fl11",
+            "label": "11",
+            "at": "ff11",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": true,
+            "group": "fineLabels"
+          },
+          {
+            "id": "ft11_5",
+            "seg": [
+              "f11_5",
+              "ff11_5"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "fl11_5",
+            "label": "11.5",
+            "at": "ff11_5",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": true,
+            "group": "fineLabels"
+          },
+          {
+            "id": "ft12",
+            "seg": [
+              "f12",
+              "ff12"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "fl12",
+            "label": "12",
+            "at": "ff12",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": true,
+            "group": "fineLabels"
+          },
+          {
+            "id": "ft12_5",
+            "seg": [
+              "f12_5",
+              "ff12_5"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "fl12_5",
+            "label": "12.5",
+            "at": "ff12_5",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": true,
+            "group": "fineLabels"
+          },
+          {
+            "id": "ft13",
+            "seg": [
+              "f13",
+              "ff13"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "fl13",
+            "label": "13\\text{ in}",
+            "at": "ff13",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": true,
+            "group": "fineLabels"
+          },
+          {
+            "id": "gt5",
+            "seg": [
+              "g5",
+              "gg5"
+            ],
+            "ink": "ink",
+            "group": "coarse"
+          },
+          {
+            "id": "gl5",
+            "label": "5",
+            "at": "gg5",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "group": "coarse"
+          },
+          {
+            "id": "gt10",
+            "seg": [
+              "g10",
+              "gg10"
+            ],
+            "ink": "ink",
+            "group": "coarse"
+          },
+          {
+            "id": "gl10",
+            "label": "10",
+            "at": "gg10",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "group": "coarse"
+          },
+          {
+            "id": "gt15",
+            "seg": [
+              "g15",
+              "gg15"
+            ],
+            "ink": "ink",
+            "group": "coarse"
+          },
+          {
+            "id": "gl15",
+            "label": "15\\text{ in}",
+            "at": "gg15",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "group": "coarse"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "How do you know a reading's step? Unless the step is stated, the last digit written names it. Twelve inches is to the nearest inch: eleven point five to twelve point five.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Unless the step is stated, the last digit names it",
+              "label": "A reading's precision"
+            },
+            {
+              "do": "highlight",
+              "target": "fl12",
+              "at": "last",
+              "until": "Twelve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "inch",
+                "inchName"
+              ],
+              "at": "Twelve"
+            },
+            {
+              "do": "write",
+              "tex": "\\small 12\\text{ in}:\\ 11.5\\le L<12.5\\text{ in}",
+              "fresh": true,
+              "at": "eleven"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Writing twelve point zero claims tenths: eleven point nine five to twelve point zero five. This ruler never measured that zero.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "tenth",
+                "tenthName"
+              ],
+              "at": "Writing"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tLo",
+                "tHi"
+              ],
+              "at": "eleven"
+            },
+            {
+              "do": "write",
+              "tex": "\\small 12.0\\text{ in}:\\ 11.95\\le L<12.05\\text{ in}",
+              "fresh": true,
+              "at": "eleven"
+            },
+            {
+              "do": "highlight",
+              "target": "tenth",
+              "at": "never"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Rounding to a coarser step throws precision away. Rounded to the nearest ten, the same board reads ten inches, and that reading says only five to fifteen. A whole number's final zero does not show its step, so say it in words: ten inches, to the nearest ten. Report each reading to its own tool's step: twelve inches.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "fineLabels",
+                "inchName",
+                "tenthName",
+                "tLo",
+                "tHi"
+              ],
+              "at": "Rounding"
+            },
+            {
+              "do": "view",
+              "to": [
+                3.4,
+                -5.4,
+                16.6,
+                7.2
+              ],
+              "at": "Rounding",
+              "dur": 1.6
+            },
+            {
+              "do": "move",
+              "points": {
+                "L0": [
+                  3.5,
+                  0
+                ],
+                "L1": [
+                  16.5,
+                  0
+                ],
+                "c0": [
+                  5,
+                  0
+                ],
+                "c1": [
+                  15,
+                  0
+                ],
+                "c2": [
+                  15,
+                  2.2
+                ],
+                "c3": [
+                  5,
+                  2.2
+                ],
+                "CLt": [
+                  10,
+                  3
+                ],
+                "g5": [
+                  5,
+                  0
+                ],
+                "gg5": [
+                  5,
+                  -0.45
+                ],
+                "g10": [
+                  10,
+                  0
+                ],
+                "gg10": [
+                  10,
+                  -0.45
+                ],
+                "g15": [
+                  15,
+                  0
+                ],
+                "gg15": [
+                  15,
+                  -0.45
+                ]
+              },
+              "at": "Rounding",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "wide",
+                "wideName",
+                "coarse"
+              ],
+              "at": "nearest"
+            },
+            {
+              "do": "clear",
+              "at": "says"
+            },
+            {
+              "do": "write",
+              "tex": "10\\text{ in}:\\ 5\\le L<15\\text{ in}",
+              "fresh": true,
+              "at": "says"
+            },
+            {
+              "do": "highlight",
+              "target": "wideName",
+              "at": "reads",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "wideName",
+              "at": "final"
+            },
+            {
+              "do": "highlight",
+              "target": "wideName",
+              "at": "words",
+              "until": "Report"
+            },
+            {
+              "do": "text",
+              "text": "Report $12$ in: not $12.0$, not $10$.",
+              "at": "Report"
+            }
+          ],
+          "pause": 2.47
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Start from the finer board's range. Its spread is the largest minus the smallest: point two five four centimeters.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\small 30.607\\le L<30.861\\text{ cm}"
+            },
+            {
+              "do": "write",
+              "tex": "\\small 30.861-30.607=0.\\cg{2}54\\text{ cm}",
+              "fresh": true,
+              "at": "spread"
+            },
+            {
+              "do": "show",
+              "target": "spread",
+              "at": "spread"
+            },
+            {
+              "do": "highlight",
+              "target": "band",
+              "at": "largest",
+              "until": "point"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The rule: report to the place of the spread's first nonzero digit.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Report to the place of the spread's first nonzero digit.",
+              "at": "rule"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here, that is the tenths. The possible lengths spread over a few tenths of a centimeter, so a hundredths digit would claim detail no one measured. It is an agreed rule.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Here: tenths.",
+              "tone": "muted",
+              "at": "tenths"
+            },
+            {
+              "do": "text",
+              "text": "Finer digits claim detail no one measured.",
+              "tone": "muted",
+              "at": "hundredths"
+            },
+            {
+              "do": "show",
+              "target": "hund",
+              "at": "hundredths"
+            },
+            {
+              "do": "highlight",
+              "target": "spread",
+              "at": "few",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "band",
+              "at": "measured"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve point one times two point five four is thirty point seven three four. Rounded to tenths, report thirty point seven centimeters.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "is"
+            },
+            {
+              "do": "write",
+              "tex": "12.1\\times2.54=30.734\\text{ cm}",
+              "fresh": true,
+              "at": "is"
+            },
+            {
+              "do": "answer",
+              "tex": "30.7\\text{ cm}",
+              "at": "report"
+            },
+            {
+              "do": "show",
+              "target": "dot",
+              "at": "Twelve"
+            },
+            {
+              "do": "move",
+              "points": {
+                "RD": [
+                  7.0,
+                  0.25
+                ]
+              },
+              "at": "Rounded",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": "lab7",
+              "at": "report"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty point seven does not promise the length is within five hundredths of it. The range is the full answer: keep it beside the report.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Not a promise of $30.65 \\le L < 30.75$.",
+              "at": "promise"
+            },
+            {
+              "do": "text",
+              "text": "Full answer: the range, beside the report.",
+              "at": "full"
+            },
+            {
+              "do": "show",
+              "target": [
+                "narrow",
+                "narrowName"
+              ],
+              "at": "within"
+            },
+            {
+              "do": "highlight",
+              "target": "band",
+              "at": "range",
+              "until": "keep"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way from science class gives the same report. Count significant figures, the digits from the first nonzero one: twelve point one has three.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Count"
+            },
+            {
+              "do": "header",
+              "text": "Count from the first nonzero digit",
+              "label": "Significant figures",
+              "at": "Count"
+            },
+            {
+              "do": "write",
+              "tex": "12.1\\ \\text{has 3}",
+              "fresh": true,
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": "lab7",
+              "at": "same"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "A product keeps the fewest figures of its readings, and the exact two point five four sets no limit. So keep three: thirty point seven. If the two ways ever disagree, trust the range.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2.54\\ \\text{is exact}",
+              "fresh": true,
+              "at": "exact"
+            },
+            {
+              "do": "write",
+              "tex": "30.7\\ \\text{has 3}",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "If they disagree, trust the range.",
+              "tone": "muted",
+              "at": "trust"
+            },
+            {
+              "do": "highlight",
+              "target": "band",
+              "at": "trust"
+            }
+          ],
+          "pause": 1.2
+        }
+      ],
+      "figure": {
+        "view": [
+          4.4,
+          -2.1,
+          10.6,
+          2.1
+        ],
+        "points": {
+          "L0": [
+            4.6,
+            0
+          ],
+          "L1": [
+            10.4,
+            0
+          ],
+          "B0": [
+            6.07,
+            0
+          ],
+          "B1": [
+            8.61,
+            0
+          ],
+          "B2": [
+            8.61,
+            0.5
+          ],
+          "B3": [
+            6.07,
+            0.5
+          ],
+          "D0": [
+            6.07,
+            0.5
+          ],
+          "D1": [
+            8.61,
+            0.5
+          ],
+          "RD": [
+            7.34,
+            0.25
+          ],
+          "CAP": [
+            7.5,
+            1.75
+          ],
+          "N0": [
+            6.5,
+            -1.25
+          ],
+          "N1": [
+            7.5,
+            -1.25
+          ],
+          "NL": [
+            7.0,
+            -1.7
+          ],
+          "t5": [
+            5,
+            0
+          ],
+          "tt5": [
+            5,
+            -0.3
+          ],
+          "tl5": [
+            5,
+            -0.62
+          ],
+          "t6": [
+            6,
+            0
+          ],
+          "tt6": [
+            6,
+            -0.3
+          ],
+          "tl6": [
+            6,
+            -0.62
+          ],
+          "t7": [
+            7,
+            0
+          ],
+          "tt7": [
+            7,
+            -0.3
+          ],
+          "tl7": [
+            7,
+            -0.62
+          ],
+          "t8": [
+            8,
+            0
+          ],
+          "tt8": [
+            8,
+            -0.3
+          ],
+          "tl8": [
+            8,
+            -0.62
+          ],
+          "t9": [
+            9,
+            0
+          ],
+          "tt9": [
+            9,
+            -0.3
+          ],
+          "tl9": [
+            9,
+            -0.62
+          ],
+          "t10": [
+            10,
+            0
+          ],
+          "tt10": [
+            10,
+            -0.3
+          ],
+          "tl10": [
+            10,
+            -0.62
+          ],
+          "h51": [
+            5.1,
+            0
+          ],
+          "hh51": [
+            5.1,
+            -0.15
+          ],
+          "h52": [
+            5.2,
+            0
+          ],
+          "hh52": [
+            5.2,
+            -0.15
+          ],
+          "h53": [
+            5.3,
+            0
+          ],
+          "hh53": [
+            5.3,
+            -0.15
+          ],
+          "h54": [
+            5.4,
+            0
+          ],
+          "hh54": [
+            5.4,
+            -0.15
+          ],
+          "h55": [
+            5.5,
+            0
+          ],
+          "hh55": [
+            5.5,
+            -0.15
+          ],
+          "h56": [
+            5.6,
+            0
+          ],
+          "hh56": [
+            5.6,
+            -0.15
+          ],
+          "h57": [
+            5.7,
+            0
+          ],
+          "hh57": [
+            5.7,
+            -0.15
+          ],
+          "h58": [
+            5.8,
+            0
+          ],
+          "hh58": [
+            5.8,
+            -0.15
+          ],
+          "h59": [
+            5.9,
+            0
+          ],
+          "hh59": [
+            5.9,
+            -0.15
+          ],
+          "h61": [
+            6.1,
+            0
+          ],
+          "hh61": [
+            6.1,
+            -0.15
+          ],
+          "h62": [
+            6.2,
+            0
+          ],
+          "hh62": [
+            6.2,
+            -0.15
+          ],
+          "h63": [
+            6.3,
+            0
+          ],
+          "hh63": [
+            6.3,
+            -0.15
+          ],
+          "h64": [
+            6.4,
+            0
+          ],
+          "hh64": [
+            6.4,
+            -0.15
+          ],
+          "h65": [
+            6.5,
+            0
+          ],
+          "hh65": [
+            6.5,
+            -0.15
+          ],
+          "h66": [
+            6.6,
+            0
+          ],
+          "hh66": [
+            6.6,
+            -0.15
+          ],
+          "h67": [
+            6.7,
+            0
+          ],
+          "hh67": [
+            6.7,
+            -0.15
+          ],
+          "h68": [
+            6.8,
+            0
+          ],
+          "hh68": [
+            6.8,
+            -0.15
+          ],
+          "h69": [
+            6.9,
+            0
+          ],
+          "hh69": [
+            6.9,
+            -0.15
+          ],
+          "h71": [
+            7.1,
+            0
+          ],
+          "hh71": [
+            7.1,
+            -0.15
+          ],
+          "h72": [
+            7.2,
+            0
+          ],
+          "hh72": [
+            7.2,
+            -0.15
+          ],
+          "h73": [
+            7.3,
+            0
+          ],
+          "hh73": [
+            7.3,
+            -0.15
+          ],
+          "h74": [
+            7.4,
+            0
+          ],
+          "hh74": [
+            7.4,
+            -0.15
+          ],
+          "h75": [
+            7.5,
+            0
+          ],
+          "hh75": [
+            7.5,
+            -0.15
+          ],
+          "h76": [
+            7.6,
+            0
+          ],
+          "hh76": [
+            7.6,
+            -0.15
+          ],
+          "h77": [
+            7.7,
+            0
+          ],
+          "hh77": [
+            7.7,
+            -0.15
+          ],
+          "h78": [
+            7.8,
+            0
+          ],
+          "hh78": [
+            7.8,
+            -0.15
+          ],
+          "h79": [
+            7.9,
+            0
+          ],
+          "hh79": [
+            7.9,
+            -0.15
+          ],
+          "h81": [
+            8.1,
+            0
+          ],
+          "hh81": [
+            8.1,
+            -0.15
+          ],
+          "h82": [
+            8.2,
+            0
+          ],
+          "hh82": [
+            8.2,
+            -0.15
+          ],
+          "h83": [
+            8.3,
+            0
+          ],
+          "hh83": [
+            8.3,
+            -0.15
+          ],
+          "h84": [
+            8.4,
+            0
+          ],
+          "hh84": [
+            8.4,
+            -0.15
+          ],
+          "h85": [
+            8.5,
+            0
+          ],
+          "hh85": [
+            8.5,
+            -0.15
+          ],
+          "h86": [
+            8.6,
+            0
+          ],
+          "hh86": [
+            8.6,
+            -0.15
+          ],
+          "h87": [
+            8.7,
+            0
+          ],
+          "hh87": [
+            8.7,
+            -0.15
+          ],
+          "h88": [
+            8.8,
+            0
+          ],
+          "hh88": [
+            8.8,
+            -0.15
+          ],
+          "h89": [
+            8.9,
+            0
+          ],
+          "hh89": [
+            8.9,
+            -0.15
+          ],
+          "h91": [
+            9.1,
+            0
+          ],
+          "hh91": [
+            9.1,
+            -0.15
+          ],
+          "h92": [
+            9.2,
+            0
+          ],
+          "hh92": [
+            9.2,
+            -0.15
+          ],
+          "h93": [
+            9.3,
+            0
+          ],
+          "hh93": [
+            9.3,
+            -0.15
+          ],
+          "h94": [
+            9.4,
+            0
+          ],
+          "hh94": [
+            9.4,
+            -0.15
+          ],
+          "h95": [
+            9.5,
+            0
+          ],
+          "hh95": [
+            9.5,
+            -0.15
+          ],
+          "h96": [
+            9.6,
+            0
+          ],
+          "hh96": [
+            9.6,
+            -0.15
+          ],
+          "h97": [
+            9.7,
+            0
+          ],
+          "hh97": [
+            9.7,
+            -0.15
+          ],
+          "h98": [
+            9.8,
+            0
+          ],
+          "hh98": [
+            9.8,
+            -0.15
+          ],
+          "h99": [
+            9.9,
+            0
+          ],
+          "hh99": [
+            9.9,
+            -0.15
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "seg": [
+              "L0",
+              "L1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "band",
+            "poly": [
+              "B0",
+              "B1",
+              "B2",
+              "B3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "caption",
+            "label": "\\text{Finer board: 12.1 in, to the nearest tenth}",
+            "at": "CAP",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "spread",
+            "dim": [
+              "D0",
+              "D1"
+            ],
+            "side": "n",
+            "tex": "\\text{spread } 0.254",
+            "ink": "gold"
+          },
+          {
+            "id": "tick5",
+            "seg": [
+              "t5",
+              "tt5"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lab5",
+            "label": "30.5",
+            "at": "tl5",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick6",
+            "seg": [
+              "t6",
+              "tt6"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lab6",
+            "label": "30.6",
+            "at": "tl6",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick7",
+            "seg": [
+              "t7",
+              "tt7"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lab7",
+            "label": "30.7",
+            "at": "tl7",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick8",
+            "seg": [
+              "t8",
+              "tt8"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lab8",
+            "label": "30.8",
+            "at": "tl8",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick9",
+            "seg": [
+              "t9",
+              "tt9"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lab9",
+            "label": "30.9",
+            "at": "tl9",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick10",
+            "seg": [
+              "t10",
+              "tt10"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lab10",
+            "label": "31\\text{ cm}",
+            "at": "tl10",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "hund51",
+            "seg": [
+              "h51",
+              "hh51"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund52",
+            "seg": [
+              "h52",
+              "hh52"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund53",
+            "seg": [
+              "h53",
+              "hh53"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund54",
+            "seg": [
+              "h54",
+              "hh54"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund55",
+            "seg": [
+              "h55",
+              "hh55"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund56",
+            "seg": [
+              "h56",
+              "hh56"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund57",
+            "seg": [
+              "h57",
+              "hh57"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund58",
+            "seg": [
+              "h58",
+              "hh58"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund59",
+            "seg": [
+              "h59",
+              "hh59"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund61",
+            "seg": [
+              "h61",
+              "hh61"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund62",
+            "seg": [
+              "h62",
+              "hh62"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund63",
+            "seg": [
+              "h63",
+              "hh63"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund64",
+            "seg": [
+              "h64",
+              "hh64"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund65",
+            "seg": [
+              "h65",
+              "hh65"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund66",
+            "seg": [
+              "h66",
+              "hh66"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund67",
+            "seg": [
+              "h67",
+              "hh67"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund68",
+            "seg": [
+              "h68",
+              "hh68"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund69",
+            "seg": [
+              "h69",
+              "hh69"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund71",
+            "seg": [
+              "h71",
+              "hh71"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund72",
+            "seg": [
+              "h72",
+              "hh72"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund73",
+            "seg": [
+              "h73",
+              "hh73"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund74",
+            "seg": [
+              "h74",
+              "hh74"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund75",
+            "seg": [
+              "h75",
+              "hh75"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund76",
+            "seg": [
+              "h76",
+              "hh76"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund77",
+            "seg": [
+              "h77",
+              "hh77"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund78",
+            "seg": [
+              "h78",
+              "hh78"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund79",
+            "seg": [
+              "h79",
+              "hh79"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund81",
+            "seg": [
+              "h81",
+              "hh81"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund82",
+            "seg": [
+              "h82",
+              "hh82"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund83",
+            "seg": [
+              "h83",
+              "hh83"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund84",
+            "seg": [
+              "h84",
+              "hh84"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund85",
+            "seg": [
+              "h85",
+              "hh85"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund86",
+            "seg": [
+              "h86",
+              "hh86"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund87",
+            "seg": [
+              "h87",
+              "hh87"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund88",
+            "seg": [
+              "h88",
+              "hh88"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund89",
+            "seg": [
+              "h89",
+              "hh89"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund91",
+            "seg": [
+              "h91",
+              "hh91"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund92",
+            "seg": [
+              "h92",
+              "hh92"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund93",
+            "seg": [
+              "h93",
+              "hh93"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund94",
+            "seg": [
+              "h94",
+              "hh94"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund95",
+            "seg": [
+              "h95",
+              "hh95"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund96",
+            "seg": [
+              "h96",
+              "hh96"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund97",
+            "seg": [
+              "h97",
+              "hh97"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund98",
+            "seg": [
+              "h98",
+              "hh98"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "hund99",
+            "seg": [
+              "h99",
+              "hh99"
+            ],
+            "ink": "muted",
+            "group": "hund"
+          },
+          {
+            "id": "dot",
+            "dot": "RD",
+            "ink": "gold",
+            "r": 15
+          },
+          {
+            "id": "narrow",
+            "seg": [
+              "N0",
+              "N1"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "narrowName",
+            "label": "\\text{30.7 alone would claim this}",
+            "at": "NL",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      }
+    },
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -1,
+          3.2,
+          1.6
+        ],
+        "points": {
+          "A": [
+            0,
+            0.5
+          ],
+          "B": [
+            2.4,
+            0.5
+          ],
+          "C": [
+            2.4,
+            0.68
+          ],
+          "D": [
+            0,
+            0.68
+          ],
+          "E": [
+            0,
+            -0.3
+          ],
+          "F": [
+            0.32,
+            -0.3
+          ],
+          "G": [
+            0.32,
+            -0.12
+          ],
+          "H": [
+            0,
+            -0.12
+          ],
+          "MA": [
+            1.2,
+            1.2
+          ],
+          "NB": [
+            0.16,
+            -0.62
+          ],
+          "S0": [
+            0,
+            0.5
+          ],
+          "S1": [
+            2.72,
+            0.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "long",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "short",
+            "poly": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "a=2.4\\text{ m}",
+            "at": "MA",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "b=32\\text{ cm}",
+            "at": "NB",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold",
+            "start": true,
+            "flies": true
+          },
+          {
+            "id": "lbm",
+            "label": "b=0.32\\text{ m}",
+            "at": "NB",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold",
+            "flies": true
+          },
+          {
+            "id": "total",
+            "dim": [
+              "S0",
+              "S1"
+            ],
+            "side": "s",
+            "tex": "a+b=2.72\\text{ m}",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now join two measured pieces: *a*, two point four meters to the nearest tenth, and *b*, thirty-two centimeters to the nearest centimeter.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Sum of two measured pieces"
+            },
+            {
+              "do": "highlight",
+              "target": "long",
+              "at": "two",
+              "until": "and"
+            },
+            {
+              "do": "write",
+              "tex": "2.35\\le a<2.45\\text{ m}",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "short",
+              "at": "thirty-two"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Use one unit. Times one meter over one hundred centimeters, *b* is point three two meters, so from point three one five to point three two five.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\small 32\\text{ cm}\\times\\frac{1\\text{ m}}{100\\text{ cm}}=0.32\\text{ m}",
+              "fresh": true,
+              "at": "Times"
+            },
+            {
+              "do": "hide",
+              "target": "lb",
+              "at": "point"
+            },
+            {
+              "do": "show",
+              "target": "lbm",
+              "at": "point"
+            },
+            {
+              "do": "write",
+              "tex": "\\small 0.315\\le b<0.325\\text{ m}",
+              "fresh": true,
+              "at": "from"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Join them end to end: two point seven two meters. The smallest total adds the two smallest lengths; the largest adds the two largest.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "E": [
+                  2.4,
+                  0.5
+                ],
+                "F": [
+                  2.72,
+                  0.5
+                ],
+                "G": [
+                  2.72,
+                  0.68
+                ],
+                "H": [
+                  2.4,
+                  0.68
+                ],
+                "NB": [
+                  2.56,
+                  1.05
+                ]
+              },
+              "at": "Join",
+              "dur": 1.6
+            },
+            {
+              "do": "clear",
+              "at": "smallest"
+            },
+            {
+              "do": "show",
+              "target": "total",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "2.35+0.315=2.665\\text{ m}",
+              "fresh": true,
+              "at": "smallest"
+            },
+            {
+              "do": "write",
+              "tex": "2.45+0.325=2.775\\text{ m}",
+              "fresh": true,
+              "at": "largest",
+              "nth": 2
+            }
+          ],
+          "pause": 1.75
+        },
+        {
+          "speaker": "teacher",
+          "say": "The spread is point one one, so report tenths: two point seven meters. The quick way for a sum keeps the fewest decimal places: tenths again.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2.775-2.665=0.\\cg{1}1\\text{ m}",
+              "fresh": true,
+              "at": "spread"
+            },
+            {
+              "do": "answer",
+              "tex": "2.7\\text{ m}",
+              "at": "report"
+            },
+            {
+              "do": "text",
+              "text": "Quick way: fewest decimal places, tenths.",
+              "at": "quick"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -0.75,
+          2.8,
+          1.45
+        ],
+        "points": {
+          "A": [
+            0,
+            0.2
+          ],
+          "B": [
+            2.4,
+            0.2
+          ],
+          "C": [
+            2.4,
+            0.65
+          ],
+          "D": [
+            0,
+            0.65
+          ],
+          "E": [
+            0,
+            0.2
+          ],
+          "F": [
+            0.32,
+            0.2
+          ],
+          "G": [
+            0.32,
+            0.65
+          ],
+          "H": [
+            0,
+            0.65
+          ],
+          "MA": [
+            1.4,
+            -0.15
+          ],
+          "NB": [
+            0.16,
+            -0.15
+          ],
+          "S0": [
+            0.32,
+            0.65
+          ],
+          "S1": [
+            2.4,
+            0.65
+          ]
+        },
+        "parts": [
+          {
+            "id": "long",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "short",
+            "poly": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "la",
+            "dim": [
+              "A",
+              "B"
+            ],
+            "side": "s",
+            "tex": "a=2.4\\text{ m}",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lb",
+            "dim": [
+              "H",
+              "G"
+            ],
+            "side": "n",
+            "tex": "b",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "diff",
+            "dim": [
+              "S0",
+              "S1"
+            ],
+            "side": "n",
+            "tex": "a-b",
+            "ink": "ink",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "For the difference, the readings give two point zero eight meters. The smallest difference takes the shortest *a* and the longest *b*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Difference of the two pieces"
+            },
+            {
+              "do": "write",
+              "tex": "\\small 2.4-0.32=2.08\\text{ m}",
+              "fresh": true,
+              "at": "readings"
+            },
+            {
+              "do": "highlight",
+              "target": "diff",
+              "at": "smallest",
+              "until": "takes"
+            },
+            {
+              "do": "highlight",
+              "target": "long",
+              "at": "shortest",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "short",
+              "at": "longest"
+            },
+            {
+              "do": "write",
+              "tex": "\\small 2.35-0.325=2.025\\text{ m}",
+              "fresh": true,
+              "at": "longest"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The largest takes the longest *a* and the shortest *b*. So *a* minus *b* is just over two point zero two five, and just under two point one three five.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "long",
+              "at": "longest",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "short",
+              "at": "shortest",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\small 2.45-0.315=2.135\\text{ m}",
+              "fresh": true,
+              "at": "shortest"
+            },
+            {
+              "do": "write",
+              "tex": "\\small 2.025<a-b<2.135\\text{ m}",
+              "fresh": true,
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "diff",
+              "at": "under"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The spread is again point one one, so report tenths: two point one meters.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "2.135-2.025=0.\\cg{1}1\\text{ m}",
+              "fresh": true,
+              "at": "spread"
+            },
+            {
+              "do": "answer",
+              "tex": "2.1\\text{ m}",
+              "at": "report"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.2,
+          -0.65,
+          3.95,
+          1.85
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            2.4,
+            0
+          ],
+          "C": [
+            2.4,
+            1.2
+          ],
+          "D": [
+            0,
+            1.2
+          ],
+          "sB": [
+            2.35,
+            0
+          ],
+          "sC": [
+            2.35,
+            1.15
+          ],
+          "sD": [
+            0,
+            1.15
+          ],
+          "gB": [
+            2.45,
+            0
+          ],
+          "gC": [
+            2.45,
+            1.25
+          ],
+          "gD": [
+            0,
+            1.25
+          ],
+          "LB": [
+            1.2,
+            -0.3
+          ],
+          "LR": [
+            2.6,
+            0.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "bed",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "small",
+            "poly": [
+              "A",
+              "sB",
+              "sC",
+              "sD"
+            ],
+            "fill": "none",
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "large",
+            "poly": [
+              "A",
+              "gB",
+              "gC",
+              "gD"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "len",
+            "label": "\\text{length }2.4\\text{ m}",
+            "at": "LB",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "wid",
+            "label": "\\text{width }1.2\\text{ m}",
+            "at": "LR",
+            "dir": "e",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lenR",
+            "label": "\\text{length }\\cg{2.35}\\text{ to }\\cw{2.45}\\text{ m}",
+            "at": "LB",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "widR",
+            "label": "\\begin{array}{l}\\text{width}\\\\\\cg{1.15}\\text{ to }\\cw{1.25}\\text{ m}\\end{array}",
+            "at": "LR",
+            "dir": "e",
+            "size": "l",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A garden bed measures two point four by one point two meters, each to the nearest tenth. That gives two point eight eight square meters.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Area of a measured garden bed"
+            },
+            {
+              "do": "highlight",
+              "target": "bed",
+              "at": "two",
+              "until": "That"
+            },
+            {
+              "do": "write",
+              "tex": "\\small 2.4\\,\\text{m}\\times1.2\\,\\text{m}=2.88\\,\\text{m}^2",
+              "fresh": true,
+              "at": "gives"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each side can be off by five hundredths. The smallest bed multiplies the two smallest sides; the largest bed, the two largest.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "len",
+                "wid"
+              ],
+              "at": "off"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lenR",
+                "widR"
+              ],
+              "at": "off"
+            },
+            {
+              "do": "show",
+              "target": "small",
+              "at": "smallest"
+            },
+            {
+              "do": "write",
+              "tex": "\\small \\cg{2.35}\\,\\text{m}\\times\\cg{1.15}\\,\\text{m}=\\cg{2.7025}\\,\\text{m}^2",
+              "fresh": true,
+              "at": "smallest",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "large",
+              "at": "largest"
+            },
+            {
+              "do": "write",
+              "tex": "\\small \\cw{2.45}\\,\\text{m}\\times\\cw{1.25}\\,\\text{m}=\\cw{3.0625}\\,\\text{m}^2",
+              "fresh": true,
+              "at": "largest",
+              "nth": 2
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The true area lies between the smallest bed's and the largest bed's. Its spread is point three six square meters: report tenths, two point nine square meters.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "small",
+              "at": "smallest",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "large",
+              "at": "largest",
+              "until": "Its"
+            },
+            {
+              "do": "clear",
+              "at": "spread"
+            },
+            {
+              "do": "write",
+              "tex": "\\small 3.0625-2.7025=0.\\cg{3}6\\,\\text{m}^2",
+              "fresh": true,
+              "at": "spread"
+            },
+            {
+              "do": "answer",
+              "tex": "\\small 2.9\\text{ m}^2",
+              "at": "report"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way agrees: two point four and one point two have two significant figures each, so the area keeps two.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "small",
+                "large",
+                "lenR",
+                "widR"
+              ],
+              "dur": 0.25
+            },
+            {
+              "do": "show",
+              "target": [
+                "len",
+                "wid"
+              ],
+              "at": "agrees",
+              "dur": 0.3
+            },
+            {
+              "do": "highlight",
+              "target": "bed",
+              "at": "quick",
+              "until": "two"
+            },
+            {
+              "do": "text",
+              "text": "Quick way: 2 significant figures → 2.9.",
+              "at": "each"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -1.1,
+          6.9,
+          4
+        ],
+        "points": {
+          "G": [
+            0,
+            2
+          ],
+          "T0": [
+            0,
+            2
+          ],
+          "T1": [
+            5,
+            2
+          ],
+          "T2": [
+            6,
+            2.8
+          ],
+          "T3": [
+            1,
+            2.8
+          ],
+          "S0": [
+            5,
+            0
+          ],
+          "S1": [
+            6,
+            0.8
+          ],
+          "S2": [
+            6,
+            2.8
+          ],
+          "S3": [
+            5,
+            2
+          ],
+          "h0": [
+            0,
+            1
+          ],
+          "h1": [
+            1,
+            1
+          ],
+          "h2": [
+            1,
+            2
+          ],
+          "h3": [
+            0,
+            2
+          ],
+          "h4": [
+            1.5,
+            2.4
+          ],
+          "h5": [
+            0.5,
+            2.4
+          ],
+          "CL": [
+            0.5,
+            3.35
+          ],
+          "TL": [
+            3,
+            -0.55
+          ],
+          "ta1": [
+            1,
+            2
+          ],
+          "tb1": [
+            2,
+            2.8
+          ],
+          "ta2": [
+            2,
+            2
+          ],
+          "tb2": [
+            3,
+            2.8
+          ],
+          "ta3": [
+            3,
+            2
+          ],
+          "tb3": [
+            4,
+            2.8
+          ],
+          "ta4": [
+            4,
+            2
+          ],
+          "tb4": [
+            5,
+            2.8
+          ],
+          "tm0": [
+            0.5,
+            2.4
+          ],
+          "tm1": [
+            5.5,
+            2.4
+          ],
+          "sm0": [
+            5.5,
+            0.4
+          ],
+          "sm1": [
+            5.5,
+            2.4
+          ],
+          "sh0": [
+            5,
+            1
+          ],
+          "sh1": [
+            6,
+            1.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "front",
+            "grid": [
+              5,
+              2
+            ],
+            "at": "G",
+            "size": 1,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true,
+            "group": "volume"
+          },
+          {
+            "id": "top",
+            "poly": [
+              "T0",
+              "T1",
+              "T2",
+              "T3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true,
+            "group": "volume"
+          },
+          {
+            "id": "side",
+            "poly": [
+              "S0",
+              "S1",
+              "S2",
+              "S3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true,
+            "group": "volume"
+          },
+          {
+            "id": "tl1",
+            "seg": [
+              "ta1",
+              "tb1"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "volume"
+          },
+          {
+            "id": "tl2",
+            "seg": [
+              "ta2",
+              "tb2"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "volume"
+          },
+          {
+            "id": "tl3",
+            "seg": [
+              "ta3",
+              "tb3"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "volume"
+          },
+          {
+            "id": "tl4",
+            "seg": [
+              "ta4",
+              "tb4"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "volume"
+          },
+          {
+            "id": "tmid",
+            "seg": [
+              "tm0",
+              "tm1"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "volume"
+          },
+          {
+            "id": "smid",
+            "seg": [
+              "sm0",
+              "sm1"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "volume"
+          },
+          {
+            "id": "shid",
+            "seg": [
+              "sh0",
+              "sh1"
+            ],
+            "ink": "blue",
+            "start": true,
+            "group": "volume"
+          },
+          {
+            "id": "cubeF",
+            "poly": [
+              "h0",
+              "h1",
+              "h2",
+              "h3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 5,
+            "group": "cube"
+          },
+          {
+            "id": "cubeT",
+            "poly": [
+              "h3",
+              "h2",
+              "h4",
+              "h5"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 5,
+            "group": "cube"
+          },
+          {
+            "id": "cubeName",
+            "label": "1\\text{ cm}^3\\text{ holds }2\\text{ g}",
+            "at": "CL",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "totalName",
+            "label": "20\\text{ cubes of }1\\text{ cm}^3\\text{, }40\\text{ g in all}",
+            "at": "TL",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Density is mass per unit of volume. A stone measures forty grams and twenty cubic centimeters, each to the nearest unit.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Density = mass ÷ volume"
+            },
+            {
+              "do": "write",
+              "tex": "39.5\\le m<40.5\\text{ g}",
+              "fresh": true,
+              "at": "forty"
+            },
+            {
+              "do": "write",
+              "tex": "19.5\\le V<20.5\\text{ cm}^3",
+              "fresh": true,
+              "at": "twenty"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Forty grams over twenty cubic centimeters is two grams in each cubic centimeter.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{40\\text{ g}}{20\\text{ cm}^3}=2\\text{ g/cm}^3",
+              "fresh": true,
+              "at": "Forty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cube",
+                "cubeName"
+              ],
+              "at": "each"
+            },
+            {
+              "do": "highlight",
+              "target": "cube",
+              "at": "each"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The lowest density spreads the smallest mass through the largest volume. The highest packs the largest mass into the smallest volume.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "cube",
+                "cubeName"
+              ]
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\small \\frac{39.5\\text{ g}}{20.5\\text{ cm}^3}\\approx1.927\\text{ g/cm}^3",
+              "fresh": true,
+              "at": "lowest"
+            },
+            {
+              "do": "highlight",
+              "target": "volume",
+              "at": "spreads",
+              "until": "The",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\small \\frac{40.5\\text{ g}}{19.5\\text{ cm}^3}\\approx2.077\\text{ g/cm}^3",
+              "fresh": true,
+              "at": "highest"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The spread is about point one five, so report tenths: two point zero grams per cubic centimeter. Its zero is the tenths digit, so it stays.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "2.077-1.927=0.\\cg{1}5",
+              "fresh": true,
+              "at": "spread"
+            },
+            {
+              "do": "answer",
+              "tex": "2.0\\text{ g/cm}^3",
+              "at": "report"
+            },
+            {
+              "do": "text",
+              "text": "Keep the 0: it is the tenths digit.",
+              "at": "zero"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Units also guide a chain of conversion factors. Change thirty-six kilometers per hour to meters per second.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "36 km/h in meters per second"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{36\\text{ km}}{1\\text{ h}}",
+              "fresh": true,
+              "at": "Change"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Kilometers are on top, so the next factor has kilometers underneath: one thousand meters over one kilometer.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "1\\text{ km}=1000\\text{ m}",
+              "fresh": true,
+              "at": "Kilometers"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{36\\text{ km}}{1\\text{ h}}\\times\\frac{1000\\text{ m}}{1\\text{ km}}",
+              "fresh": true,
+              "at": "one"
+            }
+          ],
+          "pause": 0.71
+        },
+        {
+          "speaker": "teacher",
+          "say": "Hours are underneath, so the last factor has hours on top: one hour over thirty-six hundred seconds.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "1\\text{ h}=3600\\text{ s}",
+              "fresh": true,
+              "at": "Hours"
+            },
+            {
+              "do": "clear",
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{36\\text{ km}}{1\\text{ h}}\\times\\frac{1000\\text{ m}}{1\\text{ km}}\\times\\frac{1\\text{ h}}{3600\\text{ s}}",
+              "fresh": true,
+              "at": "one"
+            }
+          ],
+          "pause": 1.74
+        },
+        {
+          "speaker": "teacher",
+          "say": "Kilometers and hours cancel, leaving meters per second. Thirty-six times one thousand, over thirty-six hundred, is ten.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{36\\cancel{\\text{ km}}}{1\\cancel{\\text{ h}}}\\times\\frac{1000\\text{ m}}{1\\cancel{\\text{ km}}}\\times\\frac{1\\cancel{\\text{ h}}}{3600\\text{ s}}",
+              "at": "cancel"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{36\\times1000}{3600}=10",
+              "fresh": true,
+              "at": "Thirty-six"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way: one thousand over thirty-six hundred is one over three point six, so divide kilometers per hour by three point six. Thirty-six divided by three point six is ten meters per second.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{1000}{1}\\times\\frac{1}{3600}=\\frac{1}{3.6}",
+              "fresh": true,
+              "at": "quick"
+            },
+            {
+              "do": "write",
+              "tex": "36\\div3.6=10",
+              "fresh": true,
+              "at": "divide"
+            },
+            {
+              "do": "answer",
+              "tex": "10\\text{ m/s}",
+              "at": "meters"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          77,
+          -1.6,
+          83,
+          2.4
+        ],
+        "points": {
+          "L0": [
+            77.3,
+            0
+          ],
+          "L1": [
+            82.7,
+            0
+          ],
+          "L": [
+            80,
+            0
+          ],
+          "R": [
+            80,
+            0
+          ],
+          "RT": [
+            80,
+            0.5
+          ],
+          "LT": [
+            80,
+            0.5
+          ],
+          "RD": [
+            80,
+            0
+          ],
+          "N": [
+            80,
+            1.55
+          ],
+          "k78": [
+            78,
+            0
+          ],
+          "kk78": [
+            78,
+            -0.25
+          ],
+          "k79": [
+            79,
+            0
+          ],
+          "kk79": [
+            79,
+            -0.25
+          ],
+          "k80": [
+            80,
+            0
+          ],
+          "kk80": [
+            80,
+            -0.25
+          ],
+          "k81": [
+            81,
+            0
+          ],
+          "kk81": [
+            81,
+            -0.25
+          ],
+          "k82": [
+            82,
+            0
+          ],
+          "kk82": [
+            82,
+            -0.25
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "seg": [
+              "L0",
+              "L1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "band",
+            "poly": [
+              "L",
+              "R",
+              "RT",
+              "LT"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "sheer": true
+          },
+          {
+            "id": "lo",
+            "dot": "L",
+            "ink": "blue",
+            "r": 15
+          },
+          {
+            "id": "hi",
+            "dot": "R",
+            "ink": "blue",
+            "r": 15
+          },
+          {
+            "id": "read",
+            "dot": "RD",
+            "ink": "accent",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "readName",
+            "label": "\\text{reads }80\\text{ g}",
+            "at": "N",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "loName",
+            "label": "78.4",
+            "at": "LT",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "hiName",
+            "label": "81.6",
+            "at": "RT",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "loName2",
+            "label": "78.8",
+            "at": "LT",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "hiName2",
+            "label": "81.2",
+            "at": "RT",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "kt78",
+            "seg": [
+              "k78",
+              "kk78"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "kl78",
+            "label": "78",
+            "at": "kk78",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "kt79",
+            "seg": [
+              "k79",
+              "kk79"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "kl79",
+            "label": "79",
+            "at": "kk79",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "kt80",
+            "seg": [
+              "k80",
+              "kk80"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "kl80",
+            "label": "80",
+            "at": "kk80",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "kt81",
+            "seg": [
+              "k81",
+              "kk81"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "kl81",
+            "label": "81",
+            "at": "kk81",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "kt82",
+            "seg": [
+              "k82",
+              "kk82"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "kl82",
+            "label": "82\\text{ g}",
+            "at": "kk82",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A scale reads eighty grams, with error at most two percent of the reading. Turn the percent into grams: two percent is two hundredths, and two hundredths of eighty is one point six grams.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "80 g, error at most 2% of the reading"
+            },
+            {
+              "do": "highlight",
+              "target": "readName",
+              "at": "eighty",
+              "until": "with"
+            },
+            {
+              "do": "highlight",
+              "target": "readName",
+              "at": "reading",
+              "until": "Turn"
+            },
+            {
+              "do": "write",
+              "tex": "\\small 2\\%=0.02",
+              "fresh": true,
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\small 0.02\\times80\\text{ g}=1.6\\text{ g}",
+              "fresh": true,
+              "at": "eighty",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "read",
+              "at": "eighty",
+              "nth": 2
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The true mass can be up to one point six grams less, or more. At most allows equal to, so both ends count. An error given in grams is used as it is.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "band",
+                "lo"
+              ],
+              "at": "less"
+            },
+            {
+              "do": "move",
+              "points": {
+                "L": [
+                  78.4,
+                  0
+                ],
+                "LT": [
+                  78.4,
+                  0.5
+                ]
+              },
+              "at": "less",
+              "dur": 1.6
+            },
+            {
+              "do": "clear",
+              "at": "less"
+            },
+            {
+              "do": "write",
+              "tex": "\\small 80-1.6=78.4\\text{ g}",
+              "fresh": true,
+              "at": "less"
+            },
+            {
+              "do": "show",
+              "target": "hiName",
+              "at": "more"
+            },
+            {
+              "do": "write",
+              "tex": "\\small 80+1.6=81.6\\text{ g}",
+              "fresh": true,
+              "at": "more"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lo",
+                "hi"
+              ],
+              "at": "both",
+              "until": "An"
+            },
+            {
+              "do": "answer",
+              "tex": "\\small 78.4\\le m\\le81.6\\text{ g}",
+              "at": "both"
+            },
+            {
+              "do": "show",
+              "target": "loName",
+              "at": "less"
+            },
+            {
+              "do": "show",
+              "target": "hi",
+              "at": "more"
+            },
+            {
+              "do": "move",
+              "points": {
+                "R": [
+                  81.6,
+                  0
+                ],
+                "RT": [
+                  81.6,
+                  0.5
+                ]
+              },
+              "at": "more",
+              "dur": 1.6
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -3.4,
+          7.3,
+          2.9
+        ],
+        "points": {
+          "A": [
+            -0.7,
+            0
+          ],
+          "B": [
+            4.4,
+            0
+          ],
+          "C": [
+            4.4,
+            1
+          ],
+          "D": [
+            -0.7,
+            1
+          ],
+          "W1": [
+            4.818898,
+            -0.15
+          ],
+          "W2": [
+            7.1,
+            -0.15
+          ],
+          "W3": [
+            7.1,
+            1.15
+          ],
+          "W4": [
+            4.818898,
+            1.15
+          ],
+          "WL": [
+            5.96,
+            1.6
+          ],
+          "BN": [
+            0.75,
+            0.5
+          ],
+          "F": [
+            4.818898,
+            -2.4
+          ],
+          "G": [
+            4.818898,
+            1.75
+          ],
+          "OV0": [
+            4.818898,
+            0
+          ],
+          "OV1": [
+            4.818898,
+            1
+          ],
+          "IL0": [
+            -0.7,
+            -0.6
+          ],
+          "IL1": [
+            7.1,
+            -0.6
+          ],
+          "CL0": [
+            -0.7,
+            -2.4
+          ],
+          "CL1": [
+            7.1,
+            -2.4
+          ],
+          "SA": [
+            4.2,
+            -0.6
+          ],
+          "SB": [
+            4.6,
+            -0.6
+          ],
+          "SC": [
+            4.6,
+            1
+          ],
+          "SD": [
+            4.2,
+            1
+          ],
+          "RA": [
+            4.818898,
+            -0.6
+          ],
+          "RB": [
+            6,
+            -0.6
+          ],
+          "RC": [
+            6,
+            1
+          ],
+          "RD": [
+            4.818898,
+            1
+          ],
+          "P1": [
+            4.2,
+            -0.6
+          ],
+          "P2": [
+            4.6,
+            -0.6
+          ],
+          "Q1": [
+            4.2,
+            -2.4
+          ],
+          "Q2": [
+            4.6,
+            -2.4
+          ],
+          "QL1": [
+            2,
+            -1.9
+          ],
+          "QL2": [
+            6,
+            -1.9
+          ],
+          "QM": [
+            4,
+            -1.9
+          ],
+          "CAP": [
+            1.6,
+            2.45
+          ],
+          "t0": [
+            0,
+            -0.6
+          ],
+          "tt0": [
+            0,
+            -0.8999999999999999
+          ],
+          "t1": [
+            0.4,
+            -0.6
+          ],
+          "tt1": [
+            0.4,
+            -0.75
+          ],
+          "t2": [
+            0.8,
+            -0.6
+          ],
+          "tt2": [
+            0.8,
+            -0.75
+          ],
+          "t3": [
+            1.2,
+            -0.6
+          ],
+          "tt3": [
+            1.2,
+            -0.75
+          ],
+          "t4": [
+            1.6,
+            -0.6
+          ],
+          "tt4": [
+            1.6,
+            -0.75
+          ],
+          "t5": [
+            2,
+            -0.6
+          ],
+          "tt5": [
+            2,
+            -0.8999999999999999
+          ],
+          "t6": [
+            2.4,
+            -0.6
+          ],
+          "tt6": [
+            2.4,
+            -0.75
+          ],
+          "t7": [
+            2.8,
+            -0.6
+          ],
+          "tt7": [
+            2.8,
+            -0.75
+          ],
+          "t8": [
+            3.2,
+            -0.6
+          ],
+          "tt8": [
+            3.2,
+            -0.75
+          ],
+          "t9": [
+            3.6,
+            -0.6
+          ],
+          "tt9": [
+            3.6,
+            -0.75
+          ],
+          "t10": [
+            4,
+            -0.6
+          ],
+          "tt10": [
+            4,
+            -0.8999999999999999
+          ],
+          "t11": [
+            4.4,
+            -0.6
+          ],
+          "tt11": [
+            4.4,
+            -0.75
+          ],
+          "t12": [
+            4.8,
+            -0.6
+          ],
+          "tt12": [
+            4.8,
+            -0.75
+          ],
+          "t13": [
+            5.2,
+            -0.6
+          ],
+          "tt13": [
+            5.2,
+            -0.75
+          ],
+          "t14": [
+            5.6,
+            -0.6
+          ],
+          "tt14": [
+            5.6,
+            -0.75
+          ],
+          "t15": [
+            6,
+            -0.6
+          ],
+          "tt15": [
+            6,
+            -0.8999999999999999
+          ],
+          "t16": [
+            6.4,
+            -0.6
+          ],
+          "tt16": [
+            6.4,
+            -0.75
+          ],
+          "t17": [
+            6.8,
+            -0.6
+          ],
+          "tt17": [
+            6.8,
+            -0.75
+          ],
+          "L11": [
+            0,
+            -1.18
+          ],
+          "L115": [
+            2,
+            -1.18
+          ],
+          "L12": [
+            4,
+            -1.18
+          ],
+          "L125": [
+            6,
+            -1.18
+          ],
+          "c28": [
+            0.094488,
+            -2.4
+          ],
+          "cc28": [
+            0.094488,
+            -2.6999999999999997
+          ],
+          "cl28": [
+            0.094488,
+            -3.02
+          ],
+          "c29": [
+            1.669291,
+            -2.4
+          ],
+          "cc29": [
+            1.669291,
+            -2.6999999999999997
+          ],
+          "cl29": [
+            1.669291,
+            -3.02
+          ],
+          "c30": [
+            3.244094,
+            -2.4
+          ],
+          "cc30": [
+            3.244094,
+            -2.6999999999999997
+          ],
+          "cl30": [
+            3.244094,
+            -3.02
+          ],
+          "c31": [
+            4.818898,
+            -2.4
+          ],
+          "cc31": [
+            4.818898,
+            -2.6999999999999997
+          ],
+          "cl31": [
+            4.818898,
+            -3.02
+          ],
+          "c32": [
+            6.393701,
+            -2.4
+          ],
+          "cc32": [
+            6.393701,
+            -2.6999999999999997
+          ],
+          "cl32": [
+            6.393701,
+            -3.02
+          ]
+        },
+        "parts": [
+          {
+            "id": "strip",
+            "poly": [
+              "SA",
+              "SB",
+              "SC",
+              "SD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "wall",
+            "poly": [
+              "W1",
+              "W2",
+              "W3",
+              "W4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "wallName",
+            "label": "\\text{too long}",
+            "at": "WL",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "board",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "wood",
+            "ink": "accent",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "over",
+            "poly": [
+              "OV0",
+              "B",
+              "C",
+              "OV1"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "risk",
+            "poly": [
+              "RA",
+              "RB",
+              "RC",
+              "RD"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "sheer": true
+          },
+          {
+            "id": "edge",
+            "seg": [
+              "F",
+              "G"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "caption",
+            "label": "\\text{Close-up of the board's end}",
+            "at": "CAP",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "inLine",
+            "seg": [
+              "IL0",
+              "IL1"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "cmLine",
+            "seg": [
+              "CL0",
+              "CL1"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "tick0",
+            "seg": [
+              "t0",
+              "tt0"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick1",
+            "seg": [
+              "t1",
+              "tt1"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick2",
+            "seg": [
+              "t2",
+              "tt2"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick3",
+            "seg": [
+              "t3",
+              "tt3"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick4",
+            "seg": [
+              "t4",
+              "tt4"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick5",
+            "seg": [
+              "t5",
+              "tt5"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick6",
+            "seg": [
+              "t6",
+              "tt6"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick7",
+            "seg": [
+              "t7",
+              "tt7"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick8",
+            "seg": [
+              "t8",
+              "tt8"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick9",
+            "seg": [
+              "t9",
+              "tt9"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick10",
+            "seg": [
+              "t10",
+              "tt10"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick11",
+            "seg": [
+              "t11",
+              "tt11"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick12",
+            "seg": [
+              "t12",
+              "tt12"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick13",
+            "seg": [
+              "t13",
+              "tt13"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick14",
+            "seg": [
+              "t14",
+              "tt14"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick15",
+            "seg": [
+              "t15",
+              "tt15"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick16",
+            "seg": [
+              "t16",
+              "tt16"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick17",
+            "seg": [
+              "t17",
+              "tt17"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "l11",
+            "label": "11",
+            "at": "L11",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "l115",
+            "label": "11.5",
+            "at": "L115",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "l12",
+            "label": "12",
+            "at": "L12",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "l125",
+            "label": "12.5\\text{ in}",
+            "at": "L125",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "cmt28",
+            "seg": [
+              "c28",
+              "cc28"
+            ],
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cml28",
+            "label": "28",
+            "at": "cl28",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cmt29",
+            "seg": [
+              "c29",
+              "cc29"
+            ],
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cml29",
+            "label": "29",
+            "at": "cl29",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cmt30",
+            "seg": [
+              "c30",
+              "cc30"
+            ],
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cml30",
+            "label": "30",
+            "at": "cl30",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cmt31",
+            "seg": [
+              "c31",
+              "cc31"
+            ],
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cml31",
+            "label": "31",
+            "at": "cl31",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "cmt32",
+            "seg": [
+              "c32",
+              "cc32"
+            ],
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cml32",
+            "label": "32\\text{ cm}",
+            "at": "cl32",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "rangeIn",
+            "seg": [
+              "P1",
+              "P2"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "closedIn",
+            "dot": "P1",
+            "ink": "blue",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "openIn",
+            "circle": "P2",
+            "r": 0.13,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "rangeCm",
+            "seg": [
+              "Q1",
+              "Q2"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "closedCm",
+            "dot": "Q1",
+            "ink": "blue",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "openCm",
+            "circle": "Q2",
+            "r": 0.13,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "loCm",
+            "label": "29.21",
+            "at": "QL1",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "hiCm",
+            "label": "31.75",
+            "at": "QL2",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "midCm",
+            "label": "30.48",
+            "at": "QM",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "b117",
+            "label": "11.7\\text{ in}",
+            "at": "BN",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "b124",
+            "label": "12.4\\text{ in}",
+            "at": "BN",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "b121",
+            "label": "12.1\\text{ in}",
+            "at": "BN",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A reading stands for a range: half its step either way, or the error the tool states. Find the smallest and largest results those ranges allow.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What a measurement tells you"
+            },
+            {
+              "do": "text",
+              "text": "Range: half a step each way, or the stated error.",
+              "at": "range"
+            },
+            {
+              "do": "highlight",
+              "target": "strip",
+              "at": "range",
+              "until": "Find"
+            },
+            {
+              "do": "text",
+              "text": "Find the smallest and largest results.",
+              "at": "smallest"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then report to the place of the spread's first nonzero digit: the precision the readings support. Keep the range beside the report. The range is what showed this board fits.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Round at the spread’s first nonzero digit.",
+              "at": "place"
+            },
+            {
+              "do": "text",
+              "text": "Report the range too.",
+              "at": "Keep"
+            },
+            {
+              "do": "highlight",
+              "target": "strip",
+              "at": "showed"
+            },
+            {
+              "do": "highlight",
+              "target": "edge",
+              "at": "fits"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { schoolShellReview } from "./school-shell-review";
 /**
  * The school and district layer in real browsers, against the real API and a real
  * database: an admin reads the overview, rolls a year over, moves a student to
@@ -9,10 +10,10 @@
  * docs/reviews/school-org/ for a person to look at.
  *
  *     AMP_TEST_DATABASE_URL=... npx tsx scripts/verify-school-org-ui.ts \
- *       [--engine chromium|webkit] [--widths 390,1280] [--themes light,dark] [--skip-sweep] [--skip-journey] [--measure-only] [--small]
+ *       [--engine chromium|webkit] [--widths 390,1280] [--themes light,dark] [--skip-sweep] [--skip-journey] [--measure-only] [--small] [--keep]
  */
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { readFile, mkdir } from "node:fs/promises";
 import { createServer as createHttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -63,10 +64,10 @@ const widths = (argument("--widths") ?? "320,390,768,1280")
 const themes = (argument("--themes") ?? "light,dark").split(",") as (
   "light" | "dark"
 )[];
-const REVIEW = "docs/reviews/school-org";
+const REVIEW = process.env.AMP_UI_REVIEW ?? "docs/reviews/school-org";
 const ARTIFACTS = "artifacts/school-org";
-const webPort = 4404,
-  apiPort = 4405,
+const webPort = Number(argument("--port") ?? 4404),
+  apiPort = webPort + 1,
   origin = `http://127.0.0.1:${webPort}`;
 const ACCOUNT = "development-household";
 const DAY = 86_400_000;
@@ -131,7 +132,7 @@ await new Promise<void>((done) => providerServer.listen(0, "127.0.0.1", done));
 const providerBase = `http://127.0.0.1:${(providerServer.address() as AddressInfo).port}`;
 const fakeGoogle: OidcProvider = {
   clientId: "fake-google-client-id",
-  clientSecret: "fake-secret",
+  clientSecret: randomBytes(24).toString("hex"),
   authorizationEndpoint: `${providerBase}/authorize`,
   tokenEndpoint: `${providerBase}/token`,
   jwksUri: `${providerBase}/jwks`,
@@ -156,9 +157,9 @@ await registerSchoolRoutes(api, {
   pool: db,
   authenticate,
   services: {
-    secret: "verify-secret",
+    secret: randomBytes(32).toString("hex"),
     origin,
-    mail: async (to, subject) => {
+    mail: async (to, { subject }) => {
       mail.push({ to, subject });
     },
     signIn: {
@@ -175,6 +176,8 @@ await api.listen({ host: "127.0.0.1", port: apiPort });
 const vite = await createServer({
   cacheDir: "node_modules/.vite-school-org",
   server: {
+    // Other work edits the source while a check runs: no live reloads mid-check.
+    hmr: false,
     host: "127.0.0.1",
     port: webPort,
     strictPort: true,
@@ -188,11 +191,6 @@ const agreement = (signerName: string, signerTitle: string) => ({
   signerName,
   signerTitle,
 });
-const asTitled = (personId: string, name: string) =>
-  db.query("UPDATE amp_people SET display_name=$2 WHERE id=$1", [
-    personId,
-    name,
-  ]);
 const yearAhead = new Date(Date.now() + 300 * DAY).toISOString();
 
 /* One school, full of a term's practice: what a head sees. */
@@ -217,7 +215,6 @@ async function buildSchool() {
     familyName: "Adeyemi",
     accountId: ACCOUNT,
   });
-  await asTitled(head.personId, "Dr. Adeyemi");
   const client = await db.connect();
   const year = await seedCalendar(client, org.id).finally(() =>
     client.release(),
@@ -265,7 +262,6 @@ async function buildDistrict() {
     familyName: "Ruiz",
     accountId: ACCOUNT,
   });
-  await asTitled(head.personId, "Dr. Ruiz");
   const license = await schools.issueLicense({
     orgId: org.id,
     seats: 10_250,
@@ -450,6 +446,7 @@ async function viewScreen(
   await page.goto(origin + path);
   await heading(page, ready).waitFor({ timeout: 45_000 });
   await settled(page);
+  await schoolShellReview(page, name === "school-overview" ? name : undefined);
   await geometry(page, `${label} ${name}`);
   await shoot(page, engine, name, width, theme);
   await resetRecord(page);
@@ -487,8 +484,18 @@ async function sweep(
         `${label} ${response.status()} ${new URL(response.url()).pathname}`,
       );
   });
+  let releasePlaces: (() => void) | undefined;
   try {
     const { school, district, districtSchool } = places;
+    // The switcher's places are one read now (features/spaces/places.ts).
+    const otherClasses = "**/api/v1/school/places*";
+    const placesGate = new Promise<void>((resolve) => {
+      releasePlaces = resolve;
+    });
+    await page.route(otherClasses, async (route) => {
+      await placesGate;
+      await route.continue();
+    });
     await viewScreen(
       page,
       engine,
@@ -497,8 +504,52 @@ async function sweep(
       width,
       theme,
       `/school/${school}`,
-      /^Good /,
+      // An overview's heading is the school's own name.
+      /^Alder Street School$/,
     );
+    const logoBefore = await boxes(page, "[data-app-bar] [data-app-logo]");
+    await page.getByRole("button", { name: "Open AMP menu" }).click();
+    await page.locator('[data-navigation-trigger][aria-busy="true"]').waitFor();
+    check(
+      `${label} pending places do not open an incomplete drawer`,
+      (await page.getByRole("dialog").count()) === 0,
+    );
+    sameBoxes(
+      `${label} waiting menu keeps its logo box`,
+      logoBefore,
+      await boxes(page, "[data-app-bar] [data-app-logo]"),
+    );
+    await page.getByRole("button", { name: "Open AMP menu" }).click();
+    await page
+      .locator('[data-navigation-trigger]:not([aria-busy="true"])')
+      .waitFor();
+    check(
+      `${label} a second click cancels the pending drawer`,
+      (await page.getByRole("dialog").count()) === 0,
+    );
+    await page.getByRole("button", { name: "Open AMP menu" }).click();
+    await page.locator('[data-navigation-trigger][aria-busy="true"]').waitFor();
+    releasePlaces!();
+    const readyDrawer = page.getByRole("dialog");
+    await readyDrawer.waitFor();
+    // The drawer names the place on screen: a school's own destination,
+    // named by the school (features/spaces/resolve.ts), never a class.
+    await readyDrawer
+      .locator(`a[href="/school/${school}"][aria-current="page"]`)
+      .waitFor();
+    await readyDrawer.getByRole("button", { name: /switch place$/ }).click();
+    await settled(page);
+    const menuBefore = await boxes(page, '[role="menu"]');
+    await settled(page);
+    sameBoxes(
+      `${label} loaded place menu stays fixed`,
+      menuBefore,
+      await boxes(page, '[role="menu"]'),
+    );
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await readyDrawer.waitFor({ state: "hidden" });
+    await page.unroute(otherClasses);
     await viewScreen(
       page,
       engine,
@@ -507,7 +558,7 @@ async function sweep(
       width,
       theme,
       `/school/${district}`,
-      /^Good /,
+      /^Juniper Valley Schools$/,
     );
     await viewScreen(
       page,
@@ -517,8 +568,37 @@ async function sweep(
       width,
       theme,
       `/school/${districtSchool}`,
-      /^Good /,
+      / (Elementary|Middle School|High School)$/,
     );
+    await page.getByRole("button", { name: "Open AMP menu" }).click();
+    const drawer = page.getByRole("dialog");
+    check(
+      `${label} inherited school keeps its group destination`,
+      (await drawer
+        .locator('a[aria-current="page"]')
+        .first()
+        .getAttribute("href")) === `/school/${districtSchool}`,
+    );
+    await drawer.getByRole("button", { name: /switch place$/ }).click();
+    const placeMenu = page.getByRole("menu");
+    await placeMenu
+      .locator(`[data-place="school:${districtSchool}"]`)
+      .waitFor();
+    // The switcher is one bounded read (features/spaces/places.ts): past its
+    // first places, "More places" opens the rest in place.
+    const more = placeMenu.locator('[data-place="more"]');
+    if (await more.count()) await more.click();
+    await placeMenu
+      .locator('[data-place^="school:"]')
+      .filter({ hasText: "Harbor View Middle School" })
+      .waitFor();
+    await placeMenu
+      .locator('[data-place^="school:"]')
+      .filter({ hasText: "Kestrel Valley High School" })
+      .waitFor();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await drawer.waitFor({ state: "hidden" });
     await viewScreen(
       page,
       engine,
@@ -546,7 +626,7 @@ async function sweep(
       "year-classes",
       width,
       theme,
-      `/school/${school}/year?step=classes`,
+      `/school/${school}/year/classes`,
       "Start the new school year",
     );
     await viewScreen(
@@ -556,7 +636,7 @@ async function sweep(
       "year-grades",
       width,
       theme,
-      `/school/${school}/year?step=grades`,
+      `/school/${school}/year/grades`,
       "Start the new school year",
     );
     await viewScreen(
@@ -566,7 +646,7 @@ async function sweep(
       "year-review",
       width,
       theme,
-      `/school/${school}/year?step=review`,
+      `/school/${school}/year/review`,
       "Start the new school year",
     );
     await page.getByText("Nothing has changed yet").waitFor();
@@ -650,6 +730,7 @@ async function sweep(
       .catch(() => undefined);
     throw error;
   } finally {
+    releasePlaces?.();
     await context.close();
   }
 }
@@ -683,7 +764,6 @@ async function journey(browser: Browser, engine: string) {
       familyName: "Ruiz",
       accountId: ACCOUNT,
     });
-    await asTitled(person.personId, "Dr. Ruiz");
     await schools.issueLicense({
       orgId: district.id,
       seats: 20,
@@ -734,19 +814,19 @@ async function journey(browser: Browser, engine: string) {
 
     // The overview: a head's morning read, with one action on each item.
     await page.goto(`${origin}/school/${north.id}`);
-    await heading(page, /^Good /).waitFor();
+    await heading(page, /^North Campus$/).waitFor();
     await page.getByText(/students practiced this week/).waitFor();
     await page.getByRole("heading", { name: "Needs attention" }).waitFor();
     await page.getByRole("link", { name: "See who" }).click();
     await page.waitForURL(/status=never-signed-in/);
     await page.getByText("who haven’t signed in yet").waitFor();
     await page.goBack();
-    await heading(page, /^Good /).waitFor();
+    await heading(page, /^North Campus$/).waitFor();
     // The class row opens the class.
     await page.getByRole("link", { name: "Grade 5 Math" }).first().click();
     await page.waitForURL(`**/classes/${math.id}/today`);
     await page.goBack();
-    await heading(page, /^Good /).waitFor();
+    await heading(page, /^North Campus$/).waitFor();
     // A one-class solo school never sees any of it.
     const solo = await schools.createOrg(
       { kind: "school", name: "Just One Class", timezone: "UTC" },
@@ -763,10 +843,13 @@ async function journey(browser: Browser, engine: string) {
     await page.waitForURL(`**/school/${solo.id}/classes**`);
     await heading(page, "Classes").waitFor();
     await settled(page);
-    check(
-      `${engine} a lone teacher has no overview in the rail`,
-      (await page.getByRole("link", { name: "Overview" }).count()) === 0,
-    );
+    // Its Staff stays (the co-teacher to invite, the aide to add:
+    // features/spaces/tabs.ts); the overview's weight goes.
+    for (const name of ["Overview", "Activity"])
+      check(
+        `${engine} a lone teacher has no ${name} link`,
+        (await page.getByRole("link", { name, exact: true }).count()) === 0,
+      );
 
     // Campus transfer, from the Students screen at district scope.
     await page.goto(
@@ -815,18 +898,18 @@ async function journey(browser: Browser, engine: string) {
     await page.waitForURL(`**/school/${north.id}/year`);
     await heading(page, "Start the new school year").waitFor();
     await page.getByRole("button", { name: "Continue" }).click();
-    await page.waitForURL(/step=classes/);
+    await page.waitForURL(/\/year\/classes$/);
     await page.getByLabel(/Math Support/).uncheck();
     await page.getByRole("button", { name: "Continue" }).click();
-    await page.waitForURL(/step=grades/);
+    await page.waitForURL(/\/year\/grades$/);
     await page.reload();
     await heading(page, "Start the new school year").waitFor();
     check(
       `${engine} draft survives a reload`,
-      page.url().includes("step=grades"),
+      page.url().endsWith("/year/grades"),
     );
     await page.getByRole("button", { name: "Continue" }).click();
-    await page.waitForURL(/step=review/);
+    await page.waitForURL(/\/year\/review$/);
     await page.getByText("Nothing has changed yet").waitFor();
     await page.locator("dl dt", { hasText: "carry over" }).waitFor();
     const untouched = await db.query(
@@ -884,7 +967,7 @@ async function journey(browser: Browser, engine: string) {
       .getByRole("radiogroup", { name: "Google sign-in" })
       .getByRole("radio", { name: "On" })
       .click();
-    await page.getByText("Google sign-in is on").waitFor();
+    await page.getByText("Google sign-in is on.", { exact: true }).waitFor();
     const student = await browser.newContext({
       viewport: { width: 390, height: 844 },
     });
@@ -999,12 +1082,14 @@ async function journey(browser: Browser, engine: string) {
     await page.goto(`${origin}/school/${district.id}/activity`);
     await heading(page, "Activity").waitFor();
     for (const sentence of [
-      /Dr\. Ruiz moved Amara Osei from South Campus to North Campus/,
-      /Dr\. Ruiz started /,
-      /Dr\. Ruiz turned on Google sign-in/,
-      /Dr\. Ruiz asked to set up Clever/,
-      /Dr\. Ruiz exported all student data for North Campus/,
-      /Dr\. Ruiz removed a student and deleted their learning data/,
+      // An adult's own name (account profile, else the roster's given and
+      // family names); a school sets no staff display name.
+      /Dana Ruiz moved Amara Osei from South Campus to North Campus/,
+      /Dana Ruiz started /,
+      /Dana Ruiz turned on Google sign-in/,
+      /Dana Ruiz asked to set up Clever/,
+      /Dana Ruiz exported all student data for North Campus/,
+      /Dana Ruiz removed a student and deleted their learning data/,
     ])
       await page.getByText(sentence).first().waitFor();
     // Filters live in the URL, and survive a reload.
@@ -1091,7 +1176,9 @@ try {
   await api.close();
   await new Promise((done) => providerServer.close(done));
   await learning.pool.end();
-  await admin.query(`DROP SCHEMA ${schema} CASCADE`);
+  // `--keep` leaves the district for profiling its reads.
+  if (process.argv.includes("--keep")) console.log(`Kept schema ${schema}`);
+  else await admin.query(`DROP SCHEMA ${schema} CASCADE`);
   await admin.end();
 }
 process.exit(exit);

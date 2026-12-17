@@ -1,0 +1,3780 @@
+{
+  "id": "triangle-congruence-criteria--st",
+  "title": "Triangle congruence",
+  "skill": "congruence-criteria",
+  "teaches": [
+    "mcas-congruence-statement-select",
+    "rigid-motion-criterion-proof",
+    "rigid-motion-criterion-reason",
+    "six-parts-imply-rigid-motion-proof",
+    "congruence-definition-reasoning"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -6,
+          -1.5,
+          10,
+          14.2
+        ],
+        "points": {
+          "A": [
+            1.5,
+            0
+          ],
+          "B": [
+            8.5,
+            0
+          ],
+          "C": [
+            4,
+            4.33
+          ],
+          "D": [
+            0,
+            6.5
+          ],
+          "E": [
+            -3.5,
+            12.562
+          ],
+          "F": [
+            2.5,
+            10.83
+          ],
+          "tA": [
+            1.5,
+            0
+          ],
+          "tB": [
+            8.5,
+            0
+          ],
+          "tC": [
+            4,
+            4.33
+          ]
+        },
+        "parts": [
+          {
+            "id": "piece",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "hole",
+            "poly": [
+              "D",
+              "E",
+              "F"
+            ],
+            "fill": "none",
+            "ink": "ink"
+          },
+          {
+            "id": "trace",
+            "poly": [
+              "tA",
+              "tB",
+              "tC"
+            ],
+            "fill": "blue-fill",
+            "back": "blue-fill",
+            "ink": "blue",
+            "sheer": true,
+            "group": "trace"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "accent"
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "blue"
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "warm"
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "ink": "accent"
+          },
+          {
+            "id": "dE",
+            "dot": "E",
+            "ink": "blue"
+          },
+          {
+            "id": "dF",
+            "dot": "F",
+            "ink": "warm"
+          },
+          {
+            "id": "tdA",
+            "dot": "tA",
+            "ink": "accent",
+            "group": "trace"
+          },
+          {
+            "id": "tdB",
+            "dot": "tB",
+            "ink": "blue",
+            "group": "trace"
+          },
+          {
+            "id": "tdC",
+            "dot": "tC",
+            "ink": "warm",
+            "group": "trace"
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "ink": "accent"
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "ink": "blue"
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "n",
+            "ink": "warm"
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "sw",
+            "ink": "accent"
+          },
+          {
+            "id": "lE",
+            "label": "E",
+            "at": "E",
+            "dir": "n",
+            "ink": "blue"
+          },
+          {
+            "id": "lF",
+            "label": "F",
+            "at": "F",
+            "dir": "se",
+            "ink": "warm"
+          },
+          {
+            "id": "tAC",
+            "seg": [
+              "tA",
+              "tC"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "hDF",
+            "seg": [
+              "D",
+              "F"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "tangC",
+            "angle": [
+              "tA",
+              "tC",
+              "tB"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 44
+          },
+          {
+            "id": "angF",
+            "angle": [
+              "D",
+              "F",
+              "E"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 44
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a triangular piece, and an opening cut for it. They face different ways. Will piece *A* *B* *C* fit into opening *D* *E* *F*?",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Will the piece fit the opening?"
+            },
+            {
+              "do": "text",
+              "text": "A piece, and an opening cut for it."
+            },
+            {
+              "do": "draw",
+              "target": "piece",
+              "at": "piece"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dA",
+                "dB",
+                "dC",
+                "lA",
+                "lB",
+                "lC"
+              ],
+              "at": "piece"
+            },
+            {
+              "do": "draw",
+              "target": "hole",
+              "at": "opening"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dD",
+                "dE",
+                "dF",
+                "lD",
+                "lE",
+                "lF"
+              ],
+              "at": "opening"
+            },
+            {
+              "do": "problem",
+              "text": "Will piece $\\triangle ABC$ fit into opening $\\triangle DEF$?",
+              "at": "Will"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Measuring every side and angle is slow. Our goal: the fewest measurements that fix the triangle. Fix means only one triangle is possible, so it must fit.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Six measurements is slow.",
+              "at": "Measuring"
+            },
+            {
+              "do": "text",
+              "text": "Goal: the fewest that fix the triangle.",
+              "at": "goal"
+            },
+            {
+              "do": "text",
+              "text": "Fix: only one triangle is possible.",
+              "at": "means"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What does fit mean? Make a transparent copy of the piece.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "A fit: carry a copy onto the opening.",
+              "at": "What"
+            },
+            {
+              "do": "show",
+              "target": "trace",
+              "at": "transparent"
+            },
+            {
+              "do": "slide",
+              "target": "trace",
+              "by": [
+                -1,
+                1.4
+              ],
+              "at": "copy"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide it, turn it, or flip it, but never stretch or bend it. These are the rigid motions: translation, rotation and reflection. Lengths and angles never change.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Slide, turn, flip. Never stretch or bend.",
+              "at": "Slide"
+            },
+            {
+              "do": "term",
+              "word": "rigid motion",
+              "meaning": "A slide (translation), a turn (rotation) or a flip (reflection). Lengths and angles stay the same.",
+              "at": "rigid"
+            },
+            {
+              "do": "highlight",
+              "target": "trace",
+              "at": "Lengths",
+              "until": "change"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Suppose the piece and the opening are the same size and shape. Slide the copy so *A* sits on *D*. Turn it about *D* until *B* sits on *E*. They face opposite ways, so flip it across line *D* *E*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "slide",
+              "target": "trace",
+              "by": [
+                -0.5,
+                5.1
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "turn",
+              "target": "trace",
+              "about": "D",
+              "deg": 120,
+              "at": "Turn"
+            },
+            {
+              "do": "flip",
+              "target": "trace",
+              "over": [
+                "D",
+                "E"
+              ],
+              "at": "flip"
+            },
+            {
+              "do": "clear",
+              "at": "Slide"
+            },
+            {
+              "do": "text",
+              "text": "Slide: $A$ lands on $D$.",
+              "at": "Slide"
+            },
+            {
+              "do": "text",
+              "text": "Turn about $D$: $B$ lands on $E$.",
+              "at": "Turn"
+            },
+            {
+              "do": "text",
+              "text": "Opposite ways: flip over line $DE$.",
+              "at": "flip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It covers the opening exactly, so the triangles are congruent: same size, same shape. We write that with an equals sign with a wave on top.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Congruent: fits exactly after rigid motions"
+            },
+            {
+              "do": "term",
+              "word": "congruent",
+              "meaning": "Same size, same shape: one figure can be carried exactly onto the other by rigid motions.",
+              "at": "covers"
+            },
+            {
+              "do": "write",
+              "tex": "\\triangle ABC\\cong\\triangle DEF",
+              "at": "write"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*A* landed on *D*, *B* on *E*, *C* on *F*: corresponding parts, matched by position in the name.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "A\\leftrightarrow D,\\ \\ B\\leftrightarrow E,\\ \\ C\\leftrightarrow F",
+              "at": "landed"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dD",
+                "dB",
+                "dE",
+                "dC",
+                "dF"
+              ],
+              "at": "landed"
+            },
+            {
+              "do": "term",
+              "word": "corresponding",
+              "meaning": "In the same position: they land on each other.",
+              "at": "corresponding"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Side *A* *C* landed on side *D* *F*. *F* *D* names the same side: its letters can come in either order.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tAC",
+                "hDF"
+              ],
+              "at": "Side"
+            },
+            {
+              "do": "write",
+              "tex": "\\overline{AC}\\leftrightarrow\\overline{DF}",
+              "at": "landed"
+            },
+            {
+              "do": "text",
+              "text": "$FD$ is the same side.",
+              "at": "names"
+            },
+            {
+              "do": "text",
+              "text": "Letters in either order.",
+              "at": "either"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The angle at *C* landed on the angle at *F*. Three sides and three angles: six matching pairs.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "tAC",
+                "hDF"
+              ],
+              "at": "The"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tangC",
+                "angF"
+              ],
+              "at": "angle"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle C\\leftrightarrow\\angle F",
+              "at": "landed"
+            },
+            {
+              "do": "text",
+              "text": "3 sides and 3 angles: 6 pairs.",
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try these. Do angle *B* and angle *E* correspond? What about side *C* *B* and side *F* *E*? And angle *A* and angle *E*?",
+          "pause": 3,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "tangC",
+                "angF"
+              ],
+              "at": "Try"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "problem",
+              "text": "In $\\triangle ABC\\cong\\triangle DEF$, which pairs correspond?",
+              "choices": [
+                "$\\angle B$ and $\\angle E$",
+                "$\\overline{CB}$ and $\\overline{FE}$",
+                "$\\angle A$ and $\\angle E$"
+              ],
+              "at": "these"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dB",
+                "dE"
+              ],
+              "at": "correspond",
+              "until": "What"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dC",
+                "dB",
+                "dF",
+                "dE"
+              ],
+              "at": "What",
+              "until": "And",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dE"
+              ],
+              "at": "And",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Angle *B* and angle *E*: true, both are second. Side *C* *B* and side *F* *E*: true. Angle *A* and angle *E*: false, *A* goes with *D*.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\angle B\\cong\\angle E",
+              "note": "\\text{true: both are second}",
+              "fresh": true,
+              "at": "true"
+            },
+            {
+              "do": "write",
+              "tex": "\\overline{CB}\\cong\\overline{FE}",
+              "note": "\\text{true: }C\\text{ with }F,\\ B\\text{ with }E",
+              "fresh": true,
+              "at": "Side"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle A\\cong\\angle E",
+              "note": "\\text{false: }A\\text{ goes with }D",
+              "fresh": true,
+              "at": "False"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6,
+          -1.5,
+          10,
+          14.2
+        ],
+        "points": {
+          "A": [
+            1.5,
+            0
+          ],
+          "B": [
+            8.5,
+            0
+          ],
+          "C": [
+            4,
+            4.33
+          ],
+          "D": [
+            0,
+            6.5
+          ],
+          "E": [
+            -3.5,
+            12.562
+          ],
+          "F": [
+            2.5,
+            10.83
+          ],
+          "tA": [
+            1.5,
+            0
+          ],
+          "tB": [
+            8.5,
+            0
+          ],
+          "tC": [
+            4,
+            4.33
+          ],
+          "a60": [
+            2.9,
+            0.8
+          ],
+          "a60d": [
+            0,
+            8.3
+          ],
+          "rE": [
+            -4.15,
+            13.688
+          ],
+          "rF": [
+            3.1,
+            11.869
+          ],
+          "P": [
+            2.95,
+            11.61
+          ],
+          "P1": [
+            1.2,
+            8.58
+          ]
+        },
+        "parts": [
+          {
+            "id": "piece",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "start": true,
+            "group": "orig"
+          },
+          {
+            "id": "hole",
+            "poly": [
+              "D",
+              "E",
+              "F"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "trace",
+            "poly": [
+              "tA",
+              "tB",
+              "tC"
+            ],
+            "fill": "blue-fill",
+            "back": "blue-fill",
+            "ink": "blue",
+            "sheer": true,
+            "group": "trace",
+            "start": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "accent",
+            "start": true,
+            "group": "orig"
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "blue",
+            "start": true,
+            "group": "orig"
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "warm",
+            "start": true,
+            "group": "orig"
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "dE",
+            "dot": "E",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "dF",
+            "dot": "F",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "tdA",
+            "dot": "tA",
+            "ink": "accent",
+            "group": "trace",
+            "start": true
+          },
+          {
+            "id": "tdB",
+            "dot": "tB",
+            "ink": "blue",
+            "group": "trace",
+            "start": true
+          },
+          {
+            "id": "tdC",
+            "dot": "tC",
+            "ink": "warm",
+            "group": "trace",
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "ink": "accent",
+            "start": true,
+            "group": "orig"
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "ink": "blue",
+            "start": true,
+            "group": "orig"
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "n",
+            "ink": "warm",
+            "start": true,
+            "group": "orig"
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "sw",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lE",
+            "label": "E",
+            "at": "E",
+            "dir": "n",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lF",
+            "label": "F",
+            "at": "F",
+            "dir": "e",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "ticks": 1,
+            "group": "orig"
+          },
+          {
+            "id": "sAC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "ticks": 2,
+            "group": "orig"
+          },
+          {
+            "id": "l7a",
+            "label": "7\\text{ cm}",
+            "at": "sAB",
+            "dir": "s",
+            "group": "orig"
+          },
+          {
+            "id": "l5a",
+            "label": "5\\text{ cm}",
+            "at": "sAC",
+            "dir": "w",
+            "group": "orig"
+          },
+          {
+            "id": "aA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 40,
+            "group": "orig"
+          },
+          {
+            "id": "l60a",
+            "label": "60^\\circ",
+            "at": "a60",
+            "dir": "c",
+            "size": "s",
+            "group": "orig"
+          },
+          {
+            "id": "sDE",
+            "seg": [
+              "D",
+              "E"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "ticks": 1
+          },
+          {
+            "id": "sDF",
+            "seg": [
+              "D",
+              "F"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "ticks": 2
+          },
+          {
+            "id": "l7d",
+            "label": "7\\text{ cm}",
+            "at": "sDE",
+            "dir": "e"
+          },
+          {
+            "id": "l5d",
+            "label": "5\\text{ cm}",
+            "at": "sDF",
+            "dir": "se"
+          },
+          {
+            "id": "aD",
+            "angle": [
+              "E",
+              "D",
+              "F"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 40
+          },
+          {
+            "id": "aT",
+            "angle": [
+              "E",
+              "D",
+              "F"
+            ],
+            "fill": "none",
+            "ink": "accent",
+            "r": 64
+          },
+          {
+            "id": "l60d",
+            "label": "60^\\circ",
+            "at": "a60d",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "ax",
+            "seg": [
+              "D",
+              "E"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "extend": [
+              1.2,
+              1.2
+            ]
+          },
+          {
+            "id": "rayDE",
+            "vector": [
+              "D",
+              "rE"
+            ],
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "rayDF",
+            "vector": [
+              "D",
+              "rF"
+            ],
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "cD",
+            "circle": "D",
+            "r": 5,
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "gold",
+            "r": 10
+          },
+          {
+            "id": "ringF",
+            "circle": "F",
+            "r": 0.45,
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "sEF",
+            "seg": [
+              "E",
+              "F"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "aE",
+            "angle": [
+              "D",
+              "E",
+              "F"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 40
+          },
+          {
+            "id": "aF",
+            "angle": [
+              "D",
+              "F",
+              "E"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 40
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now suppose we measure the piece. *A* *B* is seven centimeters, *A* *C* is five centimeters, and the angle at *A* between them is sixty degrees. The opening has the same: *D* *E* seven, *D* *F* five, angle *D* sixty.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Do two sides and the angle between them fix the triangle?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sAB",
+                "l7a"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "AB=DE=7\\text{ cm}",
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sAC",
+                "l5a"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "AC=DF=5\\text{ cm}",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "aA",
+                "l60a"
+              ],
+              "at": "sixty"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle A=\\angle D=60^\\circ",
+              "at": "sixty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sDE",
+                "l7d"
+              ],
+              "at": "seven",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "sDF",
+                "l5d"
+              ],
+              "at": "five",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "aD",
+                "l60d"
+              ],
+              "at": "sixty",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That angle sits between the two given sides: it is the included angle. Nothing else is given: not *B* *C*, not the other angles.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "term",
+              "word": "included angle",
+              "meaning": "The angle between the two given sides.",
+              "at": "That"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aA",
+                "aD",
+                "sAB",
+                "sAC",
+                "sDE",
+                "sDF"
+              ],
+              "at": "between",
+              "until": "Nothing"
+            },
+            {
+              "do": "text",
+              "text": "Not given: $BC$, $\\angle B$, $\\angle C$.",
+              "tone": "muted",
+              "at": "Nothing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide the copy so *A* lands on *D*. Any point can be slid onto any other. Can these three facts finish the job?",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Every landing needs a reason"
+            },
+            {
+              "do": "slide",
+              "target": "trace",
+              "by": [
+                -1.5,
+                6.5
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "write",
+              "tex": "A\\to D",
+              "note": "\\text{slide: any point can be slid onto any other}",
+              "at": "lands"
+            },
+            {
+              "do": "text",
+              "text": "Only three facts to use.",
+              "at": "Can"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now turn it about *D* until its *B* lies on ray *D* *E*: a path that starts at *D* and goes on forever through *E*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "turn",
+              "target": "trace",
+              "about": "D",
+              "deg": 120,
+              "at": "turn"
+            },
+            {
+              "do": "show",
+              "target": "rayDE",
+              "at": "ray"
+            },
+            {
+              "do": "clear",
+              "at": "path"
+            },
+            {
+              "do": "term",
+              "word": "ray",
+              "meaning": "Starts at one point, goes on forever through another. An arrow marks the open end.",
+              "at": "path"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both sides are seven centimeters, so *B* lands exactly on *E*: not short, not beyond.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "B\\to E",
+              "note": "\\text{turn about }D\\text{: }AB=DE=7\\text{ cm}",
+              "at": "Both"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tdB",
+                "dE"
+              ],
+              "at": "exactly"
+            },
+            {
+              "do": "text",
+              "text": "Not short, not beyond.",
+              "at": "not"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But the third corner is on the wrong side of line *D* *E*. On the piece, *A* *B* *C* runs counterclockwise. On the opening, *D* *E* *F* runs clockwise. A slide or a turn keeps the way you go around. A flip reverses it.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": "ax",
+              "at": "But"
+            },
+            {
+              "do": "text",
+              "text": "The third corner is on the wrong side of line $DE$.",
+              "at": "wrong"
+            },
+            {
+              "do": "write",
+              "tex": "A\\to B\\to C:\\ \\text{counterclockwise}",
+              "fresh": true,
+              "at": "piece"
+            },
+            {
+              "do": "write",
+              "tex": "D\\to E\\to F:\\ \\text{clockwise}",
+              "fresh": true,
+              "at": "opening"
+            },
+            {
+              "do": "text",
+              "text": "Slide, turn: same way around. Flip: reversed.",
+              "at": "slide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So reflect across line *D* *E*. *D* and *E* stay fixed, and the corner swings over to *F*'s side.",
+          "pause": 1.45,
+          "do": [
+            {
+              "do": "flip",
+              "target": "trace",
+              "over": [
+                "D",
+                "E"
+              ],
+              "at": "reflect"
+            },
+            {
+              "do": "clear",
+              "at": "fixed"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{reflect over }DE",
+              "note": "D\\text{ and }E\\text{ stay fixed}",
+              "at": "fixed"
+            },
+            {
+              "do": "text",
+              "text": "The corner lands on $F$'s side.",
+              "at": "swings"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It looks as if the copy covers the opening. But looks are not a reason. Why must the third corner be exactly *F*?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Why must the third corner be exactly $F$?"
+            },
+            {
+              "do": "text",
+              "text": "It looks as if it fits.",
+              "at": "looks"
+            },
+            {
+              "do": "watch",
+              "text": "A picture is not a reason.",
+              "at": "But"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First reason: the copy's angle at *D* is sixty degrees, like angle *E* *D* *F*, both opening from ray *D* *E* on the same side.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Reason 1: the same $60^\\circ$, on the same side of $DE$.",
+              "at": "First"
+            },
+            {
+              "do": "show",
+              "target": "aT",
+              "at": "like"
+            },
+            {
+              "do": "hide",
+              "target": "ax",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only one ray does that: ray *D* *F*. But the corner could still be anywhere along it. How far from *D* is still open.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "rayDF",
+              "at": "Only"
+            },
+            {
+              "do": "write",
+              "tex": "C\\text{ is on ray }DF",
+              "note": "60^\\circ\\text{ from ray }DE\\text{, on }F\\text{'s side}",
+              "at": "But"
+            },
+            {
+              "do": "show",
+              "target": "dP",
+              "at": "anywhere"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": "P1"
+              },
+              "at": "along"
+            },
+            {
+              "do": "text",
+              "text": "Still open: how far from $D$.",
+              "at": "How"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Second reason: the copy's side from *D* is five centimeters, since rigid motions keep lengths.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "orig",
+                "aT"
+              ],
+              "at": "Second"
+            },
+            {
+              "do": "clear",
+              "at": "since"
+            },
+            {
+              "do": "write",
+              "tex": "5\\text{ cm from }D",
+              "note": "AC=DF=5\\text{; motions keep lengths}",
+              "at": "since"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the corner is on a circle centered at *D*, radius five.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "The corner is on this circle.",
+              "at": "So"
+            },
+            {
+              "do": "draw",
+              "target": "cD",
+              "at": "circle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The ray meets that circle at exactly one point. That point is *F*. The copy's corner has nowhere else to be.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "ringF",
+              "at": "meets"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": "F"
+              },
+              "at": "That"
+            },
+            {
+              "do": "write",
+              "tex": "C\\to F",
+              "note": "\\text{on ray }DF\\text{, and 5 cm from }D",
+              "at": "nowhere"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*B* lands on *E* and *C* lands on *F*, so side *C* *B* lands on side *F* *E*, and the angles at *B* and *C* land on the angles at *E* and *F*. We never measured them, yet they match. So yes: piece *A* *B* *C* fits opening *D* *E* *F*.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The unmeasured parts match too"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "cD",
+                "rayDF",
+                "rayDE",
+                "ax",
+                "dP",
+                "ringF"
+              ],
+              "at": "lands"
+            },
+            {
+              "do": "text",
+              "text": "$B\\to E$ and $C\\to F$, so $CB$ lands on $FE$.",
+              "at": "lands"
+            },
+            {
+              "do": "show",
+              "target": "sEF",
+              "at": "side",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "aE",
+                "aF"
+              ],
+              "at": "angles"
+            },
+            {
+              "do": "text",
+              "text": "$\\angle B$ and $\\angle C$ land on $\\angle E$ and $\\angle F$.",
+              "at": "angles",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "\\triangle ABC\\cong\\triangle DEF",
+              "at": "yes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is a rule: side, angle, side. *S* *A* *S*. *S* is a matching pair of sides, *A* a matching pair of angles. The middle letter is the middle part.",
+          "pause": 2.23,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Two sides and the included angle fix the triangle"
+            },
+            {
+              "do": "term",
+              "word": "SAS",
+              "meaning": "Two sides and the included angle match, so the triangles are congruent.",
+              "at": "rule"
+            },
+            {
+              "do": "text",
+              "text": "S: a matching pair of sides.",
+              "at": "matching"
+            },
+            {
+              "do": "text",
+              "text": "A: a matching pair of angles.",
+              "at": "pair",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Middle letter, middle part: the angle is between the sides.",
+              "at": "middle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It works both ways, which is what if and only if means. If triangles fit, all six parts match. If six parts match, the three facts we used are among them, so they fit.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Congruent if and only if all six parts match"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{fit}\\iff\\text{all six parts match}",
+              "at": "both"
+            },
+            {
+              "do": "term",
+              "word": "if and only if",
+              "meaning": "The statement is true in both directions.",
+              "at": "only"
+            },
+            {
+              "do": "text",
+              "text": "Fit $\\Rightarrow$ all 6 parts match.",
+              "at": "fit"
+            },
+            {
+              "do": "text",
+              "text": "6 match $\\Rightarrow$ the 3 facts used match $\\Rightarrow$ fit.",
+              "at": "six",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.6,
+          -4.3,
+          6.6,
+          4.3
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            4,
+            0
+          ],
+          "C": [
+            0,
+            3
+          ],
+          "Cm": [
+            0,
+            -3
+          ],
+          "gA": [
+            0,
+            0
+          ],
+          "gB": [
+            4,
+            0
+          ],
+          "gC": [
+            0,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "tri2",
+            "poly": [
+              "A",
+              "B",
+              "Cm"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "ghost",
+            "poly": [
+              "gA",
+              "gB",
+              "gC"
+            ],
+            "fill": "blue-fill",
+            "back": "blue-fill",
+            "ink": "blue",
+            "sheer": true,
+            "group": "ghost"
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1
+          },
+          {
+            "id": "sAC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 2
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 3,
+            "tickAt": [
+              0.72
+            ]
+          },
+          {
+            "id": "l4",
+            "label": "4\\text{ cm}",
+            "at": "sAB",
+            "dir": "n"
+          },
+          {
+            "id": "l3",
+            "label": "3\\text{ cm}",
+            "at": "sAC",
+            "dir": "w"
+          },
+          {
+            "id": "l5",
+            "label": "5\\text{ cm}",
+            "at": "sBC",
+            "dir": "ne"
+          },
+          {
+            "id": "cA",
+            "circle": "A",
+            "r": 3,
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "cB",
+            "circle": "B",
+            "r": 5,
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "warm"
+          },
+          {
+            "id": "dCm",
+            "dot": "Cm",
+            "ink": "warm"
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "w",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "nw",
+            "ink": "warm"
+          },
+          {
+            "id": "lCm",
+            "label": "C'",
+            "at": "Cm",
+            "dir": "sw",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Next, three sides: *S* *S* *S*. Triangles *A* *B* *C* and *D* *E* *F* have matching sides of four, three and five centimeters. Lay the four centimeter side along *A* *B*. Where can the third corner go?",
+          "pause": 1.18,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Three sides fix the triangle"
+            },
+            {
+              "do": "text",
+              "text": "$\\triangle ABC$ and $\\triangle DEF$: three sides match.",
+              "at": "Triangles"
+            },
+            {
+              "do": "write",
+              "tex": "AB=DE=4\\text{ cm}",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "AC=DF=3\\text{ cm}",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "BC=EF=5\\text{ cm}",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sAB",
+                "l4"
+              ],
+              "at": "Lay"
+            },
+            {
+              "do": "text",
+              "text": "Where can the third corner go?",
+              "at": "Where"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is three centimeters from *A*: a circle of radius three around *A*. And five centimeters from *B*: a circle of radius five around *B*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "view",
+              "to": [
+                -4,
+                -5.5,
+                9.5,
+                5.5
+              ],
+              "at": "It"
+            },
+            {
+              "do": "text",
+              "text": "3 cm from $A$: a circle.",
+              "at": "It"
+            },
+            {
+              "do": "draw",
+              "target": "cA",
+              "at": "circle"
+            },
+            {
+              "do": "text",
+              "text": "5 cm from $B$: a circle.",
+              "at": "And"
+            },
+            {
+              "do": "draw",
+              "target": "cB",
+              "at": "circle",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two circles cross in exactly two points: one above the base, and one below it.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Two crossing points.",
+              "at": "The"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dC",
+                "lC",
+                "tri",
+                "sAC",
+                "sBC"
+              ],
+              "at": "above"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dCm",
+                "lCm",
+                "tri2"
+              ],
+              "at": "below"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two triangles are mirror images across *A* *B*. Reflect one over the base and it lands exactly on the other. So the triangle is fixed, up to a flip: three matching sides force the fit, and *D* *E* *F* must be one of these two.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Mirror images across $AB$.",
+              "at": "mirror"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "cA",
+                "cB"
+              ],
+              "at": "Reflect"
+            },
+            {
+              "do": "view",
+              "to": [
+                -2.6,
+                -4.3,
+                6.6,
+                4.3
+              ],
+              "at": "Reflect"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l3",
+                "l5"
+              ],
+              "at": "Reflect"
+            },
+            {
+              "do": "show",
+              "target": "ghost",
+              "at": "Reflect"
+            },
+            {
+              "do": "flip",
+              "target": "ghost",
+              "over": [
+                "A",
+                "B"
+              ],
+              "at": "Reflect"
+            },
+            {
+              "do": "text",
+              "text": "One triangle, up to a flip: it fits.",
+              "at": "fixed"
+            },
+            {
+              "do": "term",
+              "word": "SSS",
+              "meaning": "Three matching sides: the triangles are congruent.",
+              "at": "force"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -1.5,
+          8,
+          6.5
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            6,
+            0
+          ],
+          "C": [
+            3.554,
+            4.236
+          ],
+          "rA": [
+            4.178,
+            4.98
+          ],
+          "rB": [
+            3,
+            5.196
+          ],
+          "a50": [
+            1.36,
+            0.634
+          ],
+          "a60": [
+            4.788,
+            0.7
+          ],
+          "a70": [
+            3.432,
+            2.841
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "hAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "l6",
+            "label": "6\\text{ cm}",
+            "at": "sAB",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "aA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 46
+          },
+          {
+            "id": "aB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "r": 46
+          },
+          {
+            "id": "aC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 46
+          },
+          {
+            "id": "l50",
+            "label": "50^\\circ",
+            "at": "a50",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "l60",
+            "label": "60^\\circ",
+            "at": "a60",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "l70",
+            "label": "70^\\circ",
+            "at": "a70",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "rayA",
+            "vector": [
+              "A",
+              "rA"
+            ],
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "rayB",
+            "vector": [
+              "B",
+              "rB"
+            ],
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "warm"
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "n",
+            "ink": "warm"
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 7
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Next, angle, side, angle: *A* *S* *A*. Match a six centimeter base, with fifty degrees at one end and sixty at the other, on the same side.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Do two angles and the side between them fix the triangle?"
+            },
+            {
+              "do": "write",
+              "tex": "AB=DE=6\\text{ cm}",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "aA",
+                "l50"
+              ],
+              "at": "fifty"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle A=\\angle D=50^\\circ",
+              "at": "fifty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "aB",
+                "l60"
+              ],
+              "at": "sixty"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle B=\\angle E=60^\\circ",
+              "at": "sixty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each angle sends out a ray. Fifty plus sixty is less than one hundred eighty, so the two rays lean toward each other. They cross, and only once: the third corner has one place to go.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": "rayA",
+              "at": "Each"
+            },
+            {
+              "do": "draw",
+              "target": "rayB",
+              "at": "ray"
+            },
+            {
+              "do": "text",
+              "text": "$50^\\circ+60^\\circ<180^\\circ$: the rays lean in.",
+              "at": "Fifty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rayA",
+                "rayB"
+              ],
+              "at": "lean",
+              "until": "cross"
+            },
+            {
+              "do": "text",
+              "text": "They cross once: one corner.",
+              "at": "cross"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dC",
+                "lC",
+                "tri"
+              ],
+              "at": "cross"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*A* *S* *A*: the side sits between the angles. Again the middle letter is the middle part.",
+          "pause": 1.21,
+          "do": [
+            {
+              "do": "term",
+              "word": "ASA",
+              "meaning": "Two angles and the side between them match: the triangles are congruent.",
+              "at": "side"
+            },
+            {
+              "do": "show",
+              "target": "hAB",
+              "at": "side"
+            },
+            {
+              "do": "text",
+              "text": "The side is between the two angles.",
+              "at": "middle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What if the side is not between the angles? Say angle *A* is fifty, angle *C* is seventy, and the side is *A* *B*, six centimeters.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Do two angles and a side not between them fix the triangle?"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "aB",
+                "l60"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "\\angle A=50^\\circ,\\ \\ \\angle C=70^\\circ",
+              "at": "fifty"
+            },
+            {
+              "do": "write",
+              "tex": "AB=6\\text{ cm}",
+              "fresh": true,
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "aC",
+                "l70"
+              ],
+              "at": "seventy"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Angles of a triangle add to one hundred eighty, so angle *B* is one eighty minus fifty minus seventy: sixty.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Angles of a triangle add to $180^\\circ$.",
+              "at": "Angles"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle B=180^\\circ-50^\\circ-70^\\circ",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle B=60^\\circ",
+              "at": "sixty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "aB",
+                "l60"
+              ],
+              "at": "sixty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now *A* *B* sits between known angles *A* and *B*. That is *A* *S* *A* again. So angle, angle, side works too.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "hAB",
+              "at": "Now"
+            },
+            {
+              "do": "text",
+              "text": "$A$ and $B$ are both known.",
+              "at": "known"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{AAS}\\Rightarrow\\text{ASA}",
+              "at": "again"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "When two angles match, one more matching side finishes it: the side between them for *A* *S* *A*, either other side for *A* *A* *S*.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Two angles match? Add any matching side.",
+              "at": "When"
+            },
+            {
+              "do": "show",
+              "target": "hAB",
+              "at": "between"
+            },
+            {
+              "do": "text",
+              "text": "Side between them: ASA.",
+              "at": "between"
+            },
+            {
+              "do": "hide",
+              "target": "hAB",
+              "at": "either"
+            },
+            {
+              "do": "show",
+              "target": "sBC",
+              "at": "either"
+            },
+            {
+              "do": "text",
+              "text": "Either other side: AAS.",
+              "at": "either"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -1.2,
+          8.6,
+          6.2
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            7,
+            0
+          ],
+          "C1": [
+            4,
+            3
+          ],
+          "C2": [
+            3,
+            4
+          ],
+          "rB": [
+            1.5,
+            5.5
+          ],
+          "a45": [
+            5.6,
+            0.6
+          ],
+          "q1": [
+            4.532,
+            2.113
+          ],
+          "q4": [
+            1.71,
+            4.698
+          ],
+          "S": {
+            "on": "arm",
+            "deg": 25
+          }
+        },
+        "parts": [
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "l7",
+            "label": "7\\text{ cm}",
+            "at": "sAB",
+            "dir": "s"
+          },
+          {
+            "id": "aB",
+            "angle": [
+              "A",
+              "B",
+              "C1"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "r": 50
+          },
+          {
+            "id": "l45",
+            "label": "45^\\circ",
+            "at": "a45",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "rayB",
+            "vector": [
+              "B",
+              "rB"
+            ],
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "cA",
+            "curve": [
+              "q1",
+              "C1",
+              "C2",
+              "q4"
+            ],
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "arm",
+            "circle": "A",
+            "r": 5,
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "sArm",
+            "seg": [
+              "A",
+              "S"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "dS",
+            "dot": "S",
+            "ink": "gold",
+            "r": 10
+          },
+          {
+            "id": "t1",
+            "poly": [
+              "A",
+              "B",
+              "C1"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "t2",
+            "poly": [
+              "A",
+              "B",
+              "C2"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "sAC1",
+            "seg": [
+              "A",
+              "C1"
+            ],
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "sAC2",
+            "seg": [
+              "A",
+              "C2"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "dC1",
+            "dot": "C1",
+            "ink": "warm"
+          },
+          {
+            "id": "dC2",
+            "dot": "C2",
+            "ink": "accent"
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "w",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "e",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lC1",
+            "label": "C",
+            "at": "C1",
+            "dir": "e",
+            "ink": "warm"
+          },
+          {
+            "id": "lC2",
+            "label": "C'",
+            "at": "C2",
+            "dir": "ne",
+            "ink": "accent"
+          },
+          {
+            "id": "l5a",
+            "label": "5\\text{ cm}",
+            "at": "sAC1",
+            "dir": "se",
+            "ink": "warm"
+          },
+          {
+            "id": "l5b",
+            "label": "5\\text{ cm}",
+            "at": "sAC2",
+            "dir": "nw",
+            "ink": "accent"
+          },
+          {
+            "id": "bc1",
+            "seg": [
+              "B",
+              "C1"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "bc2",
+            "seg": [
+              "B",
+              "C2"
+            ],
+            "ink": "accent",
+            "w": 6
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Not every three facts work. Try two sides and an angle not between them: *A* *B* is seven centimeters, *A* *C* is five centimeters, angle *B* is forty-five degrees.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Do two sides and an angle not between them fix the triangle?"
+            },
+            {
+              "do": "text",
+              "text": "$\\angle B$ is not between $AB$ and $AC$.",
+              "at": "Try"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sAB",
+                "l7"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "AB=7\\text{ cm},\\ \\ AC=5\\text{ cm}",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle B=45^\\circ",
+              "fresh": true,
+              "at": "forty-five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "aB",
+                "l45"
+              ],
+              "at": "forty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The corner is on the ray from *B* at forty-five degrees. It is also five centimeters from *A*: swing a five centimeter arm around *A*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "On the ray from $B$ at $45^\\circ$.",
+              "at": "corner"
+            },
+            {
+              "do": "draw",
+              "target": "rayB",
+              "at": "ray"
+            },
+            {
+              "do": "text",
+              "text": "5 cm from $A$: swing an arm.",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sArm",
+                "dS"
+              ],
+              "at": "swing"
+            },
+            {
+              "do": "glide",
+              "point": "S",
+              "deg": 70,
+              "at": "arm",
+              "dur": 2.4
+            },
+            {
+              "do": "draw",
+              "target": "cA",
+              "at": "arm",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The arm reaches the ray twice: here, and here. Which one is the piece? Both fit all three given facts: two different triangles.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "glide",
+              "point": "S",
+              "deg": 53.13,
+              "at": "here",
+              "dur": 0.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "dC2",
+                "lC2"
+              ],
+              "at": "here"
+            },
+            {
+              "do": "glide",
+              "point": "S",
+              "deg": 36.87,
+              "at": "here",
+              "nth": 2,
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "dC1",
+                "lC1"
+              ],
+              "at": "here",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sArm",
+                "dS"
+              ],
+              "at": "Both"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sAC1",
+                "l5a",
+                "sAC2",
+                "l5b"
+              ],
+              "at": "Both"
+            },
+            {
+              "do": "show",
+              "target": "t1",
+              "at": "different"
+            },
+            {
+              "do": "show",
+              "target": "t2",
+              "at": "triangles"
+            },
+            {
+              "do": "text",
+              "text": "Two corners, two triangles.",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In one, *B* *C* is about four point two centimeters. In the other, about five point seven. Same facts, different triangles.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "bc1",
+              "at": "four"
+            },
+            {
+              "do": "clear",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "BC\\approx4.2\\text{ cm}\\ \\text{ or }\\ BC\\approx5.7\\text{ cm}",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "bc2",
+              "at": "five"
+            },
+            {
+              "do": "text",
+              "text": "Same facts, different triangles.",
+              "at": "Same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So side, side, angle, with the angle not between, does not guarantee a fit.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Angle not between the sides: two triangles possible.",
+              "at": "So"
+            },
+            {
+              "do": "watch",
+              "text": "SSA does not guarantee a fit.",
+              "at": "guarantee"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -1.5,
+          15.5,
+          10
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            7,
+            0
+          ],
+          "C": [
+            2.5,
+            4.33
+          ],
+          "B2": [
+            14,
+            0
+          ],
+          "C2": [
+            5,
+            8.66
+          ]
+        },
+        "parts": [
+          {
+            "id": "big",
+            "poly": [
+              "A",
+              "B2",
+              "C2"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "small",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "sAC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "l7",
+            "label": "7\\text{ cm}",
+            "at": "sAB",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "l5",
+            "label": "5\\text{ cm}",
+            "at": "sAC",
+            "dir": "nw",
+            "start": true
+          },
+          {
+            "id": "bAB",
+            "seg": [
+              "A",
+              "B2"
+            ],
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "bAC",
+            "seg": [
+              "A",
+              "C2"
+            ],
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "l14",
+            "label": "14\\text{ cm}",
+            "at": "bAB",
+            "dir": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "l10",
+            "label": "10\\text{ cm}",
+            "at": "bAC",
+            "dir": "nw",
+            "ink": "muted"
+          },
+          {
+            "id": "aA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 40
+          },
+          {
+            "id": "aB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 30
+          },
+          {
+            "id": "aB2",
+            "angle": [
+              "A",
+              "B2",
+              "C2"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 30
+          },
+          {
+            "id": "aC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 30
+          },
+          {
+            "id": "aC2",
+            "angle": [
+              "A",
+              "C2",
+              "B2"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 30
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "What about three angles, *A* *A* *A*? Double every side of our triangle: seven centimeters becomes fourteen, five becomes ten.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Do three angles fix the triangle?"
+            },
+            {
+              "do": "text",
+              "text": "Three equal angles: enough?",
+              "at": "angles"
+            },
+            {
+              "do": "show",
+              "target": [
+                "big",
+                "bAB",
+                "bAC"
+              ],
+              "at": "Double"
+            },
+            {
+              "do": "show",
+              "target": "l14",
+              "at": "fourteen"
+            },
+            {
+              "do": "write",
+              "tex": "2\\times7=14,\\ \\ 2\\times5=10",
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": "l10",
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each angle is still the same, but the sides are not, so the small piece can never fit the big opening.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "aA",
+                "aB",
+                "aB2"
+              ],
+              "at": "angle"
+            },
+            {
+              "do": "show",
+              "target": [
+                "aC",
+                "aC2"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "text",
+              "text": "Sides 7 and 14: no fit.",
+              "at": "sides"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Equal angles keep the shape, not the size. Rigid motions never stretch.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "watch",
+              "text": "AAA: same shape, different size.",
+              "at": "Equal"
+            },
+            {
+              "do": "text",
+              "text": "Rigid motions never stretch.",
+              "at": "Rigid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -4.6,
+          7,
+          4.6
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "C": [
+            4,
+            0
+          ],
+          "B": [
+            4,
+            3
+          ],
+          "D": [
+            4,
+            -3
+          ],
+          "gA": [
+            0,
+            0
+          ],
+          "gC": [
+            4,
+            0
+          ],
+          "gB": [
+            4,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "tBAC",
+            "poly": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tDAC",
+            "poly": [
+              "A",
+              "C",
+              "D"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ghost",
+            "poly": [
+              "gA",
+              "gC",
+              "gB"
+            ],
+            "fill": "blue-fill",
+            "back": "blue-fill",
+            "ink": "blue",
+            "sheer": true,
+            "group": "ghost"
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "sAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "kAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1
+          },
+          {
+            "id": "kAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1
+          },
+          {
+            "id": "sAC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "kAC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 2
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "sDC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "lAB",
+            "label": "5\\text{ cm}",
+            "at": "sAB",
+            "dir": "nw"
+          },
+          {
+            "id": "lAD",
+            "label": "5\\text{ cm}",
+            "at": "sAD",
+            "dir": "sw"
+          },
+          {
+            "id": "lAC",
+            "label": "4\\text{ cm}",
+            "at": "sAC",
+            "dir": "n"
+          },
+          {
+            "id": "lBC",
+            "label": "3\\text{ cm}",
+            "at": "sBC",
+            "dir": "e"
+          },
+          {
+            "id": "lDC",
+            "label": "x+1",
+            "at": "sDC",
+            "dir": "e"
+          },
+          {
+            "id": "aBA",
+            "angle": [
+              "C",
+              "A",
+              "B"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 50
+          },
+          {
+            "id": "aDA",
+            "angle": [
+              "C",
+              "A",
+              "D"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 50
+          },
+          {
+            "id": "gAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "gAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "gBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "gDC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "w",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "nw",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "se",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now use a fit to prove something new. Triangles *B* *A* *C* and *D* *A* *C* share side *A* *C*. Given: *A* *B* equals *A* *D* equals five centimeters, and the angles at *A* are equal. *B* *C* is three centimeters, and *D* *C* is *x* plus one. Find *x*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": "sAC",
+              "at": "share"
+            },
+            {
+              "do": "problem",
+              "text": "Given $AB=AD=5\\text{ cm}$ and $\\angle BAC=\\angle DAC$; $BC=3\\text{ cm}$ and $DC=x+1$. Find $x$.",
+              "at": "Now"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lAB",
+                "lAD"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "lBC",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "lDC",
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One: *A* *B* equals *A* *D*, given. Two: the angles at *A* are equal, given.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "AB=AD",
+              "note": "\\text{given}",
+              "fresh": true,
+              "at": "One"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gAB",
+                "gAD"
+              ],
+              "at": "One"
+            },
+            {
+              "do": "show",
+              "target": [
+                "kAB",
+                "kAD"
+              ],
+              "at": "given"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "gAB",
+                "gAD"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "aBA",
+                "aDA"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle BAC=\\angle DAC",
+              "note": "\\text{given}",
+              "fresh": true,
+              "at": "Two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three: *A* *C* equals *A* *C*: the same segment in both triangles. So two sides and the angle between them match.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "AC=AC",
+              "note": "\\text{same segment in both}",
+              "fresh": true,
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": "kAC",
+              "at": "same"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gAB",
+                "gAD"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four: by *S* *A* *S*, the triangles are congruent. That means flipping triangle *B* *A* *C* over *A* *C* lands it exactly on *D* *A* *C*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "congruent"
+            },
+            {
+              "do": "write",
+              "tex": "\\triangle BAC\\cong\\triangle DAC",
+              "note": "\\text{SAS}",
+              "fresh": true,
+              "at": "congruent"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "gAB",
+                "gAD"
+              ],
+              "at": "flipping"
+            },
+            {
+              "do": "show",
+              "target": "ghost",
+              "at": "flipping"
+            },
+            {
+              "do": "flip",
+              "target": "ghost",
+              "over": [
+                "A",
+                "C"
+              ],
+              "at": "flipping"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five: *B* *C* equals *D* *C*, because corresponding parts of congruent triangles are congruent: *C* *P* *C* *T* *C*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "BC=DC",
+              "note": "\\text{CPCTC}",
+              "fresh": true,
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gBC",
+                "gDC"
+              ],
+              "at": "Five"
+            },
+            {
+              "do": "text",
+              "text": "Corresponding parts of congruent triangles are congruent.",
+              "at": "corresponding"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the equation: three equals *x* plus one, so *x* is two. Every fact came from a given or a reason, not from the picture.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3=x+1",
+              "at": "equation"
+            },
+            {
+              "do": "answer",
+              "tex": "x=2",
+              "at": "two"
+            },
+            {
+              "do": "text",
+              "text": "Every fact: a given or a reason.",
+              "at": "Every"
+            },
+            {
+              "do": "watch",
+              "text": "A picture is not a reason.",
+              "at": "picture"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Four sets of three facts fix the triangle: *S* *S* *S*, *S* *A* *S*, *A* *S* *A* and *A* *A* *S*. Each allows only one triangle, up to a flip, so it must fit.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which three facts fix the triangle?"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{SSS, SAS, ASA, AAS}",
+              "note": "\\text{one triangle}",
+              "fresh": true,
+              "id": "yes",
+              "at": "S"
+            },
+            {
+              "do": "text",
+              "text": "Only one triangle, up to a flip: it fits.",
+              "at": "Each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two sets do not. *S* *S* *A* can give two different triangles, and *A* *A* *A* fixes the shape but not the size.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{SSA, AAA}",
+              "note": "\\text{not enough}",
+              "fresh": true,
+              "id": "no",
+              "at": "Two"
+            },
+            {
+              "do": "text",
+              "text": "SSA: two triangles. AAA: any size.",
+              "at": "can"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Once the triangle fits, every corresponding part matches: three sides and three angles. Same size, same shape.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{fit}\\iff\\text{all six parts match}",
+              "fresh": true,
+              "id": "six",
+              "at": "Once"
+            },
+            {
+              "do": "overview"
+            },
+            {
+              "do": "recap",
+              "text": "SSS, SAS, ASA, AAS: only one triangle, up to a flip, so it fits.",
+              "marks": [
+                "yes"
+              ],
+              "at": "Once"
+            },
+            {
+              "do": "recap",
+              "text": "SSA can give two triangles. AAA fixes the shape, not the size.",
+              "marks": [
+                "no"
+              ],
+              "at": "every"
+            },
+            {
+              "do": "recap",
+              "text": "Once it fits, every corresponding part matches.",
+              "marks": [
+                "six"
+              ],
+              "at": "Same"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

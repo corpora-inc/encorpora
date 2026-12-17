@@ -146,10 +146,10 @@ export const mcasGrade3 = defineLedger(
       standards: ["3.NF.A.3"],
       archetypeIds: ["fractions.equivalent"],
       demand: "Choose the fraction equal to the whole number two",
-      status: "partial",
+      status: "covered",
       templateIds: ["fraction-whole-as-parts"],
       limitations:
-        "fraction-whole-as-parts writes a whole number over a stated denominator by entry; choosing among equation statements whose denominators are 1 and 2 is not practiced.",
+        "fraction-whole-as-parts chooses the fraction or the equation equal to a whole number from 2 to 5, with denominators 1, 2, 3, and 4.",
     },
     {
       section: "Session 2",
@@ -187,10 +187,10 @@ export const mcasGrade3 = defineLedger(
       archetypeIds: ["fractions.choose-model", "fractions.model"],
       demand:
         "Choose the fraction model that shades a stated number of equal parts of a whole",
-      status: "partial",
-      templateIds: ["fraction-model"],
+      status: "covered",
+      templateIds: ["fraction-model-choice"],
       limitations:
-        "fraction-model names a shaded fraction by entry; choosing among drawn models for a stated fraction is not practiced.",
+        "fraction-model-choice draws rectangles and circles cut into 3, 4, 5, 6 or 8 parts and chooses the picture that shades a stated fraction. One picture uses unequal parts.",
     },
     {
       section: "Session 2",

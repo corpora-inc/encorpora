@@ -428,56 +428,40 @@ export const placeValueBlanksFacetMappings: readonly FacetMapping[] = [
     templateId: "digit-place-names",
     facetId: "large-place-value.digit-value-and-comparison",
     extent: "partial",
-    rationale:
-      "Name the place (ones to hundred thousands) of each digit of a five- or six-digit number with all different digits, one choice per digit. Does not assess numbers with repeated digits, words for numbers, or naming a digit's value.",
   },
   {
     templateId: "round-place-blanks",
     facetId: "round-whole-numbers.nearest-ten-hundred",
     extent: "partial",
-    rationale:
-      "Round one four-digit number to the nearest thousand, hundred and ten, as three slots or a sentence, with truncation, the opposite direction and a neighboring place as distractors. Does not assess numbers with more digits, rounding on a number line, or explaining why.",
   },
   {
     templateId: "round-decimal-blanks",
     facetId: "decimal-place-value.core",
     extent: "partial",
-    rationale:
-      "Round a decimal with thousandths to the nearest tenth and the nearest hundredth by choosing both numbers, including carries across a 9. Does not assess rounding to a whole number, numbers beyond thousandths, or rounding in a context.",
   },
   {
     templateId: "round-addends-sum",
     facetId: "round-whole-numbers.nearest-ten-hundred",
     extent: "partial",
-    rationale:
-      "Round two addends to the nearest ten or hundred and choose the rounded addends and their sum, with the exact sum as a distractor. Does not assess estimating differences, products or a context story, or judging whether an estimate is reasonable.",
   },
   {
     templateId: "expanded-whole-slots",
     facetId: "large-place-value.digit-value-and-comparison",
     extent: "partial",
-    rationale:
-      "Write a whole number as a sum by choosing the value, or the digit times its place, of each nonzero digit, with or without a zero digit and with place-shift distractors. The usual number has five digits. Other draws use six digits, seven digits, or up to ten digits. Does not assess reading expanded form aloud or writing the sum by dragging.",
   },
   {
     templateId: "expanded-decimal-slots",
     facetId: "decimal-place-value.core",
     extent: "partial",
-    rationale:
-      "Write a decimal with thousands to hundredths digits as a sum by choosing the value, or the digit times its place, of each nonzero digit, with place-shift distractors. Does not assess decimals beyond hundredths, fraction forms of the parts, or writing the sum by dragging.",
   },
   {
     templateId: "compare-symbol-blanks",
     facetId: "large-place-value.digit-value-and-comparison",
     extent: "partial",
-    rationale:
-      "Choose less than, equal to, or greater than for two comparisons of whole numbers. The usual pairs have three to five digits. Other draws use six digits, one million, or up to ten digits. One pair is equal in standard and expanded form, and one pair differs at a leading place with misleading trailing digits. Does not assess comparing three numbers, decimals, or words for numbers.",
   },
   {
     templateId: "digit-value-blanks",
     facetId: "powers-of-ten.core",
     extent: "partial",
-    rationale:
-      "In a six-digit number with an 8 in two places two, three or four places apart, choose the place of the greater 8 and how many times as great its value is. Does not assess other digits, decimal places, or explaining the pattern with exponents.",
   },
 ];

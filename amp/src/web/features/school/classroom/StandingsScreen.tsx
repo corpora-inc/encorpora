@@ -1,12 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, Navigate, useSearch } from "@tanstack/react-router";
+import { RootLink } from "../../../nav/root";
+import { Link } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 import type { StandingsBoard } from "../../../../schools/classroom-contracts";
-import { sessionOptions } from "../../../lib/query";
+import { useSessionOrNull } from "../../../lib/session";
 import { Button, buttonClass } from "../../../ui/Button";
+import { Page } from "../../../ui/Page";
+import { Segmented } from "../../../ui/Segmented";
 import { NavigationDrawer } from "../../navigation/NavigationDrawer";
 import { StudentSignOut } from "../../practice/StudentSignOut";
 import { gradeLabel } from "../parts";
+import { useScreenView } from "../view-store";
 import { say, standingsBoardOptions, standingsBoardsOptions } from "./api";
 import styles from "./Standings.module.css";
 
@@ -67,7 +71,9 @@ const TeacherTag = () => (
 /** Your own line, in your own terms: never a place on a list. */
 function yourLine({ board, you }: StandingsBoard) {
   if (!you.value)
-    return "Your line starts with your first problem done without help.";
+    return board.measure === "growth"
+      ? "Not settled yet."
+      : "Your line starts with your first problem done without help.";
   const week = you.thisWeek;
   const place = you.rank ? `You’re number ${you.rank}. ` : "";
   if (board.measure === "growth")
@@ -159,7 +165,7 @@ function Board({ data }: { data: StandingsBoard }) {
               key={
                 line.teacher
                   ? `teacher:${index}:${line.row.name}`
-                  : `${line.row.rank}:${line.row.name}`
+                  : `${index}:${line.row.rank}:${line.row.name}`
               }
               line={line}
               top={most}
@@ -191,12 +197,7 @@ function Board({ data }: { data: StandingsBoard }) {
           <p>{teacherSentence(board.measure, teacher)}</p>
         </section>
       ))}
-      <p className={styles.note}>
-        {measureNote[board.measure]}
-        {wide
-          ? ` ${teachers.length ? "Every student" : "Everyone"} on this board has a made-up name. Yours is ${you.name}.`
-          : ""}
-      </p>
+      <p className={styles.note}>{measureNote[board.measure]}</p>
     </>
   );
 }
@@ -210,57 +211,59 @@ const gradeWord = (grade: number) =>
 /** `/standings`: for a student whose class turned it on, and never during a
  * problem. The top ten and your own line. */
 export function StandingsScreen() {
-  const { data: session } = useQuery(sessionOptions);
-  const search = useSearch({ from: "/standings" });
-  const boards = useQuery(standingsBoardsOptions(session ?? null));
+  const session = useSessionOrNull();
+  // Which class's board: this screen's view (view-store.ts), never the address.
+  const [view, setView] = useScreenView<{ class: string }>();
+  const boards = useQuery(standingsBoardsOptions(session));
   const list = boards.data?.boards ?? [];
   const chosen =
-    list.find((entry) => entry.classId === search.class) ?? list[0] ?? null;
+    list.find((entry) => entry.classId === view.class) ?? list[0] ?? null;
   const board = useQuery({
     ...standingsBoardOptions(session ?? null, chosen?.classId ?? ""),
     enabled: !!session && !!chosen,
   });
-  if (boards.isSuccess && !list.length)
-    return <Navigate to="/$" params={{ _splat: "practice" }} replace />;
+  // A class that turned standings off: the way on, in place.
+  const off = boards.isSuccess && !list.length;
   const failed = boards.error ?? board.error;
   return (
     <div className={styles.frame}>
       <header className={styles.bar}>
         <NavigationDrawer />
-        <Link to="/" className={styles.brand} aria-label="AMP home">
+        <RootLink className={styles.brand} aria-label="AMP home">
           AMP
-        </Link>
+        </RootLink>
         <span className={styles.spacer} />
+        {/* The menu (the drawer) is the way to practice: no in-page Back. */}
         <StudentSignOut inBar />
-        <Link
-          to="/$"
-          params={{ _splat: "practice" }}
-          className={buttonClass("secondary", styles.back)}
-        >
-          Back to practice
-        </Link>
       </header>
-      <main className={styles.main}>
+      <Page className={styles.main}>
         {list.length > 1 && chosen && (
-          <div className={styles.picker} role="group" aria-label="Which class">
-            {list.map((entry) => (
-              <Link
-                key={entry.classId}
-                to="/standings"
-                search={{ class: entry.classId }}
-                aria-current={
-                  entry.classId === chosen.classId ? "page" : undefined
-                }
-                className={styles.pick}
-              >
-                {entry.className}
-              </Link>
-            ))}
+          <div className={styles.picker}>
+            <Segmented
+              label="Which class"
+              options={list.map((entry) => ({
+                value: entry.classId,
+                label: entry.className,
+              }))}
+              value={chosen.classId}
+              onChange={(id) => setView({ class: id })}
+            />
           </div>
         )}
         {/* One wait, the board's own shape, from the first frame to the
             board: never a loader that turns into a skeleton. */}
-        {board.data ? (
+        {off ? (
+          <div className={styles.problem}>
+            <h1>Standings are off for your class</h1>
+            <Link
+              to="/$"
+              params={{ _splat: "practice" }}
+              className={buttonClass("primary")}
+            >
+              Practice
+            </Link>
+          </div>
+        ) : board.data ? (
           <Board data={board.data} />
         ) : failed ? (
           <div className={styles.problem} role="alert">
@@ -289,7 +292,7 @@ export function StandingsScreen() {
             </ol>
           </div>
         )}
-      </main>
+      </Page>
     </div>
   );
 }

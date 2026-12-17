@@ -52,13 +52,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("a phone gets the square film in its kept mix", () => {
+test("a phone gets the square film, whatever mix of the last film it kept", () => {
   media.matches = true;
   render(<PitchVideo video={pitchFilm} />);
   expect(ratio()).toBe(1);
   expect(player().getAttribute("poster")).toBe(pitchFilm.phone!.poster.url);
   tapPlay();
-  expect(player().src).toMatch(/\/amp-explainer-square-\d+-b\.mp4$/);
+  expect(player().src).toMatch(/\/amp-explainer-square-\d+-a\.mp4$/);
 });
 
 test("a larger screen gets the wide film", () => {
@@ -66,7 +66,7 @@ test("a larger screen gets the wide film", () => {
   expect(ratio()).toBeCloseTo(16 / 9);
   expect(player().getAttribute("poster")).toBe(pitchFilm.poster.url);
   tapPlay();
-  expect(player().src).toMatch(/\/amp-explainer-\d+-b\.mp4$/);
+  expect(player().src).toMatch(/\/amp-explainer-\d+-a\.mp4$/);
 });
 
 test("the framing follows the screen until the tap, then stays", () => {

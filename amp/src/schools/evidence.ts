@@ -1,6 +1,15 @@
+import { touchDemoOfPersonSql } from "./demo/sql.js";
 import type { Pool } from "pg";
 import { z } from "zod";
 import { ACTIVE_STUDENT, activeToday, hashStudentToken } from "./principal.js";
+import {
+  helpEventSchema,
+  helpEventsCte,
+  helpRows,
+  isKnownSkill,
+  MAX_HELP_EVENTS,
+} from "./help-events.js";
+import { liveHeartbeatCte } from "./live/events.js";
 
 /** Evidence read model: rollups written by the `amp_attempts` trigger, level
  * days written by `/batches`, and the student heartbeat. Every read takes a
@@ -14,10 +23,16 @@ export const activitySurfaces = [
   "feedback",
   "map",
   "other",
+  // Help showing over the route: its time is its own (migration 0111).
+  "hint",
+  "video",
+  "example",
 ] as const;
 /** Longest time one heartbeat can claim, and the slack over wall time. */
 export const HEARTBEAT_MAX_MS = 90_000;
 export const HEARTBEAT_SLACK_MS = 5_000;
+/** Ten deltas and twenty help events, with room. */
+export const HEARTBEAT_BODY_LIMIT = 8192;
 
 export const heartbeatSchema = z.strictObject({
   deltas: z
@@ -25,61 +40,156 @@ export const heartbeatSchema = z.strictObject({
       z.strictObject({
         surface: z.enum(activitySurfaces),
         problemId: z.string().min(1).max(160).optional(),
+        /** The lesson's skill when no problem is showing; a skill the
+         * catalog doesn't know counts with none. */
+        skillId: z.string().min(1).max(100).optional(),
         activeMs: z.number().int().min(0).max(HEARTBEAT_MAX_MS),
       }),
     )
     .max(10),
+  /** Help opened since the last heartbeat (`help-events.ts`). */
+  events: z.array(helpEventSchema).max(MAX_HELP_EVENTS).optional(),
 });
+/** The deltas as SQL reads them: a skill only when the catalog knows it. */
+export const heartbeatDeltas = (
+  deltas: z.infer<typeof heartbeatSchema>["deltas"],
+) =>
+  JSON.stringify(
+    deltas.map(({ skillId, ...delta }) =>
+      skillId && isKnownSkill(skillId) ? { ...delta, skillId } : delta,
+    ),
+  );
+/** The deltas' skill: the problem's when it is the learner's, else the one
+ * the delta names. Shared by the student and adult heartbeats. */
+export const CREDITED_SKILL =
+  "COALESCE(i.content->'public'->>'skillId',raw.skill_id,'')";
 
-/** Credits a student's heartbeat in one statement, outside the learner lock.
- * The deltas' total is scaled down to the time since the session was last
- * seen plus five seconds, and to 90 seconds at most. A problem that isn't this
- * learner's counts toward its surface with no skill. Returns false when the
- * token isn't a live student's. */
+/** The heartbeat's crediting, shared by every heartbeat: one statement,
+ * outside the learner lock, whose `live` CTE names the learner it credits
+ * (`learner_id`, `timezone`, `previous`: when time was last credited). The
+ * deltas' total is scaled down to the time since `previous` plus five
+ * seconds, and to 90 seconds at most. A problem that isn't this learner's
+ * counts toward its surface with no skill. Help events ride along
+ * (`helpEventsCte(4)`), and so does a running class session's note of them
+ * (`liveHeartbeatCte(4)`). Parameters: $1 deltas, $2 cap, $3 slack, $4 help
+ * events, then the `live` CTE's own. */
+const HEARTBEAT_CREDIT = `room AS (
+    SELECT LEAST($2::bigint,
+      floor(GREATEST(0,extract(epoch FROM now()-previous))*1000)::bigint+$3::bigint) AS ms FROM live
+  ), raw AS (
+    SELECT d->>'surface' AS surface,d->>'problemId' AS problem_id,d->>'skillId' AS skill_id,(d->>'activeMs')::bigint AS ms
+    FROM jsonb_array_elements($1::jsonb) d
+  ), scale AS (
+    SELECT LEAST(1,room.ms::numeric/NULLIF((SELECT sum(ms) FROM raw),0)) AS factor FROM room
+  ), credited AS (
+    SELECT raw.surface,${CREDITED_SKILL} AS skill_id,
+      floor(raw.ms*COALESCE(scale.factor,1))::bigint AS ms
+    FROM raw CROSS JOIN scale CROSS JOIN live
+    LEFT JOIN amp_instances i ON i.id=raw.problem_id AND i.learner_id=live.learner_id
+  ), written AS (
+    INSERT INTO amp_active_days(learner_id,day,surface,skill_id,active_ms)
+    SELECT live.learner_id,(now() AT TIME ZONE live.timezone)::date,c.surface,c.skill_id,sum(c.ms)
+    FROM credited c CROSS JOIN live WHERE c.ms>0 GROUP BY live.learner_id,live.timezone,c.surface,c.skill_id
+    ON CONFLICT(learner_id,day,surface,skill_id) DO UPDATE SET active_ms=amp_active_days.active_ms+EXCLUDED.active_ms
+  )`;
+
+/** The heartbeat's first four parameters. */
+const heartbeatParams = (body: unknown) => {
+  const { deltas, events } = heartbeatSchema.parse(body);
+  return [
+    heartbeatDeltas(deltas),
+    HEARTBEAT_MAX_MS,
+    HEARTBEAT_SLACK_MS,
+    helpRows(events),
+  ];
+};
+
+/** Credits a student's heartbeat to their session's clock. Returns false
+ * when the token isn't a live student's. */
 export async function recordHeartbeat(
   pool: Pool,
   token: string,
   body: unknown,
 ): Promise<boolean> {
-  const { deltas } = heartbeatSchema.parse(body);
+  const params = heartbeatParams(body);
   if (!/^st_[A-Za-z0-9_-]{43}$/.test(token)) return false;
   const { rows } = await pool.query(
     `WITH live AS (
-       SELECT s.id,s.last_seen_at AS previous,p.learner_id,p.timezone
+       SELECT s.id,s.person_id,s.last_seen_at AS previous,p.learner_id,p.timezone
        FROM amp_student_sessions s
        JOIN amp_people p ON p.id=s.person_id
        JOIN amp_learners l ON l.id=p.learner_id AND l.deleted_at IS NULL
-       WHERE s.token_hash=$1 AND s.revoked_at IS NULL AND s.expires_at>now()
+       WHERE s.token_hash=$5 AND s.revoked_at IS NULL AND s.expires_at>now()
          AND p.deleted_at IS NULL AND ${ACTIVE_STUDENT}
        FOR UPDATE OF s
-     ), room AS (
-       SELECT LEAST($3::bigint,
-         floor(GREATEST(0,extract(epoch FROM now()-previous))*1000)::bigint+$4::bigint) AS ms FROM live
-     ), raw AS (
-       SELECT d->>'surface' AS surface,d->>'problemId' AS problem_id,(d->>'activeMs')::bigint AS ms
-       FROM jsonb_array_elements($2::jsonb) d
-     ), scale AS (
-       SELECT LEAST(1,room.ms::numeric/NULLIF((SELECT sum(ms) FROM raw),0)) AS factor FROM room
-     ), credited AS (
-       SELECT raw.surface,COALESCE(i.content->'public'->>'skillId','') AS skill_id,
-         floor(raw.ms*COALESCE(scale.factor,1))::bigint AS ms
-       FROM raw CROSS JOIN scale CROSS JOIN live
-       LEFT JOIN amp_instances i ON i.id=raw.problem_id AND i.learner_id=live.learner_id
-     ), written AS (
-       INSERT INTO amp_active_days(learner_id,day,surface,skill_id,active_ms)
-       SELECT live.learner_id,(now() AT TIME ZONE live.timezone)::date,c.surface,c.skill_id,sum(c.ms)
-       FROM credited c CROSS JOIN live WHERE c.ms>0 GROUP BY live.learner_id,live.timezone,c.surface,c.skill_id
-       ON CONFLICT(learner_id,day,surface,skill_id) DO UPDATE SET active_ms=amp_active_days.active_ms+EXCLUDED.active_ms
-     ), touched AS (
+     ), ${HEARTBEAT_CREDIT}, touched AS (
        UPDATE amp_student_sessions s SET last_seen_at=now() FROM live WHERE s.id=live.id
-     )
+     ), demo_seen AS (
+       ${touchDemoOfPersonSql("(SELECT person_id FROM live)")}
+     ), ${helpEventsCte(4)}, ${liveHeartbeatCte(4)}
      SELECT count(*)::int AS live FROM live`,
-    [
-      hashStudentToken(token),
-      JSON.stringify(deltas),
-      HEARTBEAT_MAX_MS,
-      HEARTBEAT_SLACK_MS,
-    ],
+    [...params, hashStudentToken(token)],
+  );
+  return rows[0].live === 1;
+}
+
+/** Credits a heartbeat sent on an account's own sign-in to a learner who is
+ * the one signed in: the account's adult, a practice profile of theirs, a
+ * live trial's learner. Each has a clock (`amp_learner_activity`); a
+ * learner's first heartbeat starts it a full heartbeat back, so it can claim
+ * what any later one can.
+ *
+ * A child's time and help are never written here. An adult's sign-in is the
+ * adult: a parent reading a child's page, Pathways, a lesson or a film with
+ * that child chosen is not the child. A child's own come on the child's own
+ * sign-in (`recordHeartbeat`), which a hand-over ("Practice" on a parent's
+ * device) also is. So a heartbeat naming one of the account's children is
+ * answered and nothing is written: an older client that still sends it
+ * can't change a child's record.
+ *
+ * False when the account has no such learner. The caller has checked
+ * consent. */
+export async function recordLearnerActivity(
+  pool: Pool,
+  accountId: string,
+  learnerId: string,
+  body: unknown,
+): Promise<boolean> {
+  const params = heartbeatParams(body);
+  /** Learner `$<id>` of account `$<account>`, live. */
+  const theirs = (id: number, account: number) =>
+    `l.id=$${id} AND l.account_id=$${account} AND l.deleted_at IS NULL
+     AND (l.account_id NOT LIKE 'trial:%' OR EXISTS (SELECT 1 FROM amp_trials t
+       WHERE t.learner_id=l.id AND t.adopted_at IS NULL AND t.expires_at>now()))`;
+  const [mine] = (
+    await pool.query<{ own: boolean }>(
+      `WITH mine AS (
+         -- Their own: the adult or a practice profile of theirs (adult
+         -- learners both), or a trial's learner, who has no adult's sign-in.
+         SELECT l.id,(l.adult OR l.account_id LIKE 'trial:%') AS own
+         FROM amp_learners l WHERE ${theirs(1, 2)}
+       ), started AS (
+         INSERT INTO amp_learner_activity(learner_id,seen_at)
+         SELECT id,now()-make_interval(secs=>$3/1000.0) FROM mine WHERE own
+         ON CONFLICT(learner_id) DO NOTHING
+       )
+       SELECT own FROM mine`,
+      [learnerId, accountId, HEARTBEAT_MAX_MS],
+    )
+  ).rows;
+  if (!mine) return false;
+  if (!mine.own) return true;
+  const { rows } = await pool.query(
+    `WITH live AS (
+       SELECT l.id AS learner_id,amp_learner_zone(l.id) AS timezone,a.seen_at AS previous
+       FROM amp_learners l JOIN amp_learner_activity a ON a.learner_id=l.id
+       WHERE ${theirs(5, 6)}
+       FOR UPDATE OF a
+     ), ${HEARTBEAT_CREDIT}, touched AS (
+       UPDATE amp_learner_activity a SET seen_at=now() FROM live WHERE a.learner_id=live.learner_id
+     ), ${helpEventsCte(4)}, ${liveHeartbeatCte(4)}
+     SELECT count(*)::int AS live FROM live`,
+    [...params, learnerId, accountId],
   );
   return rows[0].live === 1;
 }
@@ -228,6 +338,8 @@ export type LevelEstimate = {
   sd: number;
   answered: number;
   independent: number;
+  low?: number;
+  high?: number;
 };
 export type LevelDay = {
   personId: string;
@@ -237,7 +349,12 @@ export type LevelDay = {
   strands: Record<string, LevelEstimate>;
 };
 /** Each rostered student's level on the latest day at or before `on`, or the
- * latest stored when `on` is omitted. Students with none stored are absent. */
+ * latest stored when `on` is omitted. A day stored before any answer (a
+ * batch served, nothing answered yet) is not a level: it is skipped, so a
+ * student with no answers is absent, as one with none stored is (Q-201).
+ * A practice-level reset starts the level again: the days before the last
+ * reset by then are history, not where the learner is, so until they
+ * answer again they are absent too (server/practice-settings.ts). */
 export async function levels(
   pool: Pool,
   roster: RosterMember[],
@@ -246,11 +363,18 @@ export async function levels(
   if (!roster.length) return [];
   const rows = (
     await pool.query(
-      `SELECT DISTINCT ON (r.person_id) r.person_id AS "personId",d.day::text AS day,
+      `SELECT r.person_id AS "personId",d.day::text AS day,
          d.policy_version AS "policyVersion",d.frontier
        FROM unnest($3::uuid[],$1::text[]) AS r(person_id,learner_id)
-       JOIN amp_level_days d ON d.learner_id=r.learner_id AND ($2::date IS NULL OR d.day<=$2::date)
-       ORDER BY r.person_id,d.day DESC`,
+       CROSS JOIN LATERAL (SELECT day,policy_version,frontier FROM amp_level_days
+         WHERE learner_id=r.learner_id AND ($2::date IS NULL OR day<=$2::date)
+           AND (overall_answered IS NULL OR overall_answered>0)
+           AND day>=COALESCE((SELECT max((c.created_at AT TIME ZONE amp_learner_zone(c.learner_id))::date)
+             FROM amp_practice_changes c WHERE c.learner_id=r.learner_id AND c.change->>'kind'='reset'
+               AND ($2::date IS NULL OR (c.created_at AT TIME ZONE amp_learner_zone(c.learner_id))::date<=$2::date)),
+             '-infinity'::date)
+         ORDER BY day DESC LIMIT 1) d
+       ORDER BY r.person_id`,
       [
         roster.map((m) => m.learnerId),
         on ?? null,

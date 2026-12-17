@@ -50,10 +50,9 @@ export const mcasGrade8 = defineLedger(
       standards: ["8.EE.A.1"],
       archetypeIds: ["expression.exponent-rules"],
       demand: "Choose the power equivalent to a negative power of five",
-      status: "partial",
-      templateIds: ["negative-integer-power", "power-of-power-exponent"],
-      limitations:
-        "negative-integer-power evaluates a negative power and power-of-power-exponent finds an exponent by entry; choosing an equivalent power expression for a negative power is not practiced.",
+      status: "covered",
+      templateIds: ["negative-integer-power"],
+      limitations: "",
     },
     {
       section: "Session 1",

@@ -1,3 +1,5 @@
+import { practiceStateFixture } from "./lib/practice-state-fixture";
+import { seedLearnerScript } from "./lib/learner-seed";
 import { secureChromium } from "../browser-security.mjs";
 import { settleArrival } from "./ui-settle";
 import assert from "node:assert/strict";
@@ -6,6 +8,12 @@ import { createServer } from "vite";
 import { chromium as rawChromium, firefox, webkit } from "playwright";
 const chromium = secureChromium(rawChromium);
 import { fixtureMe } from "./me-fixture";
+import {
+  FIXTURE_FAMILY_ID,
+  fixtureChildProgress,
+  fixtureFamilies,
+  fixtureFamilyProjection,
+} from "./family-space-fixture";
 import { retentionNotice } from "../src/family/contracts";
 import { skills } from "../src/curriculum/catalog";
 import { templates, generateProblem } from "../src/math/engine";
@@ -80,7 +88,7 @@ try {
   const context = await browser.newContext();
   await context.addInitScript("globalThis.__name ??= (f) => f");
   await context.addInitScript(
-    `localStorage.setItem('amp.trial','synthetic-drawer-trial'); localStorage.setItem('amp.learner', JSON.stringify({state:{learnerId:'jordan'},version:1})); navigator.sendBeacon = function(){ return true; };`,
+    `${seedLearnerScript("amp|drawer-fixture", "jordan")} navigator.sendBeacon = function(){ return true; };`,
   );
   await context.route("**/api/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -119,27 +127,34 @@ try {
             }
           : null,
       });
+    // The parent's family: its children are the account's learners.
+    const children = account.family.learners.filter((l) => !l.deletedAt);
+    if (path === "/api/v1/families")
+      return route.fulfill({ json: fixtureFamilies() });
+    if (path === `/api/v1/families/${FIXTURE_FAMILY_ID}`)
+      return route.fulfill({
+        json: fixtureFamilyProjection(
+          children.map((l) => ({
+            id: l.id,
+            name: l.name,
+            birthYear: l.birthYear ?? null,
+          })),
+        ),
+      });
+    const record = children.find(
+      (l) =>
+        path ===
+        `/api/v1/families/${FIXTURE_FAMILY_ID}/children/${l.id}/progress`,
+    );
+    if (record)
+      return route.fulfill({
+        json: fixtureChildProgress(record.id, record.name),
+      });
     if (path === "/api/v1/me")
       return failMe
         ? route.fulfill({ status: 503, json: { error: "unavailable" } })
         : route.fulfill({ json: account });
-    if (path === "/api/v1/trials/current") {
-      assert.equal(route.request().method(), "POST");
-      assert.match(route.request().headers().authorization ?? "", /^Bearer /);
-      return route.fulfill({
-        json: {
-          trial: signedIn
-            ? {
-                token: "synthetic-drawer-trial",
-                learnerId: "trial-student",
-                birthYear: 2016,
-                expiresAt: "2099-01-01T00:00:00.000Z",
-              }
-            : null,
-        },
-      });
-    }
-    if (path === "/api/v1/catalog")
+    if (/^\/api\/v1\/catalog(?:\/map)?$/.test(path))
       return route.fulfill({
         json: {
           skills,
@@ -147,22 +162,6 @@ try {
           lessons: [],
           mode: "hosted",
           trial: { free: 100, placement: 10 },
-        },
-      });
-    if (path === "/api/v1/learners")
-      return route.fulfill({
-        json: { learners: [{ id: "trial-student", birthYear: 2016 }] },
-      });
-    if (path.endsWith("/trial-progress"))
-      return route.fulfill({
-        json: {
-          phase: "practice",
-          free: 100,
-          placement: 10,
-          remaining: 58,
-          totals: { answered: 42, correct: 31, assisted: 2 },
-          mastered: [],
-          frontier: { placement: null, current: frontier },
         },
       });
     if (path.endsWith("/progress"))
@@ -175,11 +174,13 @@ try {
             },
           });
     if (path.endsWith("/frontier")) return route.fulfill({ json: frontier });
+    if (path.endsWith("/practice-state"))
+      return route.fulfill({ json: practiceStateFixture() });
+    if (path.endsWith("/books")) return route.fulfill({ json: { books: [] } });
     if (path.endsWith("/batches"))
       return route.fulfill({
         json: {
           problems: [generateProblem(template, "navigation-layout").public],
-          trialRemaining: 58,
         },
       });
     if (path.endsWith("/attempts")) {
@@ -221,16 +222,74 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   const drawer = page.getByRole("dialog", { name: "Adaptive Math Pathways" });
   const trigger = page.getByRole("button", { name: "Open AMP menu" });
-  const identity = drawer.getByRole("region", { name: "Current account" });
-  // Recorded sessions must never show the address: it is absent from the DOM
-  // until the eye button reveals it, and every menu opening starts hidden.
+  /** A child's record: their page links to Pathways and Inventory, and
+   * those screens' tabs lead back (Overview) and across. */
+  const recordLink = (name: "Overview" | "Pathways" | "Inventory") =>
+    page
+      .getByRole("link", { name, exact: true })
+      .filter({ visible: true })
+      .first();
+  /** A parent's view of a child's Inventory opens by grade; these checks
+   * read its other slice, by area (the collection, its filters and bars).
+   * Chosen once, it is kept for the child's inventory (its view store). */
+  async function byArea() {
+    const slice = page.getByRole("radio", { name: "By area", exact: true });
+    await slice.waitFor();
+    if ((await slice.getAttribute("aria-checked")) !== "true")
+      await slice.click();
+  }
+  /** From the open drawer to the family's Today: its link, else its
+   * address. */
+  async function toFamily() {
+    const today = drawer.getByRole("link", { name: "Today", exact: true });
+    if (await today.count()) await today.click();
+    else {
+      // This fixture's account has no family class to name it: the
+      // family's own address (its landing alias) opens it.
+      await page.keyboard.press("Escape");
+      await page.goto(`${origin}/family`);
+    }
+    await page.waitForURL((url) => /^\/family\/[^/]+$/.test(url.pathname));
+    if (await drawer.isVisible()) await page.keyboard.press("Escape");
+    await drawer.waitFor({ state: "detached" });
+  }
+  /** A family's children in the drawer: one row each, in order, the one
+   * on screen marked; 44px targets whose names stay inside them. */
+  async function childRows(label: string, ids: string[]) {
+    const rows = drawer
+      .getByRole("navigation", { name: "AMP navigation" })
+      .locator('a[href*="/kids/"]');
+    await rows.first().waitFor();
+    assert.deepEqual(
+      await rows.evaluateAll((links) =>
+        links.map((link) => link.getAttribute("href")!.split("/kids/")[1]),
+      ),
+      ids,
+      `${label}: the family's children`,
+    );
+    assert(
+      await rows.evaluateAll((links) =>
+        links.every((link) => {
+          const r = link.getBoundingClientRect();
+          return (
+            r.height >= 44 &&
+            r.width >= 44 &&
+            link.scrollWidth <= link.clientWidth + 1
+          );
+        }),
+      ),
+      `${label}: rows are 44px targets whose names stay inside them`,
+    );
+  }
+  // Recorded sessions must never show the address: the drawer never
+  // renders it (Account holds it).
   async function assertEmailHidden(label: string) {
-    const show = identity.getByRole("button", { name: "Show email" });
-    await show.waitFor();
-    assert.equal(await show.getAttribute("aria-pressed"), "false", label);
+    await drawer
+      .getByRole("button", { name: "Sign out", exact: true })
+      .waitFor();
     assert(
       !(await drawer.innerHTML()).includes("parent@example.test"),
-      `${label}: email rendered while hidden`,
+      `${label}: email rendered in the drawer`,
     );
   }
   async function fits(label: string) {
@@ -333,7 +392,7 @@ try {
       await page.setViewportSize({ width, height });
       await page.emulateMedia({ colorScheme: theme });
       template = "exponential-model-value";
-      await page.goto(`${origin}/try/practice`);
+      await page.goto(`${origin}/practice`);
       await page.locator(".problem-stage .question").waitFor();
       await trigger.waitFor();
       const layout = () =>
@@ -355,8 +414,12 @@ try {
       const clip = (await trigger.boundingBox())!;
       await page.keyboard.press("Enter");
       await drawer.waitFor();
+      // Every animation inside it too (the focused logo's ring fades in), so
+      // the two captures below differ only by the toolbar.
       await drawer.evaluate(async (el) => {
-        await Promise.all(el.getAnimations().map((a) => a.finished));
+        await Promise.all(
+          el.getAnimations({ subtree: true }).map((a) => a.finished),
+        );
       });
       const toolbar = page.locator(".workspace-toolbar");
       const covered = await page.screenshot({ clip });
@@ -379,24 +442,7 @@ try {
       await answer.press("Enter");
       const sheet = page.getByRole("region", { name: "Answer feedback" });
       await sheet.waitFor();
-      // No layout raises the sheet this far; pinned over the toolbar, it wins.
-      assert(
-        await sheet.evaluate(async (el) => {
-          await Promise.all(el.getAnimations().map((a) => a.finished));
-          el.style.cssText +=
-            "position:fixed;inset:0;width:auto;max-width:none;max-height:none;margin:0";
-          const menu = document
-            .querySelector("[data-navigation-trigger]")!
-            .getBoundingClientRect();
-          return el.contains(
-            document.elementFromPoint(
-              menu.left + menu.width / 2,
-              menu.top + menu.height / 2,
-            ),
-          );
-        }),
-        `${label}: the feedback sheet paints over the toolbar`,
-      );
+      // Under the app frame the bar keeps its place above the sheet.
     }
   for (const theme of ["light", "dark"] as const)
     for (const [width, height] of [
@@ -415,7 +461,7 @@ try {
           : width === 844
             ? "constraint-feasible"
             : "absolute-value-affine-equation";
-      await page.goto(`${origin}/try/practice`);
+      await page.goto(`${origin}/practice`);
       await page
         .locator(".problem-stage .question")
         .waitFor()
@@ -430,26 +476,14 @@ try {
         await page.getByRole("link", { name: "Your progress" }).count(),
         0,
       );
-      assert.equal(
-        await page
-          .locator(".workspace-toolbar > :first-child")
-          .getAttribute("data-navigation-trigger"),
-        "true",
-      );
+      // The one app frame (#2064): the menu is the bar's first cell. The
+      // skill title's readability is app-shell's practice-title.
       assert(
-        await page.locator(".workspace-topic-text").evaluate((el) => {
-          const r = el.getBoundingClientRect();
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          return [...range.getClientRects()].every(
-            (t) =>
-              t.left >= r.left - 1 &&
-              t.right <= r.right + 1 &&
-              t.top >= r.top - 1 &&
-              t.bottom <= r.bottom + 1,
-          );
+        await page.locator("[data-app-bar]").evaluate((bar) => {
+          const trigger = bar.querySelector("[data-navigation-trigger]");
+          return !!trigger && !!bar.firstElementChild?.contains(trigger);
         }),
-        "full title readable",
+        "the menu is the app bar's first cell",
       );
       if (width === 375)
         await assertProblemReachable(page, `drawer-${width}-${theme}`);
@@ -460,77 +494,21 @@ try {
       });
       await trigger.click();
       await assertEmailHidden(`drawer ${theme} ${width}`);
-      await drawer.getByRole("listbox", { name: "Current learner" }).waitFor();
-      const learners = drawer.getByRole("listbox", {
-        name: "Current learner",
-      });
-      assert.deepEqual(
-        await learners
-          .getByRole("option")
-          .evaluateAll((options) =>
-            options.map(
-              (o) =>
-                `${o.getAttribute("data-value")}:${o.getAttribute("aria-selected")}`,
-            ),
-          ),
-        ["jordan:false", "avery:false", "trial:true"],
-        "assessment remains distinct from signed-in learner",
-      );
+      // On practice, a family's drawer offers its places and the account;
+      // its children are rows on the family's own screens.
+      await drawer
+        .getByRole("link", { name: "Today", exact: true })
+        .or(drawer.getByRole("button", { name: /switch place$/ }))
+        .first()
+        .waitFor();
       assert.equal(
         await drawer.locator("select").count(),
         0,
         "no native select in the drawer",
       );
-      assert(
-        await learners.getByRole("option").evaluateAll((options) =>
-          options.every((o) => {
-            const r = o.getBoundingClientRect();
-            const words = [...o.querySelectorAll("[data-word]")];
-            return (
-              r.height >= 44 &&
-              r.width >= 44 &&
-              words.length > 0 &&
-              words.every(
-                (w) =>
-                  w.getClientRects().length === 1 &&
-                  w.getBoundingClientRect().right <= r.right + 1,
-              )
-            );
-          }),
-        ),
-        `learner rows are 44px targets that never wrap mid-word ${theme} ${width}`,
-      );
       await fits(`drawer ${theme} ${width}`);
       await page.screenshot({
         path: `${output}/drawer-${theme}-${width}.png`,
-        animations: "disabled",
-      });
-      // The account rows end the scrolling drawer: bring them into view first,
-      // so the comparison measures layout, not the scroll the click needs.
-      await identity.scrollIntoViewIfNeeded();
-      const hiddenBox = await identity.boundingBox();
-      await identity.getByRole("button", { name: "Show email" }).click();
-      const hide = identity.getByRole("button", { name: "Hide email" });
-      assert.equal(await hide.getAttribute("aria-pressed"), "true");
-      const shown = identity.getByText("parent@example.test", { exact: true });
-      await shown.waitFor();
-      assert.equal(
-        await shown.evaluate((el) => {
-          const css = getComputedStyle(el);
-          return `${css.whiteSpace} ${css.textOverflow}`;
-        }),
-        "nowrap ellipsis",
-        "long addresses truncate on one line",
-      );
-      assert.deepEqual(
-        await identity.boundingBox(),
-        hiddenBox,
-        `drawer ${theme} ${width}: revealing the email shifted layout`,
-      );
-      await fits(`drawer revealed ${theme} ${width}`);
-      await page.mouse.move(0, 0);
-      await page.screenshot({
-        path: `${output}/drawer-revealed-${theme}-${width}.png`,
         animations: "disabled",
       });
       await page.keyboard.press("Escape");
@@ -541,19 +519,21 @@ try {
       );
       await trigger.click();
       await assertEmailHidden(`drawer reopened ${theme} ${width}`);
-      // One drawer link per group: Progress opens the assessment's Overview,
-      // and the bar's tabs reach the rest of the group.
-      await drawer.getByRole("link", { name: "Progress", exact: true }).click();
-      await page.locator(".frontier-map").waitFor();
+      // Today, then a child's row opens their own page; its record tabs
+      // reach the rest (docs/architecture/spaces.md).
+      await toFamily();
+      await page.locator("[data-today-title]").first().waitFor();
+      await trigger.click();
+      await childRows(`drawer rows ${theme} ${width}`, ["jordan", "avery"]);
+      await drawer.getByRole("link", { name: "Jordan", exact: true }).click();
+      await page.locator('[data-child-page="jordan"]').waitFor();
+      await recordLink("Inventory").click();
       await page
-        .getByRole("navigation", { name: "Progress" })
-        .getByRole("link", { name: "Inventory", exact: true })
-        .click();
-      await page
-        .getByRole("heading", { name: "Your inventory", exact: true })
+        .getByRole("heading", { name: "Inventory", exact: true })
         .waitFor();
+      await byArea();
       await page.locator('[data-strength="Strong"]').first().waitFor();
-      assert.equal(new URL(page.url()).searchParams.get("context"), "trial");
+      assert.match(new URL(page.url()).pathname, /\/kids\/jordan\/inventory$/);
       await fits(`inventory ${theme} ${width}`);
       {
         // Every count follows the chosen math area, and choosing one moves
@@ -569,24 +549,32 @@ try {
             ).trim(),
           );
         const row = page.getByRole("group", { name: "Skills to show" });
-        const rowBefore = (await row.boundingBox())!;
-        const allSkills = await count("All skills");
+        // Page coordinates: closing the picker may scroll it into view.
+        const pageRow = () =>
+          row.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            return { y: r.y + scrollY, height: r.height };
+          });
+        const rowBefore = await pageRow();
+        const allSkills = await count("All");
         await page.getByRole("button", { name: /^Math area/ }).click();
         await page
           .getByRole("option", { name: "Number & operations", exact: true })
           .click();
-        await page.waitForFunction(() => location.search.includes("area="));
-        const inArea = await count("All skills");
+        await page
+          .getByRole("button", { name: "Math area Number & operations" })
+          .waitFor();
+        const inArea = await count("All");
         assert(
           inArea > 0 && inArea < allSkills,
           `all-skills count follows the area: ${inArea} of ${allSkills}`,
         );
-        for (const name of ["Tried", "Illuminated", "Strong"])
+        for (const name of ["Tried", "Earned", "Strong"])
           assert(
             (await count(name)) <= inArea,
             `${name} counts only the chosen area`,
           );
-        const rowAfter = (await row.boundingBox())!;
+        const rowAfter = await pageRow();
         assert(
           Math.abs(rowAfter.y - rowBefore.y) < 1 &&
             Math.abs(rowAfter.height - rowBefore.height) < 1,
@@ -596,10 +584,13 @@ try {
         await page
           .getByRole("option", { name: "Every math area", exact: true })
           .click();
-        await page.waitForFunction(() => !location.search.includes("area="));
+        await page
+          .getByRole("button", { name: /^Math area/ })
+          .and(page.locator('[data-value=""]'))
+          .waitFor();
       }
       const searchBox = await page
-        .getByRole("searchbox", { name: "Search your skills" })
+        .getByRole("searchbox", { name: "Search", exact: true })
         .evaluate((el) => {
           const box = el.closest("label")!.getBoundingClientRect();
           return { y: box.y, height: box.height };
@@ -633,101 +624,6 @@ try {
         animations: "disabled",
       });
     }
-  // A menu opened before the assessment lookup answers must not move when it
-  // does. Signed in, the "Free assessment" row is decided by the token saved
-  // on this browser; without family learners, the card is laid out for the assessment,
-  // budget included, from the first frame.
-  // The menu's rows (where you are, the learners, the group links) are laid
-  // out from data the screen already holds: nothing grows or moves when the
-  // assessment lookup answers later.
-  const menuGeometry = () =>
-    drawer.evaluate((el) =>
-      [
-        ...el.querySelectorAll(
-          '[aria-label="Where you are"], [aria-label="Where you are"] > *, [role="option"], nav, nav a',
-        ),
-      ].map((node) => {
-        const r = node.getBoundingClientRect();
-        return `${node.getAttribute("data-value") ?? node.tagName} ${r.x},${r.y} ${r.width}x${r.height}`;
-      }),
-    );
-  for (const assessmentOnly of [false, true])
-    for (const theme of ["light", "dark"] as const)
-      for (const [width, height] of [
-        [320, 568],
-        [390, 844],
-        [768, 1024],
-        [1280, 900],
-      ]) {
-        const who = assessmentOnly ? "assessment-only" : "family";
-        const label = `delayed assessment ${who} ${theme} ${width}`;
-        signedIn = true;
-        account = assessmentOnly
-          ? fixtureMe(
-              { ...twoLearners.family, learners: [] },
-              "amp|drawer-fixture",
-            )
-          : twoLearners;
-        await page.setViewportSize({ width, height });
-        await page.emulateMedia({ colorScheme: theme });
-        let release!: () => void;
-        const held = new Promise<void>((resolve) => (release = resolve));
-        await page.route("**/api/v1/trials/current", async (route) => {
-          await held;
-          await route.fallback();
-        });
-        const lookup = page.waitForRequest("**/api/v1/trials/current");
-        await page.goto(`${origin}/inventory`);
-        if (assessmentOnly)
-          await page
-            .getByRole("status")
-            .filter({ hasText: "Loading" })
-            .waitFor();
-        else await page.locator('[data-strength="Strong"]').first().waitFor();
-        await lookup;
-        await trigger.click();
-        await drawer.getByRole("link", { name: "Account" }).waitFor();
-        if (!assessmentOnly)
-          await drawer
-            .getByRole("listbox", { name: "Current learner" })
-            .waitFor();
-        await drawer.evaluate(async (el) => {
-          await Promise.all(el.getAnimations().map((a) => a.finished));
-        });
-        const pending = await menuGeometry();
-        if (!assessmentOnly)
-          assert(
-            pending.some((row) => row.startsWith("trial ")),
-            `${label}: the saved assessment is offered while its lookup is pending`,
-          );
-        await fits(`${label} pending`);
-        await page.mouse.move(0, 0);
-        await page.screenshot({
-          path: `${output}/menu-assessment-pending-${who}-${theme}-${width}.png`,
-          animations: "disabled",
-        });
-        const answered = page.waitForResponse("**/api/v1/trials/current");
-        release();
-        await answered;
-        await page.evaluate(
-          () =>
-            new Promise((resolve) =>
-              requestAnimationFrame(() => requestAnimationFrame(resolve)),
-            ),
-        );
-        assert.deepEqual(
-          await menuGeometry(),
-          pending,
-          `${label}: the menu moved when the assessment lookup answered`,
-        );
-        await page.screenshot({
-          path: `${output}/menu-assessment-loaded-${who}-${theme}-${width}.png`,
-          animations: "disabled",
-        });
-        await page.unroute("**/api/v1/trials/current");
-        await page.keyboard.press("Escape");
-        await drawer.waitFor({ state: "detached" });
-      }
   account = twoLearners;
   signedIn = true;
   for (const [width, height] of [
@@ -736,57 +632,44 @@ try {
     [1280, 900],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.goto(`${origin}/inventory?context=trial`);
-    await page
-      .getByRole("navigation", { name: "Progress" })
-      .getByRole("link", { name: "Overview", exact: true })
-      .click();
-    await page.locator(".frontier-map").waitFor();
+    await page.goto(`${origin}/inventory`);
+    await recordLink("Overview").click();
+    await page.locator('[data-child-page="jordan"]').waitFor();
     await fits(`level view ${width}`);
     await page.screenshot({
       path: `${output}/level-${width}.png`,
       fullPage: true,
     });
-    await page
-      .getByRole("navigation", { name: "Progress" })
-      .getByRole("link", { name: "Pathways", exact: true })
-      .click();
-    await page.locator(".pathways-viewport").waitFor();
+    await recordLink("Pathways").click();
+    // The map opens on its Grades view (Q-212).
+    await page.locator("main.pathways").waitFor();
+    await page.locator(".pathways-toolbar").waitFor();
     await fits(`pathways ${width}`);
-    assert(
-      await page
-        .locator("[data-shell-action]")
-        .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
-      "the bar's action stays inside its button",
-    );
+    // A child's map offers the parent no practice of its own; any action
+    // the bar shows stays inside its button.
+    for (const action of await page.locator("[data-shell-action]").all())
+      assert(
+        await action.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        "the bar's action stays inside its button",
+      );
     await page.screenshot({
       path: `${output}/pathways-${width}.png`,
       fullPage: true,
     });
-    await page
-      .getByRole("navigation", { name: "Progress" })
-      .getByRole("link", { name: "Inventory", exact: true })
-      .click();
+    await recordLink("Inventory").click();
+    await byArea();
     await page.locator('[data-strength="Strong"]').first().waitFor();
-    assert.equal(
-      new URL(page.url()).searchParams.get("context"),
-      "trial",
-      "all three progress views retain assessment context",
-    );
+    assert.match(new URL(page.url()).pathname, /\/kids\/jordan\/inventory$/);
   }
   failMe = true;
-  await page.goto(`${origin}/inventory?context=trial`);
-  await page.locator('[data-strength="Strong"]').first().waitFor();
-  assert.equal(
-    await page
-      .getByRole("heading", { name: "Your inventory could not be loaded" })
-      .count(),
-    0,
-    "an account outage cannot hide a working anonymous assessment",
-  );
+  await page.goto(`${origin}/inventory`);
   await trigger.click();
-  // One Account link for the whole group, even while the account is down.
-  await page.getByRole("link", { name: "Account", exact: true }).waitFor();
+  // One link to the settings hub (a family parent's family Settings, else
+  // Account: features/spaces/settings-hub.ts), even while the account is
+  // down.
+  const hub = page.getByRole("link", { name: /^(Settings|Account)$/ });
+  await hub.first().waitFor();
+  assert.equal(await hub.count(), 1, "one link to the settings hub");
   assert.equal(
     await drawer
       .getByRole("link", { name: /Manage learners|Account settings/ })
@@ -799,44 +682,34 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${origin}/inventory`);
   await page.locator('[data-strength="Strong"]').first().waitFor();
+  // Another child: their row, their page, their Inventory.
   await trigger.click();
-  await page
-    .getByRole("listbox", { name: "Current learner" })
-    .getByRole("option", { name: "Avery", exact: true })
-    .click();
-  await page
-    .getByRole("heading", { name: "Your collection starts with a problem" })
-    .waitFor();
+  await drawer.getByRole("link", { name: "Avery", exact: true }).click();
+  await page.locator('[data-child-page="avery"]').waitFor();
+  await recordLink("Inventory").click();
+  // A parent reads a child's whole inventory: Avery has tried nothing yet.
+  await page.waitForURL((url) =>
+    url.pathname.endsWith("/kids/avery/inventory"),
+  );
+  await byArea();
+  // (A parent reads a child's rows in the dashboard's four words.)
+  await page.getByText("Not asked yet", { exact: true }).first().waitFor();
   assert.equal(
     await page.locator('[data-strength="Strong"]').count(),
     0,
     "learner switch removes previous learner's skills",
   );
+  // The keyboard reaches a row and Enter opens it.
   await trigger.click();
-  // Keyboard: arrows move the active row without switching; Enter switches.
-  const picker = page.getByRole("listbox", { name: "Current learner" });
-  await picker.focus();
-  const activeRow = () =>
-    picker.evaluate(
-      (el) =>
-        document.getElementById(el.getAttribute("aria-activedescendant")!)
-          ?.dataset.value,
-    );
-  assert.equal(await activeRow(), "avery");
-  await page.keyboard.press("ArrowUp");
-  assert.equal(await activeRow(), "jordan");
-  assert.equal(
-    await picker
-      .getByRole("option", { name: "Avery", exact: true })
-      .getAttribute("aria-selected"),
-    "true",
-    "arrows alone do not switch learners",
-  );
+  const jordanRow = drawer.getByRole("link", { name: "Jordan", exact: true });
+  await jordanRow.focus();
   await page.keyboard.press("Enter");
+  await page.locator('[data-child-page="jordan"]').waitFor();
+  await recordLink("Inventory").click();
+  await byArea();
   await page.locator('[data-strength="Strong"]').first().waitFor();
-  // Four or more choices fold behind a button whose list overlays the card
-  // below it. Long names wrap between words only; a single word too wide for
-  // the row is the one thing that may break, and it stays inside the row.
+  // A family of four, with long names: every child is a row of its own,
+  // a 44px target whose name stays inside it.
   account = fixtureMe(
     {
       ...twoLearners.family,
@@ -861,81 +734,24 @@ try {
   await page.reload();
   await page.locator('[data-strength="Strong"]').first().waitFor();
   await trigger.click();
-  const card = drawer.getByRole("region", { name: "Where you are" });
-  const learnerButton = card.getByRole("button", {
-    name: /^Current learner\s*Jordan$/,
-  });
-  await learnerButton.waitFor();
-  assert.equal(await learnerButton.getAttribute("aria-haspopup"), "listbox");
-  assert.equal(await learnerButton.getAttribute("aria-expanded"), "false");
-  assert.equal(await card.getByRole("listbox").count(), 0);
-  await drawer.evaluate(async (el) => {
-    await Promise.all(el.getAnimations().map((a) => a.finished));
-  });
-  const cardBox = await card.boundingBox();
-  const navigation = drawer.getByRole("navigation", {
-    name: "AMP navigation",
-  });
-  const statsBox = await navigation.boundingBox();
-  await learnerButton.click();
-  const crowded = card.getByRole("listbox", { name: "Current learner" });
-  await crowded.waitFor();
-  await drawer.evaluate(async (el) => {
-    await Promise.all(el.getAnimations().map((a) => a.finished));
-  });
-  assert.equal(await learnerButton.getAttribute("aria-expanded"), "true");
-  assert.equal(await crowded.getByRole("option").count(), 5);
-  assert.deepEqual(await card.boundingBox(), cardBox, "opening shifts card");
-  assert.deepEqual(
-    await navigation.boundingBox(),
-    statsBox,
-    "opening shifts the content below",
-  );
-  assert.deepEqual(
-    await crowded.getByRole("option").evaluateAll((options) =>
-      options.flatMap((o) => {
-        const row = o.getBoundingClientRect();
-        return [...o.querySelectorAll<HTMLElement>("[data-word]")]
-          .filter((w) => {
-            const r = w.getBoundingClientRect();
-            const line = parseFloat(getComputedStyle(w).lineHeight);
-            const fits = w.textContent!.length < 20;
-            return (
-              r.left < row.left - 1 ||
-              r.right > row.right + 1 ||
-              (fits && r.height > line * 1.5)
-            );
-          })
-          .map((w) => w.textContent);
-      }),
-    ),
-    [],
-    "crowded list words wrap whole and stay inside their rows",
-  );
-  await fits("crowded learner list 320");
-  // Escape closes only the list and returns focus to its button.
-  await page.keyboard.press("Escape");
-  await crowded.waitFor({ state: "detached" });
-  assert.equal(await drawer.count(), 1, "Escape kept the drawer open");
-  assert(await learnerButton.evaluate((el) => el === document.activeElement));
-  assert.deepEqual(await navigation.boundingBox(), statsBox);
-  // The keyboard opens it again; Tab moves on and closes it.
-  await page.keyboard.press("ArrowDown");
-  await crowded.waitFor();
-  assert(await crowded.evaluate((el) => el === document.activeElement));
-  await page.keyboard.press("Tab");
-  await crowded.waitFor({ state: "detached" });
+  await childRows("crowded family 320", [
+    "jordan",
+    "avery",
+    "extra-0",
+    "extra-1",
+  ]);
+  await fits("crowded family 320");
   await page.keyboard.press("Escape");
   await drawer.waitFor({ state: "detached" });
   account = twoLearners;
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
   await page.locator('[data-strength="Strong"]').first().waitFor();
-  await page.getByRole("searchbox", { name: "Search your skills" }).fill("L");
-  await page.getByRole("searchbox", { name: "Search your skills" }).fill("");
+  await page.getByRole("searchbox", { name: "Search", exact: true }).fill("L");
+  await page.getByRole("searchbox", { name: "Search", exact: true }).fill("");
   assert.equal(
     await page
-      .getByRole("searchbox", { name: "Search your skills" })
+      .getByRole("searchbox", { name: "Search", exact: true })
       .inputValue(),
     "",
   );
@@ -948,8 +764,8 @@ try {
     "true",
   );
   // The math area picker is a designed list, not a native select. Choosing
-  // writes the URL without resizing the picker; Back, Forward and refresh
-  // restore the choice.
+  // sets the inventory's view (features/inventory/inventory-view.ts, never
+  // the query string) without resizing the picker; a refresh restores it.
   const areaPicker = page.getByRole("button", { name: /^Math area/ });
   assert.equal(await page.locator("select").count(), 0, "no native select");
   assert.equal(await areaPicker.getAttribute("aria-haspopup"), "listbox");
@@ -975,49 +791,38 @@ try {
     [
       "Every math area:true",
       "Number & operations:false",
-      "Algebra & ratios:false",
-      "Functions & trigonometry:false",
-      "Geometry & measurement:false",
+      "Algebra:false",
+      "Geometry:false",
+      "Measurement:false",
       "Data & probability:false",
-      "Modeling & reasoning:false",
     ],
   );
   await fits("math area list open");
   await page.keyboard.press("End");
   await page.keyboard.press("Enter");
-  await page.waitForURL(
-    (url) => url.searchParams.get("area") === "Modeling & reasoning",
-  );
   await areaList.waitFor({ state: "detached" });
   assert(await areaPicker.evaluate((el) => el === document.activeElement));
-  assert.equal(
-    await areaPicker.getAttribute("data-value"),
-    "Modeling & reasoning",
-  );
+  assert.equal(await areaPicker.getAttribute("data-value"), "data");
   assert.deepEqual(
     await pageBox(),
     areaPickerBox,
     "choosing a long area name resized the picker",
   );
   assert.equal(
-    new URL(page.url()).searchParams.get("collection"),
-    "strong",
+    await page
+      .getByRole("button", { name: /^Strong/ })
+      .getAttribute("aria-pressed"),
+    "true",
     "choosing an area keeps the other filters",
   );
-  await page.goBack();
-  await page.waitForURL((url) => !url.searchParams.has("area"));
-  assert.equal(await areaPicker.getAttribute("data-value"), "");
-  await page.goForward();
-  await page.waitForURL(
-    (url) => url.searchParams.get("area") === "Modeling & reasoning",
-  );
+  assert.equal(new URL(page.url()).search, "", "the view is not the address");
   await page.reload();
   await page
-    .getByRole("button", { name: "Math area Modeling & reasoning" })
+    .getByRole("button", { name: "Math area Data & probability" })
     .waitFor();
   await areaPicker.click();
   await areaList.getByRole("option", { name: "Every math area" }).click();
-  await page.waitForURL((url) => !url.searchParams.has("area"));
+  await areaList.waitFor({ state: "detached" });
   assert.equal(await areaPicker.getAttribute("data-value"), "");
   // Finish restoring the saved filter before deliberately reloading into an
   // error. WebKit reports a cancelled in-flight fetch as an access-control
@@ -1026,7 +831,8 @@ try {
   failProgress = true;
   await page.reload();
   await page
-    .getByRole("heading", { name: "Your inventory could not be loaded" })
+    .getByRole("alert")
+    .filter({ hasText: "Skills didn’t load" })
     .waitFor();
   failProgress = false;
   await page.getByRole("button", { name: "Try again", exact: true }).click();
@@ -1042,7 +848,7 @@ try {
   signedIn = false;
   // Signed out, the inventory asks to sign in first; the public map keeps
   // its own header and drawer.
-  await page.goto(`${origin}/inventory?context=trial`);
+  await page.goto(`${origin}/inventory`);
   await page.waitForURL((url) => url.pathname === "/sign-in");
   await page.goto(`${origin}/pathways`);
   await trigger.click();
@@ -1057,21 +863,22 @@ try {
     /\/DrawerContents(?:\.tsx|-[^/]+\.js)(?:\?.*)?$/,
     (route) => route.abort(),
   );
-  await failedMenu.goto(`${origin}/try/practice`);
+  await failedMenu.goto(`${origin}/practice`);
   await failedMenu.locator(".problem-stage .question").waitFor();
   const originalQuestion = await failedMenu
     .locator(".problem-stage .question")
     .textContent();
+  // The menu button says why it cannot open, in a toast over the problem.
   await failedMenu.getByRole("button", { name: "Open AMP menu" }).click();
   await failedMenu
     .getByRole("alert")
-    .filter({ hasText: "Your menu could not be loaded" })
+    .filter({ hasText: "The menu didn’t load" })
     .waitFor();
-  await failedMenu.getByRole("button", { name: "Close AMP menu" }).click();
-  await failedMenu.waitForFunction(
-    () =>
-      document.activeElement?.getAttribute("aria-label") === "Open AMP menu",
-  );
+  await failedMenu.getByRole("button", { name: "Dismiss message" }).click();
+  await failedMenu
+    .getByRole("alert")
+    .filter({ hasText: "The menu didn’t load" })
+    .waitFor({ state: "detached" });
   assert.equal(
     await failedMenu.locator(".problem-stage .question").textContent(),
     originalQuestion,
@@ -1084,7 +891,7 @@ try {
     "navigation does not initiate purchases",
   );
   console.log(
-    `Navigation and inventory (${engine}): responsive practice/drawer/inventory, identity, context, switching, search, refresh, recovery, keyboard focus, toolbar stacking and logout errors passed.`,
+    `Navigation and inventory (${engine}): responsive practice/drawer/inventory, identity, switching, search, refresh, recovery, keyboard focus, toolbar stacking and logout errors passed.`,
   );
 } finally {
   await browser.close();

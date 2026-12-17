@@ -1,17 +1,20 @@
+import { reportError } from "../../lib/report-error";
+import { useOpenSheet, useSheetNav } from "../../nav/sheet";
+import { useScreenView } from "./view-store";
+import { canAddStudents } from "./permissions";
+import {
+  AddChildSheet,
+  familyAddLabel,
+  useFamilyAdd,
+} from "../family-class/AddChildSheet";
 import {
   keepPreviousData,
   useInfiniteQuery,
   useQuery,
 } from "@tanstack/react-query";
-import {
-  Link,
-  useNavigate,
-  useParams,
-  useSearch,
-} from "@tanstack/react-router";
+import { Link, useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { StudentResource } from "../../../schools/contracts";
-import { AppError } from "../../lib/AppError";
 import { useLoggedError } from "../../feedback";
 import { Avatar } from "../../ui/Avatar";
 import { Badge } from "../../ui/Badge";
@@ -37,12 +40,18 @@ import {
 import { TransferSheet, useCanMove } from "./org/TransferSheet";
 import { displayName } from "./ClassesScreen";
 import { OrgFrame } from "./OrgFrame";
-import { FormNote, GradePicker, PageHead, gradeLabel } from "./parts";
+import { EntityLink } from "../../nav/links";
+import {
+  FormNote,
+  GradePicker,
+  PageHead,
+  SeatBadge,
+  gradeLabel,
+} from "./parts";
 import { orgPath } from "./paths";
 import styles from "./School.module.css";
+import { Form } from "../../ui/Form";
 
-const message = (failure: unknown, fallback: string) =>
-  failure instanceof AppError ? failure.message : fallback;
 const statusWords: Record<StudentStatus, string> = {
   "needs-seat": "waiting for a seat",
   "never-signed-in": "who haven’t signed in yet",
@@ -95,7 +104,12 @@ function StudentSheet({
       await refreshSchool(session);
       onClose();
     } catch (failure) {
-      setError(message(failure, "Those changes didn’t save. Try again."));
+      setError(
+        reportError(failure, {
+          doing: "save those changes",
+          fallback: "Those changes didn’t save. Try again.",
+        }),
+      );
       setBusy(null);
     }
   };
@@ -107,7 +121,12 @@ function StudentSheet({
       await refreshSchool(session);
       onClose();
     } catch (failure) {
-      setError(message(failure, "That student wasn’t removed. Try again."));
+      setError(
+        reportError(failure, {
+          doing: "remove a student",
+          fallback: "That student wasn’t removed. Try again.",
+        }),
+      );
       setBusy(null);
     }
   };
@@ -124,13 +143,13 @@ function StudentSheet({
       lead={<Avatar name={displayName(student)} />}
     >
       <div className={styles.sheetForm}>
-        <Link
-          to="/$"
-          params={{ _splat: orgPath(orgId, `students/${student.id}`) }}
+        {/* Their record opens over this sheet: X comes back to it. */}
+        <EntityLink
+          entity={{ kind: "student", id: student.id }}
           className={buttonClass("secondary")}
         >
           Open {student.givenName}’s record
-        </Link>
+        </EntityLink>
         {canMove && (
           <Button variant="secondary" onClick={() => setMoving(true)}>
             Move to another school
@@ -144,17 +163,16 @@ function StudentSheet({
           onChange={(event) => setShownName(event.target.value)}
         />
         <p className={styles.fieldHelp}>
-          What the class sees. Imports never change it, so it’s the way to tell
-          twins apart.
+          What the class sees. Imports never change it.
         </p>
         <GradePicker value={grade} onChange={setGrade} />
         <div className={styles.field}>
           <span className={styles.fieldLabel}>Seat</span>
           <span className={styles.seatLine}>
-            {student.seated ? (
-              <Badge tone="success">Seated</Badge>
+            {student.seated || !student.pilotCovered ? (
+              <SeatBadge student={student} />
             ) : (
-              <Badge tone="warning">Needs a seat</Badge>
+              "Covered by their class’s practice"
             )}
           </span>
         </div>
@@ -297,14 +315,19 @@ function AddStudentSheet({
       setFamily("");
       onOpenChange(false);
     } catch (failure) {
-      setError(message(failure, "That student didn’t save. Try again."));
+      setError(
+        reportError(failure, {
+          doing: "save that student",
+          fallback: "That student didn’t save. Try again.",
+        }),
+      );
     } finally {
       setBusy(false);
     }
   };
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title="Add a student">
-      <form
+      <Form
         className={styles.sheetForm}
         onSubmit={(event) => {
           event.preventDefault();
@@ -357,7 +380,7 @@ function AddStudentSheet({
         >
           Add student
         </Button>
-      </form>
+      </Form>
     </Sheet>
   );
 }
@@ -366,14 +389,12 @@ function AddStudentSheet({
  * a page at a time behind it, so a big school still sorts and scrolls whole. */
 export function StudentsScreen() {
   const { org: orgId } = useParams({ strict: false }) as { org: string };
-  const search = useSearch({ strict: false }) as {
-    q?: unknown;
-    student?: unknown;
-    add?: unknown;
-    status?: unknown;
-    move?: unknown;
-  };
-  const navigate = useNavigate();
+  // The search typed and the status filter: this screen's view, never the
+  // address (view-store.ts). A student's sheet and the add sheet are sheets
+  // over it (nav/sheet.ts).
+  const [search, setSearch] = useScreenView<{ q: string; status: string }>();
+  const sheets = useSheetNav();
+  const openSheet = useOpenSheet();
   const session = currentSession();
   const org = useQuery(orgOptions(session, orgId)).data;
   const classes = useQuery(classesOptions(session, orgId)).data ?? [];
@@ -409,16 +430,6 @@ export function StudentsScreen() {
     () => new Map(classes.map((klass) => [klass.id, klass.name])),
     [classes],
   );
-  const setSearch = (patch: Record<string, unknown>, replace = false) =>
-    void navigate({
-      to: ".",
-      search: ((previous: Record<string, unknown>) => ({
-        ...previous,
-        ...patch,
-      })) as never,
-      replace,
-      resetScroll: false,
-    });
   const columns: DataGridColumn<StudentResource>[] = useMemo(
     () => [
       {
@@ -465,21 +476,17 @@ export function StudentsScreen() {
         header: "Seat",
         width: 130,
         compare: (a, b) => Number(a.seated) - Number(b.seated),
-        cell: (row) =>
-          row.seated ? (
-            <Badge tone="success">Seated</Badge>
-          ) : (
-            <Badge tone="warning">Needs a seat</Badge>
-          ),
+        cell: (row) => <SeatBadge student={row} />,
       },
     ],
     [classNames, rows],
   );
   const can = org?.can ?? [];
-  const canAdd =
-    can.includes("students.add") || (org?.teaches?.length ?? 0) > 0;
-  const open = rows.find((row) => row.id === search.student);
-  const adding = search.add === 1 || search.add === "1";
+  const canAdd = canAddStudents(org);
+  // A family's class adds a child (or a tutor's student) its own way.
+  const familyAdd = useFamilyAdd(session, org);
+  const open = rows.find((row) => openSheet === `student:${row.id}`);
+  const adding = openSheet === "add";
   const opener = useRef<HTMLDivElement>(null);
   const echoed = needle.length > 24 ? `${needle.slice(0, 24)}…` : needle;
   return (
@@ -495,20 +502,13 @@ export function StudentsScreen() {
                 ? `${total} ${total === 1 ? "match" : "matches"}`
                 : `${total} ${total === 1 ? "student" : "students"}${total ? `, ${total - seated === 0 ? "all" : seated} with seats` : ""}`
         }
-        action={
-          canAdd ? (
-            <Button variant="primary" onClick={() => setSearch({ add: 1 })}>
-              Add student
-            </Button>
-          ) : undefined
-        }
       />
       <div className={styles.toolbar} ref={opener}>
         <SearchField
           label="Search students"
           placeholder="Name or student ID"
           value={typed}
-          onChange={(value) => setSearch({ q: value || undefined }, true)}
+          onChange={(value) => setSearch({ q: value || undefined })}
         />
         {status && (
           <Button
@@ -538,14 +538,21 @@ export function StudentsScreen() {
           rows={rows}
           rowKey={(row) => row.id}
           defaultSort={{ column: "name", direction: "ascending" }}
-          onRowActivate={(row) => setSearch({ student: row.id })}
+          onRowActivate={(row) => sheets.show(`student:${row.id}`)}
+          action={
+            canAdd || familyAdd ? (
+              <Button variant="primary" onClick={() => sheets.show("add")}>
+                {familyAdd ? familyAddLabel(familyAdd) : "Add student"}
+              </Button>
+            ) : undefined
+          }
           cardLayout="row"
           cardEstimate={72}
           card={(row) => (
             <button
               type="button"
               className={styles.studentCard}
-              onClick={() => setSearch({ student: row.id })}
+              onClick={() => sheets.show(`student:${row.id}`)}
             >
               <Avatar name={displayName(row)} size="small" />
               <span className={styles.studentCardText}>
@@ -564,16 +571,21 @@ export function StudentsScreen() {
                     .join(", ") || "No class yet"}
                 </span>
               </span>
-              {row.seated ? (
-                <Badge tone="success">Seated</Badge>
-              ) : (
-                <Badge tone="warning">Needs a seat</Badge>
-              )}
+              <SeatBadge student={row} />
             </button>
           )}
         />
       ) : needle ? (
-        <EmptyState title={`No student matches “${echoed}”`}>
+        <EmptyState
+          title={`No student matches “${echoed}”`}
+          action={
+            canAdd || familyAdd ? (
+              <Button variant="secondary" onClick={() => sheets.show("add")}>
+                {familyAdd ? familyAddLabel(familyAdd) : "Add student"}
+              </Button>
+            ) : undefined
+          }
+        >
           Check the spelling, or clear the search to see everyone.
         </EmptyState>
       ) : (
@@ -591,18 +603,13 @@ export function StudentsScreen() {
                 </Link>
               )}
               {canAdd && (
-                <Button
-                  variant="secondary"
-                  onClick={() => setSearch({ add: 1 })}
-                >
+                <Button variant="secondary" onClick={() => sheets.show("add")}>
                   Add one student
                 </Button>
               )}
             </span>
           }
-        >
-          A spreadsheet or OneRoster file brings in the whole school at once.
-        </EmptyState>
+        />
       )}
       {open && (
         <StudentSheet
@@ -611,16 +618,28 @@ export function StudentsScreen() {
           student={open}
           canTransfer={can.includes("students.transfer")}
           canRemove={can.includes("students.remove")}
-          onClose={() => setSearch({ student: undefined })}
+          onClose={() => sheets.close(`student:${open.id}`)}
         />
       )}
-      {canAdd && (
-        <AddStudentSheet
-          orgId={orgId}
+      {familyAdd && session ? (
+        <AddChildSheet
+          kind={familyAdd}
           open={adding}
-          wholeSchool={can.includes("students.add")}
-          onOpenChange={(next) => setSearch({ add: next ? 1 : undefined })}
+          onOpenChange={(next) =>
+            next ? sheets.show("add") : sheets.close("add")
+          }
         />
+      ) : (
+        canAdd && (
+          <AddStudentSheet
+            orgId={orgId}
+            open={adding}
+            wholeSchool={can.includes("students.add")}
+            onOpenChange={(next) =>
+              next ? sheets.show("add") : sheets.close("add")
+            }
+          />
+        )
       )}
     </OrgFrame>
   );

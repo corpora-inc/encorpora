@@ -1,37 +1,95 @@
+import { isEarned } from "../../../learning/earned";
+import { childAddress, practiceParams } from "../spaces/identity";
 import {
-  CurriculumDetailsControl,
-  useCurriculumDetails,
-} from "../curriculum/CurriculumDetails";
-import { useMemo } from "react";
+  CurriculumPractice,
+  PracticeLabel,
+} from "../practice/CurriculumPractice";
+import { SkillWorkbook } from "../workbooks/SkillWorkbook";
+import { ScreenTitle } from "../../ui/ScreenTitle";
+import { EntityLink } from "../../nav/links";
+import { LayerHost } from "../../nav/LayerHost";
+import { useCurriculumDetails } from "../curriculum/CurriculumDetails";
+import { useDeferredValue, useMemo, useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { useLocation, Link } from "@tanstack/react-router";
 import { skillCatalogOptions, useLearningView } from "../../lib/learning-view";
+import { useUrlSearchText } from "../../lib/url-search-text";
+import { useHeroAction } from "../../lib/shell-slots";
+import { useInventoryView } from "./inventory-view";
+import { GradeIndex } from "./GradeIndex";
+import {
+  gradeIndex,
+  inventoryMode,
+  viewedBand,
+  type InventoryMode,
+  standingOf,
+} from "./grade-index";
+import { Segmented } from "../../ui/Segmented";
+import { STANDING } from "../learners/SkillKey";
 import {
   bandLabel,
   bands,
+  areaParam,
+  areas,
+  areaSlot,
   illumination,
-  neighborhood,
-  neighborhoods,
   type Evidence,
+  type MapSkill,
 } from "../pathways/model";
 import { gradeName } from "../../Home";
 import { buttonClass } from "../../ui/Button";
 import { ListboxDisclosure, type ListboxOption } from "../../ui/Listbox";
 import styles from "./Inventory.module.css";
+import layers from "../../nav/layers.module.css";
 import { Loading } from "../../ui/Loading";
+import { SearchResults } from "../search/SearchResults";
+import {
+  SiteSearchField,
+  useResultKeys,
+  useSearchActions,
+  useSiteSearch,
+} from "../search/SiteSearch";
 
-type Filter = "tried" | "illuminated" | "strong" | "all";
+/* Inventory: every skill the learner has met, how far each has grown and how
+   strong it is lately. The founder's reference for a dense screen: one flat
+   list across the page's width, filters whose counts follow the search and
+   the math area, and nothing that sits empty. A learner who hasn't answered
+   yet sees the whole curriculum they'll fill.
+
+   Two ways to slice it, one switch. "By area" is that collection. "By
+   grade" is one grade as a flat index (GradeIndex.tsx): every skill of the
+   grade in teaching order under the five areas, where the learner stands
+   on each, and each skill's problem types. A grown-up reading a child's
+   opens by grade, on the child's own grade; a learner's own opens by area.
+   The choice is part of the view (inventory-view.ts). */
+
+type Filter = "tried" | "earned" | "strong" | "all";
 const filters: { id: Filter; label: string }[] = [
   { id: "tried", label: "Tried" },
-  { id: "illuminated", label: "Illuminated" },
+  { id: "earned", label: "Earned" },
   { id: "strong", label: "Strong" },
-  { id: "all", label: "All skills" },
+  { id: "all", label: "All" },
 ];
 const areaOptions: ListboxOption[] = [
   { value: "", label: "Every math area" },
-  ...neighborhoods.map((n) => ({ value: n.title, label: n.title })),
+  ...areas.map((a) => ({ value: a.id, label: a.title })),
 ];
-function strength(e?: Evidence) {
+/** Older links named the earned collection "illuminated". */
+const readFilter = (value: unknown): Filter | null =>
+  value === "illuminated"
+    ? "earned"
+    : filters.some((f) => f.id === value)
+      ? (value as Filter)
+      : null;
+const plural = (n: number, one: string, many = `${one}s`) =>
+  `${n.toLocaleString()} ${n === 1 ? one : many}`;
+/** How a row says where its skill stands. A learner's own Inventory keeps
+ * its own words. A grown-up reading a family's child's (`child`) reads the
+ * dashboard's four, Strong, Earned, Tried or Not asked yet, by the one rule
+ * the by-grade rows and the skill's layer use (grade-index.ts
+ * `standingOf`): a row never opens a layer that says something else. */
+function strength(e: Evidence | undefined, child: boolean) {
+  if (child) return STANDING[standingOf(e)].term;
   return !e?.attempts
     ? "Not tried"
     : e.status === "review-ready"
@@ -40,186 +98,177 @@ function strength(e?: Evidence) {
         ? "Building"
         : "Getting started";
 }
+const shows = (filter: Filter, e?: Evidence) =>
+  filter === "all" ||
+  (filter === "tried" && !!e?.attempts) ||
+  (filter === "earned" && isEarned(e)) ||
+  (filter === "strong" && e?.status === "review-ready");
 
 export function InventoryScreen() {
   const view = useLearningView();
+  // A family's child's inventory (/family/<family>/kids/<learner>/inventory):
+  // theirs to read. Their practice is their own session, never this adult's.
+  const child = !!childAddress(
+    useLocation({ select: (location) => location.pathname }),
+  );
   const { shown } = useCurriculumDetails();
   const catalog = useQuery(skillCatalogOptions);
-  const search = useSearch({ strict: false });
-  const navigate = useNavigate();
-  const query = typeof search.topic === "string" ? search.topic : "";
-  const filter = filters.some((f) => f.id === search.collection)
-    ? (search.collection as Filter)
-    : "tried";
-  const area =
-    typeof search.area === "string" &&
-    neighborhoods.some((n) => n.title === search.area)
-      ? search.area
-      : "";
-  const update = (
-    values: { topic?: string; collection?: string; area?: string },
-    replace = false,
-  ) =>
-    void navigate({
-      to: "/inventory",
-      search: {
-        ...view.contextSearch,
-        topic: query || undefined,
-        collection: filter === "tried" ? undefined : filter,
-        area: area || undefined,
-        ...values,
-      },
-      replace,
-    });
+  // How this inventory is being looked at (inventory-view.ts): its search,
+  // collection and area, kept for the screen, never in the address.
+  const inventoryView = useInventoryView();
+  // The field owns its text while typing; the view follows after a pause.
+  const field = useUrlSearchText(inventoryView.topic, (topic) =>
+    inventoryView.set({ topic }),
+  );
+  const query = useDeferredValue(field.text.trim());
+  // The math area, as Pathways names it (`?area=geometry`).
+  const area = areaParam(inventoryView.area) ?? "";
+  // By grade or by area. Grade names show to grown-ups, and to a learner
+  // whose own screens show them: without them there is no view by grade.
+  const mode: InventoryMode = shown
+    ? inventoryMode(inventoryView.view, child)
+    : "area";
+  const band = viewedBand(inventoryView.grade, view.frontier);
   const evidence = useMemo(
     () => new Map(view.evidence?.skills.map((e) => [e.skillId, e]) ?? []),
     [view.evidence],
   );
   const allSkills = catalog.data?.skills ?? [];
-  // Every count follows the chosen math area, so the numbers match the list.
-  const skills = area
-    ? allSkills.filter((s) => neighborhoods[neighborhood(s)]?.title === area)
+  // Counts follow the chosen math area and the search, so every number
+  // matches the list it opens.
+  const inArea = area
+    ? allSkills.filter((s) => areas[areaSlot(s)]?.id === area)
     : allSkills;
-  const earned = skills.filter(
+  // The one search (features/search): its skills, best first, then any
+  // other skill whose own words hold what was typed. Its lessons and math
+  // words follow the list; every result opens its skill over the page.
+  const [warm, setWarm] = useState(false);
+  const found = useSiteSearch(query, warm);
+  const keys = useResultKeys();
+  const actions = useSearchActions(found.docs);
+  const needle = query.toLowerCase();
+  const rank = new Map(
+    found.results
+      .filter((result) => result.kind === "skill")
+      .map((result, at) => [result.target, at]),
+  );
+  const matching = needle
+    ? inArea
+        .filter(
+          (s) =>
+            rank.has(s.id) ||
+            `${s.title} ${s.description}`.toLowerCase().includes(needle),
+        )
+        .sort(
+          (a, b) =>
+            (rank.get(a.id) ?? rank.size) - (rank.get(b.id) ?? rank.size),
+        )
+    : inArea;
+  // Lessons in the chosen math area (a lesson's area is its skill's).
+  const areaOfSkill = useMemo(
+    () => new Map(allSkills.map((s) => [s.id, areas[areaSlot(s)]?.id])),
+    [allSkills],
+  );
+  const related = area
+    ? found.results.filter(
+        (result) =>
+          result.kind === "term" || areaOfSkill.get(result.skill) === area,
+      )
+    : found.results;
+  const count = (filter: Filter) =>
+    matching.filter((s) => shows(filter, evidence.get(s.id))).length;
+  const triedAnything = (view.evidence?.skills ?? []).some((e) => e.attempts);
+  // Before the first answer the collection is the whole curriculum.
+  const filter =
+    readFilter(inventoryView.collection) ?? (triedAnything ? "tried" : "all");
+  const update = (values: {
+    collection?: string;
+    area?: string;
+    view?: InventoryMode;
+    grade?: string;
+  }) => inventoryView.set({ topic: field.carry(), ...values });
+  // By grade: the grade's index, one area of it when one is chosen, and
+  // only the skills a search found.
+  const sections =
+    mode === "grade" && catalog.data
+      ? gradeIndex(
+          catalog.data,
+          band,
+          area || null,
+          needle ? new Set(matching.map((skill) => skill.id)) : undefined,
+        )
+      : [];
+  const earnedInArea = inArea.filter(
     (s) => (evidence.get(s.id)?.independentCorrect ?? 0) > 0,
   );
-  const tried = skills.filter((s) => (evidence.get(s.id)?.attempts ?? 0) > 0);
-  const strong = skills.filter(
+  const strongInArea = inArea.filter(
     (s) => evidence.get(s.id)?.status === "review-ready",
   );
-  const xp = area
-    ? earned.reduce(
-        (sum, s) => sum + (evidence.get(s.id)?.independentCorrect ?? 0),
-        0,
-      )
-    : (view.evidence?.skills ?? []).reduce(
-        (sum, e) => sum + e.independentCorrect,
-        0,
+  const xp = earnedInArea.reduce(
+    (sum, s) => sum + (evidence.get(s.id)?.independentCorrect ?? 0),
+    0,
+  );
+  const inCollection = matching.filter((s) =>
+    shows(filter, evidence.get(s.id)),
+  );
+  // A search lists best first; the whole collection, by grade then title.
+  const visible = needle
+    ? inCollection
+    : inCollection.sort(
+        (a, b) =>
+          bands.indexOf(a.gradeBand) - bands.indexOf(b.gradeBand) ||
+          a.title.localeCompare(b.title),
       );
-  const visible = skills
-    .filter((s) => {
-      const e = evidence.get(s.id);
-      return (
-        `${s.title} ${s.description}`
-          .toLowerCase()
-          .includes(query.toLowerCase()) &&
-        (filter === "all" ||
-          (filter === "tried" && !!e?.attempts) ||
-          (filter === "illuminated" && !!e?.independentCorrect) ||
-          (filter === "strong" && e?.status === "review-ready"))
-      );
-    })
-    .sort(
-      (a, b) =>
-        bands.indexOf(a.gradeBand) - bands.indexOf(b.gradeBand) ||
-        a.title.localeCompare(b.title),
-    );
   const busy = catalog.isPending || view.loading;
   const failure = catalog.error || view.error;
-  const statsReady = !busy && !failure;
+  const level =
+    shown && view.frontier?.overall.answered
+      ? view.frontier.overall.level
+      : null;
+  // Day 0: a centred hero rather than 335 untouched rows (docs/design/ia.md,
+  // rule 7). Asking for a filter or a search shows the list itself.
+  const hero =
+    !busy &&
+    !failure &&
+    view.active &&
+    !child &&
+    !triedAnything &&
+    !inventoryView.collection &&
+    !inventoryView.view &&
+    !query &&
+    !area;
+  if (hero)
+    return (
+      <main className={styles.page}>
+        <InventoryHero
+          browseAll={() => inventoryView.set({ collection: "all" })}
+          learner={view.learner?.id}
+          total={allSkills.length}
+          preview={visible.slice(0, 4).map((skill) => skill.title)}
+        />
+      </main>
+    );
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-inventory-mode={mode}>
       {/* The app frame's bar holds the logo, the Progress tabs and the way to
           practice; whose record this is shows in the drawer. */}
       <div className={styles.heading}>
-        <h1>Your inventory</h1>
-        <CurriculumDetailsControl />
-        {shown && view.frontier?.overall.answered ? (
-          <p className={styles.level}>
-            Estimated level{" "}
-            <strong>{gradeName(view.frontier.overall.level)}</strong>
-          </p>
-        ) : shown && !view.frontier && !view.trialMode ? (
-          // Holds the line's place while the estimate loads.
+        <ScreenTitle>Inventory</ScreenTitle>
+        {/* With grade numbers on, held while the estimate loads, so the
+            title row never moves. */}
+        {shown && (
           <p
             className={styles.level}
-            aria-hidden="true"
-            style={{ visibility: "hidden" }}
+            style={level === null ? { visibility: "hidden" } : undefined}
+            aria-hidden={level === null || undefined}
           >
-            Estimated level <strong>Grade 5</strong>
+            Estimated level <strong>{gradeName(level ?? 5)}</strong>
           </p>
-        ) : null}
-      </div>
-      <section
-        className={styles.summary}
-        aria-label="Inventory totals"
-        aria-busy={busy}
-      >
-        <div>
-          <strong>
-            {statsReady ? xp.toLocaleString() : "—"}
-            <small> XP</small>
-          </strong>
-          <span>XP earned</span>
-        </div>
-        <div>
-          <strong>{statsReady ? earned.length : "—"}</strong>
-          <span>Skills illuminated</span>
-        </div>
-        <div>
-          <strong>{statsReady ? strong.length : "—"}</strong>
-          <span>Strong skills</span>
-        </div>
-      </section>
-      <div className={styles.filters}>
-        <label className={styles.search}>
-          <span className={styles.srOnly}>Search your skills</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="10" cy="10" r="6" />
-            <path d="m15 15 5 5" />
-          </svg>
-          <input
-            type="search"
-            aria-label="Search your skills"
-            placeholder="Find a skill…"
-            value={query}
-            maxLength={100}
-            onChange={(e) =>
-              update({ topic: e.target.value || undefined }, true)
-            }
-          />
-        </label>
-        <ListboxDisclosure
-          label="Math area"
-          align="end"
-          options={areaOptions}
-          value={area}
-          onChange={(next) => update({ area: next || undefined })}
-        />
-      </div>
-      <div
-        className={styles.filterRow}
-        role="group"
-        aria-label="Skills to show"
-        aria-busy={!statsReady}
-      >
-        {filters.map((f) => (
-          <button
-            key={f.id}
-            aria-pressed={filter === f.id}
-            onClick={() =>
-              update({ collection: f.id === "tried" ? undefined : f.id })
-            }
-          >
-            {f.label}
-            <span>
-              {statsReady
-                ? f.id === "tried"
-                  ? tried.length
-                  : f.id === "illuminated"
-                    ? earned.length
-                    : f.id === "strong"
-                      ? strong.length
-                      : skills.length
-                : "—"}
-            </span>
-          </button>
-        ))}
+        )}
       </div>
       {failure ? (
-        <section className={styles.empty} role="alert">
-          <h2>Your inventory could not be loaded</h2>
-          <p>Try again to see your saved progress.</p>
+        <section className={styles.notice} role="alert">
+          <p>Skills didn’t load. Try again.</p>
           <button
             className={buttonClass("secondary")}
             onClick={() => {
@@ -231,123 +280,307 @@ export function InventoryScreen() {
           </button>
         </section>
       ) : busy ? (
-        <div className={styles.empty}>
-          <Loading>Loading your skills…</Loading>
+        <div className={styles.waiting}>
+          <Loading>Loading skills…</Loading>
         </div>
-      ) : !visible.length ? (
-        <section className={styles.empty}>
-          <span className={styles.emptyGem} aria-hidden="true">
-            ◇
-          </span>
-          <h2>
-            {query || area || filter === "strong" || filter === "illuminated"
-              ? "No skills in this view yet"
-              : "Your collection starts with a problem"}
-          </h2>
-          <p>
-            {!view.active && view.learners.length > 1
-              ? "Choose a learner from the AMP menu to see their skills."
-              : tried.length
-                ? "Try another filter or keep learning to build more strength."
-                : "As you practice, your skills and earned illumination appear here."}
-          </p>
-          <Link
-            className={buttonClass("primary")}
-            to="/$"
-            params={{ _splat: view.practiceHref.slice(1) }}
-          >
-            {view.canPractice ? "Keep learning" : "Start learning"}
-          </Link>
-        </section>
+      ) : !view.active ? (
+        <p className={styles.lead}>
+          {view.learners.length > 1
+            ? "Choose a learner in the menu."
+            : "Skills appear here once someone practices."}
+        </p>
       ) : (
-        neighborhoods.map((n, i) => {
-          const rows = visible.filter((s) => neighborhood(s) === i);
-          if (!rows.length) return null;
-          return (
-            <section className={styles.group} key={n.title}>
-              <div className={styles.groupHeading}>
-                <h2>{n.title}</h2>
-                <span>
-                  {rows.length} {rows.length === 1 ? "skill" : "skills"}
-                </span>
-              </div>
-              <ul className={styles.list}>
-                {rows.map((skill) => {
-                  const e = evidence.get(skill.id),
-                    score = illumination(e);
-                  return (
-                    <li
-                      className={styles.skill}
-                      key={skill.id}
-                      data-strength={strength(e)}
-                    >
-                      <span
-                        className={styles.gem}
-                        data-lit={!!e?.independentCorrect}
-                        aria-hidden="true"
-                      >
-                        {e?.status === "review-ready"
-                          ? "✦"
-                          : e?.independentCorrect
-                            ? "◆"
-                            : "◇"}
-                      </span>
-                      <Link
-                        className={styles.skillName}
-                        to="/pathways/$skillId"
-                        params={{ skillId: skill.id }}
-                        search={view.contextSearch}
-                      >
-                        <strong>{skill.title}</strong>
-                        {shown && <small>{bandLabel(skill.gradeBand)}</small>}
-                      </Link>
-                      <div className={styles.illumination}>
-                        <div>
-                          <strong>
-                            {score.toFixed(1)}
-                            <small> / 10</small>
-                          </strong>
-                          <span>{e?.independentCorrect ?? 0} XP</span>
-                        </div>
-                        <div
-                          role="meter"
-                          aria-label={`${skill.title}: earned illumination`}
-                          aria-valuemin={0}
-                          aria-valuemax={10}
-                          aria-valuenow={score}
-                        >
-                          <i style={{ width: `${score * 10}%` }} />
-                        </div>
-                      </div>
-                      <div className={styles.strength}>
-                        <strong>{strength(e)}</strong>
-                        <small>{e?.attempts ?? 0} attempts</small>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+        <>
+          {triedAnything ? (
+            <section className={styles.summary} aria-label="Totals">
+              {/* Earned and strong are counted once, on their filters. */}
+              <Stat value={xp} label="XP" />
             </section>
-          );
-        })
+          ) : null}
+          {shown && (
+            <div className={styles.viewSwitch}>
+              <Segmented<InventoryMode>
+                compact
+                dense
+                label="View"
+                value={mode}
+                onChange={(view) => update({ view })}
+                options={[
+                  { value: "grade", label: "By grade" },
+                  { value: "area", label: "By area" },
+                ]}
+              />
+            </div>
+          )}
+          <div className={styles.filters}>
+            <SiteSearchField
+              field={field}
+              onFocus={() => setWarm(true)}
+              inputRef={keys.input}
+              onKeyDown={keys.onKeyDown}
+            />
+            <ListboxDisclosure
+              label="Math area"
+              align="end"
+              options={areaOptions}
+              value={area}
+              onChange={(next) => update({ area: next || "" })}
+            />
+          </div>
+          {mode === "area" && triedAnything && (
+            <div
+              className={styles.filterRow}
+              role="group"
+              aria-label="Skills to show"
+            >
+              {filters.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={filter === f.id}
+                  onClick={() => update({ collection: f.id })}
+                >
+                  {f.label}
+                  <span>{count(f.id)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {mode === "grade" ? (
+            <GradeIndex
+              band={band}
+              onBand={(grade) => update({ grade })}
+              sections={sections}
+              evidence={evidence}
+              searching={!!needle}
+              // Another person's (a child's) is named on paper; a learner's
+              // own names nobody.
+              who={child ? view.learner?.name : undefined}
+            />
+          ) : needle ? (
+            <div
+              className={styles.found}
+              ref={keys.list}
+              onKeyDown={keys.onKeyDown}
+              aria-busy={found.pending}
+            >
+              <section className={styles.group}>
+                <div className={styles.groupHeading}>
+                  <h2>Skills</h2>
+                  <span>{plural(visible.length, "skill")}</span>
+                </div>
+                {visible.length ? (
+                  <ul className={styles.list}>
+                    {visible.map((skill) => (
+                      <SkillRow
+                        key={skill.id}
+                        skill={skill}
+                        evidence={evidence.get(skill.id)}
+                        grade={shown}
+                        child={child}
+                        result
+                      />
+                    ))}
+                  </ul>
+                ) : found.pending ? (
+                  <Loading>Searching…</Loading>
+                ) : (
+                  <p className={styles.lead}>
+                    No skills match. Try another search or math area.
+                  </p>
+                )}
+              </section>
+              <SearchResults
+                results={related}
+                pending={found.pending}
+                actions={actions}
+                groups={["lessons", "glossary"]}
+              />
+            </div>
+          ) : !visible.length ? (
+            <p className={styles.lead}>
+              {area
+                ? "No skills match. Try another math area."
+                : filter === "strong"
+                  ? "No strong skills yet."
+                  : "No skills here yet."}
+            </p>
+          ) : (
+            areas.map((n, i) => {
+              const rows = visible.filter((s) => areaSlot(s) === i);
+              if (!rows.length) return null;
+              return (
+                <section className={styles.group} key={n.id}>
+                  <div className={styles.groupHeading}>
+                    <h2>{n.title}</h2>
+                    <span>{plural(rows.length, "skill")}</span>
+                  </div>
+                  <ul className={styles.list}>
+                    {rows.map((skill) => (
+                      <SkillRow
+                        key={skill.id}
+                        skill={skill}
+                        evidence={evidence.get(skill.id)}
+                        grade={shown}
+                        child={child}
+                      />
+                    ))}
+                  </ul>
+                </section>
+              );
+            })
+          )}
+        </>
       )}
-      {/* Follows the skills once they load, rather than sliding down from
-          under the loading line. */}
-      {!busy && (
-        <details className={styles.explainer}>
-          <summary>How XP, illumination and strength work</summary>
-          <p>
-            Each correct answer without help earns 1 XP and 0.5 illumination, up
-            to 10 illumination per skill. XP keeps accumulating. Illumination
-            matches your pathways map.
-          </p>
-          <p>
-            Strength reflects recorded practice; it can change when you need
-            review. Earned XP stays. Grade labels describe the skill’s
-            curriculum level; your estimated level is shown separately.
-          </p>
-        </details>
-      )}
+      {/* A skill opens over the list, the learner's own work on it with it:
+          the list stays, scrolled where it was. */}
+      <LayerHost
+        learner={view.learner?.id}
+        skillActions={(skill) =>
+          child ? (
+            // A family's child: their practice (the hand-over) and, beside
+            // it, a workbook held to the skill, each only where it works.
+            <div className={layers.pair} data-skill-actions="">
+              <CurriculumPractice filter={{ skill }} />
+              <SkillWorkbook skill={skill} />
+            </div>
+          ) : view.canPractice &&
+            !view.viewOnly &&
+            catalog.data?.templates.some((type) => type.skillId === skill) ? (
+            <div className={layers.pair} data-skill-actions="">
+              <Link
+                className={buttonClass("primary")}
+                to="/$"
+                // Practice held to this skill, at its own address.
+                params={
+                  view.learner
+                    ? practiceParams(view.learner.id, { skill })
+                    : { _splat: "practice" }
+                }
+              >
+                <PracticeLabel />
+              </Link>
+              <SkillWorkbook skill={skill} />
+            </div>
+          ) : null
+        }
+      />
     </main>
+  );
+}
+
+function Stat({ value, label }: { value: number; label: string }) {
+  return (
+    <div>
+      <strong>{value.toLocaleString()}</strong>
+      <span>{label}</span>
+    </div>
+  );
+}
+
+/** One skill: its name, a bar that fills with independent successes in its
+ * strand's colour, and how strong it is lately. */
+function SkillRow({
+  skill,
+  evidence,
+  grade,
+  child,
+  result = false,
+}: {
+  skill: MapSkill;
+  evidence?: Evidence;
+  grade: boolean;
+  /** A grown-up reading a family's child's: the key's four words. */
+  child: boolean;
+  /** A search result: the arrow keys move between results. */
+  result?: boolean;
+}) {
+  const score = illumination(evidence);
+  const attempts = evidence?.attempts ?? 0;
+  const status = strength(evidence, child);
+  return (
+    <li
+      className={styles.skill}
+      data-strength={status}
+      data-standing={child ? standingOf(evidence) : undefined}
+      data-skill={skill.id}
+      style={
+        {
+          "--skill-hue": `var(--color-strand-${skill.strand}, var(--color-primary))`,
+        } as CSSProperties
+      }
+    >
+      <EntityLink
+        className={styles.skillName}
+        entity={{ kind: "skill", id: skill.id }}
+        data-result={result ? "" : undefined}
+      >
+        <strong>{skill.title}</strong>
+        {grade && <small>{bandLabel(skill.gradeBand)}</small>}
+      </EntityLink>
+      <div
+        className={styles.meter}
+        role="meter"
+        aria-label={`${skill.title}: skill progress`}
+        aria-valuemin={0}
+        aria-valuemax={10}
+        aria-valuenow={score}
+        aria-valuetext={`${evidence?.independentCorrect ?? 0} of 20 correct without help`}
+      >
+        <i style={{ width: `${score * 10}%` }} />
+      </div>
+      <div className={styles.strength}>
+        <strong data-standing-word={child ? "" : undefined}>{status}</strong>
+        {attempts > 0 && <small>{plural(attempts, "attempt")}</small>}
+      </div>
+    </li>
+  );
+}
+
+/** Day 0: what Inventory will be, the one step that fills it, and the whole
+ * list a tap away. The bar's Practice steps aside for this one. */
+function InventoryHero({
+  learner,
+  total,
+  preview,
+  browseAll,
+}: {
+  learner: string | undefined;
+  total: number;
+  preview: readonly string[];
+  browseAll: () => void;
+}) {
+  useHeroAction(true);
+  return (
+    <section className={styles.hero} aria-labelledby="inventory-title">
+      <ul className={styles.heroPreview} aria-hidden="true">
+        {preview.map((title, index) => (
+          <li key={title} style={{ opacity: 1 - index * 0.2 }}>
+            <span>{title}</span>
+            <span className={styles.heroBar} />
+          </li>
+        ))}
+      </ul>
+      <h1 id="inventory-title">Your skills fill in as you practice</h1>
+      <p>
+        All {total.toLocaleString("en-US")} skills, from counting to
+        precalculus.
+      </p>
+      <Link
+        to="/$"
+        params={learner ? practiceParams(learner) : { _splat: "practice" }}
+        className={buttonClass("primary", styles.heroGo)}
+      >
+        Start practicing
+      </Link>
+      {/* The whole collection, on this same screen (inventory-view.ts). */}
+      <button
+        type="button"
+        className={buttonClass("quiet")}
+        onClick={browseAll}
+      >
+        Browse all {total.toLocaleString("en-US")} skills
+      </button>
+    </section>
   );
 }

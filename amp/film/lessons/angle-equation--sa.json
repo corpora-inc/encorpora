@@ -1,0 +1,4403 @@
+{
+  "id": "angle-equation--sa",
+  "title": "Angle relationships give equations",
+  "skill": "angle-relationships",
+  "teaches": [
+    "angle-pair-measure"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -5.5,
+          -4.5,
+          5.5,
+          5.1
+        ],
+        "points": {
+          "V": [
+            0,
+            0
+          ],
+          "A": {
+            "on": "ring",
+            "deg": 0
+          },
+          "B": {
+            "on": "ring",
+            "deg": 117
+          },
+          "C": {
+            "on": "ring",
+            "deg": 180
+          },
+          "D": {
+            "on": "ring",
+            "deg": 297
+          },
+          "S": {
+            "on": "ring",
+            "deg": 0
+          },
+          "L1": {
+            "on": "lab",
+            "deg": 58.5
+          },
+          "L2": {
+            "on": "lab2",
+            "deg": 148.5
+          },
+          "L3": {
+            "on": "lab",
+            "deg": 238.5
+          },
+          "L4": {
+            "on": "lab2",
+            "deg": 328.5
+          },
+          "H": [
+            0,
+            4.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "ring",
+            "circle": "V",
+            "r": 4.4
+          },
+          {
+            "id": "lab",
+            "circle": "V",
+            "r": 1.9
+          },
+          {
+            "id": "lab2",
+            "circle": "V",
+            "r": 2.25
+          },
+          {
+            "id": "arc",
+            "sweep": "S",
+            "r": 330,
+            "fill": "none",
+            "ink": "gold"
+          },
+          {
+            "id": "a1",
+            "angle": [
+              "A",
+              "V",
+              "B"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 290,
+            "group": "base"
+          },
+          {
+            "id": "a2",
+            "angle": [
+              "B",
+              "V",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 290,
+            "group": "base"
+          },
+          {
+            "id": "c1w",
+            "angle": [
+              "A",
+              "V",
+              "B"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 290,
+            "group": "cp1"
+          },
+          {
+            "id": "c2w",
+            "angle": [
+              "B",
+              "V",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 290,
+            "group": "cp1"
+          },
+          {
+            "id": "rA",
+            "vector": [
+              "V",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "group": "base"
+          },
+          {
+            "id": "rB",
+            "vector": [
+              "V",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "group": "base"
+          },
+          {
+            "id": "rC",
+            "vector": [
+              "V",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "group": "base"
+          },
+          {
+            "id": "rD",
+            "vector": [
+              "V",
+              "D"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "group": "base"
+          },
+          {
+            "id": "t1A",
+            "vector": [
+              "V",
+              "A"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "cp1"
+          },
+          {
+            "id": "t1B",
+            "vector": [
+              "V",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "cp1"
+          },
+          {
+            "id": "t1C",
+            "vector": [
+              "V",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "cp1"
+          },
+          {
+            "id": "t1D",
+            "vector": [
+              "V",
+              "D"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "cp1"
+          },
+          {
+            "id": "vdot",
+            "dot": "V",
+            "r": 11,
+            "ink": "ink",
+            "group": "base"
+          },
+          {
+            "id": "l1",
+            "label": "117^\\circ",
+            "at": "L1",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "base"
+          },
+          {
+            "id": "q2",
+            "label": "?",
+            "at": "L2",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "group": "base"
+          },
+          {
+            "id": "q3",
+            "label": "?",
+            "at": "L3",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "group": "base"
+          },
+          {
+            "id": "q4",
+            "label": "?",
+            "at": "L4",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "group": "base"
+          },
+          {
+            "id": "l2",
+            "label": "63^\\circ",
+            "at": "L2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "group": "base"
+          },
+          {
+            "id": "l3",
+            "label": "117^\\circ",
+            "at": "L3",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "base"
+          },
+          {
+            "id": "l4",
+            "label": "63^\\circ",
+            "at": "L4",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "group": "base"
+          },
+          {
+            "id": "lab180",
+            "label": "180^\\circ",
+            "at": "H",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "c3w",
+            "angle": [
+              "A",
+              "V",
+              "B"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 290,
+            "group": "cp3"
+          },
+          {
+            "id": "c4w",
+            "angle": [
+              "B",
+              "V",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 290,
+            "group": "cp3"
+          },
+          {
+            "id": "t3A",
+            "vector": [
+              "V",
+              "A"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "cp3"
+          },
+          {
+            "id": "t3B",
+            "vector": [
+              "V",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "cp3"
+          },
+          {
+            "id": "t3C",
+            "vector": [
+              "V",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "cp3"
+          },
+          {
+            "id": "t3D",
+            "vector": [
+              "V",
+              "D"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "cp3"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two straight lines cross. One of the four openings measures one hundred seventeen degrees. Can that one measurement tell us the other three?",
+          "do": [
+            {
+              "do": "header",
+              "text": "One angle is $117^\\circ$. Find the other three."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "rA",
+                "rC"
+              ],
+              "at": "Two",
+              "dur": 0.9
+            },
+            {
+              "do": "draw",
+              "target": [
+                "rB",
+                "rD"
+              ],
+              "at": "cross",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "vdot",
+              "at": "cross"
+            },
+            {
+              "do": "draw",
+              "target": "a1",
+              "at": "measures",
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "seventeen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q2",
+                "q3",
+                "q4"
+              ],
+              "at": "Can"
+            },
+            {
+              "do": "text",
+              "text": "Can one measurement give all four?",
+              "at": "Can"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "The lines cross at one point, the vertex. An angle's size is how far one side turns to reach the other: this turn is one hundred seventeen degrees.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "vdot",
+              "at": "vertex",
+              "until": "size"
+            },
+            {
+              "do": "text",
+              "text": "Degrees measure how far one side turns to reach the other.",
+              "at": "size"
+            },
+            {
+              "do": "highlight",
+              "target": "rA",
+              "at": "side",
+              "until": "turns"
+            },
+            {
+              "do": "show",
+              "target": "arc",
+              "at": "turns"
+            },
+            {
+              "do": "glide",
+              "point": "S",
+              "deg": 117,
+              "at": "turns",
+              "dur": 2.4
+            },
+            {
+              "do": "highlight",
+              "target": "l1",
+              "at": "seventeen"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep turning to the opposite side. That half turn is a straight angle: one hundred eighty degrees.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "S",
+              "deg": 180,
+              "at": "Keep",
+              "dur": 1.8
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rA",
+                "rC"
+              ],
+              "at": "opposite",
+              "until": "one"
+            },
+            {
+              "do": "clear",
+              "at": "straight"
+            },
+            {
+              "do": "text",
+              "text": "Straight angle: a half turn, $180^\\circ$.",
+              "at": "straight"
+            },
+            {
+              "do": "show",
+              "target": "lab180",
+              "at": "eighty"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The measured angle and its neighbor fill that straight angle, so the neighbor is one hundred eighty minus one hundred seventeen: sixty three degrees.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "a1",
+              "at": "measured",
+              "until": "and"
+            },
+            {
+              "do": "draw",
+              "target": "a2",
+              "at": "its",
+              "dur": 0.45
+            },
+            {
+              "do": "highlight",
+              "target": "a2",
+              "at": "neighbor",
+              "until": "so"
+            },
+            {
+              "do": "clear",
+              "at": "fill"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{117^\\circ}+\\cw{\\mathord{?}}=\\cg{180^\\circ}",
+              "at": "fill"
+            },
+            {
+              "do": "hide",
+              "target": "q2",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{180^\\circ}-\\ca{117^\\circ}=\\cw{63^\\circ}",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "l2",
+              "at": "three"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "These two angles are adjacent: side by side, sharing the vertex and one ray.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "a2"
+              ],
+              "at": "These",
+              "until": "side"
+            },
+            {
+              "do": "clear",
+              "at": "adjacent"
+            },
+            {
+              "do": "term",
+              "word": "adjacent angles",
+              "meaning": "Side by side: they share a vertex and one ray, and do not overlap.",
+              "at": "adjacent"
+            },
+            {
+              "do": "highlight",
+              "target": "vdot",
+              "at": "vertex",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "rB",
+              "at": "one"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Because these two fill a straight angle, their measures add to one hundred eighty degrees. Two angles that add to one hundred eighty degrees are supplementary.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "a2"
+              ],
+              "at": "fill",
+              "until": "their"
+            },
+            {
+              "do": "clear",
+              "at": "their"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{117^\\circ}+\\cw{63^\\circ}=\\cg{180^\\circ}",
+              "at": "add"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "a2"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "text",
+              "text": "Supplementary: add to $180^\\circ$.",
+              "at": "supplementary"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two openings are still hidden. Take the one across from one hundred seventeen degrees. Guess its size, without subtracting anything.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "arc",
+                "lab180"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q3",
+                "q4"
+              ],
+              "at": "still",
+              "until": "Take"
+            },
+            {
+              "do": "highlight",
+              "target": "q3",
+              "at": "across"
+            },
+            {
+              "do": "text",
+              "text": "What is across from $117^\\circ$?",
+              "at": "Guess"
+            }
+          ],
+          "pause": 2.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "To check, trace the picture on clear plastic: both lines and both wedges.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "trace"
+            },
+            {
+              "do": "text",
+              "text": "Trace the picture on clear plastic.",
+              "at": "trace"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "t1A",
+                "t1C"
+              ],
+              "at": "both",
+              "dur": 0.7
+            },
+            {
+              "do": "draw",
+              "target": [
+                "t1B",
+                "t1D"
+              ],
+              "at": "lines",
+              "dur": 0.7
+            },
+            {
+              "do": "show",
+              "target": [
+                "c1w",
+                "c2w"
+              ],
+              "at": "wedges"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn the tracing slowly, half way around the vertex.",
+          "do": [
+            {
+              "do": "turn",
+              "target": "cp1",
+              "about": "V",
+              "deg": 180,
+              "at": "Turn",
+              "dur": 4.2
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "A half turn sends every ray onto its opposite ray. So each line lands on itself, and each wedge lands in the opening across from it.",
+          "do": [
+            {
+              "do": "text",
+              "text": "A half turn sends each ray onto its opposite ray.",
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t1A",
+                "t1B",
+                "t1C",
+                "t1D"
+              ],
+              "at": "line",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1w",
+                "c2w"
+              ],
+              "at": "opening"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turning did not change their sizes. Across from one hundred seventeen degrees is one hundred seventeen degrees, and across from sixty three is sixty three.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "t1A",
+                "t1B",
+                "t1C",
+                "t1D"
+              ],
+              "at": "Turning"
+            },
+            {
+              "do": "hide",
+              "target": "q3",
+              "at": "seventeen",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "l3",
+              "at": "seventeen",
+              "nth": 2
+            },
+            {
+              "do": "clear",
+              "at": "seventeen",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Across from $117^\\circ$: also $117^\\circ$.",
+              "at": "seventeen",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "c1w"
+              ],
+              "at": "seventeen",
+              "nth": 2,
+              "until": "and"
+            },
+            {
+              "do": "hide",
+              "target": "q4",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "l4",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Across from $63^\\circ$: also $63^\\circ$.",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a2",
+                "c2w"
+              ],
+              "at": "three",
+              "nth": 2
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Angles across from each other at a crossing are called vertical angles.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "c1w"
+              ],
+              "at": "across",
+              "until": "crossing"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a2",
+                "c2w"
+              ],
+              "at": "crossing",
+              "until": "vertical"
+            },
+            {
+              "do": "clear",
+              "at": "vertical"
+            },
+            {
+              "do": "term",
+              "word": "vertical angles",
+              "meaning": "The two angles across from each other where two lines cross.",
+              "at": "vertical"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Vertical comes from vertex, the one point they share. It does not mean up and down.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "vdot",
+              "at": "vertex",
+              "until": "It"
+            },
+            {
+              "do": "text",
+              "text": "Vertical angles share only the vertex.",
+              "at": "share"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a2",
+                "c2w"
+              ],
+              "at": "up"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here the vertical angles are equal. Is that true at every crossing? Tilt one line to make a very different one.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "c1w"
+              ],
+              "at": "equal",
+              "until": "Is"
+            },
+            {
+              "do": "clear",
+              "at": "Is"
+            },
+            {
+              "do": "text",
+              "text": "Equal at every crossing?",
+              "at": "Is"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "l1",
+                "l2",
+                "l3",
+                "l4"
+              ],
+              "at": "Tilt"
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "deg": 152,
+              "at": "Tilt",
+              "dur": 2.0
+            },
+            {
+              "do": "glide",
+              "point": "D",
+              "deg": 332,
+              "at": "Tilt",
+              "dur": 2.0
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Trace it, and turn the tracing half way.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "t3A",
+                "t3B",
+                "t3C",
+                "t3D"
+              ],
+              "at": "Trace",
+              "dur": 0.7
+            },
+            {
+              "do": "show",
+              "target": [
+                "c3w",
+                "c4w"
+              ],
+              "at": "Trace"
+            },
+            {
+              "do": "turn",
+              "target": "cp3",
+              "about": "V",
+              "deg": 180,
+              "at": "turn",
+              "dur": 3.4
+            }
+          ],
+          "pause": 3.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each line lands on itself again, so each angle fills the one across from it. At any crossing, vertical angles are equal.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Each line lands back on itself.",
+              "at": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t3A",
+                "t3B",
+                "t3C",
+                "t3D"
+              ],
+              "at": "line",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c3w",
+                "c4w"
+              ],
+              "at": "fills",
+              "until": "At"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "t3A",
+                "t3B",
+                "t3C",
+                "t3D",
+                "c3w",
+                "c4w"
+              ],
+              "at": "At"
+            },
+            {
+              "do": "text",
+              "text": "Vertical angles are always equal.",
+              "at": "any"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "a2",
+                "c1w",
+                "c2w"
+              ],
+              "at": "equal"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Back to our crossing: one measurement gave all four. Two of each make a full turn: three hundred sixty degrees.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "B",
+              "deg": 117,
+              "at": "Back",
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "D",
+              "deg": 297,
+              "at": "Back",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "l1",
+                "l2",
+                "l3",
+                "l4"
+              ],
+              "at": "measurement"
+            },
+            {
+              "do": "clear",
+              "at": "measurement"
+            },
+            {
+              "do": "answer",
+              "tex": "63^\\circ,\\;117^\\circ,\\;63^\\circ",
+              "at": "measurement"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "a2",
+                "c1w",
+                "c2w"
+              ],
+              "at": "four",
+              "until": "Two"
+            },
+            {
+              "do": "write",
+              "tex": "2(\\ca{117^\\circ}+\\cw{63^\\circ})=\\cg{360^\\circ}",
+              "fresh": true,
+              "at": "Two"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.9,
+          -4.3,
+          4.9,
+          4.3
+        ],
+        "points": {
+          "K": [
+            -3.6,
+            -3.5
+          ],
+          "A": {
+            "on": "big",
+            "deg": 90
+          },
+          "D": {
+            "on": "big",
+            "deg": 26
+          },
+          "C": {
+            "on": "big",
+            "deg": 0
+          },
+          "A3": {
+            "on": "ed",
+            "deg": 90
+          },
+          "D3": {
+            "on": "ed",
+            "deg": 26
+          },
+          "C3": {
+            "on": "ed",
+            "deg": 0
+          },
+          "P64": {
+            "on": "la",
+            "deg": 58
+          },
+          "P26": {
+            "on": "lb",
+            "deg": 13
+          },
+          "P90": {
+            "on": "lw",
+            "deg": 47
+          }
+        },
+        "parts": [
+          {
+            "id": "big",
+            "circle": "K",
+            "r": 7.2
+          },
+          {
+            "id": "ed",
+            "circle": "K",
+            "r": 5.0
+          },
+          {
+            "id": "la",
+            "circle": "K",
+            "r": 2.5
+          },
+          {
+            "id": "lb",
+            "circle": "K",
+            "r": 3.1
+          },
+          {
+            "id": "lw",
+            "circle": "K",
+            "r": 5.9
+          },
+          {
+            "id": "whole",
+            "angle": [
+              "C",
+              "K",
+              "A"
+            ],
+            "fill": "none",
+            "ink": "gold",
+            "r": 480
+          },
+          {
+            "id": "w64",
+            "angle": [
+              "D",
+              "K",
+              "A"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 430,
+            "group": "g64"
+          },
+          {
+            "id": "w26",
+            "angle": [
+              "C",
+              "K",
+              "D"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 430,
+            "group": "g26"
+          },
+          {
+            "id": "e64a",
+            "seg": [
+              "K",
+              "A3"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "g64"
+          },
+          {
+            "id": "e64d",
+            "seg": [
+              "K",
+              "D3"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "g64"
+          },
+          {
+            "id": "e26d",
+            "seg": [
+              "K",
+              "D3"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "g26"
+          },
+          {
+            "id": "e26c",
+            "seg": [
+              "K",
+              "C3"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "g26"
+          },
+          {
+            "id": "rA",
+            "vector": [
+              "K",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rC",
+            "vector": [
+              "K",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rD",
+            "vector": [
+              "K",
+              "D"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "C",
+              "K",
+              "A"
+            ],
+            "right": true,
+            "fill": "none",
+            "ink": "ink",
+            "r": 78,
+            "start": true
+          },
+          {
+            "id": "vdot",
+            "dot": "K",
+            "r": 11,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "l64",
+            "label": "64^\\circ",
+            "at": "P64",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "g64"
+          },
+          {
+            "id": "q26",
+            "label": "?",
+            "at": "P26",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted"
+          },
+          {
+            "id": "l26",
+            "label": "26^\\circ",
+            "at": "P26",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "group": "g26"
+          },
+          {
+            "id": "lab90",
+            "label": "90^\\circ",
+            "at": "P90",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Angles can fill other wholes too. A square corner is a right angle: a quarter turn, ninety degrees.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A right angle is split in two. One part is $64^\\circ$. Find the other."
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "square",
+              "until": "quarter"
+            },
+            {
+              "do": "draw",
+              "target": "whole",
+              "at": "quarter",
+              "dur": 1.5
+            },
+            {
+              "do": "text",
+              "text": "Right angle: a quarter turn, $90^\\circ$.",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "lab90",
+              "at": "ninety"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "A ray splits it into two parts. One measures sixty four degrees. What is the other?",
+          "do": [
+            {
+              "do": "draw",
+              "target": "rD",
+              "at": "ray",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "w64",
+                "l64"
+              ],
+              "at": "sixty"
+            },
+            {
+              "do": "show",
+              "target": "q26",
+              "at": "What"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{64^\\circ}+\\cw{\\mathord{?}}=\\cg{90^\\circ}",
+              "at": "What"
+            }
+          ],
+          "pause": 0.9
+        },
+        {
+          "speaker": "teacher",
+          "say": "The parts fill the right angle, so ninety minus sixty four leaves twenty six degrees.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "whole",
+              "at": "fill",
+              "until": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{90^\\circ}-\\ca{64^\\circ}=\\cw{26^\\circ}",
+              "at": "minus"
+            },
+            {
+              "do": "hide",
+              "target": "q26",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "w26",
+                "l26"
+              ],
+              "at": "twenty"
+            },
+            {
+              "do": "answer",
+              "tex": "26^\\circ",
+              "at": "six"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two angles that add to ninety degrees are complementary. Two that add to one hundred eighty degrees are supplementary.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "complementary"
+            },
+            {
+              "do": "text",
+              "text": "Complementary: add to $90^\\circ$.",
+              "at": "complementary"
+            },
+            {
+              "do": "text",
+              "text": "Supplementary: add to $180^\\circ$.",
+              "at": "supplementary"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "To tell them apart: *C* for complementary and corner, *S* for supplementary and straight.",
+          "do": [
+            {
+              "do": "text",
+              "text": "C for corner, S for straight.",
+              "at": "tell"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "corner",
+              "until": "S"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Pull the two angles apart. Neither opening changes, so they are still complementary, though no longer adjacent.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "rA",
+                "rD",
+                "rC",
+                "sq",
+                "whole",
+                "lab90",
+                "vdot"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "e64a",
+                "e64d",
+                "e26d",
+                "e26c"
+              ]
+            },
+            {
+              "do": "slide",
+              "target": "g64",
+              "by": [
+                0.15,
+                1.9
+              ],
+              "at": "Pull",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "g26",
+              "by": [
+                1.95,
+                0.1
+              ],
+              "at": "Pull",
+              "dur": 1.8
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w64",
+                "w26"
+              ],
+              "at": "Neither",
+              "until": "so"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{64^\\circ}+\\cw{26^\\circ}=\\cg{90^\\circ}",
+              "at": "still",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w64",
+                "w26"
+              ],
+              "at": "though"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.5,
+          -4.6,
+          5.5,
+          4.8
+        ],
+        "points": {
+          "P": [
+            0,
+            0
+          ],
+          "A": {
+            "on": "ring",
+            "deg": 0
+          },
+          "B": {
+            "on": "ring",
+            "deg": 91
+          },
+          "C": {
+            "on": "ring",
+            "deg": 210
+          },
+          "S": {
+            "on": "ring",
+            "deg": 0
+          },
+          "L91": {
+            "on": "lab",
+            "deg": 45.5
+          },
+          "L119": {
+            "on": "lab",
+            "deg": 150.5
+          },
+          "L150": {
+            "on": "lab",
+            "deg": 285
+          },
+          "H": [
+            3.3,
+            3.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "ring",
+            "circle": "P",
+            "r": 4.3
+          },
+          {
+            "id": "lab",
+            "circle": "P",
+            "r": 1.95
+          },
+          {
+            "id": "arc",
+            "sweep": "S",
+            "r": 325,
+            "fill": "none",
+            "ink": "gold"
+          },
+          {
+            "id": "w91",
+            "angle": [
+              "A",
+              "P",
+              "B"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 285,
+            "start": true
+          },
+          {
+            "id": "w119",
+            "angle": [
+              "B",
+              "P",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 285,
+            "start": true
+          },
+          {
+            "id": "w150",
+            "angle": [
+              "C",
+              "P",
+              "A"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "r": 285
+          },
+          {
+            "id": "rA",
+            "vector": [
+              "P",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rB",
+            "vector": [
+              "P",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rC",
+            "vector": [
+              "P",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "vdot",
+            "dot": "P",
+            "r": 11,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "l91",
+            "label": "91^\\circ",
+            "at": "L91",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "l119",
+            "label": "119^\\circ",
+            "at": "L119",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "q150",
+            "label": "?",
+            "at": "L150",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "l150",
+            "label": "150^\\circ",
+            "at": "L150",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lab360",
+            "label": "360^\\circ",
+            "at": "H",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more whole: all the way around a point is a full turn, three hundred sixty degrees.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Three angles surround a point. Two are $91^\\circ$ and $119^\\circ$. Find the third."
+            },
+            {
+              "do": "highlight",
+              "target": "vdot",
+              "at": "point",
+              "until": "full"
+            },
+            {
+              "do": "show",
+              "target": "arc",
+              "at": "all"
+            },
+            {
+              "do": "glide",
+              "point": "S",
+              "deg": 360,
+              "at": "all",
+              "dur": 2.6
+            },
+            {
+              "do": "show",
+              "target": "lab360",
+              "at": "sixty"
+            },
+            {
+              "do": "text",
+              "text": "Full turn: $360^\\circ$.",
+              "at": "full"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two of the three angles measure ninety one and one hundred nineteen degrees. With the unknown angle, they fill the full turn.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "w91",
+              "at": "ninety",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "w119",
+              "at": "nineteen",
+              "until": "With"
+            },
+            {
+              "do": "highlight",
+              "target": "q150",
+              "at": "unknown"
+            },
+            {
+              "do": "clear",
+              "at": "fill"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{91^\\circ}+\\cw{119^\\circ}+\\cb{\\mathord{?}}=\\cg{360^\\circ}",
+              "at": "fill"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two known angles take up ninety one plus one hundred nineteen degrees: two hundred ten degrees. That leaves three hundred sixty minus two hundred ten: one hundred fifty degrees.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "w91",
+                "w119"
+              ],
+              "at": "known",
+              "until": "That"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{91^\\circ}+\\cw{119^\\circ}=210^\\circ",
+              "at": "plus"
+            },
+            {
+              "do": "draw",
+              "target": "w150",
+              "at": "That",
+              "dur": 0.45
+            },
+            {
+              "do": "highlight",
+              "target": "w150",
+              "at": "leaves",
+              "until": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{360^\\circ}-210^\\circ=\\cb{150^\\circ}",
+              "at": "minus"
+            },
+            {
+              "do": "hide",
+              "target": "q150",
+              "at": "fifty"
+            },
+            {
+              "do": "show",
+              "target": "l150",
+              "at": "fifty"
+            },
+            {
+              "do": "answer",
+              "tex": "150^\\circ",
+              "at": "fifty"
+            }
+          ],
+          "pause": 2.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.7,
+          -4.05,
+          4.7,
+          4.05
+        ],
+        "points": {
+          "P": [
+            -2.6,
+            -2.6
+          ],
+          "T": {
+            "on": "big",
+            "deg": -10
+          },
+          "S": {
+            "on": "big",
+            "deg": 35
+          },
+          "R": {
+            "on": "big",
+            "deg": 100
+          },
+          "X1": {
+            "on": "c1",
+            "deg": 12.5
+          },
+          "X2": {
+            "on": "c2",
+            "deg": 67.5
+          },
+          "X3": {
+            "on": "c3",
+            "deg": 62
+          }
+        },
+        "parts": [
+          {
+            "id": "big",
+            "circle": "P",
+            "r": 6.4
+          },
+          {
+            "id": "c1",
+            "circle": "P",
+            "r": 3.75
+          },
+          {
+            "id": "c2",
+            "circle": "P",
+            "r": 3.3
+          },
+          {
+            "id": "c3",
+            "circle": "P",
+            "r": 6.6
+          },
+          {
+            "id": "whole",
+            "angle": [
+              "T",
+              "P",
+              "R"
+            ],
+            "fill": "none",
+            "ink": "gold",
+            "r": 565
+          },
+          {
+            "id": "wA",
+            "angle": [
+              "T",
+              "P",
+              "S"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 190,
+            "start": true
+          },
+          {
+            "id": "wB",
+            "angle": [
+              "S",
+              "P",
+              "R"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 190,
+            "start": true
+          },
+          {
+            "id": "rT",
+            "vector": [
+              "P",
+              "T"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rS",
+            "vector": [
+              "P",
+              "S"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rR",
+            "vector": [
+              "P",
+              "R"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "vdot",
+            "dot": "P",
+            "r": 11,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lx1",
+            "label": "(5x-20)^\\circ",
+            "at": "X1",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "lx2",
+            "label": "5x^\\circ",
+            "at": "X2",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "v45",
+            "label": "45^\\circ",
+            "at": "X1",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "v65",
+            "label": "65^\\circ",
+            "at": "X2",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "l110",
+            "label": "110^\\circ",
+            "at": "X3",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the labels hold a letter: *x*, a number we do not know yet.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Two parts fill a $110^\\circ$ angle. Find $x$, then each angle."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lx1",
+                "lx2",
+                "wA",
+                "wB"
+              ],
+              "at": "labels",
+              "until": "number"
+            },
+            {
+              "do": "text",
+              "text": "$x$ is a number we do not know yet.",
+              "at": "number"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two parts, five *x* minus twenty and five *x*, fill the whole angle: one hundred ten degrees.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "wA",
+              "at": "five",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "wB",
+              "at": "five",
+              "nth": 2,
+              "until": "fill"
+            },
+            {
+              "do": "draw",
+              "target": "whole",
+              "at": "fill",
+              "dur": 1.5
+            },
+            {
+              "do": "show",
+              "target": "l110",
+              "at": "ten"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Parts add up to the whole they fill. So: five *x* minus twenty, plus five *x*, equals one hundred ten.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Parts"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{\\text{part}}+\\ca{\\text{part}}=\\cg{\\text{whole}}",
+              "at": "Parts"
+            },
+            {
+              "do": "highlight",
+              "target": "whole",
+              "at": "whole",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{(5x-20)}+\\ca{5x}=\\cg{110}",
+              "at": "five",
+              "fresh": true
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Collect like terms: ten *x* minus twenty equals one hundred ten.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "10x-20=110",
+              "at": "ten"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add twenty to both sides: ten *x* equals one hundred thirty.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "10x=130",
+              "note": "+20",
+              "at": "ten"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide both sides by ten: *x* equals thirteen.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "x=13",
+              "note": "\\div 10",
+              "at": "x"
+            }
+          ],
+          "pause": 0.9
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is *x*. Now use it to find each angle: put thirteen in place of *x*. Five times thirteen is sixty five degrees, and sixty five minus twenty is forty five degrees.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "wA",
+                "wB"
+              ],
+              "at": "angle",
+              "until": "put"
+            },
+            {
+              "do": "clear",
+              "at": "put"
+            },
+            {
+              "do": "answer",
+              "tex": "x=13",
+              "at": "put"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{5x^\\circ}=5(13)^\\circ=\\ca{65^\\circ}",
+              "fresh": true,
+              "at": "Five"
+            },
+            {
+              "do": "hide",
+              "target": "lx2",
+              "at": "sixty"
+            },
+            {
+              "do": "show",
+              "target": "v65",
+              "at": "sixty"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{(5x-20)^\\circ}=(65-20)^\\circ=\\cw{45^\\circ}",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "hide",
+              "target": "lx1",
+              "at": "forty"
+            },
+            {
+              "do": "show",
+              "target": "v45",
+              "at": "forty"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: forty five plus sixty five is one hundred ten.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "wA",
+              "at": "forty",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "wB",
+              "at": "sixty",
+              "until": "is"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{45^\\circ}+\\ca{65^\\circ}=\\cg{110^\\circ}",
+              "fresh": true,
+              "at": "plus"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Notice: the whole was one hundred ten, not one hundred eighty. Adjacent angles add to whatever angle they fill, so find the whole first.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "whole",
+              "at": "whole",
+              "until": "Adjacent"
+            },
+            {
+              "do": "clear",
+              "at": "Adjacent"
+            },
+            {
+              "do": "watch",
+              "text": "Adjacent angles add to the whole they fill. That whole is $180^\\circ$ only on a straight line.",
+              "at": "Adjacent"
+            },
+            {
+              "do": "highlight",
+              "target": "whole",
+              "at": "fill"
+            }
+          ],
+          "pause": 1.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.0,
+          -3.0,
+          5.3,
+          5.7
+        ],
+        "points": {
+          "V": [
+            0,
+            0
+          ],
+          "A": {
+            "on": "ring",
+            "deg": -30
+          },
+          "B": {
+            "on": "ring",
+            "deg": 30
+          },
+          "C": {
+            "on": "ring",
+            "deg": 150
+          },
+          "M": {
+            "on": "ringm",
+            "deg": 90
+          },
+          "XA": [
+            2.6,
+            0
+          ],
+          "Y1": {
+            "on": "la",
+            "deg": 0
+          },
+          "XB": [
+            0,
+            2.35
+          ],
+          "Y2": {
+            "on": "la",
+            "deg": 60
+          },
+          "Y3": {
+            "on": "la",
+            "deg": 120
+          },
+          "H": [
+            0,
+            5.15
+          ]
+        },
+        "parts": [
+          {
+            "id": "ring",
+            "circle": "V",
+            "r": 5.0
+          },
+          {
+            "id": "ringm",
+            "circle": "V",
+            "r": 4.3
+          },
+          {
+            "id": "la",
+            "circle": "V",
+            "r": 2.7
+          },
+          {
+            "id": "g1",
+            "angle": [
+              "A",
+              "V",
+              "B"
+            ],
+            "fill": "none",
+            "ink": "gold",
+            "r": 442
+          },
+          {
+            "id": "g2",
+            "angle": [
+              "B",
+              "V",
+              "C"
+            ],
+            "fill": "none",
+            "ink": "gold",
+            "r": 442
+          },
+          {
+            "id": "wS",
+            "angle": [
+              "A",
+              "V",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 410,
+            "start": true
+          },
+          {
+            "id": "wL",
+            "angle": [
+              "B",
+              "V",
+              "C"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 410,
+            "start": true
+          },
+          {
+            "id": "hB",
+            "angle": [
+              "B",
+              "V",
+              "M"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 410
+          },
+          {
+            "id": "hC",
+            "angle": [
+              "M",
+              "V",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 410
+          },
+          {
+            "id": "cut",
+            "seg": [
+              "V",
+              "M"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "rA",
+            "vector": [
+              "V",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rB",
+            "vector": [
+              "V",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rC",
+            "vector": [
+              "V",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "vdot",
+            "dot": "V",
+            "r": 11,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "\\tfrac{1}{2}(x+20)^\\circ",
+            "at": "XA",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "(x+20)^\\circ",
+            "at": "XB",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "v60",
+            "label": "60^\\circ",
+            "at": "Y1",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "v120",
+            "label": "120^\\circ",
+            "at": "XB",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "v60b",
+            "label": "60^\\circ",
+            "at": "Y2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "v60c",
+            "label": "60^\\circ",
+            "at": "Y3",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "l180",
+            "label": "180^\\circ",
+            "at": "H",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back on a straight line. The large angle is *x* plus twenty degrees. The small angle is half of that.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Two angles fill a straight line. Find $x$, then each angle."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rA",
+                "rC"
+              ],
+              "at": "straight",
+              "until": "large"
+            },
+            {
+              "do": "highlight",
+              "target": "wL",
+              "at": "large",
+              "until": "small"
+            },
+            {
+              "do": "highlight",
+              "target": "wS",
+              "at": "small"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\text{large}}=(x+20)^\\circ",
+              "at": "large"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{\\text{small}}=\\tfrac{1}{2}(x+20)^\\circ",
+              "fresh": true,
+              "at": "small"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Together they make a straight angle, one hundred eighty degrees.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "g1",
+              "at": "Together",
+              "dur": 0.7
+            },
+            {
+              "do": "draw",
+              "target": "g2",
+              "at": "make",
+              "dur": 1.0
+            },
+            {
+              "do": "show",
+              "target": "l180",
+              "at": "eighty"
+            },
+            {
+              "do": "clear",
+              "at": "Together"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{\\text{small}}+\\ca{\\text{large}}=\\cg{180}",
+              "at": "Together"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{\\tfrac{1}{2}(x+20)}+\\ca{(x+20)}=\\cg{180}",
+              "fresh": true,
+              "at": "straight"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Expand: half of *x*, plus half of twenty, which is ten.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tfrac{1}{2}x+10+x+20=180",
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": "wS",
+              "at": "twenty"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Collect like terms: one half of *x* plus one *x* is three halves of *x*, and ten plus twenty is thirty.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tfrac{3}{2}x+30=180",
+              "at": "three"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract thirty from both sides: three halves of *x* equals one hundred fifty.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{3}{2}x+30=180",
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{3}{2}x=150",
+              "note": "-30",
+              "at": "three"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Undo three halves the easy way: multiply both sides by its reciprocal, two thirds.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Undo"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{3}{2}x=150",
+              "at": "Undo"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{2}{3}\\cdot\\tfrac{3}{2}x=\\tfrac{2}{3}\\cdot 150",
+              "note": "\\times\\tfrac{2}{3}",
+              "at": "multiply"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two thirds times three halves is one, so only *x* is left: *x* equals two thirds of one hundred fifty.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "x=\\tfrac{2}{3}\\cdot 150",
+              "at": "only"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "A third of one hundred fifty is fifty, so two thirds is one hundred.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "x=100",
+              "at": "third"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put one hundred in place of *x*. The large angle: one hundred plus twenty is one hundred twenty degrees. The small angle: half of that, sixty degrees.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Put"
+            },
+            {
+              "do": "answer",
+              "tex": "x=100",
+              "at": "Put"
+            },
+            {
+              "do": "highlight",
+              "target": "wL",
+              "at": "large",
+              "until": "small"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\text{large}}=(100+20)^\\circ=\\ca{120^\\circ}",
+              "fresh": true,
+              "at": "plus"
+            },
+            {
+              "do": "hide",
+              "target": "lB",
+              "at": "twenty",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "v120",
+              "at": "twenty",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "wS",
+              "at": "small"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{\\text{small}}=\\tfrac{1}{2}(120^\\circ)=\\cw{60^\\circ}",
+              "fresh": true,
+              "at": "half"
+            },
+            {
+              "do": "hide",
+              "target": "lA",
+              "at": "sixty"
+            },
+            {
+              "do": "show",
+              "target": "v60",
+              "at": "sixty"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "The picture agrees: the large angle is two copies of the small one, so three equal angles fill the line. One hundred eighty divided by three is sixty.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "v120",
+              "at": "large"
+            },
+            {
+              "do": "draw",
+              "target": "cut",
+              "at": "two",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "hB",
+                "hC"
+              ],
+              "at": "copies"
+            },
+            {
+              "do": "show",
+              "target": [
+                "v60b",
+                "v60c"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "clear",
+              "at": "divided"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{180^\\circ}\\div 3=\\cw{60^\\circ}",
+              "at": "divided"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.6,
+          -4.0,
+          5.6,
+          4.0
+        ],
+        "points": {
+          "P": [
+            0,
+            0
+          ],
+          "C": {
+            "on": "ring",
+            "deg": 0
+          },
+          "D": {
+            "on": "ring",
+            "deg": 33
+          },
+          "A": {
+            "on": "ring",
+            "deg": 180
+          },
+          "B": {
+            "on": "ring",
+            "deg": 213
+          },
+          "E1": [
+            3.45,
+            0.7
+          ],
+          "E2": [
+            -3.45,
+            -0.7
+          ],
+          "F1": [
+            2.6,
+            0.65
+          ],
+          "F2": [
+            -2.6,
+            -0.65
+          ],
+          "Q": {
+            "on": "lq",
+            "deg": 286.5
+          },
+          "PN": [
+            -0.45,
+            0.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "ring",
+            "circle": "P",
+            "r": 4.3
+          },
+          {
+            "id": "lq",
+            "circle": "P",
+            "r": 1.5
+          },
+          {
+            "id": "wBPC",
+            "angle": [
+              "B",
+              "P",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 215
+          },
+          {
+            "id": "wCPD",
+            "angle": [
+              "C",
+              "P",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 125,
+            "start": true
+          },
+          {
+            "id": "wAPB",
+            "angle": [
+              "A",
+              "P",
+              "B"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 125,
+            "start": true
+          },
+          {
+            "id": "cw",
+            "angle": [
+              "C",
+              "P",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "blue",
+            "r": 125,
+            "group": "cp"
+          },
+          {
+            "id": "rA",
+            "vector": [
+              "P",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rB",
+            "vector": [
+              "P",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rC",
+            "vector": [
+              "P",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rD",
+            "vector": [
+              "P",
+              "D"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "tA",
+            "vector": [
+              "P",
+              "A"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "cp"
+          },
+          {
+            "id": "tB",
+            "vector": [
+              "P",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "cp"
+          },
+          {
+            "id": "tC",
+            "vector": [
+              "P",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "cp"
+          },
+          {
+            "id": "tD",
+            "vector": [
+              "P",
+              "D"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "cp"
+          },
+          {
+            "id": "vdot",
+            "dot": "P",
+            "r": 11,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "nw",
+            "far": 0.45,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "far": 0.45,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "nD",
+            "label": "D",
+            "at": "D",
+            "dir": "ne",
+            "far": 0.45,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "sw",
+            "far": 0.45,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "nP",
+            "label": "P",
+            "at": "PN",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "e1",
+            "label": "(2x+13)^\\circ",
+            "at": "E1",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "e2",
+            "label": "(3x+3)^\\circ",
+            "at": "E2",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "v1",
+            "label": "33^\\circ",
+            "at": "F1",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "v2",
+            "label": "33^\\circ",
+            "at": "F2",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "qv",
+            "label": "?",
+            "at": "Q",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "v147",
+            "label": "147^\\circ",
+            "at": "Q",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "trC",
+            "seg": [
+              "C",
+              "P"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "trD",
+            "seg": [
+              "P",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 10
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a question like the ones you will practice. Lines *A* *C* and *B* *D* cross at *P*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find the measure of $\\angle BPC$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rA",
+                "rC"
+              ],
+              "at": "Lines",
+              "until": "B"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rB",
+                "rD"
+              ],
+              "at": "B",
+              "until": "cross"
+            },
+            {
+              "do": "highlight",
+              "target": "nP",
+              "at": "P"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "To name an angle, write the angle sign and three letters, with the vertex in the middle. Angle *C* *P* *D* runs from *C*, to the vertex *P*, out to *D*.",
+          "do": [
+            {
+              "do": "text",
+              "text": "$\\angle$ means angle.",
+              "at": "sign"
+            },
+            {
+              "do": "text",
+              "text": "Middle letter: the vertex.",
+              "at": "middle"
+            },
+            {
+              "do": "highlight",
+              "target": "vdot",
+              "at": "vertex",
+              "until": "Angle",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": "wCPD",
+              "at": "runs"
+            },
+            {
+              "do": "highlight",
+              "target": "nC",
+              "at": "C",
+              "nth": 2,
+              "until": "to",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "nP",
+              "at": "P",
+              "nth": 2,
+              "until": "out"
+            },
+            {
+              "do": "highlight",
+              "target": "nD",
+              "at": "D",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "trC",
+              "at": "C",
+              "nth": 2,
+              "dur": 0.8
+            },
+            {
+              "do": "draw",
+              "target": "trD",
+              "at": "out",
+              "dur": 0.8
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Angle *C* *P* *D* measures two *x* plus thirteen degrees. Angle *A* *P* *B* measures three *x* plus three degrees. Find angle *B* *P* *C*.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "trC",
+                "trD"
+              ],
+              "at": "Angle"
+            },
+            {
+              "do": "highlight",
+              "target": "wCPD",
+              "at": "Angle",
+              "until": "Angle",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "$\\angle CPD=(2x+13)^\\circ$",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "wAPB",
+              "at": "Angle",
+              "nth": 2,
+              "until": "Find"
+            },
+            {
+              "do": "text",
+              "text": "$\\angle APB=(3x+3)^\\circ$",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "qv",
+              "at": "Find"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "These two angles sit across from each other: vertical angles, so they are equal.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "cw",
+                "tA",
+                "tB",
+                "tC",
+                "tD"
+              ],
+              "at": "These"
+            },
+            {
+              "do": "turn",
+              "target": "cp",
+              "about": "P",
+              "deg": 180,
+              "at": "across",
+              "dur": 2.6
+            },
+            {
+              "do": "write",
+              "tex": "2x+13=3x+3",
+              "at": "equal"
+            }
+          ],
+          "pause": 2.25
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract two *x* from both sides: thirteen equals *x* plus three. Subtract three: *x* equals ten.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "cw",
+                "tA",
+                "tB",
+                "tC",
+                "tD"
+              ],
+              "at": "Subtract"
+            },
+            {
+              "do": "clear",
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "2x+13=3x+3",
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "13=x+3",
+              "note": "-2x",
+              "at": "thirteen"
+            },
+            {
+              "do": "write",
+              "tex": "x=10",
+              "note": "-3",
+              "at": "x",
+              "nth": 3
+            }
+          ],
+          "pause": 0.9
+        },
+        {
+          "speaker": "teacher",
+          "say": "But the question did not ask for *x*. Put ten in place of *x*. Two times ten is twenty, and twenty plus thirteen is thirty three degrees. Three times ten, plus three, is also thirty three.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "wCPD",
+                "wAPB"
+              ],
+              "at": "question",
+              "until": "Put"
+            },
+            {
+              "do": "clear",
+              "at": "Put"
+            },
+            {
+              "do": "write",
+              "tex": "x=10",
+              "at": "Put"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\angle CPD}=(20+13)^\\circ=\\ca{33^\\circ}",
+              "fresh": true,
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": "wCPD",
+              "at": "Two",
+              "until": "Three"
+            },
+            {
+              "do": "hide",
+              "target": "e1",
+              "at": "thirty"
+            },
+            {
+              "do": "show",
+              "target": "v1",
+              "at": "thirty"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\angle APB}=(30+3)^\\circ=\\ca{33^\\circ}",
+              "fresh": true,
+              "at": "times",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "wAPB",
+              "at": "times",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "e2",
+              "at": "thirty",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "v2",
+              "at": "thirty",
+              "nth": 2
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "And it did not ask for those angles. It asked for their neighbor, angle *B* *P* *C*. Angles *A* *P* *B* and *B* *P* *C* together fill straight line *A* *C*, so angle *B* *P* *C* is one hundred eighty minus thirty three: one hundred forty seven degrees.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "wCPD",
+                "wAPB"
+              ],
+              "at": "those",
+              "until": "It",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": "wBPC",
+              "at": "their"
+            },
+            {
+              "do": "highlight",
+              "target": "wBPC",
+              "at": "neighbor",
+              "until": "Angles",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wAPB",
+                "wBPC"
+              ],
+              "at": "together",
+              "until": "straight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rA",
+                "rC"
+              ],
+              "at": "straight",
+              "until": "minus"
+            },
+            {
+              "do": "clear",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{180^\\circ}-\\ca{33^\\circ}=\\cw{147^\\circ}",
+              "at": "minus"
+            },
+            {
+              "do": "hide",
+              "target": "qv",
+              "at": "forty"
+            },
+            {
+              "do": "show",
+              "target": "v147",
+              "at": "forty"
+            },
+            {
+              "do": "answer",
+              "tex": "\\angle BPC=147^\\circ",
+              "at": "seven"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Always answer what was asked: *x*, or an angle.",
+          "do": [
+            {
+              "do": "watch",
+              "text": "Answer what is asked: $x$, or the measure of an angle.",
+              "at": "answer"
+            },
+            {
+              "do": "highlight",
+              "target": "wBPC",
+              "at": "angle"
+            }
+          ],
+          "pause": 1.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.6,
+          -4.7,
+          5.6,
+          4.7
+        ],
+        "points": {
+          "P": [
+            0,
+            0
+          ],
+          "A": {
+            "on": "ring",
+            "deg": 0
+          },
+          "B": {
+            "on": "ring",
+            "deg": 60
+          },
+          "C": {
+            "on": "ring",
+            "deg": 180
+          },
+          "D": {
+            "on": "ring",
+            "deg": 240
+          },
+          "E1": [
+            3.45,
+            1.2
+          ],
+          "E2": [
+            -3.45,
+            -1.2
+          ],
+          "NO": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ring",
+            "circle": "P",
+            "r": 4.4
+          },
+          {
+            "id": "w1",
+            "angle": [
+              "A",
+              "P",
+              "B"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 150,
+            "start": true
+          },
+          {
+            "id": "w2",
+            "angle": [
+              "C",
+              "P",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 150,
+            "start": true
+          },
+          {
+            "id": "rA",
+            "vector": [
+              "P",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rB",
+            "vector": [
+              "P",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rC",
+            "vector": [
+              "P",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rD",
+            "vector": [
+              "P",
+              "D"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "vdot",
+            "dot": "P",
+            "r": 11,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lab1",
+            "label": "\\tfrac{1}{2}(x+20)^\\circ",
+            "at": "E1",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lab2",
+            "label": "(\\tfrac{1}{2}x+10)^\\circ",
+            "at": "E2",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lab2b",
+            "label": "(\\tfrac{1}{2}x+11)^\\circ",
+            "at": "E2",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "nope",
+            "label": "\\cw{\\text{No such crossing}}",
+            "at": "NO",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "These vertical angles are labeled one half of the quantity *x* plus twenty, and one half *x* plus ten. Which values of *x* fit?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which values of $x$ fit these labels?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w1",
+                "w2"
+              ],
+              "at": "vertical",
+              "until": "labeled"
+            },
+            {
+              "do": "highlight",
+              "target": "w1",
+              "at": "labeled",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "w2",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\tfrac{1}{2}(x+20)^\\circ}",
+              "at": "quantity"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{(\\tfrac{1}{2}x+10)^\\circ}",
+              "fresh": true,
+              "at": "ten"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Vertical angles are equal, so set the labels equal. Expand the left side: one half *x* plus ten, the same as the right side.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "set"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{1}{2}(x+20)=\\tfrac{1}{2}x+10",
+              "at": "set"
+            },
+            {
+              "do": "highlight",
+              "target": "w1",
+              "at": "left",
+              "until": "same"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{1}{2}x+10=\\tfrac{1}{2}x+10",
+              "at": "Expand"
+            },
+            {
+              "do": "highlight",
+              "target": "w2",
+              "at": "right"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract one half *x* from each side: ten equals ten. That is true whatever *x* is.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "10=10",
+              "note": "-\\tfrac{1}{2}x",
+              "at": "ten"
+            },
+            {
+              "do": "text",
+              "text": "True whatever $x$ is.",
+              "at": "true"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test it. Put seventy in place of *x*: both labels give forty five degrees.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "B",
+              "deg": 45,
+              "at": "both",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "D",
+              "deg": 225,
+              "at": "both",
+              "dur": 1.2
+            },
+            {
+              "do": "clear",
+              "at": "both"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{1}{2}(70+20)^\\circ=\\ca{45^\\circ}",
+              "fresh": true,
+              "at": "both"
+            },
+            {
+              "do": "write",
+              "tex": "(\\tfrac{1}{2}(70)+10)^\\circ=\\ca{45^\\circ}",
+              "fresh": true,
+              "at": "forty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w1",
+                "w2"
+              ],
+              "at": "forty"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Any *x* that gives an angle more than zero and less than one hundred eighty degrees works the same way. There are infinitely many solutions.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "B",
+              "deg": 150,
+              "at": "Any",
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "D",
+              "deg": 330,
+              "at": "Any",
+              "dur": 1.4
+            },
+            {
+              "do": "text",
+              "text": "Every $x$ that gives an angle between $0^\\circ$ and $180^\\circ$ works.",
+              "at": "gives"
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "deg": 90,
+              "at": "less",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "D",
+              "deg": 270,
+              "at": "less",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w1",
+                "w2"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Infinitely many solutions}",
+              "at": "infinitely"
+            }
+          ],
+          "pause": 2.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Change one label to one half *x* plus eleven. Set them equal and expand, as before.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "B",
+              "deg": 60,
+              "at": "Change",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "D",
+              "deg": 240,
+              "at": "Change",
+              "dur": 1.2
+            },
+            {
+              "do": "hide",
+              "target": "lab2",
+              "at": "eleven"
+            },
+            {
+              "do": "show",
+              "target": "lab2b",
+              "at": "eleven"
+            },
+            {
+              "do": "clear",
+              "at": "Set"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{1}{2}(x+20)=\\tfrac{1}{2}x+11",
+              "at": "Set"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{1}{2}x+10=\\tfrac{1}{2}x+11",
+              "at": "expand"
+            },
+            {
+              "do": "highlight",
+              "target": "lab2b",
+              "at": "eleven"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract one half *x*: ten equals eleven, which is false, whatever *x* is.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "10=11\\quad\\cw{\\text{false}}",
+              "at": "Subtract"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lab1",
+                "lab2b"
+              ],
+              "at": "whatever"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Vertical angles are always equal, and these two labels never are. So no crossing can have these two labels: no value of *x* works.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "w1",
+                "w2"
+              ],
+              "at": "always",
+              "until": "these"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lab1",
+                "lab2b"
+              ],
+              "at": "never",
+              "until": "So"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rA",
+                "rB",
+                "rC",
+                "rD",
+                "w1",
+                "w2",
+                "vdot"
+              ],
+              "at": "crossing"
+            },
+            {
+              "do": "show",
+              "target": "nope",
+              "at": "crossing"
+            },
+            {
+              "do": "move",
+              "points": {
+                "E1": [
+                  0,
+                  2.4
+                ],
+                "E2": [
+                  0,
+                  -2.4
+                ]
+              },
+              "at": "crossing",
+              "dur": 1.0
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{No solution}",
+              "at": "value"
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "So simplify until one short equation is left. *x* equals a number: one solution. A true statement, like ten equals ten: infinitely many. A false statement, like ten equals eleven: none.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "number"
+            },
+            {
+              "do": "text",
+              "text": "$x=$ a number: one solution.",
+              "at": "number"
+            },
+            {
+              "do": "text",
+              "text": "True ($10=10$): infinitely many.",
+              "at": "true"
+            },
+            {
+              "do": "text",
+              "text": "False ($10=11$): no solution.",
+              "at": "false"
+            }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.5,
+          -4.5,
+          5.5,
+          5.1
+        ],
+        "points": {
+          "V": [
+            0,
+            0
+          ],
+          "A": {
+            "on": "ring",
+            "deg": 0
+          },
+          "B": {
+            "on": "ring",
+            "deg": 117
+          },
+          "C": {
+            "on": "ring",
+            "deg": 180
+          },
+          "D": {
+            "on": "ring",
+            "deg": 297
+          },
+          "S": {
+            "on": "ring",
+            "deg": 0
+          },
+          "L1": {
+            "on": "lab",
+            "deg": 58.5
+          },
+          "L2": {
+            "on": "lab2",
+            "deg": 148.5
+          },
+          "L3": {
+            "on": "lab",
+            "deg": 238.5
+          },
+          "L4": {
+            "on": "lab2",
+            "deg": 328.5
+          },
+          "H": [
+            0,
+            4.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "ring",
+            "circle": "V",
+            "r": 4.4
+          },
+          {
+            "id": "lab",
+            "circle": "V",
+            "r": 1.9
+          },
+          {
+            "id": "lab2",
+            "circle": "V",
+            "r": 2.25
+          },
+          {
+            "id": "arc",
+            "sweep": "S",
+            "r": 330,
+            "fill": "none",
+            "ink": "gold"
+          },
+          {
+            "id": "a1",
+            "angle": [
+              "A",
+              "V",
+              "B"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 290,
+            "start": true
+          },
+          {
+            "id": "a2",
+            "angle": [
+              "B",
+              "V",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 290,
+            "start": true
+          },
+          {
+            "id": "c1w",
+            "angle": [
+              "A",
+              "V",
+              "B"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 290,
+            "group": "cp"
+          },
+          {
+            "id": "c2w",
+            "angle": [
+              "B",
+              "V",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 290,
+            "group": "cp"
+          },
+          {
+            "id": "rA",
+            "vector": [
+              "V",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rB",
+            "vector": [
+              "V",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rC",
+            "vector": [
+              "V",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rD",
+            "vector": [
+              "V",
+              "D"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "tA",
+            "vector": [
+              "V",
+              "A"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "cp"
+          },
+          {
+            "id": "tB",
+            "vector": [
+              "V",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "cp"
+          },
+          {
+            "id": "tC",
+            "vector": [
+              "V",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "cp"
+          },
+          {
+            "id": "tD",
+            "vector": [
+              "V",
+              "D"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "cp"
+          },
+          {
+            "id": "vdot",
+            "dot": "V",
+            "r": 11,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "l1",
+            "label": "117^\\circ",
+            "at": "L1",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "l2",
+            "label": "63^\\circ",
+            "at": "L2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "l3",
+            "label": "117^\\circ",
+            "at": "L3",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "l4",
+            "label": "63^\\circ",
+            "at": "L4",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lab180",
+            "label": "180^\\circ",
+            "at": "H",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to where we began. Vertical angles, across from each other at a crossing, are equal: a half turn fits one onto the other.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Angle relationships give equations."
+            },
+            {
+              "do": "show",
+              "target": [
+                "c1w",
+                "c2w",
+                "tA",
+                "tB",
+                "tC",
+                "tD"
+              ],
+              "at": "Back"
+            },
+            {
+              "do": "text",
+              "text": "Vertical angles are equal.",
+              "at": "Vertical"
+            },
+            {
+              "do": "turn",
+              "target": "cp",
+              "about": "V",
+              "deg": 180,
+              "at": "Vertical",
+              "dur": 3.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "tA",
+                "tB",
+                "tC",
+                "tD"
+              ],
+              "at": "half"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l3",
+                "l4"
+              ],
+              "at": "half"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Adjacent angles, side by side with no gaps and no overlaps, add up to the whole they fill, whatever its size.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Adjacent: add to the whole.",
+              "at": "Adjacent"
+            },
+            {
+              "do": "show",
+              "target": "arc",
+              "at": "whole"
+            },
+            {
+              "do": "glide",
+              "point": "S",
+              "deg": 180,
+              "at": "whole",
+              "dur": 2.0
+            },
+            {
+              "do": "show",
+              "target": "lab180",
+              "at": "fill"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Complementary angles add to ninety degrees. Supplementary angles add to one hundred eighty.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Complementary: add to $90^\\circ$.",
+              "at": "Complementary"
+            },
+            {
+              "do": "text",
+              "text": "Supplementary: add to $180^\\circ$.",
+              "at": "Supplementary"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "a2"
+              ],
+              "at": "Supplementary"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Write the equation and solve it. Then answer what was asked.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Write the equation and solve it.",
+              "at": "Write"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "c1w"
+              ],
+              "at": "solve",
+              "until": "Then"
+            },
+            {
+              "do": "text",
+              "text": "Answer what is asked.",
+              "at": "answer"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a2",
+                "c2w"
+              ],
+              "at": "answer"
+            }
+          ],
+          "pause": 2.6
+        }
+      ]
+    }
+  ]
+}

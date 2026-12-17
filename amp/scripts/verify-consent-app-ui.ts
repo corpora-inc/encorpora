@@ -1,5 +1,11 @@
 import { secureChromium } from "../browser-security.mjs";
+import { practiceStateFixture } from "./lib/practice-state-fixture";
 import { fixtureMe } from "./me-fixture";
+import {
+  FIXTURE_FAMILY_ID,
+  fixtureFamilies,
+  fixtureFamilyProjection,
+} from "./family-space-fixture";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { mkdir } from "node:fs/promises";
@@ -12,7 +18,7 @@ import type { ConsentView } from "../src/parent-consent/contracts.js";
 import { retentionNotice } from "../src/family/contracts.js";
 import { assertPhoneLandscapeSmoke, isPhoneLandscape } from "./ui-viewports";
 const authPath = fileURLToPath(new URL("../src/web/auth.ts", import.meta.url));
-const auth = `const listeners=new Set();let session={token:'fixture',accountId:'parent'};window.authFragment=location.hash;window.consentApp={emit(s){session=s;for(const f of listeners)f(s)}};export async function accessSession(){return session};export function onSessionChanged(f){listeners.add(f);return()=>listeners.delete(f)};export async function signIn(){};export function notifyAccountSessionChanged(){void accessSession().then(session=>window.consentApp.emit(session));}export async function authConfig(){return {mode:"oidc"};}export async function signOut(){window.consentApp.emit(null)}`;
+const auth = `const listeners=new Set();let session={token:'fixture',accountId:'parent'};window.authFragment=location.hash;window.consentApp={emit(s){session=s;for(const f of listeners)f(s)}};export async function accessSession(){return session};export function onSessionChanged(f){listeners.add(f);return()=>listeners.delete(f)};export async function signIn(){};export function notifyDeviceSessionChanged(){}export function notifyAccountSessionChanged(){void accessSession().then(session=>window.consentApp.emit(session));}export async function authConfig(){return {mode:"oidc"};}export async function signOut(){window.consentApp.emit(null)}`;
 const vite = await createServer({
   cacheDir: "node_modules/.vite-consent-app",
   root: fileURLToPath(new URL("../", import.meta.url)),
@@ -91,7 +97,22 @@ try {
                 recordedAt: null,
                 withdrawnAt: null,
               },
-              learners: [],
+              // Learning consent is for a parent's children: Privacy offers
+              // it once there is a child (#2157).
+              learners:
+                req.headers().authorization === "Bearer other"
+                  ? []
+                  : [
+                      {
+                        id: "consent-child",
+                        name: "Rowan",
+                        birthYear: 2016,
+                        deletedAt: null,
+                        access: [],
+                        stripeLinked: false,
+                        canPractice: false,
+                      },
+                    ],
               retained: retentionNotice,
             },
             req.headers().authorization === "Bearer other" ? "other" : "parent",
@@ -124,17 +145,15 @@ try {
       if (path.endsWith("/acknowledge")) {
         const body = req.postDataJSON();
         assert.equal(body.requestId, requestId);
-        assert.ok(["initial", "confirmation"].includes(body.stage));
+        assert.equal(body.stage, "initial");
         assert.equal(body.parentAttestation, true);
         const snapshot: ConsentView = {
           ...view,
-          consentActive: body.stage === "confirmation",
+          // The first affirmative response is the consent.
+          consentActive: true,
           request: {
             ...view.request!,
-            phase:
-              body.stage === "confirmation"
-                ? "active"
-                : "awaiting-confirmation",
+            phase: "active",
             confirmationAfter: "2099-01-01T00:00:00.000Z",
           },
         };
@@ -146,15 +165,39 @@ try {
         return route.fulfill({ json: snapshot }).catch(() => {});
       }
       if (
-        path === "/api/v1/trials/current" &&
-        route.request().method() === "POST"
-      )
-        return route.fulfill({ json: { trial: null } });
-      if (
         path === "/api/v1/events/context" &&
         route.request().method() === "GET"
       )
         return route.fulfill({ json: { generation: "initial" } });
+      // The parent's family and its child, as the app frame reads them.
+      if (path === "/api/v1/families")
+        return route.fulfill({ json: fixtureFamilies() });
+      if (path === `/api/v1/families/${FIXTURE_FAMILY_ID}`)
+        return route.fulfill({
+          json: fixtureFamilyProjection([
+            {
+              id: "consent-child",
+              name: "Rowan",
+              birthYear: 2016,
+              canPractice: false,
+            },
+          ]),
+        });
+      if (path.endsWith("/frontier"))
+        return route.fulfill({
+          json: {
+            expected: 4,
+            overall: { level: 4, sd: 2.5, answered: 0, independent: 0 },
+            strands: {},
+          },
+        });
+      // The family's Settings read its second parent (none here).
+      if (path === "/api/v1/family/second-parent")
+        return route.fulfill({ json: { secondParent: null } });
+      // The family's child practice view reads its practice-state once
+      // (fec1d4a53: the look and points come from it).
+      if (path.endsWith("/practice-state") && req.method() === "GET")
+        return route.fulfill({ json: practiceStateFixture() });
       // First-party funnel beacons (verified in verify-funnel-ui).
       if (path.endsWith("/events"))
         return route.fulfill({ status: 202, json: { accepted: 1 } });
@@ -164,41 +207,24 @@ try {
         json: { error: "unexpected_fixture" },
       });
     });
-    await page.goto("http://127.0.0.1:4387/family/learners");
-    await page.getByRole("button", { name: "Privacy", exact: true }).click();
-    await page.screenshot({
-      path: `artifacts/consent-app/privacy-${width}.png`,
-    });
-    await page.locator('[data-privacy-choice="consent"]').click();
+    // A family parent's privacy is the family's Settings' Privacy overlay;
+    // its Learning permission panel says when consent can't be given here.
+    await page.goto(
+      `http://127.0.0.1:4387/family/${FIXTURE_FAMILY_ID}/settings/privacy`,
+    );
     await page
-      .getByRole("button", { name: "Review consent options", exact: true })
+      .locator("summary")
+      .filter({ hasText: "Learning permission" })
       .click();
     await page
-      .getByRole("heading", { name: "Enrollment is unavailable" })
+      .getByText("Consent can’t be given here right now. Try again later.", {
+        exact: true,
+      })
       .waitFor();
     if (!strict) await assertPhoneLandscapeSmoke(page, "Consent unavailable");
-    else
-      for (const selector of [
-        ".parent-consent-center header button",
-        ".parent-consent-center footer button",
-      ]) {
-        const box = await page.locator(selector).first().boundingBox();
-        assert.ok(
-          box && box.y >= 0 && box.y + box.height <= height + 1,
-          `${selector} fits ${width}`,
-        );
-      }
     await page.screenshot({
       path: `artifacts/consent-app/unavailable-${width}.png`,
     });
-    await page.getByRole("button", { name: "Back", exact: true }).click();
-    await page
-      .getByRole("button", { name: "Review consent options", exact: true })
-      .waitFor();
-    assert.equal(
-      await page.evaluate(() => document.activeElement?.textContent?.trim()),
-      "Review consent options",
-    );
     view = {
       available: true,
       consentActive: false,
@@ -251,9 +277,7 @@ try {
     await page.locator(".parent-consent-center footer button").first().click();
     await enteredPromise;
     await page.getByRole("button", { name: "Back", exact: true }).click();
-    await page
-      .getByRole("button", { name: "Review consent options", exact: true })
-      .waitFor();
+    await page.locator(".parent-consent-center").waitFor({ state: "detached" });
     const afterClose = familyReads;
     release();
     await page.waitForTimeout(150);
@@ -262,9 +286,8 @@ try {
       afterClose,
       "unmounted consent response cannot invalidate or refresh parent state",
     );
-    await page.evaluate((hash) => {
-      location.hash = hash;
-    }, fragment);
+    // The email's link again (the center closed to the page behind it).
+    await page.goto(`http://127.0.0.1:4387/${fragment}`);
     await page.getByRole("heading", { name: "Review and respond" }).waitFor();
     const otherAccount = page.waitForResponse(
       (response) =>
@@ -319,17 +342,12 @@ try {
     );
     await page.getByRole("heading", { name: "Review and respond" }).waitFor();
     held = false;
-    view.request!.phase = "awaiting-confirmation";
-    view.request!.confirmationAfter = "2026-01-01T00:00:00.000Z";
-    await page.evaluate(
-      (hash) => {
-        location.hash = hash;
-      },
-      fragment.replace("stage=initial", "stage=confirmation"),
-    );
+    await page.evaluate((hash) => {
+      location.hash = hash;
+    }, fragment);
     await page.getByRole("checkbox").check();
     await page
-      .getByRole("button", { name: "Confirm learning consent", exact: true })
+      .getByRole("button", { name: "Give consent", exact: true })
       .click();
     await page
       .getByRole("heading", { name: "Consent is active", exact: true })
@@ -337,7 +355,8 @@ try {
     await page
       .getByRole("button", { name: "Continue to family", exact: true })
       .click();
-    await page.getByText("Consent is active.", { exact: true }).waitFor();
+    // It closes to the page behind it.
+    await page.locator(".parent-consent-center").waitFor({ state: "detached" });
     assert.deepEqual(faults, []);
     await page.close();
   }

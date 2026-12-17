@@ -14,7 +14,9 @@ const inventory = "independent-review.test.ts";
 // Complete-catalog sweeps run in the independent deep-check workflow.
 const content = new Set([
   "grammar.test.ts",
+  "articles.test.ts",
   "math-typography.test.ts",
+  "prompt-display-inventory.test.ts",
   "publications.test.ts",
   "instance-hints.test.ts",
   "problem-lessons.test.ts",

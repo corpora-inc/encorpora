@@ -151,14 +151,10 @@ export const expandedFormFacetMappings: FacetMapping[] = [
     templateId: "expanded-sum-to-standard",
     facetId: "decimal-place-value.core",
     extent: "partial",
-    rationale:
-      "Numeric entry of the standard form of a whole number up to ten thousands, or a decimal with thousands to thousandths, from a sum of digit-times-place-value products with at least one zero place. Does not assess building the sum by dragging place values, fractions as place values, or rounding.",
   },
   {
     templateId: "standard-to-expanded-choice",
     facetId: "decimal-place-value.core",
     extent: "partial",
-    rationale:
-      "Single choice of the expanded form of a decimal given in digits or words, with thousands and tenths to thousandths, against a digit in the wrong place, swapped digits and a missing zero place. Does not assess multi-select of expressions, drag-and-drop building, or numbers over 9,999.",
   },
 ];

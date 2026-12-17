@@ -135,7 +135,8 @@ test(
           const response = await join("lookup", { code: shown });
           assert.equal(response.statusCode, 200);
           const body = response.json();
-          assert.deepEqual(body.class, { name: "Period 1" });
+          // The join page names the place and its kind (09431e23b).
+          assert.deepEqual(body.class, { name: "Period 1", kind: "class" });
           assert.deepEqual(
             body.students.map((s: { name: string }) => s.name),
             ["Amara O.", "Theo the Second"],
@@ -509,6 +510,8 @@ test(
           await staff("GET", home.teacher, `${cls}/presence`)
         ).json();
         assert.equal(here.class.joinCode, code);
+        assert.equal(here.canManage, true);
+        assert.equal(here.class.joinLockedUntil, null);
         const before = here.students.find(
           (s: { id: string }) => s.id === student.personId,
         );
@@ -657,10 +660,10 @@ test(
             classId: home.period.id,
           });
           const here = `classes/${home.period.id}`;
-          assert.equal(
-            (await staff("GET", aide, `${here}/presence`)).statusCode,
-            200,
-          );
+          const presence = await staff("GET", aide, `${here}/presence`);
+          assert.equal(presence.statusCode, 200);
+          // Today offers a new code only to someone who can make one.
+          assert.equal(presence.json().canManage, false);
           const roster = await staff("GET", aide, `${here}/roster`);
           assert.equal(roster.json().canManage, false);
           assert.equal(

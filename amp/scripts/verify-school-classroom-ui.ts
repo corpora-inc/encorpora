@@ -1,3 +1,4 @@
+import { schoolShellReview } from "./school-shell-review";
 /**
  * The classroom in real browsers, against the real API and a real database: an
  * admin locks levels and a teacher sees the lock; a teacher turns on standings
@@ -12,7 +13,7 @@
  *
  *     AMP_TEST_DATABASE_URL=... npx tsx scripts/verify-school-classroom-ui.ts \
  *       [--engine chromium|webkit] [--widths 390,1280] [--skip-sweep] [--skip-journeys] \
- *       [--port 4402]
+ *       [--standings-only] [--port 4402]
  */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -47,6 +48,7 @@ import {
 } from "./app-shell-probe";
 import { migrate } from "./migrate";
 import { assertTestDatabaseTarget } from "./test-database-preflight";
+import { answerOne, trackPracticeProblems } from "./ui-practice-answer";
 
 const url = process.env.AMP_TEST_DATABASE_URL;
 if (!url) throw new Error("AMP_TEST_DATABASE_URL is required");
@@ -62,7 +64,7 @@ const widths = (argument("--widths") ?? "320,390,768,1280")
   .split(",")
   .map(Number);
 const themes = ["light", "dark"] as const;
-const REVIEW = "docs/reviews/school-classroom";
+const REVIEW = process.env.AMP_UI_REVIEW ?? "docs/reviews/school-classroom";
 const ARTIFACTS = "artifacts/school-classroom";
 const webPort = Number(argument("--port") ?? 4402),
   apiPort = webPort + 1,
@@ -162,10 +164,12 @@ await registerAnalyticsRoutes(api, { pool: db, authenticate });
 api.get("/api/v1/auth-config", async () => ({ mode: "development" }));
 await api.listen({ host: "127.0.0.1", port: apiPort });
 const vite = await createServer({
-  cacheDir: "node_modules/.vite-school-classroom",
+  cacheDir: process.env.AMP_VITE_CACHE_DIR ?? "artifacts/vite-school-classroom",
   // Found late, inside the worker, it would otherwise reload the page mid-print.
   optimizeDeps: { include: ["pdf-lib"] },
   server: {
+    // Other work edits the source while a check runs: no live reloads mid-check.
+    hmr: false,
     host: "127.0.0.1",
     port: webPort,
     strictPort: true,
@@ -243,6 +247,12 @@ for (const [given, family] of NAMES)
 async function worked(student: Student, problems: number, gained: number) {
   const day = (back: number) =>
     new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10);
+  // A term board's growth starts when the student joined (termStartSql in
+  // standings.ts): this term's work was done as a student here.
+  await db.query(
+    "UPDATE amp_org_roles SET begin_on=LEAST(begin_on,$2::date) WHERE person_id=$1 AND role='student'",
+    [student.personId, day(30)],
+  );
   const level = (value: number) =>
     JSON.stringify({
       overall: { level: value, sd: 0.3, answered: 30, independent: 12 },
@@ -322,6 +332,14 @@ async function shoot(
   width: number,
   theme: string,
 ) {
+  if (
+    new URL(page.url()).pathname.includes("/classes/") &&
+    new URL(page.url()).pathname.endsWith("/workbooks")
+  )
+    await schoolShellReview(
+      page,
+      name === "stack" ? "class-workbooks" : undefined,
+    );
   const inReview = engine === "chromium" && (width === 1280 || width === 390);
   // A window as tall as the page, so the pinned bar sits at the page's end, as a
   // person scrolled there would see it, rather than across the middle.
@@ -368,6 +386,37 @@ async function geometry(page: Page, label: string) {
   );
   check(`${label} truncated`, result.truncated.length === 0, result.truncated);
   check(`${label} overlaps`, result.overlaps.length === 0, result.overlaps);
+  // Both fixed bars belong at the page edges for the all-controls overlap
+  // check. Scrolling intentionally passes content behind the opaque header.
+  // Keep all other checks at the real viewport.
+  const viewport = page.viewportSize()!;
+  await page.evaluate(() => {
+    (window as unknown as { __shell: { paused: boolean } }).__shell.paused =
+      true;
+    scrollTo(0, 0);
+  });
+  let overlaps: string[];
+  try {
+    for (let pass = 0; pass < 2; pass++) {
+      const height = await page.evaluate(
+        () => document.documentElement.scrollHeight,
+      );
+      await page.setViewportSize({
+        width: viewport.width,
+        height: Math.max(viewport.height, height),
+      });
+      await settle(page, 60);
+    }
+    overlaps = (await probe(page)).overlaps;
+  } finally {
+    await page.setViewportSize(viewport);
+    await settle(page, 60);
+    await page.evaluate(() => {
+      (window as unknown as { __shell: { paused: boolean } }).__shell.paused =
+        false;
+    });
+  }
+  check(`${label} whole-page overlaps`, overlaps.length === 0, overlaps);
   const clipped = await clippedCells(page);
   check(`${label} clipped cells`, clipped.length === 0, clipped);
   const { shifts, cls } = await shellRecord(page);
@@ -403,6 +452,15 @@ const settled = async (page: Page) => {
 };
 const heading = (page: Page, name: string | RegExp) =>
   page.getByRole("heading", { name, level: 1 });
+/** A school's student experience is a section of its Settings
+ * (`/experience` redirects to `settings#student-experience`). */
+const experienceReady = async (page: Page) => {
+  await page.waitForURL(/\/settings#student-experience$/);
+  await heading(page, "Settings").waitFor();
+  await page
+    .getByRole("heading", { name: "Student experience", level: 2 })
+    .waitFor();
+};
 const radio = (page: Page, group: string, name: string) =>
   page.getByRole("radiogroup", { name: group }).getByRole("radio", { name });
 
@@ -526,8 +584,10 @@ async function journeys(browser: Browser, engine: string) {
     // An admin locks levels at the org; the teacher sees the lock.
     const head = await start({ account: adminAccount });
     await head.page.goto(`${origin}/school/${distOrg.id}/experience`);
-    await heading(head.page, "Student experience").waitFor();
-    await head.page.getByText("AMP’s starting point").first().waitFor();
+    await experienceReady(head.page);
+    // At AMP's own default a setting says nothing about where it comes
+    // from (SettingMeta); the controls are the ready signal.
+    await radio(head.page, "Show levels to students", "Hidden").waitFor();
     await settled(head.page);
     await resetRecord(head.page);
     const stable = "h1, h2, [role=radio]";
@@ -602,12 +662,24 @@ async function journeys(browser: Browser, engine: string) {
     await resetRecord(teacher.page);
     const teacherBefore = await boxes(teacher.page, stable);
     await radio(teacher.page, "Standings", "Class").click();
-    await teacher.page.getByText("Set by Grade 5 Math").first().waitFor();
+    // Chosen here: a quiet way back, never a "Set by" naming this class
+    // itself (SettingMeta).
+    await teacher.page
+      .locator("section[aria-labelledby='setting-standings']")
+      .getByRole("button", { name: /^Use / })
+      .waitFor();
     await settled(teacher.page);
+    // Turning standings on reveals the settings that depend on it, directly
+    // under it (ui/Reveal: the one motion, after the person's own choice).
+    // The control chosen and everything above it never move.
+    const chosenEnd = await teacher.page
+      .locator("section[aria-labelledby='setting-standings']")
+      .evaluate((row) => row.getBoundingClientRect().bottom + scrollY);
+    const above = teacherBefore.filter((box) => box.top < chosenEnd).length;
     sameBoxes(
       `${engine} choosing a setting`,
-      teacherBefore,
-      await boxes(teacher.page, stable),
+      teacherBefore.slice(0, above),
+      (await boxes(teacher.page, stable)).slice(0, above),
     );
     const write = await db.query(
       `SELECT detail FROM amp_school_events WHERE action='settings.changed' AND target_id=$1`,
@@ -641,13 +713,13 @@ async function journeys(browser: Browser, engine: string) {
       .locator(".problem-stage .question")
       .waitFor({ timeout: 40_000 });
     await reader.page.getByRole("button", { name: "Open AMP menu" }).click();
-    await reader.page.getByRole("link", { name: "Your progress" }).waitFor();
+    await reader.page.getByRole("link", { name: "Progress" }).waitFor();
     check(
       `${engine} no standings link during a problem`,
       (await reader.page.getByRole("link", { name: "Standings" }).count()) ===
         0,
     );
-    await reader.page.getByRole("link", { name: "Your progress" }).click();
+    await reader.page.getByRole("link", { name: "Progress" }).click();
     await reader.page.getByRole("button", { name: "Open AMP menu" }).click();
     await reader.page.getByRole("link", { name: "Standings" }).click();
     await reader.page.waitForURL("**/standings");
@@ -657,8 +729,13 @@ async function journeys(browser: Browser, engine: string) {
     check(`${engine} top ten`, rows === 10, rows);
     await reader.page.reload();
     await heading(reader.page, "Growth this term").waitFor();
-    await reader.page.getByRole("link", { name: "Back to practice" }).click();
-    await reader.page.waitForURL("**/practice");
+    // No in-page Back: the menu is the way to practice.
+    await reader.page.getByRole("button", { name: "Open AMP menu" }).click();
+    await reader.page.getByRole("link", { name: "Practice" }).click();
+    // Practice is at the learner's own address.
+    await reader.page.waitForURL((url) =>
+      /^\/practice\/[^/]+$/.test(url.pathname),
+    );
     check(
       `${engine} a student sends no analytics`,
       !collected.length,
@@ -669,9 +746,11 @@ async function journeys(browser: Browser, engine: string) {
     await staff(teacherAccount, "POST", `classes/${period.id}/experience`, {
       values: { standings: "off" },
     });
-    // The redirect can interrupt the navigation itself, in WebKit.
+    // The route's guard opens practice instead (one hop). A board turned off
+    // while it is on view says so in place, with the way on to practice.
+    // The hop can interrupt the navigation itself, in WebKit.
     await reader.page.goto(`${origin}/standings`).catch(() => undefined);
-    await reader.page.waitForURL("**/practice");
+    await reader.page.waitForURL("**/practice**");
     await staff(teacherAccount, "POST", `classes/${period.id}/experience`, {
       values: { standings: "class" },
     });
@@ -683,7 +762,7 @@ async function journeys(browser: Browser, engine: string) {
     const levelCheck = async (
       label: string,
       student: Student,
-      expected: { estimated: boolean; control: boolean },
+      expected: { estimated: boolean },
     ) => {
       const viewer = await start({
         width: 1280,
@@ -692,22 +771,24 @@ async function journeys(browser: Browser, engine: string) {
           personId: student.personId,
         },
       });
-      await viewer.page.goto(`${origin}/`);
+      trackPracticeProblems(viewer.page);
+      await viewer.page.goto(`${origin}/practice`);
+      await answerOne(viewer.page, true);
       await viewer.page.getByRole("button", { name: "Open AMP menu" }).click();
-      await viewer.page.getByRole("link", { name: "Your progress" }).waitFor();
-      await viewer.page.getByText("Skills illuminated").waitFor();
+      await viewer.page
+        .getByRole("link", { name: "Progress", exact: true })
+        .click();
+      await viewer.page.locator('.frontier-map[aria-busy="false"]').waitFor();
       check(
         `${engine} ${label} estimated level`,
-        (await viewer.page
-          .getByText("Estimated level", { exact: true })
-          .count()) >
-          0 ===
-          expected.estimated,
+        expected.estimated
+          ? await viewer.page.getByTestId("level-readout").isVisible()
+          : (await viewer.page.getByTestId("level-readout").count()) === 0,
       );
+      // No device toggle: a grown-up's switch or the school decides.
       check(
-        `${engine} ${label} choice control`,
-        (await viewer.page.getByText("Show grade numbers").count()) > 0 ===
-          expected.control,
+        `${engine} ${label} no device control`,
+        (await viewer.page.getByText(/grade numbers/i).count()) === 0,
       );
       await viewer.context.close();
       open.splice(open.indexOf(viewer), 1);
@@ -719,21 +800,19 @@ async function journeys(browser: Browser, engine: string) {
     });
     await levelCheck("hidden", await inClass(hiddenClass.id, "Hideo"), {
       estimated: false,
-      control: false,
     });
     await staff(adminAccount, "POST", `classes/${quiet.id}/experience`, {
       values: { levels: "choice" },
     });
+    // A stored "choice" had a device toggle behind it; with none, it shows.
     await levelCheck("choice", await inClass(quiet.id, "Chiara"), {
-      estimated: false,
-      control: true,
+      estimated: true,
     });
     await staff(adminAccount, "POST", `classes/${shownClass.id}/experience`, {
       values: { levels: "shown" },
     });
     await levelCheck("shown", await inClass(shownClass.id, "Sona"), {
       estimated: true,
-      control: false,
     });
     const both = await inClass(shownClass.id, "Bothe");
     await db.query(
@@ -741,9 +820,11 @@ async function journeys(browser: Browser, engine: string) {
        SELECT gen_random_uuid(),$1,person_id,'student',begin_on FROM amp_enrollments WHERE person_id=$2 LIMIT 1`,
       [quiet.id, both.personId],
     );
+    await staff(adminAccount, "POST", `classes/${quiet.id}/experience`, {
+      values: { levels: "hidden" },
+    });
     await levelCheck("most restrictive", both, {
       estimated: false,
-      control: true,
     });
 
     // A stack of 24 with one injected 503 still finishes.
@@ -807,10 +888,11 @@ async function journeys(browser: Browser, engine: string) {
     await printer.page
       .getByText(`${students.length} workbooks ready, ${expected} pages.`)
       .waitFor();
-    // The URL holds the number, so a refresh and a reprint are the same set.
+    // The set is the screen's view (school view store), never a query
+    // string; the reload below proves a refresh keeps it.
     check(
-      `${engine} the set is in the URL`,
-      printer.page.url().includes("set=1"),
+      `${engine} the set is off the URL`,
+      !new URL(printer.page.url()).search,
       printer.page.url(),
     );
     const made = await db.query(
@@ -1036,14 +1118,10 @@ async function journeys(browser: Browser, engine: string) {
       `${engine} phone marks saved`,
       (await phone.page.locator("li", { hasText: /Right$/ }).count()) >= 1,
     );
+    // The student shown is the marking screen's view (school view store,
+    // no query string): On to the next one.
     await phone.page.getByRole("button", { name: "On to Hana S." }).click();
     await phone.page.getByText("Hana S.").waitFor();
-    check(
-      `${engine} a real URL per student`,
-      phone.page.url().includes(`student=${students[6]!.personId}`),
-    );
-    await phone.page.goBack();
-    await phone.page.getByText("Felix G.").waitFor();
   } catch (error) {
     let shot = 0;
     for (const { context } of open)
@@ -1074,13 +1152,103 @@ for (const [given, family] of NAMES.slice(0, 16)) {
   wide.push(member);
 }
 for (const [index, member] of wide.entries())
-  await worked(member, 6 + index * 2, 0.05 + index * 0.04);
+  await worked(
+    member,
+    6 + (index === 13 ? 14 : index) * 2,
+    0.05 + index * 0.04,
+  );
+// Two students share a board name and a rank; both must render as-is.
+for (const [index, family] of [
+  [13, "Reed"],
+  [14, "Ross"],
+] as const)
+  await db.query(
+    "UPDATE amp_people SET display_name='Maya',family_name=$2 WHERE id=$1",
+    [wide[index]!.personId, family],
+  );
 await staff(ACCOUNTS.district, "POST", `classes/${wideClass.id}/experience`, {
   values: { standings: "school", measure: "practice" },
 });
 await staff(ACCOUNTS.school, "POST", `classes/${support.id}/experience`, {
   values: { standings: "off" },
 });
+
+/** A school board read as a student, with real names and recoverable errors. */
+async function schoolBoardSweep(
+  browser: Browser,
+  engine: string,
+  width: number,
+  theme: (typeof themes)[number],
+) {
+  const label = `${engine} ${width} ${theme}`;
+  const student = await device(browser, {
+    width,
+    theme,
+    student: {
+      token: await session(wide[15]!),
+      personId: wide[15]!.personId,
+    },
+  });
+  const keyWarnings: string[] = [];
+  student.page.on("console", (message) => {
+    if (/same key|unique.*key/i.test(message.text()))
+      keyWarnings.push(message.text());
+  });
+  try {
+    await student.page.goto(`${origin}/standings`);
+    await heading(student.page, "Practice this term").waitFor();
+    await student.page.getByText("Noor H.", { exact: true }).waitFor();
+    const twins = student.page
+      .getByRole("list", { name: "Top of the board" })
+      .getByRole("listitem")
+      .filter({ hasText: "Maya R." });
+    assert.equal(await twins.count(), 2);
+    // Tied, they share one rank: one more than everyone above them. (Who
+    // is above depends on the sweep: a student in two classes with boards
+    // joins this one.)
+    const ranks = await student.page
+      .getByRole("list", { name: "Top of the board" })
+      .getByRole("listitem")
+      .evaluateAll((rows) =>
+        rows.map((row) => ({
+          rank: row.getAttribute("data-rank"),
+          twin: (row.textContent ?? "").includes("Maya R."),
+        })),
+      );
+    const first = ranks.findIndex((row) => row.twin);
+    assert.deepEqual(
+      ranks.filter((row) => row.twin).map((row) => row.rank),
+      [String(first + 1), String(first + 1)],
+    );
+    assert.equal(
+      await student.page.getByText("Maya R.", { exact: true }).count(),
+      2,
+    );
+    const text = await student.page.locator("body").innerText();
+    check(`${label} no made-up-name note`, !text.includes("made-up name"));
+    for (const { handle } of (await db.query("SELECT handle FROM amp_people"))
+      .rows)
+      check(`${label} no student handle`, !text.includes(handle));
+    await settled(student.page);
+    await settle(student.page, 900);
+    await geometry(student.page, `${label} wide board`);
+    await shoot(student.page, engine, "standings-wide", width, theme);
+    // A failed board explains itself and can try again.
+    await student.page.route("**/student/standings/**", (route) =>
+      route.abort(),
+    );
+    await student.page.reload();
+    await student.page.getByText("The board didn’t load").waitFor();
+    await settled(student.page);
+    await geometry(student.page, `${label} failed board`);
+    await student.page.unroute("**/student/standings/**");
+    await student.page.getByRole("button", { name: "Try again" }).click();
+    await heading(student.page, /this term/).waitFor();
+    assert.deepEqual(keyWarnings, []);
+  } finally {
+    await student.context.close();
+  }
+}
 
 /** Every screen at one width and theme, looked at and measured. */
 async function sweep(
@@ -1105,7 +1273,7 @@ async function sweep(
     const { page } = admin_;
     // The school's settings, under a district's lock.
     await page.goto(`${origin}/school/${school.id}/experience`);
-    await heading(page, "Student experience").waitFor();
+    await experienceReady(page);
     await page.getByText("Locked by Riverbend District").waitFor();
     await settled(page);
     await geometry(page, `${label} org experience`);
@@ -1324,46 +1492,29 @@ async function sweep(
       },
     });
     await picking.page.goto(`${origin}/standings`);
-    const picker = picking.page.getByRole("group", { name: "Which class" });
-    await picker.getByRole("link", { name: "Math Club" }).click();
+    const picker = picking.page.getByRole("radiogroup", {
+      name: "Which class",
+    });
+    await picker.getByRole("radio", { name: "Math Club" }).click();
     await heading(picking.page, "Practice this term").waitFor();
+    // The choice is the screen's view, not its address; a reload keeps it.
     check(
-      `${label} a board has its own URL`,
-      picking.page.url().includes(`class=${wideClass.id}`),
+      `${label} a board's choice stays off the URL`,
+      !new URL(picking.page.url()).search,
     );
+    await picking.page.reload();
+    await heading(picking.page, "Practice this term").waitFor();
     await settled(picking.page);
     await settle(picking.page, 900);
     await geometry(picking.page, `${label} two boards`);
     await shoot(picking.page, engine, "standings-two-boards", width, theme);
-    await picking.page.goBack();
+    // Back to the other board.
+    await picker.getByRole("radio", { checked: false }).click();
     await heading(picking.page, "Growth this term").waitFor();
     await picking.context.close();
     contexts.splice(contexts.indexOf(picking.context), 1);
 
-    const handle = await open({
-      student: {
-        token: await session(wide[15]!),
-        personId: wide[15]!.personId,
-      },
-    });
-    await handle.page.goto(`${origin}/standings`);
-    await heading(handle.page, "Practice this term").waitFor();
-    await handle.page.getByText(/made-up name/).waitFor();
-    await settled(handle.page);
-    await settle(handle.page, 900);
-    await geometry(handle.page, `${label} wide board`);
-    await shoot(handle.page, engine, "standings-wide", width, theme);
-    // A failed board explains itself and can try again.
-    await handle.page.route("**/student/standings/**", (route) =>
-      route.abort(),
-    );
-    await handle.page.reload();
-    await handle.page.getByText("The board didn’t load").waitFor();
-    await settled(handle.page);
-    await geometry(handle.page, `${label} failed board`);
-    await handle.page.unroute("**/student/standings/**");
-    await handle.page.getByRole("button", { name: "Try again" }).click();
-    await heading(handle.page, /this term/).waitFor();
+    await schoolBoardSweep(browser, engine, width, theme);
   } catch (error) {
     let shot = 0;
     for (const context of contexts)
@@ -1389,6 +1540,12 @@ try {
       engine === "webkit" ? webkit : secureChromium(rawChromium)
     ).launch();
     try {
+      if (process.argv.includes("--standings-only")) {
+        for (const width of widths)
+          for (const theme of themes)
+            await schoolBoardSweep(browser, engine, width, theme);
+        continue;
+      }
       if (!process.argv.includes("--skip-journeys"))
         await journeys(browser, engine);
       if (!process.argv.includes("--skip-sweep"))

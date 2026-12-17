@@ -85,7 +85,5 @@ export const stripDiagramFacetMappings: FacetMapping[] = [
     templateId: "strip-diagram-match",
     facetId: "multi-operation-stories.core",
     extent: "partial",
-    rationale:
-      "Single choice of the story or the equation for a drawn strip diagram: a whole of two parts with one unknown, or a whole with a known part and two to four equal unknown parts. Does not assess choosing or drawing the strip diagram for a story, comparison strips, or solving the equation.",
   },
 ];

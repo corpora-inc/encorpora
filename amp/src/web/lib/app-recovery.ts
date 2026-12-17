@@ -1,3 +1,4 @@
+import { autoReloadBlock } from "./reload-guard";
 import { nativeRuntime } from "../native-runtime";
 
 /** Recovery for a tab that outlived its release or its sign-in. A page left
@@ -6,11 +7,18 @@ import { nativeRuntime } from "../native-runtime";
  * shows an error: the tab loads the current release, or goes to sign-in
  * with its campaign and program context kept. */
 
+/** The app's entry a document runs. `/` is the pitch's own document: its
+ * script is the light home entry, and it names the app's entry it loads
+ * (scripts/build-home-document.ts), so every document names one release. */
 const entryOf = (doc: Document): string | null => {
+  const named = doc
+    .querySelector<HTMLMetaElement>('meta[name="amp-app-entry"]')
+    ?.getAttribute("content");
   const script = doc.querySelector<HTMLScriptElement>(
     'script[type="module"][src*="/assets/"]',
   );
-  return script ? new URL(script.src, location.origin).pathname : null;
+  const entry = named ?? script?.getAttribute("src");
+  return entry ? new URL(entry, location.origin).pathname : null;
 };
 
 // The hashed entry script names the web release exactly; a deploy that changes
@@ -44,7 +52,10 @@ export function buildIsStale(maxAgeMs = 30_000): Promise<boolean> {
       stale = live !== null && live !== loadedEntry;
       return stale;
     })
-    .catch(() => false)
+    .catch((error: unknown) => {
+      console.warn("AMP: the live release couldn’t be checked", error);
+      return false;
+    })
     .finally(() => {
       checking = null;
     });
@@ -54,20 +65,12 @@ export function buildIsStale(maxAgeMs = 30_000): Promise<boolean> {
 /** Whether a check has already found this tab stale (no request). */
 export const knownStale = () => stale;
 
-const RELOAD_KEY = "amp.release-reload";
 /** Reloads the page at its current URL. The returned promise never settles,
  * so the caller shows nothing while the page is replaced. Returns null, and
- * does not reload, when this tab already reloaded for a release in the last
- * minute: a "/" that keeps naming another release (a rollout, a cache) must
- * not reload the page forever. */
+ * does not reload, when input/payment state needs protection or the recovery
+ * guard is active. A rollout or cache must not reload the page forever. */
 export function reloadIntoCurrentRelease(): Promise<never> | null {
-  try {
-    if (Date.now() - Number(sessionStorage.getItem(RELOAD_KEY)) < 60_000)
-      return null;
-    sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
-  } catch {
-    return null;
-  }
+  if (autoReloadBlock()) return null;
   location.reload();
   return new Promise<never>(() => {});
 }
@@ -75,7 +78,7 @@ export function reloadIntoCurrentRelease(): Promise<never> | null {
 const AWAY_BEFORE_CHECK_MS = 5 * 60_000;
 /** Returning to a tab after a while checks for a new release. A stale tab is
  * not reloaded under the visitor (an answer or form would be lost); its next
- * navigation loads the current release instead (see the root route). */
+ * safe navigation loads the current release instead (see the root route). */
 export function watchForNewRelease() {
   if (nativeRuntime) return;
   let hiddenAt = document.visibilityState === "hidden" ? Date.now() : 0;

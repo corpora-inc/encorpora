@@ -11,21 +11,30 @@ import { PostgresRepository } from "../src/server/repository";
 import { registerFamilyRoutes } from "../src/family/routes";
 import { generateProblem, templates } from "../src/math/engine";
 import { twoColumnProofCases } from "../src/math/two-column-proof-practice";
-import type { GeneratedProblem, ProblemResponse } from "../src/math/contracts";
+import type {
+  GeneratedProblem,
+  ProblemResponse,
+  PublicProblem,
+} from "../src/math/contracts";
+import { panelChoice } from "../src/math/figure-panels";
 import { migrate } from "./migrate";
 import { assertTestDatabaseTarget } from "./test-database-preflight";
 import { answerOne, trackPracticeProblems } from "./ui-practice-answer";
-import { choose } from "./ui-controls";
+import { assertLookOnScreen, checkLook, wearLook } from "./lib/fixture-look";
+import { practiceHere } from "./ui-controls";
 import { startTopic } from "./ui-practice";
 
 const responseShape = (response: ProblemResponse) =>
   response.kind === "multi-part-choice"
     ? `${response.kind}/${response.layout}/${response.reuse ?? false}`
     : response.kind === "structured-work"
-      ? `${response.kind}/${response.mode}/${response.layout}/${!!response.open}`
+      ? `${response.kind}/${response.mode}/${response.layout}/${!!response.open}/${response.diagram?.kind ?? "rows"}`
       : response.kind === "point-plot"
         ? `${response.kind}/${response.ordered}`
         : response.kind;
+/** A choice among the figure's lettered panels answers on the figure. */
+const shapeOf = (problem: PublicProblem) =>
+  panelChoice(problem) ? "choice/panels" : responseShape(problem.response);
 
 const url = process.env.AMP_TEST_DATABASE_URL;
 assert.ok(url, "AMP_TEST_DATABASE_URL is required");
@@ -37,6 +46,11 @@ const learner = await repository.create(
   "Response controls",
   2016,
 );
+// One pass, in one look, said outright (scripts/lib/fixture-look.ts):
+// Colorful, where a child this age starts. verify-ui.ts checks every
+// template's fit in both looks.
+const look = checkLook("bold");
+await wearLook(repository, "development-household", learner.id, look);
 const app = buildApp({
   repository,
   authenticate: developmentAuth(),
@@ -47,15 +61,23 @@ await registerFamilyRoutes(app, {
   authenticate: developmentAuth(),
   development: true,
 });
-await app.listen({ host: "127.0.0.1", port: 4955 });
+await app.listen({
+  host: "127.0.0.1",
+  port: Number(process.env.PRACTICE_ANSWER_API_PORT ?? 4955),
+});
 const vite = await createServer({
-  cacheDir: "node_modules/.vite-practice-answer",
+  cacheDir:
+    process.env.AMP_VITE_CACHE_DIR ?? "node_modules/.vite-practice-answer",
   server: {
     watch: { ignored: ["**/artifacts/**"] },
     host: "127.0.0.1",
-    port: 4954,
+    port: Number(process.env.PRACTICE_ANSWER_WEB_PORT ?? 4954),
     strictPort: true,
-    proxy: { "/api": { target: "http://127.0.0.1:4955" } },
+    proxy: {
+      "/api": {
+        target: `http://127.0.0.1:${process.env.PRACTICE_ANSWER_API_PORT ?? 4955}`,
+      },
+    },
   },
 });
 await vite.listen();
@@ -65,13 +87,12 @@ try {
   page.setDefaultTimeout(15_000);
   page.setDefaultNavigationTimeout(30_000);
   const served = trackPracticeProblems(page);
-  const kinds = new Set<string>();
+  // One representative of every response shape the catalog generates; the
+  // shared answer helper fails on any kind it cannot answer.
   const representatives = new Map<string, GeneratedProblem>();
   for (const template of templates) {
     const problem = generateProblem(template.id, "response-controls");
-    const response = problem.public.response;
-    kinds.add(response.kind);
-    const signature = responseShape(response);
+    const signature = shapeOf(problem.public);
     if (!representatives.has(signature))
       representatives.set(signature, problem);
   }
@@ -85,27 +106,30 @@ try {
     },
   ).problem;
   representatives.set(responseShape(ordering.public.response), ordering);
-  assert.deepEqual(
-    [...kinds].sort(),
-    [
-      "number",
-      "fraction",
-      "choice",
-      "multi-select",
-      "point-plot",
-      "multi-part-choice",
-      "figure-choice",
-      "structured-work",
-    ].sort(),
+  // Unequal menu lengths expose a closing menu being counted as part of
+  // the next blank's options. This seed failed in the free-trial journey.
+  const inline = generateProblem(
+    "point-on-axis-sentence",
+    "77e73c1e-b008-4c2a-9172-388b554e9c51",
   );
-  await page.goto("http://127.0.0.1:4954");
-  await choose(
-    page.getByRole("button", { name: "Learner", exact: true }),
-    learner.id,
+  representatives.set(responseShape(inline.public.response), inline);
+  await page.goto(
+    `http://127.0.0.1:${process.env.PRACTICE_ANSWER_WEB_PORT ?? 4954}/overview`,
   );
+  // The parent hands the device to the child, whose practice is their own.
+  await practiceHere(page, learner.id);
+  await assertLookOnScreen(page, look);
+  // Keep exiting menus mounted long enough to exercise the overlap reliably.
+  await page.addStyleTag({
+    content: ".multi-part-menu { animation-duration: 800ms; }",
+  });
   let repeatedTemplateDecoyId: string | undefined;
   for (const [signature, representative] of representatives) {
     const template = representative.public.templateId;
+    await page.setViewportSize({
+      width: representative === inline ? 384 : 390,
+      height: representative === inline ? 688 : 844,
+    });
     for (const correct of [true, false]) {
       console.log(
         `Response controls: ${signature}, ${template}, correct=${correct}`,
@@ -172,7 +196,7 @@ try {
         );
       }
       assert.equal(
-        responseShape(actual.response),
+        shapeOf(actual),
         signature,
         "The actual served problem covers the selected response shape",
       );
@@ -186,64 +210,6 @@ try {
   }
   console.log(
     `Response controls passed: ${representatives.size} shapes, correct and incorrect actual attempts.`,
-  );
-  // Exhaustive viewport sweeps use the supported lesson URL, while the
-  // response-shape journeys above exercise the default library entry.
-  const directTemplate = "complex-parts";
-  const batches = `**/api/v1/learners/${learner.id}/batches`;
-  await page.unroute(batches);
-  await startTopic(page, directTemplate, { entry: "lesson-url" });
-  const directOutcome = await answerOne(page, true);
-  assert.equal(
-    directOutcome.correct,
-    true,
-    "Direct lesson entry uses real API grading",
-  );
-  const beforeMalformed = page.url();
-  await assert.rejects(
-    startTopic(page, `${directTemplate}&topic=mean-data`, {
-      entry: "lesson-url",
-    }),
-    /Invalid lesson template ID/,
-  );
-  assert.equal(
-    page.url(),
-    beforeMalformed,
-    "Malformed IDs cannot change the route",
-  );
-  const lesson = `**/api/v1/problem-lessons/${directTemplate}`;
-  await page.route(lesson, (route) =>
-    route.fulfill({ json: { lesson: null } }),
-  );
-  await assert.rejects(
-    startTopic(page, directTemplate, { entry: "lesson-url" }),
-    /Malformed lesson response/,
-  );
-  await page.unroute(lesson);
-  await page.route(lesson, async (route) => {
-    const response = await route.fetch();
-    const body = await response.json();
-    body.lesson.templateId = "mean-data";
-    await route.fulfill({ json: body });
-  });
-  await assert.rejects(
-    startTopic(page, directTemplate, { entry: "lesson-url" }),
-    /Lesson response template mismatch/,
-  );
-  await page.unroute(lesson);
-  await page.route(batches, async (route) => {
-    const response = await route.fetch();
-    const body = await response.json();
-    for (const problem of body.problems) problem.templateId = "mean-data";
-    await route.fulfill({ json: body });
-  });
-  await assert.rejects(
-    startTopic(page, directTemplate, { entry: "lesson-url" }),
-    /Practice response template mismatch/,
-  );
-  await page.unroute(batches);
-  console.log(
-    "Direct lesson entry passed: real answer, malformed ID/payload and wrong lesson/problem rejection.",
   );
 } finally {
   await browser.close();

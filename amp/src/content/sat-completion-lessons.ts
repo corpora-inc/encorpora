@@ -210,17 +210,22 @@ const instruction: Record<string, Instruction> = {
         "To convert radians to degrees, multiply by $\\frac{180}{\\pi}$. The $\\pi$ on the top and the $\\pi$ on the bottom cancel. For example, $\\frac{5\\pi}{3}$ radians is $\\frac{5\\pi}{3}\\times\\frac{180}{\\pi}=\\frac{5 \\times 180}{3}=300$ degrees.",
         "To convert degrees to radians, multiply by $\\frac{\\pi}{180}$. For example, $135^\\circ$ is $135\\times\\frac{\\pi}{180}=\\frac{135}{180}\\pi$ radians. Divide the top and the bottom by 45 to simplify: $\\frac{3\\pi}{4}$ radians.",
         "Check with fractions of a turn: $300^\\circ$ out of $360^\\circ$ is $\\frac56$ of a turn, and $\\frac{5\\pi}{3}$ out of $2\\pi$ is also $\\frac56$ of a turn.",
+        "For a radian sum, add the fractional coefficients first. For example, $\\pi/3+\\pi/4=7\\pi/12$, which is $7\\cdot180/12=105$ degrees.",
+        "The coordinate axes divide the plane into four regions called quadrants. A positive angle starts on the positive horizontal axis and turns counterclockwise.",
+        "Quarter-turn boundaries occur at $0$, $\\pi/2$, $\\pi$, $3\\pi/2$, and $2\\pi$. A ray in the lower-left quadrant has an angle between $\\pi$ and $3\\pi/2$ within one turn.",
       ],
     },
     terms: ["radian"],
     method: [
       "Use the fact that $180^\\circ$ and $\\pi$ radians are the same half turn.",
       "For degrees to radians, multiply by $\\frac{\\pi}{180}$. For radians to degrees, multiply by $\\frac{180}{\\pi}$. When the measure is a number times $\\pi$, the two $\\pi$s divide out. Keep exact fractions.",
+      "For a sum or an increase, add the radian fractions using a common denominator before converting.",
+      "For a drawn angle, follow its arrow and locate the terminal ray between neighboring quarter-turn boundaries. Choose the radian value in that interval.",
     ],
     watch:
       "Switching units keeps the fraction of a full turn. Do not flip the conversion fraction: radians to degrees uses $\\frac{180}{\\pi}$.",
     principle:
-      "For the same angle, $\\theta_{\\rm rad}=\\frac{\\pi}{180}\\theta_{\\rm deg}$ and $\\theta_{\\rm deg}=\\frac{180}{\\pi}\\theta_{\\rm rad}$. Here $\\theta$ (theta) names the angle, and $\\theta_{\\rm rad}$ and $\\theta_{\\rm deg}$ are its sizes in radians and in degrees.",
+      "For the same angle, $\\theta_{\\rm rad}=\\frac{\\pi}{180}\\theta_{\\rm deg}$ and $\\theta_{\\rm deg}=\\frac{180}{\\pi}\\theta_{\\rm rad}$. Here $\\theta$ names the angle, with subscripts identifying its unit. Conversion preserves addition. Counterclockwise quarter-turn boundaries are multiples of $\\pi/2$.",
     parentGuide:
       "Ask the learner how many degrees are in $\\frac{\\pi}{2}$ radians, and how they know.",
   },

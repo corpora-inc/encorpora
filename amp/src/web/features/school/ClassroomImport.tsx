@@ -1,25 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { RosterSource } from "../../../schools/setup-contracts";
 import type { SourceResult } from "../../../schools/sources/rows";
 import { useLoggedError } from "../../feedback";
-import { AppError } from "../../lib/AppError";
+import { reportError } from "../../lib/report-error";
 import { Button } from "../../ui/Button";
 import { classroomApi, classroomStatusOptions, currentSession } from "./api";
 import styles from "./ClassroomImport.module.css";
 
+/** Where Google's answer lands: `…/import/google-declined` and the like. */
 const returned: Record<string, string> = {
-  declined:
-    "Google Classroom access wasn’t granted. Choose Connect to try again.",
-  scopes:
-    "Google Classroom needs all three read-only permissions to list your courses and students. Choose Connect and leave them ticked.",
-  failed:
-    "Google Classroom couldn’t be connected. Choose Connect to try again.",
+  "google-declined": "Google Classroom access wasn’t granted.",
+  "google-scopes":
+    "AMP needs all three read-only permissions to list your courses and students. Leave them ticked.",
+  "google-failed": "Google Classroom couldn’t be connected. Try again.",
 };
 
 /** Import one Google Classroom course as a roster: connect, pick a course, and
- * hand its students to the same review as a file. Shown only when the feature
- * is on for this school and the person may import. */
+ * hand its students to the same review as a file. Shown only when the import
+ * is on and the person may use it here. */
 export function ClassroomImport({
   orgId,
   classId,
@@ -28,66 +27,69 @@ export function ClassroomImport({
 }: {
   orgId: string;
   classId?: string;
-  /** `?google=` on the way back from Google. */
+  /** The address's last part, on the way back from Google. */
   returnedAs?: string;
   onLoaded: (loaded: {
     source: RosterSource;
     fileName: string;
     result: SourceResult;
-  }) => void;
+  }) => Promise<void>;
 }) {
   const session = currentSession();
-  const status = useQuery(classroomStatusOptions(session, orgId));
+  const status = useQuery(classroomStatusOptions(session, orgId, classId));
   const [courses, setCourses] = useState<{ id: string; name: string }[] | null>(
     null,
   );
   const [picked, setPicked] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(
-    returnedAs ? (returned[returnedAs] ?? "") : "",
-  );
+  const [error, setError] = useState(returned[returnedAs ?? ""] ?? "");
   useLoggedError(error);
-  const fail = (failure: unknown, fallback: string) => {
-    console.error("Google Classroom import failed", failure);
-    setError(failure instanceof AppError ? failure.message : fallback);
-  };
+  // Back from Google, the panel is what they came for, and on a phone it is
+  // below the fold.
+  const panel = useRef<HTMLElement>(null);
+  const enabled = !!status.data?.enabled;
+  const back = !!returnedAs?.startsWith("google-");
+  useEffect(() => {
+    if (enabled && back) panel.current?.scrollIntoView({ block: "center" });
+  }, [enabled, back]);
   if (!status.data?.enabled) return null;
-  const authorized = status.data.authorized && returnedAs !== "failed";
-  const connect = async () => {
+  const attempt = async (work: () => Promise<void>, message: string) => {
     setBusy(true);
     setError("");
     try {
-      const { url } = await classroomApi.authorize(session, orgId, classId);
-      window.location.assign(url);
+      await work();
     } catch (failure) {
-      fail(failure, "Google Classroom couldn’t be reached. Try again.");
-      setBusy(false);
-    }
-  };
-  const load = async () => {
-    setBusy(true);
-    setError("");
-    try {
-      setCourses(await classroomApi.courses(session, orgId));
-    } catch (failure) {
-      fail(failure, "Your courses couldn’t be loaded. Choose Connect again.");
-      void status.refetch();
+      // Google's access is read once, then gone: after a failure the panel
+      // goes back to the button that gets it again.
+      reportError(failure, "import from Google Classroom");
+      setError(message);
+      setCourses(null);
+      setPicked("");
+      await status.refetch();
     } finally {
       setBusy(false);
     }
   };
-  const preview = async () => {
-    setBusy(true);
-    setError("");
-    try {
+  const connect = () =>
+    attempt(async () => {
+      const { url } = await classroomApi.authorize(session, orgId, classId);
+      window.location.assign(url);
+    }, "Google Classroom couldn’t be reached. Try again.");
+  const load = () =>
+    attempt(
+      async () =>
+        setCourses(await classroomApi.courses(session, orgId, classId)),
+      "Your courses couldn’t be loaded. Try again.",
+    );
+  const preview = () =>
+    attempt(async () => {
       const found = await classroomApi.students(
         session,
         orgId,
         picked,
         classId,
       );
-      void status.refetch();
-      onLoaded({
+      await onLoaded({
         source: found.source as RosterSource,
         fileName: found.courseName,
         result: {
@@ -97,20 +99,15 @@ export function ClassroomImport({
           inactive: found.inactive,
         },
       });
-    } catch (failure) {
-      fail(failure, "That course’s students couldn’t be loaded. Try again.");
-      setBusy(false);
-    }
-  };
+      void status.refetch();
+    }, "That course’s students couldn’t be loaded. Try again.");
+  const authorized = status.data.authorized;
   return (
-    <section className={styles.panel} aria-label="Google Classroom">
+    <section ref={panel} className={styles.panel} aria-label="Google Classroom">
       <h2>Google Classroom</h2>
       {courses === null ? (
         <>
-          <p>
-            Read-only: AMP lists your active courses and the students in the one
-            you choose. Nothing is saved until you’ve seen every change.
-          </p>
+          <p>Students from one of your courses. AMP only reads them.</p>
           {authorized ? (
             <Button
               variant="secondary"
@@ -132,10 +129,7 @@ export function ClassroomImport({
           )}
         </>
       ) : courses.length === 0 ? (
-        <p>
-          You have no active Google Classroom courses as a teacher. Use a file
-          instead.
-        </p>
+        <p>You teach no active Google Classroom courses.</p>
       ) : (
         <>
           <ul className={styles.courses} aria-label="Your courses">

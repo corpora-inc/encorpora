@@ -2,21 +2,30 @@
  * One account, several places, in real browsers on the real API in accounts
  * mode and a real database. Everyone here is synthetic.
  *
- *   1. A parent has a free assessment under way when we issue a school to their
- *      address. They open the setup link, sign in, and land in setup at the
- *      calendar, the school step answered. `/` still opens their assessment: a
- *      half-finished setup never takes it. The place switcher, in the family
- *      drawer and in setup, goes both ways, and Back, Forward and reload keep
- *      each screen.
+ *   1. A parent answers the starter for one child (their name, their kid,
+ *      then Today), and has their family (`/family/<family>`), when we issue
+ *      a school to their address. They open the setup link, signed in, and
+ *      land in setup at the calendar, the school step answered. `/` still
+ *      opens the family: a half-finished setup never takes it. The place
+ *      switcher, in the family and in setup, goes both ways, and Back,
+ *      Forward and reload keep each screen.
  *   2. A parent whose child practices also runs a school. `/` opens where they
- *      last worked, their family's class at first; Back and Forward between
- *      the school and the class reopen each, and a reload stays.
+ *      last worked, their family at first; Back and Forward between the
+ *      school and the family reopen each, and a reload stays.
+ *   3. Birch Lane School, as the preview's teacher persona has it: a teacher
+ *      with one class, a teacher with two and its head. The school's own
+ *      address opens where it opens for each, and their switcher and drawer
+ *      offer only places that open where they say, never this screen again
+ *      (src/schools/opening.ts). Screenshots of each drawer and switcher go
+ *      to $AMP_LANDING_SHOTS.
  *
  * Chromium at 1280 and 390, WebKit at 390. Screenshots of the switcher and the
  * setup invitation, light and dark, go to docs/reviews/school-places/.
  *
- *     AMP_TEST_DATABASE_URL=... npx tsx scripts/verify-school-places-ui.ts [--port 4432]
+ *     AMP_TEST_DATABASE_URL=... npx tsx scripts/verify-school-places-ui.ts [--port 4432] [--landing]
  */
+import type { LinkedMessage } from "../src/email/email.js";
+import { CANCELLED_BY_NAVIGATION } from "./lib/cancelled-by-navigation";
 import { mkdir, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
@@ -46,6 +55,8 @@ import { probe, settle, shellRecord, shiftRecorder } from "./app-shell-probe";
 import { migrate } from "./migrate";
 import { schoolAdmin } from "./school-admin";
 import { assertTestDatabaseTarget } from "./test-database-preflight";
+import { todayTitle } from "./today-title";
+import { openHome } from "./launcher";
 
 const chromium = secureChromium(rawChromium);
 const argument = (name: string) => {
@@ -53,12 +64,17 @@ const argument = (name: string) => {
   return at >= 0 ? process.argv[at + 1] : undefined;
 };
 const webPort = Number(argument("--port") ?? 4432);
+// `--landing`: only where Birch Lane School opens for each person (3.).
+const landingOnly = process.argv.includes("--landing");
 const apiPort = webPort + 1;
 const origin = `http://127.0.0.1:${webPort}`;
-const committed = "docs/reviews/school-places";
+const committed = process.env.AMP_UI_REVIEW ?? "docs/reviews/school-places";
 const scratch = "artifacts/school-places";
+// The drawer and switcher of each person at Birch Lane School.
+const landingShots = process.env.AMP_LANDING_SHOTS ?? scratch;
 await mkdir(committed, { recursive: true });
 await mkdir(scratch, { recursive: true });
+await mkdir(landingShots, { recursive: true });
 
 const url = process.env.AMP_TEST_DATABASE_URL;
 if (!url) throw new Error("AMP_TEST_DATABASE_URL is required");
@@ -86,7 +102,7 @@ const mail: { to: string; subject: string; url: string }[] = [];
 const services = {
   secret: accounts.config.secret,
   origin,
-  mail: async (to: string, subject: string, _text: string, link: string) => {
+  mail: async (to: string, { subject, url: link }: LinkedMessage) => {
     mail.push({ to, subject, url: link });
   },
 };
@@ -100,11 +116,15 @@ await registerFamilyRoutes(app, { pool: db, authenticate });
 await registerSchoolRoutes(app, { pool: db, authenticate, services });
 await app.listen({ host: "127.0.0.1", port: apiPort });
 const vite = await createServer({
-  cacheDir: "node_modules/.vite-school-places",
+  // Its own dependency cache, never a shared node_modules.
+  cacheDir:
+    process.env.AMP_VITE_CACHE_DIR ?? "node_modules/.vite-school-places",
   server: {
     host: "127.0.0.1",
     port: webPort,
     strictPort: true,
+    // Edits elsewhere in the tree never reload a page mid-check.
+    hmr: false,
     proxy: { "/api": `http://127.0.0.1:${apiPort}` },
   },
 });
@@ -118,14 +138,12 @@ const PASSWORD = "synthetic long fixture passphrase";
 const day = (offset: number) =>
   new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
 const last: { page: Page | null } = { page: null };
-/** How WebKit reports a request cut off by leaving the page. */
-const CANCELLED_BY_NAVIGATION = /due to access control checks/;
 
 async function signUp(page: Page, email: string) {
   const fallback = page.getByRole("button", {
     name: "Use a password instead",
   });
-  const password = page.getByLabel("AMP password");
+  const password = page.getByLabel("Password", { exact: true });
   await Promise.race([
     fallback.waitFor({ timeout: 20_000 }),
     password.waitFor({ timeout: 20_000 }),
@@ -214,15 +232,16 @@ const menuButton = (page: Page) =>
     .getByRole("button", { name: "Open AMP menu" })
     .filter({ visible: true })
     .first();
-/** Opens the switcher wherever this screen keeps it: the family drawer, the
- * school's rail or drawer, or setup's rail or bar. */
-async function openSwitcher(page: Page, from: string, drawer: boolean) {
+/** Opens the switcher wherever this screen keeps it: the shared app
+ * drawer (setup included), or a screen's own bar. Its trigger names the
+ * place it is on. */
+async function openSwitcher(page: Page, drawer: boolean) {
   if (drawer) {
     await menuButton(page).click();
     await page.getByRole("dialog").waitFor();
   }
   const trigger = page
-    .getByRole("button", { name: new RegExp(`^${from}: switch place$`) })
+    .getByRole("button", { name: /: switch place$/ })
     .filter({ visible: true })
     .first();
   await trigger.click();
@@ -235,18 +254,69 @@ async function choose(
   menu: ReturnType<Page["getByRole"]>,
   name: RegExp,
 ) {
-  await menu.getByRole("menuitem", { name }).click();
+  await menu
+    .getByRole("menuitem", { name })
+    .filter({
+      has: page.locator(
+        '[data-place="home"], [data-place="me"], [data-place^="school:"]',
+      ),
+    })
+    .click();
   await menu.waitFor({ state: "detached" });
 }
 
-/** The founder's morning: an assessment under way, then a school to set up. */
-async function trialThenSchool(
+/** Chooses the family (the holder's `home` place) in an open switcher, and
+ * checks every switcher names it as the family's own screens do. */
+async function chooseFamily(
+  page: Page,
+  menu: ReturnType<Page["getByRole"]>,
+  family: { name: string; named: RegExp },
+  label: string,
+) {
+  const item = menu
+    .getByRole("menuitem")
+    .filter({ has: page.locator('[data-place="home"]') });
+  const text = (await item.innerText()).trim();
+  check(
+    `${label} the switcher names the family ${family.name}`,
+    family.named.test(text),
+    text,
+  );
+  await item.click();
+  await menu.waitFor({ state: "detached" });
+}
+
+/** The family this page is on (`/family/<family>`), by its address, and
+ * the name its switcher entry carries. */
+async function familyOf(page: Page) {
+  const id = new URL(page.url()).pathname.match(
+    /^\/family\/([0-9a-f-]{36})$/,
+  )?.[1];
+  if (!id) throw new Error(`Not a family's Today: ${page.url()}`);
+  const places = (await (
+    await page.context().request.get(`${origin}/api/v1/families`)
+  ).json()) as { families: { familyId: string; displayName?: string }[] };
+  const name =
+    places.families.find((entry) => entry.familyId === id)?.displayName ??
+    "Your family";
+  return {
+    id,
+    name,
+    named: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`),
+    inFamily: new RegExp(`/family/${id}$`),
+  };
+}
+const FAMILY_TODAY = /\/family\/[0-9a-f-]{36}$/;
+
+/** The founder's morning: a child practicing in the family's class, made by
+ * the starter, then a school to set up. */
+async function familyThenSchool(
   browser: Browser,
   engine: string,
   width: number,
   theme: "light" | "dark",
 ) {
-  const label = `${engine} ${width} ${theme} trial`;
+  const label = `${engine} ${width} ${theme} family`;
   const context = await newContext(browser, width, theme);
   const page = await context.newPage();
   page.setDefaultTimeout(30_000);
@@ -259,9 +329,36 @@ async function trialThenSchool(
   const email = `head-${randomUUID().slice(0, 8)}@alder.example`;
   await page.goto(`${origin}/sign-up`);
   await signUp(page, email);
-  await page.waitForURL(/\/account\/ready|\/try|\/start/);
-  const account = await accountOf(context);
-  await repository.createTrial(2016, account);
+  await page.waitForURL(/\/account\/ready|\/start/);
+  // "What brings you to AMP?": a parent, one child, their first problem,
+  // then Today.
+  await heading(page, "What brings you to AMP?");
+  await page.locator('[data-choice="parent"]').click();
+  await page.waitForURL(`${origin}/start/parent`);
+  await heading(page, "Add your kids");
+  await page
+    .getByRole("button", { name: "Birth year, Child 1", exact: true })
+    .click();
+  const years = page.getByRole("listbox", { name: "Birth year, Child 1" });
+  await years.getByRole("option", { name: "2016", exact: true }).click();
+  await years.waitFor({ state: "hidden" });
+  await page
+    .getByRole("button", { name: "Birth year, Child 1: 2016", exact: true })
+    .waitFor();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  // One child practices first: their first problem opens on this device,
+  // and signing out gives it back to the parent, on Today.
+  await page.locator("[data-problem-id]").first().waitFor();
+  await page
+    .getByRole("button", { name: "Open AMP menu" })
+    .filter({ visible: true })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Back to family" }).click();
+  await page.waitForURL(FAMILY_TODAY);
+  await todayTitle(page);
+  await settle(page, 300);
+  const family = await familyOf(page);
   const school = "Alder Street School";
   const issued = await issue(school, email);
   check(
@@ -276,76 +373,81 @@ async function trialThenSchool(
   await page.getByLabel(/Your name/).fill("Ruth Adeyemi");
   await page.getByRole("button", { name: "Start setup" }).click();
   await heading(page, "When does your school year run?");
-  const setupPath = `/school/new?org=${issued.orgId}&step=calendar`;
+  const setupPath = `/school/${issued.orgId}/setup/calendar`;
   check(`${label} lands on the calendar`, path(page) === setupPath, path(page));
-  if (width >= 1024) {
-    const ledger = await page.locator("aside ol li").allInnerTexts();
-    check(
-      `${label} the school step is answered`,
-      ledger[0]?.includes(school) === true,
-      ledger,
-    );
-  }
   await shot(page, "setup-with-switcher", width, theme);
 
-  // `/` keeps the assessment: a half-finished setup never captures it.
-  await page.goto(`${origin}/`);
-  await page.waitForURL(/\/try\/practice/);
-  check(
-    `${label} / opens the assessment`,
-    path(page).startsWith("/try/practice"),
-  );
+  // `/` keeps the family: a half-finished setup never captures it.
+  await openHome(page, origin);
+  await page.waitForURL(family.inFamily);
+  await todayTitle(page);
+  const classPath = path(page);
 
-  // The drawer's switcher lists both places; the school opens its setup.
-  const fromHome = await openSwitcher(page, "Family and practice", true);
+  // The switcher lists places only (never a learner): the family, the
+  // school still to set up, and Add a place. A parent whose home is their
+  // family has no Practice group (#2384: their own practice is an optional
+  // entry within the family, offered by Add a place). The school opens its
+  // setup.
+  const fromHome = await openSwitcher(page, true);
   const items = await fromHome.getByRole("menuitem").allInnerTexts();
   check(
-    `${label} the switcher lists both places`,
-    items.length === 2 &&
-      /Family and practice/.test(items[0]!) &&
-      /Free assessment/.test(items[0]!) &&
-      items[1]!.includes(school) &&
-      /Finish setting up/.test(items[1]!),
+    `${label} the switcher lists the family, the school and Add a place`,
+    family.named.test(items[0] ?? "") &&
+      items.some(
+        (item) => item.includes(school) && /Finish setting up/.test(item),
+      ) &&
+      !items.some((item) => /Practice at a level/.test(item)) &&
+      /Add a place[\s\S]*own practice/.test(items.at(-1) ?? "") &&
+      items.indexOf(items.find((item) => item.includes(school))!) > 0,
     items,
   );
-  await measured(page, `${label} drawer switcher`);
+  check(
+    `${label} the switcher holds places, never learners`,
+    (await fromHome.locator('[data-place^="learner:"]').count()) === 0,
+  );
+  await measured(page, `${label} family switcher`);
   await shot(page, "drawer-switcher", width, theme);
+  // An unfinished school opens its setup wizard at its first step.
+  const wizardPath = `/school/${issued.orgId}/setup`;
+  const wizardTitle = "Where will you use AMP?";
   await choose(page, fromHome, new RegExp(school));
-  await heading(page, "When does your school year run?");
+  await heading(page, wizardTitle);
   check(
     `${label} the switcher opens setup`,
-    path(page) === setupPath,
+    path(page) === wizardPath,
     path(page),
   );
 
-  // From setup, the same switcher goes back to the assessment.
-  const fromSetup = await openSwitcher(page, school, false);
+  // From setup, the same switcher (in the app's drawer) goes back to the
+  // family.
+  const fromSetup = await openSwitcher(page, true);
   await measured(page, `${label} setup switcher`);
   await shot(page, "setup-switcher", width, theme);
-  await choose(page, fromSetup, /Family and practice/);
-  await page.waitForURL(/\/try\/practice/);
+  await chooseFamily(page, fromSetup, family, `${label} setup`);
+  await page.waitForURL(family.inFamily);
 
   // Back, Forward and reload each keep their screen.
   await page.goBack();
-  await heading(page, "When does your school year run?");
-  check(`${label} Back reopens setup`, path(page) === setupPath, path(page));
+  await heading(page, wizardTitle);
+  check(`${label} Back reopens setup`, path(page) === wizardPath, path(page));
   await page.reload();
-  await heading(page, "When does your school year run?");
-  check(`${label} reload keeps setup`, path(page) === setupPath, path(page));
+  await heading(page, wizardTitle);
+  check(`${label} reload keeps setup`, path(page) === wizardPath, path(page));
   await page.goForward();
-  await page.waitForURL(/\/try\/practice/);
+  await page.waitForURL(family.inFamily);
   await page.reload();
-  await page.waitForURL(/\/try\/practice/);
+  await page.waitForURL(family.inFamily);
   check(
-    `${label} reload keeps the assessment`,
-    path(page).startsWith("/try/practice"),
+    `${label} reload keeps the family`,
+    path(page) === classPath,
+    path(page),
   );
   await page.goBack();
-  await heading(page, "When does your school year run?");
+  await heading(page, wizardTitle);
 
-  // Having worked in setup, `/` is still the assessment.
-  await page.goto(`${origin}/`);
-  await page.waitForURL(/\/try\/practice/);
+  // Having worked in setup, `/` is still the family.
+  await openHome(page, origin);
+  await page.waitForURL(family.inFamily);
 
   // Setup finished: the school is a place `/` can open.
   const base = `${origin}/api/v1/school/orgs/${issued.orgId}`;
@@ -372,32 +474,52 @@ async function trialThenSchool(
   });
   check(`${label} setup finishes`, finished.ok(), await finished.text());
   await page.reload();
-  const toSchool = await openSwitcher(page, "Family and practice", true);
+  await page.getByRole("heading", { level: 1 }).first().waitFor();
+  const toSchool = await openSwitcher(page, true);
   await choose(page, toSchool, new RegExp(school));
   await page.waitForURL(new RegExp(`/school/${issued.orgId}`));
   const schoolPath = path(page);
+  // The class's heading stays up while the school loads: wait for the
+  // school's own bar, or the drawer opens on the class and closes on arrival.
+  await page.locator('header[data-app-bar="school"]').waitFor();
   await page.getByRole("heading", { level: 1 }).first().waitFor();
-  const fromSchool = await openSwitcher(page, school, width < 1024);
+  const fromSchool = await openSwitcher(page, true);
+  // The school is a place, with the role held there; its classes are
+  // places only for whoever teaches them (the switcher lists what each
+  // account teaches or aides, docs/architecture/spaces.md).
+  await fromSchool
+    .getByRole("menuitem")
+    .filter({ has: page.locator(`[data-place="school:${issued.orgId}"]`) })
+    .filter({ hasText: "Admin" })
+    .waitFor();
+  check(
+    `${label} a class the admin doesn't teach is not their place`,
+    (await fromSchool
+      .locator('[data-place^="class:"]')
+      .filter({ hasText: "Grade 5 Math" })
+      .count()) === 0,
+  );
   await measured(page, `${label} school switcher`);
   await shot(page, "school-switcher", width, theme);
   await page.keyboard.press("Escape");
   await fromSchool.waitFor({ state: "detached" });
   // Last worked at the school: `/` opens it.
-  await page.goto(`${origin}/`);
+  await openHome(page, origin);
   await page.waitForURL(new RegExp(`/school/${issued.orgId}`));
   check(
     `${label} / returns to the school`,
     path(page) === schoolPath,
     path(page),
   );
-  const back = await openSwitcher(page, school, width < 1024);
-  await choose(page, back, /Family and practice/);
-  await page.waitForURL(/\/try\/practice/);
-  await page.goto(`${origin}/`);
-  await page.waitForURL(/\/try\/practice/);
+  const back = await openSwitcher(page, true);
+  await chooseFamily(page, back, family, label);
+  await page.waitForURL(family.inFamily);
+  await openHome(page, origin);
+  await page.waitForURL(family.inFamily);
   check(
-    `${label} / returns to the assessment`,
-    path(page).startsWith("/try/practice"),
+    `${label} / returns to the family`,
+    path(page) === classPath,
+    path(page),
   );
   check(`${label} no uncaught errors`, errors.length === 0, errors);
   await context.close();
@@ -414,7 +536,7 @@ async function practiceAndSchool(browser: Browser, width: number) {
   const email = `parent-${randomUUID().slice(0, 8)}@birch.example`;
   await page.goto(`${origin}/sign-up`);
   await signUp(page, email);
-  await page.waitForURL(/\/account\/ready|\/try|\/start/);
+  await page.waitForURL(/\/account\/ready|\/start/);
   const account = await accountOf(context);
   await db.query(
     "INSERT INTO amp_parent_consents(account_id,policy_version,verification_method,evidence_reference) VALUES($1,'fixture','verified','synthetic')",
@@ -448,27 +570,27 @@ async function practiceAndSchool(browser: Browser, width: number) {
     headers,
   });
 
-  // Nothing remembered yet: `/` is the family's class (docs/families.md).
-  const family = (
-    await db.query(
-      "SELECT f.org_id,c.name FROM amp_families f JOIN amp_classes c ON c.id=f.class_id WHERE f.account_id=$1",
-      [account],
-    )
-  ).rows[0] as { org_id: string; name: string };
-  const inClass = new RegExp(`/school/${family.org_id}/classes/[^/]+/today$`);
-  await page.goto(`${origin}/`);
-  await page.waitForURL(inClass);
-  await page.getByRole("heading", { level: 1 }).first().waitFor();
+  // Nothing remembered yet: `/` is the family (docs/families.md).
+  await openHome(page, origin);
+  await page.waitForURL(FAMILY_TODAY);
+  await todayTitle(page);
+  const family = await familyOf(page);
+  const inClass = family.inFamily;
   const classPath = path(page);
-  const toSchool = await openSwitcher(page, family.name, width < 1024);
+  const toSchool = await openSwitcher(page, true);
   const items = await toSchool.getByRole("menuitem").allInnerTexts();
-  // A parent whose child practices may also start their own practice.
+  // The family's entry names its one child; the school is where they are
+  // Admin. Their own practice is offered within the family (#2384), so the
+  // switcher's last entry, Add a place, names it.
   check(
-    `${label} the family's class names the learner`,
-    items[0]?.includes(family.name) === true &&
+    `${label} the family names its child, then the school, then Add a place`,
+    family.named.test(items[0] ?? "") &&
       /Jordan/.test(items[0] ?? "") &&
-      /Start my own practice/.test(items[1] ?? "") &&
-      /Admin/.test(items[2] ?? ""),
+      items.some(
+        (item) => /Birch Road School/.test(item) && /Admin/.test(item),
+      ) &&
+      !items.some((item) => /Practice at a level/.test(item)) &&
+      /Add a place[\s\S]*own practice/.test(items.at(-1) ?? ""),
     items,
   );
   await choose(page, toSchool, /Birch Road School/);
@@ -476,11 +598,11 @@ async function practiceAndSchool(browser: Browser, width: number) {
   const schoolPath = path(page);
   await page.getByRole("heading", { level: 1 }).first().waitFor();
   // Last worked at the school: `/` opens it.
-  await page.goto(`${origin}/`);
+  await openHome(page, origin);
   await page.waitForURL(new RegExp(`/school/${issued.orgId}`));
   // Back to the family's class, then Back and Forward between the two.
-  const back = await openSwitcher(page, school, width < 1024);
-  await choose(page, back, new RegExp(family.name));
+  const back = await openSwitcher(page, true);
+  await chooseFamily(page, back, family, label);
   await page.waitForURL(inClass);
   await page.goBack();
   await page.waitForURL(new RegExp(`/school/${issued.orgId}`));
@@ -493,20 +615,25 @@ async function practiceAndSchool(browser: Browser, width: number) {
   await page.waitForURL(inClass);
   await page.getByRole("heading", { level: 1 }).first().waitFor();
   check(
-    `${label} Forward reopens the family's class`,
+    `${label} Forward reopens the family`,
     path(page) === classPath,
     path(page),
   );
   await page.reload();
   await page.getByRole("heading", { level: 1 }).first().waitFor();
   check(
-    `${label} reload keeps the family's class`,
+    `${label} reload keeps the family`,
     path(page) === classPath,
     path(page),
   );
-  // Remembered there, `/` opens it again.
-  await page.goto(`${origin}/`);
+  // Remembered there, `/` offers it first. `/` is a screen of its own, so
+  // Back from the place is `/` again, then the family before it, then the
+  // school.
+  await openHome(page, origin);
   await page.waitForURL(inClass);
+  await page.goBack();
+  await page.waitForURL(`${origin}/`);
+  await page.locator("[data-launcher]").waitFor();
   await page.goBack();
   await page.waitForURL(inClass);
   await page.goBack();
@@ -519,6 +646,197 @@ async function practiceAndSchool(browser: Browser, width: number) {
     path(page),
   );
   await context.close();
+}
+
+/** Birch Lane School, as the preview's teacher persona has it
+ * (scripts/design-personas.ts, "teacher-pilot"): an ordinary school with
+ * Room 12 Math and Room 14 Math. */
+async function birchLane() {
+  const org = await schools.createOrg({
+    name: "Birch Lane School",
+    kind: "school",
+    timezone: "America/New_York",
+  });
+  const twelve = await schools.createClass(org.id, { name: "Room 12 Math" });
+  const fourteen = await schools.createClass(org.id, { name: "Room 14 Math" });
+  return { org: org.id, twelve: twelve.id, fourteen: fourteen.id };
+}
+
+/** Where a school opens for each person, and every control that leads
+ * there (src/schools/opening.ts): the founder, a teacher with one class at
+ * an ordinary school, tapped "Birch Lane School" in the switcher and the
+ * drawer's School row and landed on Room 12 Math again. Each person's
+ * switcher and drawer offer only places that open where they say. */
+async function whereSchoolsOpen(
+  browser: Browser,
+  birch: Awaited<ReturnType<typeof birchLane>>,
+  width: number,
+) {
+  const school = `/school/${birch.org}`;
+  const room = (id: string) => `${school}/classes/${id}/today`;
+  const people = [
+    {
+      slug: "one-class-teacher",
+      role: "teacher" as const,
+      classes: [birch.twelve],
+      // The school is their one class: they land on it, and nothing offers
+      // the school as well.
+      lands: room(birch.twelve),
+      switcher: ["Room 12 Math Teacher"],
+      rows: [`Room 12 Math, Birch Lane School → ${room(birch.twelve)}`],
+    },
+    {
+      slug: "two-class-teacher",
+      role: "teacher" as const,
+      classes: [birch.twelve, birch.fourteen],
+      lands: `${school}/classes`,
+      switcher: [
+        "Birch Lane School Teacher",
+        "Room 12 Math Teacher",
+        "Room 14 Math Teacher",
+      ],
+      rows: [`Birch Lane School → ${school}/classes`],
+    },
+    {
+      slug: "head",
+      role: "admin" as const,
+      classes: [],
+      lands: school,
+      switcher: ["Birch Lane School Admin"],
+      rows: [`Birch Lane School → ${school}`],
+    },
+  ];
+  for (const person of people) {
+    const label = `${width} ${person.slug}`;
+    const context = await newContext(browser, width, "light");
+    const page = await context.newPage();
+    page.setDefaultTimeout(30_000);
+    last.page = page;
+    const email = `${person.slug}-${width}-${randomUUID().slice(0, 6)}@birch.example`;
+    const created = await context.request.post(
+      `${origin}/api/auth/sign-up/email`,
+      {
+        headers: { Origin: origin, "Content-Type": "application/json" },
+        data: { email, password: PASSWORD, name: person.slug },
+      },
+    );
+    check(`${label} signs up`, created.ok(), created.status());
+    const accountId = await accountOf(context);
+    for (const classId of person.classes.length ? person.classes : [undefined])
+      await schools.addStaff({
+        orgId: birch.org,
+        role: person.role,
+        givenName: "Fixture",
+        familyName: person.slug,
+        accountId,
+        ...(classId ? { classId } : {}),
+      });
+    // The school's own address opens where it opens for them, in one hop.
+    await page.goto(`${origin}${school}`);
+    await page.waitForURL(`${origin}${person.lands}`);
+    await page.getByRole("heading", { level: 1 }).first().waitFor();
+    await settle(page, 300);
+    // The drawer's rows, each with where it leads.
+    await menuButton(page).click();
+    const drawer = page.getByRole("dialog");
+    await drawer.waitFor();
+    const rows = await drawer
+      .getByRole("navigation", { name: "AMP navigation" })
+      .getByRole("link")
+      .evaluateAll((links) =>
+        links.map(
+          (link) =>
+            `${link.getAttribute("aria-label")} → ${new URL((link as HTMLAnchorElement).href).pathname}`,
+        ),
+      );
+    check(
+      `${label} the drawer's rows`,
+      rows.join("|") === person.rows.join("|"),
+      rows,
+    );
+    check(
+      `${label} no row leads to the address that opened this screen`,
+      !rows.some((row) => row.endsWith(`→ ${school}`)) ||
+        person.lands === school,
+      rows,
+    );
+    await settle(page, 250);
+    await page.screenshot({
+      path: `${landingShots}/${person.slug}-drawer-${width}.png`,
+    });
+    const trigger = page
+      .getByRole("button", { name: /: switch place$/ })
+      .filter({ visible: true })
+      .first();
+    await trigger.click();
+    const menu = page.getByRole("menu");
+    await menu.waitFor();
+    // Their teaching places (the Practice group is their own, elsewhere).
+    const items = (
+      await menu
+        .locator('[data-place^="school:"], [data-place^="class:"]')
+        .allInnerTexts()
+    ).map((item) => item.replace(/\s+/g, " ").replace(", open now", "").trim());
+    check(
+      `${label} the switcher's places`,
+      items.join("|") === person.switcher.join("|"),
+      items,
+    );
+    await settle(page, 250);
+    await page.screenshot({
+      path: `${landingShots}/${person.slug}-switcher-${width}.png`,
+    });
+    // Every other place opens where it says, never this screen again.
+    const here = path(page);
+    for (const name of person.switcher.slice(1)) {
+      const entry = menu.getByRole("menuitem", {
+        name: new RegExp(`^${name.split(" ").slice(0, -1).join(" ")}`),
+      });
+      await entry.click();
+      await page.waitForURL((url) => url.pathname !== here);
+      await page.getByRole("heading", { level: 1 }).first().waitFor();
+      check(
+        `${label} ${name} opens elsewhere`,
+        path(page) !== here,
+        path(page),
+      );
+      await page.goto(`${origin}${here}`);
+      await page.getByRole("heading", { level: 1 }).first().waitFor();
+      await settle(page, 200);
+      await menuButton(page).click();
+      await page.getByRole("dialog").waitFor();
+      await trigger.click();
+      await menu.waitFor();
+    }
+    // Nothing of the school is stranded for a one-class teacher: its
+    // Settings, Classes (earlier years) and Calendar stay a tap away from
+    // the class's Settings.
+    if (person.slug === "one-class-teacher") {
+      await page.goto(`${origin}${school}/classes/${birch.twelve}/settings`);
+      await page
+        .getByRole("link", { name: "Birch Lane School settings" })
+        .click();
+      await page.waitForURL(`${origin}${school}/settings`);
+      // The school's frame: its Classes tab, on a phone too.
+      await page
+        .getByRole("link", { name: "Classes", exact: true })
+        .filter({ visible: true })
+        .first()
+        .waitFor();
+      const tabs = await page
+        .getByRole("link")
+        .filter({ visible: true })
+        .allInnerTexts();
+      check(
+        `${label} the school's Classes and Calendar from the class's Settings`,
+        ["Classes", "Calendar", "Settings"].every((tab) =>
+          tabs.some((text) => text.trim() === tab),
+        ) || width < 768,
+        tabs,
+      );
+    }
+    await context.close();
+  }
 }
 
 /** `/school/new` makes nothing: without an invitation it's `/schools`. */
@@ -541,18 +859,20 @@ async function noSelfServe(browser: Browser) {
   );
   await page.goto(`${origin}/sign-up`);
   await signUp(page, `visitor-${randomUUID().slice(0, 8)}@example.com`);
-  await page.waitForURL(/\/account\/ready|\/try|\/start/);
-  for (const target of [
-    "/school/new",
-    "/school/new?step=calendar",
-    "/school",
-  ]) {
+  await page.waitForURL(/\/account\/ready|\/start/);
+  // Signed in, a school's setup address with nothing to set up opens the
+  // school first run (SPEC R11): never the public page and its Sign in.
+  for (const target of ["/school/new", "/school/new?step=calendar"]) {
     await page.goto(`${origin}${target}`);
-    await page.waitForURL(`${origin}/schools`);
-    await heading(page, /complete math curriculum/);
+    await page.waitForURL(`${origin}/start/school`);
+    await heading(page, "AMP for your school");
     check(
-      `signed in, ${target} is /schools`,
-      path(page) === "/schools",
+      `signed in, ${target} is the school first run`,
+      path(page) === "/start/school" &&
+        (await page
+          .getByRole("link", { name: "Set up your school" })
+          .count()) === 1 &&
+        (await page.getByRole("link", { name: "Sign in" }).count()) === 0,
       path(page),
     );
   }
@@ -565,16 +885,23 @@ async function noSelfServe(browser: Browser) {
 
 try {
   const browser = await chromium.launch();
-  await noSelfServe(browser);
-  for (const width of [1280, 390])
-    for (const theme of ["light", "dark"] as const)
-      await trialThenSchool(browser, "chromium", width, theme);
-  await practiceAndSchool(browser, 1280);
-  await practiceAndSchool(browser, 390);
+  if (!landingOnly) {
+    await noSelfServe(browser);
+    for (const width of [1280, 390])
+      for (const theme of ["light", "dark"] as const)
+        await familyThenSchool(browser, "chromium", width, theme);
+    await practiceAndSchool(browser, 1280);
+    await practiceAndSchool(browser, 390);
+  }
+  const birch = await birchLane();
+  await whereSchoolsOpen(browser, birch, 390);
+  await whereSchoolsOpen(browser, birch, 1280);
   await browser.close();
-  const safari = await webkit.launch();
-  await trialThenSchool(safari, "webkit", 390, "light");
-  await safari.close();
+  if (!landingOnly) {
+    const safari = await webkit.launch();
+    await familyThenSchool(safari, "webkit", 390, "light");
+    await safari.close();
+  }
 } catch (error) {
   await last.page?.screenshot({ path: `${scratch}/stuck.png` }).catch(() => {});
   console.error(`Stopped at ${last.page?.url()}`);

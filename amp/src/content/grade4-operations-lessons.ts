@@ -276,41 +276,17 @@ export const grade4OperationsLessons = formatted.lessons;
 export const grade4OperationsMethods = formatted.methods;
 export const grade4OperationsPrinciples = formatted.principles;
 
-const partial = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({ templateId, facetId, extent: "partial", rationale });
+const partial = (templateId: string, facetId: string): FacetMapping => ({
+  templateId,
+  facetId,
+  extent: "partial",
+});
 
 export const grade4OperationsFacetMappings: readonly FacetMapping[] = [
-  partial(
-    "multiply-two-digit",
-    "whole-multiplication.core",
-    "Multiply two two-digit numbers, a three-digit number by a two-digit number, or a square from 11 squared to 15 squared, with no area model. Does not assess a written algorithm or an area model.",
-  ),
-  partial(
-    "quotient-remainder-one-digit",
-    "whole-division.core",
-    "Give the quotient and the remainder for a dividend from 100 to 9,999 and a one-digit divisor, or write the remainder as a fraction of the divisor. Does not assess two-digit divisors.",
-  ),
-  partial(
-    "factor-pairs-select",
-    "factors-multiples.core",
-    "Select every factor of a number through 100, including primes and squares, and sometimes through 144. Does not assess listing the pairs in a required order.",
-  ),
-  partial(
-    "multiples-select",
-    "factors-multiples.core",
-    "Select the multiples of a one-digit number. Distractors are one more or one less than a multiple. Does not assess common multiples of two numbers.",
-  ),
-  partial(
-    "facts-to-twelve",
-    "whole-multiplication.core",
-    "Multiply or divide when one factor or the divisor is 11 or 12, through 12 × 12. Does not assess facts that use only factors through 10.",
-  ),
-  partial(
-    "growing-shape-pattern",
-    "rule-patterns.core",
-    "Find a later step of a tile pattern whose add rule is stated in words. Steps 1 to 3 are shown and the asked step is at least 5. Does not assess a multiply rule or drawing the step.",
-  ),
+  partial("multiply-two-digit", "whole-multiplication.core"),
+  partial("quotient-remainder-one-digit", "whole-division.core"),
+  partial("factor-pairs-select", "factors-multiples.core"),
+  partial("multiples-select", "factors-multiples.core"),
+  partial("facts-to-twelve", "whole-multiplication.core"),
+  partial("growing-shape-pattern", "rule-patterns.core"),
 ];

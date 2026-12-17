@@ -1,3 +1,4 @@
+import { withArticle } from "./agreement";
 import { count as plural, article } from "./agreement";
 import { createHash } from "node:crypto";
 import type {
@@ -16,7 +17,8 @@ import {
   valueTable,
 } from "./exponential-scenes.js";
 import { act, step } from "./scene/author.js";
-import { defineAxis } from "./variation/axes.js";
+import { defineAxis, generatingVersion } from "./variation/axes.js";
+import { forcingLegacySurfaces } from "./number-domain-axes";
 import { generateWithAxes } from "./variation/legacy.js";
 
 /** Surface axes. A model value can be exact (the legacy frames) or a
@@ -270,6 +272,7 @@ function roundedGrowth(r: Rand): Draft {
 }
 
 function modelValue(r: Rand, axes: Record<string, string> = {}): Draft {
+  const excludeEcho = (generatingVersion() ?? 2) >= 2 && !forcingLegacySurfaces();
   const frame = r(0, 3);
   if (axes["number-domain"] === "rounded-decimals") return roundedGrowth(r);
   if (frame === 0) {
@@ -321,8 +324,10 @@ function modelValue(r: Rand, axes: Record<string, string> = {}): Draft {
   }
   if (frame === 2) {
     const t = r(2, 4),
-      h = pick(r, [2, 3, 4, 5, 6, 8, 12]),
-      m = 2 ** t * r(5, 50);
+      h = pick(r, [2, 3, 4, 5, 6, 8, 12]);
+    let m: number;
+    do m = 2 ** t * r(5, 50);
+    while (excludeEcho && [h, h * t].includes(m / 2 ** t));
     return {
       prompt: `A patient takes ${article(m)} ${m} mg dose of a medicine. The amount in the body halves every ${h} hours. How many milligrams remain after ${h * t} hours?`,
       answer: `${m / 2 ** t}`,
@@ -344,9 +349,12 @@ function modelValue(r: Rand, axes: Record<string, string> = {}): Draft {
     [3, 2],
     [5, 2],
   ] as const);
-  const t = r(2, 4),
-    a = bd ** t * r(1, 5),
+  const t = r(2, 4);
+  let a: number, value: number;
+  do {
+    a = bd ** t * r(1, 5);
     value = (a * bn ** t) / bd ** t;
+  } while (excludeEcho && [a, bn, bd, t].includes(value));
   const base = bd === 1 ? `${bn}` : `\\left(\\frac{${bn}}{${bd}}\\right)`;
   const baseText = bd === 1 ? `${bn}` : `${bn}/${bd}`;
   return {
@@ -1340,7 +1348,7 @@ function logValue(r: Rand): Draft {
       explanation: [
         `A logarithm is an exponent. $${lg(b)} ${root}$ asks: ${b} to what power gives $${root}$?`,
         `First, $${b ** k} = ${b}^{${k}}$${k === 1 ? `, the power 1` : ""}.`,
-        `A ${q === 2 ? "square" : "cube"} root is the same as the power $\\frac{1}{${q}}$, because ${q === 2 ? "two" : "three"} equal factors of it multiply back to the number.`,
+        `${withArticle(q === 2 ? "square" : "cube", true)} root is the same as the power $\\frac{1}{${q}}$, because ${q === 2 ? "two" : "three"} equal factors of it multiply back to the number.`,
         `A power of a power multiplies the exponents: $${root} = (${b}^{${k}})^{1/${q}} = ${b}^{${k}/${q}}$.`,
         `So $${lg(b)} ${root} = ${ftex(k, q)}$.`,
       ],

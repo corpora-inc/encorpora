@@ -1,7 +1,10 @@
+import { ensureFamilyIdentity } from "./identity.js";
+import { accountProfile } from "../account/profile.js";
 import { randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { completedGrade } from "../learning/frontier.js";
 import { recordEvent } from "../schools/events.js";
+import { notePersonEvent } from "../schools/live/events.js";
 import {
   generateStudentToken,
   hashStudentToken,
@@ -26,7 +29,7 @@ const FAMILY_TIMEZONE = "America/New_York";
 const isParentAccount = (accountId: string) =>
   !accountId.startsWith("school:") && !accountId.startsWith("trial:");
 /** The grade a child of this birth year is in now; K is 0. */
-const gradeFor = (birthYear: number | null) =>
+export const gradeFor = (birthYear: number | null) =>
   birthYear === null
     ? null
     : Math.min(13, Math.max(0, completedGrade(birthYear) + 1));
@@ -81,7 +84,15 @@ export async function ensureFamilyClass(
   client: PoolClient,
   pool: Pool,
   accountId: string,
-  { converting }: { converting: boolean },
+  {
+    converting,
+    withoutChildren = false,
+  }: {
+    converting: boolean;
+    /** A tutor's class (the starter): the family and its class exist before
+     * any child of this account, for children from other families. */
+    withoutChildren?: boolean;
+  },
 ): Promise<(FamilyClass & { created: boolean; enrolled: number }) | null> {
   if (!isParentAccount(accountId) || !(await familiesExist(client)))
     return null;
@@ -111,7 +122,8 @@ export async function ensureFamilyClass(
   if (!family) {
     // A child already in another family's class (approved by this parent,
     // step 5) stays there, so they alone don't make an empty class here.
-    if (!children.some((child) => !child.person_id)) return null;
+    if (!withoutChildren && !children.some((child) => !child.person_id))
+      return null;
     await createFamily(client, schools, accountId, converting);
     family = (await client.query<FamilyRow>(FAMILY, [accountId])).rows[0]!;
   }
@@ -177,28 +189,40 @@ export async function ensureFamilyClass(
   return { ...view(family), created, enrolled };
 }
 
+/**
+ * A child's grade in every family class that rosters them (their own
+ * family's, and a tutor's or another family's that took them in), after
+ * their birth year changed. A family's grades come from the birth year; a
+ * school's are the school's to set, so school rosters are left alone.
+ */
+export async function syncFamilyGrade(db: Database, learnerId: string) {
+  if (!(await familiesExist(db))) return;
+  const learner = (
+    await db.query<{ birth_year: number | null }>(
+      "SELECT birth_year FROM amp_learners WHERE id=$1",
+      [learnerId],
+    )
+  ).rows[0];
+  if (!learner) return;
+  await db.query(
+    `UPDATE amp_people p SET grade_level=$2
+     FROM amp_families f WHERE f.org_id=p.tenant_id AND p.learner_id=$1
+       AND p.grade_level IS DISTINCT FROM $2`,
+    [learnerId, gradeFor(learner.birth_year)],
+  );
+}
+
 /** The parent's own name, for their class and their line on its map. */
 async function parentName(client: Database, accountId: string) {
-  const table = await client.query(
-    "SELECT to_regclass('amp_auth_users') AS relation",
-  );
-  const raw =
-    accountId.startsWith("amp|") && table.rows[0].relation
-      ? ((
-          await client.query("SELECT name FROM amp_auth_users WHERE id=$1", [
-            accountId.slice(4),
-          ])
-        ).rows[0]?.name as string | undefined)
-      : undefined;
-  const words = (raw ?? "")
-    .replace(/[\u0000-\u001f\u007f]/g, "")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  const given = words.length ? words[0]!.slice(0, 60) : null;
-  const family =
-    words.length > 1 ? words.slice(1).join(" ").slice(0, 100) : null;
-  return { given, family };
+  const profile = await accountProfile(client, accountId);
+  if (profile.givenName || profile.familyName)
+    return { given: profile.givenName, family: profile.familyName };
+  // Preserve the existing class-title convention for legacy full names.
+  const words = profile.displayName?.split(/\s+/) ?? [];
+  return {
+    given: words[0]?.slice(0, 60) ?? null,
+    family: words.length > 1 ? words.slice(1).join(" ").slice(0, 100) : null,
+  };
 }
 
 async function createFamily(
@@ -208,7 +232,7 @@ async function createFamily(
   converting: boolean,
 ) {
   const { given, family } = await parentName(client, accountId);
-  const orgId = randomUUID();
+  const orgId = await ensureFamilyIdentity(client, accountId);
   await client.query(
     `INSERT INTO amp_orgs(id,kind,path,name,timezone,solo,setup_pending,created_by)
      VALUES($1,'family',$2,$3,$4,true,false,$5)`,
@@ -259,6 +283,14 @@ async function createFamily(
     personId,
   );
   await schools.enroll(client, created.id, personId, "teacher", today);
+  // A family's children sign in on their own devices and stay signed in, as
+  // on a personal device; "Let … practice here" keeps its own shared session.
+  // The class's experience settings can change it.
+  await client.query(
+    `INSERT INTO amp_scope_settings(scope_kind,scope_id,"values") VALUES('class',$1,$2)
+     ON CONFLICT(scope_kind,scope_id) DO UPDATE SET "values"=amp_scope_settings."values"||excluded."values",updated_at=now()`,
+    [created.id, JSON.stringify({ deviceMode: "personal" })],
+  );
   await client.query(
     "INSERT INTO amp_families(account_id,org_id,class_id,converted_at) VALUES($1,$2,$3,$4)",
     [accountId, orgId, created.id, converting ? new Date() : null],
@@ -294,28 +326,32 @@ export async function practiceHere(
   accountId: string,
   learnerId: string,
   canPractice: boolean,
+  /** Whose device: the account holder's, or the family's second parent's. */
+  startedBy = accountId,
 ) {
   await ensureFamilyClass(client, pool, accountId, { converting: true });
   // Their roster row in a family class: their own family's, or another
   // family's that this parent approved (step 5).
   const person =
     (
-        await client.query<{ id: string }>(
-          `SELECT p.id FROM amp_people p JOIN amp_learners l ON l.id=p.learner_id
+      await client.query<{ id: string }>(
+        `SELECT p.id FROM amp_people p JOIN amp_learners l ON l.id=p.learner_id
            JOIN amp_orgs o ON o.id=p.tenant_id AND o.kind='family'
            WHERE p.learner_id=$1 AND p.deleted_at IS NULL
              AND l.account_id=$2 AND l.deleted_at IS NULL AND NOT l.adult`,
-          [learnerId, accountId],
-        )
-      ).rows[0] ?? null;
+        [learnerId, accountId],
+      )
+    ).rows[0] ?? null;
   if (!person) throw new FamilyError(404, "learner_not_found");
   if (!canPractice) throw new FamilyError(409, "learner_cannot_practice");
   const token = generateStudentToken();
   const expiresAt = studentSessionExpiry("shared");
   await client.query(
-    "INSERT INTO amp_student_sessions(id,token_hash,person_id,mode,expires_at) VALUES($1,$2,$3,'shared',$4)",
-    [randomUUID(), hashStudentToken(token), person.id, expiresAt],
+    "INSERT INTO amp_student_sessions(id,token_hash,person_id,mode,expires_at,started_by) VALUES($1,$2,$3,'shared',$4,$5)",
+    [randomUUID(), hashStudentToken(token), person.id, expiresAt, startedBy],
   );
+  // Signed in: a running class session sees them arrive (schools/live).
+  await notePersonEvent(client, person.id, "presence");
   return {
     token,
     // The browser keys every student's sign-in by their person; the server

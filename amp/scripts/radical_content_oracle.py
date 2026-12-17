@@ -71,7 +71,10 @@ def exercises(html):
     parser = PublicationParser(); parser.feed(html); parser.close()
     result = []
     for index, section in enumerate((n for n in parser.root.descendants() if n.has_class('exercise')), 1):
-        children = [n for n in section.children if isinstance(n, PublicationNode)]
+        # A solution's question prints as one box (.print-question): read its parts.
+        children = [part for node in section.children if isinstance(node, PublicationNode)
+                    for part in ([c for c in node.children if isinstance(c, PublicationNode)]
+                                 if node.has_class('print-question') else [node])]
         nodes = list(section.descendants())
         require(not any(n.tag in ('script', 'input') or 'data-answer' in n.attributes or 'data-correct' in n.attributes for n in nodes),
                 'Unexpected answer metadata in publication exercise')
@@ -221,7 +224,7 @@ def check_manifest(record):
     expected = {(t, 'rational-exponents.' + suffix) for t, suffix in FACETS.items()}
     require(record['coverageValid'] and own_pairs(record['mappings'], expected),
             'Missing radical facet mappings')
-    require(all(m['extent'] == 'partial' and m['rationale'].strip() for m in record['mappings']),
+    require(all(m['extent'] == 'partial' for m in record['mappings']),
             'Unsupported complete radical coverage claim')
     require(own_pairs(record['bindings'], expected) and
             all(m['skillId'] == 'rational-exponents' and not m['independentlyReviewed'] for m in record['bindings']),

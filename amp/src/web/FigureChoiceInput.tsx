@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import {
-  figureChoiceLetter,
   figureChoiceName,
   figureChoiceReview,
   figureOptionLetters,
@@ -8,6 +7,8 @@ import {
 } from "../math/figure-choice";
 import { spokenMath } from "./MathText";
 import { SceneFigure } from "./scene/SceneFigure";
+import { RadioControl } from "./ui/RadioControl";
+import { Form } from "./ui/Form";
 
 export type FigureChoiceReview = ReturnType<typeof figureChoiceReview>;
 /** The correct card and the learner's card, from the server's answer. */
@@ -120,8 +121,7 @@ export function FigureChoiceInput({
               data-selected={selected ? "" : undefined}
               data-mark={mark?.tone}
             >
-              <input
-                type="radio"
+              <RadioControl
                 className="figure-choice-radio"
                 name={`figure-choice-${problemId}`}
                 value={option.id}
@@ -156,10 +156,7 @@ export function FigureChoiceInput({
 export function FigureChoiceAnswer({
   response,
   value,
-  busy,
-  sending,
-  resolved,
-  submit,
+  ...rest
 }: {
   response: FigureChoiceResponse;
   value: string;
@@ -170,29 +167,62 @@ export function FigureChoiceAnswer({
   resolved: boolean;
   submit: () => void;
 }) {
-  const letter = figureChoiceLetter(response, value);
   return (
-    <form
+    <PickedAnswer
+      label={response.label}
+      chosen={figureChoiceName(response, value)}
+      noun={response.noun}
+      count={response.options.length}
+      {...rest}
+    />
+  );
+}
+
+/** The dock of a choice made in the problem itself (figure cards, or the
+ * lettered panels of the problem's figure): what is chosen, and Check. */
+export function PickedAnswer({
+  label,
+  chosen,
+  noun,
+  count,
+  busy,
+  sending,
+  resolved,
+  submit,
+}: {
+  label: string;
+  /** The chosen option's name ("Graph B"), or null before a choice. */
+  chosen: string | null;
+  /** What an option is called, for "Choose one of the 4 graphs". */
+  noun: string;
+  count: number;
+  busy: boolean;
+  sending: boolean;
+  resolved: boolean;
+  submit: () => void;
+}) {
+  return (
+    <Form
       className="figure-choice-form"
-      aria-label={spokenMath(response.label)}
+      aria-label={spokenMath(label)}
       onSubmit={(event: FormEvent) => {
         event.preventDefault();
-        if (!busy && !resolved && letter) submit();
+        if (!busy && !resolved && chosen) submit();
       }}
     >
       <p className="figure-choice-status" role="status" aria-live="polite">
-        {letter
-          ? `${figureChoiceName(response, value)} selected`
-          : `Choose a ${response.noun.toLowerCase()} above`}
+        {chosen
+          ? `${spokenMath(chosen)} selected`
+          : `Choose one of the ${count} ${noun.toLowerCase()}s`}
       </p>
       <button
         className="choice-submit figure-choice-check"
         type="submit"
-        disabled={busy || resolved || !letter}
+        disabled={busy || resolved || !chosen}
         aria-busy={sending}
       >
         Check
       </button>
-    </form>
+    </Form>
   );
 }

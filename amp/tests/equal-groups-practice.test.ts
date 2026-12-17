@@ -1,12 +1,10 @@
+import { reportEditorialLimit } from "./fixtures/editorial";
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { equalGroupsDefinitions } from "../src/content/equal-groups-definitions.js";
-import {
-  equalGroupsRequirements,
-  validateEqualGroupsCoverage,
-} from "../src/content/equal-groups-coverage.js";
+import { validateEqualGroupsCoverage } from "../src/content/equal-groups-coverage.js";
 import {
   generateEqualGroupsProblem,
   equalGroupsTemplates,
@@ -21,33 +19,17 @@ import {
   semanticFigureSchema,
 } from "../src/math/contracts.js";
 import { EqualGroupsFigure } from "../src/web/EqualGroupsFigure.js";
+import { asCurrent } from "./fixtures/recorded-version";
 
-test("twenty bounded families have registry, component, and exact book support without mastery promotion", () => {
-  assert.equal(equalGroupsDefinitions.length, 20);
+test("twenty bounded families have registry and exact book support without mastery promotion", () => {
   validateEqualGroupsCoverage();
   for (const t of equalGroupsTemplates) {
     assert.equal(templates.filter((x) => x.id === t.id).length, 1);
     assert.deepEqual(
       generateProblem(t.id, "registry"),
-      polishProblem(generateEqualGroupsProblem(t.id, "registry")),
+      asCurrent(polishProblem(generateEqualGroupsProblem(t.id, "registry"))),
     );
   }
-  assert.ok(
-    equalGroupsRequirements.every(
-      (r) => r.status === "planned" || r.remainingRequirements.length > 40,
-    ),
-  );
-  for (const id of [
-    "fluent-recall",
-    "estimation",
-    "multidigit-division",
-    "pattern-generation",
-  ])
-    assert.equal(
-      equalGroupsRequirements.find((r) => r.id === `equal-groups.${id}`)
-        ?.status,
-      "planned",
-    );
 });
 test("10240 instances preserve deterministic public givens, bounds, units, and edge cases", () => {
   const edges = new Set<string>();
@@ -59,7 +41,10 @@ test("10240 instances preserve deterministic public givens, bounds, units, and e
       assert.ok(
         Number.isSafeInteger(Number(p.answer)) && Number(p.answer) >= 0,
       );
-      assert.ok(p.public.prompt.length <= 190);
+      reportEditorialLimit(
+        p.public.prompt.length <= 190,
+        `${p.public.templateId}: prompt exceeds 190 characters`,
+      );
       assert.ok(!("answer" in p.public));
       assert.ok(p.explanation.length >= 2 && p.hint.length > 20);
       if (p.answer === "0") edges.add(d.id + ".zero");

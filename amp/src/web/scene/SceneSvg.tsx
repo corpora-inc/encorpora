@@ -1,8 +1,13 @@
 import React from "react";
-import type { Drawn, Layout } from "../../math/scene/layout";
+import { IMAGE_EDGE, type Drawn, type Layout } from "../../math/scene/layout";
 import type { FillRole, InkRole } from "../../math/scene/spec";
 import type { RunFont } from "../../math/scene/type";
 import type { ItemState } from "../../math/scene/timeline";
+import { CoinFace } from "./CoinFace";
+import { BillFace } from "./BillFace";
+import { billFaceUrl } from "./bill-art";
+import { coinFaceUrl } from "./coin-art";
+import { useArtReady } from "./money-art";
 
 /** Every paint is a theme role; print pages carry the light roles. */
 const ink: Record<InkRole, string> = {
@@ -73,7 +78,7 @@ function Item({
       : r
         ? blend(ink[r], ink.accent, emphasis)
         : emphasis > 0
-          ? ink.accent
+          ? blend("transparent", ink.accent, emphasis)
           : undefined;
   const fillOf = (r: FillRole) => fill[state?.fill ?? r];
   const focusedFill = (r: FillRole) =>
@@ -132,6 +137,31 @@ function Item({
           fillOpacity={d.opacity}
           strokeDasharray={d.dash ? dashes[d.dash] : undefined}
           {...trace}
+        />
+      );
+    case "image":
+      return (
+        <CoinFace
+          {...common}
+          coin={d.art}
+          cx={d.cx}
+          cy={d.cy}
+          r={d.r}
+          edge={IMAGE_EDGE}
+          emphasis={emphasis}
+        />
+      );
+    case "billImage":
+      return (
+        <BillFace
+          {...common}
+          value={d.value}
+          x={d.x}
+          y={d.y}
+          w={d.w}
+          h={d.h}
+          edge={IMAGE_EDGE}
+          emphasis={emphasis}
         />
       );
     case "rect":
@@ -193,12 +223,11 @@ function Label({
   common: Record<string, unknown>;
 }) {
   const fam = families(medium);
+  const emphasis = state?.emphasis ?? (state?.highlight ? 1 : 0);
   // A focused label sits on a tinted fill. Keep its ink contrast in both themes.
   const color = state?.stroke
     ? strokeOrInk(state.stroke)
-    : state?.highlight
-      ? ink.ink
-      : strokeOrInk(d.color);
+    : blend(strokeOrInk(d.color), ink.ink, emphasis);
   const halo = d.halo
     ? {
         paintOrder: "stroke" as const,
@@ -277,6 +306,20 @@ const strokeOrInk = (r: InkRole) => ink[r];
  * hair above 12 so subpixel box rounding never lands just under it. */
 export const LEGIBLE_PX = 12.05;
 
+/** The shortest box that keeps the smallest label at LEGIBLE_PX on screen:
+ * a practice stage shrinks the figure down to this, then scrolls. Null for
+ * a scene without labels. */
+export function legibleHeight(layout: Layout): number | null {
+  const smallest = Math.min(
+    ...layout.items.flatMap((d) =>
+      d.k === "text" ? d.t.runs.map((r) => r.size) : [],
+    ),
+  );
+  return Number.isFinite(smallest)
+    ? Math.min(layout.height, (layout.height * LEGIBLE_PX) / smallest)
+    : null;
+}
+
 /** Draw a laid-out scene. The box is fixed by the layout: no layout shift. */
 export function SceneSvg({
   layout,
@@ -285,10 +328,13 @@ export function SceneSvg({
   medium = "screen",
   states,
   className,
+  height,
 }: {
   layout: Layout;
   label: string;
   kind?: string;
+  /** Drawn at this height, its width following (the viewBox contained). */
+  height?: number;
   medium?: Medium;
   states?: Record<string, ItemState>;
   className?: string;
@@ -296,16 +342,17 @@ export function SceneSvg({
   // Shapes first, labels on top, each in display-list order.
   const shapes = layout.items.filter((d) => d.k !== "text"),
     labels = layout.items.filter((d) => d.k === "text");
-  // The shortest box that keeps the smallest label at LEGIBLE_PX on screen:
-  // a practice stage shrinks the figure down to this, then scrolls.
-  const smallest = Math.min(
-    ...labels.flatMap((d) =>
-      d.k === "text" ? d.t.runs.map((r) => r.size) : [],
-    ),
+  const legible = legibleHeight(layout);
+  // Coins and bills paint with their pictures, or the figure waits hidden
+  // in its own space (scene/money-art.ts); practice decodes them first.
+  const art = layout.items.flatMap((d) =>
+    d.k === "image"
+      ? [coinFaceUrl[d.art]]
+      : d.k === "billImage"
+        ? [billFaceUrl[d.value]]
+        : [],
   );
-  const legible = Number.isFinite(smallest)
-    ? Math.min(layout.height, (layout.height * LEGIBLE_PX) / smallest)
-    : null;
+  const artReady = useArtReady(art);
   const render = (d: Drawn, i: number) => {
     const st = states?.[d.id];
     const moved = st && (st.dx || st.dy);
@@ -333,13 +380,15 @@ export function SceneSvg({
       aria-label={label}
       style={
         {
-          maxWidth: layout.width,
+          maxWidth: height === undefined ? layout.width : "100%",
           maxHeight: "none",
-          height: "auto",
+          height: height === undefined ? "auto" : height,
+          ...(height !== undefined && { width: "auto" }),
           aspectRatio: `${layout.width} / ${layout.height}`,
           ...(legible && {
             "--scene-legible-height": `${Math.ceil(legible * 10) / 10}px`,
           }),
+          ...(!artReady && { visibility: "hidden" }),
         } as React.CSSProperties
       }
     >

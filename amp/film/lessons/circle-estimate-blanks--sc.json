@@ -1,0 +1,8436 @@
+{
+  "id": "circle-estimate-blanks--sc",
+  "title": "Circumference and area of a circle",
+  "skill": "circle-measurement",
+  "teaches": [
+    "mcas-circle-radius-distance",
+    "pi-as-ratio",
+    "circle-circumference-coefficient",
+    "circle-area-coefficient"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          -4.7,
+          4.4,
+          4.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P": {
+            "on": "rim",
+            "deg": 40
+          },
+          "W": [
+            -3,
+            0
+          ],
+          "E": [
+            3,
+            0
+          ],
+          "DL": [
+            -1.35,
+            0
+          ],
+          "SW": [
+            -3,
+            -3.25
+          ],
+          "SE": [
+            3,
+            -3.25
+          ],
+          "U1": [
+            -1.0,
+            -2.3
+          ],
+          "U2": [
+            0,
+            -2.3
+          ],
+          "U3": [
+            0,
+            -1.3
+          ],
+          "U4": [
+            -1.0,
+            -1.3
+          ],
+          "UL": [
+            0,
+            -1.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "face",
+            "circle": "O",
+            "r": 3,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 0,
+            "start": true
+          },
+          {
+            "id": "rim",
+            "circle": "O",
+            "r": 3,
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "trace",
+            "circle": "O",
+            "r": 3,
+            "ink": "warm",
+            "w": 18
+          },
+          {
+            "id": "across",
+            "dim": [
+              "SW",
+              "SE"
+            ],
+            "side": "s",
+            "tex": "6\\text{ cm}",
+            "start": true
+          },
+          {
+            "id": "sq",
+            "poly": [
+              "U1",
+              "U2",
+              "U3",
+              "U4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "sqL",
+            "label": "1\\text{ cm}^2",
+            "at": "UL",
+            "dir": "e",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "dia",
+            "seg": [
+              "W",
+              "E"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "diaL",
+            "label": "d = 6\\text{ cm}",
+            "at": "DL",
+            "dir": "n",
+            "far": 0.6,
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "radL1",
+            "label": "3\\text{ cm}",
+            "at": "rad",
+            "dir": "nw",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "radL2",
+            "label": "r = 3\\text{ cm}",
+            "at": "rad",
+            "dir": "nw",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "cen",
+            "dot": "O"
+          },
+          {
+            "id": "cenL",
+            "label": "O",
+            "at": "O",
+            "dir": "sw",
+            "halo": true
+          },
+          {
+            "id": "pdot",
+            "dot": "P",
+            "ink": "accent"
+          },
+          {
+            "id": "pL",
+            "label": "P",
+            "at": "P",
+            "dir": "ne",
+            "halo": true
+          },
+          {
+            "id": "acrossD",
+            "dim": [
+              "SW",
+              "SE"
+            ],
+            "side": "s",
+            "tex": "d = 6\\text{ cm}",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This round badge needs edging around its rim, and a paper face to cover it. It is six centimeters across.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How much edging and paper?"
+            },
+            {
+              "do": "problem",
+              "text": "A round badge is 6 cm across. How much edging goes around its rim? How much paper covers its face?"
+            },
+            {
+              "do": "highlight",
+              "target": "rim",
+              "at": "rim",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "face",
+              "at": "face",
+              "until": "cover"
+            },
+            {
+              "do": "highlight",
+              "target": "across",
+              "at": "six"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, the names. The middle point is the center, *O*. Pick any point *P* on the rim. From *O* to *P* is three centimeters, half of the way across.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "cen",
+                "cenL"
+              ],
+              "at": "center"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pdot",
+                "pL"
+              ],
+              "at": "Pick"
+            },
+            {
+              "do": "draw",
+              "target": "rad",
+              "at": "From"
+            },
+            {
+              "do": "show",
+              "target": "radL1",
+              "at": "three"
+            }
+          ],
+          "pause": 0.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Move *P* around the rim. Every point on the circle is the same three centimeters from the center. That distance is the radius, *r*.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 400,
+              "at": "Move",
+              "dur": 4.2
+            },
+            {
+              "do": "highlight",
+              "target": "rad",
+              "at": "same",
+              "until": "That"
+            },
+            {
+              "do": "clear",
+              "at": "That"
+            },
+            {
+              "do": "term",
+              "word": "radius",
+              "meaning": "From the center to any point on the circle. Here $r = 3$ cm.",
+              "at": "radius"
+            },
+            {
+              "do": "hide",
+              "target": "radL1",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "radL2",
+              "at": "radius"
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Straight across, through the center, is the diameter, *d*. A diameter is two radii: two times three is six centimeters.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "dia",
+              "at": "Straight",
+              "dur": 1.4
+            },
+            {
+              "do": "clear",
+              "at": "diameter"
+            },
+            {
+              "do": "term",
+              "word": "diameter",
+              "meaning": "Straight across, through the center: two radii.",
+              "at": "diameter"
+            },
+            {
+              "do": "hide",
+              "target": "across",
+              "at": "diameter"
+            },
+            {
+              "do": "show",
+              "target": "acrossD",
+              "at": "diameter"
+            },
+            {
+              "do": "highlight",
+              "target": "dia",
+              "at": "radii",
+              "until": "two",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "d = 2r = 2 \\times 3 = 6\\text{ cm}",
+              "at": "two",
+              "nth": 2,
+              "fresh": true
+            }
+          ],
+          "pause": 0.9
+        },
+        {
+          "speaker": "teacher",
+          "say": "The distance around the rim is the circumference, *C*. It is a length, measured in centimeters.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "trace",
+              "at": "around",
+              "dur": 2.0
+            },
+            {
+              "do": "clear",
+              "at": "circumference"
+            },
+            {
+              "do": "term",
+              "word": "circumference",
+              "meaning": "Distance around: a length.",
+              "at": "circumference"
+            },
+            {
+              "do": "hide",
+              "target": "trace",
+              "at": "length"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The space inside is the area, *A*. Area counts squares, so it is measured in square centimeters.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "face",
+              "at": "space",
+              "until": "counts"
+            },
+            {
+              "do": "term",
+              "word": "area",
+              "meaning": "Space inside: square units.",
+              "at": "area"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sq",
+                "sqL"
+              ],
+              "at": "squares"
+            }
+          ],
+          "pause": 0.9
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -11.2,
+          21.4,
+          6.9
+        ],
+        "points": {
+          "C1": [
+            9.4248,
+            3
+          ],
+          "DW": [
+            6.4248,
+            3
+          ],
+          "DE": [
+            12.4248,
+            3
+          ],
+          "K0": [
+            9.4248,
+            6
+          ],
+          "K1": [
+            8.6483,
+            5.8978
+          ],
+          "K2": [
+            7.9248,
+            5.5981
+          ],
+          "K3": [
+            7.3035,
+            5.1213
+          ],
+          "K4": [
+            6.8267,
+            4.5
+          ],
+          "K5": [
+            6.527,
+            3.7765
+          ],
+          "K6": [
+            6.4248,
+            3
+          ],
+          "K7": [
+            6.527,
+            2.2235
+          ],
+          "K8": [
+            6.8267,
+            1.5
+          ],
+          "K9": [
+            7.3035,
+            0.8787
+          ],
+          "K10": [
+            7.9248,
+            0.4019
+          ],
+          "K11": [
+            8.6483,
+            0.1022
+          ],
+          "K12": [
+            9.4248,
+            0
+          ],
+          "K13": [
+            10.2013,
+            0.1022
+          ],
+          "K14": [
+            10.9248,
+            0.4019
+          ],
+          "K15": [
+            11.5461,
+            0.8787
+          ],
+          "K16": [
+            12.0229,
+            1.5
+          ],
+          "K17": [
+            12.3226,
+            2.2235
+          ],
+          "K18": [
+            12.4248,
+            3
+          ],
+          "K19": [
+            12.3226,
+            3.7765
+          ],
+          "K20": [
+            12.0229,
+            4.5
+          ],
+          "K21": [
+            11.5461,
+            5.1213
+          ],
+          "K22": [
+            10.9248,
+            5.5981
+          ],
+          "K23": [
+            10.2013,
+            5.8978
+          ],
+          "K24": [
+            9.4248,
+            6
+          ],
+          "A1": [
+            6.4248,
+            3
+          ],
+          "B1": [
+            12.4248,
+            3
+          ],
+          "A2": [
+            6.4248,
+            3
+          ],
+          "B2": [
+            12.4248,
+            3
+          ],
+          "A3": [
+            6.4248,
+            3
+          ],
+          "B3": [
+            12.4248,
+            3
+          ],
+          "L0": [
+            18,
+            -0.9
+          ],
+          "L1": [
+            18.8496,
+            -0.9
+          ],
+          "LA": [
+            18.42,
+            -0.9
+          ],
+          "C2": [
+            9.4248,
+            -7
+          ],
+          "SW2": [
+            7.4248,
+            -7
+          ],
+          "SE2": [
+            11.4248,
+            -7
+          ],
+          "M0": [
+            3.1416,
+            -9
+          ],
+          "M1": [
+            15.708,
+            -9
+          ],
+          "N0": [
+            3.1416,
+            -9.9
+          ],
+          "N1": [
+            7.1416,
+            -9.9
+          ],
+          "N2": [
+            11.1416,
+            -9.9
+          ],
+          "N3": [
+            15.1416,
+            -9.9
+          ],
+          "N4": [
+            15.708,
+            -9.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "face",
+            "circle": "C1",
+            "r": 3,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 0,
+            "start": true
+          },
+          {
+            "id": "rim",
+            "circle": "C1",
+            "r": 3,
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "dia",
+            "seg": [
+              "DW",
+              "DE"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "diaL",
+            "label": "d",
+            "at": "dia",
+            "dir": "n",
+            "far": 0.5,
+            "ink": "blue",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "wrap",
+            "curve": [
+              "K0",
+              "K1",
+              "K2",
+              "K3",
+              "K4",
+              "K5",
+              "K6",
+              "K7",
+              "K8",
+              "K9",
+              "K10",
+              "K11",
+              "K12",
+              "K13",
+              "K14",
+              "K15",
+              "K16",
+              "K17",
+              "K18",
+              "K19",
+              "K20",
+              "K21",
+              "K22",
+              "K23",
+              "K24"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "d1",
+            "seg": [
+              "A1",
+              "B1"
+            ],
+            "ink": "blue",
+            "w": 10,
+            "ticks": 1,
+            "tickAt": [
+              0,
+              1
+            ],
+            "group": "g1"
+          },
+          {
+            "id": "d1L",
+            "label": "d",
+            "at": "d1",
+            "dir": "s",
+            "ink": "blue",
+            "size": "l",
+            "group": "g1"
+          },
+          {
+            "id": "d2",
+            "seg": [
+              "A2",
+              "B2"
+            ],
+            "ink": "blue",
+            "w": 10,
+            "ticks": 1,
+            "tickAt": [
+              0,
+              1
+            ],
+            "group": "g2"
+          },
+          {
+            "id": "d2L",
+            "label": "d",
+            "at": "d2",
+            "dir": "s",
+            "ink": "blue",
+            "size": "l",
+            "group": "g2"
+          },
+          {
+            "id": "d3",
+            "seg": [
+              "A3",
+              "B3"
+            ],
+            "ink": "blue",
+            "w": 10,
+            "ticks": 1,
+            "tickAt": [
+              0,
+              1
+            ],
+            "group": "g3"
+          },
+          {
+            "id": "d3L",
+            "label": "d",
+            "at": "d3",
+            "dir": "s",
+            "ink": "blue",
+            "size": "l",
+            "group": "g3"
+          },
+          {
+            "id": "left",
+            "seg": [
+              "L0",
+              "L1"
+            ],
+            "ink": "accent",
+            "w": 14
+          },
+          {
+            "id": "leftL",
+            "label": "0.14\\,d",
+            "at": "L1",
+            "dir": "e",
+            "ink": "accent",
+            "size": "l"
+          },
+          {
+            "id": "face2",
+            "circle": "C2",
+            "r": 2,
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 4,
+            "group": "small"
+          },
+          {
+            "id": "dia2",
+            "seg": [
+              "SW2",
+              "SE2"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "small"
+          },
+          {
+            "id": "line2",
+            "seg": [
+              "M0",
+              "M1"
+            ],
+            "ink": "warm",
+            "w": 10,
+            "group": "small"
+          },
+          {
+            "id": "s1",
+            "seg": [
+              "N0",
+              "N1"
+            ],
+            "ink": "blue",
+            "w": 10,
+            "ticks": 1,
+            "tickAt": [
+              0,
+              1
+            ],
+            "group": "small"
+          },
+          {
+            "id": "s2",
+            "seg": [
+              "N1",
+              "N2"
+            ],
+            "ink": "blue",
+            "w": 10,
+            "ticks": 1,
+            "tickAt": [
+              1
+            ],
+            "group": "small"
+          },
+          {
+            "id": "s3",
+            "seg": [
+              "N2",
+              "N3"
+            ],
+            "ink": "blue",
+            "w": 10,
+            "ticks": 1,
+            "tickAt": [
+              1
+            ],
+            "group": "small"
+          },
+          {
+            "id": "s4",
+            "seg": [
+              "N3",
+              "N4"
+            ],
+            "ink": "accent",
+            "w": 14,
+            "group": "small"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Start with the edging. Peel a copy of the rim off the badge, and lay it out straight.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How long is the rim?"
+            },
+            {
+              "do": "problem",
+              "text": "How many diameters long is a circle's rim?"
+            },
+            {
+              "do": "show",
+              "target": "wrap",
+              "at": "Peel"
+            },
+            {
+              "do": "move",
+              "points": {
+                "K0": [
+                  0,
+                  0
+                ],
+                "K1": [
+                  0.7854,
+                  0
+                ],
+                "K2": [
+                  1.5708,
+                  0
+                ],
+                "K3": [
+                  2.3562,
+                  0
+                ],
+                "K4": [
+                  3.1416,
+                  0
+                ],
+                "K5": [
+                  3.927,
+                  0
+                ],
+                "K6": [
+                  4.7124,
+                  0
+                ],
+                "K7": [
+                  5.4978,
+                  0
+                ],
+                "K8": [
+                  6.2832,
+                  0
+                ],
+                "K9": [
+                  7.0686,
+                  0
+                ],
+                "K10": [
+                  7.854,
+                  0
+                ],
+                "K11": [
+                  8.6394,
+                  0
+                ],
+                "K13": [
+                  10.2102,
+                  0
+                ],
+                "K14": [
+                  10.9956,
+                  0
+                ],
+                "K15": [
+                  11.781,
+                  0
+                ],
+                "K16": [
+                  12.5664,
+                  0
+                ],
+                "K17": [
+                  13.3518,
+                  0
+                ],
+                "K18": [
+                  14.1372,
+                  0
+                ],
+                "K19": [
+                  14.9226,
+                  0
+                ],
+                "K20": [
+                  15.708,
+                  0
+                ],
+                "K21": [
+                  16.4934,
+                  0
+                ],
+                "K22": [
+                  17.2788,
+                  0
+                ],
+                "K23": [
+                  18.0642,
+                  0
+                ],
+                "K24": [
+                  18.8496,
+                  0
+                ]
+              },
+              "at": "lay",
+              "dur": 3.4
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Measure it with the diameter. One. Two. Three. And a little piece is left over.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dia",
+              "at": "diameter",
+              "until": "One"
+            },
+            {
+              "do": "show",
+              "target": "g1",
+              "at": "One",
+              "dur": 0.2
+            },
+            {
+              "do": "slide",
+              "target": "g1",
+              "by": [
+                -6.4248,
+                -3.9
+              ],
+              "at": "One",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "g2",
+              "at": "Two",
+              "dur": 0.2
+            },
+            {
+              "do": "slide",
+              "target": "g2",
+              "by": [
+                -0.4248,
+                -3.9
+              ],
+              "at": "Two",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "g3",
+              "at": "Three",
+              "dur": 0.2
+            },
+            {
+              "do": "slide",
+              "target": "g3",
+              "by": [
+                5.5752,
+                -3.9
+              ],
+              "at": "Three",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "left",
+              "at": "little"
+            },
+            {
+              "do": "text",
+              "text": "3 diameters and a little more.",
+              "at": "left"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "That piece is about fourteen hundredths of a diameter. So the rim is about three point one four diameters long.",
+          "do": [
+            {
+              "do": "show",
+              "target": "leftL",
+              "at": "fourteen"
+            },
+            {
+              "do": "highlight",
+              "target": "left",
+              "at": "fourteen",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "C \\approx 3.14 \\times d",
+              "at": "three",
+              "fresh": true
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try a smaller circle. Three of its diameters, and the same little bit more.",
+          "do": [
+            {
+              "do": "show",
+              "target": "small",
+              "at": "smaller"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "s2",
+                "s3"
+              ],
+              "at": "Three",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "s4",
+              "at": "same"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "For every circle, circumference divided by diameter is the same number: pi, written with this Greek letter. Pi is about three point one four.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "wrap",
+                "line2"
+              ],
+              "at": "circumference",
+              "until": "divided"
+            },
+            {
+              "do": "clear",
+              "at": "divided"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{C}{d} = \\pi",
+              "at": "divided",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dia",
+                "dia2"
+              ],
+              "at": "diameter",
+              "until": "is"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2",
+                "d3",
+                "left",
+                "s1",
+                "s2",
+                "s3",
+                "s4"
+              ],
+              "at": "pi",
+              "until": "written"
+            },
+            {
+              "do": "write",
+              "tex": "\\pi \\approx 3.14",
+              "at": "about",
+              "fresh": true
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The wavy sign means approximately equal to: pi's digits never end, so we round.",
+          "do": [
+            {
+              "do": "text",
+              "text": "$\\approx$ is “approximately equal to”.",
+              "at": "wavy"
+            },
+            {
+              "do": "write",
+              "tex": "\\pi = 3.14159\\ldots",
+              "at": "digits",
+              "fresh": true
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the circumference is pi times the diameter. A diameter is two radii, so that is also two pi *r*.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "C = \\pi d",
+              "at": "times",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "C = 2\\pi r",
+              "at": "also",
+              "fresh": true
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "For the badge, that is pi times six. The edging is exactly six pi centimeters: about eighteen point eight four, using three point one four for pi.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "C = \\pi \\times 6 = 6\\pi\\text{ cm}",
+              "at": "six",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "wrap",
+              "at": "exactly",
+              "until": "about"
+            },
+            {
+              "do": "answer",
+              "tex": "C \\approx 3.14 \\times 6 \\;{=}\\; 18.84\\text{ cm}",
+              "at": "eighteen"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -1.6,
+          10.9,
+          11.9
+        ],
+        "points": {
+          "O": [
+            5,
+            8.2
+          ],
+          "R0": {
+            "on": "ring",
+            "deg": 0
+          },
+          "R1": {
+            "on": "ring",
+            "deg": 11.25
+          },
+          "R2": {
+            "on": "ring",
+            "deg": 22.5
+          },
+          "R3": {
+            "on": "ring",
+            "deg": 33.75
+          },
+          "R4": {
+            "on": "ring",
+            "deg": 45
+          },
+          "R5": {
+            "on": "ring",
+            "deg": 56.25
+          },
+          "R6": {
+            "on": "ring",
+            "deg": 67.5
+          },
+          "R7": {
+            "on": "ring",
+            "deg": 78.75
+          },
+          "R8": {
+            "on": "ring",
+            "deg": 90
+          },
+          "R9": {
+            "on": "ring",
+            "deg": 101.25
+          },
+          "R10": {
+            "on": "ring",
+            "deg": 112.5
+          },
+          "R11": {
+            "on": "ring",
+            "deg": 123.75
+          },
+          "R12": {
+            "on": "ring",
+            "deg": 135
+          },
+          "R13": {
+            "on": "ring",
+            "deg": 146.25
+          },
+          "R14": {
+            "on": "ring",
+            "deg": 157.5
+          },
+          "R15": {
+            "on": "ring",
+            "deg": 168.75
+          },
+          "R16": {
+            "on": "ring",
+            "deg": 180
+          },
+          "R17": {
+            "on": "ring",
+            "deg": 191.25
+          },
+          "R18": {
+            "on": "ring",
+            "deg": 202.5
+          },
+          "R19": {
+            "on": "ring",
+            "deg": 213.75
+          },
+          "R20": {
+            "on": "ring",
+            "deg": 225
+          },
+          "R21": {
+            "on": "ring",
+            "deg": 236.25
+          },
+          "R22": {
+            "on": "ring",
+            "deg": 247.5
+          },
+          "R23": {
+            "on": "ring",
+            "deg": 258.75
+          },
+          "R24": {
+            "on": "ring",
+            "deg": 270
+          },
+          "R25": {
+            "on": "ring",
+            "deg": 281.25
+          },
+          "R26": {
+            "on": "ring",
+            "deg": 292.5
+          },
+          "R27": {
+            "on": "ring",
+            "deg": 303.75
+          },
+          "R28": {
+            "on": "ring",
+            "deg": 315
+          },
+          "R29": {
+            "on": "ring",
+            "deg": 326.25
+          },
+          "R30": {
+            "on": "ring",
+            "deg": 337.5
+          },
+          "R31": {
+            "on": "ring",
+            "deg": 348.75
+          },
+          "TL": [
+            4.426,
+            2.76
+          ],
+          "BL": [
+            5.574,
+            0.04
+          ]
+        },
+        "parts": [
+          {
+            "id": "ring",
+            "circle": "O",
+            "r": 3,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "ghost",
+            "circle": "O",
+            "r": 3,
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "w0p",
+            "poly": [
+              "O",
+              "R0",
+              "R1",
+              "R2",
+              "R3",
+              "R4"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w0",
+            "start": true
+          },
+          {
+            "id": "w0r",
+            "curve": [
+              "R0",
+              "R1",
+              "R2",
+              "R3",
+              "R4"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w0",
+            "start": true
+          },
+          {
+            "id": "w1p",
+            "poly": [
+              "O",
+              "R4",
+              "R5",
+              "R6",
+              "R7",
+              "R8"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w1",
+            "start": true
+          },
+          {
+            "id": "w1r",
+            "curve": [
+              "R4",
+              "R5",
+              "R6",
+              "R7",
+              "R8"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w1",
+            "start": true
+          },
+          {
+            "id": "w2p",
+            "poly": [
+              "O",
+              "R8",
+              "R9",
+              "R10",
+              "R11",
+              "R12"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w2",
+            "start": true
+          },
+          {
+            "id": "w2r",
+            "curve": [
+              "R8",
+              "R9",
+              "R10",
+              "R11",
+              "R12"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w2",
+            "start": true
+          },
+          {
+            "id": "w3p",
+            "poly": [
+              "O",
+              "R12",
+              "R13",
+              "R14",
+              "R15",
+              "R16"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w3",
+            "start": true
+          },
+          {
+            "id": "w3r",
+            "curve": [
+              "R12",
+              "R13",
+              "R14",
+              "R15",
+              "R16"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w3",
+            "start": true
+          },
+          {
+            "id": "w4p",
+            "poly": [
+              "O",
+              "R16",
+              "R17",
+              "R18",
+              "R19",
+              "R20"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w4",
+            "start": true
+          },
+          {
+            "id": "w4r",
+            "curve": [
+              "R16",
+              "R17",
+              "R18",
+              "R19",
+              "R20"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w4",
+            "start": true
+          },
+          {
+            "id": "w5p",
+            "poly": [
+              "O",
+              "R20",
+              "R21",
+              "R22",
+              "R23",
+              "R24"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w5",
+            "start": true
+          },
+          {
+            "id": "w5r",
+            "curve": [
+              "R20",
+              "R21",
+              "R22",
+              "R23",
+              "R24"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w5",
+            "start": true
+          },
+          {
+            "id": "w6p",
+            "poly": [
+              "O",
+              "R24",
+              "R25",
+              "R26",
+              "R27",
+              "R28"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w6",
+            "start": true
+          },
+          {
+            "id": "w6r",
+            "curve": [
+              "R24",
+              "R25",
+              "R26",
+              "R27",
+              "R28"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w6",
+            "start": true
+          },
+          {
+            "id": "w7p",
+            "poly": [
+              "O",
+              "R28",
+              "R29",
+              "R30",
+              "R31",
+              "R0"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w7",
+            "start": true
+          },
+          {
+            "id": "w7r",
+            "curve": [
+              "R28",
+              "R29",
+              "R30",
+              "R31",
+              "R0"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w7",
+            "start": true
+          },
+          {
+            "id": "radius",
+            "seg": [
+              "O",
+              "R4"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "w0"
+          },
+          {
+            "id": "radiusL",
+            "label": "r = 3\\text{ cm}",
+            "at": "radius",
+            "dir": "w",
+            "ink": "accent",
+            "halo": true,
+            "group": "w0"
+          },
+          {
+            "id": "whole",
+            "circle": "O",
+            "r": 3,
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "topL",
+            "label": "\\text{half the rim}",
+            "at": "TL",
+            "dir": "n",
+            "ink": "warm"
+          },
+          {
+            "id": "botL",
+            "label": "\\text{half the rim}",
+            "at": "BL",
+            "dir": "s",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the paper. A rectangle's area is easy: width times height. So let us turn this circle into something close to a rectangle.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How much paper covers the face?",
+              "keep": true
+            },
+            {
+              "do": "problem",
+              "text": "Find the area of a circle with radius 3 cm."
+            },
+            {
+              "do": "text",
+              "text": "Rectangle area = width × height.",
+              "at": "width"
+            },
+            {
+              "do": "highlight",
+              "target": "whole",
+              "at": "circle"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut the face into eight equal wedges, and color the rim pieces in turn. One side of this wedge is a radius.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "whole",
+              "at": "Cut"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w0r",
+                "w2r",
+                "w4r",
+                "w6r"
+              ],
+              "at": "color",
+              "until": "in"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w1r",
+                "w3r",
+                "w5r",
+                "w7r"
+              ],
+              "at": "turn",
+              "until": "One"
+            },
+            {
+              "do": "show",
+              "target": "radius",
+              "at": "side"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stand the first wedge on its point. Turn the next one over, and fit it right beside the first.",
+          "do": [
+            {
+              "do": "turn",
+              "target": "w0",
+              "about": "O",
+              "deg": 67.5,
+              "at": "Stand",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "w0",
+              "by": [
+                -4.018,
+                -8.2
+              ],
+              "at": "Stand",
+              "dur": 1.8
+            },
+            {
+              "do": "turn",
+              "target": "w1",
+              "about": "O",
+              "deg": -157.5,
+              "at": "Turn",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "w1",
+              "by": [
+                -2.87,
+                -5.4284
+              ],
+              "at": "Turn",
+              "dur": 1.8
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep going. Point down, point up. Down, up. Down, up.",
+          "do": [
+            {
+              "do": "turn",
+              "target": "w2",
+              "about": "O",
+              "deg": -22.5,
+              "at": "down",
+              "dur": 1.5
+            },
+            {
+              "do": "slide",
+              "target": "w2",
+              "by": [
+                -1.722,
+                -8.2
+              ],
+              "at": "down",
+              "dur": 1.5
+            },
+            {
+              "do": "turn",
+              "target": "w3",
+              "about": "O",
+              "deg": 112.5,
+              "at": "up",
+              "dur": 1.5
+            },
+            {
+              "do": "slide",
+              "target": "w3",
+              "by": [
+                -0.574,
+                -5.4284
+              ],
+              "at": "up",
+              "dur": 1.5
+            },
+            {
+              "do": "turn",
+              "target": "w4",
+              "about": "O",
+              "deg": -112.5,
+              "at": "down",
+              "nth": 2,
+              "dur": 1.5
+            },
+            {
+              "do": "slide",
+              "target": "w4",
+              "by": [
+                0.574,
+                -8.2
+              ],
+              "at": "down",
+              "nth": 2,
+              "dur": 1.5
+            },
+            {
+              "do": "turn",
+              "target": "w5",
+              "about": "O",
+              "deg": 22.5,
+              "at": "up",
+              "nth": 2,
+              "dur": 1.5
+            },
+            {
+              "do": "slide",
+              "target": "w5",
+              "by": [
+                1.722,
+                -5.4284
+              ],
+              "at": "up",
+              "nth": 2,
+              "dur": 1.5
+            },
+            {
+              "do": "turn",
+              "target": "w6",
+              "about": "O",
+              "deg": 157.5,
+              "at": "down",
+              "nth": 3,
+              "dur": 1.5
+            },
+            {
+              "do": "slide",
+              "target": "w6",
+              "by": [
+                2.87,
+                -8.2
+              ],
+              "at": "down",
+              "nth": 3,
+              "dur": 1.5
+            },
+            {
+              "do": "turn",
+              "target": "w7",
+              "about": "O",
+              "deg": -67.5,
+              "at": "up",
+              "nth": 3,
+              "dur": 1.5
+            },
+            {
+              "do": "slide",
+              "target": "w7",
+              "by": [
+                4.018,
+                -5.4284
+              ],
+              "at": "up",
+              "nth": 3,
+              "dur": 1.5
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "No paper was added and none was lost, so this bumpy shape has exactly the same area as the circle.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Same eight pieces, same area."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w0r",
+                "w1r",
+                "w2r",
+                "w3r",
+                "w4r",
+                "w5r",
+                "w6r",
+                "w7r"
+              ],
+              "at": "bumpy",
+              "until": "has"
+            },
+            {
+              "do": "highlight",
+              "target": "ghost",
+              "at": "circle"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look where the rim went. One color runs along the top, and the other along the bottom. So each long edge is half of the rim.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "w0r",
+                "w2r",
+                "w4r",
+                "w6r"
+              ],
+              "at": "top",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w1r",
+                "w3r",
+                "w5r",
+                "w7r"
+              ],
+              "at": "bottom",
+              "until": "So"
+            },
+            {
+              "do": "show",
+              "target": [
+                "topL",
+                "botL"
+              ],
+              "at": "half"
+            },
+            {
+              "do": "text",
+              "text": "Each long edge is half the rim.",
+              "at": "half"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The slanted end is still a radius, three centimeters. But the edges are bumpy and the ends lean. So cut thinner wedges.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "radius",
+              "at": "radius",
+              "until": "But"
+            },
+            {
+              "do": "text",
+              "text": "The slanted end is a radius.",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "radiusL",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w0r",
+                "w2r",
+                "w4r",
+                "w6r",
+                "w1r",
+                "w3r",
+                "w5r",
+                "w7r"
+              ],
+              "at": "bumpy",
+              "until": "So"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -1.6,
+          10.9,
+          11.9
+        ],
+        "points": {
+          "O": [
+            5,
+            8.2
+          ],
+          "R0": {
+            "on": "ring",
+            "deg": 0
+          },
+          "R1": {
+            "on": "ring",
+            "deg": 11.25
+          },
+          "R2": {
+            "on": "ring",
+            "deg": 22.5
+          },
+          "R3": {
+            "on": "ring",
+            "deg": 33.75
+          },
+          "R4": {
+            "on": "ring",
+            "deg": 45
+          },
+          "R5": {
+            "on": "ring",
+            "deg": 56.25
+          },
+          "R6": {
+            "on": "ring",
+            "deg": 67.5
+          },
+          "R7": {
+            "on": "ring",
+            "deg": 78.75
+          },
+          "R8": {
+            "on": "ring",
+            "deg": 90
+          },
+          "R9": {
+            "on": "ring",
+            "deg": 101.25
+          },
+          "R10": {
+            "on": "ring",
+            "deg": 112.5
+          },
+          "R11": {
+            "on": "ring",
+            "deg": 123.75
+          },
+          "R12": {
+            "on": "ring",
+            "deg": 135
+          },
+          "R13": {
+            "on": "ring",
+            "deg": 146.25
+          },
+          "R14": {
+            "on": "ring",
+            "deg": 157.5
+          },
+          "R15": {
+            "on": "ring",
+            "deg": 168.75
+          },
+          "R16": {
+            "on": "ring",
+            "deg": 180
+          },
+          "R17": {
+            "on": "ring",
+            "deg": 191.25
+          },
+          "R18": {
+            "on": "ring",
+            "deg": 202.5
+          },
+          "R19": {
+            "on": "ring",
+            "deg": 213.75
+          },
+          "R20": {
+            "on": "ring",
+            "deg": 225
+          },
+          "R21": {
+            "on": "ring",
+            "deg": 236.25
+          },
+          "R22": {
+            "on": "ring",
+            "deg": 247.5
+          },
+          "R23": {
+            "on": "ring",
+            "deg": 258.75
+          },
+          "R24": {
+            "on": "ring",
+            "deg": 270
+          },
+          "R25": {
+            "on": "ring",
+            "deg": 281.25
+          },
+          "R26": {
+            "on": "ring",
+            "deg": 292.5
+          },
+          "R27": {
+            "on": "ring",
+            "deg": 303.75
+          },
+          "R28": {
+            "on": "ring",
+            "deg": 315
+          },
+          "R29": {
+            "on": "ring",
+            "deg": 326.25
+          },
+          "R30": {
+            "on": "ring",
+            "deg": 337.5
+          },
+          "R31": {
+            "on": "ring",
+            "deg": 348.75
+          },
+          "TL": [
+            4.707,
+            2.76
+          ],
+          "BL": [
+            5.293,
+            0.21
+          ]
+        },
+        "parts": [
+          {
+            "id": "ring",
+            "circle": "O",
+            "r": 3,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "ghost",
+            "circle": "O",
+            "r": 3,
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "w0p",
+            "poly": [
+              "O",
+              "R0",
+              "R1",
+              "R2"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w0",
+            "start": true
+          },
+          {
+            "id": "w0r",
+            "curve": [
+              "R0",
+              "R1",
+              "R2"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w0",
+            "start": true
+          },
+          {
+            "id": "w1p",
+            "poly": [
+              "O",
+              "R2",
+              "R3",
+              "R4"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w1",
+            "start": true
+          },
+          {
+            "id": "w1r",
+            "curve": [
+              "R2",
+              "R3",
+              "R4"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w1",
+            "start": true
+          },
+          {
+            "id": "w2p",
+            "poly": [
+              "O",
+              "R4",
+              "R5",
+              "R6"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w2",
+            "start": true
+          },
+          {
+            "id": "w2r",
+            "curve": [
+              "R4",
+              "R5",
+              "R6"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w2",
+            "start": true
+          },
+          {
+            "id": "w3p",
+            "poly": [
+              "O",
+              "R6",
+              "R7",
+              "R8"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w3",
+            "start": true
+          },
+          {
+            "id": "w3r",
+            "curve": [
+              "R6",
+              "R7",
+              "R8"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w3",
+            "start": true
+          },
+          {
+            "id": "w4p",
+            "poly": [
+              "O",
+              "R8",
+              "R9",
+              "R10"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w4",
+            "start": true
+          },
+          {
+            "id": "w4r",
+            "curve": [
+              "R8",
+              "R9",
+              "R10"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w4",
+            "start": true
+          },
+          {
+            "id": "w5p",
+            "poly": [
+              "O",
+              "R10",
+              "R11",
+              "R12"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w5",
+            "start": true
+          },
+          {
+            "id": "w5r",
+            "curve": [
+              "R10",
+              "R11",
+              "R12"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w5",
+            "start": true
+          },
+          {
+            "id": "w6p",
+            "poly": [
+              "O",
+              "R12",
+              "R13",
+              "R14"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w6",
+            "start": true
+          },
+          {
+            "id": "w6r",
+            "curve": [
+              "R12",
+              "R13",
+              "R14"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w6",
+            "start": true
+          },
+          {
+            "id": "w7p",
+            "poly": [
+              "O",
+              "R14",
+              "R15",
+              "R16"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w7",
+            "start": true
+          },
+          {
+            "id": "w7r",
+            "curve": [
+              "R14",
+              "R15",
+              "R16"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w7",
+            "start": true
+          },
+          {
+            "id": "w8p",
+            "poly": [
+              "O",
+              "R16",
+              "R17",
+              "R18"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w8",
+            "start": true
+          },
+          {
+            "id": "w8r",
+            "curve": [
+              "R16",
+              "R17",
+              "R18"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w8",
+            "start": true
+          },
+          {
+            "id": "w9p",
+            "poly": [
+              "O",
+              "R18",
+              "R19",
+              "R20"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w9",
+            "start": true
+          },
+          {
+            "id": "w9r",
+            "curve": [
+              "R18",
+              "R19",
+              "R20"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w9",
+            "start": true
+          },
+          {
+            "id": "w10p",
+            "poly": [
+              "O",
+              "R20",
+              "R21",
+              "R22"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w10",
+            "start": true
+          },
+          {
+            "id": "w10r",
+            "curve": [
+              "R20",
+              "R21",
+              "R22"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w10",
+            "start": true
+          },
+          {
+            "id": "w11p",
+            "poly": [
+              "O",
+              "R22",
+              "R23",
+              "R24"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w11",
+            "start": true
+          },
+          {
+            "id": "w11r",
+            "curve": [
+              "R22",
+              "R23",
+              "R24"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w11",
+            "start": true
+          },
+          {
+            "id": "w12p",
+            "poly": [
+              "O",
+              "R24",
+              "R25",
+              "R26"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w12",
+            "start": true
+          },
+          {
+            "id": "w12r",
+            "curve": [
+              "R24",
+              "R25",
+              "R26"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w12",
+            "start": true
+          },
+          {
+            "id": "w13p",
+            "poly": [
+              "O",
+              "R26",
+              "R27",
+              "R28"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w13",
+            "start": true
+          },
+          {
+            "id": "w13r",
+            "curve": [
+              "R26",
+              "R27",
+              "R28"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w13",
+            "start": true
+          },
+          {
+            "id": "w14p",
+            "poly": [
+              "O",
+              "R28",
+              "R29",
+              "R30"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w14",
+            "start": true
+          },
+          {
+            "id": "w14r",
+            "curve": [
+              "R28",
+              "R29",
+              "R30"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w14",
+            "start": true
+          },
+          {
+            "id": "w15p",
+            "poly": [
+              "O",
+              "R30",
+              "R31",
+              "R0"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w15",
+            "start": true
+          },
+          {
+            "id": "w15r",
+            "curve": [
+              "R30",
+              "R31",
+              "R0"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w15",
+            "start": true
+          },
+          {
+            "id": "radius",
+            "seg": [
+              "O",
+              "R2"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "w0",
+            "start": true
+          },
+          {
+            "id": "radiusL",
+            "label": "r = 3\\text{ cm}",
+            "at": "radius",
+            "dir": "w",
+            "ink": "accent",
+            "halo": true,
+            "group": "w0"
+          },
+          {
+            "id": "whole",
+            "circle": "O",
+            "r": 3,
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "topL",
+            "label": "\\text{half the rim}",
+            "at": "TL",
+            "dir": "n",
+            "ink": "warm"
+          },
+          {
+            "id": "botL",
+            "label": "\\text{half the rim}",
+            "at": "BL",
+            "dir": "s",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now cut sixteen wedges. Half of them stand on their points. The other half turn over and drop into the gaps.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "16 wedges: the same paper."
+            },
+            {
+              "do": "hide",
+              "target": "whole",
+              "at": "sixteen"
+            },
+            {
+              "do": "turn",
+              "target": "w0",
+              "about": "O",
+              "deg": 78.75,
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "w0",
+              "by": [
+                -4.3895,
+                -8.2
+              ],
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "w2",
+              "about": "O",
+              "deg": 33.75,
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "w2",
+              "by": [
+                -3.219,
+                -8.2
+              ],
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "w4",
+              "about": "O",
+              "deg": -11.25,
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "w4",
+              "by": [
+                -2.0484,
+                -8.2
+              ],
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "w6",
+              "about": "O",
+              "deg": -56.25,
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "w6",
+              "by": [
+                -0.8779,
+                -8.2
+              ],
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "w8",
+              "about": "O",
+              "deg": -101.25,
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "w8",
+              "by": [
+                0.2926,
+                -8.2
+              ],
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "w10",
+              "about": "O",
+              "deg": -146.25,
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "w10",
+              "by": [
+                1.4632,
+                -8.2
+              ],
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "w12",
+              "about": "O",
+              "deg": 168.75,
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "w12",
+              "by": [
+                2.6337,
+                -8.2
+              ],
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "w14",
+              "about": "O",
+              "deg": 123.75,
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "w14",
+              "by": [
+                3.8043,
+                -8.2
+              ],
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "w1",
+              "about": "O",
+              "deg": -123.75,
+              "at": "turn",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "w1",
+              "by": [
+                -3.8043,
+                -5.2576
+              ],
+              "at": "turn",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "w3",
+              "about": "O",
+              "deg": -168.75,
+              "at": "turn",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "w3",
+              "by": [
+                -2.6337,
+                -5.2576
+              ],
+              "at": "turn",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "w5",
+              "about": "O",
+              "deg": 146.25,
+              "at": "turn",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "w5",
+              "by": [
+                -1.4632,
+                -5.2576
+              ],
+              "at": "turn",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "w7",
+              "about": "O",
+              "deg": 101.25,
+              "at": "turn",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "w7",
+              "by": [
+                -0.2926,
+                -5.2576
+              ],
+              "at": "turn",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "w9",
+              "about": "O",
+              "deg": 56.25,
+              "at": "turn",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "w9",
+              "by": [
+                0.8779,
+                -5.2576
+              ],
+              "at": "turn",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "w11",
+              "about": "O",
+              "deg": 11.25,
+              "at": "turn",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "w11",
+              "by": [
+                2.0484,
+                -5.2576
+              ],
+              "at": "turn",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "w13",
+              "about": "O",
+              "deg": -33.75,
+              "at": "turn",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "w13",
+              "by": [
+                3.219,
+                -5.2576
+              ],
+              "at": "turn",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "w15",
+              "about": "O",
+              "deg": -78.75,
+              "at": "turn",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "w15",
+              "by": [
+                4.3895,
+                -5.2576
+              ],
+              "at": "turn",
+              "dur": 2.4
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is still the same paper. But the bumps are smaller, and the ends stand straighter.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "topL",
+                "botL"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "text",
+              "text": "Smaller bumps. Straighter ends.",
+              "at": "bumps"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w0r",
+                "w1r",
+                "w2r",
+                "w3r",
+                "w4r",
+                "w5r",
+                "w6r",
+                "w7r",
+                "w8r",
+                "w9r",
+                "w10r",
+                "w11r",
+                "w12r",
+                "w13r",
+                "w14r",
+                "w15r"
+              ],
+              "at": "bumps",
+              "until": "and"
+            },
+            {
+              "do": "show",
+              "target": "radiusL",
+              "at": "ends"
+            },
+            {
+              "do": "highlight",
+              "target": "radius",
+              "at": "ends"
+            }
+          ],
+          "pause": 1.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -1.9,
+          10.9,
+          11.9
+        ],
+        "points": {
+          "O": [
+            5,
+            8.2
+          ],
+          "R0": {
+            "on": "ring",
+            "deg": 0
+          },
+          "R1": {
+            "on": "ring",
+            "deg": 11.25
+          },
+          "R2": {
+            "on": "ring",
+            "deg": 22.5
+          },
+          "R3": {
+            "on": "ring",
+            "deg": 33.75
+          },
+          "R4": {
+            "on": "ring",
+            "deg": 45
+          },
+          "R5": {
+            "on": "ring",
+            "deg": 56.25
+          },
+          "R6": {
+            "on": "ring",
+            "deg": 67.5
+          },
+          "R7": {
+            "on": "ring",
+            "deg": 78.75
+          },
+          "R8": {
+            "on": "ring",
+            "deg": 90
+          },
+          "R9": {
+            "on": "ring",
+            "deg": 101.25
+          },
+          "R10": {
+            "on": "ring",
+            "deg": 112.5
+          },
+          "R11": {
+            "on": "ring",
+            "deg": 123.75
+          },
+          "R12": {
+            "on": "ring",
+            "deg": 135
+          },
+          "R13": {
+            "on": "ring",
+            "deg": 146.25
+          },
+          "R14": {
+            "on": "ring",
+            "deg": 157.5
+          },
+          "R15": {
+            "on": "ring",
+            "deg": 168.75
+          },
+          "R16": {
+            "on": "ring",
+            "deg": 180
+          },
+          "R17": {
+            "on": "ring",
+            "deg": 191.25
+          },
+          "R18": {
+            "on": "ring",
+            "deg": 202.5
+          },
+          "R19": {
+            "on": "ring",
+            "deg": 213.75
+          },
+          "R20": {
+            "on": "ring",
+            "deg": 225
+          },
+          "R21": {
+            "on": "ring",
+            "deg": 236.25
+          },
+          "R22": {
+            "on": "ring",
+            "deg": 247.5
+          },
+          "R23": {
+            "on": "ring",
+            "deg": 258.75
+          },
+          "R24": {
+            "on": "ring",
+            "deg": 270
+          },
+          "R25": {
+            "on": "ring",
+            "deg": 281.25
+          },
+          "R26": {
+            "on": "ring",
+            "deg": 292.5
+          },
+          "R27": {
+            "on": "ring",
+            "deg": 303.75
+          },
+          "R28": {
+            "on": "ring",
+            "deg": 315
+          },
+          "R29": {
+            "on": "ring",
+            "deg": 326.25
+          },
+          "R30": {
+            "on": "ring",
+            "deg": 337.5
+          },
+          "R31": {
+            "on": "ring",
+            "deg": 348.75
+          },
+          "RA": [
+            0.2876,
+            0
+          ],
+          "RB": [
+            9.7124,
+            0
+          ],
+          "RC": [
+            9.7124,
+            3
+          ],
+          "RD": [
+            0.2876,
+            3
+          ],
+          "TL": [
+            4.853,
+            2.76
+          ]
+        },
+        "parts": [
+          {
+            "id": "ring",
+            "circle": "O",
+            "r": 3,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "ghost",
+            "circle": "O",
+            "r": 3,
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "w0p",
+            "poly": [
+              "O",
+              "R0",
+              "R1"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w0",
+            "start": true
+          },
+          {
+            "id": "w0r",
+            "seg": [
+              "R0",
+              "R1"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "w0",
+            "start": true
+          },
+          {
+            "id": "w1p",
+            "poly": [
+              "O",
+              "R1",
+              "R2"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w1",
+            "start": true
+          },
+          {
+            "id": "w1r",
+            "seg": [
+              "R1",
+              "R2"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "w1",
+            "start": true
+          },
+          {
+            "id": "w2p",
+            "poly": [
+              "O",
+              "R2",
+              "R3"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w2",
+            "start": true
+          },
+          {
+            "id": "w2r",
+            "seg": [
+              "R2",
+              "R3"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "w2",
+            "start": true
+          },
+          {
+            "id": "w3p",
+            "poly": [
+              "O",
+              "R3",
+              "R4"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w3",
+            "start": true
+          },
+          {
+            "id": "w3r",
+            "seg": [
+              "R3",
+              "R4"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "w3",
+            "start": true
+          },
+          {
+            "id": "w4p",
+            "poly": [
+              "O",
+              "R4",
+              "R5"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w4",
+            "start": true
+          },
+          {
+            "id": "w4r",
+            "seg": [
+              "R4",
+              "R5"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "w4",
+            "start": true
+          },
+          {
+            "id": "w5p",
+            "poly": [
+              "O",
+              "R5",
+              "R6"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w5",
+            "start": true
+          },
+          {
+            "id": "w5r",
+            "seg": [
+              "R5",
+              "R6"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "w5",
+            "start": true
+          },
+          {
+            "id": "w6p",
+            "poly": [
+              "O",
+              "R6",
+              "R7"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w6",
+            "start": true
+          },
+          {
+            "id": "w6r",
+            "seg": [
+              "R6",
+              "R7"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "w6",
+            "start": true
+          },
+          {
+            "id": "w7p",
+            "poly": [
+              "O",
+              "R7",
+              "R8"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w7",
+            "start": true
+          },
+          {
+            "id": "w7r",
+            "seg": [
+              "R7",
+              "R8"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "w7",
+            "start": true
+          },
+          {
+            "id": "w8p",
+            "poly": [
+              "O",
+              "R8",
+              "R9"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w8",
+            "start": true
+          },
+          {
+            "id": "w8r",
+            "seg": [
+              "R8",
+              "R9"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "w8",
+            "start": true
+          },
+          {
+            "id": "w9p",
+            "poly": [
+              "O",
+              "R9",
+              "R10"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w9",
+            "start": true
+          },
+          {
+            "id": "w9r",
+            "seg": [
+              "R9",
+              "R10"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "w9",
+            "start": true
+          },
+          {
+            "id": "w10p",
+            "poly": [
+              "O",
+              "R10",
+              "R11"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w10",
+            "start": true
+          },
+          {
+            "id": "w10r",
+            "seg": [
+              "R10",
+              "R11"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "w10",
+            "start": true
+          },
+          {
+            "id": "w11p",
+            "poly": [
+              "O",
+              "R11",
+              "R12"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w11",
+            "start": true
+          },
+          {
+            "id": "w11r",
+            "seg": [
+              "R11",
+              "R12"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "w11",
+            "start": true
+          },
+          {
+            "id": "w12p",
+            "poly": [
+              "O",
+              "R12",
+              "R13"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w12",
+            "start": true
+          },
+          {
+            "id": "w12r",
+            "seg": [
+              "R12",
+              "R13"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "w12",
+            "start": true
+          },
+          {
+            "id": "w13p",
+            "poly": [
+              "O",
+              "R13",
+              "R14"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w13",
+            "start": true
+          },
+          {
+            "id": "w13r",
+            "seg": [
+              "R13",
+              "R14"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "w13",
+            "start": true
+          },
+          {
+            "id": "w14p",
+            "poly": [
+              "O",
+              "R14",
+              "R15"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w14",
+            "start": true
+          },
+          {
+            "id": "w14r",
+            "seg": [
+              "R14",
+              "R15"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "w14",
+            "start": true
+          },
+          {
+            "id": "w15p",
+            "poly": [
+              "O",
+              "R15",
+              "R16"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w15",
+            "start": true
+          },
+          {
+            "id": "w15r",
+            "seg": [
+              "R15",
+              "R16"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "w15",
+            "start": true
+          },
+          {
+            "id": "w16p",
+            "poly": [
+              "O",
+              "R16",
+              "R17"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w16",
+            "start": true
+          },
+          {
+            "id": "w16r",
+            "seg": [
+              "R16",
+              "R17"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "w16",
+            "start": true
+          },
+          {
+            "id": "w17p",
+            "poly": [
+              "O",
+              "R17",
+              "R18"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w17",
+            "start": true
+          },
+          {
+            "id": "w17r",
+            "seg": [
+              "R17",
+              "R18"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "w17",
+            "start": true
+          },
+          {
+            "id": "w18p",
+            "poly": [
+              "O",
+              "R18",
+              "R19"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w18",
+            "start": true
+          },
+          {
+            "id": "w18r",
+            "seg": [
+              "R18",
+              "R19"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "w18",
+            "start": true
+          },
+          {
+            "id": "w19p",
+            "poly": [
+              "O",
+              "R19",
+              "R20"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w19",
+            "start": true
+          },
+          {
+            "id": "w19r",
+            "seg": [
+              "R19",
+              "R20"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "w19",
+            "start": true
+          },
+          {
+            "id": "w20p",
+            "poly": [
+              "O",
+              "R20",
+              "R21"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w20",
+            "start": true
+          },
+          {
+            "id": "w20r",
+            "seg": [
+              "R20",
+              "R21"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "w20",
+            "start": true
+          },
+          {
+            "id": "w21p",
+            "poly": [
+              "O",
+              "R21",
+              "R22"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w21",
+            "start": true
+          },
+          {
+            "id": "w21r",
+            "seg": [
+              "R21",
+              "R22"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "w21",
+            "start": true
+          },
+          {
+            "id": "w22p",
+            "poly": [
+              "O",
+              "R22",
+              "R23"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w22",
+            "start": true
+          },
+          {
+            "id": "w22r",
+            "seg": [
+              "R22",
+              "R23"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "w22",
+            "start": true
+          },
+          {
+            "id": "w23p",
+            "poly": [
+              "O",
+              "R23",
+              "R24"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w23",
+            "start": true
+          },
+          {
+            "id": "w23r",
+            "seg": [
+              "R23",
+              "R24"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "w23",
+            "start": true
+          },
+          {
+            "id": "w24p",
+            "poly": [
+              "O",
+              "R24",
+              "R25"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w24",
+            "start": true
+          },
+          {
+            "id": "w24r",
+            "seg": [
+              "R24",
+              "R25"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "w24",
+            "start": true
+          },
+          {
+            "id": "w25p",
+            "poly": [
+              "O",
+              "R25",
+              "R26"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w25",
+            "start": true
+          },
+          {
+            "id": "w25r",
+            "seg": [
+              "R25",
+              "R26"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "w25",
+            "start": true
+          },
+          {
+            "id": "w26p",
+            "poly": [
+              "O",
+              "R26",
+              "R27"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w26",
+            "start": true
+          },
+          {
+            "id": "w26r",
+            "seg": [
+              "R26",
+              "R27"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "w26",
+            "start": true
+          },
+          {
+            "id": "w27p",
+            "poly": [
+              "O",
+              "R27",
+              "R28"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w27",
+            "start": true
+          },
+          {
+            "id": "w27r",
+            "seg": [
+              "R27",
+              "R28"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "w27",
+            "start": true
+          },
+          {
+            "id": "w28p",
+            "poly": [
+              "O",
+              "R28",
+              "R29"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w28",
+            "start": true
+          },
+          {
+            "id": "w28r",
+            "seg": [
+              "R28",
+              "R29"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "w28",
+            "start": true
+          },
+          {
+            "id": "w29p",
+            "poly": [
+              "O",
+              "R29",
+              "R30"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w29",
+            "start": true
+          },
+          {
+            "id": "w29r",
+            "seg": [
+              "R29",
+              "R30"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "w29",
+            "start": true
+          },
+          {
+            "id": "w30p",
+            "poly": [
+              "O",
+              "R30",
+              "R31"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w30",
+            "start": true
+          },
+          {
+            "id": "w30r",
+            "seg": [
+              "R30",
+              "R31"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "w30",
+            "start": true
+          },
+          {
+            "id": "w31p",
+            "poly": [
+              "O",
+              "R31",
+              "R0"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w31",
+            "start": true
+          },
+          {
+            "id": "w31r",
+            "seg": [
+              "R31",
+              "R0"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "w31",
+            "start": true
+          },
+          {
+            "id": "radius",
+            "seg": [
+              "O",
+              "R1"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "w0",
+            "start": true
+          },
+          {
+            "id": "whole",
+            "circle": "O",
+            "r": 3,
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "rTop",
+            "seg": [
+              "RD",
+              "RC"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "rRight",
+            "seg": [
+              "RC",
+              "RB"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "rBot",
+            "seg": [
+              "RB",
+              "RA"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "rLeft",
+            "seg": [
+              "RA",
+              "RD"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "topL",
+            "label": "\\text{half the rim}",
+            "at": "TL",
+            "dir": "n",
+            "ink": "warm"
+          },
+          {
+            "id": "wdim",
+            "dim": [
+              "RA",
+              "RB"
+            ],
+            "side": "s",
+            "tex": "\\text{half the rim} = 3\\pi\\text{ cm}",
+            "ink": "blue"
+          },
+          {
+            "id": "hdim",
+            "dim": [
+              "RB",
+              "RC"
+            ],
+            "side": "e",
+            "tex": "3\\text{ cm}",
+            "ink": "accent"
+          },
+          {
+            "id": "wdimG",
+            "dim": [
+              "RA",
+              "RB"
+            ],
+            "side": "s",
+            "tex": "\\tfrac{1}{2}C = \\pi r",
+            "ink": "blue"
+          },
+          {
+            "id": "hdimG",
+            "dim": [
+              "RB",
+              "RC"
+            ],
+            "side": "e",
+            "tex": "r",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Thinner still: thirty two wedges. Stand half of them, and turn the other half over.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "32 wedges: the same paper."
+            },
+            {
+              "do": "hide",
+              "target": "whole",
+              "at": "thirty"
+            },
+            {
+              "do": "turn",
+              "target": "w0",
+              "about": "O",
+              "deg": 84.375,
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w0",
+              "by": [
+                -4.5578,
+                -8.2
+              ],
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w2",
+              "about": "O",
+              "deg": 61.875,
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w2",
+              "by": [
+                -3.9697,
+                -8.2
+              ],
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w4",
+              "about": "O",
+              "deg": 39.375,
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w4",
+              "by": [
+                -3.3816,
+                -8.2
+              ],
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w6",
+              "about": "O",
+              "deg": 16.875,
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w6",
+              "by": [
+                -2.7935,
+                -8.2
+              ],
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w8",
+              "about": "O",
+              "deg": -5.625,
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w8",
+              "by": [
+                -2.2054,
+                -8.2
+              ],
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w10",
+              "about": "O",
+              "deg": -28.125,
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w10",
+              "by": [
+                -1.6173,
+                -8.2
+              ],
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w12",
+              "about": "O",
+              "deg": -50.625,
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w12",
+              "by": [
+                -1.0292,
+                -8.2
+              ],
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w14",
+              "about": "O",
+              "deg": -73.125,
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w14",
+              "by": [
+                -0.4411,
+                -8.2
+              ],
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w16",
+              "about": "O",
+              "deg": -95.625,
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w16",
+              "by": [
+                0.147,
+                -8.2
+              ],
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w18",
+              "about": "O",
+              "deg": -118.125,
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w18",
+              "by": [
+                0.7351,
+                -8.2
+              ],
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w20",
+              "about": "O",
+              "deg": -140.625,
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w20",
+              "by": [
+                1.3232,
+                -8.2
+              ],
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w22",
+              "about": "O",
+              "deg": -163.125,
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w22",
+              "by": [
+                1.9113,
+                -8.2
+              ],
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w24",
+              "about": "O",
+              "deg": 174.375,
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w24",
+              "by": [
+                2.4994,
+                -8.2
+              ],
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w26",
+              "about": "O",
+              "deg": 151.875,
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w26",
+              "by": [
+                3.0875,
+                -8.2
+              ],
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w28",
+              "about": "O",
+              "deg": 129.375,
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w28",
+              "by": [
+                3.6756,
+                -8.2
+              ],
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w30",
+              "about": "O",
+              "deg": 106.875,
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w30",
+              "by": [
+                4.2637,
+                -8.2
+              ],
+              "at": "Stand",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w1",
+              "about": "O",
+              "deg": -106.875,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w1",
+              "by": [
+                -4.2637,
+                -5.2144
+              ],
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w3",
+              "about": "O",
+              "deg": -129.375,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w3",
+              "by": [
+                -3.6756,
+                -5.2144
+              ],
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w5",
+              "about": "O",
+              "deg": -151.875,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w5",
+              "by": [
+                -3.0875,
+                -5.2144
+              ],
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w7",
+              "about": "O",
+              "deg": -174.375,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w7",
+              "by": [
+                -2.4994,
+                -5.2144
+              ],
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w9",
+              "about": "O",
+              "deg": 163.125,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w9",
+              "by": [
+                -1.9113,
+                -5.2144
+              ],
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w11",
+              "about": "O",
+              "deg": 140.625,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w11",
+              "by": [
+                -1.3232,
+                -5.2144
+              ],
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w13",
+              "about": "O",
+              "deg": 118.125,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w13",
+              "by": [
+                -0.7351,
+                -5.2144
+              ],
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w15",
+              "about": "O",
+              "deg": 95.625,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w15",
+              "by": [
+                -0.147,
+                -5.2144
+              ],
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w17",
+              "about": "O",
+              "deg": 73.125,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w17",
+              "by": [
+                0.4411,
+                -5.2144
+              ],
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w19",
+              "about": "O",
+              "deg": 50.625,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w19",
+              "by": [
+                1.0292,
+                -5.2144
+              ],
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w21",
+              "about": "O",
+              "deg": 28.125,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w21",
+              "by": [
+                1.6173,
+                -5.2144
+              ],
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w23",
+              "about": "O",
+              "deg": 5.625,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w23",
+              "by": [
+                2.2054,
+                -5.2144
+              ],
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w25",
+              "about": "O",
+              "deg": -16.875,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w25",
+              "by": [
+                2.7935,
+                -5.2144
+              ],
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w27",
+              "about": "O",
+              "deg": -39.375,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w27",
+              "by": [
+                3.3816,
+                -5.2144
+              ],
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w29",
+              "about": "O",
+              "deg": -61.875,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w29",
+              "by": [
+                3.9697,
+                -5.2144
+              ],
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "w31",
+              "about": "O",
+              "deg": -84.375,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": "w31",
+              "by": [
+                4.5578,
+                -5.2144
+              ],
+              "at": "turn",
+              "dur": 2.6
+            }
+          ],
+          "pause": 2.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "The thinner the wedges, the closer this gets to a true rectangle, with exactly the circle's area.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Thinner: closer to a rectangle.",
+              "at": "closer"
+            },
+            {
+              "do": "draw",
+              "target": "rTop",
+              "at": "rectangle",
+              "dur": 0.6
+            },
+            {
+              "do": "draw",
+              "target": "rRight",
+              "at": "rectangle",
+              "dur": 0.9
+            },
+            {
+              "do": "draw",
+              "target": "rBot",
+              "at": "with",
+              "dur": 0.6
+            },
+            {
+              "do": "draw",
+              "target": "rLeft",
+              "at": "with",
+              "dur": 0.9
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its width gets closer and closer to half of the rim. The whole rim is six pi centimeters, so half is three pi.",
+          "do": [
+            {
+              "do": "show",
+              "target": "topL",
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w0r",
+                "w2r",
+                "w4r",
+                "w6r",
+                "w8r",
+                "w10r",
+                "w12r",
+                "w14r",
+                "w16r",
+                "w18r",
+                "w20r",
+                "w22r",
+                "w24r",
+                "w26r",
+                "w28r",
+                "w30r"
+              ],
+              "at": "half",
+              "until": "whole"
+            },
+            {
+              "do": "text",
+              "text": "Its width gets closer and closer to half the rim.",
+              "at": "closer"
+            },
+            {
+              "do": "clear",
+              "at": "is",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{width} = \\tfrac{1}{2} \\times 6\\pi = 3\\pi",
+              "at": "is",
+              "fresh": true,
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "wdim",
+              "at": "three"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its height gets closer and closer to one radius: three centimeters.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "radius",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "hdim",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "Its height gets closer and closer to one radius: $r = 3$ cm.",
+              "at": "closer"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Width times height: three pi times three. The paper face is exactly nine pi square centimeters.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "wdim",
+              "at": "Width",
+              "until": "times"
+            },
+            {
+              "do": "highlight",
+              "target": "hdim",
+              "at": "height",
+              "until": "three"
+            },
+            {
+              "do": "write",
+              "tex": "A = 3\\pi \\times 3 = 9\\pi\\text{ cm}^2",
+              "at": "nine",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "ghost",
+              "at": "exactly"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "With three point one four for pi, that is about twenty eight point two six square centimeters.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "A \\approx 3.14 \\times 9 \\;{=}\\; 28.26\\text{ cm}^2",
+              "at": "twenty"
+            }
+          ],
+          "pause": 1.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "This works for every circle. The width is half the circumference, and the height is the radius.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "radius"
+            },
+            {
+              "do": "header",
+              "text": "Area of any circle",
+              "at": "radius"
+            },
+            {
+              "do": "write",
+              "tex": "A = \\tfrac{1}{2}C \\times r",
+              "at": "radius",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "wdim",
+                "hdim"
+              ],
+              "at": "every"
+            },
+            {
+              "do": "show",
+              "target": "wdimG",
+              "at": "half"
+            },
+            {
+              "do": "show",
+              "target": "hdimG",
+              "at": "height"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The circumference is two pi *r*, so half of it is pi *r*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "wdimG",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{1}{2}C = \\tfrac{1}{2} \\times 2\\pi r = \\pi r",
+              "at": "half",
+              "fresh": true
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Pi *r* times *r* is pi *r* squared. One *r* comes from the width, and the other from the height.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "A = \\pi r \\times r = \\pi r^2",
+              "at": "squared",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "wdimG",
+              "at": "width",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "hdimG",
+                "radius"
+              ],
+              "at": "height"
+            }
+          ],
+          "pause": 0.9
+        },
+        {
+          "speaker": "teacher",
+          "say": "Squared means multiplied by itself. For the badge, three squared is three times three, nine. Not three times two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "r^2 = r \\times r",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "3^2 = 3 \\times 3 = 9",
+              "at": "three",
+              "fresh": true
+            },
+            {
+              "do": "watch",
+              "text": "Squared means $r \\times r$, not $r \\times 2$: here $9\\pi$, not $6\\pi$.",
+              "at": "not"
+            }
+          ],
+          "pause": 3.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.8,
+          -6.8,
+          6.8,
+          6.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "E": [
+            5,
+            0
+          ],
+          "W": [
+            -5,
+            0
+          ],
+          "S": [
+            0,
+            -5
+          ],
+          "TW": [
+            -5,
+            5.6
+          ],
+          "TE": [
+            5,
+            5.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "face",
+            "circle": "O",
+            "r": 5,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 0,
+            "start": true
+          },
+          {
+            "id": "rim",
+            "circle": "O",
+            "r": 5,
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "trace",
+            "circle": "O",
+            "r": 5,
+            "ink": "warm",
+            "w": 18
+          },
+          {
+            "id": "rad2",
+            "seg": [
+              "O",
+              "W"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "O",
+              "E"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "radL",
+            "label": "r = 5\\text{ cm}",
+            "at": "rad",
+            "dir": "n",
+            "ink": "accent",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "diaL",
+            "label": "d = 10\\text{ cm}",
+            "at": "rad2",
+            "dir": "s",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "cen",
+            "dot": "O",
+            "start": true
+          },
+          {
+            "id": "cL",
+            "label": "C = 10\\pi\\text{ cm}",
+            "at": "S",
+            "dir": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "aL",
+            "label": "A = 25\\pi\\text{ cm}^2",
+            "at": "S",
+            "dir": "n",
+            "far": 2.2,
+            "ink": "ink",
+            "halo": true
+          },
+          {
+            "id": "diaD",
+            "dim": [
+              "TW",
+              "TE"
+            ],
+            "side": "n",
+            "tex": "d = 10\\text{ cm}",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now use both formulas. This circle has a radius of five centimeters. Write its circumference and its area as a number times pi.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Radius 5 cm: find $C$ and $A$"
+            },
+            {
+              "do": "problem",
+              "text": "A circle has a radius of 5 cm. Write its circumference and its area as a number times $\\pi$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rad",
+                "radL"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "rim",
+              "at": "circumference",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "face",
+              "at": "area",
+              "until": "as"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The diameter is two radii: ten centimeters. So the circumference, pi times the diameter, is ten pi centimeters.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "rad2",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "diaD",
+              "at": "ten"
+            },
+            {
+              "do": "clear",
+              "at": "ten"
+            },
+            {
+              "do": "write",
+              "tex": "d = 2 \\times 5 = 10",
+              "at": "ten",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "trace",
+              "at": "So",
+              "dur": 1.8
+            },
+            {
+              "do": "write",
+              "tex": "C = \\pi d = 10\\pi\\text{ cm}",
+              "at": "ten",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "cL",
+              "at": "ten",
+              "nth": 2
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "For the area, square the radius. Five times five is twenty five, so the area is twenty five pi square centimeters.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "trace",
+              "at": "For"
+            },
+            {
+              "do": "highlight",
+              "target": "face",
+              "at": "area",
+              "until": "Five"
+            },
+            {
+              "do": "highlight",
+              "target": "rad",
+              "at": "Five",
+              "until": "so"
+            },
+            {
+              "do": "write",
+              "tex": "r^2 = 5 \\times 5 = 25",
+              "at": "twenty",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "A = \\pi r^2 = 25\\pi\\text{ cm}^2",
+              "at": "so",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "aL",
+              "at": "so"
+            }
+          ],
+          "pause": 1.1
+        },
+        {
+          "speaker": "teacher",
+          "say": "The number multiplying pi is called its coefficient. For the circumference it is ten, the diameter. For the area it is twenty five, the radius squared.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "coefficient",
+              "meaning": "The number multiplying $\\pi$."
+            },
+            {
+              "do": "answer",
+              "tex": "C = \\cw{10}\\pi\\text{ cm}",
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "cL",
+              "at": "ten",
+              "until": "For",
+              "untilNth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "A = \\cw{25}\\pi\\text{ cm}^2",
+              "at": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": "aL",
+              "at": "twenty"
+            }
+          ],
+          "pause": 1.3
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          -4.9,
+          4.4,
+          4.9
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "W": [
+            -3,
+            0
+          ],
+          "E": [
+            3,
+            0
+          ],
+          "T": [
+            0,
+            3
+          ],
+          "BW": [
+            -3,
+            -3.3
+          ],
+          "BE": [
+            3,
+            -3.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "face",
+            "circle": "O",
+            "r": 3,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 0,
+            "start": true
+          },
+          {
+            "id": "rim",
+            "circle": "O",
+            "r": 3,
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "trace",
+            "circle": "O",
+            "r": 3,
+            "ink": "warm",
+            "w": 18
+          },
+          {
+            "id": "dia",
+            "seg": [
+              "W",
+              "E"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "across",
+            "dim": [
+              "BW",
+              "BE"
+            ],
+            "side": "s",
+            "tex": "d = \\tfrac{3}{2}\\text{ cm}",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "r1",
+            "seg": [
+              "O",
+              "W"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "r2",
+            "seg": [
+              "O",
+              "E"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "r1L",
+            "label": "\\tfrac{3}{4}",
+            "at": "r1",
+            "dir": "n",
+            "ink": "accent",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "r2L",
+            "label": "\\tfrac{3}{4}",
+            "at": "r2",
+            "dir": "n",
+            "ink": "accent",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "cL",
+            "label": "C = \\tfrac{3}{2}\\pi\\text{ cm}",
+            "at": "T",
+            "dir": "n",
+            "ink": "warm"
+          },
+          {
+            "id": "cen",
+            "dot": "O"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Fractions work the same way. This circle's diameter is three halves of a centimeter.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Diameter $\\tfrac{3}{2}$ cm: find $C$ and $A$"
+            },
+            {
+              "do": "problem",
+              "text": "A circle has a diameter of $\\tfrac{3}{2}$ cm. Write its circumference and its area as a number times $\\pi$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dia",
+                "across"
+              ],
+              "at": "three"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Circumference is pi times the diameter: three halves pi centimeters.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "trace",
+              "dur": 1.8
+            },
+            {
+              "do": "clear",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "C = \\pi d = \\tfrac{3}{2}\\pi\\text{ cm}",
+              "at": "three",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": "trace",
+              "at": "centimeters"
+            },
+            {
+              "do": "show",
+              "target": "cL",
+              "at": "centimeters"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Area needs the radius, which is half of the diameter. Half of three halves is three fourths.",
+          "do": [
+            {
+              "do": "show",
+              "target": "cen",
+              "at": "radius"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "r1",
+                "r2"
+              ],
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r1L",
+                "r2L"
+              ],
+              "at": "fourths"
+            },
+            {
+              "do": "clear",
+              "at": "fourths"
+            },
+            {
+              "do": "write",
+              "tex": "r = \\tfrac{3}{2} \\div 2 = \\tfrac{3}{4}",
+              "at": "fourths",
+              "fresh": true
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now square the radius. Three fourths times three fourths is nine sixteenths. So the area is nine sixteenths pi square centimeters.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r1L"
+              ],
+              "at": "Three",
+              "until": "times"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r2",
+                "r2L"
+              ],
+              "at": "three",
+              "nth": 2,
+              "until": "is"
+            },
+            {
+              "do": "write",
+              "tex": "r^2 = \\tfrac{3}{4} \\times \\tfrac{3}{4} = \\tfrac{9}{16}",
+              "at": "nine",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "face",
+              "at": "area"
+            },
+            {
+              "do": "answer",
+              "tex": "A = \\tfrac{9}{16}\\pi\\text{ cm}^2",
+              "at": "So"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Always halve the diameter before you square.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2"
+              ],
+              "at": "halve"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.2,
+          -7.6,
+          5.2,
+          5.2
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "W": [
+            -4,
+            0
+          ],
+          "E": [
+            4,
+            0
+          ],
+          "N": [
+            0,
+            4
+          ],
+          "NE": [
+            4,
+            4
+          ],
+          "PT": [
+            0,
+            -4
+          ],
+          "PB": [
+            0,
+            -7
+          ],
+          "BSW": [
+            -4,
+            -4
+          ],
+          "BSE": [
+            4,
+            -4
+          ],
+          "BNW": [
+            -4,
+            4
+          ],
+          "SQ": [
+            1.9,
+            1.1
+          ],
+          "TW": [
+            -4,
+            4.4
+          ],
+          "TE": [
+            4,
+            4.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "post",
+            "seg": [
+              "PT",
+              "PB"
+            ],
+            "ink": "wood",
+            "w": 26,
+            "start": true
+          },
+          {
+            "id": "face",
+            "circle": "O",
+            "r": 4,
+            "fill": "paper",
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "paint",
+            "circle": "O",
+            "r": 4,
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "across",
+            "dim": [
+              "TW",
+              "TE"
+            ],
+            "side": "n",
+            "tex": "8\\text{ ft}",
+            "start": true
+          },
+          {
+            "id": "dia",
+            "seg": [
+              "W",
+              "E"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "sqr",
+            "poly": [
+              "O",
+              "E",
+              "NE",
+              "N"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "sheer": true
+          },
+          {
+            "id": "sqrL",
+            "label": "16\\text{ ft}^2",
+            "at": "SQ",
+            "dir": "c",
+            "ink": "accent",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "box",
+            "poly": [
+              "BSW",
+              "BSE",
+              "NE",
+              "BNW"
+            ],
+            "fill": "none",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "boxV",
+            "seg": [
+              "N",
+              "PT"
+            ],
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "O",
+              "E"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "radL",
+            "label": "4\\text{ ft}",
+            "at": "rad",
+            "dir": "s",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "cen",
+            "dot": "O"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A round sign is eight feet across. About how much paint covers its face? Use three point one four for pi.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Paint a sign 8 feet across"
+            },
+            {
+              "do": "problem",
+              "text": "A circular sign is 8 feet across. Use 3.14 for $\\pi$ to estimate its area."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dia",
+                "across"
+              ],
+              "at": "eight",
+              "until": "About"
+            },
+            {
+              "do": "highlight",
+              "target": "face",
+              "at": "face"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight feet across is the diameter. Mark the halfway point. The radius is four feet.",
+          "do": [
+            {
+              "do": "show",
+              "target": "cen",
+              "at": "halfway"
+            },
+            {
+              "do": "draw",
+              "target": "rad",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "radL",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "r = 8 \\div 2 = 4\\text{ ft}",
+              "at": "four",
+              "fresh": true
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Area is pi *r* squared. Square the radius first: four times four is sixteen.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "face",
+              "at": "Area",
+              "until": "Square"
+            },
+            {
+              "do": "show",
+              "target": "sqr",
+              "at": "Square"
+            },
+            {
+              "do": "clear",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "sqrL",
+              "at": "sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "r^2 = 4 \\times 4 = 16",
+              "at": "sixteen",
+              "fresh": true
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three point one four times sixteen is fifty point two four. The sign needs about fifty point two four square feet of paint.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sqr",
+                "sqrL"
+              ],
+              "at": "sixteen",
+              "until": "is"
+            },
+            {
+              "do": "answer",
+              "tex": "A \\approx 3.14 \\times 16 \\;{=}\\; 50.24\\text{ ft}^2",
+              "at": "fifty"
+            },
+            {
+              "do": "show",
+              "target": "paint",
+              "at": "sign",
+              "dur": 1.2
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "A quick check. Four of these squares would cover the sign with corners to spare: sixty four. A little more than three squares is just right.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "box",
+                "boxV"
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sqr",
+                "sqrL"
+              ],
+              "at": "these",
+              "until": "would"
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "corners",
+              "until": "sixty"
+            },
+            {
+              "do": "text",
+              "text": "Under 4 squares: $4 \\times 16 = 64$",
+              "at": "sixty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sqr",
+                "sqrL"
+              ],
+              "at": "three",
+              "until": "right"
+            },
+            {
+              "do": "text",
+              "text": "$\\pi > 3$, so over $3 \\times 16 = 48$",
+              "at": "little"
+            },
+            {
+              "do": "text",
+              "text": "$48 < 50.24 < 64$",
+              "at": "right"
+            }
+          ],
+          "pause": 3.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          -4.6,
+          4.4,
+          4.9
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "W": [
+            -3,
+            0
+          ],
+          "E": [
+            3,
+            0
+          ],
+          "T": [
+            0,
+            3
+          ],
+          "DB": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "face",
+            "circle": "O",
+            "r": 3,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 0,
+            "start": true
+          },
+          {
+            "id": "rim",
+            "circle": "O",
+            "r": 3,
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "trace",
+            "circle": "O",
+            "r": 3,
+            "ink": "warm",
+            "w": 16
+          },
+          {
+            "id": "cL",
+            "label": "C = 37.7\\text{ cm}",
+            "at": "T",
+            "dir": "n",
+            "ink": "warm"
+          },
+          {
+            "id": "rad2",
+            "seg": [
+              "O",
+              "W"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "O",
+              "E"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "radL",
+            "label": "6\\text{ cm}",
+            "at": "rad",
+            "dir": "n",
+            "ink": "accent",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "rad2L",
+            "label": "6\\text{ cm}",
+            "at": "rad2",
+            "dir": "n",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "dL",
+            "label": "d = 12\\text{ cm}",
+            "at": "DB",
+            "dir": "s",
+            "far": 1.4,
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "cen",
+            "dot": "O",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "You can measure pi yourself. This lid has a radius of six centimeters. A tape around its rim reads thirty seven point seven centimeters.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Estimate $\\pi$ from a measured lid"
+            },
+            {
+              "do": "problem",
+              "text": "A lid has a radius of 6 cm and a circumference of 37.7 cm. What is the circumference divided by the diameter, to the nearest hundredth?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rad",
+                "radL"
+              ],
+              "at": "six",
+              "until": "tape"
+            },
+            {
+              "do": "draw",
+              "target": "trace",
+              "at": "tape",
+              "dur": 2.0
+            },
+            {
+              "do": "show",
+              "target": "cL",
+              "at": "thirty"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Pi is circumference divided by diameter, so first double the radius. The diameter is twelve centimeters.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\pi = C \\div d",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "rad2",
+              "at": "double"
+            },
+            {
+              "do": "show",
+              "target": "rad2L",
+              "at": "double"
+            },
+            {
+              "do": "show",
+              "target": "dL",
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "d = 6 + 6 = 12",
+              "at": "twelve",
+              "fresh": true
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty seven point seven divided by twelve is three point one four one six, and more. To the nearest hundredth, three point one four: a measured estimate of pi.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "37.7 \\div 12 = 3.1416\\ldots",
+              "at": "divided",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "C \\div d \\approx 3.14",
+              "at": "nearest"
+            },
+            {
+              "do": "highlight",
+              "target": "cL",
+              "at": "measured"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Careful: dividing by the radius, six, gives about six point two eight. That is two pi, twice too big, because one diameter is two radii.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "37.7 \\div 6 \\approx 6.28",
+              "id": "bad",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rad",
+                "radL"
+              ],
+              "at": "radius",
+              "until": "gives"
+            },
+            {
+              "do": "strike",
+              "target": "bad",
+              "at": "twice"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rad",
+                "rad2"
+              ],
+              "at": "diameter"
+            },
+            {
+              "do": "watch",
+              "text": "Divide by the diameter. Dividing by the radius gives $2\\pi$.",
+              "at": "because"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.2,
+          -7.2,
+          21.6,
+          20.3
+        ],
+        "points": {
+          "c1": [
+            3,
+            15
+          ],
+          "c2": [
+            13.4,
+            12
+          ],
+          "W1": [
+            0,
+            15
+          ],
+          "E1": [
+            6,
+            15
+          ],
+          "W2": [
+            7.4,
+            12
+          ],
+          "E2": [
+            19.4,
+            12
+          ],
+          "S1": [
+            3,
+            12
+          ],
+          "N1": [
+            3,
+            18
+          ],
+          "N2": [
+            13.4,
+            18
+          ],
+          "CB": [
+            13.4,
+            9.6
+          ],
+          "G0": [
+            0.3,
+            -5.0
+          ],
+          "G1": [
+            19.1496,
+            -5.0
+          ],
+          "G2": [
+            19.1496,
+            1.0
+          ],
+          "G3": [
+            0.3,
+            1.0
+          ],
+          "H1": [
+            9.7248,
+            -5.0
+          ],
+          "H2": [
+            9.7248,
+            -2.0
+          ],
+          "H3": [
+            0.3,
+            -2.0
+          ],
+          "V2": [
+            9.7248,
+            1.0
+          ],
+          "Hm": [
+            19.1496,
+            -2.0
+          ],
+          "QA": [
+            5.0124,
+            -3.5
+          ],
+          "QB": [
+            14.4372,
+            -3.5
+          ],
+          "QC": [
+            5.0124,
+            -0.5
+          ],
+          "QD": [
+            14.4372,
+            -0.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "ca",
+            "circle": "c1",
+            "r": 3,
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "dia1",
+            "seg": [
+              "W1",
+              "E1"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "dia1L",
+            "label": "d = 6",
+            "at": "S1",
+            "dir": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "cb",
+            "circle": "c2",
+            "r": 6,
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 6,
+            "group": "big"
+          },
+          {
+            "id": "dia2",
+            "seg": [
+              "W2",
+              "E2"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "group": "big"
+          },
+          {
+            "id": "dia2L",
+            "label": "d = 12",
+            "at": "dia2",
+            "dir": "n",
+            "far": 0.5,
+            "ink": "blue",
+            "halo": true,
+            "group": "big"
+          },
+          {
+            "id": "c1L",
+            "label": "C = 6\\pi",
+            "at": "N1",
+            "dir": "n",
+            "ink": "warm"
+          },
+          {
+            "id": "c2L",
+            "label": "C = 12\\pi",
+            "at": "N2",
+            "dir": "n",
+            "ink": "warm"
+          },
+          {
+            "id": "br",
+            "poly": [
+              "G0",
+              "G1",
+              "G2",
+              "G3"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 3,
+            "group": "bigr"
+          },
+          {
+            "id": "brTop",
+            "seg": [
+              "G3",
+              "G2"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "bigr"
+          },
+          {
+            "id": "brBot",
+            "seg": [
+              "G0",
+              "G1"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "bigr"
+          },
+          {
+            "id": "divV",
+            "seg": [
+              "H1",
+              "V2"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "bigr"
+          },
+          {
+            "id": "divH",
+            "seg": [
+              "H3",
+              "Hm"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "bigr"
+          },
+          {
+            "id": "qB",
+            "label": "9\\pi",
+            "at": "QB",
+            "dir": "c",
+            "ink": "muted",
+            "size": "l",
+            "group": "bigr"
+          },
+          {
+            "id": "qC",
+            "label": "9\\pi",
+            "at": "QC",
+            "dir": "c",
+            "ink": "muted",
+            "size": "l",
+            "group": "bigr"
+          },
+          {
+            "id": "qD",
+            "label": "9\\pi",
+            "at": "QD",
+            "dir": "c",
+            "ink": "muted",
+            "size": "l",
+            "group": "bigr"
+          },
+          {
+            "id": "bw",
+            "dim": [
+              "G3",
+              "G2"
+            ],
+            "side": "n",
+            "tex": "6\\pi",
+            "group": "bigr"
+          },
+          {
+            "id": "bh",
+            "dim": [
+              "G1",
+              "G2"
+            ],
+            "side": "e",
+            "tex": "6",
+            "group": "bigr"
+          },
+          {
+            "id": "sr",
+            "poly": [
+              "G0",
+              "H1",
+              "H2",
+              "H3"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 3,
+            "group": "smallr"
+          },
+          {
+            "id": "srTop",
+            "seg": [
+              "H3",
+              "H2"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "smallr"
+          },
+          {
+            "id": "srBot",
+            "seg": [
+              "G0",
+              "H1"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "smallr"
+          },
+          {
+            "id": "qA",
+            "label": "9\\pi",
+            "at": "QA",
+            "dir": "c",
+            "size": "l",
+            "group": "smallr"
+          },
+          {
+            "id": "sw",
+            "dim": [
+              "G0",
+              "H1"
+            ],
+            "side": "s",
+            "tex": "3\\pi",
+            "group": "smallr"
+          },
+          {
+            "id": "sh",
+            "dim": [
+              "G0",
+              "H3"
+            ],
+            "side": "w",
+            "tex": "3",
+            "group": "smallr"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now enlarge the badge: twelve centimeters across instead of six.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What changes when the diameter doubles?"
+            },
+            {
+              "do": "problem",
+              "text": "A circle's diameter is made 2 times as long. What happens to $C \\div d$? What happens to the area?"
+            },
+            {
+              "do": "show",
+              "target": "big",
+              "at": "twelve",
+              "dur": 0.8
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The rim doubles too, from six pi to twelve pi. So circumference divided by diameter is still pi. Enlarging a circle never changes that ratio.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "6\\pi \\div 6 = \\pi",
+              "at": "six",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "c1L",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "c2L",
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "12\\pi \\div 12 = \\pi",
+              "at": "twelve",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "C \\div d\\text{ stays }\\pi",
+              "at": "still"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "The area is another story. The first badge opened into a rectangle three pi wide and three tall: nine pi.",
+          "do": [
+            {
+              "do": "show",
+              "target": "smallr",
+              "at": "rectangle",
+              "dur": 0.7
+            },
+            {
+              "do": "highlight",
+              "target": "ca",
+              "at": "first",
+              "until": "opened"
+            },
+            {
+              "do": "clear",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "3\\pi \\times 3 = 9\\pi",
+              "at": "nine",
+              "fresh": true
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The big badge opens twice as wide and twice as tall: six pi by six. That is thirty six pi, four times the area.",
+          "do": [
+            {
+              "do": "show",
+              "target": "bigr",
+              "at": "twice",
+              "dur": 0.9
+            },
+            {
+              "do": "highlight",
+              "target": "cb",
+              "at": "big",
+              "until": "opens"
+            },
+            {
+              "do": "write",
+              "tex": "6\\pi \\times 6 = 36\\pi",
+              "at": "thirty",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "36\\pi = 4 \\times 9\\pi",
+              "at": "four"
+            }
+          ],
+          "pause": 1.3
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          -4.4,
+          4.4,
+          5
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P": {
+            "on": "circ",
+            "deg": 35
+          },
+          "W": [
+            -3,
+            0
+          ],
+          "E": [
+            3,
+            0
+          ],
+          "T": [
+            0,
+            3
+          ],
+          "DL": [
+            -1.45,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 3,
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "cL",
+            "label": "C = 18\\pi\\text{ cm}",
+            "at": "T",
+            "dir": "n",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "dia",
+            "seg": [
+              "W",
+              "E"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "dL",
+            "label": "d = 18\\text{ cm}",
+            "at": "DL",
+            "dir": "n",
+            "far": 0.6,
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "radL",
+            "label": "9\\text{ cm}",
+            "at": "rad",
+            "dir": "nw",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "cen",
+            "dot": "O"
+          },
+          {
+            "id": "cenL",
+            "label": "O",
+            "at": "O",
+            "dir": "sw",
+            "halo": true
+          },
+          {
+            "id": "pdot",
+            "dot": "P",
+            "ink": "accent"
+          },
+          {
+            "id": "pL",
+            "label": "P",
+            "at": "P",
+            "dir": "ne",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now work backward. A circle's circumference is eighteen pi centimeters. How far is its center, *O*, from a point *P* on the circle?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "$C = 18\\pi$ cm: find the radius",
+              "keep": true
+            },
+            {
+              "do": "problem",
+              "text": "A circle with center $O$ has a circumference of $18\\pi$ cm. Point $P$ is on the circle. What is the distance from $O$ to $P$?"
+            },
+            {
+              "do": "highlight",
+              "target": "cL",
+              "at": "eighteen",
+              "until": "How"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cen",
+                "cenL"
+              ],
+              "at": "center"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pdot",
+                "pL"
+              ],
+              "at": "point"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Circumference is pi times the diameter, so the diameter is eighteen. The radius is half of that: nine centimeters.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "18\\pi = \\pi \\times d",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "dia",
+              "at": "diameter",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "dL",
+              "at": "eighteen"
+            },
+            {
+              "do": "write",
+              "tex": "d = 18",
+              "at": "eighteen",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "rad",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "radL",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "r = 18 \\div 2 = 9",
+              "at": "nine",
+              "fresh": true
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Move *P* anywhere on the rim. The distance from *O* to *P* stays nine centimeters.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 395,
+              "at": "Move",
+              "dur": 3.6
+            },
+            {
+              "do": "answer",
+              "tex": "OP = 9\\text{ cm}",
+              "at": "stays"
+            }
+          ],
+          "pause": 1.3
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -4.4,
+          11.4,
+          10.6
+        ],
+        "points": {
+          "O": [
+            4.7124,
+            5.6
+          ],
+          "RP": {
+            "on": "circ",
+            "deg": 130
+          },
+          "W": [
+            1.7124,
+            5.6
+          ],
+          "E": [
+            7.7124,
+            5.6
+          ],
+          "T": [
+            4.7124,
+            8.6
+          ],
+          "DL": [
+            5.1,
+            5.6
+          ],
+          "Q0": [
+            0,
+            -2.4
+          ],
+          "Q1": [
+            9.4248,
+            -2.4
+          ],
+          "Q2": [
+            9.4248,
+            0.6
+          ],
+          "Q3": [
+            0,
+            0.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 3,
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "cL",
+            "label": "C \\approx 56.52\\text{ cm}",
+            "at": "T",
+            "dir": "n",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "dia",
+            "seg": [
+              "W",
+              "E"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "dL",
+            "label": "d = 18",
+            "at": "DL",
+            "dir": "s",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "O",
+              "RP"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "radL",
+            "label": "r = 9",
+            "at": "rad",
+            "dir": "ne",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "cen",
+            "dot": "O",
+            "start": true
+          },
+          {
+            "id": "rect",
+            "poly": [
+              "Q0",
+              "Q1",
+              "Q2",
+              "Q3"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "rc"
+          },
+          {
+            "id": "rTop",
+            "seg": [
+              "Q3",
+              "Q2"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "rc"
+          },
+          {
+            "id": "rBot",
+            "seg": [
+              "Q0",
+              "Q1"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "rc"
+          },
+          {
+            "id": "rLeft",
+            "seg": [
+              "Q0",
+              "Q3"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "rc"
+          },
+          {
+            "id": "wdim",
+            "dim": [
+              "Q0",
+              "Q1"
+            ],
+            "side": "s",
+            "tex": "\\text{half the rim} = 28.26\\text{ cm}",
+            "ink": "blue",
+            "group": "rc"
+          },
+          {
+            "id": "hdim",
+            "dim": [
+              "Q1",
+              "Q2"
+            ],
+            "side": "e",
+            "tex": "9\\text{ cm}",
+            "ink": "accent",
+            "group": "rc"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Decimals work the same way. Say the circumference is given as fifty six point five two centimeters. Divide by three point one four to get the diameter, eighteen. Then halve it: nine.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "$C \\approx 56.52$ cm: find $r$ and $A$",
+              "keep": true
+            },
+            {
+              "do": "text",
+              "text": "Use $\\pi \\approx 3.14$."
+            },
+            {
+              "do": "highlight",
+              "target": "cL",
+              "at": "fifty",
+              "until": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "56.52 \\div 3.14 = 18",
+              "at": "Divide",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "dia",
+              "at": "diameter"
+            },
+            {
+              "do": "show",
+              "target": "dL",
+              "at": "eighteen"
+            },
+            {
+              "do": "write",
+              "tex": "18 \\div 2 = 9",
+              "at": "halve",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "rad",
+              "at": "halve"
+            },
+            {
+              "do": "show",
+              "target": "radL",
+              "at": "nine"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the area? Its wedge rectangle is half the rim wide, twenty eight point two six, and one radius tall, nine.",
+          "do": [
+            {
+              "do": "show",
+              "target": "rc",
+              "at": "rectangle",
+              "dur": 0.8
+            },
+            {
+              "do": "clear",
+              "at": "twenty"
+            },
+            {
+              "do": "write",
+              "tex": "56.52 \\div 2 = 28.26",
+              "at": "twenty",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rLeft",
+                "rad"
+              ],
+              "at": "radius"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty eight point two six times nine is two hundred fifty four point three four square centimeters.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "28.26 \\times 9 = 254.34",
+              "at": "nine",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "A \\approx 254.34\\text{ cm}^2",
+              "at": "two",
+              "nth": 2
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -1.9,
+          10.9,
+          11.9
+        ],
+        "points": {
+          "O": [
+            5,
+            8.2
+          ],
+          "B0": [
+            0.6105,
+            0
+          ],
+          "B2": [
+            1.781,
+            0
+          ],
+          "B4": [
+            2.9516,
+            0
+          ],
+          "B6": [
+            4.1221,
+            0
+          ],
+          "B8": [
+            5.2926,
+            0
+          ],
+          "B10": [
+            6.4632,
+            0
+          ],
+          "B12": [
+            7.6337,
+            0
+          ],
+          "B14": [
+            8.8043,
+            0
+          ],
+          "B16": [
+            9.9748,
+            0
+          ],
+          "Tm1": [
+            0.0252,
+            2.9424
+          ],
+          "T1": [
+            1.1957,
+            2.9424
+          ],
+          "T3": [
+            2.3663,
+            2.9424
+          ],
+          "T5": [
+            3.5368,
+            2.9424
+          ],
+          "T7": [
+            4.7074,
+            2.9424
+          ],
+          "T9": [
+            5.8779,
+            2.9424
+          ],
+          "T11": [
+            7.0485,
+            2.9424
+          ],
+          "T13": [
+            8.219,
+            2.9424
+          ],
+          "T15": [
+            9.3895,
+            2.9424
+          ],
+          "M0": [
+            0.6105,
+            3
+          ],
+          "M2": [
+            1.781,
+            3
+          ],
+          "M4": [
+            2.9516,
+            3
+          ],
+          "M6": [
+            4.1221,
+            3
+          ],
+          "M8": [
+            5.2926,
+            3
+          ],
+          "M10": [
+            6.4632,
+            3
+          ],
+          "M12": [
+            7.6337,
+            3
+          ],
+          "M14": [
+            8.8043,
+            3
+          ],
+          "M1": [
+            1.1957,
+            -0.0576
+          ],
+          "M3": [
+            2.3663,
+            -0.0576
+          ],
+          "M5": [
+            3.5368,
+            -0.0576
+          ],
+          "M7": [
+            4.7074,
+            -0.0576
+          ],
+          "M9": [
+            5.8779,
+            -0.0576
+          ],
+          "M11": [
+            7.0485,
+            -0.0576
+          ],
+          "M13": [
+            8.219,
+            -0.0576
+          ],
+          "M15": [
+            9.3895,
+            -0.0576
+          ],
+          "RA": [
+            0.2876,
+            0
+          ],
+          "RB": [
+            9.7124,
+            0
+          ],
+          "RC": [
+            9.7124,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "ghost",
+            "circle": "O",
+            "r": 3,
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "w0p",
+            "poly": [
+              "B0",
+              "T1",
+              "M0",
+              "Tm1"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w0",
+            "start": true
+          },
+          {
+            "id": "w0r",
+            "curve": [
+              "Tm1",
+              "M0",
+              "T1"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w0",
+            "start": true
+          },
+          {
+            "id": "w1p",
+            "poly": [
+              "T1",
+              "B0",
+              "M1",
+              "B2"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w1",
+            "start": true
+          },
+          {
+            "id": "w1r",
+            "curve": [
+              "B0",
+              "M1",
+              "B2"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w1",
+            "start": true
+          },
+          {
+            "id": "w2p",
+            "poly": [
+              "B2",
+              "T3",
+              "M2",
+              "T1"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w2",
+            "start": true
+          },
+          {
+            "id": "w2r",
+            "curve": [
+              "T1",
+              "M2",
+              "T3"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w2",
+            "start": true
+          },
+          {
+            "id": "w3p",
+            "poly": [
+              "T3",
+              "B2",
+              "M3",
+              "B4"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w3",
+            "start": true
+          },
+          {
+            "id": "w3r",
+            "curve": [
+              "B2",
+              "M3",
+              "B4"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w3",
+            "start": true
+          },
+          {
+            "id": "w4p",
+            "poly": [
+              "B4",
+              "T5",
+              "M4",
+              "T3"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w4",
+            "start": true
+          },
+          {
+            "id": "w4r",
+            "curve": [
+              "T3",
+              "M4",
+              "T5"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w4",
+            "start": true
+          },
+          {
+            "id": "w5p",
+            "poly": [
+              "T5",
+              "B4",
+              "M5",
+              "B6"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w5",
+            "start": true
+          },
+          {
+            "id": "w5r",
+            "curve": [
+              "B4",
+              "M5",
+              "B6"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w5",
+            "start": true
+          },
+          {
+            "id": "w6p",
+            "poly": [
+              "B6",
+              "T7",
+              "M6",
+              "T5"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w6",
+            "start": true
+          },
+          {
+            "id": "w6r",
+            "curve": [
+              "T5",
+              "M6",
+              "T7"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w6",
+            "start": true
+          },
+          {
+            "id": "w7p",
+            "poly": [
+              "T7",
+              "B6",
+              "M7",
+              "B8"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w7",
+            "start": true
+          },
+          {
+            "id": "w7r",
+            "curve": [
+              "B6",
+              "M7",
+              "B8"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w7",
+            "start": true
+          },
+          {
+            "id": "w8p",
+            "poly": [
+              "B8",
+              "T9",
+              "M8",
+              "T7"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w8",
+            "start": true
+          },
+          {
+            "id": "w8r",
+            "curve": [
+              "T7",
+              "M8",
+              "T9"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w8",
+            "start": true
+          },
+          {
+            "id": "w9p",
+            "poly": [
+              "T9",
+              "B8",
+              "M9",
+              "B10"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w9",
+            "start": true
+          },
+          {
+            "id": "w9r",
+            "curve": [
+              "B8",
+              "M9",
+              "B10"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w9",
+            "start": true
+          },
+          {
+            "id": "w10p",
+            "poly": [
+              "B10",
+              "T11",
+              "M10",
+              "T9"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w10",
+            "start": true
+          },
+          {
+            "id": "w10r",
+            "curve": [
+              "T9",
+              "M10",
+              "T11"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w10",
+            "start": true
+          },
+          {
+            "id": "w11p",
+            "poly": [
+              "T11",
+              "B10",
+              "M11",
+              "B12"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w11",
+            "start": true
+          },
+          {
+            "id": "w11r",
+            "curve": [
+              "B10",
+              "M11",
+              "B12"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w11",
+            "start": true
+          },
+          {
+            "id": "w12p",
+            "poly": [
+              "B12",
+              "T13",
+              "M12",
+              "T11"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w12",
+            "start": true
+          },
+          {
+            "id": "w12r",
+            "curve": [
+              "T11",
+              "M12",
+              "T13"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w12",
+            "start": true
+          },
+          {
+            "id": "w13p",
+            "poly": [
+              "T13",
+              "B12",
+              "M13",
+              "B14"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w13",
+            "start": true
+          },
+          {
+            "id": "w13r",
+            "curve": [
+              "B12",
+              "M13",
+              "B14"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w13",
+            "start": true
+          },
+          {
+            "id": "w14p",
+            "poly": [
+              "B14",
+              "T15",
+              "M14",
+              "T13"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w14",
+            "start": true
+          },
+          {
+            "id": "w14r",
+            "curve": [
+              "T13",
+              "M14",
+              "T15"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "group": "w14",
+            "start": true
+          },
+          {
+            "id": "w15p",
+            "poly": [
+              "T15",
+              "B14",
+              "M15",
+              "B16"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 2,
+            "group": "w15",
+            "start": true
+          },
+          {
+            "id": "w15r",
+            "curve": [
+              "B14",
+              "M15",
+              "B16"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "w15",
+            "start": true
+          },
+          {
+            "id": "radius",
+            "seg": [
+              "B0",
+              "Tm1"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "w0",
+            "start": true
+          },
+          {
+            "id": "wdimG",
+            "dim": [
+              "RA",
+              "RB"
+            ],
+            "side": "s",
+            "tex": "\\tfrac{1}{2}C = \\pi r",
+            "ink": "blue"
+          },
+          {
+            "id": "hdimG",
+            "dim": [
+              "RB",
+              "RC"
+            ],
+            "side": "e",
+            "tex": "r",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to the badge. Put the wedges together again, and the two long edges close up into the rim.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Around: $\\pi d$. Inside: $\\pi r^2$."
+            },
+            {
+              "do": "text",
+              "text": "The wedges are the badge."
+            },
+            {
+              "do": "slide",
+              "target": "w0",
+              "by": [
+                4.3895,
+                8.2
+              ],
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w0",
+              "about": "O",
+              "deg": -78.75,
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w1",
+              "by": [
+                3.8043,
+                5.2576
+              ],
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w1",
+              "about": "O",
+              "deg": 123.75,
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w2",
+              "by": [
+                3.219,
+                8.2
+              ],
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w2",
+              "about": "O",
+              "deg": -33.75,
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w3",
+              "by": [
+                2.6337,
+                5.2576
+              ],
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w3",
+              "about": "O",
+              "deg": 168.75,
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w4",
+              "by": [
+                2.0484,
+                8.2
+              ],
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w4",
+              "about": "O",
+              "deg": 11.25,
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w5",
+              "by": [
+                1.4632,
+                5.2576
+              ],
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w5",
+              "about": "O",
+              "deg": -146.25,
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w6",
+              "by": [
+                0.8779,
+                8.2
+              ],
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w6",
+              "about": "O",
+              "deg": 56.25,
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w7",
+              "by": [
+                0.2926,
+                5.2576
+              ],
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w7",
+              "about": "O",
+              "deg": -101.25,
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w8",
+              "by": [
+                -0.2926,
+                8.2
+              ],
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w8",
+              "about": "O",
+              "deg": 101.25,
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w9",
+              "by": [
+                -0.8779,
+                5.2576
+              ],
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w9",
+              "about": "O",
+              "deg": -56.25,
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w10",
+              "by": [
+                -1.4632,
+                8.2
+              ],
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w10",
+              "about": "O",
+              "deg": 146.25,
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w11",
+              "by": [
+                -2.0484,
+                5.2576
+              ],
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w11",
+              "about": "O",
+              "deg": -11.25,
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w12",
+              "by": [
+                -2.6337,
+                8.2
+              ],
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w12",
+              "about": "O",
+              "deg": -168.75,
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w13",
+              "by": [
+                -3.219,
+                5.2576
+              ],
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w13",
+              "about": "O",
+              "deg": 33.75,
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w14",
+              "by": [
+                -3.8043,
+                8.2
+              ],
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w14",
+              "about": "O",
+              "deg": -123.75,
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w15",
+              "by": [
+                -4.3895,
+                5.2576
+              ],
+              "at": "Put",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w15",
+              "about": "O",
+              "deg": 78.75,
+              "at": "Put",
+              "dur": 2.8
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Open them once more. The rim becomes the two long edges, and the radius becomes the height.",
+          "do": [
+            {
+              "do": "turn",
+              "target": "w0",
+              "about": "O",
+              "deg": 78.75,
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w0",
+              "by": [
+                -4.3895,
+                -8.2
+              ],
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w1",
+              "about": "O",
+              "deg": -123.75,
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w1",
+              "by": [
+                -3.8043,
+                -5.2576
+              ],
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w2",
+              "about": "O",
+              "deg": 33.75,
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w2",
+              "by": [
+                -3.219,
+                -8.2
+              ],
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w3",
+              "about": "O",
+              "deg": -168.75,
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w3",
+              "by": [
+                -2.6337,
+                -5.2576
+              ],
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w4",
+              "about": "O",
+              "deg": -11.25,
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w4",
+              "by": [
+                -2.0484,
+                -8.2
+              ],
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w5",
+              "about": "O",
+              "deg": 146.25,
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w5",
+              "by": [
+                -1.4632,
+                -5.2576
+              ],
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w6",
+              "about": "O",
+              "deg": -56.25,
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w6",
+              "by": [
+                -0.8779,
+                -8.2
+              ],
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w7",
+              "about": "O",
+              "deg": 101.25,
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w7",
+              "by": [
+                -0.2926,
+                -5.2576
+              ],
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w8",
+              "about": "O",
+              "deg": -101.25,
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w8",
+              "by": [
+                0.2926,
+                -8.2
+              ],
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w9",
+              "about": "O",
+              "deg": 56.25,
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w9",
+              "by": [
+                0.8779,
+                -5.2576
+              ],
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w10",
+              "about": "O",
+              "deg": -146.25,
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w10",
+              "by": [
+                1.4632,
+                -8.2
+              ],
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w11",
+              "about": "O",
+              "deg": 11.25,
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w11",
+              "by": [
+                2.0484,
+                -5.2576
+              ],
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w12",
+              "about": "O",
+              "deg": 168.75,
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w12",
+              "by": [
+                2.6337,
+                -8.2
+              ],
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w13",
+              "about": "O",
+              "deg": -33.75,
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w13",
+              "by": [
+                3.219,
+                -5.2576
+              ],
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w14",
+              "about": "O",
+              "deg": 123.75,
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w14",
+              "by": [
+                3.8043,
+                -8.2
+              ],
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "turn",
+              "target": "w15",
+              "about": "O",
+              "deg": -78.75,
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": "w15",
+              "by": [
+                4.3895,
+                -5.2576
+              ],
+              "at": "Open",
+              "dur": 2.8
+            },
+            {
+              "do": "show",
+              "target": "wdimG",
+              "at": "edges"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w0r",
+                "w1r",
+                "w2r",
+                "w3r",
+                "w4r",
+                "w5r",
+                "w6r",
+                "w7r",
+                "w8r",
+                "w9r",
+                "w10r",
+                "w11r",
+                "w12r",
+                "w13r",
+                "w14r",
+                "w15r"
+              ],
+              "at": "edges",
+              "until": "and"
+            },
+            {
+              "do": "show",
+              "target": "hdimG",
+              "at": "height"
+            },
+            {
+              "do": "highlight",
+              "target": "radius",
+              "at": "radius"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "The distance around is pi times the diameter. The area inside is half that distance times the radius: pi *r* squared.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "C = \\pi d",
+              "at": "times",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "A = \\tfrac{1}{2}C \\times r = \\pi r^2",
+              "at": "half",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "wdimG",
+              "at": "half",
+              "until": "radius"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "hdimG",
+                "radius"
+              ],
+              "at": "radius"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is a rhyme to keep them apart. Cherry pie's delicious: *C* equals pi *d*. Apple pies are too: *A* equals pi *r* squared.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Cherry Pie's Delicious: $C = \\pi d$",
+              "at": "Cherry"
+            },
+            {
+              "do": "text",
+              "text": "Apple Pies Are Too: $A = \\pi r^2$",
+              "at": "Apple"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next, you will use these on shapes built from several pieces.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "wdimG",
+                "hdimG"
+              ],
+              "at": "these"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    }
+  ]
+}

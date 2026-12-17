@@ -95,6 +95,10 @@ def review_fraction_expression_fixtures():
     return {'fixtures': len(fixtures), 'mutants': mutants}
 
 def solve_fraction_practice(public):
+    from fraction_clause_math_oracle import solve_clause
+    clause = solve_clause(public)
+    if clause is not None:
+        return clause
     name, prompt = public['templateId'], public['prompt']
     require(name in FRACTION_PRACTICE, 'Unknown fraction family')
     if name in FRACTION_CHOICE:
@@ -111,6 +115,10 @@ def solve_fraction_practice(public):
             d, w = diagram['parts'], diagram['wholes']
             require(type(d) is int and 2 <= d <= 12 and type(w) is int and 1 <= w <= 3, 'Invalid strip units')
             require(all(type(row['selected']) is int and 0 <= row['selected'] <= d*w for row in diagram['rows']), 'Shading outside strip')
+        elif diagram['kind'] == 'scene' and name == 'like-fraction-difference' and prompt.startswith('How much more is shaded'):
+            pass
+        elif diagram['kind'] == 'scene':
+            require(name == 'unlike-fraction-difference', 'Unexpected fraction representation')
         else:
             raise ValueError('Unexpected fraction representation')
     def strip(n, d, unit):
@@ -132,7 +140,13 @@ def solve_fraction_practice(public):
         strip(count, d, 'one whole')
         return count
     if name == 'fraction-line-position':
-        d, = match(r'What number is at P\? Each whole interval has (\d+) equal steps\.', prompt)
+        if re.fullmatch(tolerant(r'What number is at P\?'), prompt):
+            # Fifths, tenths and twelfths: the learner counts the steps.
+            d = diagram['denominator']
+            require(d in (5, 10, 12), 'Unstated steps are fifths, tenths or twelfths')
+            require(diagram['points'][0]['numerator'] % d != 0, 'Point sits on a whole number')
+        else:
+            d, = match(r'What number is at P\? Each whole interval has (\d+) equal steps\.', prompt)
         require(diagram['kind'] == 'rational-line' and diagram['denominator'] == d and diagram['unit'] == 'one whole', 'Line contradicts unit')
         require([p['label'] for p in diagram['points']] == ['P'], 'Missing P')
         return Fraction(diagram['points'][0]['numerator'], d)
@@ -164,6 +178,22 @@ def solve_fraction_practice(public):
         n, d, total, target_d = match(r'(\d+)/(\d+) \+ [?□] = (\d+)/(\d+)\. What fraction is missing\?', prompt)
         require(d == target_d, 'Unlike units in like-unit task')
         return Fraction(total, d)-Fraction(n, d)
+    if name == 'like-fraction-difference' and prompt.startswith('How much more is shaded'):
+        scene = public.get('figure', {}).get('scene', {})
+        rects = [e for e in scene.get('elements', []) if e.get('type') == 'rect']
+        rows = {}
+        for element in rects:
+            y = round(element['at'][1])
+            rows.setdefault(y, []).append(element)
+        require(len(rows) == 2, 'Two models')
+        def shaded(group):
+            return sum(1 for e in group if e.get('fill') == 'accent-fill')
+        ys = sorted(rows)
+        first, second = shaded(rows[ys[-1]]), shaded(rows[ys[0]])
+        parts = len(rows[ys[-1]])
+        require(len(rows[ys[0]]) == parts and first > second >= 1, 'Shaded counts')
+        require(public['response']['kind'] == 'fraction', 'Fraction entry')
+        return Fraction(first - second, parts)
     if name == 'like-fraction-difference':
         legacy = re.fullmatch(r'A cord is (\d+)/(\d+) meter long\. You remove (\d+)/(\d+) meter\. How many meters remain\?', prompt)
         if legacy:
@@ -197,6 +227,28 @@ def solve_fraction_practice(public):
         require(d == b and 0 < n < a < d and w > v, 'Expected canonical mixed numbers requiring regrouping')
         return w + Fraction(n, d) - v - Fraction(a, b)
     if name == 'unlike-fraction-difference':
+        if prompt.startswith('The two bars are the same length'):
+            require(diagram is not None and diagram['kind'] == 'scene', 'Two bars')
+            rects = [e for e in diagram['scene']['elements'] if e['type'] == 'rect']
+            require(rects and all(e.get('stroke') == 'ink' for e in rects), 'Every part has an edge')
+            rows = {}
+            for rect in rects:
+                rows.setdefault(rect['at'][1], []).append(rect)
+            require(len(rows) == 2, 'Two bars')
+            spans = set()
+            for parts in rows.values():
+                widths = {round(p['size'][0], 9) for p in parts}
+                require(len(widths) == 1, 'Equal parts in a bar')
+                left = min(p['at'][0] for p in parts)
+                spans.add((round(left, 9), round(left + sum(p['size'][0] for p in parts), 9)))
+            require(len(spans) == 1, 'Both bars start and end at the same place')
+            amounts = []
+            for parts in rows.values():
+                shaded = sum(1 for part in parts if part['fill'] != 'paper')
+                require(1 <= shaded < len(parts) <= 12, 'A proper shaded bar')
+                amounts.append(Fraction(shaded, len(parts)))
+            require(amounts[0] != amounts[1], 'The shaded amounts differ')
+            return abs(amounts[0] - amounts[1])
         a, b, c, d = match(r'Find (\d+)/(\d+) − (\d+)/(\d+)\.', prompt)
         require(b != d, 'Expected unlike denominators')
         return Fraction(a, b)-Fraction(c, d)

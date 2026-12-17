@@ -62,8 +62,10 @@ async function main() {
         kind: "integer-exponent-runtime",
         templateId,
         index: i,
-        problem: generateProblem(templateId, seed),
-        replayed: generateProblem(templateId, seed),
+        // This exporter verifies the original numeric explanations and printed
+        // editions. Choice extensions have their own prompt-based oracle.
+        problem: generateProblem(templateId, seed, 1),
+        replayed: generateProblem(templateId, seed, 1),
       });
     }
     const matching = lessons.filter((l) => l.templateIds.includes(templateId));
@@ -86,7 +88,7 @@ async function main() {
         lessonId: lesson.id,
         problems,
         replayed: problems.map((p) =>
-          generateProblem(templateId, p.public.seed),
+          generateProblem(templateId, p.public.seed, p.public.templateVersion),
         ),
         workbookHtml: publicationHtml(lesson, "workbook", edition),
         solutionsHtml: publicationHtml(lesson, "solutions", edition),

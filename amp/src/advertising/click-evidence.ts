@@ -12,16 +12,11 @@ import {
   providerClickIdentifiers,
   type ClickEvidence,
 } from "./click-identifiers.js";
+import { isAdClickSourceUrl } from "./ad-click-sources.js";
 
 export const AD_CLICK_SOURCE_URL = "https://corpora.inc/esa/arkansas-efa/";
-export const adClickSourceSchema = z.enum([
-  AD_CLICK_SOURCE_URL,
-  "https://amp.corpora.inc/",
-  "https://amp.corpora.inc/sign-up",
-  "https://corpora.inc/amp/",
-  "https://corpora.inc/esa/arizona-esa/",
-  "https://corpora.inc/esa/new-hampshire-efa/",
-]);
+/** A real landing page's exact URL (`ad-click-sources.ts`). */
+export const adClickSourceSchema = z.string().refine(isAdClickSourceUrl);
 const tokenSchema = z.string().regex(/^[a-f0-9]{64}$/);
 const digest = (v: string) => createHash("sha256").update(v).digest("hex");
 const targetSchema = z.discriminatedUnion("kind", [
@@ -259,6 +254,76 @@ export async function bindAdClicksToOrder(
     bound += result.rowCount ?? 0;
   }
   return { bound };
+}
+
+/** Bind the Google click a study join came from: the last one observed before
+ * the join on this browser's journey (`token`), else on the account's signup
+ * journey. Once per join, inside the join's own transaction, which holds the
+ * account privacy lock; a later visit cannot add or replace it. A journey
+ * bound to another account is never used, and nothing is bound while Google
+ * collection is withdrawn. This does not itself permit any export
+ * (docs/signup-conversions.md#google-milestone-conversions). */
+export async function bindAdClickToStudyJoin(
+  client: PoolClient,
+  account: string,
+  token: string | undefined,
+  consentId: string,
+): Promise<boolean> {
+  if (!account.startsWith("amp|")) return false;
+  const consent = (
+    await client.query(
+      "SELECT consented_at FROM amp_research_consents WHERE id=$1 AND account_id=$2",
+      [consentId, account],
+    )
+  ).rows[0];
+  if (!consent) throw new Error("attribution_target_unavailable");
+  if (
+    (
+      await client.query(
+        "SELECT 1 FROM amp_ad_collection_withdrawals WHERE account_id=$1 AND provider='google'",
+        [account],
+      )
+    ).rowCount
+  )
+    return false;
+  const journeys: string[] = [];
+  if (token && tokenSchema.safeParse(token).success) {
+    const browser = (
+      await client.query(
+        "SELECT id FROM amp_ad_click_journeys WHERE token_digest=$1 AND expires_at>clock_timestamp() AND (account_id IS NULL OR account_id=$2) FOR UPDATE",
+        [digest(token), account],
+      )
+    ).rows[0];
+    if (browser) journeys.push(browser.id);
+  }
+  const signup = (
+    await client.query(
+      `SELECT j.id FROM amp_parent_followups p JOIN amp_ad_click_journeys j ON j.id=p.acquisition_journey_id
+       WHERE 'amp|'||p.user_id=$1 AND j.account_id=$1 AND j.expires_at>clock_timestamp()`,
+      [account],
+    )
+  ).rows[0];
+  if (signup && !journeys.includes(signup.id)) journeys.push(signup.id);
+  for (const journey of journeys) {
+    const click = (
+      await client.query(
+        `SELECT id FROM amp_ad_click_evidence WHERE journey_id=$1 AND provider='google' AND observed_at<=$2
+         ORDER BY first_observed_at DESC,sequence DESC LIMIT 1`,
+        [journey, consent.consented_at],
+      )
+    ).rows[0];
+    if (!click) continue;
+    await client.query(
+      "UPDATE amp_ad_click_journeys SET account_id=$2 WHERE id=$1 AND account_id IS NULL",
+      [journey, account],
+    );
+    const bound = await client.query(
+      "INSERT INTO amp_ad_study_join_attribution(consent_id,account_id,click_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",
+      [consentId, account, click.id],
+    );
+    return (bound.rowCount ?? 0) > 0;
+  }
+  return false;
 }
 
 /** Financial references resolve through ownership-checked order bindings.

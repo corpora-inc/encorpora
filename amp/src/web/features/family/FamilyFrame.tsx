@@ -1,0 +1,174 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link, useParams } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import type { SignedInMe } from "../../../account/contracts";
+import type { AuthSession } from "../../auth";
+import { AppError } from "../../lib/AppError";
+import { meOptions } from "../../lib/query";
+import { useSessionOrNull } from "../../lib/session";
+import { LayerHost } from "../../nav/LayerHost";
+import type { AreaSource } from "../../nav/AreaLayer";
+import { workParts, type Entity } from "../../nav/entities";
+import { peopleOf } from "./redirects";
+import { Button, buttonClass } from "../../ui/Button";
+import { EmptyState } from "../../ui/EmptyState";
+import { LoadingScreen } from "../../ui/LoadingScreen";
+import { Page } from "../../ui/Page";
+import { PageHeader } from "../../ui/PageHeader";
+import { ownClassOf } from "../spaces/resolve";
+import { spaceWords } from "../spaces/words";
+import { familyOptions, type FamilyProjection } from "./api";
+import styles from "./Family.module.css";
+
+const NO_SESSION: AuthSession = { accountId: "", token: "" };
+
+/** The family a `/family/<family>/…` screen is about, from its address:
+ * the projection (its own children only), this account, and the family's
+ * own class when it has one. */
+export function useFamilyPlace() {
+  const { family = "" } = useParams({ strict: false }) as { family?: string };
+  return useFamilyPlaceOf(family);
+}
+/** A family by its id, from outside its own pages (setup's last step). */
+export function useFamilyPlaceOf(family: string) {
+  const session = useSessionOrNull();
+  const auth = session ?? NO_SESSION;
+  // Its own guard (api.ts): signed in as a parent, never a child's session
+  // that a handover has just started on this screen.
+  const query = useQuery(familyOptions(auth, family));
+  const me = useQuery({ ...meOptions(auth), enabled: !!session }).data;
+  const account: SignedInMe | null =
+    me?.signedIn && me.account.id === session?.accountId ? me : null;
+  const data = query.data?.familyId === family ? query.data : undefined;
+  return {
+    family,
+    session: auth,
+    signedIn: !!session,
+    query,
+    data,
+    me: account,
+    /** The family's own class: its code, cards, grades and workbook stack. */
+    own: ownClassOf(account, family, data),
+    words: spaceWords("family"),
+    holder: data?.role === "holder",
+  };
+}
+export type FamilyPlace = ReturnType<typeof useFamilyPlaceOf>;
+
+/** A child of the family's own, by their learner id. */
+export const childOf = (data: FamilyProjection | undefined, id: string) =>
+  data?.children.find((child) => child.id === id);
+
+/**
+ * The page under the app frame for every family screen: one standard Page
+ * column, its header (the title; no way back: the family's tabs and the
+ * browser's own Back are the navigation), its wait inside it (the bar is already whole), the family's
+ * unavailable state when the address names a family this account isn't a
+ * parent of, and the layers opened over the page (a skill, a lesson, one of
+ * a child's answers).
+ */
+export function FamilyFrame({
+  place,
+  loading = false,
+  title,
+  description,
+  area,
+  width,
+  immersive = false,
+  children,
+}: {
+  place: FamilyPlace;
+  /** A dashboard's content width (Today); every other screen's standard. */
+  width?: "wide";
+  /** A full-screen view, which lays itself out to the edges of the window
+   * (Insights). Its waits and failures keep the standard column. */
+  immersive?: boolean;
+  /** The level the screen shows (a child's), for an area opened over it. */
+  area?: AreaSource;
+  /** The screen's own data is still on its way. */
+  loading?: boolean;
+  /** Shared page heading: every family tab starts at the same position. */
+  title?: ReactNode;
+  description?: ReactNode;
+  children: ReactNode;
+}) {
+  const { query, data } = place;
+  const content = (body: ReactNode, full = false) => (
+    <Page
+      id="family-content"
+      width={full ? "full" : width}
+      tabIndex={-1}
+      className={styles.screen}
+      data-dense
+      data-family-screen=""
+    >
+      {data && !loading && title && (
+        <PageHeader title={title} subtitle={description} />
+      )}
+      {body}
+      {/* Details opened over the page (?open=): it stays, they stack. A
+          family with its own class opens a child's answers too. */}
+      {data && (
+        <LayerHost
+          org={place.own?.org}
+          allow={(entity) => ownLayer(place, entity)}
+          area={area}
+        />
+      )}
+    </Page>
+  );
+  if (!data && (query.isPending || !place.signedIn))
+    return content(<LoadingScreen overlay />);
+  if (!data) {
+    const missing =
+      !(query.error instanceof AppError) ||
+      query.error.status === 404 ||
+      query.error.status === 403;
+    return content(
+      missing ? (
+        <EmptyState
+          title="This family isn’t available to your account"
+          action={
+            <Link to={"/family" as never} className={buttonClass("primary")}>
+              Open your family
+            </Link>
+          }
+        >
+          Ask whoever sent the link to invite this account, or sign in with the
+          address they invited.
+        </EmptyState>
+      ) : (
+        <EmptyState
+          title="Your family didn’t load"
+          action={
+            <Button variant="primary" onClick={() => void query.refetch()}>
+              Try again
+            </Button>
+          }
+        >
+          Check your connection, then try again.
+        </EmptyState>
+      ),
+    );
+  }
+  return loading
+    ? content(<LoadingScreen overlay />)
+    : content(children, immersive);
+}
+
+export { familyHref } from "./redirects";
+
+/**
+ * Whether a layer over a family screen is the family's own (R2): a skill or
+ * a lesson always; a child's record or answer only for one of the family's
+ * own children, by their person in its own class. Another family's child
+ * in a shared class is never opened here, whatever the address says.
+ */
+export function ownLayer(place: FamilyPlace, entity: Entity): boolean {
+  if (entity.kind !== "student" && entity.kind !== "work") return true;
+  // A child's record is their own page here, never the school's layer.
+  if (entity.kind === "student") return false;
+  if (!place.own || !place.data) return false;
+  const person = workParts(entity.id).student;
+  return peopleOf(place.data.children, place.own.id).has(person);
+}

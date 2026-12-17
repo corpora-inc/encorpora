@@ -1,13 +1,18 @@
+import { reportError } from "../../../lib/report-error";
 import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import {
+  formatJoinCode,
   JOIN_CODE_LENGTH,
   normalizeJoinCode,
 } from "../../../../schools/contracts";
 import { Button } from "../../../ui/Button";
 import { Loading } from "../../../ui/Loading";
 import { LoadingScreen } from "../../../ui/LoadingScreen";
-import { queryClient } from "../../../lib/query";
+import { authConfigOptions, queryClient } from "../../../lib/query";
+import { CleverLogInButton } from "../clever/CleverLogInButton";
+import { cleverEnabled } from "../clever/enabled";
 import {
   finishingSignIn,
   joinRosterOptions,
@@ -15,6 +20,7 @@ import {
   useFinishSignIn,
 } from "./api";
 import { canScan, CardScanner } from "./CardScanner";
+import { DrawnInput } from "../../../ui/DrawnInput";
 import { CodeTiles } from "./CodeTiles";
 import { JoinFrame } from "./JoinFrame";
 import { readScan } from "./scan";
@@ -29,9 +35,12 @@ function CardMark() {
   );
 }
 
-/** `/join`: a class code, or a card held up to the camera. */
+/** `/join`: a class code, a card held up to the camera, or, in a Clever
+ * district, Clever's own sign-in. A student signed out on a shared
+ * computer lands here, so each way back in is on this one screen. */
 export function JoinScreen() {
   const navigate = useNavigate();
+  const clever = cleverEnabled(useQuery(authConfigOptions).data);
   const finish = useFinishSignIn();
   const input = useRef<HTMLInputElement>(null);
   const [code, setCode] = useState("");
@@ -39,9 +48,7 @@ export function JoinScreen() {
   const { sso } = useSearch({ strict: false }) as { sso?: unknown };
   // Back from a school account's sign-in, with no class to return to.
   const [message, setMessage] = useState(
-    sso
-      ? "That sign-in didn’t finish. Type your class code, or scan your card."
-      : "",
+    sso ? "That sign-in didn’t finish. Type your code, or scan your card." : "",
   );
   const [busy, setBusy] = useState(false);
   const [scanning, setScanning] = useState(false);
@@ -61,9 +68,17 @@ export function JoinScreen() {
     setMessage("");
     try {
       await queryClient.fetchQuery(joinRosterOptions(value));
-      await navigate({ to: "/join/$code", params: { code: value } });
+      await navigate({
+        to: "/join/$code",
+        params: { code: formatJoinCode(value) },
+      });
     } catch (failure) {
-      fail((failure as Error).message);
+      fail(
+        reportError(failure, {
+          doing: "open a class code",
+          fallback: "That code didn’t open. Check it and try again.",
+        }),
+      );
       setBusy(false);
       // Whatever's typed next replaces the code that didn't work.
       requestAnimationFrame(() => {
@@ -88,10 +103,18 @@ export function JoinScreen() {
       try {
         if (read.kind === "class") {
           await queryClient.fetchQuery(joinRosterOptions(read.code));
-          await navigate({ to: "/join/$code", params: { code: read.code } });
+          await navigate({
+            to: "/join/$code",
+            params: { code: formatJoinCode(read.code) },
+          });
         } else await finish(await signInWithCard(read.token));
       } catch (failure) {
-        fail((failure as Error).message);
+        fail(
+          reportError(failure, {
+            doing: "open a class code",
+            fallback: "That code didn’t open. Check it and try again.",
+          }),
+        );
         setBusy(false);
       }
     })();
@@ -100,21 +123,26 @@ export function JoinScreen() {
 
   if (finishingSignIn()) return <LoadingScreen />;
   return (
-    <JoinFrame>
+    <JoinFrame step="code">
       <div className={styles.column}>
         <h1 className={styles.title}>
-          {scanning ? "Hold up your card" : "Type your class code"}
+          {scanning ? "Hold up your card" : "Type your code"}
         </h1>
         <div className={styles.stage}>
           <label
             className={styles.codeField}
             data-hidden={scanning || undefined}
           >
-            <span className={styles.srOnly}>Class code</span>
+            <span className={styles.srOnly}>Code</span>
+            {/* The tiles draw what the field holds. The field is named
+                "Code" and says its own value: the drawn letters are not
+                part of its name, which would otherwise change as a child
+                types ("Code Z Z Z Z Z Z"). */}
             <span
               key={shake}
               className={styles.shaker}
               data-shake={shake > 0 || undefined}
+              aria-hidden="true"
             >
               <CodeTiles
                 code={code}
@@ -125,9 +153,8 @@ export function JoinScreen() {
                 }
               />
             </span>
-            <input
+            <DrawnInput
               ref={input}
-              className={styles.codeInput}
               value={code}
               readOnly={busy}
               onChange={(event) => type(event.target.value)}
@@ -179,11 +206,12 @@ export function JoinScreen() {
             ) : (
               <>
                 <CardMark />
-                Scan my card
+                Scan your card
               </>
             )}
           </Button>
         )}
+        {clever && !scanning && <CleverLogInButton student />}
       </div>
     </JoinFrame>
   );

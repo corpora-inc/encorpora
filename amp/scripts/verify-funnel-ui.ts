@@ -1,4 +1,5 @@
 import { secureChromium } from "../browser-security.mjs";
+import { publicRead } from "./lib/public-reads";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -25,12 +26,18 @@ import {
 import { noticeDigest } from "../src/parent-consent/crypto";
 import { consentFixture } from "../tests/parent-consent.fixture";
 import { retentionNotice } from "../src/family/contracts";
+import {
+  FIXTURE_FAMILY_ID,
+  fixtureFamilies,
+  fixtureFamilyProjection,
+} from "./family-space-fixture";
+import { fixtureMe } from "./me-fixture";
 
 /**
  * A scripted browser walk through the funnel. The real web helper sends
  * beacons through Vite to the real `POST /api/v1/events` on a throwaway
  * schema; other API calls are synthetic. Screens that exist (landing, Try
- * free, plan, checkout, return) are driven by clicks; trial and practice
+ * free, the starter, plan, checkout, return) are driven by clicks; practice
  * milestones go through the same `track()` module. The verified purchase is
  * written by the billing writer with the visitor the checkout request carried.
  * The resulting report must show every funnel step.
@@ -68,7 +75,7 @@ export async function accessSession(){return localStorage.getItem('verify.signed
 export function onSessionChanged(update){listeners.add(update);return()=>listeners.delete(update);}
 export async function signIn(){}
 export async function signOut(){}
-export function notifyAccountSessionChanged(checked){
+export function notifyDeviceSessionChanged(){}export function notifyAccountSessionChanged(checked){
   const current = ++revision;
   if(checked !== undefined){for(const listener of listeners) listener(checked);return;}
   void accessSession().then(session=>{if(current === revision) for(const listener of listeners) listener(session);});
@@ -109,7 +116,11 @@ const offers = ["year", "month"].map((interval, i) => ({
   learnerCount: 1,
 }));
 const checkoutVisitors: string[] = [];
-let phase: "ready" | "checkout-open" | "processing" | "paid" = "ready";
+let phase: "ready" | "checkout-open" | "processing" | "paid" | "assigned" =
+  "ready";
+/** A new account has no child until the starter adds one: its first
+ * question is "What brings you to AMP?", not "Add a place". */
+let childAdded = false;
 
 async function serve(page: Page, faults: string[]) {
   // This fixture exercises customer reports. Automated exclusion has its own browser test.
@@ -151,36 +162,62 @@ async function serve(page: Page, faults: string[]) {
         body: await forwarded.text(),
       });
     }
-    if (path === "/trials/current")
-      return route.fulfill({ json: { trial: null } });
+    // The starter's family: none yet, then one child, practicing on the
+    // free allowance.
     if (path === "/me")
       return route.fulfill({
-        json: {
-          signedIn: true,
-          account: {
-            id: "synthetic-parent",
-            email: "parent@example.test",
-            emailVerified: true,
-          },
-          consent: { status: "none", method: null },
-          learners: [],
-          family: {
+        json: fixtureMe(
+          {
             consent: {
               status: "not-recorded",
               policyVersion: null,
               recordedAt: null,
               withdrawnAt: null,
             },
-            learners: [],
+            learners: childAdded
+              ? [
+                  {
+                    id: "funnel-child",
+                    name: "Fox",
+                    birthYear: 2016,
+                    deletedAt: null,
+                    access: [],
+                    stripeLinked: phase === "assigned",
+                    canPractice: true,
+                    hasAccess: phase === "assigned",
+                  },
+                ]
+              : [],
             retained: retentionNotice,
           },
-          next: "choose-plan",
-        },
+          "synthetic-parent",
+        ),
       });
+    // The family the starter made holds the child; a new account has none.
+    if (path === "/families")
+      return route.fulfill({
+        json: childAdded ? fixtureFamilies() : { families: [], next: null },
+      });
+    if (path === `/families/${FIXTURE_FAMILY_ID}`)
+      return route.fulfill({
+        json: fixtureFamilyProjection([
+          { id: "funnel-child", name: "Fox", birthYear: 2016 },
+        ]),
+      });
+    // Answering before an account is off here: Try it free goes to sign-up,
+    // the walk this check follows (verify-try-before-signup-ui walks /try-it).
+    if (path === "/visit" && req.method() === "GET")
+      return route.fulfill({ json: { available: false } });
+    // The account's education-funds invoices, as "Choose your plan" reads
+    // them: none.
+    if (path === "/funding/invoices" && req.method() === "GET")
+      return route.fulfill({ json: { invoices: [] } });
     if (path === "/billing/offer")
       return route.fulfill({
         json: { available: true, offer: offers[0], offers },
       });
+    const read = publicRead(path);
+    if (read) return route.fulfill({ json: read });
     // The signed-out pitch at `/` prices its plans before it paints.
     if (path === "/billing/prices")
       return route.fulfill({ json: { available: true, offers } });
@@ -207,6 +244,11 @@ async function serve(page: Page, faults: string[]) {
         },
       });
     }
+    // The paid plan becomes the child's.
+    if (path === "/billing/enrollment/claim") {
+      phase = "assigned";
+      return route.fulfill({ json: { assigned: true } });
+    }
     if (path === "/billing/enrollment/checkout") {
       checkoutVisitors.push(req.headers()["x-amp-visitor"] ?? "");
       phase = "checkout-open";
@@ -214,10 +256,11 @@ async function serve(page: Page, faults: string[]) {
         json: { url: "https://checkout.stripe.com/c/pay/cs_fixture" },
       });
     }
-    // Screens past the walk (practice, catalog, trial API) are not under test.
+    // Screens past the walk (practice, catalog) are not under test.
     if (
-      ["/catalog", "/books", "/trials", "/session"].includes(path) ||
-      path.startsWith("/learners")
+      ["/catalog", "/books", "/session"].includes(path) ||
+      path.startsWith("/learners") ||
+      path.startsWith(`/families/${FIXTURE_FAMILY_ID}/`)
     )
       return route.fulfill({ status: 503, json: { error: "fixture_end" } });
     faults.push(`unexpected ${req.method()} ${path}`);
@@ -280,27 +323,32 @@ try {
     },
   );
   await page.getByRole("button", { name: "Try it free" }).first().click();
-  await page.waitForURL(
-    (url) =>
-      url.pathname === "/sign-up" &&
-      url.searchParams.get("return") === "free-practice",
-  );
-  // Sign-in is supplied by this analytics fixture; the actual guarded trial
-  // screen emits try_click after the session notification reaches its listeners.
+  // Sign-up's address is plain; the tab keeps why it signed up
+  // (lib/program-choice.ts).
+  await page.waitForURL((url) => url.pathname === "/sign-up" && !url.search);
+  await page.getByRole("heading", { name: "Try AMP free" }).waitFor();
+  // Sign-in is supplied by this analytics fixture. A new account continues
+  // where sign-up sends free practice: the starter.
   await page.evaluate(async () => {
     localStorage.setItem("verify.signedIn", "1");
     const auth = await import("/src/web/auth.ts" as string);
     auth.notifyAccountSessionChanged(await auth.accessSession());
     const { router } = await import("/src/web/app/router.tsx" as string);
-    await router.navigate({ to: "/try" });
+    await router.navigate({ to: "/start" });
   });
-  await page.getByRole("group", { name: "Birth year" }).waitFor();
+  await page
+    .getByRole("heading", { name: "What brings you to AMP?" })
+    .waitFor();
   await milestones(page, [
     ["placement_answer", { index: 0 }],
     ["placement_answer", { index: 1 }],
     ["placement_done", { gradeBand: "3" }],
     ["map_view"],
+    ["starter_choice", { answer: "parent" }],
+    ["problem_rendered", { mode: "practice" }],
     ["practice_answer", { index: 0 }],
+    ["allowance_pause_view", { for: "family" }],
+    ["continue_click"],
     ["hint_use"],
     ["lesson_open"],
     ["mastery"],
@@ -308,14 +356,14 @@ try {
     ["paywall_view", { reason: "limit" }],
   ]);
   await settled(13);
-  // The parent opens the plan step after the free assessment.
-  await page.goto(`${origin}/start/plan`);
+  // The starter's parent answer added their child, who practiced free.
+  childAdded = true;
+  // After free practice the parent continues with AMP for their child.
+  await page.goto(`${origin}/continue/funnel-child`);
   await page.getByRole("radio", { name: /Monthly/ }).click();
   await page.getByRole("radio", { name: /Annual/ }).click();
-  await page.getByRole("checkbox").click();
-  await page
-    .getByRole("button", { name: "Continue to secure checkout" })
-    .click();
+  // No parent checkbox before paying (#2402); the card pays at Stripe.
+  await page.getByRole("button", { name: "Continue to Stripe" }).click();
   await page
     .getByRole("heading", { name: "Stripe Checkout fixture" })
     .waitFor();
@@ -331,20 +379,30 @@ try {
   );
   await linkCheckoutVisitor(pool, checkout, checkoutVisitors[0]);
   phase = "processing";
+  // Stripe's return opens the pay overlay's confirmation, which claims the
+  // paid plan for the child (features/pay/CardDone.tsx).
+  const claimed = page.waitForResponse((response) =>
+    response.url().endsWith("/billing/enrollment/claim"),
+  );
   await page.goto(
     `${origin}/start/purchase?billing=processing&purchase=${purchaseId}`,
   );
-  await page
-    .getByRole("heading", { name: "Payment confirmed" })
-    .waitFor({ timeout: 15000 });
+  await page.waitForURL((url) => !url.pathname.startsWith("/start"), {
+    timeout: 15000,
+  });
+  await claimed;
+  assert.equal(phase, "assigned", "the paid plan is claimed for the child");
   await recordVerifiedPurchase(pool, checkout, "year");
   await milestones(page, [
     ["learner_added", { ageBand: "6-8" }],
     ["paid_practice_first"],
   ]);
   await settled(13 + 4 + 1 + 1 + 2);
+  // Visitor 1 leaves. The home screen they returned to is past the walk;
+  // its fixture-ended requests must not slow the next visitor's load.
+  await buyer.close();
 
-  // Visitor 2 tries, dismisses the paywall and leaves.
+  // Visitor 2 tries free, dismisses an invitation to buy and leaves.
   const leaver = await browser.newContext({
     viewport: { width: 1280, height: 800 },
   });

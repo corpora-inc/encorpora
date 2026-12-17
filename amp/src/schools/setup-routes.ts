@@ -1,3 +1,5 @@
+import type { LinkedMessage } from "../email/email.js";
+import { schoolGrading, setSchoolGrading } from "./grading-default.js";
 import type { FastifyInstance } from "fastify";
 import { schoolActions, SchoolError, type SchoolAction } from "./contracts.js";
 import { can, type SchoolTarget } from "./authz.js";
@@ -56,6 +58,45 @@ const roleWord: Record<string, string> = {
   aide: "an aide",
   viewer: "a viewer",
 };
+/** A school's invitation to a staff member. */
+export function staffInvitation(
+  orgName: string,
+  role: string,
+  url: string,
+): LinkedMessage {
+  return {
+    subject: `${orgName} invited you to AMP for Schools`,
+    text: `${orgName} invited you to join as ${roleWord[role] ?? "staff"} on AMP for Schools. Open this link to accept. It works once and expires in 30 days. If you weren’t expecting this, you can ignore it.`,
+    url,
+    action: "Accept invitation",
+  };
+}
+
+/** A school's request for more seats, to the Corpora mailbox. */
+export function seatRequest(input: {
+  name: string;
+  orgId: string;
+  seats: number;
+  view: { used: number; seats: number; waiting: number };
+  requester: string | null;
+  note?: string | undefined;
+  origin: string;
+}): LinkedMessage {
+  const { name, orgId, view } = input;
+  return {
+    subject: `Seat request: ${name}`,
+    text: [
+      `${name} asks for ${input.seats} seats.`,
+      `Org: ${orgId}`,
+      `Now: ${view.used} of ${view.seats} used, ${view.waiting} waiting.`,
+      `From: ${input.requester ?? "unknown"}`,
+      ...(input.note ? [`Note: ${input.note}`] : []),
+    ].join("\n"),
+    url: `${input.origin}/school/${orgId}/license`,
+    action: "Open license",
+  };
+}
+
 export const eventsSince = async (
   repository: SchoolRepository,
   orgId: string,
@@ -88,9 +129,11 @@ async function mailInvite(
   try {
     await services.mail(
       invite.email,
-      `${orgName} invited you to AMP for Schools`,
-      `${orgName} invited you to join as ${roleWord[role] ?? "staff"} on AMP for Schools. Open this link to accept. It works once and expires in 30 days. If you weren’t expecting this, you can ignore it.`,
-      mailedInviteUrl(services, invite.credentialId),
+      staffInvitation(
+        orgName,
+        role,
+        mailedInviteUrl(services, invite.credentialId),
+      ),
     );
     return true;
   } catch (error) {
@@ -129,7 +172,10 @@ export const canList = ({
   schoolActions.filter((action) => can(actor, action, target));
 
 /** Public, because the person may not have an account yet: holding the token
- * is the permission, and it answers only the school's name and the role. */
+ * is the permission. It answers the school's name, the role, the address the
+ * invitation went to and, while the invitation is open, whether that one
+ * address has an account (`lookupInvite`). It takes no address: nobody
+ * without an open invitation's token learns whether an address has one. */
 export function registerInvitePreview(
   scope: FastifyInstance,
   repository: SchoolRepository,
@@ -226,6 +272,31 @@ export function defineSetupRoutes(define: typeof defineSchoolRoute) {
   });
 
   /* Calendar. */
+  // The school's grading periods, set once for every class (grading-default).
+  define({
+    method: "GET",
+    url: "/api/v1/school/orgs/:org/grading",
+    action: "calendar.read",
+    target: orgParam,
+    handler: async ({ target, repository }) => ({
+      grading: await schoolGrading(repository.pool, target.orgId),
+    }),
+  });
+  define({
+    method: "POST",
+    url: "/api/v1/school/orgs/:org/grading",
+    action: "calendar.write",
+    target: orgParam,
+    bodyLimit: 256,
+    handler: async (context) => ({
+      grading: await setSchoolGrading(
+        context.repository,
+        context.target.orgId,
+        context.request.body,
+        who(context),
+      ),
+    }),
+  });
   define({
     method: "GET",
     url: "/api/v1/school/orgs/:org/calendar",
@@ -321,14 +392,17 @@ export function defineSetupRoutes(define: typeof defineSchoolRoute) {
     action: "students.transfer",
     target: studentParam,
     bodyLimit: 4096,
-    handler: async (context) =>
-      setStudentClasses(
+    handler: async (context) => {
+      const result = await setStudentClasses(
         context.repository,
         context.target.orgId,
         context.target.personId,
         context.request.body,
         who(context),
-      ),
+      );
+      await context.repository.reconcileSeats(context.target.path[0]!);
+      return result;
+    },
   });
   define({
     method: "POST",
@@ -338,12 +412,14 @@ export function defineSetupRoutes(define: typeof defineSchoolRoute) {
     bodyLimit: 256,
     handler: async (context) => {
       removeStudentSchema.parse(context.request.body);
-      return removeStudent(
+      const result = await removeStudent(
         context.repository,
         context.target.orgId,
         context.target.personId,
         who(context),
       );
+      await context.repository.reconcileSeats(context.target.path[0]!);
+      return result;
     },
   });
 
@@ -522,15 +598,15 @@ export function defineSetupRoutes(define: typeof defineSchoolRoute) {
       await services
         .mail(
           SEAT_REQUEST_MAILBOX,
-          `Seat request: ${name}`,
-          [
-            `${name} asks for ${input.seats} seats.`,
-            `Org: ${target.orgId}`,
-            `Now: ${view.used} of ${view.seats} used, ${view.waiting} waiting.`,
-            `From: ${requester ?? "unknown"}`,
-            ...(input.note ? [`Note: ${input.note}`] : []),
-          ].join("\n"),
-          `${services.origin}/school/${target.orgId}/license`,
+          seatRequest({
+            name,
+            orgId: target.orgId,
+            seats: input.seats,
+            view,
+            requester: requester ?? null,
+            note: input.note,
+            origin: services.origin,
+          }),
         )
         .catch((error) => {
           console.error("[schools] seat request mail not sent", {

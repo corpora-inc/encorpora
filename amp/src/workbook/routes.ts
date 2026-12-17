@@ -1,5 +1,6 @@
+import { workbookFilename, workbookDisposition } from "./filename.js";
 import type { FastifyBaseLogger, FastifyInstance } from "fastify";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { skills } from "../curriculum/catalog.js";
 import { lessons } from "../content/lessons.js";
@@ -28,10 +29,12 @@ import {
   workbookAreaNames,
   workbookPapers,
   workbookRequestSchema,
+  workbookDraftSchema,
   type WorkbookChoicesInput,
   type WorkbookRecord,
   type WorkbookSummary,
 } from "./contracts.js";
+import type { ComposeInput } from "./compute.js";
 import { workbookWorker } from "./off-thread.js";
 import { workbookFooter } from "./render.js";
 import { PaperEntryError, recordPaperResults, resultRows } from "./results.js";
@@ -54,9 +57,19 @@ export function workbookIsCurrent(spec: WorkbookRecord["spec"]): boolean {
   );
 }
 const skillTitle = (id: string) => skills.find((s) => s.id === id)?.title ?? id;
+const catalogOrder = new Map(skills.map((skill, at) => [skill.id, at]));
+/** The skills a workbook is held to, as the screens name them: id and
+ * title, in the catalog's order. */
+export const heldSkills = (ids: readonly string[]) =>
+  [...ids]
+    .sort((a, b) => (catalogOrder.get(a) ?? 0) - (catalogOrder.get(b) ?? 0))
+    .map((id) => ({ id, title: skillTitle(id) }));
 const lessonTitle = new Map(lessons.map((l) => [l.id, l.title]));
 
-export function workbookSummary(record: WorkbookRecord): WorkbookSummary {
+export function workbookSummary(
+  record: WorkbookRecord,
+  entered?: number,
+): WorkbookSummary {
   return {
     id: record.id,
     date: record.date,
@@ -68,6 +81,10 @@ export function workbookSummary(record: WorkbookRecord): WorkbookSummary {
     estimatedMinutes: workbookMinutes(record.spec),
     choices: specChoices(record.spec),
     problems: record.spec.sections.reduce((n, s) => n + s.items.length, 0),
+    ...(record.spec.choices?.skills?.length
+      ? { skills: heldSkills(record.spec.choices.skills) }
+      : {}),
+    ...(entered === undefined ? {} : { entered }),
     sections: record.spec.sections.map((s) => ({
       kind: s.kind,
       problems: s.items.length,
@@ -118,6 +135,13 @@ export function composableDate(date: string, now: number): boolean {
 }
 
 const nodes = new Map(skills.map((s) => [s.id, s]));
+/** The skills with a problem type that prints: a workbook can be held to
+ * these (the index offers Workbook on them alone). */
+export const printableSkills: ReadonlySet<string> = new Set(
+  templates
+    .filter((t) => nodes.has(t.skillId) && printable(t))
+    .map((t) => t.skillId),
+);
 const areaOrder = Object.keys(workbookAreaNames);
 /** Strands a parent can choose: printable work within a grade and a half
  * below to a grade above the strand's estimated level, in curriculum order. */
@@ -137,10 +161,12 @@ export function workbookAreas(frontier: Frontier): string[] {
   );
 }
 
-/** Composes from the learner's own evidence and recent workbooks, so each
- * roll is new. A learner without answers gets a workbook from the starting
- * estimate (age or chosen starting point). */
-async function compose(
+/** What a new workbook is composed from, read in the learner's transaction:
+ * the learner's own evidence and recent workbooks, so each roll is new. A
+ * learner without answers gets a workbook from the starting estimate (age or
+ * chosen starting point). Composing it is the slow part (about a second on
+ * the worker, off-thread.ts) and needs nothing more from the database. */
+async function composeInput(
   tx: LearnerTransaction,
   learnerId: string,
   input: {
@@ -149,20 +175,36 @@ async function compose(
     number: number;
     choices?: WorkbookChoicesInput;
     focusSkill?: string;
+    /** A fixed roll for the static demo school (`compose.ts` `seedDate`). */
+    seedKey?: { learnerKey: string; date: string };
   },
   now: number,
-) {
+): Promise<ComposeInput> {
   const recent = await tx.recentAttempts();
   const frontier = await tx.frontier(now);
   // An area no longer near the learner's level (an old link, a learner who
   // moved on) is left out rather than refused; none left is mixed. The
   // stored choices say what was used, and the screen follows them.
   const offered = new Set(workbookAreas(frontier));
+  // A workbook held to skills prints only theirs: a skill that isn't in the
+  // curriculum, or has no problem type that prints, is refused, never
+  // quietly replaced by mixed work.
+  const held = input.choices?.skills;
+  if (held) {
+    const unknown = held.filter((id) => !printableSkills.has(id));
+    if (unknown.length)
+      throw new ApiError(
+        400,
+        unknown.length === held.length
+          ? "These skills have no printable problems yet. Choose other skills."
+          : "One of these skills has no printable problems yet. Take it out and try again.",
+      );
+  }
   const choices = input.choices && {
     ...input.choices,
     areas: input.choices.areas.filter((a) => offered.has(a)),
   };
-  return workbookWorker().compose({
+  return {
     frontier,
     evidence: await tx.skillEvidence(),
     recentTemplateIds: recent.map((a) => a.templateId),
@@ -174,72 +216,154 @@ async function compose(
     date: input.date,
     number: input.number,
     minutes: input.minutes,
-    learnerKey: learnerId,
+    learnerKey: input.seedKey?.learnerKey ?? learnerId,
+    ...(input.seedKey ? { seedDate: input.seedKey.date } : {}),
     now,
-  });
+  };
 }
 
-/** The workbook for this date, number and length: the stored one when it has
- * been made, or a new one. Same inputs, same workbook, so a retry is safe.
- * `allowed` says which dates this caller may make new workbooks for, and
- * refuses the rest; `beforeMaking` can refuse too. */
-export async function findOrMakeWorkbook(
+type WorkbookInput = {
+  date: string;
+  minutes: WorkbookMinutes;
+  paper: WorkbookRecord["paper"];
+  number?: number;
+  choices?: WorkbookChoicesInput;
+  focusSkill?: string;
+  seedKey?: { learnerKey: string; date: string };
+  requestId?: string;
+};
+type WorkbookRules = {
+  allowed: (date: string) => void;
+  beforeMaking?: () => Promise<void>;
+  /** Prepare a summary without a workbook record or allowance use. */
+  preview?: boolean;
+};
+/** A workbook request as the learner's transaction decides it: the stored
+ * workbook, or a new one's record and what it is composed from. */
+export type WorkbookPlan =
+  | { status: 200; record: WorkbookRecord }
+  | {
+      compose: ComposeInput;
+      record: Omit<WorkbookRecord, "spec" | "code">;
+    };
+
+/** The stored workbook for this date, number and length, or what a new one
+ * is made from: every read a workbook needs, and every refusal, inside the
+ * learner's transaction. Composing it (`composeWorkbookFrom`) needs no
+ * database, so a request that saves nothing composes after the transaction
+ * has ended and holds no lock while it does. */
+export async function planWorkbook(
   tx: LearnerTransaction,
   learnerId: string,
-  input: {
-    date: string;
-    minutes: WorkbookMinutes;
-    paper: WorkbookRecord["paper"];
-    number?: number;
-    choices?: WorkbookChoicesInput;
-    focusSkill?: string;
-  },
+  input: WorkbookInput,
   at: number,
-  rules: {
-    allowed: (date: string) => void;
-    beforeMaking?: () => Promise<void>;
-  },
-): Promise<{ status: 200 | 201; record: WorkbookRecord }> {
+  rules: WorkbookRules,
+): Promise<WorkbookPlan> {
   const sameDay = await tx.workbooks(input.date);
   const number =
     input.number ?? Math.max(0, ...sameDay.map((w) => w.number)) + 1;
-  if (number > 999)
-    throw new ApiError(409, "This day already has 999 workbooks");
-  const existing = sameDay.find(
-    (w) => w.number === number && w.minutes === input.minutes,
-  );
+  const existing = input.requestId
+    ? await tx.workbook(input.requestId)
+    : sameDay.find((w) => w.number === number && w.minutes === input.minutes);
   if (existing) {
-    if (existing.paper !== input.paper) {
+    if (
+      input.requestId &&
+      (existing.date !== input.date || existing.minutes !== input.minutes)
+    )
+      throw new ApiError(
+        409,
+        "This workbook has already been saved. Make another to change its options.",
+      );
+    if (existing.paper !== input.paper && !rules.preview) {
       await tx.setWorkbookPaper(existing.id, input.paper);
       existing.paper = input.paper;
     }
     return { status: 200, record: existing };
   }
+  if (number > 999)
+    throw new ApiError(409, "This day already has 999 workbooks");
   rules.allowed(input.date);
   await rules.beforeMaking?.();
-  const spec = await compose(
-    tx,
-    learnerId,
-    {
+  return {
+    compose: await composeInput(
+      tx,
+      learnerId,
+      {
+        date: input.date,
+        minutes: input.minutes,
+        number,
+        ...(input.choices ? { choices: input.choices } : {}),
+        ...(input.focusSkill ? { focusSkill: input.focusSkill } : {}),
+        ...(input.seedKey
+          ? { seedKey: input.seedKey }
+          : input.requestId
+            ? {
+                seedKey: {
+                  learnerKey: createHash("sha256")
+                    .update(`${learnerId}:${input.requestId}`)
+                    .digest("hex")
+                    .slice(0, 32),
+                  date: input.date,
+                },
+              }
+            : {}),
+      },
+      at,
+    ),
+    record: {
+      id: input.requestId ?? randomUUID(),
       date: input.date,
-      minutes: input.minutes,
       number,
-      ...(input.choices ? { choices: input.choices } : {}),
-      ...(input.focusSkill ? { focusSkill: input.focusSkill } : {}),
+      minutes: input.minutes,
+      paper: input.paper,
+      createdAt: new Date(at).toISOString(),
     },
-    at,
-  );
-  const record = await tx.saveWorkbook({
-    id: randomUUID(),
-    date: input.date,
-    number,
-    minutes: input.minutes,
-    paper: input.paper,
-    spec,
-    code: workbookCode(spec),
-    createdAt: new Date(at).toISOString(),
+  };
+}
+
+/*
+ * An account's previews take turns. A parent's screen asks one per child as
+ * soon as it shows; read and planned all at once, they only crowd the
+ * server ahead of its one compose at a time, and hold back the screen the
+ * parent opens next. Other accounts never wait on them.
+ */
+const previewTails = new Map<string, Promise<unknown>>();
+function previewInTurn<T>(account: string, work: () => Promise<T>) {
+  const turn = (previewTails.get(account) ?? Promise.resolve()).then(work);
+  const tail = turn.catch(() => undefined);
+  previewTails.set(account, tail);
+  void tail.then(() => {
+    if (previewTails.get(account) === tail) previewTails.delete(account);
   });
-  return { status: 201, record };
+  return turn;
+}
+
+/** A planned workbook, composed on the worker: same plan, same workbook. */
+export async function composeWorkbookFrom(
+  plan: Extract<WorkbookPlan, { compose: ComposeInput }>,
+): Promise<WorkbookRecord> {
+  const spec = await workbookWorker().compose(plan.compose);
+  return { ...plan.record, spec, code: workbookCode(spec) };
+}
+
+/** The workbook for this date, number and length: the stored one when it has
+ * been made, or a new one. Same inputs, same workbook, so a retry is safe.
+ * `allowed` says which dates this caller may make new workbooks for, and
+ * refuses the rest; `beforeMaking` can refuse too. A new one is composed and
+ * saved inside the caller's transaction, so a workbook that spends an
+ * allowance is counted in turn. */
+export async function findOrMakeWorkbook(
+  tx: LearnerTransaction,
+  learnerId: string,
+  input: WorkbookInput,
+  at: number,
+  rules: WorkbookRules,
+): Promise<{ status: 200 | 201; record: WorkbookRecord }> {
+  const plan = await planWorkbook(tx, learnerId, input, at, rules);
+  if ("status" in plan) return plan;
+  const prepared = await composeWorkbookFrom(plan);
+  const record = rules.preview ? prepared : await tx.saveWorkbook(prepared);
+  return { status: rules.preview ? 200 : 201, record };
 }
 
 /** The printed workbook as a PDF: rendered for each request, never stored, and
@@ -308,15 +432,13 @@ export function registerWorkbookRoutes(
   const workbookParams = learnerParams
     .extend({ workbookId: z.string().uuid() })
     .strict();
-  /** Workbooks are part of a paid learner's practice. A live free trial
-   * (its token reaches only its own learner) earns a few as it goes:
-   * `trialWorkbookAllowance`. */
+  /** The authenticated owner or learner-bound student session. */
   async function account(request: Parameters<Authenticator>[0]) {
     const accountId = await options.parent(request);
     return { accountId, trial: isTrialAccount(accountId) };
   }
-  /** A parent's learner needs an active license; a trial learner needs a
-   * live trial (the transaction also refuses an ended one). */
+  /** Ownership and consent are enforced by the learner transaction. Issued
+   * workbooks remain readable and recordable after an allowance is used. */
   async function access(
     tx: LearnerTransaction,
     trial: boolean,
@@ -326,8 +448,6 @@ export function registerWorkbookRoutes(
       if (!progress) throw new ApiError(401, "This free trial has ended");
       return progress;
     }
-    if (!options.development && !(await tx.hasAccess()))
-      throw new ApiError(403, "An active student license is required");
     return null;
   }
   /** Results become learning evidence, which a trial collects only by
@@ -369,12 +489,15 @@ export function registerWorkbookRoutes(
     return options.repository.transaction(accountId, learnerId, async (tx) => {
       await access(tx, trial);
       const found = code ? await tx.workbookByCode(code) : undefined;
+      const entered = code ? null : await tx.paperResultCounts();
       return {
         workbooks: code
           ? found
             ? [workbookSummary(found)]
             : []
-          : (await tx.workbooks(date)).map(workbookSummary),
+          : (await tx.workbooks(date)).map((record) =>
+              workbookSummary(record, entered?.get(record.id) ?? 0),
+            ),
         /** Whether downloads are PDFs; otherwise the printable document. */
         pdf: !!options.renderer,
       };
@@ -396,20 +519,26 @@ export function registerWorkbookRoutes(
     });
   });
 
-  /** Same date, number and length: the same workbook, stored the first time.
-   * No number: the next one for that date ("Roll another"). */
-  app.post("/api/v1/learners/:learnerId/workbooks", async (request, reply) => {
-    const { accountId, trial } = await account(request);
-    const { learnerId } = learnerParams.parse(request.params);
-    const input = workbookRequestSchema.parse(request.body);
-    const at = now();
-    const result = await options.repository.transaction(
-      accountId,
-      learnerId,
-      async (tx) => {
-        const progress = await access(tx, trial);
-        const made = await findOrMakeWorkbook(tx, learnerId, input, at, {
-          allowed: (date) => {
+  // The builder only previews. Explicit issue actions save a workbook and
+  // consume allowance; older clients retain the original creation endpoint.
+  for (const mode of ["legacy", "preview", "issue"] as const) {
+    const suffix = mode === "legacy" ? "" : `/${mode}`;
+    app.post(
+      `/api/v1/learners/:learnerId/workbooks${suffix}`,
+      async (request, reply) => {
+        const { accountId, trial } = await account(request);
+        const { learnerId } = learnerParams.parse(request.params);
+        const input = (
+          mode === "legacy" ? workbookRequestSchema : workbookDraftSchema
+        ).parse(request.body);
+        const at = now();
+        const preview = mode === "preview";
+        const rules = (
+          tx: LearnerTransaction,
+          progress: TrialProgress | null,
+        ) => ({
+          preview,
+          allowed: (date: string) => {
             if (!composableDate(date, at))
               throw new ApiError(
                 400,
@@ -419,7 +548,18 @@ export function registerWorkbookRoutes(
           // A trial makes only the workbooks it has earned. The learner row is
           // locked for this transaction, so concurrent requests count in turn.
           beforeMaking: async () => {
-            if (!progress) return;
+            if (!progress) {
+              if (options.development || (await tx.hasAccess())) return;
+              const allowance = (await tx.freeAllowance()).workbooks;
+              if (allowance.available <= 0)
+                throw new ApiError(
+                  402,
+                  allowance.nextAt
+                    ? `The next free workbook unlocks at ${allowance.nextAt} problems.`
+                    : "free-workbooks-complete",
+                );
+              return;
+            }
             const allowance = trialWorkbookAllowance(
               progress.totals.answered,
               (await tx.workbooks()).length,
@@ -434,12 +574,65 @@ export function registerWorkbookRoutes(
               );
           },
         });
-        return { status: made.status, body: workbookSummary(made.record) };
+        if (preview) {
+          // A preview saves nothing, so it reads what the workbook is made
+          // from and lets the learner go before composing it (about a second
+          // on the worker): their practice, a hand-over to them and their
+          // page's reads never wait on a preview a parent's screen asked for.
+          const record = await previewInTurn(accountId, async () => {
+            // Asked and left (another screen, another draft): nobody waits.
+            if (request.raw.socket?.destroyed) return null;
+            const plan = await options.repository.transaction(
+              accountId,
+              learnerId,
+              async (tx) =>
+                planWorkbook(
+                  tx,
+                  learnerId,
+                  input,
+                  at,
+                  rules(tx, await access(tx, trial)),
+                ),
+            );
+            return "status" in plan ? plan.record : composeWorkbookFrom(plan);
+          });
+          if (!record) return reply.code(204).send();
+          return reply.code(200).send(workbookSummary(record));
+        }
+        const result = await options.repository.transaction(
+          accountId,
+          learnerId,
+          async (tx) => {
+            const progress = await access(tx, trial);
+            const made = await findOrMakeWorkbook(
+              tx,
+              learnerId,
+              input,
+              at,
+              rules(tx, progress),
+            );
+            return { status: made.status, body: workbookSummary(made.record) };
+          },
+        );
+        // A new workbook made for a child from a grown-up's sign-in is work
+        // assigned to them (an adult's own is their own practice).
+        if (
+          result.status === 201 &&
+          !trial &&
+          !isSchoolAccount(accountId) &&
+          !studentBearer(request)
+        )
+          await options.repository.recordCheckin?.(
+            request.log,
+            learnerId,
+            "parent",
+            "assign",
+          );
+        // Answer only after the transaction commits.
+        return reply.code(result.status).send(result.body);
       },
     );
-    // Answer only after the transaction commits.
-    return reply.code(result.status).send(result.body);
-  });
+  }
 
   /** Results entered from the printed workbook: one row per problem. */
   app.get(
@@ -523,6 +716,13 @@ export function registerWorkbookRoutes(
             };
           },
         );
+        if (result.recorded)
+          await options.repository.recordCheckin?.(
+            request.log,
+            learnerId,
+            "parent",
+            "score",
+          );
         return reply.send(result);
       } catch (error) {
         if (error instanceof PaperEntryError)
@@ -568,7 +768,7 @@ export function registerWorkbookRoutes(
         .type("text/html; charset=utf-8")
         .header(
           "Content-Disposition",
-          `attachment; filename="amp-workbook-${record.date}-${record.number}.html"`,
+          workbookDisposition(workbookFilename(record, learnerName, "html")),
         )
         .send(html);
     },
@@ -612,7 +812,9 @@ export function registerWorkbookRoutes(
         .type("application/pdf")
         .header(
           "Content-Disposition",
-          `attachment; filename="amp-workbook-${page.record.date}-${page.record.number}-${page.format}.pdf"`,
+          workbookDisposition(
+            workbookFilename(page.record, learnerName, "pdf", page.format),
+          ),
         )
         .send(pdf);
     },

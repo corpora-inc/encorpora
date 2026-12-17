@@ -3,6 +3,7 @@ import test from "node:test";
 import { estimateFrontier, initialLevel } from "../src/learning/frontier.js";
 import { computeWorkbook, type ComposeInput } from "../src/workbook/compute.js";
 import { createWorkbookWorker } from "../src/workbook/off-thread.js";
+import { templates } from "../src/math/engine.js";
 
 const now = Date.UTC(2026, 9, 31, 12);
 const input: ComposeInput = {
@@ -74,4 +75,42 @@ test("an idle worker doesn't keep a job's process alive", async () => {
   await worker.warm();
   await worker.compose(input);
   // No close: node --test would hang here if the thread held the process.
+});
+
+test("a worker estimates with the guessing chances its server computed, not its own", async () => {
+  const family = templates.find((t) => t.requiredResponseCapability)!;
+  // A value no generator produces shows the worker used the server's table.
+  const table = { [family.id]: 0.123 };
+  const task = {
+    stored: null,
+    observations: [
+      {
+        templateId: family.id,
+        correct: true,
+        assisted: false,
+        createdAt: new Date(now).toISOString(),
+        practiceRevision: 0,
+        sequence: "1",
+      },
+    ],
+    key: { epoch: 1, start: 3, strandStarts: {} },
+  };
+  // The signature covers each family's facts, its guessing chance among them.
+  const signature = (state: string) => JSON.parse(state).signature as string;
+  const sampled = signature(computeWorkbook.frontierState(task));
+  const plain = createWorkbookWorker(silent);
+  // Given before the thread starts, and to one already running.
+  const before = createWorkbookWorker(silent);
+  const running = createWorkbookWorker(silent);
+  try {
+    await running.warm();
+    await Promise.all([before.warm(table), running.warm(table)]);
+    assert.equal(signature(await plain.frontierState(task)), sampled);
+    const preset = signature(await before.frontierState(task));
+    assert.notEqual(preset, sampled);
+    assert.equal(signature(await running.frontierState(task)), preset);
+    assert.deepEqual(before.stats, { ran: 1, fellBack: 0 });
+  } finally {
+    await Promise.all([plain, before, running].map((w) => w.close()));
+  }
 });

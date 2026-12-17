@@ -146,6 +146,11 @@ export function normalizeFinancialEvidence(
       ...(invoice.status === "paid" && normalizedName(invoice.customer_name)
         ? { invoiceCustomerName: normalizedName(invoice.customer_name) }
         : {}),
+      ...(invoice.status === "paid" &&
+      typeof invoice.number === "string" &&
+      /^[\x21-\x7e]{1,64}$/.test(invoice.number)
+        ? { invoiceNumber: invoice.number }
+        : {}),
       invoiceReason:
         invoice.billing_reason === "subscription_create"
           ? "subscription_create"

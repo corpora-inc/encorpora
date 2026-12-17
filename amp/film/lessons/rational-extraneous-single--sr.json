@@ -1,0 +1,3266 @@
+{
+  "id": "rational-extraneous-single--sr",
+  "title": "Rational equations with one denominator",
+  "skill": "rational-equation-one-denominator",
+  "teaches": [
+    "rational-equation-one-denominator"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -5.3,
+          -4.2,
+          5.3,
+          4.2
+        ],
+        "points": {
+          "N": [
+            -1.3,
+            1.15
+          ],
+          "D": [
+            -1.3,
+            -1.15
+          ],
+          "BL": [
+            -3.9,
+            0
+          ],
+          "BR": [
+            1.3,
+            0
+          ],
+          "E": [
+            3.4,
+            0
+          ],
+          "NT": [
+            -1.3,
+            3.3
+          ],
+          "DT": [
+            -1.3,
+            -3.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "bar",
+            "seg": [
+              "BL",
+              "BR"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "top",
+            "label": "x^2-16",
+            "at": "N",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "bot",
+            "label": "x-4",
+            "at": "D",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "eight",
+            "label": "=\\,8",
+            "at": "E",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "numname",
+            "label": "\\text{numerator}",
+            "at": "NT",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "denname",
+            "label": "\\text{denominator}",
+            "at": "DT",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "in3",
+            "label": "\\text{input }x=3",
+            "at": "NT",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "top3",
+            "label": "3^2-16",
+            "at": "N",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "bot3",
+            "label": "3-4",
+            "at": "D",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "top3v",
+            "label": "-7",
+            "at": "N",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "bot3v",
+            "label": "-1",
+            "at": "D",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "seven",
+            "label": "=\\,7",
+            "at": "E",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "in4",
+            "label": "\\text{input }x=4",
+            "at": "NT",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "top4",
+            "label": "4^2-16",
+            "at": "N",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "bot4",
+            "label": "4-4",
+            "at": "D",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "top4v",
+            "label": "0",
+            "at": "N",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "bot4v",
+            "label": "0",
+            "at": "D",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "undef",
+            "label": "\\text{undefined}",
+            "at": "DT",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This is about equations with an unknown in the bottom of a fraction. And here is a puzzle. Can perfectly correct algebra hand you a number that is not an answer?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Can correct algebra give a number that is not an answer?"
+            },
+            {
+              "do": "highlight",
+              "target": "bot",
+              "at": "bottom",
+              "until": "puzzle"
+            },
+            {
+              "do": "highlight",
+              "target": "bar",
+              "at": "puzzle",
+              "until": "number"
+            },
+            {
+              "do": "highlight",
+              "target": "eight",
+              "at": "number"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start with the pieces. The expression above the fraction bar is the numerator. The expression below it is the denominator.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "numname",
+              "at": "numerator"
+            },
+            {
+              "do": "highlight",
+              "target": "bar",
+              "at": "bar",
+              "until": "below"
+            },
+            {
+              "do": "show",
+              "target": "denname",
+              "at": "denominator"
+            },
+            {
+              "do": "highlight",
+              "target": "bot",
+              "at": "below"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here the unknown, *x*, is down in the denominator. That makes this a rational equation: an equation with fractions built from polynomials.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "bot",
+              "at": "unknown"
+            },
+            {
+              "do": "term",
+              "word": "Rational equation",
+              "meaning": "Fractions of polynomials, with the unknown in a denominator.",
+              "at": "rational"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, see what the left side does with a number. Put in three for *x*. On top, three squared minus sixteen is negative seven. Underneath, three minus four is negative one.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Try a number for $x$."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "numname",
+                "denname",
+                "eight"
+              ],
+              "at": "First"
+            },
+            {
+              "do": "show",
+              "target": "in3",
+              "at": "three"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "top",
+                "bot"
+              ],
+              "at": "three",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "top3",
+                "bot3"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "hide",
+              "target": "top3",
+              "at": "negative",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "top3v",
+              "at": "negative"
+            },
+            {
+              "do": "hide",
+              "target": "bot3",
+              "at": "negative",
+              "nth": 2,
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "bot3v",
+              "at": "negative",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative seven divided by negative one is seven. So the input three gives the output seven.",
+          "pause": 1.71,
+          "do": [
+            {
+              "do": "show",
+              "target": "seven",
+              "at": "seven",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Input $3$ gives output $7$.",
+              "at": "output"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To solve an equation is to find every input that makes both sides defined and equal. Our equation asks: which input gives the output eight?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Solve",
+              "meaning": "Find every input that makes both sides defined and equal."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "seven",
+                "top3v",
+                "bot3v",
+                "in3"
+              ],
+              "at": "Our",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "top",
+                "bot",
+                "eight"
+              ],
+              "at": "Our"
+            },
+            {
+              "do": "highlight",
+              "target": "eight",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Before solving, look for trouble. Put in four. The top becomes zero, and the bottom is also zero.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "First look for an input that breaks the fraction."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "eight"
+              ],
+              "at": "four",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "in4",
+              "at": "four"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "top",
+                "bot"
+              ],
+              "at": "four",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "top4",
+                "bot4"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "hide",
+              "target": "top4",
+              "at": "zero",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "top4v",
+              "at": "zero"
+            },
+            {
+              "do": "hide",
+              "target": "bot4",
+              "at": "also",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "bot4v",
+              "at": "also"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero over zero is not a number. Here is why. Twelve divided by three is four, because four times three is twelve.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "12\\div 3=4 \\;\\text{ since }\\; 4\\cdot 3=12",
+              "at": "Twelve",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So zero divided by zero would need a number that, times zero, gives zero. Every number does that. There is no one answer, so it is undefined.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "0\\div 0=\\,? \\;\\text{ needs }\\; ?\\cdot 0=0",
+              "at": "zero",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Every number fits, so there is no one answer.",
+              "at": "Every"
+            },
+            {
+              "do": "show",
+              "target": "undef",
+              "at": "undefined"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six over zero fails the other way. No number times zero makes six, so it is undefined too.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "6\\div 0=\\,? \\;\\text{ needs }\\; ?\\cdot 0=6",
+              "at": "Six",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "No number fits, so there is no answer.",
+              "at": "No"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So a bottom of zero is never allowed, and four is an excluded value. The allowed inputs are the domain.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "clear",
+              "at": "excluded"
+            },
+            {
+              "do": "term",
+              "word": "Excluded value",
+              "meaning": "An input that makes a denominator $0$. Here $x\\ne 4$.",
+              "at": "excluded"
+            },
+            {
+              "do": "term",
+              "word": "Domain",
+              "meaning": "The allowed inputs: every real number except $4$.",
+              "at": "allowed",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "bot4v",
+              "at": "excluded"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the algebra. The numerator is a difference of squares. It factors as *x* minus four, times *x* plus four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\frac{x^2-16}{x-4}=8,\\qquad x\\ne 4"
+            },
+            {
+              "do": "write",
+              "tex": "x^2-16=(x-4)(x+4)",
+              "at": "factors",
+              "fresh": true,
+              "id": "fac"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now one factor matches the bottom. For every *x* except four, that matching pair divides to one, leaving *x* plus four. And *x* still cannot be four in this new equation.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{(x-4)(x+4)}{x-4}=8",
+              "at": "factor",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{x-4}{x-4}=1 \\quad (x\\ne 4)",
+              "at": "pair",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x+4=8,\\quad x\\ne 4",
+              "at": "leaving",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract four from both sides, and *x* equals four. Call that a candidate: a possible answer that still has to be checked.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x+4=8",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x=4",
+              "at": "equals"
+            },
+            {
+              "do": "term",
+              "word": "Candidate",
+              "meaning": "A possible answer that still has to be checked.",
+              "at": "candidate"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But four is exactly the number we ruled out. Every step was right. So what happened? A graph will show you.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=4 \\;\\text{ but }\\; x\\ne 4",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Every step was right. What happened?",
+              "at": "right"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.1,
+          -1.9,
+          8.7,
+          13.1
+        ],
+        "stretch": true,
+        "points": {
+          "XA": [
+            7.8,
+            0
+          ],
+          "XB": [
+            8.4,
+            0
+          ],
+          "YA": [
+            0,
+            11.6
+          ],
+          "YB": [
+            0,
+            12.4
+          ],
+          "H": [
+            4,
+            8
+          ],
+          "LL": [
+            0.35,
+            4.35
+          ],
+          "LR": [
+            7.3,
+            11.3
+          ],
+          "P3": [
+            3,
+            7
+          ],
+          "P5": [
+            5,
+            9
+          ],
+          "TC": [
+            2,
+            7
+          ],
+          "TL": [
+            0.45,
+            7
+          ],
+          "TR": [
+            7.9,
+            7
+          ],
+          "TN": [
+            6.7,
+            7
+          ],
+          "M": [
+            3,
+            7
+          ],
+          "F": {
+            "foot": "M"
+          },
+          "TH1": [
+            3.5,
+            8
+          ],
+          "TH2": [
+            4.5,
+            8
+          ],
+          "XN": [
+            7.45,
+            0.85
+          ],
+          "YN": [
+            0.15,
+            12.35
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              0,
+              7.8
+            ],
+            "yrange": [
+              0,
+              11.6
+            ],
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "xarrow",
+            "vector": [
+              "XA",
+              "XB"
+            ],
+            "ink": "muted",
+            "w": 3.5
+          },
+          {
+            "id": "yarrow",
+            "vector": [
+              "YA",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5
+          },
+          {
+            "id": "xname",
+            "label": "\\text{input }x",
+            "at": "XN",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "yname",
+            "label": "\\text{output}",
+            "at": "YN",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "drop",
+            "seg": [
+              "F",
+              "M"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "left",
+            "vector": [
+              "H",
+              "LL"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "right",
+            "vector": [
+              "H",
+              "LR"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "tgtL",
+            "vector": [
+              "TC",
+              "TL"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "tgtR",
+            "vector": [
+              "TC",
+              "TR"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "d3",
+            "dot": "P3",
+            "ink": "accent",
+            "r": 15
+          },
+          {
+            "id": "d5",
+            "dot": "P5",
+            "ink": "accent",
+            "r": 15
+          },
+          {
+            "id": "meet",
+            "dot": "M",
+            "ink": "warm",
+            "r": 17
+          },
+          {
+            "id": "fullL",
+            "vector": [
+              "H",
+              "LL"
+            ],
+            "ink": "violet",
+            "w": 8
+          },
+          {
+            "id": "fullR",
+            "vector": [
+              "H",
+              "LR"
+            ],
+            "ink": "violet",
+            "w": 8
+          },
+          {
+            "id": "ring",
+            "dot": "H",
+            "ink": "accent",
+            "r": 23
+          },
+          {
+            "id": "core",
+            "dot": "H",
+            "ink": "paper",
+            "r": 14
+          },
+          {
+            "id": "thread",
+            "seg": [
+              "TH1",
+              "TH2"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "fill",
+            "dot": "H",
+            "ink": "violet",
+            "r": 23
+          },
+          {
+            "id": "l3",
+            "label": "(3,7)",
+            "at": "P3",
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "l5",
+            "label": "(5,9)",
+            "at": "P5",
+            "dir": "se",
+            "size": "m"
+          },
+          {
+            "id": "holename",
+            "label": "\\text{no point at }x=4",
+            "at": "H",
+            "dir": "se",
+            "far": 1.6,
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "forgot",
+            "label": "x+4\\text{ alone}",
+            "at": "H",
+            "dir": "nw",
+            "far": 1.6,
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "tname",
+            "label": "\\text{target }@y",
+            "at": "TN",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This picture records the original fraction. Across is the input. Up is the output.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=\\frac{x^2-16}{x-4}"
+            },
+            {
+              "do": "text",
+              "text": "Across: the input. Up: the output."
+            },
+            {
+              "do": "show",
+              "target": [
+                "axes",
+                "xarrow",
+                "yarrow"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "xname",
+              "at": "Across"
+            },
+            {
+              "do": "show",
+              "target": "yname",
+              "at": "Up"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Input three gave output seven, so we mark a point there.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=3:\\;\\; \\frac{9-16}{3-4}=7",
+              "at": "three",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "d3",
+                "l3"
+              ],
+              "at": "mark"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Input five gives twenty five minus sixteen, over one. That is output nine.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x=5:\\;\\; \\frac{25-16}{5-4}=9",
+              "at": "five",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "d5",
+                "l5"
+              ],
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For every input except four, the fraction equals *x* plus four. So its points make a straight line.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Every other input:"
+            },
+            {
+              "do": "write",
+              "tex": "x\\ne 4:\\;\\; \\frac{x^2-16}{x-4}=x+4",
+              "at": "equals",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "ring",
+                "core"
+              ],
+              "at": "except"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "left",
+                "right"
+              ],
+              "at": "straight",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But input four has no output at all. So the line has a hole, an open circle, at height eight.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ring",
+              "at": "four",
+              "until": "open"
+            },
+            {
+              "do": "show",
+              "target": "holename",
+              "at": "hole"
+            },
+            {
+              "do": "text",
+              "text": "At $x=4$: no output. A hole.",
+              "at": "hole"
+            },
+            {
+              "do": "highlight",
+              "target": "ring",
+              "at": "open"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Our equation asks where this graph reaches height eight. Draw a target line, and start it low, at seven. It meets the graph at input three.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "l3",
+                "l5",
+                "holename"
+              ]
+            },
+            {
+              "do": "text",
+              "text": "A solution is where the target meets the graph."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "tgtL",
+                "tgtR"
+              ],
+              "at": "Draw"
+            },
+            {
+              "do": "show",
+              "target": "tname",
+              "at": "target"
+            },
+            {
+              "do": "show",
+              "target": "meet",
+              "at": "meets"
+            },
+            {
+              "do": "draw",
+              "target": "drop",
+              "at": "input"
+            },
+            {
+              "do": "text",
+              "text": "Target $7$: meets at $x=3$.",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now lift the target slowly toward eight, and follow the meeting point as it climbs. When the target reaches eight, at which input will they meet?",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "TC": [
+                  2,
+                  7.75
+                ],
+                "TL": [
+                  0.45,
+                  7.75
+                ],
+                "TR": [
+                  7.9,
+                  7.75
+                ],
+                "TN": [
+                  6.7,
+                  7.75
+                ],
+                "M": [
+                  3.75,
+                  7.75
+                ]
+              },
+              "at": "lift",
+              "dur": 5
+            },
+            {
+              "do": "highlight",
+              "target": "meet",
+              "at": "follow",
+              "until": "When"
+            },
+            {
+              "do": "text",
+              "text": "Target $8$: which input?",
+              "at": "When"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And at exactly eight, it's gone. The target goes right through the hole. There is no point of the graph there to meet.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "TC": [
+                  2,
+                  8
+                ],
+                "TL": [
+                  0.45,
+                  8
+                ],
+                "TR": [
+                  7.9,
+                  8
+                ],
+                "TN": [
+                  6.7,
+                  8
+                ],
+                "M": [
+                  4,
+                  8
+                ]
+              },
+              "at": "exactly",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": "drop",
+              "at": "gone",
+              "dur": 0.4
+            },
+            {
+              "do": "show",
+              "target": "thread",
+              "at": "through"
+            },
+            {
+              "do": "text",
+              "text": "Target $8$: nothing to meet.",
+              "at": "through"
+            },
+            {
+              "do": "highlight",
+              "target": "ring",
+              "at": "hole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep going, up to nine, and the meeting point comes right back, at input five.",
+          "pause": 2.3,
+          "do": [
+            {
+              "do": "hide",
+              "target": "thread",
+              "at": "Keep",
+              "dur": 0.15
+            },
+            {
+              "do": "move",
+              "points": {
+                "TC": [
+                  2,
+                  9
+                ],
+                "TL": [
+                  0.45,
+                  9
+                ],
+                "TR": [
+                  7.9,
+                  9
+                ],
+                "TN": [
+                  6.7,
+                  9
+                ],
+                "M": [
+                  5,
+                  9
+                ]
+              },
+              "at": "going",
+              "dur": 2.8
+            },
+            {
+              "do": "show",
+              "target": "drop",
+              "at": "back"
+            },
+            {
+              "do": "text",
+              "text": "Target $9$: meets at $x=5$.",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bring the target back to eight. Now forget that *x* cannot be four, and you are graphing *x* plus four alone. The hole quietly fills in. That filled point is the false answer.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": "drop",
+              "at": "Bring",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "TC": [
+                  2,
+                  8
+                ],
+                "TL": [
+                  0.45,
+                  8
+                ],
+                "TR": [
+                  7.9,
+                  8
+                ],
+                "TN": [
+                  6.7,
+                  8
+                ],
+                "M": [
+                  4,
+                  8
+                ]
+              },
+              "at": "Bring",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "thread",
+              "at": "eight"
+            },
+            {
+              "do": "text",
+              "text": "Forgetting $x\\ne4$ fills the hole."
+            },
+            {
+              "do": "show",
+              "target": "forgot",
+              "at": "forget"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "fullL",
+                "fullR"
+              ],
+              "at": "graphing",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "fill",
+              "at": "fills",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The original has no such point. Put four back into it, and you get zero over zero.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "fill",
+                "forgot",
+                "fullL",
+                "fullR"
+              ],
+              "at": "original",
+              "dur": 1
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{4^2-16}{4-4}=\\frac{0}{0}",
+              "note": "\\text{undefined}",
+              "at": "get",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So four is extraneous: it solves the simpler equation but fails the original. It was our only candidate, so there is no solution.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "extraneous"
+            },
+            {
+              "do": "term",
+              "word": "Extraneous",
+              "meaning": "Solves a later equation, but not the original.",
+              "at": "extraneous"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "left",
+                "right"
+              ],
+              "at": "simpler",
+              "until": "fails"
+            },
+            {
+              "do": "highlight",
+              "target": "ring",
+              "at": "fails"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{No solution}",
+              "at": "no"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Four moves handle all of these. Exclude any input that makes a bottom zero. Clear the fraction: multiply both sides by its bottom. Solve. Then check in the original.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Exclude, clear, solve, check"
+            },
+            {
+              "do": "text",
+              "text": "1. Exclude: no bottom may be $0$.",
+              "at": "Exclude"
+            },
+            {
+              "do": "text",
+              "text": "2. Clear: multiply both sides by the bottom.",
+              "at": "Clear"
+            },
+            {
+              "do": "text",
+              "text": "3. Solve what is left.",
+              "at": "Solve"
+            },
+            {
+              "do": "text",
+              "text": "4. Check in the original.",
+              "at": "check"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try six over *x* minus two, equals three. The bottom is zero when *x* is two, so we exclude two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\rule{0pt}{1.7em}\\frac{6}{x-2}=3,\\quad x\\ne 2",
+              "label": "Exclude, clear, solve, check"
+            },
+            {
+              "do": "text",
+              "text": "At $x=2$ the bottom is $0$.",
+              "at": "bottom"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now clear the fraction. Multiply both whole sides by *x* minus two.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Multiply"
+            },
+            {
+              "do": "write",
+              "tex": "(x-2)\\cdot\\frac{6}{x-2}=3\\cdot(x-2)",
+              "at": "Multiply",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the left, *x* minus two over *x* minus two is one, leaving six. The right side stays three times *x* minus two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "6=3(x-2)",
+              "note": "\\tfrac{x-2}{x-2}=1",
+              "at": "over"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Was it safe to multiply both sides by *x* minus two? Yes. For any allowed *x*, *x* minus two is not zero, so dividing by it gets us right back.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "6=3(x-2)",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Safe to multiply both sides by $x-2$?",
+              "at": "safe"
+            },
+            {
+              "do": "text",
+              "text": "Yes: for allowed $x$, $x-2\\ne0$.",
+              "at": "allowed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide both sides by three: *x* minus two is two. Add two: *x* is four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "6=3(x-2)",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "2=x-2",
+              "note": "\\text{divide by }3",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "x=4",
+              "note": "\\text{add }2",
+              "at": "Add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four is allowed here. Check it in the original: six over four minus two is six over two, which is three. It works.",
+          "pause": 2.69,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Check $x=4$ in the original."
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{6}{4-2}=\\frac{6}{2}=3",
+              "at": "six",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "x=4",
+              "at": "works"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Notice a quick way, too. Six divided by two is three. So the denominator, *x* minus two, must be two.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Quick way: $6\\div 2=3$."
+            },
+            {
+              "do": "write",
+              "tex": "x-2=6\\div 3=2",
+              "at": "denominator",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x=4",
+              "at": "must"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An answer can look strange and still be right. In this one, we exclude negative four.",
+          "pause": 1.21,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\rule{0pt}{1.7em}\\frac{3}{x+4}=-2,\\quad x\\ne -4",
+              "label": "Exclude, clear, solve, check"
+            },
+            {
+              "do": "text",
+              "text": "An unusual-looking answer can be right.",
+              "at": "strange"
+            },
+            {
+              "do": "text",
+              "text": "At $x=-4$ the bottom is $0$.",
+              "at": "Exclude"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply both sides by *x* plus four. Then divide by negative two: *x* plus four is negative three halves.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3=-2(x+4)",
+              "at": "sides",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x+4=-\\frac{3}{2}",
+              "note": "\\text{divide by }{-2}",
+              "at": "Divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract four, which is eight halves. *x* is negative eleven halves.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x=-\\frac{3}{2}-\\frac{8}{2}=-\\frac{11}{2}",
+              "at": "Subtract"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check. The bottom is negative three halves. Dividing three by that means multiplying by its reciprocal, which gives negative two.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=-\\frac{11}{2}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "-\\frac{11}{2}+4=-\\frac{3}{2}",
+              "note": "\\text{the bottom}",
+              "at": "bottom",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "3\\div\\left(-\\frac{3}{2}\\right)=3\\cdot\\left(-\\frac{2}{3}\\right)=-2",
+              "at": "reciprocal",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative, a fraction, and correct. A number is thrown out only for breaking the original equation.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "x=-\\frac{11}{2}"
+            },
+            {
+              "do": "text",
+              "text": "Reject it only if it breaks the original.",
+              "at": "thrown"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Sometimes the same denominator shows up twice. Here it is *x* plus six, so we exclude negative six.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\rule{0pt}{1.7em}\\frac{x-2}{x+6}=3-\\frac{24}{x+6},\\; x\\ne -6",
+              "label": "Exclude, clear, solve, check"
+            },
+            {
+              "do": "text",
+              "text": "Both fractions have the bottom $x+6$.",
+              "at": "twice"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply every term by *x* plus six. One fraction becomes *x* minus two, the other twenty four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(x+6)\\cdot\\frac{x-2}{x+6}=x-2",
+              "at": "term",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "(x+6)\\cdot\\frac{24}{x+6}=24",
+              "at": "other",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the three gets multiplied too, though it had no fraction.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x-2=3(x+6)-24",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "The $3$ is multiplied by $x+6$ too.",
+              "at": "though"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three times *x* plus six is three *x* plus eighteen. With minus twenty four, the right side is three *x* minus six.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x-2=3x+18-24",
+              "at": "eighteen"
+            },
+            {
+              "do": "write",
+              "tex": "x-2=3x-6",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add six, and take away *x*. Four equals two *x*, so *x* is two.",
+          "pause": 1.25,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x-2=3x-6",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "4=2x",
+              "at": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "x=2",
+              "at": "so"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check. On the left, zero over eight is zero. On the right, three minus three is zero.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{left: }\\;\\frac{2-2}{2+6}=\\frac{0}{8}=0",
+              "at": "left",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{right: }\\;3-\\frac{24}{8}=3-3=0",
+              "at": "right",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So two is the solution. Remember it this way: zero on top is fine. Zero on the bottom is not.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "solution"
+            },
+            {
+              "do": "answer",
+              "tex": "x=2",
+              "at": "solution"
+            },
+            {
+              "do": "text",
+              "text": "Zero on top: fine. Zero on the bottom: never.",
+              "at": "top"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now one with a trap in it. The bottom is *x* minus two, so we exclude two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\rule{0pt}{1.7em}\\frac{x-4}{x-2}=3-\\frac{2}{x-2},\\; x\\ne 2",
+              "label": "Exclude, clear, solve, check"
+            },
+            {
+              "do": "text",
+              "text": "Both fractions have the bottom $x-2$.",
+              "at": "bottom"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply every term by *x* minus two: *x* minus four equals three times *x* minus two, minus two.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x-4=3(x-2)-2",
+              "at": "term",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The right side is three *x* minus eight. So four equals two *x*, and the candidate is two.",
+          "pause": 1.42,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x-4=3x-8",
+              "at": "right"
+            },
+            {
+              "do": "write",
+              "tex": "4=2x",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "x=2",
+              "note": "\\text{candidate}",
+              "at": "candidate"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put two into the cleared equation, and it reads negative two equals negative two. That looks like success.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x-4=3(x-2)-2",
+              "note": "\\text{cleared}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "2-4=3(2-2)-2",
+              "note": "x=2",
+              "at": "cleared",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "-2=-2",
+              "at": "reads"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But in the original, both fractions have zero underneath. Two is extraneous. There is no solution.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "In the original:"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{-2}{0}\\;\\text{ and }\\;\\frac{2}{0}",
+              "note": "\\text{undefined}",
+              "at": "fractions",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{No solution}",
+              "at": "no"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3,
+          -6.4,
+          8.2,
+          9.4
+        ],
+        "stretch": true,
+        "points": {
+          "VB": [
+            2,
+            -5.4
+          ],
+          "VT": [
+            2,
+            8.2
+          ],
+          "VB2": [
+            2,
+            -6.1
+          ],
+          "VT2": [
+            2,
+            8.9
+          ],
+          "XA": [
+            7.4,
+            0
+          ],
+          "XB": [
+            7.9,
+            0
+          ],
+          "YA": [
+            0,
+            8.2
+          ],
+          "YB": [
+            0,
+            9
+          ],
+          "A1": {
+            "on": "loR",
+            "x": 5.8
+          },
+          "B1": {
+            "on": "hiR",
+            "x": 5.8
+          },
+          "A2": {
+            "on": "loL",
+            "x": 0.7
+          },
+          "B2": {
+            "on": "hiL",
+            "x": 0.7
+          },
+          "aLL0": [
+            -2.2,
+            1.476
+          ],
+          "aLL1": [
+            -2.6,
+            1.435
+          ],
+          "aLU0": [
+            1.66,
+            6.882
+          ],
+          "aLU1": [
+            1.72,
+            8.143
+          ],
+          "aRD0": [
+            2.45,
+            -3.444
+          ],
+          "aRD1": [
+            2.38,
+            -4.263
+          ],
+          "aRR0": [
+            7.0,
+            0.6
+          ],
+          "aRR1": [
+            7.4,
+            0.63
+          ],
+          "bLL0": [
+            -2.2,
+            3.476
+          ],
+          "bLL1": [
+            -2.6,
+            3.435
+          ],
+          "bLU0": [
+            1.56,
+            7.545
+          ],
+          "bLU1": [
+            1.62,
+            8.263
+          ],
+          "bRD0": [
+            2.32,
+            -3.25
+          ],
+          "bRD1": [
+            2.24,
+            -5.333
+          ],
+          "bRR0": [
+            7.0,
+            2.6
+          ],
+          "bRR1": [
+            7.4,
+            2.63
+          ],
+          "LO": [
+            5,
+            -2.4
+          ],
+          "HI": [
+            4.4,
+            2.17
+          ],
+          "EX": [
+            2,
+            9
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 4,
+            "yevery": 3,
+            "xrange": [
+              -2.6,
+              7.4
+            ],
+            "yrange": [
+              -5.4,
+              8.2
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xarrow",
+            "vector": [
+              "XA",
+              "XB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "yarrow",
+            "vector": [
+              "YA",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "wall",
+            "seg": [
+              "VB",
+              "VT"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "wallup",
+            "vector": [
+              "VT",
+              "VT2"
+            ],
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "walldown",
+            "vector": [
+              "VB",
+              "VB2"
+            ],
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "loL",
+            "plot": "(x-4)/(x-2)",
+            "from": -2.6,
+            "to": 1.72,
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "loR",
+            "plot": "(x-4)/(x-2)",
+            "from": 2.38,
+            "to": 7.4,
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "hiL",
+            "plot": "3-2/(x-2)",
+            "from": -2.6,
+            "to": 1.62,
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "hiR",
+            "plot": "3-2/(x-2)",
+            "from": 2.24,
+            "to": 7.4,
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "aLL",
+            "vector": [
+              "aLL0",
+              "aLL1"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "aLU",
+            "vector": [
+              "aLU0",
+              "aLU1"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "aRD",
+            "vector": [
+              "aRD0",
+              "aRD1"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "aRR",
+            "vector": [
+              "aRR0",
+              "aRR1"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "bLL",
+            "vector": [
+              "bLL0",
+              "bLL1"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "bLU",
+            "vector": [
+              "bLU0",
+              "bLU1"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "bRD",
+            "vector": [
+              "bRD0",
+              "bRD1"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "bRR",
+            "vector": [
+              "bRR0",
+              "bRR1"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "gap1",
+            "seg": [
+              "A1",
+              "B1"
+            ],
+            "ink": "violet",
+            "w": 8
+          },
+          {
+            "id": "gap2",
+            "seg": [
+              "A2",
+              "B2"
+            ],
+            "ink": "violet",
+            "w": 8
+          },
+          {
+            "id": "ga1",
+            "dot": "A1",
+            "ink": "violet",
+            "r": 11
+          },
+          {
+            "id": "gb1",
+            "dot": "B1",
+            "ink": "violet",
+            "r": 11
+          },
+          {
+            "id": "ga2",
+            "dot": "A2",
+            "ink": "violet",
+            "r": 11
+          },
+          {
+            "id": "gb2",
+            "dot": "B2",
+            "ink": "violet",
+            "r": 11
+          },
+          {
+            "id": "two1",
+            "label": "2",
+            "at": "gap1",
+            "dir": "e",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "two2",
+            "label": "2",
+            "at": "gap2",
+            "dir": "w",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "loname",
+            "label": "\\text{left side}",
+            "at": "LO",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "hiname",
+            "label": "\\text{right side}",
+            "at": "HI",
+            "dir": "n",
+            "far": 1.6,
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "ex",
+            "label": "x=2",
+            "at": "EX",
+            "dir": "n",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "You can see why there is no solution. Graph the left side of the original, and then the right side.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\frac{x-4}{x-2}=3-\\frac{2}{x-2},\\quad x\\ne 2",
+              "label": "Each side of the original"
+            },
+            {
+              "do": "show",
+              "target": [
+                "wall",
+                "wallup",
+                "walldown",
+                "ex"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": [
+                "loL",
+                "loR"
+              ],
+              "at": "Graph",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "loname",
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": [
+                "aLL",
+                "aLU",
+                "aRD",
+                "aRR"
+              ],
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "hiL",
+                "hiR"
+              ],
+              "at": "right",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "hiname",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Wherever both sides exist, the right side sits exactly two above the left. Slide along, and the gap never closes. Subtract to see why: right minus left is three, minus the two fractions together. Their tops add to *x* minus two, so that fraction is one, and the gap is three minus one, always two. So the two sides are never equal.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "bLL",
+                "bLU",
+                "bRD",
+                "bRR"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": [
+                "gap1",
+                "gap2"
+              ],
+              "at": "above"
+            },
+            {
+              "do": "show",
+              "target": [
+                "two1",
+                "two2",
+                "ga1",
+                "gb1",
+                "ga2",
+                "gb2"
+              ],
+              "at": "above"
+            },
+            {
+              "do": "glide",
+              "point": "A1",
+              "x": 3.5,
+              "at": "Slide",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "B1",
+              "x": 3.5,
+              "at": "Slide",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "A2",
+              "x": -1.9,
+              "at": "Slide",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "B2",
+              "x": -1.9,
+              "at": "Slide",
+              "dur": 2.6
+            },
+            {
+              "do": "write",
+              "tex": "\\text{right}-\\text{left}",
+              "at": "closes",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=3-\\tfrac{2}{x-2}-\\tfrac{x-4}{x-2}",
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "=3-\\frac{2+x-4}{x-2}",
+              "at": "together"
+            },
+            {
+              "do": "write",
+              "tex": "=3-\\frac{x-2}{x-2}",
+              "at": "tops"
+            },
+            {
+              "do": "write",
+              "tex": "=3-1=2",
+              "at": "always"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiplying by *x* minus two turns that gap into two times *x* minus two. At two, that new gap is zero, so the cleared equation says the sides match. But in the original, neither side even exists at two.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Multiplying"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{right}-\\text{left}=2",
+              "at": "Multiplying",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{new gap}=2(x-2)",
+              "at": "gap",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{at }x=2:\\;\\; 2\\cdot 0=0",
+              "at": "zero",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "In the original, neither side exists at $x=2$.",
+              "at": "neither"
+            },
+            {
+              "do": "highlight",
+              "target": "wall",
+              "at": "neither"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -0.9,
+          8.9,
+          3.3
+        ],
+        "stretch": true,
+        "points": {
+          "H": [
+            4,
+            1
+          ],
+          "L": [
+            0.3,
+            1
+          ],
+          "R": [
+            8.2,
+            1
+          ],
+          "TC": [
+            2,
+            1
+          ],
+          "TL": [
+            0.3,
+            1
+          ],
+          "TR": [
+            8.2,
+            1
+          ],
+          "TN": [
+            6.2,
+            1
+          ],
+          "Z": [
+            4,
+            0
+          ],
+          "ZL": [
+            0.1,
+            0
+          ],
+          "ZR": [
+            8.4,
+            0
+          ],
+          "YA": [
+            0,
+            2.6
+          ],
+          "YB": [
+            0,
+            3
+          ],
+          "XA": [
+            8.4,
+            0
+          ],
+          "XB": [
+            8.8,
+            0
+          ],
+          "GN": [
+            2,
+            1
+          ],
+          "SN": [
+            2,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              0,
+              8.4
+            ],
+            "yrange": [
+              0,
+              2.7
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "yarrow",
+            "vector": [
+              "YA",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xarrow",
+            "vector": [
+              "XA",
+              "XB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "solL",
+            "vector": [
+              "Z",
+              "ZL"
+            ],
+            "ink": "violet",
+            "w": 10
+          },
+          {
+            "id": "solR",
+            "vector": [
+              "Z",
+              "ZR"
+            ],
+            "ink": "violet",
+            "w": 10
+          },
+          {
+            "id": "tgtL",
+            "vector": [
+              "TC",
+              "TL"
+            ],
+            "ink": "warm",
+            "w": 14
+          },
+          {
+            "id": "tgtR",
+            "vector": [
+              "TC",
+              "TR"
+            ],
+            "ink": "warm",
+            "w": 14
+          },
+          {
+            "id": "gL",
+            "vector": [
+              "H",
+              "L"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "gR",
+            "vector": [
+              "H",
+              "R"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "ring",
+            "dot": "H",
+            "ink": "accent",
+            "r": 23,
+            "start": true
+          },
+          {
+            "id": "core",
+            "dot": "H",
+            "ink": "paper",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "zring",
+            "dot": "Z",
+            "ink": "violet",
+            "r": 23
+          },
+          {
+            "id": "zcore",
+            "dot": "Z",
+            "ink": "paper",
+            "r": 14
+          },
+          {
+            "id": "gname",
+            "label": "\\text{graph of }\\frac{x-4}{x-4}",
+            "at": "GN",
+            "dir": "n",
+            "far": 1.3,
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "tname",
+            "label": "\\text{target }@y",
+            "at": "TN",
+            "dir": "n",
+            "far": 1.3,
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "sname",
+            "label": "\\text{solutions}",
+            "at": "SN",
+            "dir": "n",
+            "size": "m",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two last cases. Exclude four. Everywhere else this fraction is one, so the equation says one equals one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\frac{x-4}{x-4}=1,\\quad x\\ne 4"
+            },
+            {
+              "do": "text",
+              "text": "At $x=4$ the bottom is $0$.",
+              "at": "Exclude"
+            },
+            {
+              "do": "write",
+              "tex": "1=1",
+              "note": "\\text{always true}",
+              "at": "says",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gL",
+                "gR"
+              ],
+              "at": "Everywhere"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay the target at one. It lies along the whole graph. So every input except four is a solution. An equation like that is an identity.",
+          "pause": 2.01,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$1=1$ is always true."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "tgtL",
+                "tgtR"
+              ],
+              "at": "target",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "tname",
+              "at": "one"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "solL",
+                "solR"
+              ],
+              "at": "every",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "zring",
+                "zcore",
+                "sname"
+              ],
+              "at": "every"
+            },
+            {
+              "do": "term",
+              "word": "Identity",
+              "meaning": "True for every allowed input.",
+              "at": "identity"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Every real number except }4",
+              "at": "solution"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now change the right side to two. The fraction is still one wherever it exists, so the equation says one equals two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\frac{x-4}{x-4}=2,\\quad x\\ne 4"
+            },
+            {
+              "do": "text",
+              "text": "Same fraction. New right side."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "solL",
+                "solR",
+                "zring",
+                "zcore",
+                "sname"
+              ],
+              "at": "change"
+            },
+            {
+              "do": "move",
+              "points": {
+                "TC": [
+                  2,
+                  2
+                ],
+                "TL": [
+                  0.3,
+                  2
+                ],
+                "TR": [
+                  8.2,
+                  2
+                ],
+                "TN": [
+                  6.2,
+                  2
+                ]
+              },
+              "at": "two",
+              "dur": 2
+            },
+            {
+              "do": "text",
+              "text": "It says $1=2$, which is never true.",
+              "at": "says"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The target floats above the graph and never touches it. No input works.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{No solution}",
+              "at": "No"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.1,
+          -1.9,
+          8.7,
+          13.1
+        ],
+        "stretch": true,
+        "points": {
+          "XA": [
+            7.8,
+            0
+          ],
+          "XB": [
+            8.4,
+            0
+          ],
+          "YA": [
+            0,
+            11.6
+          ],
+          "YB": [
+            0,
+            12.4
+          ],
+          "H": [
+            4,
+            8
+          ],
+          "LL": [
+            0.35,
+            4.35
+          ],
+          "LR": [
+            7.3,
+            11.3
+          ],
+          "TC": [
+            2,
+            7
+          ],
+          "TL": [
+            0.45,
+            7
+          ],
+          "TR": [
+            7.9,
+            7
+          ],
+          "TN": [
+            6.7,
+            7
+          ],
+          "M": [
+            3,
+            7
+          ],
+          "F": {
+            "foot": "M"
+          },
+          "TH1": [
+            3.5,
+            8
+          ],
+          "TH2": [
+            4.5,
+            8
+          ],
+          "XN": [
+            7.45,
+            0.85
+          ],
+          "YN": [
+            0.15,
+            12.35
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              0,
+              7.8
+            ],
+            "yrange": [
+              0,
+              11.6
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xarrow",
+            "vector": [
+              "XA",
+              "XB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "yarrow",
+            "vector": [
+              "YA",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "\\text{input }x",
+            "at": "XN",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "\\text{output}",
+            "at": "YN",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "drop",
+            "seg": [
+              "F",
+              "M"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "left",
+            "vector": [
+              "H",
+              "LL"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "right",
+            "vector": [
+              "H",
+              "LR"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "tgtL",
+            "vector": [
+              "TC",
+              "TL"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "tgtR",
+            "vector": [
+              "TC",
+              "TR"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "meet",
+            "dot": "M",
+            "ink": "warm",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "ring",
+            "dot": "H",
+            "ink": "accent",
+            "r": 23,
+            "start": true
+          },
+          {
+            "id": "core",
+            "dot": "H",
+            "ink": "paper",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "thread",
+            "seg": [
+              "TH1",
+              "TH2"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "tname",
+            "label": "\\text{target }@y",
+            "at": "TN",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So come back to where we started, and run the target into the hole once more.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\frac{x^2-16}{x-4}=8,\\quad x\\ne 4"
+            },
+            {
+              "do": "text",
+              "text": "Send the target to $8$."
+            },
+            {
+              "do": "move",
+              "points": {
+                "TC": [
+                  2,
+                  8
+                ],
+                "TL": [
+                  0.45,
+                  8
+                ],
+                "TR": [
+                  7.9,
+                  8
+                ],
+                "TN": [
+                  6.7,
+                  8
+                ],
+                "M": [
+                  4,
+                  8
+                ]
+              },
+              "at": "run",
+              "dur": 3
+            },
+            {
+              "do": "show",
+              "target": "thread",
+              "at": "more",
+              "dur": 1
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{No solution}",
+              "at": "more"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So yes: correct algebra can hand you a number that is not an answer. Clearing a fraction makes an equation easier, but the original exclusions still apply. An answer must make the original equation defined, and true.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear",
+              "at": "answer"
+            },
+            {
+              "do": "text",
+              "text": "Yes: correct algebra can give a number that is not an answer.",
+              "at": "answer"
+            },
+            {
+              "do": "highlight",
+              "target": "ring",
+              "at": "number",
+              "until": "Clearing"
+            },
+            {
+              "do": "text",
+              "text": "Clearing a fraction keeps the exclusions.",
+              "at": "exclusions"
+            },
+            {
+              "do": "text",
+              "text": "An answer makes the original defined and true.",
+              "at": "must"
+            },
+            {
+              "do": "highlight",
+              "target": "ring",
+              "at": "defined"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

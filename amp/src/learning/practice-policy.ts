@@ -9,6 +9,13 @@ import {
   familyEmphasis,
 } from "../curriculum/selection.js";
 
+/** The share of a grade's skills that covers it (learning/coverage.ts): two
+ * thirds, so a learner practices and masters most of a grade before much is
+ * asked beyond it (founder, 2026-11-24). 12 of kindergarten's 17 skills, 18
+ * of grade 3's 27, 22 of Algebra 1's 32, 26 of Geometry's 39. Half and a
+ * third were measured beside it in `scripts/simulate-placement-pace.ts`. */
+export const COVERAGE_SHARE = 2 / 3;
+
 // Bounds below protect computation/configuration. They are not learning targets.
 const points = z.number().finite().min(0).max(10000);
 const grades = z.number().finite().min(0).max(20);
@@ -42,15 +49,56 @@ export const practicePolicySchema = z
       .object({
         foundationEvery: z.number().int().min(2).max(20),
         probeEvery: z.number().int().min(2).max(20),
+        /** While the learner is still climbing (`Frontier.climbing`): a
+         * probe this often, and no foundation checks. */
+        climbProbeEvery: z.number().int().min(2).max(20),
         probeRise: grades,
+        /** A probe aims this many uncertainty widths above the estimate,
+         * within `probeRise` of the working ceiling. */
+        probeUncertainty: grades,
         workingReach: grades,
       })
       .strict()
       .default({
         foundationEvery: 4,
         probeEvery: 4,
+        climbProbeEvery: 2,
         probeRise: 2,
+        probeUncertainty: 1,
         workingReach: 0.5,
+      }),
+    /** A warm start: a learner's first `answers` problems aim below the
+     * estimate (`levelOffset` grades plus `uncertaintyWeight` uncertainty
+     * widths, both negative), with no probe, so they open on work they very
+     * likely know and then climb. After a miss in the warm-up the next warm
+     * problem sits at least `missStep` grades below the easiest one missed.
+     * Absent, as in policies saved before it, it is off. */
+    warmup: z
+      .object({
+        answers: z.number().int().min(0).max(20),
+        levelOffset: z.number().finite().min(-6).max(0),
+        uncertaintyWeight: z.number().finite().min(-3).max(0),
+        missStep: z.number().finite().min(0).max(6),
+      })
+      .strict()
+      .default({ answers: 0, levelOffset: 0, uncertaintyWeight: 0, missStep: 0 }),
+    /** Climbing from a grade start by coverage (learning/coverage.ts).
+     * Absent, as in policies saved before it, it is off. */
+    coverage: z
+      .object({
+        enabled: z.boolean(),
+        share: z.number().finite().min(0).max(1),
+        areas: z.number().int().min(1).max(5),
+        step: grades,
+        probeRise: grades,
+      })
+      .strict()
+      .default({
+        enabled: false,
+        share: COVERAGE_SHARE,
+        areas: 3,
+        step: 1,
+        probeRise: 1,
       }),
     support: z
       .object({
@@ -182,15 +230,17 @@ export function assertPracticePolicy(policy: PracticePolicy): void {
     throw new Error("Use createPracticePolicy to validate practice parameters");
 }
 
-/** Current editorial behavior, expressed as an explicit reproducible parameter
- * set. Changing hypotheses requires a new object, not a global mutation. */
-export const DEFAULT_PRACTICE_POLICY = createPracticePolicy({
+/** The policy before a grade start climbed by coverage (2026-11-24), kept for
+ * paired comparisons (`scripts/simulate-placement-pace.ts`). */
+const fastClimbParameters = {
   schemaVersion: 1,
-  version: "pathways-budget-v3-confirmed-practice",
+  version: "pathways-budget-v4-fast-climb",
   challenge: {
     foundationEvery: 4,
     probeEvery: 4,
+    climbProbeEvery: 2,
     probeRise: 2,
+    probeUncertainty: 1,
     workingReach: 0.5,
   },
   sampling: { utilityWindow: 24, temperature: 12 },
@@ -253,6 +303,48 @@ export const DEFAULT_PRACTICE_POLICY = createPracticePolicy({
     skills: { ...skillEmphasis },
     families: { ...familyEmphasis },
   },
+  coverage: {
+    enabled: false,
+    share: COVERAGE_SHARE,
+    areas: 3,
+    step: 1,
+    probeRise: 1,
+  },
+  warmup: { answers: 0, levelOffset: 0, uncertaintyWeight: 0, missStep: 0 },
+} satisfies PracticeParameters;
+export const FAST_CLIMB_PRACTICE_POLICY =
+  createPracticePolicy(fastClimbParameters);
+
+/** The policy before the warm start (2026-12-02): a learner who starts from
+ * their grade (a birth year or a roster) climbs by coverage (`coverage`,
+ * learning/coverage.ts). Kept for paired comparisons
+ * (`scripts/simulate-warm-start.ts`). */
+const gradeCoverageParameters = {
+  ...fastClimbParameters,
+  version: "pathways-budget-v5-grade-coverage",
+  coverage: {
+    enabled: true,
+    share: COVERAGE_SHARE,
+    areas: 3,
+    step: 1,
+    probeRise: 1,
+  },
+} satisfies PracticeParameters;
+export const GRADE_COVERAGE_PRACTICE_POLICY = createPracticePolicy(
+  gradeCoverageParameters,
+);
+
+/** Current editorial behavior, expressed as an explicit reproducible parameter
+ * set. Changing hypotheses requires a new object, not a global mutation.
+ * Every learner's first five problems are a warm start: a grade below the
+ * estimate and half its uncertainty further, so they open on work they very
+ * likely know (founder, 2026-12-02: "an easier start"). Before, they opened at
+ * their start and the first answers were right less than half the time in
+ * production. Measured in `scripts/simulate-warm-start.ts`. */
+export const DEFAULT_PRACTICE_POLICY = createPracticePolicy({
+  ...gradeCoverageParameters,
+  version: "pathways-budget-v6-warm-start",
+  warmup: { answers: 5, levelOffset: -1, uncertaintyWeight: -0.5, missStep: 1 },
 } satisfies PracticeParameters);
 
 /** A serializable mutable copy for deriving another experiment. */

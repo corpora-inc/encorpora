@@ -59,5 +59,4 @@ export const numberSenseFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: facetId!,
   extent: "partial",
-  rationale: `${scope} The response is a typed number; oral counting, learner-drawn number lines and written explanations require separate assessment.`,
 }));

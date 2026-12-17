@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { base, label, small } from "../base";
 import { registerComponent, type Prim } from "../layout";
-import { typeset } from "../type";
+import { regionMargin, typeset } from "../type";
 
 /** A table of values or of steps. Cells are labels; a derived cell is a
  * value the learner finds, drawn as "?" until revealed. */
@@ -34,6 +34,8 @@ export const lineTableSchema = z
       .array(z.enum(["left", "center", "right"]))
       .max(10)
       .optional(),
+    /** Pixels to move the table down, so a second table can stack under the first. */
+    below: z.number().int().min(0).max(600).optional(),
   })
   .strict()
   .refine(
@@ -49,13 +51,18 @@ export type LineTable = z.infer<typeof lineTableSchema>;
  *
  * Cell sizes are figure pixels; the component converts them to math units
  * at the current scale, so a table reads the same beside any graph. */
-const PAD = 10,
+const MARGIN = regionMargin("md", "sans"),
+  /** Above and below a row's text; across, each cell keeps its own `pad`. */
+  PAD = Math.ceil(MARGIN),
+  /** One line, so a second line plus the margin still clears the rules. */
+  LINE = Math.ceil(2 * MARGIN),
   MIN_W = 38,
-  ROW_H = 36,
-  /** Extra height of a row whose words wrap onto a second line. */
-  LINE = 19,
+  ROW_H = LINE + 2 * PAD,
   /** Words wider than this wrap at the space nearest their middle. */
-  WRAP = 150;
+  WRAP = 150,
+  /** A table wider than a phone's column is scaled down to fit it, and its
+   * type with it; before that, every label of several words wraps. */
+  FIT = 358;
 type Table = LineTable;
 type Cell = Table["rows"][number][number];
 const text = (c: Cell) => (typeof c === "string" ? c : c.text);
@@ -71,13 +78,22 @@ const isHead = (t: Table, r: number, c: number) =>
     : t.header === "row"
       ? r === 0
       : false;
-/** Words in a body cell (a step's reason) are set a size smaller. */
+/** A step's reason in a body cell is set a size smaller. A label of one or
+ * two words ("Mon", "Count", "fiction books") is data, read at the size of
+ * the headings beside it. */
 const size = (t: string, head: boolean) =>
-  !head && lineCellFont(t) === "sans" ? ("sm" as const) : ("md" as const);
+  !head && lineCellFont(t) === "sans" && t.trim().split(/\s+/).length > 2
+    ? ("sm" as const)
+    : ("md" as const);
+/** Room on each side of a cell's text: half a line of the type it is set
+ * in, so a column of numbers is no wider than its digits need. */
+const pad = (t: string, head: boolean) =>
+  regionMargin(size(t, head), lineCellFont(t));
 /** The lines a cell is set on: one, or two for long words. */
-function lines(t: string, head: boolean) {
+function lines(t: string, head: boolean, narrow = false) {
   const w = typeset(t, lineCellFont(t), size(t, head), head).width;
-  if (lineCellFont(t) === "math" || w <= WRAP || !t.includes(" ")) return [t];
+  if (lineCellFont(t) === "math" || (w <= WRAP && !narrow) || !t.includes(" "))
+    return [t];
   const spaces = [...t.matchAll(/ /g)].map((m) => m.index!);
   const mid = t.length / 2;
   const at = spaces.reduce((a, b) =>
@@ -86,26 +102,60 @@ function lines(t: string, head: boolean) {
   return [t.slice(0, at), t.slice(at + 1)];
 }
 
+/** A cell placed in the drawn grid, with its place in the table's data. */
+type Placed = { cell: Cell; r: number; c: number };
+
 registerComponent("lineTable", {
-  compile(t, { s }) {
-    const cols = t.rows[0]!.length;
-    const set = t.rows.map((row, r) =>
-      row.map((cell, c) => {
-        const v = text(cell),
-          head = isHead(t, r, c);
-        const parts = v ? lines(v, head) : [];
-        const width = Math.max(
-          0,
-          ...parts.map(
-            (part) => typeset(part, lineCellFont(v), size(v, head), head).width,
-          ),
-        );
-        return { v, head, parts, width };
-      }),
+  compile(t, { s, width: target }) {
+    const fit = Math.min(FIT, target ?? FIT);
+    const grid0 = t.rows.map((row, r) =>
+      row.map((cell, c): Placed => ({ cell, r, c })),
     );
-    const widths = Array.from({ length: cols }, (_, c) =>
-      Math.max(MIN_W, ...set.map((row) => row[c]!.width + 2 * PAD)),
-    );
+    const headOf = (p: Placed) => isHead(t, p.r, p.c);
+    const setAt = (view: Placed[][], narrow: boolean) =>
+      view.map((row) =>
+        row.map((p) => {
+          const v = text(p.cell),
+            head = headOf(p);
+          const parts = v ? lines(v, head, narrow) : [];
+          const width = Math.max(
+            0,
+            ...parts.map(
+              (part) =>
+                typeset(part, lineCellFont(v), size(v, head), head).width,
+            ),
+          );
+          return { ...p, v, head, parts, width, pad: pad(v, head) };
+        }),
+      );
+    const widthsOf = (cells: ReturnType<typeof setAt>) =>
+      Array.from({ length: cells[0]!.length }, (_, c) =>
+        Math.max(MIN_W, ...cells.map((row) => row[c]!.width + 2 * row[c]!.pad)),
+      );
+    const sum = (w: number[]) => w.reduce((a, b) => a + b, 0);
+    let set = setAt(grid0, false);
+    let widths = widthsOf(set);
+    if (sum(widths) > fit) {
+      set = setAt(grid0, true);
+      widths = widthsOf(set);
+    }
+    // A table read across (headings in the first column, every cell boxed)
+    // that still does not fit turns to read down: each data column becomes
+    // a row, so a phone keeps its type at full size.
+    if (
+      sum(widths) > fit &&
+      (t.header ?? "column") === "column" &&
+      (t.rules ?? "grid") === "grid" &&
+      t.total === undefined
+    ) {
+      const turned = grid0[0]!.map((_, c) => grid0.map((row) => row[c]!));
+      const turnedSet = setAt(turned, true);
+      const turnedWidths = widthsOf(turnedSet);
+      if (sum(turnedWidths) < sum(widths)) {
+        set = turnedSet;
+        widths = turnedWidths;
+      }
+    }
     const heights = set.map((row) =>
       Math.max(
         ...row.map((cell) => (cell.parts.length > 1 ? ROW_H + LINE : ROW_H)),
@@ -116,6 +166,8 @@ registerComponent("lineTable", {
     );
     const bottom = -heights.reduce((a, b) => a + b, 0);
     const u = (px: number) => px / s;
+    const drop = t.below ?? 0;
+    const py = (px: number) => u(px - drop);
     const prims: Prim[] = [];
     const left = widths.map((_, c) =>
       widths.slice(0, c).reduce((a, b) => a + b, 0),
@@ -123,15 +175,16 @@ registerComponent("lineTable", {
     const total = left.at(-1)! + widths.at(-1)!;
     const grid = (t.rules ?? "grid") === "grid";
     const hl = new Set(t.highlight ?? []);
-    for (const [r, row] of t.rows.entries()) {
+    for (const [r, row] of set.entries()) {
       const top = tops[r]!,
         h = heights[r]!;
-      for (const [c, cell] of row.entries()) {
-        const { v, head, parts } = set[r]![c]!;
+      for (const [c, placed] of row.entries()) {
+        // Ids and per-column settings follow the data, however it is drawn.
+        const { v, head, parts, pad: inset, cell, r: dr, c: dc } = placed;
         const color = typeof cell === "string" ? undefined : cell.color;
         const fill = color
           ? (`${color}-fill` as const)
-          : hl.has(c) && !head
+          : hl.has(dc) && !head
             ? "gold-fill"
             : head
               ? "empty"
@@ -141,27 +194,27 @@ registerComponent("lineTable", {
         if (grid || fill !== "none")
           prims.push({
             type: "rect",
-            id: `cell.${r}.${c}`,
-            at: [u(left[c]!), u(top - h)],
+            id: `cell.${dr}.${dc}`,
+            at: [u(left[c]!), py(top - h)],
             size: [u(widths[c]!), u(h)],
             fill,
             ...(grid ? { stroke: "axis" as const, width: 1 } : {}),
-            data: { cell: `${r},${c}` },
+            data: { cell: `${dr},${dc}` },
           });
-        const align = t.align?.[c] ?? "center";
+        const align = t.align?.[dc] ?? "center";
         const x =
           align === "left"
-            ? left[c]! + PAD
+            ? left[c]! + inset
             : align === "right"
-              ? left[c]! + widths[c]! - PAD
+              ? left[c]! + widths[c]! - inset
               : left[c]! + widths[c]! / 2;
         const shift = (i: number) =>
           parts.length > 1 ? (i ? -LINE / 2 : LINE / 2) : 0;
         for (const [i, part] of parts.entries())
           prims.push({
             type: "text",
-            id: parts.length > 1 ? `text.${r}.${c}.${i}` : `text.${r}.${c}`,
-            at: [u(x), u(top - h / 2 + shift(i))],
+            id: parts.length > 1 ? `text.${dr}.${dc}.${i}` : `text.${dr}.${dc}`,
+            at: [u(x), py(top - h / 2 + shift(i))],
             text: part,
             font: lineCellFont(v),
             size: size(v, head),
@@ -169,21 +222,21 @@ registerComponent("lineTable", {
             align: [align === "left" ? -1 : align === "right" ? 1 : 0, 0],
             derived: derived(cell) || undefined,
             color: color ?? "ink",
-            data: { cell: `${r},${c}` },
+            data: { cell: `${dr},${dc}` },
           });
       }
       if (!grid && r > 0)
         prims.push({
           type: "segment",
           id: `rule.${r}`,
-          from: [0, u(top)],
-          to: [u(total), u(top)],
+          from: [0, py(top)],
+          to: [u(total), py(top)],
           stroke: "grid",
           width: 1,
         });
     }
     if (t.total !== undefined) {
-      const y = u(tops[t.total] ?? bottom);
+      const y = py(tops[t.total] ?? bottom);
       prims.push({
         type: "segment",
         id: "total",

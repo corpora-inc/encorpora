@@ -11,6 +11,7 @@ import { insightsReport } from "../src/analytics/insights.js";
 import { eventBatchSchema } from "../src/analytics/events.js";
 import { recordEventBatch } from "../src/analytics/repository.js";
 import { SKIP_USES_FREE_PROBLEM } from "../src/learning/skip.js";
+import { storedProblem } from "./helpers/served-problem.js";
 
 test(
   "a skip is a neutral pass: it reveals the answer, writes no attempt, moves no estimate, uses a free problem, cannot be answered afterwards and shows in the insights skip rate",
@@ -45,13 +46,7 @@ test(
         payload: object,
       ): Promise<LightMyRequestResponse> =>
         app.inject({ method: "POST", url: path, headers, payload });
-      const trial = (
-        await app.inject({
-          method: "POST",
-          url: "/api/v1/trials",
-          payload: { birthYear: 2014 },
-        })
-      ).json();
+      const trial = await repository.createTrial(2014);
       const auth = { authorization: `Trial ${trial.token}` };
       const base = `/api/v1/learners/${trial.learnerId}`;
       const serve = async () => {
@@ -66,7 +61,7 @@ test(
         post(`${base}/attempts`, auth, {
           problemId: problem.id,
           requestId: randomUUID(),
-          response: generateProblem(numeric.id, problem.seed).answer,
+          response: (await storedProblem(pool, problem.id)).answer,
         });
       const progress = async () =>
         (
@@ -98,7 +93,7 @@ test(
       const skip = await post(`${base}/skips`, auth, { problemId: problem.id });
       assert.equal(skip.statusCode, 200, skip.body);
       const reveal = skip.json();
-      const solution = generateProblem(numeric.id, problem.seed);
+      const solution = await storedProblem(pool, problem.id);
       assert.equal(reveal.skipped, true);
       assert.equal(reveal.answer, solution.answer);
       assert.deepEqual(reveal.explanation, solution.explanation);
@@ -193,13 +188,7 @@ test(
       );
       // A fresh assessment must keep moving when every offered item is skipped.
       // Use ordinary batches: a focused family intentionally bypasses selection.
-      const fresh = (
-        await app.inject({
-          method: "POST",
-          url: "/api/v1/trials",
-          payload: { birthYear: 2000 },
-        })
-      ).json();
+      const fresh = await repository.createTrial(2000);
       const freshAuth = { authorization: `Trial ${fresh.token}` };
       const freshBase = `/api/v1/learners/${fresh.learnerId}`;
       const readFresh = async () =>

@@ -1,0 +1,102 @@
+/* A birth year field: the shared field style (tokens.css --field-*). */
+.field {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--field-height);
+  padding: 0 var(--space-3) 0 var(--field-padding-inline);
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--field-surface);
+  color: var(--field-on);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard);
+  text-align: start;
+  cursor: pointer;
+}
+.field:hover:not(:disabled, [aria-invalid="true"]) {
+  filter: none;
+  border-color: var(--field-border-hover);
+}
+.field[data-empty] > span {
+  color: var(--field-placeholder);
+}
+.field[aria-invalid="true"] {
+  border-color: var(--color-danger-accent);
+}
+.field svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--color-muted-text);
+}
+.field:not(:disabled):hover svg {
+  color: var(--field-on);
+}
+.field:focus-visible,
+.field[aria-expanded="true"] {
+  outline: none;
+  border-color: var(--color-focus-ring);
+  box-shadow: var(--field-focus);
+}
+.field[aria-invalid="true"]:focus-visible {
+  border-color: var(--color-danger-accent);
+  box-shadow: var(--field-focus-invalid);
+}
+
+/* The years, anchored to their field on the menu surface (as ui/Select's
+   list): four to a row, as wide as the field or wide enough for the tiles,
+   never wider than the room beside it, as tall as the room on its side
+   allows and scrolling within. Above every layer it can open from (a sheet,
+   the drawer, a dialog over them). It fades in where it stays. */
+.popover {
+  z-index: 1300;
+  box-sizing: border-box;
+  width: max(var(--radix-popover-trigger-width, 0px), 19rem);
+  max-width: min(
+    24rem,
+    var(--radix-popover-content-available-width, calc(100vw - 16px))
+  );
+  max-height: var(--radix-popover-content-available-height, 28rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius-control) + var(--space-1));
+  background: var(--color-menu);
+  color: var(--color-on-menu);
+  box-shadow: 0 8px 30px var(--color-shadow);
+  outline: none;
+  animation: year-list-in var(--motion-fast) ease-out;
+}
+@keyframes year-list-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .popover {
+    animation: none;
+  }
+}
+.earlier {
+  display: grid;
+  gap: var(--space-4);
+}
+.otherYear {
+  width: 100%;
+  margin-top: var(--space-2);
+}

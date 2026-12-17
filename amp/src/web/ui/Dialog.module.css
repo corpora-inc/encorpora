@@ -2,8 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: var(--color-scrim);
-  backdrop-filter: blur(4px);
+  --scrim-blur: 4px;
 }
 .content {
   position: fixed;
@@ -11,8 +10,8 @@
   top: 50%;
   transform: translate(-50%, -50%);
   z-index: 1001;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   width: min(560px, calc(100vw - 2 * var(--space-4)));
   max-height: calc(100dvh - 2 * var(--space-4));
   margin: 0;
@@ -22,8 +21,12 @@
   color: var(--color-on-surface);
   box-shadow: var(--shadow-overlay);
 }
+/* Its own height, not the page header's (style.css sets every header). */
 .header {
   display: flex;
+  flex: none;
+  height: auto;
+  min-height: calc(var(--target-size, 44px) + 2 * var(--space-3));
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
@@ -31,24 +34,25 @@
   border-bottom: 1px solid var(--color-border);
 }
 .title {
+  flex: 1 1 8rem;
+  min-width: 0;
   margin: 0;
   font-size: var(--text-body);
   font-weight: 700;
 }
-.close {
-  min-width: var(--target-size);
-  min-height: var(--target-size);
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-on-surface);
-  font-size: 24px;
-  line-height: 1;
+.header.compact {
+  padding-inline: var(--space-3);
+  gap: var(--space-2);
 }
-.close:hover:not(:disabled) {
-  filter: none;
-  background: var(--color-surface-sunken);
+.compact .title {
+  font-family: var(--font-display);
+  font-size: var(--text-heading-2);
+  font-weight: 400;
+  line-height: 1.2;
 }
 .body {
+  flex: 1;
+  min-height: 0;
   overflow: auto;
   padding: var(--space-4) var(--space-5) var(--space-5);
   font-size: var(--text-label);
@@ -62,6 +66,21 @@
 }
 .body p {
   margin: 0 0 var(--space-2);
+}
+
+/* A reading sheet whose content lands after it opens: its full height
+   from the first frame. */
+.content.tall {
+  height: calc(100dvh - 2 * var(--space-4));
+}
+/* A lesson's sheet: its reading column (in the body size's characters)
+   with room for a box to hang its padding outside it, and the gutters. */
+.content.wide {
+  font-size: var(--text-body);
+  width: min(
+    calc(var(--measure-reading) + 4 * var(--space-5)),
+    calc(100vw - 2 * var(--space-4))
+  );
 }
 
 /* A confirmation opened from the navigation sheet must sit above that sheet. */

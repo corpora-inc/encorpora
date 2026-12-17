@@ -4,6 +4,7 @@ import { configSchema, formatPrice, loadConfig } from "../src/config.js";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fundingFixture } from "./funding-fixture.js";
 test("preview has no invented commercial routes; production fails closed", () => {
   assert.deepEqual(configSchema.parse({}).plans, []);
   assert.equal(
@@ -53,29 +54,85 @@ test("plan amounts have explicit currency and renewal, not identifiers", () => {
     false,
   );
 });
-test("stale program guidance blocks a build instead of implying approval", async () => {
+const expiredRoute = {
+  state: "AZ",
+  program: "Synthetic expired program",
+  kind: "reimbursement",
+  instructions: "Synthetic guidance",
+  sourceUrl: "https://example.invalid/",
+  reviewedUntil: "2000-01-01",
+};
+async function withConfig(input: object, run: (path: string) => Promise<void>) {
   const dir = await mkdtemp(join(tmpdir(), "corpora-site-test-"));
   try {
     const path = join(dir, "config.json");
-    await writeFile(
-      path,
-      JSON.stringify({
-        funding: [
-          {
-            state: "AZ",
-            program: "Synthetic test program",
-            kind: "reimbursement",
-            instructions: "Synthetic guidance",
-            sourceUrl: "https://example.invalid/",
-            reviewedUntil: "2000-01-01",
-          },
-        ],
-      }),
-    );
-    await assert.rejects(loadConfig(path), /expired/);
+    await writeFile(path, JSON.stringify(input));
+    await run(path);
   } finally {
     await rm(dir, { recursive: true });
   }
+}
+/** Every console.warn and console.log line `run` prints. */
+async function printed(run: () => Promise<unknown>) {
+  const lines: string[] = [];
+  const { warn, log } = console;
+  console.warn = (...args: unknown[]) => void lines.push(args.join(" "));
+  console.log = (...args: unknown[]) => void lines.push(args.join(" "));
+  try {
+    await run();
+  } finally {
+    Object.assign(console, { warn, log });
+  }
+  return lines;
+}
+
+test("an expired guidance review still loads, with one loud line per entry", async () => {
+  await withConfig(
+    {
+      funding: [
+        expiredRoute,
+        { ...expiredRoute, state: "UT", program: "Synthetic current program", reviewedUntil: "2099-01-01" },
+      ],
+    },
+    async (path) => {
+      const previous = process.env.GITHUB_ACTIONS;
+      try {
+        delete process.env.GITHUB_ACTIONS;
+        let config;
+        const local = await printed(async () => (config = await loadConfig(path)));
+        assert.equal(config!.funding.length, 2);
+        assert.deepEqual(local, [
+          "Funding guidance review expired: AZ Synthetic expired program, reviewed until 2000-01-01",
+        ]);
+        process.env.GITHUB_ACTIONS = "true";
+        const actions = await printed(() => loadConfig(path));
+        assert.deepEqual(actions, [
+          "Funding guidance review expired: AZ Synthetic expired program, reviewed until 2000-01-01",
+          "::warning title=Funding guidance review expired::AZ Synthetic expired program, reviewed until 2000-01-01",
+        ]);
+      } finally {
+        if (previous === undefined) delete process.env.GITHUB_ACTIONS;
+        else process.env.GITHUB_ACTIONS = previous;
+      }
+    },
+  );
+});
+
+test("a guidance review dated in the future is still a data error", async () => {
+  await withConfig(
+    {
+      funding: [
+        {
+          ...expiredRoute,
+          reviewedUntil: "2099-01-01",
+          page: { ...fundingFixture.page, reviewedOn: "2098-01-01" },
+        },
+      ],
+    },
+    async (path) => {
+      await assert.rejects(loadConfig(path), /in the future/);
+    },
+  );
 });
 
 test("production privacy requires and preserves the reviewed placement basis", () => {

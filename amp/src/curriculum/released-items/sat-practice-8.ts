@@ -228,10 +228,10 @@ export const satPractice8 = defineLedger(
       archetypeIds: ["expression.context-meaning"],
       demand:
         "Identify which factor of a product-form area expression represents a named dimension",
-      status: "partial",
+      status: "covered",
       templateIds: ["structure-meaning"],
       limitations:
-        "structure-meaning interprets terms/coefficients of height, population and fee formulas; samples do not include factors of an area product or choices that are expressions.",
+        "The area-factor-meaning task identifies the requested dimension from a factored rectangle-area rule and a stated dimension, with expression choices and a positive domain.",
     },
     {
       section: "Math module 1",
@@ -267,10 +267,9 @@ export const satPractice8 = defineLedger(
       archetypeIds: ["circle.angle-units"],
       demand:
         "Add two angle measures given in radians and convert the sum to degrees",
-      status: "partial",
+      status: "covered",
       templateIds: ["degree-radian-conversion"],
-      limitations:
-        "degree-radian-conversion converts a single radian measure; it does not practice adding radian fractions with unlike denominators before converting.",
+      limitations: "",
     },
     {
       section: "Math module 1",
@@ -462,10 +461,10 @@ export const satPractice8 = defineLedger(
       standards: ["sat.adv.nonlinear-functions"],
       archetypeIds: ["nonlinear.input-output"],
       demand: "Evaluate a cubic function at an integer input",
-      status: "partial",
+      status: "covered",
       templateIds: ["function-evaluation"],
       limitations:
-        "function-evaluation evaluates quadratics only; the item evaluates a cubic term.",
+        "cubic evaluates ax^3+bx+c at a nonzero integer input, and the linear term is sometimes absent.",
     },
     {
       section: "Math module 2",
@@ -690,10 +689,9 @@ export const satPractice8 = defineLedger(
       archetypeIds: ["triangle.relationships"],
       demand:
         "Use coordinates of two right triangles sharing a vertex to relate an angle of one to an angle of the other",
-      status: "partial",
+      status: "covered",
       templateIds: ["dilation-measure"],
-      limitations:
-        "dilation-measure states that dilations keep angles; no template recognizes isosceles right triangles from coordinates with a parameter or expresses one angle in terms of another.",
+      limitations: "",
     },
     {
       section: "Math module 2",

@@ -1,25 +1,56 @@
+import { requestFetch } from "./request-transport";
 import { EngagementClock } from "../../analytics/engagement";
 import { screenForPath } from "../../analytics/engagement";
 import type { Me } from "../../account/contracts";
 import type { AuthSession } from "../auth";
-import { useLearnerStore } from "../learner-store";
+import { currentLearner, useLearnerStore } from "../learner-store";
 import { nativeRuntime } from "../native-runtime";
-import { practicingAsAdult } from "./adult-learner";
 import { meKey, queryClient, sessionOptions } from "./query";
 import { isStudentDevice, studentSession } from "./student-device";
+import { HelpQueue, onHelp } from "./help-events";
+import type { HelpEvent } from "../../schools/help-contracts";
 
-/** Active time for a learner's own record: a school student's session, sent to
- * the school's activity route, and an adult practicing as themselves, sent to
- * their own. Not analytics: a student's time in class is the school's record
- * and an adult's is their own, so it ignores DNT and GPC, and it carries no
- * identifiers beyond the sign-in. Time counts only while the page is visible
- * and the learner has touched it within the last minute. */
-type Surface = "practice" | "lesson" | "feedback" | "map" | "other";
+/** Active time for a learner's own record, credited to whoever the tab is
+ * (lib/student-device.ts: one tab is one person):
+ *
+ * - A student's tab, a child's own sign-in or a device a parent handed over
+ *   ("Practice"), sends the child's time to the school's activity route.
+ * - An adult's tab sends only the adult's own: their own practice, or a
+ *   practice profile of theirs, when that is the learner chosen. It never
+ *   sends for a child, whatever is on screen: a parent reading a child's
+ *   page, Pathways, a lesson or a film with that child chosen is not the
+ *   child. The server holds the same line (`recordLearnerActivity`).
+ *
+ * Not analytics: it is the learner's record, so it ignores DNT and GPC, and
+ * it carries no identifiers beyond the sign-in and the learner. Time counts
+ * only while the page is visible and the learner has touched it within the
+ * last minute. */
+type Surface =
+  | "practice"
+  | "lesson"
+  | "feedback"
+  | "map"
+  | "other"
+  | "hint"
+  | "video"
+  | "example";
+/** What help is showing over the route, so its time is its own. */
+type HelpSurface = "lesson" | "hint" | "video" | "example";
+type Overlay = { surface: HelpSurface; problemId?: string; skillId?: string };
 /** Where the time goes now, or null to let it go uncounted. */
 type Destination = { url: string; token: string } | null;
-type Activity = { navigate(path: string): void; stop(): void };
-const idle: Activity = { navigate: () => {}, stop() {} };
+type Activity = {
+  navigate(path: string): void;
+  /** Sends what is counted so far to `to`, the destination it was counted
+   * for, before the destination changes. */
+  flush(to: Destination): void;
+  stop(): void;
+};
+const idle: Activity = { navigate: () => {}, flush: () => {}, stop() {} };
 const SEND_EVERY_MS = 30_000;
+/** Help reaches the server this soon after it is opened, not at the next
+ * heartbeat: a teacher's live screen shows it as it happens. */
+export const HELP_SEND_AFTER_MS = 1_500;
 const MAX_DELTAS = 10;
 
 export function surfaceOf(path: string): Surface {
@@ -31,16 +62,44 @@ export function surfaceOf(path: string): Surface {
   return "other";
 }
 
-const running = new Set<{ noteProblem(id: string): void }>();
+type Watcher = {
+  noteProblem(id: string): void;
+  overlay(): void;
+  attend(): void;
+};
+const running = new Set<Watcher>();
 /** The problem now showing, so time lands on its skill. A no-op when no one's
  * time is counted. */
 export function noteActiveProblem(problemId: string) {
   for (const clock of running) clock.noteProblem(problemId);
 }
+/** Help showing over the route, innermost last. */
+const overlays: Overlay[] = [];
+/** While help shows (a hint, a lesson, a video, a worked explanation), active
+ * time counts under its surface, on its problem's skill: the same clock, idle
+ * rule and server cap as all active time. Returns the call that ends it. */
+export function showHelpSurface(overlay: Overlay): () => void {
+  const entry = { ...overlay };
+  for (const clock of running) clock.overlay();
+  overlays.push(entry);
+  return () => {
+    const at = overlays.indexOf(entry);
+    if (at < 0) return;
+    for (const clock of running) clock.overlay();
+    overlays.splice(at, 1);
+  };
+}
+/** Playing media holds attention without a touch: a video that plays counts
+ * like input, still only while the page is visible and focused. */
+export function noteAttention() {
+  for (const clock of running) clock.attend();
+}
 
-/** A school student's time in class. */
+/** A school student's time in class. The clock runs from boot whoever is
+ * signed in, and sends only while a student is: a student session often
+ * begins without a reload ("Let Aug practice here", a class code typed in the
+ * app), and a clock decided once at boot never counted it. */
 export function startStudentActivity(): Activity {
-  if (!isStudentDevice()) return idle;
   return startActivity(() => {
     const session = studentSession();
     return session
@@ -49,37 +108,108 @@ export function startStudentActivity(): Activity {
   });
 }
 
-/** An adult's time on their own practice: practice, lessons and the map,
- * only while their own learner is the one chosen. Their family, their school
- * and their record are not practice. */
-export function startAdultActivity(): Activity {
-  if (isStudentDevice() || nativeRuntime) return idle;
-  return startActivity(
-    () => {
-      const session = queryClient.getQueryData<AuthSession | null>(
-        sessionOptions.queryKey,
-      );
-      if (!session) return null;
-      const me = queryClient.getQueryData<Me>(meKey(session.accountId));
-      return me?.signedIn &&
-        practicingAsAdult(me, useLearnerStore.getState().learnerId)
-        ? { url: "/api/v1/me/practice/activity", token: session.token }
-        : null;
-    },
-    (surface) => surface !== "other",
+/** Where an adult's tab sends time: the learner it has chosen (or `pick`
+ * picks), when that learner is the adult's own, their adult practice or a
+ * practice profile of theirs. A child of the account is never one: a child's
+ * time is sent only by a tab that is the child's. A student session's time
+ * is the session's, never the account's. */
+function chosenLearner(
+  pick: (accountId: string) => string | null = currentLearner,
+): Destination {
+  if (studentSession()) return null;
+  const session = queryClient.getQueryData<AuthSession | null>(
+    sessionOptions.queryKey,
   );
+  if (!session) return null;
+  const me = queryClient.getQueryData<Me>(meKey(session.accountId));
+  const learnerId = pick(session.accountId);
+  if (!me?.signedIn || !learnerId) return null;
+  // The adult's own, by id alone; `me.learners` are its children.
+  return me.adultPractice?.learner?.id === learnerId ||
+    !!me.practiceProfiles?.some((profile) => profile.id === learnerId)
+    ? {
+        url: `/api/v1/learners/${encodeURIComponent(learnerId)}/activity`,
+        token: session.token,
+      }
+    : null;
 }
 
-function startActivity(
+/** An adult's own time on their account: practice, lessons, help and the
+ * map, while their own learner (or a practice profile) is the one chosen.
+ * The family's screens, a school's and a record are not practice. Choosing
+ * another learner first sends the time so far to the one it was counted
+ * for. The native app sends its answers through its own session, which has
+ * no activity route yet, so its time is not counted. */
+export function startLearnerActivity(): Activity {
+  if (isStudentDevice() || nativeRuntime) return idle;
+  const activity = startActivity(
+    () => chosenLearner(),
+    (surface) => surface !== "other",
+  );
+  const unsubscribe = useLearnerStore.subscribe((state, previous) => {
+    const before = chosenLearner((id) => previous.learners[id] ?? null);
+    const after = chosenLearner((id) => state.learners[id] ?? null);
+    if (before?.url !== after?.url) activity.flush(before);
+  });
+  return {
+    navigate: activity.navigate,
+    flush: activity.flush,
+    stop() {
+      unsubscribe();
+      activity.stop();
+    },
+  };
+}
+
+/** One learner's heartbeat to `destination` (exported for its tests). */
+export function startActivity(
   destination: () => Destination,
   /** Which surfaces count; every one when absent. */
   counts: (surface: Surface) => boolean = () => true,
 ): Activity {
-  let surface: Surface = surfaceOf(location.pathname);
-  let problemId: string | undefined;
+  let routeSurface: Surface = surfaceOf(location.pathname);
+  let routeProblem: string | undefined;
+  /** What is showing: the innermost help, else the route and its problem. */
+  const showing = (): {
+    surface: Surface;
+    problemId?: string;
+    skillId?: string;
+  } => {
+    const top = overlays.at(-1);
+    return top
+      ? {
+          surface: top.surface,
+          problemId: top.problemId ?? routeProblem,
+          skillId: top.skillId,
+        }
+      : { surface: routeSurface, problemId: routeProblem };
+  };
   let stopped = false;
-  type Delta = { surface: Surface; problemId?: string; activeMs: number };
+  type Delta = {
+    surface: Surface;
+    problemId?: string;
+    skillId?: string;
+    activeMs: number;
+  };
   const queue: Delta[] = [];
+  const help = new HelpQueue();
+  /** The early send for help, when one is waiting. */
+  let helpTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Help sends within `HELP_SEND_AFTER_MS` of the first note since the last
+   * send, so several opens go in one request. It is the heartbeat itself
+   * (`send`): the deltas counted so far ride with it and the server's clock
+   * moves with them, so a learner's credit is the same whenever it is sent. */
+  function sendHelpSoon() {
+    if (helpTimer !== undefined || stopped) return;
+    helpTimer = setTimeout(() => {
+      helpTimer = undefined;
+      void send(false);
+    }, HELP_SEND_AFTER_MS);
+  }
+  const unsubscribe = onHelp((note, at) => {
+    help.push(note, at);
+    sendHelpSoon();
+  });
   const visible = () =>
     document.visibilityState === "visible" && document.hasFocus();
   let clock = new EngagementClock(performance.now(), visible());
@@ -90,46 +220,94 @@ function startActivity(
     const total = Math.floor(clock.activeMs);
     const fresh = total - banked;
     banked = total;
+    const { surface, problemId, skillId } = showing();
     if (fresh <= 0 || !counts(surface)) return;
     const last = queue[queue.length - 1];
-    if (last && last.surface === surface && last.problemId === problemId)
+    if (
+      last &&
+      last.surface === surface &&
+      last.problemId === problemId &&
+      last.skillId === skillId
+    )
       last.activeMs += fresh;
     else
       queue.push({
         surface,
         ...(problemId ? { problemId } : {}),
+        ...(skillId && !problemId ? { skillId } : {}),
         activeMs: fresh,
       });
   }
-  async function send(leaving: boolean) {
+  /** Sends what is counted to the destination it was counted for. A flush
+   * (`to` given: another learner is about to be chosen) takes everything
+   * counted so far at once, so none of it is sent later to the next one. */
+  async function send(leaving: boolean, to?: Destination) {
     bank();
-    const target = destination();
-    if (!target || !queue.length) {
-      if (!target) queue.length = 0;
+    const flushing = to !== undefined;
+    const target = flushing ? to : destination();
+    if (!target || (!queue.length && !help.size)) {
+      if (!target) {
+        queue.length = 0;
+        help.clear();
+      }
       return;
     }
-    const deltas = queue.splice(0, MAX_DELTAS);
-    try {
-      const response = await fetch(target.url, {
-        method: "POST",
-        keepalive: leaving,
-        credentials: "same-origin",
-        headers: {
-          ...(target.token ? { Authorization: `Bearer ${target.token}` } : {}),
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          deltas: deltas.map((d) => ({
-            ...d,
-            activeMs: Math.min(90_000, d.activeMs),
-          })),
-        }),
-      });
-      if (!response.ok && response.status !== 401)
-        console.warn("Active time not saved", response.status);
-    } catch (error) {
-      console.warn("Active time not saved", error);
+    // Anything sent now answers the early send that was waiting.
+    if (helpTimer !== undefined) {
+      clearTimeout(helpTimer);
+      helpTimer = undefined;
     }
+    const takenAt = performance.now();
+    const batches: { deltas: Delta[]; events: HelpEvent[] }[] = [];
+    do
+      batches.push({
+        deltas: queue.splice(0, MAX_DELTAS),
+        events: help.take(takenAt),
+      });
+    while (flushing && (queue.length || help.size));
+    // More help than one request carries goes in the next early send.
+    if (!flushing && help.size) sendHelpSoon();
+    for (const { deltas, events } of batches)
+      try {
+        const response = await requestFetch(target.url, {
+          method: "POST",
+          keepalive: leaving,
+          credentials: "same-origin",
+          headers: {
+            ...(target.token
+              ? { Authorization: `Bearer ${target.token}` }
+              : {}),
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            deltas: deltas.map((d) => ({
+              ...d,
+              activeMs: Math.min(90_000, d.activeMs),
+            })),
+            ...(events.length ? { events } : {}),
+          }),
+        });
+        // Lost time is a wrong record for a teacher and a family: every
+        // refusal is said aloud, with the server's reason.
+        if (!response.ok)
+          console.error(
+            "Active time not saved",
+            response.status,
+            await response
+              .json()
+              .then((body: { error?: unknown }) => body?.error ?? null)
+              .catch((error: unknown) => {
+                console.warn("The refusal's reason wasn’t readable", error);
+                return null;
+              }),
+          );
+      } catch (error) {
+        // Offline: the help waits for the next heartbeat (time already
+        // passed can't be claimed again, so its deltas are not kept). A
+        // flushed learner's help would go to the next learner, so it goes.
+        if (!flushing) help.restore(events, takenAt);
+        console.error("Active time not saved", error);
+      }
   }
   const interact = () => clock.sample(performance.now(), visible(), true);
   const leave = () => void send(true);
@@ -146,27 +324,34 @@ function startActivity(
   window.addEventListener("pagehide", leave);
   document.addEventListener("visibilitychange", leave);
   const timer = setInterval(() => void send(false), SEND_EVERY_MS);
-  const watcher = {
+  const watcher: Watcher = {
     noteProblem(id: string) {
-      if (id === problemId) return;
+      if (id === routeProblem) return;
       bank();
-      problemId = id;
+      routeProblem = id;
     },
+    overlay: bank,
+    attend: interact,
   };
   running.add(watcher);
   return {
+    flush(to: Destination) {
+      void send(true, to);
+    },
     navigate(path: string) {
       const next = surfaceOf(path.split(/[?#]/)[0]);
-      if (next === surface) return;
+      if (next === routeSurface) return;
       bank();
-      surface = next;
-      problemId = undefined;
+      routeSurface = next;
+      routeProblem = undefined;
     },
     stop() {
       if (stopped) return;
       stopped = true;
       running.delete(watcher);
+      unsubscribe();
       clearInterval(timer);
+      if (helpTimer !== undefined) clearTimeout(helpTimer);
       for (const e of interactions) window.removeEventListener(e, interact);
       window.removeEventListener("focus", interact);
       window.removeEventListener("blur", leave);

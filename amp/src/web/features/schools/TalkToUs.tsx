@@ -2,7 +2,9 @@ import { useState, type FormEvent } from "react";
 import { Button } from "../../ui/Button";
 import { TextArea, TextField } from "../../ui/TextField";
 import { sendInquiry } from "./api";
+import { Honeypot } from "../../ui/Honeypot";
 import styles from "./TalkToUs.module.css";
+import { Form } from "../../ui/Form";
 
 type Errors = Partial<Record<"name" | "email" | "school" | "students", string>>;
 const MESSAGE_LIMIT = 4000;
@@ -10,11 +12,27 @@ const MESSAGE_LIMIT = 4000;
 /** "Talk to us" on `/schools`: a few lines to the company mailbox, answered by
  * a person. Sent, the thanks takes the form's place without moving the page;
  * the footer below has the address for anyone who'd rather write. */
-export function TalkToUs() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [school, setSchool] = useState("");
-  const [students, setStudents] = useState("");
+export function TalkToUs({
+  known,
+  prefill,
+}: {
+  /** What the page already knows and shows (a buyer's page: the school, its
+   * seats, and the request's reference and note): carried with the message,
+   * never asked again, so the person writes only what's new. */
+  known?: { school: string; students: number; context: string };
+  /** What the page knows of the person, offered in their fields until they
+   * write their own. */
+  prefill?: { name?: string; email?: string; school?: string };
+} = {}) {
+  // What the page knows of the person (signed in: their name, address and
+  // school) stands in each field until they write their own.
+  const [typedName, setName] = useState<string | null>(null);
+  const [typedEmail, setEmail] = useState<string | null>(null);
+  const [typedSchool, setSchool] = useState<string | null>(null);
+  const name = typedName ?? prefill?.name ?? "";
+  const email = typedEmail ?? prefill?.email ?? "";
+  const school = typedSchool ?? known?.school ?? prefill?.school ?? "";
+  const [students, setStudents] = useState(known ? String(known.students) : "");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<Errors>({});
@@ -39,13 +57,17 @@ export function TalkToUs() {
     setFailure("");
     if (Object.keys(next).length) return;
     setBusy(true);
+    // What the page knows rides after what the person wrote.
+    const body = [message.trim(), known?.context ?? ""]
+      .filter(Boolean)
+      .join("\n\n");
     try {
       await sendInquiry({
         name: name.trim(),
         email: email.trim(),
         school: school.trim(),
         ...(count ? { students: count } : {}),
-        ...(message.trim() ? { message: message.trim() } : {}),
+        ...(body ? { message: body } : {}),
         ...(website ? { website } : {}),
       });
       setSent(email.trim());
@@ -60,10 +82,9 @@ export function TalkToUs() {
   return (
     <div className={styles.talk}>
       <div className={styles.stage}>
-        <form
+        <Form
           className={styles.form}
           onSubmit={(event) => void submit(event)}
-          noValidate
           aria-hidden={sent ? true : undefined}
           inert={sent ? true : undefined}
           data-hidden={sent ? true : undefined}
@@ -87,42 +108,39 @@ export function TalkToUs() {
               error={errors.email}
             />
           </div>
-          <div className={styles.pair}>
-            <TextField
-              label="School"
-              autoComplete="organization"
-              value={school}
-              onChange={(event) => setSchool(event.target.value)}
-              maxLength={200}
-              error={errors.school}
-            />
-            <TextField
-              label="Students (about)"
-              inputMode="numeric"
-              value={students}
-              onChange={(event) => setStudents(event.target.value)}
-              maxLength={9}
-              error={errors.students}
-            />
-          </div>
+          {!known && (
+            <div className={styles.pair}>
+              <TextField
+                label="School or organization"
+                autoComplete="organization"
+                value={school}
+                onChange={(event) => setSchool(event.target.value)}
+                maxLength={200}
+                error={errors.school}
+              />
+              <TextField
+                label="Approximate number of students"
+                inputMode="numeric"
+                placeholder="e.g. 120"
+                value={students}
+                onChange={(event) => setStudents(event.target.value)}
+                maxLength={9}
+                error={errors.students}
+              />
+            </div>
+          )}
           <TextArea
-            label="Anything we should know"
+            label="What you’d like to talk about (optional)"
             value={message}
             onChange={(event) => setMessage(event.target.value)}
-            maxLength={MESSAGE_LIMIT}
+            maxLength={
+              known ? MESSAGE_LIMIT - known.context.length - 2 : MESSAGE_LIMIT
+            }
             rows={4}
           />
           {/* Left empty by people; a form filler that completes it is
               thanked and nothing is sent. */}
-          <input
-            className={styles.trap}
-            name="website"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-            value={website}
-            onChange={(event) => setWebsite(event.target.value)}
-          />
+          <Honeypot value={website} onChange={setWebsite} />
           <div className={styles.send}>
             <Button
               type="submit"
@@ -135,7 +153,7 @@ export function TalkToUs() {
               {failure}
             </p>
           </div>
-        </form>
+        </Form>
         {sent && (
           <div className={styles.sent} role="status">
             <h3>Thank you.</h3>

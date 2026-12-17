@@ -2,13 +2,12 @@
  * Adult practice in real browsers, on the real API in accounts mode and a real
  * database (docs/families.md, step 2). Everyone here is synthetic.
  *
- *   1. A teacher at a licensed school opens the place switcher from their
- *      school, starts their own practice where they choose to begin, and goes
- *      straight into practice. `/` then returns to their own record, which is
+ *   1. A teacher at a licensed school starts their own practice in place on
+ *      their account page (IA v2), and goes straight into practice. `/` then returns to their own record, which is
  *      the record a teacher reads, pointed at themselves. Back, Forward and
  *      reload keep each screen, and the switcher goes both ways.
- *   2. A parent whose child has access starts their own practice from their
- *      family's class and switches back to the class, where the child is.
+ *   2. A parent whose child has access starts their own practice in their
+ *      family's Settings and switches back to the family, where the child is.
  *   3. An adult with neither has no such place, and `/me/start` goes home.
  *
  * Chromium at 1280 and 390 in light and dark, WebKit at 390. Screenshots of the
@@ -18,6 +17,7 @@
  *     AMP_TEST_DATABASE_URL=... npx tsx scripts/verify-adult-practice-ui.ts [--port 4434]
  */
 import { mkdir, writeFile } from "node:fs/promises";
+import { CANCELLED_BY_NAVIGATION } from "./lib/cancelled-by-navigation";
 import { randomBytes, randomUUID } from "node:crypto";
 import pg from "pg";
 import {
@@ -45,6 +45,8 @@ import { probe, settle, shellRecord, shiftRecorder } from "./app-shell-probe";
 import { migrate } from "./migrate";
 import { schoolAdmin } from "./school-admin";
 import { assertTestDatabaseTarget } from "./test-database-preflight";
+import { todayTitle } from "./today-title";
+import { openHome } from "./launcher";
 
 const chromium = secureChromium(rawChromium);
 const argument = (name: string) => {
@@ -54,7 +56,7 @@ const argument = (name: string) => {
 const webPort = Number(argument("--port") ?? 4434);
 const apiPort = webPort + 1;
 const origin = `http://127.0.0.1:${webPort}`;
-const committed = "docs/reviews/adult-practice";
+const committed = process.env.AMP_UI_REVIEW ?? "docs/reviews/adult-practice";
 const scratch = "artifacts/adult-practice";
 await mkdir(committed, { recursive: true });
 await mkdir(scratch, { recursive: true });
@@ -96,7 +98,8 @@ await registerSchoolRoutes(app, {
 });
 await app.listen({ host: "127.0.0.1", port: apiPort });
 const vite = await createServer({
-  cacheDir: "node_modules/.vite-adult-practice",
+  cacheDir:
+    process.env.AMP_VITE_CACHE_DIR ?? "node_modules/.vite-adult-practice",
   server: {
     host: "127.0.0.1",
     port: webPort,
@@ -115,13 +118,12 @@ const DAY = 86_400_000;
 const day = (offset: number) =>
   new Date(Date.now() + offset * DAY).toISOString().slice(0, 10);
 const last: { page: Page | null } = { page: null };
-const CANCELLED_BY_NAVIGATION = /due to access control checks/;
 
 async function signUp(page: Page, email: string, name: string) {
   const fallback = page.getByRole("button", {
     name: "Use a password instead",
   });
-  const password = page.getByLabel("AMP password");
+  const password = page.getByLabel("Password", { exact: true });
   await Promise.race([
     fallback.waitFor({ timeout: 20_000 }),
     password.waitFor({ timeout: 20_000 }),
@@ -130,7 +132,7 @@ async function signUp(page: Page, email: string, name: string) {
   await page.getByLabel("Email").fill(email);
   await password.fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
-  await page.waitForURL(/\/account\/ready|\/try|\/start|\/school/);
+  await page.waitForURL(/\/account\/ready|\/start|\/school/);
   const account = await accountOf(page.context());
   await db.query(
     'UPDATE amp_auth_users SET name=$2,"emailVerified"=true WHERE id=$1',
@@ -176,7 +178,26 @@ async function shot(
 async function measured(page: Page, label: string) {
   await settle(page, 300);
   const geometry = await probe(page);
-  check(`${label} overflow`, geometry.overflow === 0, geometry.overflow);
+  check(
+    `${label} overflow`,
+    geometry.overflow === 0,
+    geometry.overflow === 0
+      ? 0
+      : {
+          by: geometry.overflow,
+          // What sticks out past the viewport, innermost first.
+          wide: await page.evaluate(() =>
+            [...document.querySelectorAll("body *")]
+              .filter((el) => el.getBoundingClientRect().right > innerWidth + 1)
+              .reverse()
+              .slice(0, 4)
+              .map(
+                (el) =>
+                  `${el.tagName.toLowerCase()}.${(el.className || "").toString().slice(0, 40)} ${Math.round(el.getBoundingClientRect().right)} "${(el.textContent ?? "").trim().slice(0, 30)}"`,
+              ),
+          ),
+        },
+  );
   check(
     `${label} targets`,
     geometry.smallTargets.length === 0,
@@ -215,7 +236,7 @@ const menuButton = (page: Page) =>
     .getByRole("button", { name: "Open AMP menu" })
     .filter({ visible: true })
     .first();
-/** Opens the switcher where this screen keeps it: a drawer, or the rail. */
+/** Opens the switcher where this screen keeps it: the shared drawer. */
 async function openSwitcher(page: Page, from: string, drawer: boolean) {
   if (drawer) {
     await menuButton(page).click();
@@ -235,7 +256,14 @@ async function choose(
   menu: ReturnType<Page["getByRole"]>,
   name: RegExp,
 ) {
-  await menu.getByRole("menuitem", { name }).click();
+  await menu
+    .getByRole("menuitem", { name })
+    .filter({
+      has: page.locator(
+        '[data-place="home"], [data-place="me"], [data-place^="school:"], [data-place^="class:"]',
+      ),
+    })
+    .click();
   await menu.waitFor({ state: "detached" });
 }
 /** A practice problem on screen: the normal loop, unchanged. */
@@ -384,45 +412,36 @@ async function teacherStarts(
     accountId: account,
     classId: klass.id,
   });
+  // The school's root opens a teacher's one class on its Today (never a
+  // list of one). Wait for that settled screen before testing another
+  // navigation, including the remembered `/`.
+  async function schoolReady() {
+    await page.waitForURL(
+      `${origin}/school/${org.id}/classes/${klass.id}/today`,
+    );
+    await todayTitle(page);
+  }
 
-  // `/` opens their school; its switcher offers their own practice.
-  await page.goto(`${origin}/`);
-  await page.waitForURL(new RegExp(`/school/${org.id}`));
-  await page.getByRole("heading", { level: 1 }).first().waitFor();
-  const fromSchool = await openSwitcher(page, school, width < 1024);
-  const items = await fromSchool.getByRole("menuitem").allInnerTexts();
-  check(
-    `${label} the switcher offers their own practice`,
-    items.some((item) => /Start my own practice/.test(item)) &&
-      items.some((item) => item.includes(school)),
-    items,
-  );
-  await measured(page, `${label} school switcher`);
+  // `/` opens their school.
+  await openHome(page, origin);
+  await schoolReady();
+  // Their own practice is on their account page (IA v2 §4): started in
+  // place, then Practice. No place switcher entry, no page of its own.
+  await page.goto(`${origin}/account`);
+  const startOwn = page.locator("[data-start-own-practice]");
+  await startOwn.waitFor();
+  check(`${label} the account offers their own practice`, true);
+  await measured(page, `${label} account`);
   await shot(page, "switcher-start", width, theme, engine);
-  await choose(page, fromSchool, /Start my own practice/);
-  await heading(page, "Where do you want to begin?");
-  check(`${label} start has a URL`, path(page) === "/me/start", path(page));
-  const start = page.getByRole("button", { name: "Start practicing" });
-  check(`${label} start waits for a choice`, await start.isDisabled());
-  await measured(page, `${label} start`);
-  await page.getByRole("radio", { name: /^Algebra Linear/ }).click();
-  await shot(page, "start", width, theme, engine);
-  // Reload keeps the screen; Back returns to the school.
-  await page.reload();
-  await heading(page, "Where do you want to begin?");
-  await page.getByRole("radio", { name: /^Algebra Linear/ }).click();
-  const box = await start.boundingBox();
-  await start.click();
-  const after = await start.boundingBox().catch(() => null);
-  check(
-    `${label} the button holds still while starting`,
-    !after || (after.x === box!.x && after.y === box!.y),
-    { box, after },
-  );
+  await startOwn.click();
+  await page
+    .locator("[data-own-practice]")
+    .getByRole("button", { name: "Practice", exact: true })
+    .click();
   await practicing(page);
   check(
     `${label} straight into practice`,
-    path(page) === "/practice",
+    /^\/practice\/[^/]+$/.test(path(page)),
     path(page),
   );
   await settle(page, 600);
@@ -435,7 +454,7 @@ async function teacherStarts(
   check(
     `${label} the drawer names their own practice`,
     // The drawer's kicker is set in capitals, which innerText reflects.
-    /Your own practice/i.test(drawerText) && /Dana Okafor/.test(drawerText),
+    /^Practice$/im.test(drawerText) && /Dana Okafor/.test(drawerText),
     drawerText.slice(0, 400),
   );
   // Their levels are always on their record (`/me`), never a toggle here.
@@ -449,6 +468,21 @@ async function teacherStarts(
     !/See plans|Manage learners|Add learner/.test(drawerText),
     drawerText,
   );
+  // Their own practice's menu resets their level: its one confirmation,
+  // said to them. (A child's own menu has none: the parent resets it in
+  // the child's settings.)
+  await drawer
+    .getByRole("button", { name: "Reset practice level", exact: true })
+    .click();
+  const reset = page.getByRole("dialog", { name: "Reset practice level?" });
+  await reset.waitFor();
+  check(
+    `${label} the menu's reset says what stays, to them`,
+    (await reset.innerText()).includes("Your XP and skill history stay."),
+    await reset.innerText(),
+  );
+  await reset.getByRole("button", { name: "Cancel", exact: true }).click();
+  await reset.waitFor({ state: "hidden" });
   await page.keyboard.press("Escape");
 
   // Their own record is home.
@@ -459,19 +493,46 @@ async function teacherStarts(
     )
   ).rows[0].id as string;
   await history(context, learnerId);
-  await page.goto(`${origin}/`);
+  await openHome(page, origin);
   await page.waitForURL(`${origin}/me`);
-  await heading(page, "Dana Okafor");
+  // Their record is titled by what it shows; the place is named for them
+  // in the app bar and the switcher.
+  await heading(page, "Where you are");
   const record = await page.locator("main").innerText();
   check(
     `${label} the record is a teacher's record of themselves`,
+    // Their levels, this week's time (its days and weeks at /me/time),
+    // what they have shown on their own, and their work.
     /Where you are/.test(record) &&
-      /Time, last 12 weeks/.test(record) &&
-      /Time by day and skill/.test(record) &&
-      /Objectives gained/.test(record) &&
-      /Recent work/.test(record) &&
-      /Began at Algebra/.test(record),
+      /This week/.test(record) &&
+      /Skills shown on their own/.test(record) &&
+      /Recent work/.test(record),
     record.slice(0, 600),
+  );
+  // Beside the title, Practice at a level and the progress report are one
+  // control pair: the same quiet action, size and weight.
+  const pair = await page.evaluate(() => {
+    const level = document.querySelector<HTMLElement>("[data-at-a-level]");
+    const report = [
+      ...document.querySelectorAll<HTMLElement>("main button"),
+    ].find((button) => /Progress report/.test(button.textContent ?? ""));
+    const look = (el: HTMLElement) => {
+      const style = getComputedStyle(el);
+      return {
+        size: style.fontSize,
+        weight: style.fontWeight,
+        color: style.color,
+        background: style.backgroundColor,
+        radius: style.borderRadius,
+        height: Math.round(el.getBoundingClientRect().height),
+      };
+    };
+    return level && report ? [look(level), look(report)] : null;
+  });
+  check(
+    `${label} Practice at a level and Progress report are one control pair`,
+    !!pair && JSON.stringify(pair[0]) === JSON.stringify(pair[1]),
+    pair,
   );
   await measured(page, `${label} record`);
   await shot(page, "record", width, theme, engine);
@@ -484,40 +545,47 @@ async function teacherStarts(
     .click();
   await practicing(page);
   await page.goBack();
-  await heading(page, "Dana Okafor");
+  await heading(page, "Where you are");
   check(`${label} Back reopens the record`, path(page) === "/me", path(page));
   await page.goForward();
   await practicing(page);
   await page.reload();
   await practicing(page);
-  check(`${label} reload keeps practice`, path(page) === "/practice");
+  check(
+    `${label} reload keeps practice`,
+    /^\/practice\/[^/]+$/.test(path(page)),
+  );
   await page.goto(`${origin}/me`);
-  await heading(page, "Dana Okafor");
+  await heading(page, "Where you are");
   await page.reload();
-  await heading(page, "Dana Okafor");
+  await heading(page, "Where you are");
 
   // The switcher goes both ways, and `/` follows where they last were.
   // Their own place is on the app frame: its switcher is in the drawer at
   // every width.
-  const fromOwn = await openSwitcher(page, "My practice", true);
+  // Their own place is named for them in the switcher.
+  const fromOwn = await openSwitcher(page, "Dana Okafor", true);
   const ownItems = await fromOwn.getByRole("menuitem").allInnerTexts();
   check(
     `${label} their own place is named for them`,
     ownItems.some(
-      (item) => /My practice/.test(item) && /Dana Okafor/.test(item),
+      (item) =>
+        /Dana Okafor/.test(item) && /Levels, practice and workbooks/.test(item),
     ),
     ownItems,
   );
   await measured(page, `${label} own switcher`);
   await shot(page, "switcher", width, theme, engine);
-  await choose(page, fromOwn, new RegExp(school));
-  await page.waitForURL(new RegExp(`/school/${org.id}`));
-  await page.goto(`${origin}/`);
-  await page.waitForURL(new RegExp(`/school/${org.id}`));
-  const back = await openSwitcher(page, school, width < 1024);
-  await choose(page, back, /My practice/);
-  await heading(page, "Dana Okafor");
-  await page.goto(`${origin}/`);
+  // A teacher's one class, without the school's overview, is the school's
+  // entry: that class (schools/opening.ts).
+  await choose(page, fromOwn, /Grade 8 Math/);
+  await schoolReady();
+  await openHome(page, origin);
+  await schoolReady();
+  const back = await openSwitcher(page, "Grade 8 Math", true);
+  await choose(page, back, /Dana Okafor/);
+  await heading(page, "Where you are");
+  await openHome(page, origin);
   await page.waitForURL(`${origin}/me`);
   check(`${label} no uncaught errors`, errors.length === 0, errors);
   await context.close();
@@ -549,42 +617,42 @@ async function parentStarts(
     "INSERT INTO amp_grants(id,learner_id,channel,external_order_id,status,starts_at,ends_at) VALUES($1,$2,'stripe',$1,'active',now()-interval '1 day',now()+interval '300 days')",
     [`fixture-${child.id}`, child.id],
   );
-  // The family's side is its class (docs/families.md), which the parent
-  // teaches; their own practice sits beside it in the switcher.
-  const family = (
-    await db.query(
-      "SELECT c.name FROM amp_families f JOIN amp_classes c ON c.id=f.class_id WHERE f.account_id=$1",
-      [account],
-    )
-  ).rows[0].name as string;
-  const inClass = /\/school\/[^/]+\/classes\/[^/]+\/today$/;
-  await page.goto(`${origin}/`);
+  // The family's side is the Family space, at its own address; their own
+  // practice sits beside it in the switcher. A family without a chosen name
+  // is the reader's own: "Your family" (features/spaces/places.ts).
+  const family = "Your family";
+  const inClass = /\/family\/[0-9a-f-]{36}$/;
+  await openHome(page, origin);
   await page.waitForURL(inClass);
-  await heading(page, /^Good (morning|afternoon|evening)/);
-  const fromHome = await openSwitcher(page, family, width < 1024);
-  const items = await fromHome.getByRole("menuitem").allInnerTexts();
-  check(
-    `${label} the family switcher offers their own practice`,
-    /Rowan/.test(items[0] ?? "") &&
-      /Start my own practice/.test(items[1] ?? ""),
-    items,
-  );
-  await measured(page, `${label} family switcher`);
+  await todayTitle(page);
+  // A parent's own practice is in their family's Settings › People
+  // (IA v2 §3.3): started in place, then Practice.
+  await page.goto(`${origin}${path(page)}/settings`);
+  const startOwn = page.locator("[data-start-own-practice]");
+  await startOwn.waitFor();
+  await measured(page, `${label} family settings`);
   await shot(page, "family-switcher", width, theme);
-  await choose(page, fromHome, /Start my own practice/);
-  await heading(page, "Where do you want to begin?");
-  await page.getByRole("radio", { name: /^Geometry/ }).click();
-  await page.getByRole("button", { name: "Start practicing" }).click();
+  await startOwn.click();
+  await page
+    .locator("[data-own-practice]")
+    .getByRole("button", { name: "Practice", exact: true })
+    .click();
   await practicing(page);
-  // Back to the family: its class, with the child in it.
-  const fromOwn = await openSwitcher(page, "My practice", true);
-  await choose(page, fromOwn, new RegExp(family));
+  // Back to the family: its class, with the child in it. The parent's own
+  // practice is a member's activity inside the family (IA v2 §3.3), so the
+  // switcher already names the family; the menu's first link is its Today.
+  await menuButton(page).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("link", { name: family, exact: true })
+    .first()
+    .click();
   await page.waitForURL(inClass);
-  await heading(page, /^Good (morning|afternoon|evening)/);
+  await todayTitle(page);
   check(
-    `${label} the family side is the child's class`,
+    `${label} the family side has the child`,
     (await page
-      .getByRole("button", { name: "Let Rowan practice here" })
+      .getByRole("button", { name: "Practice with Rowan" })
       .count()) === 1,
   );
   // A device with nothing remembered opens the family's class, even when the
@@ -594,9 +662,9 @@ async function parentStarts(
     [account],
   );
   await page.evaluate(() => localStorage.clear());
-  await page.goto(`${origin}/`);
+  await openHome(page, origin);
   await page.waitForURL(inClass);
-  await heading(page, /^Good (morning|afternoon|evening)/);
+  await todayTitle(page);
   check(
     `${label} a new device stays on the family side`,
     inClass.test(path(page)),
@@ -605,7 +673,9 @@ async function parentStarts(
   await context.close();
 }
 
-/** Neither teaching nor a parent with access: no place of their own. */
+/** Neither teaching nor a parent: every account may start its own practice
+ * ("I'm learning for myself"; account/repository adultPractice.eligible), so
+ * /me/start opens and /me leads there. */
 async function nobody(browser: Browser) {
   const context = await newContext(browser, 1280, "light");
   const page = await context.newPage();
@@ -618,18 +688,18 @@ async function nobody(browser: Browser) {
     "Quinn",
   );
   await page.goto(`${origin}/me/start`);
-  await page.waitForURL((at) => !at.pathname.startsWith("/me"));
-  check("no place, /me/start goes home", !path(page).startsWith("/me"));
+  await heading(page, "What year were you born?");
+  check("no place yet, /me/start opens", path(page) === "/me/start");
   await page.goto(`${origin}/me`);
-  await page.waitForURL((at) => !at.pathname.startsWith("/me"));
-  check("no place, /me goes home", !path(page).startsWith("/me"));
+  await page.waitForURL((at) => at.pathname === "/me/start");
+  check("no place yet, /me starts", path(page) === "/me/start");
   await context.close();
 }
 
 try {
   const browser = await chromium.launch();
   await nobody(browser);
-  for (const width of [1280, 390])
+  for (const width of [1280, 390, 320])
     for (const theme of ["light", "dark"] as const)
       await teacherStarts(browser, "chromium", width, theme);
   await parentStarts(browser, 1280, "light");

@@ -1,29 +1,40 @@
+import {
+  focusFilter,
+  type PracticeFilter,
+} from "../features/practice/curriculum-filter";
+import { requestFetch } from "../lib/request-transport";
 import { PracticeControls } from "../features/practice/PracticeControls";
-import { StudentSignOut } from "../features/practice/StudentSignOut";
+import { ResetPracticeLevel } from "../features/practice/ResetPracticeLevel";
+import type { PracticeSettings } from "../../learning/practice-settings";
 import {
   practiceSettingsOptions,
   usePracticeAdjustment,
   type PracticeIntent,
 } from "../features/practice/practice-settings";
+import type { ShownLook } from "../../learning/look";
+import { useLook } from "../features/practice/look";
 import { NavigationDrawer } from "../features/navigation/NavigationDrawer";
+import { useStudentStream } from "../features/live/RaiseHandSlot";
 import { closeShellDrawer, useShellDrawerSettings } from "../lib/shell-slots";
+import { learnerFrontierOptions } from "../lib/learning-view";
+import { forSession, useSessionOrNull } from "../lib/session";
 import { createPortal } from "react-dom";
 import { withProblemHints, type HintedProblem } from "../lib/problem-hints";
+import { withMoneyArt } from "../scene/money-art";
 import type { ProblemHint } from "../../math/contracts";
-import {
-  refreshMe,
-  sessionOptions,
-  queryClient,
-  meOptions,
-  meKey,
-} from "../lib/query";
+import { refreshMe, queryClient, meOptions, meKey } from "../lib/query";
 import type { Step } from "../../math/scene/timeline";
 import { useQuery } from "@tanstack/react-query";
+import { secondParentChild } from "../features/second-parent/api";
+import { practiceFocus, practicePath } from "../features/spaces/identity";
+import { useLearnerChoice } from "../features/spaces/learner-choice";
+import { ListboxDisclosure } from "../ui/Listbox";
+import { ChildOverview } from "../features/second-parent/ChildOverview";
 import {
   useFamilyCache,
   setNativeFamilySnapshot,
   familyRevision,
-  clearFamilyAccount,
+  familySnapshot,
 } from "../lib/family-cache";
 import {
   claimInitialConsentChallenge,
@@ -36,17 +47,21 @@ import { useLoggedError, requestMessage } from "../feedback";
 import { Toast } from "../ui/Toast";
 import { AccountSessionChanged } from "../lib/account-session";
 import { loadFrontier } from "../lib/frontier-load";
+import { FILM_CAPABILITY } from "../../content/lesson-film-schema";
 import { noteActiveProblem } from "../lib/student-activity";
-import { Navigate } from "@tanstack/react-router";
+import { forgetHelp, helpUsedBefore, noteHelp } from "../lib/help-events";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
+import { buttonClass } from "../ui/Button";
+import { closeTo } from "../lib/return-to";
+import { ROOT } from "../nav/root";
 import { signedOut as reportSignedOut } from "../lib/app-recovery";
 import { useAppRoute } from "../app-routes";
-import { Select } from "../PremiumControls";
 import { PrintMathText, printMathStyles } from "../../content/PrintMathText";
 import { ReferenceLesson } from "../../content/ReferenceLesson";
 import { nativeRuntime } from "../native-runtime";
 import { ALREADY_REPORTED, noteAllowed } from "../../feedback/problem-flags";
 import { NativeFamily } from "../NativeGate";
-import { learningRequest, learningCatalog } from "../learning-transport";
+import { learningRequest, learningCatalogOptions } from "../learning-transport";
 import {
   batchWithCapabilityFallback,
   clientResponseCapabilities,
@@ -55,18 +70,16 @@ import {
 import { ParentConsentCenter } from "../ParentConsentCenter";
 import { takeConsentChallenge, type ConsentChallenge } from "../consent-link";
 import { ProgressWorkspace, type ProgressView } from "../ProgressWorkspace";
-import { AnnualPurchase } from "../AnnualPurchase";
-import { FundingPurchaseCenter } from "../FundingPurchaseCenter";
 import {
-  capturePurchaseReturn,
+  progressKey,
+  progressPath,
+  shownProgress,
+  useProgressView,
+} from "./progress-view";
+import {
   clearPurchaseReturn,
   clearOwnedPurchaseReturn,
-  readOwnedPurchaseReturn,
-  rememberOwnedPurchaseReturn,
-  parsePurchaseReturn,
-  type PurchaseReturn,
 } from "../purchase-return";
-import { FamilyCenter } from "../FamilyCenter";
 import type { FamilySummary } from "../../family/contracts";
 import { preferredBookForProblem } from "../../books/selection";
 import { BookReader } from "../BookReader";
@@ -75,16 +88,26 @@ import { readerCapabilities } from "../../books/capabilities";
 import type { BookSummary } from "../../books/catalog";
 import type { FractionBook } from "../../../books/fraction-field-guide/schema";
 import { brand } from "../../brand";
-import React, { useEffect, useLayoutEffect, useState, useRef } from "react";
+import React, {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useRef,
+} from "react";
 import {
   figureCapabilities,
   type PublicProblem,
   type TemplateMetadata,
 } from "../../math/contracts";
 import type { Learner, Outcome } from "../../server/repository";
+import type { ExplainAnswer } from "../../ai/explain/contracts";
 import type { ProgressSnapshot } from "../../server/progress";
 import type { Lesson } from "../../content/lessons";
 import { AnswerFeedback } from "../features/practice/AnswerFeedback";
+import { Celebration } from "../features/practice/celebration/Celebration";
+import { ProblemGrade } from "../features/practice/ProblemGrade";
 import { PracticeWorkspace, usePracticeViewport } from "../PracticeWorkspace";
 import {
   signIn,
@@ -101,21 +124,57 @@ import "../theme.css";
 import "../premium-controls.css";
 import "../app-shell.css";
 import { BirthYearPrompt } from "../BirthYearPrompt";
-import { ChooseHowToPay } from "../ChooseHowToPay";
-import { chosenPlan, storedTrial } from "../lib/pending-trial";
+
 import type { Me } from "../../account/contracts";
 import { LoadingScreen } from "../ui/LoadingScreen";
 import { Loading } from "../ui/Loading";
 import { Menu, MenuItem } from "../ui/Menu";
 import { LandingView } from "../lib/LandingView";
-import { useLearnerStore } from "../learner-store";
+import { track, trackOnce } from "../lib/analytics";
+import {
+  countingToFirstResult,
+  FIRST_RESULT_ANSWERS,
+  firstResultDue,
+  firstResultViewer,
+  loadResultSheets,
+  useCheckpointSheet,
+  useFirstResultSheet,
+} from "../features/level/first-result";
+import { checkpointAt, type Checkpoint } from "../../learning/checkpoints";
+import { canMakeWorkbook } from "../features/workbooks/model";
+import {
+  currentLearner,
+  selectLearner,
+  useCurrentLearner,
+} from "../learner-store";
+import {
+  addressedIdentityNow,
+  useAddressedIdentity,
+} from "../features/spaces/useAddressed";
 import { calculatorAllowed } from "../../math/calculator";
 import { gradeNumber } from "../../learning/frontier";
 import type { GradeBand } from "../../curriculum/types";
-import { LessonIndex } from "../LessonIndex";
+import { LessonsUnavailable } from "../LessonsUnavailable";
 import { Home, type FrontierMap } from "../Home";
+import { practicingAsAdult } from "../lib/adult-learner";
+import { freeLeft } from "../lib/free-allowance";
+import { FREE_ONLINE_PROBLEMS } from "../../learning/free-allowance";
+import {
+  AllowancePause,
+  type HandedPause,
+} from "../features/continue/AllowancePause";
+import { learnerOrigin } from "../features/pay/address";
+import { takeDeviceBack } from "../lib/family-practice-history";
+import { handedChildPage } from "../lib/student-device";
+import { StudentWaiting } from "../features/practice/StudentWaiting";
+import {
+  LessonDownloadMenu,
+  LessonPause,
+  useLessonPrint,
+} from "../features/lessons/LessonPrint";
 import { strandNames } from "../BirthYearPrompt";
 import type { ProblemLessonView } from "../../content/problem-lessons";
+import { logAhead } from "../lib/ahead";
 class HttpError extends Error {
   constructor(
     public status: number,
@@ -129,9 +188,17 @@ class HttpError extends Error {
     return this.message;
   }
 }
+/** The learner's free problems are used (402 from a batch, answer or skip). */
+const allowanceEnded = (error: unknown) =>
+  error instanceof HttpError &&
+  error.status === 402 &&
+  error.message === "free-allowance-complete";
 type Catalog = {
   templates: TemplateMetadata[];
   lessons: Lesson[];
+  /** Lessons this server has no PDFs for (src/server/publications.ts). An
+   * older server leaves it out; its lessons all have them. */
+  unpublishedLessons?: string[];
   skills: {
     id: string;
     title: string;
@@ -177,33 +244,100 @@ addEventListener(
   },
   true,
 );
-let initialPurchaseReturn = nativeRuntime ? null : capturePurchaseReturn();
 if (nativeRuntime) clearInitialConsentChallenge();
 // Leaving Family lands on "/", which mounts this screen anew: the focus owed
 // to the menu button outlives the screen that asked for it.
 const nativeFamilyReturn = { current: false };
-const progressReturn = { current: { identity: "", href: "/progress" } };
-export function LegacyApp() {
-  const session = useQuery(sessionOptions);
-  if (session.isPending) return <LoadingScreen />;
-  if (session.error)
-    return (
-      <LoadingScreen
-        error="Sign-in could not be checked. Try again."
-        retry={() => void session.refetch()}
-      />
-    );
-  // Account changes reset all private screen state together. A resolved session
-  // is an input to the screen, not a second state machine that catches up later.
+// A failed catalog, as the toast names it outside Lessons (which says so in
+// place, beside Try again).
+const catalogUnavailable =
+  "Lesson and skill details didn’t load. Check your connection, then reload the page.";
+/** Where each learner left each book, for this page's life: leaving a book
+ * goes to Pathways, which unmounts this screen, and a later visit (Back,
+ * Forward, a link) reopens the book at the same frame. */
+const readerPositions: Record<string, number> = {};
+
+/**
+ * Whose practice LegacyApp's screens are, derived (never chosen here): the
+ * learner the address names (features/spaces/identity.ts), else the
+ * account's current learner (learner-store.ts) while it is live and may
+ * learn, else the family's first child that may, its first child, then the
+ * adult's own (an adult on their own, with no choice yet, learns as
+ * themselves and never meets family setup). Pure: render and work that
+ * finishes later read the same answer from the same sources.
+ */
+function practiceLearner(
+  summary: FamilySummary | null,
+  named: string | null | undefined,
+  chosen: string | null,
+) {
+  const learners = summary?.learners.filter((entry) => !entry.deletedAt) ?? [];
+  const allowed =
+    summary?.consent.status === "active" ||
+    summary?.consent.status === "development";
+  // Each learner says whether it may learn: an unnamed child and an adult's
+  // own learner may before any family consent.
+  const may = (entry: (typeof learners)[number]) =>
+    entry.learningAllowed ?? allowed;
+  const children = learners.filter((entry) => !entry.adult);
+  const choice = learners.find((entry) => entry.id === chosen);
   return (
-    <LegacyScreen
-      key={session.data?.accountId ?? "guest"}
-      session={session.data ?? null}
-    />
+    (named
+      ? learners.find((entry) => entry.id === named)
+      : choice && may(choice)
+        ? choice
+        : children.find(may)) ??
+    children[0] ??
+    learners.find((entry) => entry.adult && !entry.simulation) ??
+    null
   );
 }
-function LegacyScreen({ session }: { session: AuthSession | null }) {
+
+/** The pause's offer on a parent's device handed to their child: the
+ * child's page, and the device taken back on the way to it. */
+function handedPause(
+  student: boolean,
+  learnerId: string,
+): HandedPause | undefined {
+  const childPage = student ? handedChildPage(learnerId) : null;
+  return childPage ? { childPage, takeBack: takeDeviceBack } : undefined;
+}
+/* The first result and the checkpoints, over practice: their own chunk
+   (features/level/first-result.ts `loadResultSheets`). */
+const FirstResult = lazy(() =>
+  loadResultSheets().then((sheets) => ({ default: sheets.FirstResult })),
+);
+const CheckpointResult = lazy(() =>
+  loadResultSheets().then((sheets) => ({ default: sheets.CheckpointResult })),
+);
+
+export function LegacyApp() {
+  // Its route made sure of the session first (app/router.tsx appScreen); a
+  // failed read is that route's error screen.
+  const session = useSessionOrNull();
+  const idle = useRouterState({ select: (state) => state.status === "idle" });
+  const shownAccount = useRef<string | null>(null);
+  // Account changes reset all private screen state together. A resolved session
+  // is an input to the screen, not a second state machine that catches up later.
+  // While another screen loads (Back from a child's practice ends their
+  // session on the way), the screen on view keeps its account: it is leaving,
+  // so it never starts again, blank, for the next one (as useAppRoute keeps
+  // its address).
+  const account = session?.accountId ?? "guest";
+  if (idle) shownAccount.current = account;
+  const shown = shownAccount.current ?? account;
+  return <LegacyScreen key={shown} owner={shown === "guest" ? null : shown} />;
+}
+function LegacyScreen({ owner }: { owner: string | null }) {
+  // One account's screen (keyed by it above). While it leaves (another
+  // account's session arrived with the screen that replaces it), it stays
+  // that account's: nothing on it redraws for the next one.
+  const live = useSessionOrNull();
+  const own = useRef(live);
+  if ((live?.accountId ?? null) === owner) own.current = live;
+  const session = own.current;
   const route = useAppRoute();
+  const router = useRouter();
   const { navigate } = route;
   // A school student's account id says so from the first render, before `/me`
   // answers with `account.kind`, so no family or purchase screen ever mounts.
@@ -214,8 +348,10 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     setFamilyMenuOpen(false);
   }, [route.location.pathname]);
   const familyOpen = route.familyOpen && !student;
+  // Leaving the family centre is a close (lib/return-to.ts): Back to where
+  // it was opened, else the root, which resolves to the account's place.
   const setFamilyOpen = (open: boolean) =>
-    navigate(open ? "/family/learners" : "/");
+    open ? navigate("/family/learners") : closeTo(router, ROOT);
   const consentOpen = route.consentOpen && !student;
   const setConsentOpen = (open: boolean) => {
     if (open) navigate("/consent");
@@ -225,33 +361,33 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     if (view) navigate(`/purchase/${view}`);
   };
   const familySection = route.familySection;
+  // A section of the family centre is its view, not something opened over
+  // it: switching replaces the entry, so closing the centre goes Back to
+  // where it was opened, never to the previous section.
   const setFamilySection = (section: typeof familySection) =>
-    navigate(`/family/${section}`);
+    navigate(`/family/${section}`, { replace: true });
   const tab = route.tab;
   const setTab = (tab: "practice" | "library" | "progress") =>
     navigate(
-      tab === "library"
-        ? "/lessons"
-        : tab === "progress"
-          ? progressReturn.current.href
-          : "/",
+      tab === "library" ? "/lessons" : tab === "progress" ? "/progress" : "/",
     );
   const exploring = route.exploring;
-  const setExploring = (value: boolean) => navigate(value ? "/" : "/practice");
+  const setExploring = (value: boolean) =>
+    navigate(value ? "/" : practiceHref());
   const token = session?.token ?? null;
   const accountId = session?.accountId ?? null;
   const [catalog, setCatalog] = useState<Catalog | null>(null);
-  // A failed first load. Unlike `error`, dismissing the message does not
+  // A failed family load. Unlike `error`, dismissing the message does not
   // clear it, so the screen never falls back to an endless loading frame.
   const [loadFailed, setLoadFailed] = useState(false);
+  // The catalog's own failure, which a family load never clears: Lessons
+  // says so in place and offers Try again; only an arriving catalog ends it.
+  const [catalogFailed, setCatalogFailed] = useState(false);
   const familySummary = useFamilyCache(accountId);
   const setFamilySummary = (summary: FamilySummary | null) =>
     setNativeFamilySnapshot(accountRef.current, summary);
   const learners =
     familySummary?.learners.filter((entry) => !entry.deletedAt) ?? [];
-  // The family's learners. The adult's own learner practices here too, but it
-  // is its own place: chosen through the place switcher, never listed here.
-  const childLearners = learners.filter((entry) => !entry.adult);
   const readingLesson =
     route.parts[0] === "lessons" && route.parts[1]
       ? (catalog?.lessons.find((entry) => entry.id === route.parts[1]) ?? null)
@@ -261,55 +397,55 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
   };
   // The current learner is global state shared by every screen (see
   // learner-store.ts); this component derives the learner object from it.
-  const learnerId = useLearnerStore((state) => state.learnerId);
-  const selectLearner = useLearnerStore((state) => state.select);
-  // The account snapshot can arrive before this device has a saved selection.
-  // Resolve a learner from that snapshot immediately: redirecting to setup
-  // while loadFamily is selecting one can continually restart navigation.
-  const learner =
-    learners.find((entry) => entry.id === learnerId) ??
-    childLearners[0] ??
-    null;
+  // The displayed screen's address names whose practice it is
+  // (features/spaces/identity.ts); otherwise this device's choice.
+  const addressed = useAddressedIdentity();
+  const chosenId = useCurrentLearner();
+  const learnerId = addressed?.id ?? chosenId;
+  // A child of a family this account is the second parent of, chosen to read
+  // their progress: their Overview is read-only (docs/families.md).
+  const account = useQuery({
+    ...meOptions(session ?? { accountId: "", token: "" }),
+    enabled: !!session && !nativeRuntime,
+  }).data;
+  const viewingChild =
+    !nativeRuntime && account?.signedIn
+      ? secondParentChild(account, learnerId)
+      : null;
+  const learner = practiceLearner(familySummary, addressed?.id, chosenId);
+  // A learner chooser only where there is a real choice (learner-choice.ts).
+  const choice = useLearnerChoice();
+  // Practice is the chosen learner's own address: one navigation there;
+  // elsewhere the choice is the account's current learner.
+  const chooseLearner = (id: string) => {
+    if (route.parts[0] === "practice") return navigate(practicePath(id));
+    selectLearner(id);
+  };
+  // Practice's own address names its learner (identity.ts `practicePath`).
+  const practiceHref = () => (learner ? practicePath(learner.id) : "/practice");
+  // The adult's own learner, or one of their practice profiles: both learn
+  // on the account's own terms, with no birth year.
   const ownLearner = learner?.adult === true;
   const adjustments = usePracticeAdjustment({
     identity: accountId ?? "guest",
     learnerId: learner?.id ?? "",
     token: token ?? undefined,
   });
-  // Remember a tab's return URL, not a second copy of its screen/filter state.
-  // It lives outside the component: "/" and the other app routes mount this
-  // screen separately, so going home must not forget where Progress was.
-  useLayoutEffect(() => {
-    if (!accountId) {
-      progressReturn.current = { identity: "", href: "/progress" };
-      return;
-    }
-    if (!learner) return;
-    const identity = `${accountId}:${learner.id}`;
-    const changed =
-      progressReturn.current.identity !== "" &&
-      progressReturn.current.identity !== identity;
-    if (progressReturn.current.identity !== identity)
-      progressReturn.current = { identity, href: "/progress" };
-    if (route.location.pathname === "/progress") {
-      if (changed) navigate("/progress", { replace: true });
-      else
-        progressReturn.current.href =
-          route.location.pathname + route.location.search;
-    }
-  }, [accountId, learner?.id, route.location.pathname, route.location.search]);
 
   // A school student's level starts from their grade, and an adult's from
   // where they chose to begin, so neither has a prompt.
   const birthYearKnown = learner?.birthYear != null || student || ownLearner;
+  // An adult's own practice (and a practice profile) has no birth year: it
+  // starts where they chose, corrected in Account → Learners.
   const changingBirthYear =
-    !student && route.location.pathname === "/profile/birth-year";
+    !student &&
+    !ownLearner &&
+    route.location.pathname === "/profile/birth-year";
   // On the web the birth year belongs to the Overview it is changed from.
   const setChangingBirthYear = (open: boolean) =>
-    navigate(open ? "/profile/birth-year" : nativeRuntime ? "/" : "/overview");
-  // "Try free" lives at /try (features/trial); a stored trial is adopted
-  // in the first-run learner step after purchase.
-  const [hasTrial] = useState(() => !!storedTrial());
+    open
+      ? navigate("/profile/birth-year")
+      : closeTo(router, nativeRuntime ? ROOT : "/overview");
   // Outside immersive practice: home, lessons, progress and family are visible.
 
   useLayoutEffect(() => {
@@ -333,40 +469,163 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
   );
   const consentEpoch = useRef(0);
   const renderedConsentEpoch = consentEpoch.current;
-  const [familyLearnerId, setFamilyLearnerId] = useState("");
   const [consentReturn, setConsentReturn] = useState(false);
   const [purchaseFocus, setPurchaseFocus] = useState<
     "annual" | "funded" | undefined
   >();
-  const [purchaseReturn, setPurchaseReturn] = useState<PurchaseReturn | null>(
-    () => readOwnedPurchaseReturn(accountId ?? ""),
-  );
-  const pendingPurchaseReturn = useRef(initialPurchaseReturn);
-  const returnIdentity = useRef<string | null>(null);
   // An adult's own learner learns on the account's own terms; the family's
   // learners need its consent.
   const learningAllowed =
-    ownLearner ||
-    familySummary?.consent.status === "active" ||
-    familySummary?.consent.status === "development";
+    familySummary?.learners.find((entry) => entry.id === learner?.id)
+      ?.learningAllowed ??
+    (ownLearner ||
+      familySummary?.consent.status === "active" ||
+      familySummary?.consent.status === "development");
   // A student without a seat, or whose school's agreement ended, can't practice
   // and can't buy: only their teacher can change that.
+  const learnerEntry = familySummary?.learners.find(
+    (entry) => entry.id === learner?.id,
+  );
+  // The learner's free problems are used and no plan covers them: practice
+  // shows the one pause, in place (features/continue/AllowancePause).
+  // A school's student isn't on a family's free problems: when nothing covers
+  // them, they wait on their teacher (`/me`'s school.practice) instead.
+  const schoolGate =
+    student && account?.signedIn ? account.school?.practice : undefined;
+  const allowanceSpent =
+    !schoolGate &&
+    !!learnerEntry &&
+    learnerEntry.canPractice === false &&
+    !learnerEntry.hasAccess &&
+    learnerEntry.learningAllowed !== false &&
+    learnerEntry.freeAllowance?.problems.remaining === 0;
+  const [pausedFor, setPausedFor] = useState<string | null>(null);
+  const paused =
+    !schoolGate &&
+    !!learner &&
+    !learnerEntry?.hasAccess &&
+    (allowanceSpent || pausedFor === learner.id);
+  const pauseViewer = student
+    ? "student"
+    : learner?.simulation
+      ? "profile"
+      : ownLearner
+        ? "adult"
+        : "parent";
+  // Who the first result is for, if anyone (features/level/first-result.ts).
+  const resultViewer = firstResultViewer({
+    native: nativeRuntime,
+    student,
+    familyStudent: !!(account?.signedIn && account.school?.family),
+    learner,
+  });
+  const firstResultSheet = useFirstResultSheet();
+  const checkpointSheet = useCheckpointSheet();
+  // The sheets stay mounted once loaded, so each closes as it opened.
+  const [sheetsHere, setSheetsHere] = useState(false);
+  const wantSheets = () =>
+    loadResultSheets().then((sheets) => {
+      setSheetsHere(true);
+      return sheets;
+    });
+  // The checkpoint the learner's free problems have reached, for its sheet
+  // (learning/checkpoints.ts): a trial learner's, as `/me` has it.
+  const checkpoint =
+    learnerEntry?.freeAllowance && !learnerEntry.hasAccess
+      ? checkpointAt(
+          learnerEntry.freeAllowance.problems.used,
+          learnerEntry.freeAllowance.problems.total,
+        )
+      : null;
+  // The free meter as practice moves it: `/me`'s count, then one more per
+  // answer or skip until `/me` is read again. When a step reaches a
+  // checkpoint, Next reads `/me` and opens it if the server agrees.
+  const meter = useRef<{
+    learnerId: string;
+    base: number;
+    steps: number;
+  } | null>(null);
+  const checkpointDue = useRef<{
+    outcome: string;
+    learnerId: string;
+    at: Checkpoint;
+  } | null>(null);
+  // The answers with the one just given, while they count toward the first
+  // result: under that answer's feedback, the dots. Then, on Next, the
+  // result opens when that count is the one it follows.
+  const [findingCount, setFindingCount] = useState<{
+    outcome: string;
+    answered: number;
+  } | null>(null);
+  const firstResultCount = useRef<{
+    outcome: string;
+    learnerId: string;
+    counted: Promise<number | null>;
+  } | null>(null);
   const studentWaiting =
-    student &&
-    familySummary?.learners.find((entry) => entry.id === learner?.id)
-      ?.canPractice === false;
+    !!schoolGate ||
+    (student && !allowanceSpent && learnerEntry?.canPractice === false);
   const [family, setFamily] = useState(""),
     [problem, setProblem] = useState<HintedProblem | null>(null),
     [queue, setQueue] = useState<HintedProblem[]>([]),
     [lesson, setLesson] = useState<Lesson | null>(null),
     [lessonSearch, setLessonSearch] = useState("");
-  // Loaded with the first practice problem (and only then), so a focused
-  // skill's "Mixed practice" action is already known when that problem's
-  // feedback opens.
+  // Keep the selected curriculum scope in the address for the whole series.
+  const practiceFilter = useRef<PracticeFilter>({});
+  const changingFilter = useRef(false);
+  // Null away from practice: Progress or a lesson opened from a problem
+  // leaves its focus as it was (see the layout effect below).
+  const filterKey =
+    route.parts[0] === "practice" && catalog
+      ? JSON.stringify(
+          focusFilter(practiceFocus(route.location.pathname), catalog),
+        )
+      : null;
+  // The drawer's practice facts (PracticeControls): the area or skill the
+  // address holds practice to, and the level the answers so far measure.
+  const shownFilter = JSON.parse(filterKey ?? "{}") as PracticeFilter;
+  const filterName = shownFilter.skill
+    ? (catalog?.skills.find((skill) => skill.id === shownFilter.skill)?.title ??
+      null)
+    : shownFilter.strand
+      ? (strandNames[shownFilter.strand] ?? null)
+      : null;
+  const practiceLevel = useQuery({
+    ...forSession(session, (signedIn) =>
+      learnerFrontierOptions(signedIn, learner?.id ?? ""),
+    ),
+    enabled: !!learner && !nativeRuntime && route.parts[0] === "practice",
+  }).data?.overall;
+  useLayoutEffect(() => {
+    // Away from practice its focus stays as it was, so coming back (Back
+    // from Progress) resumes the same problem with its answer as left.
+    if (filterKey === null) return;
+    const changing = changingFilter.current;
+    changingFilter.current = false;
+    if (filterKey === JSON.stringify(practiceFilter.current)) return;
+    practiceFilter.current = JSON.parse(filterKey) as PracticeFilter;
+    if (changing) return;
+    setProblem(null);
+    setQueue([]);
+    upcoming.current = null;
+    navigationEpoch.current++;
+  }, [filterKey]);
+  // One read of the learner's practice-state per practice: the look needs it
+  // before the first problem paints, and a focused skill's "Mixed practice"
+  // action is then already known when that problem's feedback opens. Both
+  // readers share one condition: a reader enabled later finds the read
+  // stale (staleTime 0) and asks the server again.
+  const readsPractice = !!learner && !nativeRuntime && tab === "practice";
   const practiceSettings = useQuery({
     ...practiceSettingsOptions(adjustments.scope),
-    enabled: !!learner && !nativeRuntime && tab === "practice" && !!problem,
+    enabled: readsPractice,
   });
+  // The look for this learner's practice (`data-look` on <html> while here).
+  const practiceLook = useLook(adjustments.scope, readsPractice);
+  // A student's one stream, for as long as practice is on screen: here,
+  // above the workspace that mounts anew for each problem, so a new problem
+  // opens no stream (features/live/RaiseHandSlot.tsx).
+  useStudentStream(readsPractice);
   const [books, setBooks] = useState<BookSummary[]>([]);
   const [loadedBook, setReadingBook] = useState<{
     book: FractionBook;
@@ -377,26 +636,31 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
       ? loadedBook
       : null;
   const navigationEpoch = useRef(0);
+  useEffect(
+    () =>
+      router.subscribe("onBeforeNavigate", ({ hrefChanged }) => {
+        // Drawer links and browser history own navigation too. A delayed
+        // practice or book response cannot replace the screen chosen next.
+        if (hrefChanged) navigationEpoch.current++;
+      }),
+    [router],
+  );
   const progressRevision = useRef(0);
-  const progressParams = new URLSearchParams(route.location.search);
-  const progressView: ProgressView = {
-    filter: ["review", "explore"].includes(progressParams.get("filter") ?? "")
-      ? (progressParams.get("filter") as "review" | "explore")
-      : "practiced",
-    strand: progressParams.get("strand") ?? "",
-    page: Math.max(0, Number(progressParams.get("page")) || 0),
-    skillId: progressParams.get("skill"),
-  };
-  const setProgressView: React.Dispatch<React.SetStateAction<ProgressView>> = (
-    update,
+  // How Progress was left, per account's learner (app/progress-view.ts):
+  // never the address, so `/progress` is one screen and Back is a screen.
+  const [storedProgress, storeProgress] = useProgressView(
+    accountId && learner ? progressKey(accountId, learner.id) : null,
+  );
+  const progressView = shownProgress(route.location.pathname, storedProgress);
+  // A new area or skill is a new address (one entry: Back returns to the
+  // last); which skills and the page are kept in the store.
+  const setProgressView = (
+    update: ProgressView | ((view: ProgressView) => ProgressView),
   ) => {
     const next = typeof update === "function" ? update(progressView) : update;
-    const query = new URLSearchParams();
-    if (next.filter !== "practiced") query.set("filter", next.filter);
-    if (next.strand) query.set("strand", next.strand);
-    if (next.page) query.set("page", String(next.page));
-    if (next.skillId) query.set("skill", next.skillId);
-    navigate(`/progress${query.size ? `?${query}` : ""}`);
+    storeProgress(next);
+    const path = progressPath(next);
+    if (path !== route.location.pathname) navigate(path);
   };
   const [progressLoading, setProgressLoading] = useState(false);
   const [progressError, setProgressError] = useState("");
@@ -408,10 +672,9 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
       scroll: 0,
     },
   );
-  const bookPositions = useRef<Record<string, number>>({});
+  const bookPositions = useRef(readerPositions);
   const readerHeading = useRef<HTMLHeadingElement>(null);
   const readerTriggerId = useRef<string | null>(null);
-  const libraryReturn = useRef({ search: "", scroll: 0 });
   useEffect(() => {
     if (readingLesson && tab === "library")
       readerHeading.current?.focus({ preventScroll: true });
@@ -420,8 +683,44 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
   const authEpoch = useRef(0),
     tokenRef = useRef<string | null>(null),
     accountRef = useRef<string | null>(null);
-  const learnerRef = useRef<string | undefined>(undefined);
-  learnerRef.current = learner?.id;
+  // Whose practice is on view now, for work that finishes later: derived
+  // from the same canonical sources as `learner` (the address, the store and
+  // the account), never a copy; nobody once this screen's account is gone.
+  const learnerNow = () =>
+    accountRef.current === accountId
+      ? practiceLearner(
+          familySnapshot(accountId),
+          addressedIdentityNow(router.state)?.id,
+          currentLearner(accountId),
+        )?.id
+      : undefined;
+  // Printing a lesson hands over its typeset PDF, never a browser print of
+  // the page. A lesson without PDFs on this server offers no print at all.
+  const lessonPrintState = useLessonPrint({
+    learnerId: learner?.id ?? "",
+    lessonId: readingLesson?.id ?? "",
+    token: token ?? "",
+    // Signed out or switched accounts while it downloaded: not saved.
+    keep: () => tokenRef.current === token,
+    onAllowanceEnded: () => {
+      if (!learner) return;
+      setPausedFor(learner.id);
+      // The pause takes the downloads' place, after the lesson.
+      requestAnimationFrame(() =>
+        document
+          .querySelector("[data-lesson-downloads]")
+          ?.scrollIntoView({ block: "center" }),
+      );
+    },
+  });
+  const lessonPrint =
+    !nativeRuntime &&
+    learner &&
+    token &&
+    readingLesson &&
+    !catalog?.unpublishedLessons?.includes(readingLesson.id)
+      ? lessonPrintState
+      : null;
   useLayoutEffect(
     () => () => {
       // Account-keyed unmounts must also invalidate work outside React: an old
@@ -432,7 +731,6 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
       consentEpoch.current++;
       accountRef.current = null;
       tokenRef.current = null;
-      learnerRef.current = undefined;
     },
     [],
   );
@@ -453,12 +751,19 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
       requestId: string;
       response: string;
       hintViewed?: boolean;
+      help?: ("hint" | "lesson" | "video" | "example")[];
+      look?: ShownLook;
     } | null>(null);
   useLoggedError(error);
   function updateAuth(session: AuthSession | null) {
     const next = session?.token ?? null,
       identity = session?.accountId ?? null;
-    const previousIdentity = accountRef.current;
+    // This screen is one account's (LegacyApp keys it by account). A session
+    // for another account means it is being replaced: the outgoing screen
+    // (still shown while Back loads, a family handoff) sends nobody
+    // anywhere and clears nothing. Providers starts again for a real account
+    // change; a handoff keeps both accounts' data.
+    if (accountRef.current !== null && accountRef.current !== identity) return;
     if (tokenRef.current === next && accountRef.current === identity) return;
     tokenRef.current = next;
     if (accountRef.current === identity) return;
@@ -467,29 +772,19 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     setConsentChallenge(null);
 
     setConsentReturn(false);
-    if (accountRef.current !== null) {
-      clearPurchaseReturn();
-      pendingPurchaseReturn.current = null;
-    }
 
-    setPurchaseReturn(readOwnedPurchaseReturn(identity ?? ""));
     const openingSecurity =
       !nativeRuntime &&
       accountRef.current === null &&
       identity?.startsWith("amp|") &&
       new URLSearchParams(location.search).has("security");
-    if (openingSecurity) navigate("/family/security", { replace: true });
+    if (openingSecurity) navigate("/account/security", { replace: true });
 
-    setFamilyLearnerId("");
     setPurchaseFocus(undefined);
     accountRef.current = identity;
     authEpoch.current++;
     familyRequest.current++;
     navigationEpoch.current++;
-    learnerRef.current = undefined;
-    if (previousIdentity && previousIdentity !== identity)
-      navigate("/", { replace: true });
-    if (previousIdentity !== identity) clearFamilyAccount(previousIdentity);
     setFamilySummary(null);
     setBusy(false);
     setName("");
@@ -532,7 +827,24 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     consentEpoch.current++;
 
     setConsentChallenge(null);
-    navigate("/family/privacy/consent");
+    // Back to where consent was opened (Privacy, or a funded purchase's
+    // step), else the Privacy overlay over the account's settings hub with
+    // its consent panel open: straight there, never through an old address.
+    const current = session;
+    if (current)
+      void Promise.all([
+        import("../features/account/panels"),
+        import("../features/spaces/settings-hub"),
+      ])
+        .then(async ([{ setPanel }, { loadSettingsHub }]) => {
+          setPanel(current.accountId, "privacy", "consent");
+          closeTo(router, await loadSettingsHub(current, "privacy"));
+        })
+        .catch((error: unknown) => {
+          console.error("Privacy’s address didn’t load", error);
+          closeTo(router, ROOT);
+        });
+    else closeTo(router, ROOT);
     setConsentReturn(true);
   }
   useEffect(() => {
@@ -548,9 +860,13 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     window.addEventListener("hashchange", receive);
     return () => window.removeEventListener("hashchange", receive);
   }, []);
-  async function api<T>(path: string, body?: unknown): Promise<T> {
+  async function api<T>(
+    path: string,
+    body?: unknown,
+    read?: (response: Response) => Promise<unknown>,
+  ): Promise<T> {
     const epoch = authEpoch.current;
-    const result = await learningRequest(path, tokenRef.current, body);
+    const result = await learningRequest(path, tokenRef.current, body, read);
     const data = await result.json();
     if (epoch !== authEpoch.current) throw new AccountSessionChanged();
     if (result.status === 401 && student) reportSignedOut();
@@ -571,6 +887,7 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     try {
       await run();
     } catch (e) {
+      console.error("A family action failed", e);
       if (epoch === authEpoch.current)
         setError(
           e instanceof HttpError
@@ -585,24 +902,45 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
   }
   useLayoutEffect(() => updateAuth(session), [session]);
   useLayoutEffect(() => {
-    if (nativeRuntime || !accountId || !claimInitialConsentChallenge(accountId))
+    // A consent email's link reaches /consent by its route (the alias in
+    // app/legacy-aliases.ts); here, it is taken.
+    if (
+      nativeRuntime ||
+      !accountId ||
+      route.location.pathname !== "/consent" ||
+      !claimInitialConsentChallenge(accountId)
+    )
       return;
-    if (route.location.pathname !== "/consent") {
-      navigate("/consent", { replace: true });
-      return;
-    }
     consentEpoch.current++;
     setConsentChallenge(consumeInitialConsentChallenge(accountId));
     setHasPendingConsent(false);
   }, [accountId, route.location.pathname]);
-  useEffect(() => {
-    void learningCatalog()
-      .then(setCatalog)
-      .catch((e) => {
-        setError(String(e));
-        setLoadFailed(true);
+  const catalogRequest = useRef<Promise<void> | null>(null);
+  function loadCatalog() {
+    catalogRequest.current ??= queryClient
+      .ensureQueryData(learningCatalogOptions)
+      .then((loaded: Catalog) => {
+        setCatalog(loaded);
+        setCatalogFailed(false);
+      })
+      .catch((failure: unknown) => {
+        console.error("The lesson catalog could not be loaded", failure);
+        setCatalogFailed(true);
+      })
+      .finally(() => {
+        catalogRequest.current = null;
       });
-  }, []);
+    return catalogRequest.current;
+  }
+  useEffect(() => void loadCatalog(), []);
+  // Lessons shows the failure beside its Try again. The screens that name
+  // skills without it (Practice, Progress) say so once in the toast.
+  useEffect(() => {
+    if (!catalogFailed) return;
+    if (tab === "library")
+      setError((shown) => (shown === catalogUnavailable ? "" : shown));
+    else setError((shown) => shown || catalogUnavailable);
+  }, [catalogFailed, tab]);
   useEffect(() => {
     if (!token) return;
     const epoch = authEpoch.current;
@@ -615,54 +953,9 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
       }
     });
   }, [accountId, route.location.pathname]);
-  useEffect(() => {
-    if (!accountId || !token || !pendingPurchaseReturn.current) return;
-    // A return belongs to its first signed-in owner, not every account that
-    // subsequently mounts in this document after a cross-tab session change.
-    initialPurchaseReturn = null;
-    const context = parsePurchaseReturn(pendingPurchaseReturn.current);
-    pendingPurchaseReturn.current = null;
-    if (!context) {
-      clearPurchaseReturn();
-      return;
-    }
-    returnIdentity.current = accountId;
-    const epoch = authEpoch.current;
-    const navigation = navigationEpoch.current;
-    void (async () => {
-      try {
-        if (context.purchaseId)
-          await api<{ learnerId: string }>(
-            `/billing/purchase/${context.purchaseId}`,
-          );
-        if (
-          epoch !== authEpoch.current ||
-          returnIdentity.current !== accountRef.current ||
-          navigation !== navigationEpoch.current ||
-          !parsePurchaseReturn(context)
-        )
-          return;
-        if (!rememberOwnedPurchaseReturn(accountId, context)) return;
-        navigationEpoch.current++;
-        setReadingBook(null);
-        setPurchaseReturn(context);
-        setPurchaseView("annual");
-      } catch {
-        if (
-          epoch === authEpoch.current &&
-          navigation === navigationEpoch.current &&
-          parsePurchaseReturn(context)
-        ) {
-          navigate("/family/access");
-          setError(
-            "This purchase return could not be matched to your account. Open Annual subscription to check your learner’s access.",
-          );
-        }
-      } finally {
-        clearPurchaseReturn();
-      }
-    })();
-  }, [accountId]);
+  // A checkout's return (Stripe's `?billing=`) is resolved by the router
+  // before any screen (app/third-party-returns.ts), and an unmatched one is
+  // said in Billing; nothing here reads it.
   useEffect(() => {
     setReadingBook(null);
     setBooks([]);
@@ -672,10 +965,11 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
         `/learners/${learner.id}/books?readerCapabilities=${readerCapabilities.join(",")}`,
       )
         .then((data) => {
-          if (learnerRef.current === learner.id) setBooks(data.books);
+          if (learnerNow() === learner.id) setBooks(data.books);
         })
         .catch((e) => {
-          if (learnerRef.current === learner.id && epoch === authEpoch.current)
+          console.error("The books did not load", e);
+          if (learnerNow() === learner.id && epoch === authEpoch.current)
             setError(e instanceof Error ? e.message : "Could not load books");
         });
     setProblem(null);
@@ -686,13 +980,15 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     setProgressError("");
 
     progressLessonReturn.current = null;
-    if (learner) void refreshProgress();
   }, [learner?.id]);
+  const showingProgress = tab === "progress";
+  useEffect(() => {
+    if (learner && showingProgress) void refreshProgress();
+  }, [learner?.id, showingProgress]);
   function invalidateLearning() {
     authEpoch.current++;
     familyRequest.current++;
     navigationEpoch.current++;
-    learnerRef.current = undefined;
 
     // A successful destructive privacy mutation invalidates the last server
     // snapshot even if its follow-up refresh fails. Reset notifies mounted
@@ -732,7 +1028,7 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
         : await (
             refresh
               ? refreshMe({ accountId: identity!, token: tokenRef.current! })
-              : queryClient.fetchQuery(
+              : queryClient.ensureQueryData(
                   meOptions({ accountId: identity!, token: tokenRef.current! }),
                 )
           ).then((me) => {
@@ -755,66 +1051,10 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     familyRequest.current++;
     setLoadFailed(false);
     setFamilySummary(summary);
-    const available = summary.learners.filter((entry) => !entry.deletedAt);
-
-    const allowed =
-      summary.consent.status === "active" ||
-      summary.consent.status === "development";
-    // The adult's own learner stays chosen only when it was chosen; a device
-    // with no choice opens on the family's first learner, never the adult's.
-    const selected = allowed
-      ? (available.find(
-          (entry) => entry.id === useLearnerStore.getState().learnerId,
-        ) ??
-        available.find((entry) => !entry.adult) ??
-        null)
-      : null;
-    learnerRef.current = selected?.id;
-    // Keep the chosen learner unless it no longer exists or learning is not
-    // allowed; never forget the choice merely because data is reloading.
-    if (selected) selectLearner(selected.id);
   }
-  useEffect(() => {
-    if (
-      token &&
-      route.signingIn &&
-      new URLSearchParams(route.location.search).get("return") !== "security"
-    )
-      navigate("/", { replace: true });
-  }, [token, route.signingIn]);
-  const starting = false;
-  // A parent without a learner or consent continues in the first run (the
-  // free trial, until they buy). Home paints the frame only, never a setup
-  // card, while the account loads and while that redirect happens.
-  const firstRunHome =
-    !nativeRuntime &&
-    !!token &&
-    route.location.pathname === "/" &&
-    (!familySummary
-      ? !error && !loadFailed
-      : !learners.length ||
-        (!learningAllowed && familySummary.consent.status !== "withdrawn"));
-  // Once leaving, this screen stays the skeleton until the destination
-  // mounts: the old route keeps rendering while the next one loads.
-  const leavingHome = useRef(false);
-  if (firstRunHome || route.location.pathname === "/")
-    leavingHome.current = firstRunHome && !!familySummary;
-  useEffect(() => {
-    if (!firstRunHome || !familySummary) return;
-    // Straight to the free trial when `/me` says so; the first-run guard
-    // routes every other case from /start/name.
-    const me = accountId
-      ? queryClient.getQueryData<Me>(meKey(accountId))
-      : null;
-    navigate(
-      me?.signedIn && me.next === "try"
-        ? chosenPlan()
-          ? "/start/plan"
-          : "/try"
-        : "/start/name",
-      { replace: true },
-    );
-  }, [accountId, familySummary, route.location.pathname]);
+  // Signed in on the web, `/` is the launcher (app/router.tsx AppScreen)
+  // and the auth screens are their own routes: this screen never renders
+  // there, so it sends nobody anywhere from them.
   useEffect(() => {
     if (
       route.parts[0] === "practice" &&
@@ -825,21 +1065,20 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
       !problem &&
       !busy &&
       !error &&
-      learningAllowed
+      learningAllowed &&
+      !paused
     )
       void action(() => {
-        const skillId = new URLSearchParams(route.location.search).get("skill");
-        const requestedType = new URLSearchParams(route.location.search).get(
-          "template",
+        const filter = practiceFilter.current;
+        // An address held to something the catalog doesn't have recovers
+        // to mixed practice; one with no focus keeps the saved focus.
+        const requested =
+          Object.keys(practiceFocus(route.location.pathname)).length > 0;
+        return loadBatch(
+          filter.template ?? "",
+          filter.strand,
+          filter.skill ?? (requested ? null : undefined),
         );
-        const template = skillId
-          ? catalog?.templates.find(
-              (t) =>
-                t.skillId === skillId &&
-                (!requestedType || t.id === requestedType),
-            )
-          : undefined;
-        return loadBatch(template?.id ?? "");
       });
   }, [
     route.location.pathname,
@@ -852,43 +1091,15 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     !problem,
     busy,
     error,
+    // Paid for in place: practice picks up where the pause was.
+    paused,
   ]);
-  function closePurchase() {
+  /** Paying is the pay flow's (features/pay): every older entry here
+   * opens it through Billing, which lists each learner's plan. */
+  function openPurchase() {
     navigationEpoch.current++;
-    clearOwnedPurchaseReturn();
-    // A purchase opened from "how to pay" returns there.
-    if (purchaseView !== "choose" && purchaseFromChoice) {
-      setPurchaseFromChoice(false);
-      setPurchaseView("choose");
-      setError("");
-      return;
-    }
-    setPurchaseFocus(
-      purchaseView === "choose" ? undefined : (purchaseView ?? undefined),
-    );
-
-    setPurchaseReturn(null);
-    navigate(
-      purchaseView === "choose" ? "/family/access" : "/family/access/purchases",
-    );
-    setError("");
-    void action(loadFamily);
-  }
-  // The education-fund offer chosen on the "how to pay" screen, if any.
-  const [purchaseOffer, setPurchaseOffer] = useState("");
-  const [purchaseInterval, setPurchaseInterval] = useState<"year" | "month">(
-    "year",
-  );
-  const [purchaseFromChoice, setPurchaseFromChoice] = useState(false);
-  function openPurchase(view: "choose" | "annual" | "funded") {
-    clearOwnedPurchaseReturn();
-    setPurchaseInterval("year");
-    setPurchaseFromChoice(false);
-    navigationEpoch.current++;
-    setPurchaseReturn(null);
     setPurchaseFocus(undefined);
-    setPurchaseView(view);
-    setError("");
+    navigate("/account/billing");
   }
   function openFamily() {
     navigationEpoch.current++;
@@ -905,7 +1116,7 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     const current = () =>
       revision === progressRevision.current &&
       epoch === authEpoch.current &&
-      learnerRef.current === learner.id;
+      learnerNow() === learner.id;
     setProgressLoading(true);
     setProgressError("");
     try {
@@ -914,6 +1125,7 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
       );
       if (current()) setProgress({ ...data, learnerId: learner.id });
     } catch (error) {
+      console.error("The practice history did not load", error);
       if (current())
         setProgressError(
           error instanceof Error
@@ -929,10 +1141,7 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     learnerId: string,
     error: unknown,
   ): null {
-    if (
-      navigation !== navigationEpoch.current ||
-      learnerRef.current !== learnerId
-    )
+    if (navigation !== navigationEpoch.current || learnerNow() !== learnerId)
       return null;
     throw error;
   }
@@ -950,16 +1159,24 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
       await api(`/learners/${learner.id}/lesson-support`, {
         problemId: problem.id,
       }).catch((error) => navigationFailure(navigation, learner.id, error));
-    if (
-      navigation !== navigationEpoch.current ||
-      learnerRef.current !== learner.id
-    )
+    if (navigation !== navigationEpoch.current || learnerNow() !== learner.id)
       return;
     progressLessonReturn.current = skillId;
+    noteHelp({
+      kind: "lesson",
+      source: "progress",
+      ref: selected.id,
+      ...(problem &&
+      !outcome &&
+      selected.templateIds.includes(problem.templateId)
+        ? { problemId: problem.id }
+        : {}),
+    });
     setReadingLesson(selected);
   }
   function showProblem(p: HintedProblem) {
     noteActiveProblem(p.id);
+    if (learner) rememberOpenProblem(learner.id, p.id);
     setProblem(p);
     setResponse("");
     setOutcome(null);
@@ -973,90 +1190,115 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     hints?: Record<string, ProblemHint>;
   };
   function requestBatch(templateId = family, recoveryStrand?: string) {
+    templateId ||= practiceFilter.current.template ?? "";
+    recoveryStrand ??= practiceFilter.current.strand;
     const learnerId = learner!.id;
     const epoch = authEpoch.current;
+    // The problem still open in this tab (a reload, a restored tab, a trip
+    // to the map and back): the server serves it again if it is unanswered.
+    const resumeProblemId =
+      !templateId && !recoveryStrand && !nativeRuntime
+        ? openProblem(learnerId)
+        : null;
+    // A money problem shows once its coins and bills can paint whole.
     return batchWithCapabilityFallback(
       {
         ...(templateId ? { templateId } : {}),
         ...(recoveryStrand ? { recoveryStrand } : {}),
+        ...(resumeProblemId ? { resumeProblemId } : {}),
         count: 1,
         responseCapabilities: [...clientResponseCapabilities],
         figureCapabilities: [...figureCapabilities],
       },
       (body) => api<Batch>(`/learners/${learnerId}/batches`, body),
-      () => authEpoch.current === epoch && learnerRef.current === learnerId,
-    ).then(withProblemHints);
+      () => authEpoch.current === epoch && learnerNow() === learnerId,
+    )
+      .then(withProblemHints)
+      .then(withMoneyArt);
   }
   // The next problem is planned as soon as an answer is recorded, so it adapts
   // to that answer and is already on hand when the learner continues.
   const upcoming = useRef<{ learnerId: string; batch: Promise<Batch> } | null>(
     null,
   );
+  const practiceAnswers = useRef(0);
   useLayoutEffect(() => {
     upcoming.current = null;
     setQueue([]);
     navigationEpoch.current++;
   }, [learner?.id, !!learner?.satMathFocus]);
   function applyBatch(data: Batch) {
-    if (route.location.pathname !== "/practice") navigate("/practice");
-    if (new URLSearchParams(route.location.search).has("skill"))
-      navigate("/practice", { replace: true });
+    if (route.parts[0] !== "practice") navigate(practiceHref());
     showProblem(data.problems[0]);
     setQueue(data.problems.slice(1));
     setLesson(data.lesson);
     setFamily("");
   }
-  async function loadBatch(templateId = family, recoveryStrand?: string) {
+  async function loadBatch(
+    templateId = family,
+    recoveryStrand?: string,
+    focusSkill?: string | null,
+  ) {
     if (!learner) return;
     const capability = familySummary?.learners.find(
       (entry) => entry.id === learner.id,
     )?.canPractice;
     if (capability === false) {
-      // An adult's own practice pauses with what made it free; their record
-      // says so. A child's needs a plan.
-      if (!student)
-        navigate(ownLearner ? "/me" : "/purchase/choose", { replace: true });
+      // The free problems are used: the pause shows in practice itself.
+      if (allowanceSpent) {
+        setPausedFor(learner.id);
+        if (route.parts[0] !== "practice") navigate(practiceHref());
+      }
+      // Otherwise learning is paused for consent; Family says why.
+      else if (!student)
+        navigate(
+          ownLearner && !learner.simulation ? "/me" : "/family/learners",
+        );
       return;
     }
     upcoming.current = null;
     const navigation = ++navigationEpoch.current;
-    if (templateId && !nativeRuntime) {
-      const skillId = catalog?.templates.find(
-        (t) => t.id === templateId,
-      )?.skillId;
-      if (skillId) {
-        const saved = await adjustments.change({ kind: "focus", skillId });
-        if (
-          !saved ||
-          navigation !== navigationEpoch.current ||
-          learnerRef.current !== learner.id
-        )
-          return;
+    const current = () =>
+      navigation === navigationEpoch.current && learnerNow() === learner.id;
+    if ((templateId || focusSkill !== undefined) && !nativeRuntime) {
+      const skillId =
+        focusSkill !== undefined
+          ? focusSkill
+          : catalog?.templates.find((t) => t.id === templateId)?.skillId;
+      if (skillId !== undefined) {
+        // What was just opened is the newest choice: held over anything
+        // saved for this learner meanwhile (practice-settings.ts `hold`).
+        const saved = await adjustments.hold(skillId);
+        if (!saved || !current()) return;
       }
     }
     const data = await requestBatch(templateId, recoveryStrand).catch(
       async (error) => {
-        // No license yet: go to purchase rather than show an error.
+        if (!current()) return null;
+        // The free problems are used: pause here, in practice.
+        if (allowanceEnded(error)) {
+          setPausedFor(learner.id);
+          if (route.parts[0] !== "practice") navigate(practiceHref());
+          void loadFamily().catch((cause) =>
+            console.error("Family refresh after the free problems", cause),
+          );
+          return null;
+        }
+        // A seat ended mid-session: `/me` now says so, and the student sees
+        // to ask their teacher.
         if (
           error instanceof HttpError &&
           error.status === 403 &&
           /license/i.test(error.message)
         ) {
-          // A seat ended mid-session: `/me` now says so, and the student sees
-          // to ask their teacher.
           if (student) await loadFamily();
-          else navigate("/purchase/choose", { replace: true });
+          else navigate("/family/learners", { replace: true });
           return null;
         }
         return navigationFailure(navigation, learner.id, error);
       },
     );
-    if (
-      !data ||
-      navigation !== navigationEpoch.current ||
-      learnerRef.current !== learner.id
-    )
-      return;
+    if (!data || !current()) return;
     applyBatch(data);
   }
   async function adjustPractice(intent: PracticeIntent) {
@@ -1064,23 +1306,34 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     setBusy(true);
     try {
       const saved = await adjustments.change(intent);
-      if (!saved || learnerRef.current !== learner.id) return;
-      upcoming.current = null;
-      setQueue([]);
-      if (intent.kind !== "together") {
-        setPending(null);
-        const strand =
-          intent.kind === "easier"
-            ? Object.entries(saved.strandStarts).find(
-                ([, reset]) => reset.revision === saved.revision,
-              )?.[0]
-            : undefined;
-        await loadBatch("", strand);
-        await refreshProgress();
-      }
+      if (!saved) return;
+      await practiceChanged(intent, saved);
     } finally {
       setBusy(false);
     }
+  }
+  /** Practice after a saved change (here, or ResetPracticeLevel's): the
+   * problems already asked for belong to the old settings. */
+  async function practiceChanged(
+    intent: PracticeIntent,
+    saved: PracticeSettings,
+  ) {
+    if (!learner || learnerNow() !== learner.id) return;
+    upcoming.current = null;
+    setQueue([]);
+    if (intent.kind === "together") return;
+    practiceFilter.current = {};
+    changingFilter.current = (filterKey ?? "{}") !== "{}";
+    navigate(practiceHref(), { replace: true });
+    setPending(null);
+    const strand =
+      intent.kind === "easier"
+        ? Object.entries(saved.strandStarts).find(
+            ([, reset]) => reset.revision === saved.revision,
+          )?.[0]
+        : undefined;
+    await loadBatch("", strand);
+    await refreshProgress();
   }
   async function next() {
     const ready = upcoming.current;
@@ -1088,21 +1341,28 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     if (!learner || !ready || ready.learnerId !== learner.id)
       return loadBatch("");
     const navigation = ++navigationEpoch.current;
-    const data = await ready.batch.catch(() => null);
-    if (
-      navigation !== navigationEpoch.current ||
-      learnerRef.current !== learner.id
-    )
+    // Asked ahead and failed: ask again now (loadBatch shows a failure).
+    const data = await ready.batch.catch((error: unknown) => {
+      logAhead("The next problems did not arrive ahead", error);
+      return null;
+    });
+    if (navigation !== navigationEpoch.current || learnerNow() !== learner.id)
       return;
     if (data) applyBatch(data);
     else await loadBatch("");
   }
   async function submit() {
     if (!learner || !problem) return;
+    // The kinds of help opened before this answer (a native shell's older
+    // attempt contract has no field for it).
+    const help = nativeRuntime ? [] : helpUsedBefore(problem.id);
     const attempt = pending ?? {
       requestId: crypto.randomUUID(),
       response,
       ...(problem.hintSupport && hint ? { hintViewed: true } : {}),
+      ...(help.length ? { help } : {}),
+      // The look actually shown, once known (older servers ignore it).
+      ...(practiceLook.shown ? { look: practiceLook.shown } : {}),
     };
     setPending(attempt);
     try {
@@ -1110,34 +1370,220 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
         problemId: problem.id,
         ...attempt,
       });
-      if (learnerRef.current !== learner.id) return;
+      if (learnerNow() !== learner.id) return;
+      rememberOpenProblem(learner.id, null);
+      forgetHelp(problem.id);
       setOutcome(result);
       setPending(null);
+      track("practice_answer", { index: practiceAnswers.current });
+      if (practiceAnswers.current < 100_000) practiceAnswers.current += 1;
       upcoming.current = { learnerId: learner.id, batch: requestBatch("") };
-      upcoming.current.batch.catch(() => undefined);
+      upcoming.current.batch.catch((error: unknown) =>
+        logAhead("The next problems did not load ahead", error),
+      );
+      answered(learner.id);
+      countFirstResult(learner.id, result.id);
+      countCheckpoint(learner.id, result.id);
       void refreshProgress().catch((error) =>
         console.error("Progress refresh failed", error),
       );
     } catch (e) {
-      if (learnerRef.current !== learner.id) return;
+      if (learnerNow() !== learner.id) return;
       if (e instanceof HttpError && e.status >= 400 && e.status < 500)
         setPending(null);
+      if (allowanceEnded(e)) {
+        setPausedFor(learner.id);
+        void loadFamily().catch((cause) =>
+          console.error("Family refresh after the free problems", cause),
+        );
+        return;
+      }
       throw e;
     }
   }
   /** Skip: a neutral pass that shows the worked answer. */
   async function skip() {
     if (!learner || !problem) return;
-    const result = await api<Outcome>(`/learners/${learner.id}/skips`, {
-      problemId: problem.id,
-    });
-    if (learnerRef.current !== learner.id) return;
+    let result: Outcome;
+    try {
+      result = await api<Outcome>(`/learners/${learner.id}/skips`, {
+        problemId: problem.id,
+      });
+    } catch (e) {
+      if (learnerNow() === learner.id && allowanceEnded(e)) {
+        setPausedFor(learner.id);
+        void loadFamily().catch((cause) =>
+          console.error("Family refresh after the free problems", cause),
+        );
+        return;
+      }
+      throw e;
+    }
+    if (learnerNow() !== learner.id) return;
+    rememberOpenProblem(learner.id, null);
     setOutcome(result);
     upcoming.current = { learnerId: learner.id, batch: requestBatch("") };
-    upcoming.current.batch.catch(() => undefined);
+    upcoming.current.batch.catch((error: unknown) =>
+      logAhead("The next problems did not load ahead", error),
+    );
+    answered(learner.id);
+    countCheckpoint(learner.id, result.id);
     void refreshProgress().catch((error) =>
       console.error("Progress refresh failed", error),
     );
+  }
+  /** The lesson reader's way back: Back to where it was opened (Progress,
+   * a skill on Pathways), else Pathways (lib/return-to.ts). */
+  function closeReader() {
+    const idea = progressLessonReturn.current;
+    progressLessonReturn.current = null;
+    closeTo(router, idea ? "/progress" : "/pathways");
+    if (idea)
+      requestAnimationFrame(() =>
+        document
+          .querySelector<HTMLElement>(
+            `[data-progress-lesson="${CSS.escape(idea)}"]`,
+          )
+          ?.focus({ preventScroll: true }),
+      );
+  }
+  /** An answer or a skip changes the learner's level: the next screen that
+   * reads it (the Overview, Pathways) fetches it afresh, never from before
+   * the problem. Nothing refetches now; the cache is only marked stale. */
+  function answered(learnerId: string) {
+    if (!session) return;
+    void queryClient.invalidateQueries({
+      queryKey: learnerFrontierOptions(session, learnerId).queryKey,
+      refetchType: "none",
+    });
+  }
+  /** While a learner's answers count toward their first result, the count
+   * with this answer: shown at once from the level read before it, then as
+   * the server has it. */
+  function countFirstResult(learnerId: string, outcome: string) {
+    firstResultCount.current = null;
+    if (
+      !session ||
+      !resultViewer ||
+      !countingToFirstResult(practiceLevel?.answered)
+    )
+      return;
+    const before = practiceLevel?.answered;
+    if (before !== undefined && firstResultDue(before + 1))
+      void wantSheets().catch((error: unknown) =>
+        logAhead("The first result's sheet didn't load ahead", error),
+      );
+    setFindingCount(
+      before === undefined ? null : { outcome, answered: before + 1 },
+    );
+    const counted = queryClient
+      .fetchQuery({
+        ...learnerFrontierOptions(session, learnerId),
+        staleTime: 0,
+      })
+      .then((frontier) => {
+        const answered = frontier.overall.answered;
+        if (learnerNow() === learnerId) setFindingCount({ outcome, answered });
+        return answered;
+      })
+      .catch((error: unknown) => {
+        console.warn("The level after an answer didn't load", error);
+        return null;
+      });
+    firstResultCount.current = { outcome, learnerId, counted };
+  }
+  /** One step of a trial learner's free meter (an answer, or a skip): when
+   * it reaches a checkpoint, Next confirms it and opens its sheet. */
+  function countCheckpoint(learnerId: string, outcome: string) {
+    checkpointDue.current = null;
+    const problems = learnerEntry?.hasAccess
+      ? undefined
+      : learnerEntry?.freeAllowance?.problems;
+    if (!resultViewer || !problems) {
+      meter.current = null;
+      return;
+    }
+    const last = meter.current;
+    const step =
+      last && last.learnerId === learnerId && last.base === problems.used
+        ? { ...last, steps: last.steps + 1 }
+        : { learnerId, base: problems.used, steps: 1 };
+    meter.current = step;
+    const used = step.base + step.steps;
+    const at = used % 10 === 0 ? checkpointAt(used, problems.total) : null;
+    if (at === null) return;
+    checkpointDue.current = { outcome, learnerId, at };
+    void wantSheets()
+      .then(
+        (sheets) =>
+          session && sheets.prefetchCheckpoint(session, learnerId, at),
+      )
+      .catch((error: unknown) =>
+        logAhead("A checkpoint didn't load ahead", error),
+      );
+  }
+  /** Next: the next problem, and over it the first result or a checkpoint
+   * when the answer just given is the one it follows. */
+  async function nextOrResult() {
+    const due = firstResultCount.current;
+    firstResultCount.current = null;
+    const point = checkpointDue.current;
+    checkpointDue.current = null;
+    const count = due && due.outcome === outcome?.id ? await due.counted : null;
+    const resultDue =
+      !!due && !!resultViewer && count !== null && firstResultDue(count);
+    const pointDue = !!point && !!resultViewer && point.outcome === outcome?.id;
+    // The sheets' asks (features/ask) read the free problems used from
+    // `/me`: read it again beside the next problem, so the sheet opens with
+    // the card in place rather than gaining it a moment later.
+    const [, fresh] = await Promise.all([
+      next(),
+      (resultDue || pointDue) && session
+        ? refreshMe(session).catch((error: unknown) => {
+            console.error("The account did not refresh for the result", error);
+            return null;
+          })
+        : null,
+      resultDue || pointDue
+        ? wantSheets()
+            // A checkpoint's lines (none, one or two) paint with its sheet:
+            // asked for with the answer that reached it, awaited here.
+            .then((sheets) =>
+              pointDue && point && session
+                ? sheets.prefetchCheckpoint(session, point.learnerId, point.at)
+                : undefined,
+            )
+            .catch((error: unknown) =>
+              console.error("The result's sheet didn't load", error),
+            )
+        : null,
+    ]);
+    if (resultDue && due && resultViewer && learnerNow() === due.learnerId) {
+      track("first_result_view", { for: resultViewer });
+      firstResultSheet.show();
+      return;
+    }
+    if (
+      !pointDue ||
+      !point ||
+      !resultViewer ||
+      learnerNow() !== point.learnerId
+    )
+      return;
+    // The server's count, which the step only estimated.
+    const entry = fresh?.signedIn
+      ? fresh.family.learners.find((l) => l.id === point.learnerId)
+      : undefined;
+    const problems = entry?.freeAllowance?.problems;
+    if (
+      !entry ||
+      entry.hasAccess ||
+      !problems ||
+      checkpointAt(problems.used, problems.total) !== point.at
+    )
+      return;
+    track("checkpoint_view", { at: point.at, for: resultViewer });
+    checkpointSheet.show();
   }
   async function openBook(
     id: string,
@@ -1164,10 +1610,14 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
       readerCapabilities,
       ...(problem ? { problemId: problem.id } : {}),
     }).catch((error) => navigationFailure(navigation, learner.id, error));
+    // Another screen was chosen meanwhile: this book no longer opens. Still
+    // at the book's own address (a quick Back to it raced the way out), it
+    // does: a dropped open would leave "Opening your book…" for good.
     if (
       !data ||
-      learnerRef.current !== learner.id ||
-      navigationEpoch.current !== navigation
+      learnerNow() !== learner.id ||
+      (navigationEpoch.current !== navigation &&
+        router.state.location.pathname !== `/books/${id}`)
     )
       return;
     const suggested =
@@ -1186,21 +1636,37 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
           : (bookPositions.current[`${learner.id}:${id}`] ?? 0),
     });
   }
+  // A book's own address opens it: on arrival, and on every return to it
+  // (Back after its reader closed), which this screen's own route can miss
+  // when it was not the screen between.
+  const opening = useRef<string | null>(null);
+  const openAddressedBook = useRef((_id: string) => {});
+  openAddressedBook.current = (id: string) => {
+    if (!learner || loadedBook?.book.id === id || opening.current === id)
+      return;
+    opening.current = id;
+    void action(() => openBook(id)).finally(() => {
+      if (opening.current === id) opening.current = null;
+    });
+  };
   useEffect(() => {
-    if (
-      route.parts[0] === "books" &&
-      route.parts[1] &&
-      learner &&
-      loadedBook?.book.id !== route.parts[1]
-    )
-      void action(() => openBook(route.parts[1]));
+    if (route.parts[0] === "books" && route.parts[1])
+      openAddressedBook.current(route.parts[1]);
   }, [route.location.pathname, learner?.id]);
+  useEffect(
+    () =>
+      router.subscribe("onResolved", ({ toLocation }) => {
+        const id = /^\/books\/([^/]+)$/.exec(toLocation.pathname)?.[1];
+        if (id) openAddressedBook.current(decodeURIComponent(id));
+      }),
+    [router],
+  );
   async function downloadBook(id: string) {
     if (nativeRuntime)
       throw new Error("PDF downloads require the configured web application.");
     if (!learner || !token) return;
     const epoch = authEpoch.current;
-    const result = await fetch(
+    const result = await requestFetch(
       `/api/v1/learners/${learner.id}/books/${id}/download`,
       {
         method: "POST",
@@ -1214,35 +1680,13 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     if (!result.ok)
       throw new Error((await result.json()).error ?? "Download unavailable");
     const blob = await result.blob();
-    if (epoch !== authEpoch.current || learnerRef.current !== learner.id)
-      return;
+    if (epoch !== authEpoch.current || learnerNow() !== learner.id) return;
     const url = URL.createObjectURL(blob),
       link = document.createElement("a");
     link.href = url;
     link.download = `${id}.pdf`;
     link.click();
     URL.revokeObjectURL(url);
-  }
-  async function download(kind: "lesson" | "workbook" | "solutions") {
-    if (nativeRuntime)
-      throw new Error("PDF downloads require the configured web application.");
-    const publicationLesson = readingLesson ?? lesson;
-    if (!learner || !publicationLesson || !token) return;
-    const epoch = authEpoch.current;
-    const result = await fetch(
-      `/api/v1/learners/${learner.id}/publications/${publicationLesson.id}/${kind}`,
-      { headers: { authorization: `Bearer ${token}` } },
-    );
-    if (!result.ok)
-      throw new Error((await result.json()).error ?? "Download unavailable");
-    const blob = await result.blob();
-    if (epoch !== authEpoch.current) return;
-    const url = URL.createObjectURL(blob),
-      a = document.createElement("a");
-    a.href = url;
-    a.download = `${publicationLesson.id}-${kind}.pdf`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   // Home shows where the learner stands in each strand; refresh it on return.
   // LegacyScreen is keyed by account. Bind each response to the learner and
@@ -1251,7 +1695,22 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     learnerId: string;
     birthYear: number | null | undefined;
     map: FrontierMap;
-  } | null>(null);
+  } | null>(() => {
+    // The route preloads the Overview's level (router.tsx): start from it,
+    // so the first paint is already the learner's layout. The refresh below
+    // still runs.
+    if (!session || !learner) return null;
+    const map = queryClient.getQueryData(
+      learnerFrontierOptions(session, learner.id).queryKey,
+    );
+    return map
+      ? {
+          learnerId: learner.id,
+          birthYear: learner.birthYear,
+          map: map as unknown as FrontierMap,
+        }
+      : null;
+  });
   const frontierMap =
     loadedFrontier?.learnerId === learner?.id &&
     loadedFrontier?.birthYear === learner?.birthYear
@@ -1273,8 +1732,16 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     const id = learner.id;
     let active = true;
     void loadFrontier(
-      () => api<FrontierMap>(`/learners/${id}/frontier`),
-      () => active && learnerRef.current === id,
+      // On the web, through the level's one cache entry: the route's preload
+      // of the same level counts, so it is not requested twice.
+      () =>
+        nativeRuntime || !session
+          ? api<FrontierMap>(`/learners/${id}/frontier`)
+          : queryClient.fetchQuery({
+              ...learnerFrontierOptions(session, id),
+              staleTime: 10_000,
+            }),
+      () => active && learnerNow() === id,
       (map) =>
         setLoadedFrontier({ learnerId: id, birthYear: learner.birthYear, map }),
     );
@@ -1293,10 +1760,6 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
         console.error("Sign-in configuration could not be loaded", failure),
       );
   }, []);
-  const signingIn =
-    route.signingIn &&
-    (!token ||
-      new URLSearchParams(route.location.search).get("return") === "security");
   const immersive =
     !!learner && tab === "practice" && !!problem && !exploring && !familyOpen;
   // Home and Lessons are ordinary pages that scroll with the window; practice,
@@ -1325,21 +1788,23 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     birthYearKnown &&
     !studentWaiting &&
     learningAllowed &&
+    !paused &&
     !changingBirthYear &&
     !error &&
-    !loadFailed;
-  if (student && (route.familyOpen || route.purchaseView || route.consentOpen))
-    return <Navigate to="/" replace />;
-  // The adult's home is their own record.
-  if (ownLearner && !nativeRuntime && route.location.pathname === "/")
-    return <Navigate to="/me" replace />;
+    !loadFailed &&
+    !catalogFailed;
+  // The first problem shown under a paid plan. Once per tab; a re-render
+  // of the same problem does not send it again.
+  useEffect(() => {
+    if (!problem || !learnerEntry?.hasAccess) return;
+    trackOnce("paid-practice-first", "paid_practice_first", {});
+  }, [problem?.id, learnerEntry?.hasAccess]);
+  // A school student has no family or purchase screens: their route sends
+  // them to their practice before this renders (practiceAddress).
   if (
-    firstRunHome ||
-    leavingHome.current ||
     fetchingProblem ||
     // The welcome states the configured free allowance: paint it once.
-    (!token && !nativeRuntime && !catalog && !error && !loadFailed) ||
-    (starting && token && !familySummary) ||
+    (!token && !nativeRuntime && !catalog && !error && !catalogFailed) ||
     // Signed in, the family loads behind the same first-paint frame: never
     // the signed-out welcome or a placeholder card in between.
     (!!token &&
@@ -1358,7 +1823,7 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
     );
   return (
     <div
-      className={`shell ${starting ? "start-shell" : ""} ${learner || familyOpen || signedOut ? "app-shell" : ""} ${familyOpen ? "family-shell" : ""} ${purchaseView || consentOpen ? "purchase-shell" : ""} ${immersive ? "practice-shell immersive" : ""} ${flowPage ? "flow" : ""} ${readingBook ? "reading-shell" : ""}`}
+      className={`shell ${learner || familyOpen || signedOut ? "app-shell" : ""} ${familyOpen ? "family-shell" : ""} ${purchaseView || consentOpen ? "purchase-shell" : ""} ${immersive ? "practice-shell immersive" : ""} ${flowPage ? "flow" : ""} ${readingBook ? "reading-shell" : ""}`}
     >
       {/* Signed in on the web, the app frame (app/AppShell.tsx) draws the
           bar, the logo and the drawer; this header is the native app's and
@@ -1386,26 +1851,19 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
             <span>MATHEMATICS</span>
           </a>
           <div className="account">
-            {token &&
-              !student &&
-              !familyOpen &&
-              learningAllowed &&
-              !ownLearner &&
-              childLearners.length > 0 && (
-                <Select
-                  aria-label="Learner"
-                  value={learner?.id ?? ""}
-                  disabled={busy}
-                  onValueChange={(e) => selectLearner(e || null)}
-                >
-                  {!learner && <option value="">Select a learner</option>}
-                  {childLearners.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.name}
-                    </option>
-                  ))}
-                </Select>
-              )}
+            {token && !familyOpen && learningAllowed && choice.canChoose && (
+              <ListboxDisclosure
+                label="Learner"
+                placeholder="Choose learner"
+                align="end"
+                options={choice.learners.map((entry) => ({
+                  value: entry.id,
+                  label: entry.name,
+                }))}
+                value={learner?.id ?? null}
+                onChange={chooseLearner}
+              />
+            )}
             {nativeRuntime && token && !familyOpen && (
               <Menu
                 label="Account"
@@ -1446,7 +1904,6 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
                   <MenuItem
                     onSelect={() => {
                       clearPurchaseReturn();
-                      pendingPurchaseReturn.current = null;
                       clearInitialConsentChallenge();
                       clearOwnedPurchaseReturn();
                       setHasPendingConsent(false);
@@ -1463,7 +1920,7 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
           </div>
         </header>
       )}
-      {!token && !familyOpen && !nativeRuntime && !signingIn && (
+      {!token && !familyOpen && !nativeRuntime && (
         <div className="intro">
           <div>
             <p>
@@ -1487,7 +1944,8 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
               onClick={() => {
                 navigationEpoch.current++;
                 setTab(t);
-                if (t === "progress") void refreshProgress();
+                if (t === "progress" && tab === "progress")
+                  void refreshProgress();
               }}
             >
               {t === "practice"
@@ -1502,7 +1960,47 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
       {/* One error pattern: a fixed toast that never moves the screen.
           Practice shows its own errors beside the problem. */}
       <Toast message={immersive ? "" : error} onDismiss={() => setError("")} />
-      {student && !immersive && <StudentSignOut />}
+      {/* The first result, over practice (features/level/FirstResult). */}
+      {session &&
+        learner &&
+        resultViewer &&
+        tab === "practice" &&
+        (sheetsHere || firstResultSheet.open) && (
+          <Suspense fallback={null}>
+            <FirstResult
+              key={learner.id}
+              learner={learner}
+              viewer={resultViewer}
+              upNext={
+                problem
+                  ? catalog?.skills.find(
+                      (skill) => skill.id === problem.skillId,
+                    )?.title
+                  : undefined
+              }
+              workbook={!!learnerEntry && canMakeWorkbook(learnerEntry)}
+            />
+          </Suspense>
+        )}
+      {/* A checkpoint, over practice (learning/checkpoints.ts). */}
+      {session &&
+        learner &&
+        resultViewer &&
+        tab === "practice" &&
+        (sheetsHere || checkpointSheet.open) &&
+        checkpoint !== null &&
+        learnerEntry?.freeAllowance && (
+          <Suspense fallback={null}>
+            <CheckpointResult
+              key={`${learner.id}:${checkpoint}`}
+              learner={learner}
+              viewer={resultViewer}
+              at={checkpoint}
+              allowance={learnerEntry.freeAllowance}
+              workbook={canMakeWorkbook(learnerEntry)}
+            />
+          </Suspense>
+        )}
       {familyOpen && token && nativeRuntime ? (
         <NativeFamily
           onClose={() => {
@@ -1528,87 +2026,16 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
             void action(loadFamily);
           }}
         />
-      ) : familyOpen && token && purchaseView === "choose" ? (
-        <ChooseHowToPay
-          token={token}
-          learnerName={learner?.name ?? null}
-          onCard={(interval) => {
-            openPurchase("annual");
-            setPurchaseInterval(interval);
-            setPurchaseFromChoice(true);
-          }}
-          onFunds={(offerId) => {
-            setPurchaseOffer(offerId);
-            openPurchase("funded");
-            setPurchaseFromChoice(true);
-          }}
-          onClose={closePurchase}
-        />
-      ) : familyOpen && token && purchaseView === "annual" ? (
-        <AnnualPurchase
-          preferredInterval={purchaseInterval}
-          token={token}
-          preferredLearnerId={learnerId ?? undefined}
-          identity={accountId ?? token}
-          returnState={purchaseReturn?.state}
-          purchaseId={purchaseReturn?.purchaseId}
-          onClose={closePurchase}
-          onAccessChanged={() => void action(loadFamily)}
-        />
-      ) : familyOpen && token && purchaseView === "funded" ? (
-        <FundingPurchaseCenter
-          token={token}
-          preferredOfferId={purchaseOffer}
-          preferredLearnerId={learnerId ?? undefined}
-          identity={accountId ?? token}
-          learners={childLearners}
-          consentActive={familySummary?.consent.status === "active"}
-          onClose={closePurchase}
-        />
-      ) : familyOpen && token ? (
-        <FamilyCenter
-          // Until the sign-in mode is known, keep the Security tab's place:
-          // hosted AMP always uses accounts, so the tabs never reflow.
-          accountsEnabled={authMode === undefined || authMode === "accounts"}
-          onConsentEnrollment={() => openConsent()}
-          onContinueSetup={
-            nativeRuntime ? undefined : () => navigate("/start/plan")
-          }
-          returnToConsent={consentReturn}
-          selectedLearnerId={familyLearnerId || learnerId || ""}
-          onSelectLearner={(id) => {
-            setFamilyLearnerId(id);
-            // Choosing a live learner in Family makes them the current
-            // learner everywhere; billing references do not.
-            if (learners.some((entry) => entry.id === id)) selectLearner(id);
-          }}
-          initialSection={familySection}
-          onSectionChange={setFamilySection}
-          returnFocus={purchaseFocus}
-          onAnnualPurchase={() => openPurchase("annual")}
-          onFundedPurchase={() => openPurchase("funded")}
-          onChoosePayment={() => openPurchase("choose")}
-          token={token}
-          identity={accountId ?? token}
-          onChanged={async () => {
-            await loadFamily();
-          }}
-          onLearningInvalidated={invalidateLearning}
-          onClose={() => {
-            nativeFamilyReturn.current = true;
-            setFamilyOpen(false);
-          }}
-        />
-      ) : !token ? (
+      ) : familyOpen && token ? null : !token ? ( // only the parent notice above stays here. // The account's screens are routed now (app/account-overlays.tsx);
         <section className="card welcome">
           {!nativeRuntime && <LandingView />}
           <h2>
-            {nativeRuntime ? "Sign in to continue." : "Try one math problem."}
+            {nativeRuntime ? "Sign in to continue." : "Practice at your level."}
           </h2>
           <p>
             {nativeRuntime
               ? "Sign in as a parent to choose a learner."
-              : `Create your free parent account. AMP adjusts as you answer. Your free trial includes up to ${catalog?.trial?.free ?? 100} problems, with hints and lessons along the way.`}
+              : `Create your free account. AMP adjusts as you answer. Each learner starts with ${FREE_ONLINE_PROBLEMS} free problems, with hints and lessons along the way.`}
           </p>
           {hasPendingConsent && (
             <p>
@@ -1619,10 +2046,10 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
           {!nativeRuntime && (
             <button
               className="go-button"
-              onClick={() => navigate("/try")}
+              onClick={() => navigate("/sign-up")}
               disabled={busy}
             >
-              {hasTrial ? "Continue free practice" : "Try free"}
+              Try it free
             </button>
           )}
           <button
@@ -1649,11 +2076,17 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
             Manage account
           </button>
         </section>
+      ) : viewingChild && session && route.location.pathname === "/overview" ? (
+        <ChildOverview
+          key={viewingChild.id}
+          child={viewingChild}
+          strands={homeStrands}
+        />
       ) : studentWaiting ? (
-        <section className="card welcome">
-          <h2>Ask your teacher about your seat.</h2>
-          <p>Practice opens here as soon as your teacher has one for you.</p>
-        </section>
+        <StudentWaiting
+          gate={schoolGate ?? "seat"}
+          className={account?.signedIn ? account.school?.className : undefined}
+        />
       ) : !learningAllowed ? (
         <section className="card welcome">
           <p className="eyebrow">PARENT ACCOUNT</p>
@@ -1693,7 +2126,14 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
           </button>
         </section>
       ) : !learner ? (
-        <Navigate to="/start/name" replace />
+        // Nobody to practice yet: the one next step, never a redirect.
+        <section className="card welcome">
+          <h2>Set up a learner</h2>
+          <p>Add who is practicing, and practice starts here.</p>
+          <Link to="/start" className={buttonClass("primary")}>
+            Get started
+          </Link>
+        </section>
       ) : readingBook ? (
         <BookReader
           key={`${learner.id}:${readingBook.book.id}`}
@@ -1723,23 +2163,38 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
           <h1>
             <Loading inline>Opening your book…</Loading>
           </h1>
-          <button onClick={() => navigate("/lessons")}>Back to lessons</button>
+          <button onClick={() => navigate("/pathways")}>
+            Back to Pathways
+          </button>
         </main>
       ) : tab === "practice" ? (
-        problem && !exploring && !changingBirthYear ? (
-          <PracticeWorkspace
-            // The logo and drawer are the app frame's; practice's bar holds
-            // only a student's one-tap sign-out beside its tools.
-            navigation={
-              nativeRuntime ? undefined : (
-                <>{student && <StudentSignOut inBar />}</>
-              )
+        paused && route.parts[0] === "practice" ? (
+          <AllowancePause
+            kind="problems"
+            viewer={pauseViewer}
+            learner={{ id: learner.id, name: learner.name }}
+            // On a parent's device the grown-up holding it continues AMP
+            // from here; a child's practice is the child's own sign-in, so
+            // a parent who pays returns to the child's page.
+            handed={handedPause(student, learner.id)}
+            returnTo={
+              pauseViewer === "parent" && account?.signedIn
+                ? learnerOrigin(account, learner.id)
+                : undefined
             }
+          />
+        ) : problem && !exploring && !changingBirthYear ? (
+          <PracticeWorkspace
+            // The logo, drawer and a student's sign-out are the app
+            // frame's (app/AppShell): practice adds only its tools.
+            navigation={nativeRuntime ? undefined : <></>}
             toolbarInFrame={!nativeRuntime}
             exit={() => setExploring(true)}
             exitHref="/"
             returnToMixed={
-              practiceSettings.data?.focusSkillId && !nativeRuntime
+              (practiceSettings.data?.focusSkillId ||
+                (filterKey ?? "{}") !== "{}") &&
+              !nativeRuntime
                 ? () =>
                     void action(() =>
                       adjustPractice({ kind: "focus", skillId: null }),
@@ -1749,10 +2204,28 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
             key={problem.id}
             problem={problem}
             meta={meta}
+            skillTitle={
+              catalog?.skills.find((skill) => skill.id === problem.skillId)
+                ?.title
+            }
             satMathFocus={!!learner?.satMathFocus}
             strand={
               catalog?.skills.find((skill) => skill.id === problem.skillId)
                 ?.strand
+            }
+            topicGrade={
+              <ProblemGrade
+                learnerId={learner.id}
+                problemId={problem.id}
+                strand={
+                  catalog?.skills.find((skill) => skill.id === problem.skillId)
+                    ?.strand ?? "math"
+                }
+                band={
+                  catalog?.skills.find((skill) => skill.id === problem.skillId)
+                    ?.gradeBand
+                }
+              />
             }
             error={error}
             clearError={() => setError("")}
@@ -1789,13 +2262,31 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
                     }
                   }
             }
+            // The server offers it with the answer; the native bridge has no
+            // route for it.
+            explain={
+              nativeRuntime
+                ? undefined
+                : {
+                    ask: (ask, read) =>
+                      api<ExplainAnswer>(
+                        `/learners/${learner.id}/explain`,
+                        { problemId: problem.id, ask },
+                        read,
+                      ),
+                    report: (report) =>
+                      api(`/learners/${learner.id}/explain-reports`, report),
+                  }
+            }
             reportNote={noteAllowed({
               trial: false,
+              schoolRestricted: student && learner.namePending === true,
               birthYear: learner.birthYear,
             })}
             response={response}
             setResponse={setResponse}
             outcome={outcome}
+            celebration={<Celebration outcome={outcome} problem={problem} />}
             answerFeedback={
               outcome &&
               catalog &&
@@ -1803,6 +2294,12 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
                 <AnswerFeedback
                   key={outcome.id}
                   outcome={outcome}
+                  finding={
+                    findingCount?.outcome === outcome.id &&
+                    findingCount.answered <= FIRST_RESULT_ANSWERS
+                      ? findingCount.answered
+                      : undefined
+                  }
                   skills={catalog.skills}
                   templates={catalog.templates}
                   identity={["account", accountId ?? "", learner.id]}
@@ -1836,11 +2333,11 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
                       adjustPractice({ kind: "easier", problemId: problem.id }),
                     )
             }
-            next={() => void action(next)}
+            next={() => void action(nextOrResult)}
             requestLesson={async () =>
               (
                 await api<{ lesson: ProblemLessonView }>(
-                  `/learners/${learner.id}/lesson-support`,
+                  `/learners/${learner.id}/lesson-support?film=${FILM_CAPABILITY}`,
                   { problemId: problem.id },
                 )
               ).lesson
@@ -1867,31 +2364,39 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
             }}
           />
         ) : (birthYearKnown || problem) && !changingBirthYear ? (
-          !nativeRuntime && route.location.pathname === "/" ? (
-            // One address for the Overview: `/` hands over to it.
-            <Navigate to="/$" params={{ _splat: "overview" }} replace />
-          ) : (
-            <Home
-              key={learner.id}
-              name={learner.name}
-              birthYear={learner.birthYear}
-              resuming={!!problem}
-              frontier={frontierMap}
-              strands={homeStrands}
-              busy={busy}
-              go={() =>
-                problem ? setExploring(false) : void action(() => loadBatch(""))
-              }
-              changeBirthYear={
-                student ? undefined : () => setChangingBirthYear(true)
-              }
-            />
-          )
+          <Home
+            key={learner.id}
+            name={learner.name}
+            learnerId={learner.id}
+            reader={
+              student ||
+              (account?.signedIn && practicingAsAdult(account, learner.id))
+                ? "self"
+                : "other"
+            }
+            birthYear={learner.birthYear}
+            resuming={!!problem}
+            frontier={frontierMap}
+            strands={homeStrands}
+            busy={busy}
+            go={() =>
+              problem ? setExploring(false) : void action(() => loadBatch(""))
+            }
+            changeBirthYear={
+              student || ownLearner
+                ? undefined
+                : () => setChangingBirthYear(true)
+            }
+            freeLeft={freeLeft(learnerEntry)}
+          />
         ) : (
           <BirthYearPrompt
             key={learner.id}
             name={learner.name}
             birthYear={learner.birthYear ?? null}
+            // Correcting a child's year offers school years only: an adult
+            // practices on their own account (Q-57).
+            adult={learner.birthYear == null}
             busy={busy}
             cancel={
               learner.birthYear == null
@@ -1911,143 +2416,57 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
           />
         )
       ) : tab === "library" ? (
-        <main className="library-main">
+        <main className="library-main" aria-busy={!catalog && !catalogFailed}>
+          {/* A lesson's own address (`/lessons/<id>`); one AMP no longer has
+              goes to Pathways (app/legacy-aliases.ts). Until the catalog
+              lands, the reader paints its own frame in place, so nothing
+              moves when it does. */}
           {!readingLesson && (
-            <>
-              <LessonIndex
-                templates={catalog?.templates ?? []}
-                skills={catalog?.skills ?? []}
-                busy={busy}
-                loadLesson={async (templateId) =>
-                  (
-                    await api<{ lesson: ProblemLessonView }>(
-                      `/problem-lessons/${templateId}`,
-                    )
-                  ).lesson
-                }
-                practice={(templateId) =>
-                  void action(() => loadBatch(templateId))
-                }
-                references={catalog?.lessons ?? []}
-                openReference={(reference) => {
-                  readerTriggerId.current = reference.id;
-                  // Back returns to these results at this scroll position.
-                  libraryReturn.current = {
-                    search: route.location.search,
-                    scroll: window.scrollY,
-                  };
-                  void action(() => openReferenceLesson(reference, null));
-                }}
-              />
-              {/* Below the index, so it appears with the catalog rather than
-                  being pushed down when the index fills in. */}
-              {catalog &&
-                !new URLSearchParams(route.location.search).has("topic") &&
-                !new URLSearchParams(route.location.search).get("q") && (
-                  <>
-                    <section className="book-list" aria-label="Printable books">
-                      <h2>Printable books</h2>
-                      <ul>
-                        {books.map((book) => (
-                          <li key={book.id}>
-                            <span>
-                              {book.title}
-                              <small>{book.pages} pages</small>
-                            </span>
-                            <button
-                              className="text-button"
-                              disabled={busy}
-                              data-book-id={book.id}
-                              onClick={() =>
-                                void action(() => openBook(book.id))
-                              }
-                            >
-                              Open book
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
-                  </>
-                )}
-            </>
+            <article className="card lesson-reader" aria-busy={!catalogFailed}>
+              <div className="card-top">
+                <button className="text-button" onClick={closeReader}>
+                  {progressLessonReturn.current ? "← Your idea" : "← Pathways"}
+                </button>
+              </div>
+              {catalogFailed ? (
+                <LessonsUnavailable retry={loadCatalog} />
+              ) : catalog ? (
+                // An id the catalog doesn't have, whose alias couldn't check.
+                <p role="status">This lesson is no longer in AMP.</p>
+              ) : (
+                <Loading>Opening the lesson…</Loading>
+              )}
+            </article>
           )}
           {readingLesson && (
             <article className="card lesson-reader">
               <style>{`${printMathStyles}.lesson-reader .worked-example li{padding:5px 0;line-height:1.6}`}</style>
               <div className="card-top">
-                <button
-                  className="text-button"
-                  onClick={() => {
-                    navigate(
-                      progressLessonReturn.current
-                        ? "/lessons"
-                        : `/lessons${libraryReturn.current.search}`,
-                    );
-                    if (progressLessonReturn.current) {
-                      const skillId = progressLessonReturn.current;
-                      progressLessonReturn.current = null;
-                      setTab("progress");
-                      requestAnimationFrame(() =>
-                        document
-                          .querySelector<HTMLElement>(
-                            `[data-progress-lesson="${CSS.escape(skillId)}"]`,
-                          )
-                          ?.focus({ preventScroll: true }),
-                      );
-                      return;
-                    }
-                    requestAnimationFrame(() => {
-                      const trigger = document.querySelector<HTMLButtonElement>(
-                        `[data-lesson-id="${CSS.escape(readerTriggerId.current ?? "")}"]`,
-                      );
-                      window.scrollTo({
-                        top: libraryReturn.current.scroll,
-                        behavior: "instant",
-                      });
-                      trigger?.focus({ preventScroll: true });
-                    });
-                  }}
-                >
-                  {progressLessonReturn.current
-                    ? "← Your idea"
-                    : "← All lessons"}
+                <button className="text-button" onClick={closeReader}>
+                  {progressLessonReturn.current ? "← Your idea" : "← Pathways"}
                 </button>
-                {!nativeRuntime && (
-                  <button
-                    className="text-button"
-                    onClick={() => window.print()}
-                  >
-                    Print lesson
-                  </button>
+                {/* One compact control for the lesson's typeset PDFs. A
+                    lesson without them on this server offers none. */}
+                {lessonPrint && !paused && (
+                  <LessonDownloadMenu print={lessonPrint} />
                 )}
               </div>
               <h2 ref={readerHeading} tabIndex={-1}>
                 {readingLesson.title}
               </h2>
-              <ReferenceLesson lesson={readingLesson} />
-              {/* The lesson comes first; its printable copies follow it. */}
-              {!nativeRuntime && (
-                <section
-                  className="reader-downloads"
-                  aria-label="Download and print"
-                >
-                  <h3>Download &amp; print</h3>
-                  <div className="downloads">
-                    {(["lesson", "workbook", "solutions"] as const).map(
-                      (kind) => (
-                        <button
-                          className="secondary"
-                          key={kind}
-                          disabled={busy}
-                          onClick={() => void action(() => download(kind))}
-                        >
-                          Download {kind} PDF
-                        </button>
-                      ),
-                    )}
-                  </div>
-                </section>
+              {/* The partner note speaks to a parent about a child: an adult
+                  learning on their own, or as a profile, has no use for it. */}
+              <ReferenceLesson
+                lesson={readingLesson}
+                partner={!ownLearner && !learner?.simulation}
+              />
+              {/* Free problems spent: the pause says why there is no
+                  download, after the lesson. */}
+              {lessonPrint && learner && paused && (
+                <LessonPause
+                  viewer={pauseViewer}
+                  learner={{ id: learner.id, name: learner.name }}
+                />
               )}
             </article>
           )}
@@ -2089,12 +2508,46 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
         !exploring &&
         createPortal(
           <PracticeControls
+            practicing={{
+              name: student ? undefined : learner.name,
+              filter: filterName,
+              skillTitle: (id) =>
+                catalog?.skills.find((skill) => skill.id === id)?.title,
+              level: practiceLevel?.answered ? practiceLevel.level : null,
+            }}
             scope={adjustments.scope}
             problemId={problem.id}
             busy={busy || !!pending}
             apply={adjustPractice}
             close={closeShellDrawer}
-            canReset={!student}
+            together={!ownLearner}
+            reset={
+              // A child's own session: their grown-up or school manages it.
+              !student && (
+                <ResetPracticeLevel
+                  look="menu"
+                  learner={learner}
+                  own={ownLearner}
+                  disabled={busy || !!pending}
+                  resetFrom={
+                    learner.simulation
+                      ? "Start again from this profile’s levels."
+                      : ownLearner
+                        ? "Start again from where you chose to begin."
+                        : undefined
+                  }
+                  onReset={async (saved) => {
+                    setBusy(true);
+                    try {
+                      await practiceChanged({ kind: "reset" }, saved);
+                    } finally {
+                      setBusy(false);
+                      closeShellDrawer();
+                    }
+                  }}
+                />
+              )
+            }
           />,
           drawerSettings,
         )}
@@ -2108,4 +2561,25 @@ function LegacyScreen({ session }: { session: AuthSession | null }) {
       )}
     </div>
   );
+}
+
+/** The open (unanswered) problem per learner, for this tab only: a reload or
+ * a restored tab asks for it again instead of a new one. Storage that is
+ * unavailable only means a reload draws a new problem. */
+const openProblemKey = (learnerId: string) => `amp.open-problem.${learnerId}`;
+function openProblem(learnerId: string): string | null {
+  try {
+    return sessionStorage.getItem(openProblemKey(learnerId));
+  } catch (error) {
+    console.warn("The open problem could not be read", error);
+    return null;
+  }
+}
+function rememberOpenProblem(learnerId: string, problemId: string | null) {
+  try {
+    if (problemId) sessionStorage.setItem(openProblemKey(learnerId), problemId);
+    else sessionStorage.removeItem(openProblemKey(learnerId));
+  } catch (error) {
+    console.warn("The open problem could not be saved", error);
+  }
 }

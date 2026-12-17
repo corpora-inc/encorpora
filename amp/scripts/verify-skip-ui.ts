@@ -9,9 +9,10 @@ import { createServer } from "vite";
 import { buildApp } from "../src/server/app";
 import { developmentAuth } from "../src/server/auth";
 import { PostgresRepository } from "../src/server/repository";
-import { trialKey } from "../src/web/lib/pending-trial";
+import { registerFamilyRoutes } from "../src/family/routes.js";
 import { SKIP_USES_FREE_PROBLEM } from "../src/learning/skip";
 import { migrate } from "./migrate";
+import { practiceHere } from "./ui-controls";
 import { assertTestDatabaseTarget } from "./test-database-preflight";
 
 /**
@@ -20,8 +21,11 @@ import { assertTestDatabaseTarget } from "./test-database-preflight";
  * and by keyboard. It reveals the worked answer on a neutral sheet: no red,
  * no miss mark, no celebration. Nothing on the problem moves (bounding boxes
  * and the browser's layout-shift entries), nothing overflows, axe is clean,
- * no attempt is stored, and Next continues. Runs at 384x700, 390x844 and
- * 1280x800, light and dark, and writes screenshots.
+ * no attempt is stored, and Next continues. Each context practices as a new
+ * learner in the development account, handed the device from the family's
+ * Today (their own session at `/practice`). Runs at 384x700,
+ * 390x844, both tablet orientations and 1280x800, light and dark, and writes
+ * screenshots. `--port` moves the web server (the API takes the next port).
  */
 const url = process.env.AMP_TEST_DATABASE_URL;
 if (!url)
@@ -34,8 +38,15 @@ const app = buildApp({
   authenticate: developmentAuth(),
   development: true,
 });
-const apiPort = 4457,
-  port = 4456,
+// The signed-in app reads the account (`/api/v1/me`) from the family routes.
+await registerFamilyRoutes(app, {
+  pool: repository.pool,
+  authenticate: developmentAuth(),
+  development: true,
+});
+const portFlag = process.argv.indexOf("--port");
+const port = portFlag >= 0 ? Number(process.argv[portFlag + 1]) : 4456,
+  apiPort = port + 1,
   origin = `http://127.0.0.1:${port}`;
 await app.listen({ host: "127.0.0.1", port: apiPort });
 const vite = await createServer({
@@ -67,6 +78,15 @@ const box = async (page: Page, selector: string): Promise<Box> => {
   const found = await page.locator(selector).first().boundingBox();
   assert.ok(found, `${selector} is laid out`);
   return found;
+};
+/** The question in the stage's content space: the stage may scroll it clear
+ * of the feedback sheet, which is not a move. */
+const questionBox = async (page: Page): Promise<Box> => {
+  const found = await box(page, ".question");
+  const scrolled = await page
+    .locator(".problem-stage")
+    .evaluate((stage) => stage.scrollTop);
+  return { ...found, y: found.y + scrolled };
 };
 const same = (a: Box, b: Box, label: string) =>
   assert.ok(
@@ -108,6 +128,32 @@ const observeShifts = () => {
   }).observe({ type: "layout-shift", buffered: true });
 };
 
+/** A new learner in the development account. */
+const learners: string[] = [];
+async function newLearner(birthYear: number) {
+  const response = await fetch(`http://127.0.0.1:${apiPort}/api/v1/learners`, {
+    method: "POST",
+    headers: {
+      authorization: "Bearer amp-local-development",
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({ name: "Skip learner", birthYear }),
+  });
+  assert.equal(response.status, 201, await response.clone().text());
+  const { id } = (await response.json()) as { id: string };
+  learners.push(id);
+  return id;
+}
+
+/** The learner's free online problems used, as the server counts them. */
+async function freeUsed(learnerId: string) {
+  const { rows } = await repository.pool.query<{ used: number }>(
+    "SELECT free_online_used AS used FROM amp_learners WHERE id=$1",
+    [learnerId],
+  );
+  return rows[0]!.used;
+}
+
 const errors: string[] = [];
 try {
   for (const viewport of [
@@ -126,21 +172,13 @@ try {
         colorScheme,
         hasTouch: touch,
       });
-      const created = await (
-        await fetch(`http://127.0.0.1:${apiPort}/api/v1/trials`, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ birthYear: 2014 }),
-        })
-      ).json();
-      await context.addInitScript(
-        ([key, token]) => localStorage.setItem(key!, token!),
-        [trialKey, created.token],
-      );
+      const learnerId = await newLearner(2014);
       await context.addInitScript(observeShifts);
       const page = await context.newPage();
       page.on("pageerror", (error) => errors.push(error.message));
-      await page.goto(`${origin}/try/practice`);
+      // The parent hands the device to the child: their own practice.
+      await page.goto(`${origin}/overview`);
+      await practiceHere(page, learnerId);
       await page.locator(".question").waitFor();
       await settle(page);
       const skip = page.getByRole("button", {
@@ -165,8 +203,8 @@ try {
       }
       await noOverflow(page, `${label} open`);
       await page.screenshot({ path: `${shots}${label}-1-open.png` });
-      const question = await box(page, ".question");
-      const meter = await page.locator(".practice-shell").textContent();
+      const question = await questionBox(page);
+      const freeBefore = await freeUsed(learnerId);
       await shifts(page);
 
       // Touch on phones; the keyboard on the desktop.
@@ -189,10 +227,11 @@ try {
       assert.equal(await sheet.locator(".result-mark").textContent(), "→");
       await sheet.getByText("Skipped. Your progress is unchanged.").waitFor();
       await sheet.getByText("Answer:").waitFor();
-      assert.ok(
-        (await sheet.locator(".feedback-steps li").count()) > 0,
-        `${label}: the worked steps are shown`,
-      );
+      // Kinds that mark their answer in the problem keep the worked steps one
+      // "See why" away on stacked layouts (PracticeWorkspace deferSteps);
+      // those open after the sheet's own checks below.
+      const stepsInline =
+        (await sheet.locator(".feedback-steps li").count()) > 0;
       // No red: the sheet and its mark paint from neutral tokens.
       const paints = await sheet.evaluate((element) => {
         const style = getComputedStyle(element);
@@ -214,7 +253,7 @@ try {
       assert.notEqual(paints.sheet, paints.danger, `${label}: sheet is red`);
       assert.notEqual(paints.mark, paints.accent, `${label}: mark is red`);
       // The problem never moved.
-      same(question, await box(page, ".question"), `${label}: question`);
+      same(question, await questionBox(page), `${label}: question`);
       assert.deepEqual(
         await shifts(page),
         [],
@@ -243,26 +282,41 @@ try {
       // Stored as a skip, never as an attempt.
       const attempts = await repository.pool.query(
         "SELECT count(*)::int AS n FROM amp_attempts WHERE learner_id=$1",
-        [created.learnerId],
+        [learnerId],
       );
       assert.equal(attempts.rows[0].n, 0, `${label}: no attempt`);
       const skipped = await repository.pool.query(
         "SELECT count(*)::int AS n FROM amp_instances WHERE learner_id=$1 AND (content->>'skipped')::boolean",
-        [created.learnerId],
+        [learnerId],
       );
       assert.equal(skipped.rows[0].n, 1, `${label}: one skip`);
+      // The answer was revealed, so the skip uses one of the learner's free
+      // problems (src/learning/skip.ts).
+      assert.equal(
+        await freeUsed(learnerId),
+        freeBefore + (SKIP_USES_FREE_PROBLEM ? 1 : 0),
+        `${label}: the free allowance counts the skip`,
+      );
 
-      // Next continues with a new problem; the meter counts the skip.
+      if (!stepsInline)
+        await page
+          .getByRole("button", { name: "See why", exact: true })
+          .click();
+      await page.locator(".feedback-steps li").first().waitFor();
+      assert.ok(
+        (await page.locator(".feedback-steps li").count()) > 0,
+        `${label}: the worked steps are shown`,
+      );
+
+      // Where "See why" opened its explanation over the sheet (an editor
+      // or figure dock beside the problem), it closes back to the sheet.
+      if (await page.locator("dialog[open]").count())
+        await page.keyboard.press("Escape");
+      // Next continues with a new problem.
       await page.locator(".next-action").click();
       await page.locator(".feedback").waitFor({ state: "detached" });
       await page.locator(".question").waitFor();
       await settle(page);
-      if (SKIP_USES_FREE_PROBLEM)
-        assert.notEqual(
-          await page.locator(".practice-shell").textContent(),
-          meter,
-          `${label}: the meter counts the skip`,
-        );
       await page.screenshot({ path: `${shots}${label}-3-next.png` });
       await context.close();
     }
@@ -272,5 +326,10 @@ try {
   await browser.close();
   await vite.close();
   await app.close();
+  // The development account is shared: leave it as this run found it.
+  if (learners.length)
+    await repository.pool.query("DELETE FROM amp_learners WHERE id=ANY($1)", [
+      learners,
+    ]);
   await repository.close();
 }

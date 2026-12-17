@@ -1,5 +1,6 @@
 import { secureChromium } from "../browser-security.mjs";
-import { choose } from "./ui-controls";
+import { assertLookOnScreen, checkLook, wearLook } from "./lib/fixture-look";
+import { practiceHere } from "./ui-controls";
 import { startTopic } from "./ui-practice";
 import { registerFamilyRoutes } from "../src/family/routes.js";
 import { chromium as rawChromium, webkit } from "playwright";
@@ -20,6 +21,7 @@ import { isPorted, legacyScene } from "../src/math/scene/legacy";
 import { typeSizes } from "../src/math/scene/type";
 import { FIGURE_TEXT_MAX_PX } from "../src/web/FigureTextCap";
 import {
+  answerSurfaceSettled,
   assertFigureTextScale,
   figureTextScale,
   assertPhoneLandscapeSmoke,
@@ -40,6 +42,11 @@ await migrate(url);
 const repository = new PostgresRepository(url, { development: true });
 const account = "development-household";
 const learner = await repository.create(account, "Browser verification", 2016);
+// One pass, in one look, said outright (scripts/lib/fixture-look.ts):
+// Colorful, where a child this age starts. verify-ui.ts checks every
+// template's fit in both looks.
+const look = checkLook("bold");
+await wearLook(repository, account, learner.id, look);
 const learnerIds = [learner.id];
 const app = buildApp({
   repository,
@@ -51,15 +58,18 @@ await registerFamilyRoutes(app, {
   authenticate: developmentAuth(),
   development: true,
 });
-await app.listen({ host: "127.0.0.1", port: 4435 });
+// Its ports and Vite cache may be moved (a worktree's own range).
+const WEB_PORT = Number(process.env.AMP_UI_WEB_PORT ?? 4434);
+await app.listen({ host: "127.0.0.1", port: WEB_PORT + 1 });
 const vite = await createServer({
+  cacheDir: process.env.AMP_VITE_CACHE_DIR,
   root: new URL("../", import.meta.url).pathname,
   configFile: new URL("../vite.config.ts", import.meta.url).pathname,
   server: {
     host: "127.0.0.1",
-    port: 4434,
+    port: WEB_PORT,
     strictPort: true,
-    proxy: { "/api": { target: "http://127.0.0.1:4435" } },
+    proxy: { "/api": { target: `http://127.0.0.1:${WEB_PORT + 1}` } },
   },
 });
 await vite.listen();
@@ -197,11 +207,8 @@ try {
       ...(browserName === "chromium" ? { isMobile: true } : {}),
     });
     await paceApi(phone);
-    await phone.goto("http://127.0.0.1:4434");
-    await choose(
-      phone.getByRole("button", { name: "Learner", exact: true }),
-      learner.id,
-    );
+    await phone.goto(`http://127.0.0.1:${WEB_PORT}/overview`);
+    await practiceHere(phone, learner.id);
     let shown: PublicProblem | undefined;
     await phone.route("**/batches", async (route) => {
       // Page fixture routes take precedence over the context pacing route.
@@ -231,11 +238,7 @@ try {
           const label = `${id} ${seed} ${size.width}×${size.height}`;
           console.log(`[graphical:${browserName}] phone figure ${label}`);
           await phone.setViewportSize(size);
-          await phone.waitForFunction(
-            () =>
-              !!document.querySelector(".compact-answer-action") ===
-              matchMedia("(max-width: 650px) and (max-height: 640px)").matches,
-          );
+          await answerSurfaceSettled(phone);
           if (isPhoneLandscape(size)) {
             await assertPhoneLandscapeSmoke(phone, label);
             continue;
@@ -290,11 +293,8 @@ try {
   {
     const wide = await browser.newPage({ hasTouch: true });
     await paceApi(wide);
-    await wide.goto("http://127.0.0.1:4434");
-    await choose(
-      wide.getByRole("button", { name: "Learner", exact: true }),
-      learner.id,
-    );
+    await wide.goto(`http://127.0.0.1:${WEB_PORT}/overview`);
+    await practiceHere(wide, learner.id);
     let shown: PublicProblem | undefined;
     await wide.route("**/batches", async (route) => {
       // Page fixture routes take precedence over the context pacing route.
@@ -329,11 +329,9 @@ try {
   }
   const page = await browser.newPage({ hasTouch: true });
   await paceApi(page);
-  await page.goto("http://127.0.0.1:4434");
-  await choose(
-    page.getByRole("button", { name: "Learner", exact: true }),
-    learner.id,
-  );
+  await page.goto(`http://127.0.0.1:${WEB_PORT}/overview`);
+  await practiceHere(page, learner.id);
+  await assertLookOnScreen(page, look);
   const fixtures: {
     name: string;
     problem: PublicProblem;
@@ -352,7 +350,10 @@ try {
   ])
     fixtures.push({
       name: id,
-      problem: generateProblem(id, "graph-readable").public,
+      // A drawn instance: some families' clause variants have no figure.
+      problem: Array.from({ length: 64 }, (_, n) =>
+        generateProblem(id, n ? `graph-readable-${n}` : "graph-readable"),
+      ).find((p) => p.public.figure)!.public,
     });
   function find(
     name: string,
@@ -451,11 +452,7 @@ try {
         `[graphical:${browserName}] boundary viewport ${fixture.name} ${size.width}×${size.height}`,
       );
       await page.setViewportSize(size);
-      await page.waitForFunction(
-        () =>
-          !!document.querySelector(".compact-answer-action") ===
-          matchMedia("(max-width: 650px) and (max-height: 640px)").matches,
-      );
+      await answerSurfaceSettled(page);
       if (fixture.boundary && size.width !== 320) continue;
       const labels = await page
         .locator(".problem-content svg text")

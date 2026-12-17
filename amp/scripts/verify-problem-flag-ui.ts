@@ -10,9 +10,12 @@ import { buildApp } from "../src/server/app";
 import { developmentAuth } from "../src/server/auth";
 import { PostgresRepository } from "../src/server/repository";
 import { registerFamilyRoutes } from "../src/family/routes.js";
-import { trialKey } from "../src/web/lib/pending-trial";
 import { migrate } from "./migrate";
-import { choose } from "./ui-controls";
+import { practiceHere } from "./ui-controls";
+import {
+  preparePracticeAnswer,
+  trackPracticeProblems,
+} from "./ui-practice-answer";
 import { assertTestDatabaseTarget } from "./test-database-preflight";
 
 /**
@@ -22,9 +25,12 @@ import { assertTestDatabaseTarget } from "./test-database-preflight";
  * send explains itself in reserved space; a sent report closes the sheet and
  * confirms with a fixed toast. Nothing on the feedback sheet moves (bounding
  * boxes and the browser's layout-shift entries), nothing overflows, and axe
- * is clean. A trial chooses reasons only; an adult learner in a parent's
- * account also gets the note. Runs at 384x700, 390x844 and 1280x800, light
- * and dark, and writes screenshots.
+ * is clean. A child under 13 chooses reasons only; an adult learner in a
+ * parent's account also gets the note. Each child context practices as a new
+ * learner in the development account, handed the device from the family's
+ * Today (their own session at `/practice`). Runs at 384x700,
+ * 390x844, both tablet orientations and 1280x800, light and dark, and writes
+ * screenshots. `--port` moves the web server (the API takes the next port).
  */
 const url = process.env.AMP_TEST_DATABASE_URL;
 if (!url)
@@ -49,8 +55,9 @@ await registerFamilyRoutes(app, {
   authenticate: developmentAuth(),
   development: true,
 });
-const apiPort = 4453,
-  port = 4452,
+const portFlag = process.argv.indexOf("--port");
+const port = portFlag >= 0 ? Number(process.argv[portFlag + 1]) : 4452,
+  apiPort = port + 1,
   origin = `http://127.0.0.1:${port}`;
 await app.listen({ host: "127.0.0.1", port: apiPort });
 const vite = await createServer({
@@ -118,14 +125,11 @@ async function axe(page: Page, label: string, include: string[]) {
     label,
   );
 }
-/** Answers the open problem with Check (a choice, or a typed number). */
+/** Answers the open problem, whatever its kind, through its own controls. */
 async function answer(page: Page) {
   const report = page.getByRole("button", { name: "Report a problem" });
   assert.equal(await report.count(), 0, "no flag while the problem is open");
-  const choice = page.locator(".choice-option").first();
-  if (await choice.count()) await choice.click();
-  else await page.locator("#answer").fill("7");
-  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await (await preparePracticeAnswer(page, false)).submit();
   await page.locator(".feedback").waitFor();
   // The sheet's entrance animation.
   await page.waitForTimeout(400);
@@ -302,6 +306,23 @@ async function flagFlow(
   await page.screenshot({ path: `${shots}${label}-5-sent.png` });
 }
 
+/** A new child in the development account. */
+const children: string[] = [];
+async function newChild(birthYear: number) {
+  const response = await fetch(`http://127.0.0.1:${apiPort}/api/v1/learners`, {
+    method: "POST",
+    headers: {
+      authorization: "Bearer amp-local-development",
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({ name: "Flag child", birthYear }),
+  });
+  assert.equal(response.status, 201, await response.clone().text());
+  const { id } = (await response.json()) as { id: string };
+  children.push(id);
+  return id;
+}
+
 const errors: string[] = [];
 try {
   for (const viewport of [
@@ -319,30 +340,23 @@ try {
         colorScheme,
         hasTouch: viewport.width < 1100,
       });
-      // A trial: anonymous, so reasons only.
-      const created = await (
-        await fetch(`http://127.0.0.1:${apiPort}/api/v1/trials`, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ birthYear: 2016 }),
-        })
-      ).json();
-      await context.addInitScript(
-        ([key, token]) => localStorage.setItem(key!, token!),
-        [trialKey, created.token],
-      );
+      // A child under 13 (src/feedback/problem-flags.ts): reasons only.
+      const learnerId = await newChild(2016);
       await context.addInitScript(observeShifts);
       const page = await context.newPage();
+      trackPracticeProblems(page);
       page.on("pageerror", (error) => errors.push(error.message));
-      await page.goto(`${origin}/try/practice`);
+      // The parent hands the device to the child: their own practice.
+      await page.goto(`${origin}/overview`);
+      await practiceHere(page, learnerId);
       await page.locator(".question").waitFor();
-      await flagFlow(page, `trial-${label}`, {
+      await flagFlow(page, `child-${label}`, {
         note: false,
         failFirst: colorScheme === "light",
       });
       const stored = await repository.pool.query(
         "SELECT reasons,outcome,viewport_width,client_kind,note FROM amp_problem_flags WHERE learner_id=$1",
-        [created.learnerId],
+        [learnerId],
       );
       assert.equal(stored.rowCount, 1, `${label}: one report, not two`);
       assert.deepEqual(stored.rows[0].reasons, ["wrong-answer"]);
@@ -361,16 +375,16 @@ try {
     });
     await context.addInitScript(observeShifts);
     const page = await context.newPage();
+    trackPracticeProblems(page);
     page.on("pageerror", (error) => errors.push(error.message));
-    // The shared CI database holds other suites' learners: pick this one.
-    await page.goto(origin);
-    await choose(
-      page.getByRole("button", { name: "Learner", exact: true }),
-      adult.id,
-    );
+    // The shared CI database holds other suites' learners: hand the device
+    // to this one.
+    await page.goto(`${origin}/overview`);
+    await practiceHere(page, adult.id);
     await page.goto(`${origin}/lessons?strand=data&topic=mean-data`);
     await page
-      .getByRole("button", { name: "Practice this", exact: true })
+      .getByRole("dialog")
+      .getByRole("link", { name: /^Practice/ })
       .click();
     await page.locator(".question").waitFor();
     await flagFlow(page, `adult-390x844-${colorScheme}`, {
@@ -396,5 +410,10 @@ try {
   await browser.close();
   await vite.close();
   await app.close();
+  // The development account is shared: leave it as this run found it.
+  if (children.length)
+    await repository.pool.query("DELETE FROM amp_learners WHERE id=ANY($1)", [
+      children,
+    ]);
   await repository.close();
 }

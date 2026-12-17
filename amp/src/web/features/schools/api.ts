@@ -1,3 +1,5 @@
+import { fetchAuthConfig } from "../../auth-config";
+import { requestFetch } from "../../lib/request-transport";
 import {
   curriculumSummaryResource,
   parentViewResource,
@@ -24,6 +26,16 @@ export async function loadCurriculum(): Promise<CurriculumSummary | null> {
     return null;
   }
 }
+/** `/schools`' loader: the counts, and the sign-in methods asked for beside
+ * them (never awaited) so the first paint usually knows whether to offer
+ * Clever. It adds no wait: the page paints when the counts arrive, whatever
+ * the methods do (`clever-offer.ts`). */
+export async function loadSchoolsHome(): Promise<CurriculumSummary | null> {
+  // Asked early and nothing more: fetchAuthConfig handles and logs its own
+  // failure, and whoever shows the methods asks again.
+  void fetchAuthConfig();
+  return loadCurriculum();
+}
 export async function loadScope(): Promise<ScopeAndSequence | null> {
   try {
     return await request("/schools/scope-and-sequence", scopeResource);
@@ -43,12 +55,12 @@ const failure = () =>
     true,
   );
 
-/** Not the shared `request`: this page has no sign-in to end and reports
- * nothing about how it went. Only a token travels, in the body. */
+/** A custom response contract without sign-out recovery or analytics.
+ * The shared transport still gates its POST during account renewal. */
 export async function readParentView(token: string): Promise<ParentView> {
   let response: Response;
   try {
-    response = await fetch("/api/v1/school/share/view", {
+    response = await requestFetch("/api/v1/school/share/view", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       referrerPolicy: "no-referrer",
@@ -56,6 +68,7 @@ export async function readParentView(token: string): Promise<ParentView> {
       signal: AbortSignal.timeout(15_000),
     });
   } catch (error) {
+    if (error instanceof AppError) throw error;
     console.error("The progress page didn’t load", error);
     throw failure();
   }

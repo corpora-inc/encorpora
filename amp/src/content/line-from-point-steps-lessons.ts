@@ -84,7 +84,5 @@ export const lineFromPointFacetMappings: FacetMapping[] = [
     templateId: "line-from-point-steps",
     facetId: "linear-models.core",
     extent: "partial",
-    rationale:
-      "Written work: from a fractional slope and a point, or from two points, the slope, the product of the slope and x, the y-intercept and the typed equation y = mx + b (graded as the same relation, so y stands alone). Integer coordinates with whole-number intercepts. Does not assess point-slope form, standard form, vertical lines or lines from a graph or table.",
   },
 ];

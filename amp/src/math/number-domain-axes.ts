@@ -197,11 +197,24 @@ export const sweepAxes = {
       "drawn-cubes": "scenes-v1",
     }),
   },
-  /** Count unit cubes: a rectangular prism (legacy) or a stepped solid. */
+  /** Count unit cubes: a rectangular prism (legacy) or a stepped solid.
+   * Named cubic units and improvised counts. `cubic-units` is the stored
+   * "cubic units" sentence and is silent. */
   "unit-cube-volume": {
     solid: axisFor("solid", ["prism", "steps"], "prism", {
       steps: "scenes-v2",
     }),
+    units: {
+      ...axisFor(
+        "units",
+        ["cubic-units", "cm", "in", "ft", "improvised"],
+        "cubic-units",
+        undefined,
+        [4, 1, 1, 1, 1],
+      ),
+      silentLegacy: true,
+      since: 2,
+    },
   },
   /** Measure a length: a centimeter strip in halves or quarters (legacy)
    * or an object on an inch ruler in halves, quarters or eighths. */
@@ -283,6 +296,9 @@ export const isSweepId = (id: string): id is SweepId => id in sweepAxes;
 export type SweepAxes<K extends SweepId> = AxisValues<(typeof sweepAxes)[K]>;
 
 let legacyOnly = 0;
+/** True while `withLegacySurfaces` is forcing every sweep family onto the
+ * surface it had before axes existed. Clause variants honor the same gate. */
+export const forcingLegacySurfaces = () => legacyOnly > 0;
 /**
  * Run `build` with every sweep family on its legacy surface. Published
  * editions are built this way: a given edition keeps the exact problems it

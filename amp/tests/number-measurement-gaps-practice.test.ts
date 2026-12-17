@@ -1,55 +1,15 @@
+import { skills as curriculumSkills } from "../src/curriculum/catalog";
+import { generatedProblemSchema } from "../src/math/contracts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
   numberMeasurementGapCase,
   numberMeasurementGapTemplates,
 } from "../src/math/number-measurement-gaps-practice";
-import { generateProblem, templates } from "../src/math/engine";
+import { generateProblem, gradeAnswer, templates } from "../src/math/engine";
 import { problemLesson } from "../src/content/problem-lessons";
 
 const ids = numberMeasurementGapTemplates.map((t) => t.id);
-const expectedVariants: Record<string, string[]> = {
-  "signed-context-order": ["debt", "sea-level", "order-list", "temperature"],
-  "equivalent-expressions-check": [
-    "not-equivalent",
-    "one-value-check",
-    "combine",
-    "factor",
-    "fractional-factor",
-  ],
-  "area-tiling-distributive": [
-    "array-split",
-    "area-model-sum",
-    "l-shape",
-    "not-equal",
-  ],
-  "estimate-reasonableness": [
-    "best-product",
-    "verdict",
-    "two-step",
-    "quotient",
-    "decimal-difference",
-  ],
-  "unit-chain-conversion": [
-    "dose",
-    "tablets",
-    "density-mass",
-    "density-volume",
-    "speed-distance",
-    "flow-volume",
-    "floor-tiles",
-    "tank-liters",
-  ],
-  "fraction-of-set": ["part", "remainder", "from-unit-part"],
-};
-const skills: Record<string, string> = {
-  "signed-context-order": "absolute-value",
-  "equivalent-expressions-check": "expression-properties",
-  "area-tiling-distributive": "rectangle-area",
-  "estimate-reasonableness": "multistep-whole-stories",
-  "unit-chain-conversion": "units-and-precision",
-  "fraction-of-set": "fraction-times-whole",
-};
 
 /** Evaluate plain arithmetic text such as "3(2x - 4) + 5x" at x. */
 function evalText(text: string, x: number): number {
@@ -79,22 +39,74 @@ const labels = (generated: ReturnType<typeof generateProblem>) => {
   return response.kind === "choice" ? response.options : [];
 };
 
-test("every template is deterministic, reachable through the engine and has every variant", () => {
+// Fixed witnesses keep the independent mathematical cases below exercised.
+// They are not a complete inventory; new types come from the registry.
+const regressionCases: Record<string, string[]> = {
+  "signed-context-order": ["debt", "sea-level", "order-list", "temperature"],
+  "equivalent-expressions-check": [
+    "not-equivalent",
+    "one-value-check",
+    "combine",
+    "factor",
+    "fractional-factor",
+  ],
+  "area-tiling-distributive": [
+    "array-split",
+    "area-model-sum",
+    "l-shape",
+    "not-equal",
+    "tile-sentence",
+  ],
+  "estimate-reasonableness": [
+    "best-product",
+    "verdict",
+    "two-step",
+    "quotient",
+    "decimal-difference",
+  ],
+  "unit-chain-conversion": [
+    "dose",
+    "tablets",
+    "density-mass",
+    "density-volume",
+    "speed-distance",
+    "flow-volume",
+    "floor-tiles",
+    "tank-liters",
+  ],
+  "fraction-of-set": ["part", "remainder", "from-unit-part"],
+};
+
+test("every template is deterministic, reachable through the engine and stamps a registered skill", () => {
   for (const id of ids) {
     const seen = new Set<string>();
+    const template = numberMeasurementGapTemplates.find((t) => t.id === id)!;
+    assert.ok(
+      curriculumSkills.some((s) => s.id === template.skillId),
+      id,
+    );
     for (let seed = 0; seed < 400; seed++) {
       const a = numberMeasurementGapCase(id, `s${seed}`);
       const b = numberMeasurementGapCase(id, `s${seed}`);
       assert.deepEqual(a.problem, b.problem);
+      generatedProblemSchema.parse(a.problem);
       seen.add(a.variant);
+      assert.equal(a.problem.public.skillId, template.skillId, id);
       if (seed < 40) {
-        const viaEngine = generateProblem(id, `s${seed}`);
+        const viaEngine = generateProblem(
+          id,
+          `s${seed}`,
+          ["signed-context-order", "equivalent-expressions-check"].includes(id)
+            ? 1
+            : undefined,
+        );
         assert.equal(viaEngine.public.id, a.problem.public.id);
         assert.equal(viaEngine.answer, a.problem.answer);
       }
     }
-    assert.deepEqual([...seen].sort(), [...expectedVariants[id]!].sort(), id);
-    assert.equal(templates.find((t) => t.id === id)?.skillId, skills[id]);
+    for (const v of regressionCases[id] ?? [])
+      assert.ok(seen.has(v), `${id}: mathematical case ${v} was not exercised`);
+    assert.equal(templates.find((t) => t.id === id)?.skillId, template.skillId);
   }
 });
 
@@ -144,7 +156,8 @@ test("equivalent expressions: independent evaluation finds the right choice", ()
       "equivalent-expressions-check",
       `e${seed}`,
     );
-    const g = generateProblem("equivalent-expressions-check", `e${seed}`);
+    // Compare with the same legacy builder; pair choices have their own exact oracle sweep.
+    const g = generateProblem("equivalent-expressions-check", `e${seed}`, 1);
     const options = labels(g);
     if (variant === "one-value-check") {
       const m = /\$(\d+)\(x \+ (\d+)\)\$ and \$x \+ (\d+)\$/.exec(
@@ -217,6 +230,18 @@ test("area: totals come from figures and sentences, not generator internals", ()
         v.some((p) => p[0] === split.from[0] && p[1] === split.from[1]),
       );
       assert.ok(split.from[0] === split.to[0] || split.from[1] === split.to[1]);
+    } else if (variant === "tile-sentence") {
+      const stated =
+        /A rectangle has (\d+) rows of (\d+) unit squares\. (\d+) rows? (?:is|are) already tiled/.exec(
+          problem.public.prompt,
+        )!;
+      const a = Number(stated[1]);
+      const b = Number(stated[2]);
+      const k = Number(stated[3]);
+      assert.ok(k >= 1 && k < a);
+      assert.equal(correct, `${a} × ${b} = ${a * b}`);
+      assert.ok(options.some((o) => o.label === `${k} × ${b} = ${k * b}`));
+      assert.equal(problem.public.figure?.kind, "scene");
     } else {
       const total =
         figure.rows[0] *
@@ -364,7 +389,7 @@ test("signed order statements are mathematically true", () => {
       "signed-context-order",
       `n${seed}`,
     );
-    const g = generateProblem("signed-context-order", `n${seed}`);
+    const g = generateProblem("signed-context-order", `n${seed}`, 1);
     const options = labels(g);
     const correct = options.find((o) => o.id === g.answer)!.label;
     const p = problem.public.prompt;
@@ -419,6 +444,83 @@ test("signed order statements are mathematically true", () => {
       );
     }
   }
+});
+
+test("absolute value evaluation and number-line points are exact", () => {
+  const valueOf = (label: string) => {
+    const text = label.replaceAll("$", "");
+    const mixed = /^(-?)(\d+)\\frac\{(\d+)\}\{(\d+)\}$/.exec(text);
+    if (mixed) {
+      const sign = mixed[1] ? -1 : 1;
+      return sign * (Number(mixed[2]) + Number(mixed[3]) / Number(mixed[4]));
+    }
+    const frac = /^(-?)\\frac\{(\d+)\}\{(\d+)\}$/.exec(text);
+    if (frac)
+      return (frac[1] ? -1 : 1) * (Number(frac[2]) / Number(frac[3]));
+    return Number(text);
+  };
+  let evaluated = 0;
+  let lines = 0;
+  for (let i = 0; i < 200; i++) {
+    const problem = generateProblem("signed-context-order", `abs:${i}`);
+    const task = problem.variant?.axes?.task;
+    const response = problem.public.response;
+    assert.equal(response.kind, "choice");
+    if (response.kind !== "choice") continue;
+    const labels = response.options.map((o) => o.label);
+    assert.equal(new Set(labels).size, 4);
+    const correct = response.options.find((o) => o.id === problem.answer)!;
+    if (task === "evaluate") {
+      evaluated++;
+      const inside = /\|([^|]+)\|/.exec(problem.public.prompt)![1]!;
+      assert.equal(valueOf(correct.label), Math.abs(valueOf(inside)));
+      assert.equal(
+        response.options.filter(
+          (o) => valueOf(o.label) === Math.abs(valueOf(inside)),
+        ).length,
+        1,
+      );
+    } else if (task === "line-points") {
+      lines++;
+      const figure = problem.public.figure;
+      assert.equal(figure?.kind, "scene");
+      if (figure?.kind !== "scene") continue;
+      const line = figure.scene.elements.find((e) => e.type === "numberLine");
+      assert.ok(line && line.type === "numberLine");
+      if (!line || line.type !== "numberLine") continue;
+      const marks = line.marks ?? [];
+      assert.equal(marks.length, 4);
+      const askLeast = problem.public.prompt.includes("least");
+      const ranked = [...marks].sort(
+        (a, b) => Math.abs(a.at) - Math.abs(b.at),
+      );
+      const target = askLeast ? ranked[0]! : ranked[ranked.length - 1]!;
+      assert.equal(correct.label, `Point $${target.label}$`);
+      if (!askLeast) {
+        const greatest = Math.max(...marks.map((m) => m.at));
+        assert.notEqual(target.at, greatest);
+      }
+    }
+    assert.equal(gradeAnswer(problem, problem.answer), true);
+  }
+  assert.ok(evaluated >= 20, `evaluate draws ${evaluated}`);
+  assert.ok(lines >= 20, `line draws ${lines}`);
+  // P = -2.5, Q = -0.5, R = 1.25, S = 2. The greatest absolute value is P.
+  const sample = [
+    { name: "P", at: -2.5 },
+    { name: "Q", at: -0.5 },
+    { name: "R", at: 1.25 },
+    { name: "S", at: 2 },
+  ];
+  const farthest = sample.reduce((a, b) =>
+    Math.abs(a.at) > Math.abs(b.at) ? a : b,
+  );
+  assert.equal(farthest.name, "P");
+  assert.notEqual(farthest.at, Math.max(...sample.map((p) => p.at)));
+  assert.equal(Math.abs(valueOf("4.08")), 4.08);
+  assert.equal(Math.abs(valueOf("-4.08")), 4.08);
+  assert.notEqual(valueOf("4.8"), 4.08);
+  assert.equal(Math.abs(valueOf("-2\\frac{3}{5}")), 2 + 3 / 5);
 });
 
 test("each template has a lesson, method, principle and worked example", () => {

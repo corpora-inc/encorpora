@@ -400,45 +400,16 @@ export const regentsAlgebraOneLinearLessons = [
   },
 ];
 
-const fm = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({
+const fm = (templateId: string, facetId: string): FacetMapping => ({
   templateId,
   facetId,
   extent: "partial",
-  rationale,
 });
 export const regentsAlgebraOneLinearFacetMappings: FacetMapping[] = [
-  fm(
-    "decimal-both-sides-equation",
-    "linear-equations.core",
-    "Single choice for equations with one-place decimal coefficients and constants and the variable on both sides, with integer solutions. Does not assess equations with no or infinitely many solutions, fractional solutions, or explaining each step.",
-  ),
-  fm(
-    "grouped-both-sides-solve",
-    "linear-equations.core",
-    "Numeric entry for an integer solution of an equation with one distributed group and variable terms on both sides. Does not assess groups on both sides, rational solutions, equations with no or infinitely many solutions, or explaining the steps.",
-  ),
-  fm(
-    "point-slope-two-points",
-    "linear-equation-modeling.core",
-    "Single choice for the point-slope equation of the line through two integer points, with whole or fractional slope. Does not assess slope-intercept or standard form, vertical lines, graphing, or writing equations from a context.",
-  ),
-  fm(
-    "total-and-cost-equation",
-    "systems-modeling.core",
-    "Single choice for the one-variable equation of two priced kinds with a known count and total cost. Does not assess solving the equation, interpreting the solution, or writing the pair of equations.",
-  ),
-  fm(
-    "isolate-two-term-formula",
-    "formula-rearrangement.core",
-    "Single choice for a cylinder, square-prism or trapezoid formula solved for a variable that sits in one term of a sum. Does not assess formulas that need factoring, square roots, or entering the rearranged formula.",
-  ),
-  fm(
-    "substitute-into-equation",
-    "linear-systems.core",
-    "Single choice for the equation formed by solving for $y$ when its coefficient is $-1$ and substituting into the other equation. Does not assess finishing the solution, substitution for $x$, or elimination.",
-  ),
+  fm("decimal-both-sides-equation", "linear-equations.core"),
+  fm("grouped-both-sides-solve", "linear-equations.core"),
+  fm("point-slope-two-points", "linear-equation-modeling.core"),
+  fm("total-and-cost-equation", "systems-modeling.core"),
+  fm("isolate-two-term-formula", "formula-rearrangement.core"),
+  fm("substitute-into-equation", "linear-systems.core"),
 ];

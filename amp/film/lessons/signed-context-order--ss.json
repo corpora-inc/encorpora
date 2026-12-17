@@ -1,0 +1,3540 @@
+{
+  "id": "signed-context-order--ss",
+  "title": "Position and distance from zero",
+  "skill": "absolute-value",
+  "teaches": [
+    "number-line-distance",
+    "order-rationals-slots",
+    "inequality-number-blanks"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -8.5,
+          -8.4,
+          2.5,
+          9.6
+        ],
+        "points": {
+          "piv": [
+            -3.0,
+            4
+          ],
+          "tl": [
+            -3.6,
+            -6
+          ],
+          "tr": [
+            -2.4,
+            -6
+          ],
+          "ur": [
+            -2.4,
+            7
+          ],
+          "ul": [
+            -3.6,
+            7
+          ],
+          "bulb": [
+            -3,
+            -6.6
+          ],
+          "base": [
+            -3,
+            -6.6
+          ],
+          "top": [
+            -3.0,
+            1
+          ],
+          "z1": [
+            -4.0,
+            4
+          ],
+          "z2": [
+            -2.0,
+            4
+          ],
+          "m1": [
+            -4.0,
+            1
+          ],
+          "m2": [
+            -2.0,
+            1
+          ],
+          "e1": [
+            -4.0,
+            -4
+          ],
+          "e2": [
+            -2.0,
+            -4
+          ],
+          "cap": [
+            -3.0,
+            7.6
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "P": [
+            -3,
+            0
+          ],
+          "old": [
+            -3,
+            0
+          ],
+          "Z": [
+            0,
+            1.3
+          ],
+          "D": [
+            -3,
+            1.3
+          ],
+          "a": [
+            0,
+            1.3
+          ],
+          "b": [
+            -1,
+            1.3
+          ],
+          "c": [
+            -2,
+            1.3
+          ],
+          "d": [
+            -3,
+            1.3
+          ],
+          "aL0": [
+            -11,
+            0
+          ],
+          "aL1": [
+            -11.6,
+            0
+          ],
+          "aR0": [
+            4,
+            0
+          ],
+          "aR1": [
+            4.9,
+            0
+          ],
+          "h1": [
+            -10,
+            4.6
+          ],
+          "h2": [
+            -10,
+            3.4
+          ],
+          "h3": [
+            3,
+            3.4
+          ],
+          "h4": [
+            3,
+            4.6
+          ],
+          "hbulb": [
+            -10.6,
+            4
+          ],
+          "hbase": [
+            -10.6,
+            4
+          ],
+          "htop": [
+            -3,
+            4
+          ],
+          "hz1": [
+            0,
+            5
+          ],
+          "hz2": [
+            0,
+            3
+          ],
+          "hm1": [
+            -3,
+            5
+          ],
+          "hm2": [
+            -3,
+            3
+          ],
+          "he1": [
+            -8,
+            5
+          ],
+          "he2": [
+            -8,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 3,
+            "xrange": [
+              -11,
+              4
+            ],
+            "size": "m"
+          },
+          {
+            "id": "axL",
+            "vector": [
+              "aL0",
+              "aL1"
+            ],
+            "ink": "muted",
+            "w": 3.5
+          },
+          {
+            "id": "axR",
+            "vector": [
+              "aR0",
+              "aR1"
+            ],
+            "ink": "muted",
+            "w": 3.5
+          },
+          {
+            "id": "case",
+            "poly": [
+              "tl",
+              "tr",
+              "ur",
+              "ul"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "group": "therm",
+            "start": true
+          },
+          {
+            "id": "liquid",
+            "seg": [
+              "base",
+              "top"
+            ],
+            "ink": "blue",
+            "w": 16,
+            "group": "therm",
+            "start": true
+          },
+          {
+            "id": "bulbpart",
+            "circle": "bulb",
+            "r": 0.8,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "group": "therm",
+            "start": true
+          },
+          {
+            "id": "zero",
+            "seg": [
+              "z1",
+              "z2"
+            ],
+            "ink": "muted",
+            "group": "therm",
+            "start": true
+          },
+          {
+            "id": "minusThree",
+            "seg": [
+              "m1",
+              "m2"
+            ],
+            "ink": "muted",
+            "group": "therm",
+            "start": true
+          },
+          {
+            "id": "minusEight",
+            "seg": [
+              "e1",
+              "e2"
+            ],
+            "ink": "muted",
+            "group": "therm",
+            "start": true
+          },
+          {
+            "id": "hcase",
+            "poly": [
+              "h1",
+              "h2",
+              "h3",
+              "h4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "group": "flat"
+          },
+          {
+            "id": "hliquid",
+            "seg": [
+              "hbase",
+              "htop"
+            ],
+            "ink": "blue",
+            "w": 16,
+            "group": "flat"
+          },
+          {
+            "id": "hbulb",
+            "circle": "hbulb",
+            "r": 0.8,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "group": "flat"
+          },
+          {
+            "id": "hzero",
+            "seg": [
+              "hz1",
+              "hz2"
+            ],
+            "ink": "muted",
+            "group": "flat"
+          },
+          {
+            "id": "hthree",
+            "seg": [
+              "hm1",
+              "hm2"
+            ],
+            "ink": "muted",
+            "group": "flat"
+          },
+          {
+            "id": "hminus8",
+            "seg": [
+              "he1",
+              "he2"
+            ],
+            "ink": "muted",
+            "group": "flat"
+          },
+          {
+            "id": "zl",
+            "label": "0",
+            "at": "z2",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "ml",
+            "label": "-3",
+            "at": "m2",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "el",
+            "label": "-8",
+            "at": "e2",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "title",
+            "label": "{}^\\circ\\mathrm C",
+            "at": "cap",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "anchor",
+            "dot": "O",
+            "ink": "ink",
+            "r": 12
+          },
+          {
+            "id": "point",
+            "dot": "P",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "reading",
+            "label": "@x",
+            "at": "P",
+            "dir": "s",
+            "far": 2.2,
+            "ink": "blue",
+            "size": "l",
+            "flies": true
+          },
+          {
+            "id": "ghost",
+            "dot": "old",
+            "ink": "muted",
+            "r": 8
+          },
+          {
+            "id": "distance",
+            "seg": [
+              "Z",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 16
+          },
+          {
+            "id": "unitA",
+            "seg": [
+              "a",
+              "b"
+            ],
+            "ink": "gold",
+            "w": 16
+          },
+          {
+            "id": "unitB",
+            "seg": [
+              "b",
+              "c"
+            ],
+            "ink": "gold",
+            "w": 16
+          },
+          {
+            "id": "unitC",
+            "seg": [
+              "c",
+              "d"
+            ],
+            "ink": "gold",
+            "w": 16
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "Outside, it is negative three degrees Celsius: three degrees below zero.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ml",
+                "minusThree"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "text",
+              "text": "−3 °C: three degrees below zero.",
+              "at": "below"
+            }
+          ]
+        },
+        {
+          "say": "Tonight it gets colder. Does the temperature go up or down? And its distance from zero: up or down?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Temperature: up or down?",
+              "at": "temperature"
+            },
+            {
+              "do": "text",
+              "text": "Distance from zero: up or down?",
+              "at": "distance"
+            }
+          ]
+        },
+        {
+          "say": "A thermometer is a number line standing on end. Lay it on its side: warmer is to the right, and colder is to the left.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "case",
+                "liquid",
+                "bulbpart"
+              ],
+              "at": "number",
+              "until": "Lay"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "zl",
+                "ml",
+                "el",
+                "title"
+              ],
+              "at": "Lay"
+            },
+            {
+              "do": "turn",
+              "target": "therm",
+              "about": "piv",
+              "deg": -90,
+              "at": "Lay",
+              "dur": 2.2
+            },
+            {
+              "do": "slide",
+              "target": "therm",
+              "by": [
+                3,
+                0
+              ],
+              "at": "side",
+              "dur": 1.2
+            },
+            {
+              "do": "view",
+              "to": [
+                -12.6,
+                -3,
+                5.6,
+                6
+              ],
+              "at": "Lay",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "axis",
+                "axL",
+                "axR",
+                "anchor"
+              ],
+              "at": "side"
+            },
+            {
+              "do": "show",
+              "target": [
+                "point",
+                "reading"
+              ],
+              "at": "warmer"
+            },
+            {
+              "do": "text",
+              "text": "Farther right is greater.",
+              "at": "right"
+            },
+            {
+              "do": "hide",
+              "target": "therm",
+              "at": "colder",
+              "dur": 0.05
+            },
+            {
+              "do": "show",
+              "target": "flat",
+              "at": "colder",
+              "dur": 0.05
+            },
+            {
+              "do": "move",
+              "points": {
+                "piv": [
+                  -3,
+                  2
+                ],
+                "tl": [
+                  -3,
+                  2
+                ],
+                "tr": [
+                  -3,
+                  2
+                ],
+                "ur": [
+                  -3,
+                  2
+                ],
+                "ul": [
+                  -3,
+                  2
+                ],
+                "bulb": [
+                  -3,
+                  2
+                ],
+                "base": [
+                  -3,
+                  2
+                ],
+                "top": [
+                  -3,
+                  2
+                ],
+                "z1": [
+                  -3,
+                  2
+                ],
+                "z2": [
+                  -3,
+                  2
+                ],
+                "m1": [
+                  -3,
+                  2
+                ],
+                "m2": [
+                  -3,
+                  2
+                ],
+                "e1": [
+                  -3,
+                  2
+                ],
+                "e2": [
+                  -3,
+                  2
+                ],
+                "cap": [
+                  -3,
+                  2
+                ]
+              },
+              "at": "left",
+              "dur": 0.05
+            }
+          ]
+        },
+        {
+          "say": "Each space between marks is one unit. Measure from zero to negative three: one, two, three units.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "axis",
+              "at": "space",
+              "until": "Measure"
+            },
+            {
+              "do": "draw",
+              "target": "unitA",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "unitB",
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": "unitC",
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "say": "That distance is called the absolute value. The absolute value of negative three is three, written with two bars.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": "distance"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "unitA",
+                "unitB",
+                "unitC"
+              ]
+            },
+            {
+              "do": "header",
+              "label": "Absolute value",
+              "text": "distance from zero",
+              "keep": true,
+              "at": "absolute"
+            },
+            {
+              "do": "write",
+              "tex": "|-3|=3",
+              "at": "absolute",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "distance",
+              "at": "bars"
+            }
+          ]
+        },
+        {
+          "say": "Watch it get colder. The temperature falls to negative eight. The point moves left, while the distance from zero grows.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "ghost",
+              "at": "Watch"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  -8,
+                  0
+                ],
+                "D": [
+                  -8,
+                  1.3
+                ],
+                "htop": [
+                  -8,
+                  4
+                ]
+              },
+              "at": "falls",
+              "dur": 3.5
+            },
+            {
+              "do": "write",
+              "tex": "-8<-3",
+              "note": "\\text{temperature: down}",
+              "at": "left"
+            },
+            {
+              "do": "write",
+              "tex": "|-8|>|-3|",
+              "note": "\\text{distance: up}",
+              "fresh": true,
+              "at": "grows"
+            }
+          ]
+        },
+        {
+          "say": "Negative eight is less than negative three: it is farther left. But eight units is more than three units.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "point",
+              "at": "less",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": "distance",
+              "at": "eight",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "say": "An inequality symbol opens toward the greater number. So negative three is greater than negative eight: negative three degrees is warmer.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "clear",
+              "at": "opens"
+            },
+            {
+              "do": "text",
+              "text": "The open side faces the greater number.",
+              "at": "opens"
+            },
+            {
+              "do": "write",
+              "tex": "-3\\,^\\circ\\mathrm{C}>-8\\,^\\circ\\mathrm{C}",
+              "note": "\\text{warmer}",
+              "fresh": true,
+              "at": "greater",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "ghost",
+              "at": "warmer"
+            }
+          ]
+        },
+        {
+          "say": "Below zero, the colder temperature is farther from zero.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "Below zero: colder is farther from zero.",
+              "at": "Below"
+            },
+            {
+              "do": "highlight",
+              "target": "distance",
+              "at": "farther"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -10,
+          -2.4,
+          10,
+          9.5
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P": [
+            -8,
+            0
+          ],
+          "Q": [
+            8,
+            0
+          ],
+          "C": [
+            -8,
+            0
+          ],
+          "title": [
+            0,
+            8.4
+          ],
+          "aL0": [
+            -9,
+            0
+          ],
+          "aL1": [
+            -9.8,
+            0
+          ],
+          "aR0": [
+            9,
+            0
+          ],
+          "aR1": [
+            9.8,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 4,
+            "xrange": [
+              -9,
+              9
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axL",
+            "vector": [
+              "aL0",
+              "aL1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axR",
+            "vector": [
+              "aR0",
+              "aR1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "original",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "gold",
+            "w": 16,
+            "start": true
+          },
+          {
+            "id": "copy",
+            "seg": [
+              "O",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 16
+          },
+          {
+            "id": "zero",
+            "dot": "O",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "neg",
+            "dot": "P",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "pos",
+            "dot": "Q",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "caption",
+            "label": "\\text{Same length. Opposite sides.}",
+            "at": "title",
+            "dir": "c",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "Does distance care which side of zero a number is on? Copy the eight-unit segment, and swing it around zero to positive eight.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "Copy"
+            },
+            {
+              "do": "turn",
+              "target": "copy",
+              "about": "O",
+              "deg": -180,
+              "at": "swing",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "pos",
+                "caption"
+              ],
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "say": "The length did not change. Negative eight and positive eight are opposite numbers: the same distance from zero, on opposite sides. Their absolute values are equal.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "neg",
+                "pos"
+              ],
+              "at": "opposite",
+              "until": "Their"
+            },
+            {
+              "do": "clear",
+              "at": "same"
+            },
+            {
+              "do": "write",
+              "tex": "|-8|=|8|=8",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "say": "Slide the point to zero. The distance shrinks to nothing: the absolute value of zero is zero. An absolute value is never negative.",
+          "pause": 1.33,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "copy",
+                "pos",
+                "caption"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  0,
+                  0
+                ]
+              },
+              "at": "Slide",
+              "dur": 2.5
+            },
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "nothing"
+            },
+            {
+              "do": "write",
+              "tex": "|0|=0",
+              "fresh": true,
+              "at": "absolute"
+            },
+            {
+              "do": "text",
+              "text": "A distance is zero or positive.",
+              "at": "never"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5,
+          -10.6,
+          8,
+          5.4
+        ],
+        "points": {
+          "sl": [
+            -4,
+            0
+          ],
+          "sr": [
+            7,
+            0
+          ],
+          "br": [
+            7,
+            -9.6
+          ],
+          "bl": [
+            -4,
+            -9.6
+          ],
+          "duckAt": [
+            -3.3,
+            4.2
+          ],
+          "fishAt": [
+            -3.3,
+            -6.8
+          ],
+          "dl": [
+            1.0,
+            3.2
+          ],
+          "fl": [
+            1.0,
+            -7.8
+          ],
+          "seaLabel": [
+            -2.3,
+            0.7
+          ],
+          "O": [
+            3.6,
+            0
+          ],
+          "D": [
+            3.6,
+            -8
+          ],
+          "H0": [
+            4.6,
+            0
+          ],
+          "G": [
+            4.6,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "sea",
+            "poly": [
+              "sl",
+              "sr",
+              "br",
+              "bl"
+            ],
+            "fill": "blue-fill",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "surface",
+            "seg": [
+              "sl",
+              "sr"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "seaText",
+            "label": "\\text{sea level }0",
+            "at": "seaLabel",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "duck",
+            "things": "duck",
+            "n": 1,
+            "at": "duckAt",
+            "size": 2.2,
+            "start": true
+          },
+          {
+            "id": "fish",
+            "things": "fish",
+            "n": 1,
+            "at": "fishAt",
+            "size": 2.2,
+            "start": true
+          },
+          {
+            "id": "duckLabel",
+            "label": "+3\\text{ m}",
+            "at": "dl",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "fishLabel",
+            "label": "-8\\text{ m}",
+            "at": "fl",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "depth",
+            "seg": [
+              "O",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 16
+          },
+          {
+            "id": "height",
+            "seg": [
+              "H0",
+              "G"
+            ],
+            "ink": "violet",
+            "w": 16
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "At the coast, sea level is zero. A duck flies at positive three meters. A fish swims at negative eight meters.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "duck"
+            },
+            {
+              "do": "highlight",
+              "target": "seaText",
+              "at": "sea",
+              "until": "duck"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "duck",
+                "duckLabel"
+              ],
+              "at": "duck",
+              "until": "fish"
+            },
+            {
+              "do": "text",
+              "text": "Duck: $+3$ m",
+              "at": "duck"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fish",
+                "fishLabel"
+              ],
+              "at": "fish"
+            },
+            {
+              "do": "highlight",
+              "target": "fishLabel",
+              "at": "eight"
+            },
+            {
+              "do": "text",
+              "text": "Fish: $-8$ m",
+              "at": "fish"
+            }
+          ]
+        },
+        {
+          "say": "Which is higher? The duck, because three is greater than negative eight.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "3>-8",
+              "note": "\\text{duck is higher}",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "duck",
+              "at": "duck"
+            }
+          ]
+        },
+        {
+          "say": "Which is farther from sea level? Measure both distances from zero: three meters up, and eight meters down.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "seaText",
+              "at": "sea"
+            },
+            {
+              "do": "draw",
+              "target": "height",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "depth",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "say": "Turn the duck's segment downward, beside the fish's. Both start at sea level.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "turn",
+              "target": "height",
+              "about": "H0",
+              "deg": 180,
+              "at": "Turn"
+            }
+          ]
+        },
+        {
+          "say": "Eight meters is farther than three meters. The fish is farther from sea level, even though the duck is higher.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "|-8|>|3|",
+              "note": "\\text{fish is farther}",
+              "fresh": true,
+              "at": "farther"
+            },
+            {
+              "do": "highlight",
+              "target": "depth",
+              "at": "fish",
+              "until": "even"
+            },
+            {
+              "do": "highlight",
+              "target": "duck",
+              "at": "higher"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -51,
+          -8,
+          6,
+          26
+        ],
+        "points": {
+          "A": [
+            -30,
+            0
+          ],
+          "B": [
+            -45,
+            0
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "aZ": [
+            0,
+            6
+          ],
+          "aD": [
+            -30,
+            6
+          ],
+          "bZ": [
+            0,
+            20
+          ],
+          "bD": [
+            -45,
+            20
+          ],
+          "debtALabel": [
+            -15,
+            6
+          ],
+          "debtBLabel": [
+            -22.5,
+            20
+          ],
+          "aL0": [
+            -48,
+            0
+          ],
+          "aL1": [
+            -50.2,
+            0
+          ],
+          "aR0": [
+            3,
+            0
+          ],
+          "aR1": [
+            5.2,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 5,
+            "every": 100,
+            "xrange": [
+              -48,
+              3
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "axL",
+            "vector": [
+              "aL0",
+              "aL1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axR",
+            "vector": [
+              "aR0",
+              "aR1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "pa",
+            "dot": "A",
+            "r": 12,
+            "ink": "blue"
+          },
+          {
+            "id": "pb",
+            "dot": "B",
+            "r": 12,
+            "ink": "blue"
+          },
+          {
+            "id": "la",
+            "label": "-\\$30",
+            "at": "A",
+            "dir": "s",
+            "far": 1.4,
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lb",
+            "label": "-\\$45",
+            "at": "B",
+            "dir": "s",
+            "far": 1.4,
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "debtA",
+            "seg": [
+              "aZ",
+              "aD"
+            ],
+            "ink": "gold",
+            "w": 16
+          },
+          {
+            "id": "debtB",
+            "seg": [
+              "bZ",
+              "bD"
+            ],
+            "ink": "gold",
+            "w": 16
+          },
+          {
+            "id": "da",
+            "label": "\\$30\\text{ owed}",
+            "at": "debtALabel",
+            "dir": "n",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "db",
+            "label": "\\$45\\text{ owed}",
+            "at": "debtBLabel",
+            "dir": "n",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "A negative balance is money owed. One account has negative thirty dollars, another negative forty-five dollars. Which owes more?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "has"
+            },
+            {
+              "do": "text",
+              "text": "Balances: −30 and −45 dollars.",
+              "at": "has"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pa",
+                "la"
+              ],
+              "at": "thirty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pb",
+                "lb"
+              ],
+              "at": "forty-five"
+            }
+          ]
+        },
+        {
+          "say": "On the line, negative forty-five is farther left, so it is the smaller balance.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "pb",
+                "lb"
+              ],
+              "at": "left"
+            },
+            {
+              "do": "write",
+              "tex": "-45<-30",
+              "note": "\\text{smaller balance}",
+              "at": "smaller"
+            }
+          ]
+        },
+        {
+          "say": "The amount owed is the distance from a zero balance: thirty dollars, and forty-five dollars.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "debtA",
+              "at": "thirty"
+            },
+            {
+              "do": "show",
+              "target": "da",
+              "at": "thirty"
+            },
+            {
+              "do": "write",
+              "tex": "|-30|=30",
+              "fresh": true,
+              "at": "thirty"
+            },
+            {
+              "do": "draw",
+              "target": "debtB",
+              "at": "forty-five"
+            },
+            {
+              "do": "show",
+              "target": "db",
+              "at": "forty-five"
+            },
+            {
+              "do": "write",
+              "tex": "|-45|=45",
+              "fresh": true,
+              "at": "forty-five"
+            }
+          ]
+        },
+        {
+          "say": "The smaller balance has the larger debt. So a balance below negative thirty dollars means a debt of more than thirty dollars.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "pb",
+                "debtB",
+                "db"
+              ],
+              "at": "larger",
+              "until": "So"
+            },
+            {
+              "do": "text",
+              "text": "Below −30 dollars: more than 30 dollars owed.",
+              "at": "below"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.3,
+          -0.95,
+          1.3,
+          1.45
+        ],
+        "points": {
+          "A": [
+            -1.5,
+            0
+          ],
+          "B": [
+            -0.8,
+            0
+          ],
+          "C": [
+            -0.5,
+            0
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "D": [
+            0.75,
+            0
+          ],
+          "az": [
+            0,
+            1.1
+          ],
+          "ad": [
+            -1.5,
+            1.1
+          ],
+          "aL0": [
+            -2,
+            0
+          ],
+          "aL1": [
+            -2.2,
+            0
+          ],
+          "aR0": [
+            1,
+            0
+          ],
+          "aR1": [
+            1.2,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 0.25,
+            "every": 1,
+            "xrange": [
+              -2,
+              1
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axL",
+            "vector": [
+              "aL0",
+              "aL1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axR",
+            "vector": [
+              "aR0",
+              "aR1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "a",
+            "dot": "A",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "b",
+            "dot": "B",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "c",
+            "dot": "C",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "d",
+            "dot": "D",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "la",
+            "label": "-\\frac32",
+            "at": "A",
+            "dir": "n",
+            "far": 1.4,
+            "size": "l"
+          },
+          {
+            "id": "lad",
+            "label": "-1.5",
+            "at": "A",
+            "dir": "s",
+            "far": 2,
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lb",
+            "label": "-0.8",
+            "at": "B",
+            "dir": "s",
+            "far": 4,
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lc",
+            "label": "-\\frac12",
+            "at": "C",
+            "dir": "n",
+            "far": 1.4,
+            "size": "l"
+          },
+          {
+            "id": "lcd",
+            "label": "-0.5",
+            "at": "C",
+            "dir": "s",
+            "far": 2,
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "ld",
+            "label": "\\frac34",
+            "at": "D",
+            "dir": "n",
+            "far": 1.4,
+            "size": "l"
+          },
+          {
+            "id": "ldd",
+            "label": "0.75",
+            "at": "D",
+            "dir": "s",
+            "far": 2,
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "distance",
+            "seg": [
+              "az",
+              "ad"
+            ],
+            "ink": "gold",
+            "w": 16
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "Put these four numbers in order, from least to greatest.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true,
+              "at": "Put"
+            },
+            {
+              "do": "problem",
+              "text": "Order from least to greatest.",
+              "choices": [
+                "$-\\frac{3}{2}$",
+                "$-0.8$",
+                "$-\\frac{1}{2}$",
+                "$\\frac{3}{4}$"
+              ],
+              "at": "these"
+            }
+          ]
+        },
+        {
+          "say": "Write each fraction as a decimal. Three divided by two is one point five, so negative three halves is negative one point five.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "-\\frac32=-1.5",
+              "note": "3\\div2",
+              "fresh": true,
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a",
+                "la",
+                "lad"
+              ],
+              "at": "so"
+            }
+          ]
+        },
+        {
+          "say": "One divided by two is zero point five, so negative one half is negative zero point five.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "-\\frac12=-0.5",
+              "note": "1\\div2",
+              "fresh": true,
+              "at": "One"
+            },
+            {
+              "do": "show",
+              "target": [
+                "c",
+                "lc",
+                "lcd"
+              ],
+              "at": "so"
+            }
+          ]
+        },
+        {
+          "say": "Three divided by four is zero point seven five, so three quarters is zero point seven five.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac34=0.75",
+              "note": "3\\div4",
+              "fresh": true,
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d",
+                "ld",
+                "ldd"
+              ],
+              "at": "so"
+            }
+          ]
+        },
+        {
+          "say": "Negative zero point eight is already a decimal. It lies between negative one and negative one half.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "b",
+                "lb"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b",
+                "lb"
+              ],
+              "at": "between"
+            }
+          ]
+        },
+        {
+          "say": "Read the line from left to right: negative three halves, negative zero point eight, negative one half, three quarters.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "a",
+                "la"
+              ],
+              "at": "three",
+              "until": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b",
+                "lb"
+              ],
+              "at": "zero",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c",
+                "lc"
+              ],
+              "at": "one",
+              "until": "three",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d",
+                "ld"
+              ],
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "clear",
+              "at": "quarters"
+            },
+            {
+              "do": "answer",
+              "tex": "-\\frac32<-0.8<-\\frac12<\\frac34",
+              "at": "quarters"
+            }
+          ]
+        },
+        {
+          "say": "Negative three halves is the least, even though its distance from zero, one point five, is the greatest. Among negative numbers, farther from zero means less.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "a",
+                "la"
+              ],
+              "at": "least",
+              "until": "distance"
+            },
+            {
+              "do": "draw",
+              "target": "distance",
+              "at": "distance"
+            },
+            {
+              "do": "write",
+              "tex": "\\left|-\\frac32\\right|=1.5",
+              "note": "\\text{greatest distance}",
+              "at": "distance"
+            },
+            {
+              "do": "text",
+              "text": "Among negatives: farther from zero means less.",
+              "at": "Among"
+            }
+          ]
+        },
+        {
+          "say": "For greatest to least, read the same line from right to left.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "read"
+            },
+            {
+              "do": "hide",
+              "target": "distance",
+              "at": "read"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac34>-\\frac12>-0.8>-\\frac32",
+              "fresh": true,
+              "at": "read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.3,
+          -0.95,
+          1.3,
+          1.45
+        ],
+        "points": {
+          "A": [
+            -1.5,
+            0
+          ],
+          "B": [
+            -0.8,
+            0
+          ],
+          "C": [
+            -0.5,
+            0
+          ],
+          "D": [
+            0.75,
+            0
+          ],
+          "aL0": [
+            -2,
+            0
+          ],
+          "aL1": [
+            -2.2,
+            0
+          ],
+          "aR0": [
+            1,
+            0
+          ],
+          "aR1": [
+            1.2,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 0.25,
+            "every": 1,
+            "xrange": [
+              -2,
+              1
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axL",
+            "vector": [
+              "aL0",
+              "aL1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axR",
+            "vector": [
+              "aR0",
+              "aR1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "a",
+            "dot": "A",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "b",
+            "dot": "B",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "c",
+            "dot": "C",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "d",
+            "dot": "D",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "-\\frac32",
+            "at": "A",
+            "dir": "n",
+            "far": 1.4,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "-0.8",
+            "at": "B",
+            "dir": "s",
+            "far": 2.2,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lc",
+            "label": "-\\frac12",
+            "at": "C",
+            "dir": "n",
+            "far": 1.4,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "ld",
+            "label": "\\frac34",
+            "at": "D",
+            "dir": "n",
+            "far": 1.4,
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "Now use the same four numbers to make two inequalities true.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Fill each blank with one of the four numbers: $\\square<-0.8$ and $\\square>-\\frac{1}{2}$.",
+              "choices": [
+                "$-\\frac{3}{2}$",
+                "$-0.8$",
+                "$-\\frac{1}{2}$",
+                "$\\frac{3}{4}$"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ],
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "say": "Substitute each number: put it in place of the blank, and check whether the statement is true. A number that makes it true is a solution.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Substitute: put the number in place of the blank.",
+              "at": "Substitute"
+            },
+            {
+              "do": "text",
+              "text": "Solution: a number that makes the statement true.",
+              "at": "true"
+            }
+          ],
+          "pause": 0.33
+        },
+        {
+          "say": "First blank. Is negative three halves less than negative zero point eight? Yes: it is farther left.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "First blank",
+              "tex": "\\square<-0.8",
+              "at": "First"
+            },
+            {
+              "do": "write",
+              "tex": "-\\frac32<-0.8",
+              "note": "\\text{true}",
+              "at": "less"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a",
+                "la"
+              ],
+              "at": "farther"
+            }
+          ]
+        },
+        {
+          "say": "Is negative zero point eight less than itself? No. Equal is not less, so this is false.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "-0.8<-0.8",
+              "id": "equalLess",
+              "fresh": true,
+              "at": "itself"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b",
+                "lb"
+              ],
+              "at": "itself"
+            },
+            {
+              "do": "strike",
+              "target": "equalLess",
+              "at": "false"
+            }
+          ]
+        },
+        {
+          "say": "Negative one half and three quarters lie to the right, so they are greater. False too.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "c",
+                "lc"
+              ],
+              "at": "half",
+              "until": "right"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d",
+                "ld"
+              ],
+              "at": "quarters",
+              "until": "right"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c",
+                "lc",
+                "d",
+                "ld"
+              ],
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "say": "Only negative three halves works in the first blank.",
+          "pause": 1.61,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "-\\frac32<-0.8",
+              "at": "works"
+            }
+          ]
+        },
+        {
+          "say": "Second blank: the number must lie to the right of negative one half. Only three quarters does. Negative one half itself is equal, not greater.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac34>-\\frac12",
+              "note": "\\text{true}",
+              "at": "three"
+            },
+            {
+              "do": "header",
+              "label": "Second blank",
+              "tex": "\\square>-\\frac12",
+              "at": "Second"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d",
+                "ld"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c",
+                "lc"
+              ],
+              "at": "itself"
+            }
+          ]
+        },
+        {
+          "say": "So the second blank is three quarters.",
+          "pause": 1.29,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\frac34>-\\frac12",
+              "at": "three"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.3,
+          -1.85,
+          1.3,
+          1.25
+        ],
+        "points": {
+          "A": [
+            -1.5,
+            0
+          ],
+          "B": [
+            -0.8,
+            0
+          ],
+          "C": [
+            -0.5,
+            0
+          ],
+          "D": [
+            0.75,
+            0
+          ],
+          "E": [
+            0.8,
+            0
+          ],
+          "pz": [
+            0,
+            -1.05
+          ],
+          "pb": [
+            -0.8,
+            -1.05
+          ],
+          "aL0": [
+            -2,
+            0
+          ],
+          "aL1": [
+            -2.2,
+            0
+          ],
+          "aR0": [
+            1,
+            0
+          ],
+          "aR1": [
+            1.2,
+            0
+          ],
+          "pe": [
+            0.8,
+            -1.05
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 0.25,
+            "every": 1,
+            "xrange": [
+              -2,
+              1
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axL",
+            "vector": [
+              "aL0",
+              "aL1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axR",
+            "vector": [
+              "aR0",
+              "aR1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "a",
+            "dot": "A",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "b",
+            "dot": "B",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "c",
+            "dot": "C",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "d",
+            "dot": "D",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "-\\frac32",
+            "at": "A",
+            "dir": "n",
+            "far": 1.4,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "-0.8",
+            "at": "B",
+            "dir": "s",
+            "far": 2.2,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lc",
+            "label": "-\\frac12",
+            "at": "C",
+            "dir": "n",
+            "far": 1.4,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "ld",
+            "label": "\\frac34",
+            "at": "D",
+            "dir": "n",
+            "far": 1.4,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "dist",
+            "seg": [
+              "pz",
+              "pb"
+            ],
+            "ink": "gold",
+            "w": 16
+          },
+          {
+            "id": "swing",
+            "seg": [
+              "pz",
+              "pb"
+            ],
+            "ink": "gold",
+            "w": 16
+          },
+          {
+            "id": "dimL",
+            "dim": [
+              "pb",
+              "pz"
+            ],
+            "side": "s",
+            "tex": "0.8",
+            "ink": "gold"
+          },
+          {
+            "id": "dimR",
+            "dim": [
+              "pz",
+              "pe"
+            ],
+            "side": "s",
+            "tex": "0.8",
+            "ink": "gold"
+          },
+          {
+            "id": "le",
+            "label": "+0.8",
+            "at": "E",
+            "dir": "s",
+            "size": "l",
+            "ink": "gold",
+            "far": 2.2
+          },
+          {
+            "id": "pE",
+            "dot": "E",
+            "ink": "gold",
+            "r": 12
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "Last, with the same four choices: which one makes the absolute value of *x* equal zero point eight?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Which choice makes $|x|=0.8$ true?",
+              "choices": [
+                "$-\\frac{3}{2}$",
+                "$-0.8$",
+                "$-\\frac{1}{2}$",
+                "$\\frac{3}{4}$"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ],
+              "at": "choices"
+            }
+          ]
+        },
+        {
+          "say": "Substitute each choice for *x*. The absolute values are one point five, zero point eight, zero point five, and zero point seven five.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Substitute each choice",
+              "tex": "|x|=0.8",
+              "at": "Substitute"
+            },
+            {
+              "do": "write",
+              "tex": "\\left|-\\tfrac32\\right|=1.5",
+              "fresh": true,
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "|-0.8|=0.8",
+              "fresh": true,
+              "at": "zero",
+              "nth": 1
+            },
+            {
+              "do": "write",
+              "tex": "\\left|-\\tfrac12\\right|=0.5",
+              "fresh": true,
+              "at": "zero",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\left|\\tfrac34\\right|=0.75",
+              "fresh": true,
+              "at": "zero",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "say": "Only negative zero point eight is zero point eight from zero. Swing that distance across zero: positive zero point eight is just as far.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "b",
+                "lb"
+              ],
+              "at": "Only",
+              "until": "Swing"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "dist",
+                "swing"
+              ],
+              "at": "eight",
+              "nth": 2
+            },
+            {
+              "do": "turn",
+              "target": "swing",
+              "about": "pz",
+              "deg": -180,
+              "at": "Swing",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "dimL",
+              "at": "eight",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "dimR",
+                "le",
+                "pE"
+              ],
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "say": "Two numbers solve it, but only one is a choice: *x* equals negative zero point eight.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "|-0.8|=0.8",
+              "note": "\\text{a choice}",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b",
+                "lb",
+                "swing",
+                "le"
+              ],
+              "at": "Two",
+              "until": "only"
+            },
+            {
+              "do": "answer",
+              "tex": "x=-0.8",
+              "at": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b",
+                "lb"
+              ],
+              "at": "equals"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -2.6,
+          9.8,
+          4.4
+        ],
+        "points": {
+          "A": [
+            -3,
+            0
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "B": [
+            8,
+            0
+          ],
+          "a": [
+            -3,
+            1.3
+          ],
+          "z": [
+            0,
+            1.3
+          ],
+          "b": [
+            8,
+            1.3
+          ],
+          "aL0": [
+            -4,
+            0
+          ],
+          "aL1": [
+            -4.7,
+            0
+          ],
+          "aR0": [
+            9,
+            0
+          ],
+          "aR1": [
+            9.7,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -4,
+              9
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "axL",
+            "vector": [
+              "aL0",
+              "aL1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axR",
+            "vector": [
+              "aR0",
+              "aR1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "zero",
+            "dot": "O",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "pa",
+            "dot": "A",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "pb",
+            "dot": "B",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "-3",
+            "at": "A",
+            "dir": "s",
+            "far": 1.4,
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "8",
+            "at": "B",
+            "dir": "s",
+            "far": 1.4,
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "left",
+            "seg": [
+              "a",
+              "z"
+            ],
+            "ink": "gold",
+            "w": 16
+          },
+          {
+            "id": "right",
+            "seg": [
+              "z",
+              "b"
+            ],
+            "ink": "violet",
+            "w": 16
+          },
+          {
+            "id": "ld",
+            "dim": [
+              "a",
+              "z"
+            ],
+            "side": "n",
+            "tex": "3",
+            "ink": "gold"
+          },
+          {
+            "id": "rd",
+            "dim": [
+              "z",
+              "b"
+            ],
+            "side": "n",
+            "tex": "8",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "How far apart are negative three and eight? Each space between marks is one unit.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "How far apart are $-3$ and $8$ on the number line?",
+              "at": "How"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pa",
+                "la"
+              ],
+              "at": "three",
+              "until": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pb",
+                "lb"
+              ],
+              "at": "eight",
+              "until": "Each"
+            }
+          ]
+        },
+        {
+          "say": "Zero splits the trip in two: three units from negative three to zero, and eight units from zero to eight.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "Zero"
+            },
+            {
+              "do": "draw",
+              "target": "left",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "ld",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "right",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "rd",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "say": "They are on opposite sides of zero, so add: three plus eight is eleven units.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "|-3|+|8|=3+8",
+              "fresh": true,
+              "at": "add"
+            },
+            {
+              "do": "answer",
+              "tex": "3+8=11",
+              "at": "eleven"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -9.8,
+          -2.6,
+          1.8,
+          5.6
+        ],
+        "points": {
+          "A": [
+            -8,
+            0
+          ],
+          "B": [
+            -3,
+            0
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "a": [
+            -8,
+            2.2
+          ],
+          "b": [
+            -3,
+            2.2
+          ],
+          "z": [
+            0,
+            2.2
+          ],
+          "c": [
+            -3,
+            3.9
+          ],
+          "d": [
+            0,
+            3.9
+          ],
+          "aL0": [
+            -9,
+            0
+          ],
+          "aL1": [
+            -9.7,
+            0
+          ],
+          "aR0": [
+            1,
+            0
+          ],
+          "aR1": [
+            1.7,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -9,
+              1
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "axL",
+            "vector": [
+              "aL0",
+              "aL1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axR",
+            "vector": [
+              "aR0",
+              "aR1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "zero",
+            "dot": "O",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "pa",
+            "dot": "A",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "pb",
+            "dot": "B",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "-8",
+            "at": "A",
+            "dir": "s",
+            "far": 1.4,
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "-3",
+            "at": "B",
+            "dir": "s",
+            "far": 1.4,
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "extra",
+            "seg": [
+              "a",
+              "b"
+            ],
+            "ink": "gold",
+            "w": 16
+          },
+          {
+            "id": "overlap",
+            "seg": [
+              "b",
+              "z"
+            ],
+            "ink": "gold",
+            "w": 16
+          },
+          {
+            "id": "short",
+            "seg": [
+              "c",
+              "d"
+            ],
+            "ink": "violet",
+            "w": 16
+          },
+          {
+            "id": "longMeasure",
+            "dim": [
+              "a",
+              "z"
+            ],
+            "side": "s",
+            "tex": "8",
+            "ink": "gold"
+          },
+          {
+            "id": "shortMeasure",
+            "dim": [
+              "c",
+              "d"
+            ],
+            "side": "n",
+            "tex": "3",
+            "ink": "violet"
+          },
+          {
+            "id": "gapMeasure",
+            "dim": [
+              "a",
+              "b"
+            ],
+            "side": "n",
+            "tex": "5",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "Now negative eight and negative three, on the same side of zero. Their distances from zero overlap: eight units, and three units.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "How far apart are $-8$ and $-3$ on the number line?",
+              "at": "Now"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pa",
+                "la"
+              ],
+              "at": "eight",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pb",
+                "lb"
+              ],
+              "at": "three",
+              "until": "same"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "extra",
+                "overlap"
+              ],
+              "at": "eight",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "longMeasure",
+              "at": "eight",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "short",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "shortMeasure",
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "say": "The three units nearest zero are shared. Take them away: what is left of the eight is the gap between the points.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "overlap",
+                "short"
+              ],
+              "at": "shared",
+              "until": "Take"
+            },
+            {
+              "do": "write",
+              "tex": "|-8|-|-3|=8-3",
+              "fresh": true,
+              "at": "Take"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "overlap",
+                "short",
+                "shortMeasure",
+                "longMeasure"
+              ],
+              "at": "away"
+            },
+            {
+              "do": "show",
+              "target": "gapMeasure",
+              "at": "gap"
+            },
+            {
+              "do": "highlight",
+              "target": "extra",
+              "at": "gap"
+            }
+          ]
+        },
+        {
+          "say": "Eight minus three is five. The points are five units apart.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "8-3=5",
+              "at": "five"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -12.6,
+          -3,
+          5.6,
+          6
+        ],
+        "points": {
+          "tl": [
+            -10,
+            3.4
+          ],
+          "tr": [
+            3,
+            3.4
+          ],
+          "ur": [
+            3,
+            4.6
+          ],
+          "ul": [
+            -10,
+            4.6
+          ],
+          "bulb": [
+            -10.6,
+            4
+          ],
+          "base": [
+            -10.6,
+            4
+          ],
+          "top": [
+            -3,
+            4
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "P": [
+            -3,
+            0
+          ],
+          "old": [
+            -3,
+            0
+          ],
+          "Z": [
+            0,
+            1.3
+          ],
+          "D": [
+            -3,
+            1.3
+          ],
+          "aL0": [
+            -11,
+            0
+          ],
+          "aL1": [
+            -11.6,
+            0
+          ],
+          "aR0": [
+            4,
+            0
+          ],
+          "aR1": [
+            4.9,
+            0
+          ],
+          "hz1": [
+            0,
+            5
+          ],
+          "hz2": [
+            0,
+            3
+          ],
+          "hm1": [
+            -3,
+            5
+          ],
+          "hm2": [
+            -3,
+            3
+          ],
+          "he1": [
+            -8,
+            5
+          ],
+          "he2": [
+            -8,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 3,
+            "xrange": [
+              -11,
+              4
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axL",
+            "vector": [
+              "aL0",
+              "aL1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axR",
+            "vector": [
+              "aR0",
+              "aR1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "case",
+            "poly": [
+              "tl",
+              "tr",
+              "ur",
+              "ul"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "liquid",
+            "seg": [
+              "base",
+              "top"
+            ],
+            "ink": "blue",
+            "w": 16,
+            "start": true
+          },
+          {
+            "id": "bulbpart",
+            "circle": "bulb",
+            "r": 0.8,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "hzero",
+            "seg": [
+              "hz1",
+              "hz2"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "hthree",
+            "seg": [
+              "hm1",
+              "hm2"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "hminus8",
+            "seg": [
+              "he1",
+              "he2"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "anchor",
+            "dot": "O",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "point",
+            "dot": "P",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "reading",
+            "label": "@x",
+            "at": "P",
+            "dir": "s",
+            "far": 2.2,
+            "ink": "blue",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "ghost",
+            "dot": "old",
+            "ink": "muted",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "distance",
+            "seg": [
+              "Z",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 16,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "Back to the cold night. As the temperature falls from negative three to negative eight, the number gets smaller and its distance from zero gets bigger.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "smaller"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  -8,
+                  0
+                ],
+                "D": [
+                  -8,
+                  1.3
+                ],
+                "top": [
+                  -8,
+                  4
+                ]
+              },
+              "at": "falls",
+              "dur": 3
+            },
+            {
+              "do": "write",
+              "tex": "-8<-3",
+              "note": "\\text{position}",
+              "at": "smaller"
+            },
+            {
+              "do": "write",
+              "tex": "|-8|>|-3|",
+              "note": "\\text{distance from zero}",
+              "fresh": true,
+              "at": "bigger"
+            }
+          ]
+        },
+        {
+          "say": "Order compares positions: farther right is greater. Absolute value measures distance from zero, on either side.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "point",
+              "at": "positions",
+              "until": "Absolute"
+            },
+            {
+              "do": "text",
+              "text": "Order: farther right is greater.",
+              "at": "Order"
+            },
+            {
+              "do": "highlight",
+              "target": "distance",
+              "at": "distance"
+            },
+            {
+              "do": "text",
+              "text": "Absolute value: distance from 0.",
+              "at": "Absolute"
+            }
+          ]
+        },
+        {
+          "say": "How far apart are two numbers? On opposite sides of zero, add their distances from zero. On the same side, subtract them.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Apart: opposite sides, add; same side, subtract.",
+              "at": "opposite"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

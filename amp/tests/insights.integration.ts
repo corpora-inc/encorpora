@@ -12,6 +12,7 @@ import {
   insightsCsv,
   insightsReport,
 } from "../src/analytics/insights.js";
+import { storedProblem } from "./helpers/served-problem.js";
 
 test(
   "the insights report counts right, wrong, left and reported problems per family, skill, strand and trial, without identifiers or notes by default",
@@ -62,7 +63,7 @@ test(
           const problem = batch.json().problems[0];
           ids.push(problem.id);
           if (correct === null) continue; // served, never answered
-          const solution = generateProblem(problem.templateId, problem.seed);
+          const solution = await storedProblem(pool, problem.id);
           const attempt = await post(
             `/api/v1/learners/${learnerId}/attempts`,
             headers,
@@ -92,13 +93,7 @@ test(
         });
 
       // A free trial: three right, one wrong, one left; one report.
-      const trial = (
-        await app.inject({
-          method: "POST",
-          url: "/api/v1/trials",
-          payload: { birthYear: 2016 },
-        })
-      ).json();
+      const trial = await repository.createTrial(2016);
       const trialAuth = { authorization: `Trial ${trial.token}` };
       const trialProblems = await practice(trial.learnerId, trialAuth, [
         true,
@@ -137,6 +132,12 @@ test(
         201,
       );
 
+      // A family's unnamed child who used 12 of the free problems: free
+      // practice is the trial now, and its learners join the same counts.
+      await pool.query(
+        "INSERT INTO amp_learners(id,account_id,name,birth_year,free_online_used) VALUES($1,'household-two','Fixture child',2016,12)",
+        [randomUUID()],
+      );
       const window = {
         from: new Date(Date.now() - 86_400_000),
         to: new Date(Date.now() + 60_000),
@@ -171,11 +172,12 @@ test(
       const strand = report.strands.find((s) => s.strand === skill.strand)!;
       assert.equal(strand.learners, 2);
       assert.equal(strand.answered, 6);
-      assert.equal(report.trial.started, 1);
+      // The old trial (4 answers), the household's learner (2 free problems)
+      // and the child (12): past 1, 5, 10 and 20.
+      assert.equal(report.trial.started, 3);
       assert.deepEqual(
-        report.trial.reached.slice(0, 2).map((r) => r.trials),
-        [1, 0],
-        "the trial answered 4: past 1, not 5",
+        report.trial.reached.slice(0, 4).map((r) => r.trials),
+        [3, 1, 1, 0],
       );
       assert.deepEqual(
         report.reasons.find((r) => r.reason === "wrong-answer"),
@@ -213,6 +215,27 @@ test(
         /'=HYPERLINK\(private detail\)/,
       );
       assert.match(formatInsights(withNotes), /Note: =HYPERLINK/);
+      // A practice profile is an adult practicing as someone else: its
+      // problems, answers, reports and free problems reach no count.
+      const profile = randomUUID();
+      await pool.query(
+        "INSERT INTO amp_learners(id,account_id,name,adult,simulation,free_online_used) VALUES($1,'household','4th grade · behind',true,true,3)",
+        [profile],
+      );
+      const profileProblems = await practice(profile, parent, [true, false]);
+      assert.equal(
+        (await flag(profile, parent, profileProblems[1]!, ["wrong-answer"]))
+          .statusCode,
+        201,
+      );
+      const withProfile = await insightsReport(pool, window);
+      assert.deepEqual(withProfile.totals, report.totals);
+      assert.deepEqual(withProfile.templates, report.templates);
+      assert.deepEqual(withProfile.strands, report.strands);
+      assert.deepEqual(withProfile.trial, report.trial);
+      assert.deepEqual(withProfile.reasons, report.reasons);
+      assert.equal(withProfile.newestFlags.length, 2);
+
       // A window with nothing in it is empty, not an error.
       const empty = await insightsReport(pool, {
         from: new Date(Date.now() - 10 * 86_400_000),

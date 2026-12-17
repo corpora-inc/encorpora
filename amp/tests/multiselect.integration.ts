@@ -6,12 +6,12 @@ import { assertTestDatabaseTarget } from "../scripts/test-database-preflight";
 import { migrate } from "../scripts/migrate";
 import { buildApp } from "../src/server/app";
 import { PostgresRepository } from "../src/server/repository";
-import { generateProblem } from "../src/math/engine";
 import {
   parseSelection,
   serializeSelection,
 } from "../src/math/selection-response";
 import type { PublicProblem } from "../src/math/contracts";
+import { storedProblem } from "./helpers/served-problem";
 
 const url = process.env.AMP_TEST_DATABASE_URL;
 assertTestDatabaseTarget(url);
@@ -38,16 +38,11 @@ test(
       await admin.query(`CREATE SCHEMA ${schema}`);
       await migrate(scoped.href);
       const create = async () => {
-        const r = await app.inject({
-          method: "POST",
-          url: "/api/v1/trials",
-          payload: { birthYear: 2015 },
-        });
-        assert.equal(r.statusCode, 201, r.body);
+        const r = await repository.createTrial(2015);
         return {
-          base: `/api/v1/learners/${r.json().learnerId}`,
-          learnerId: r.json().learnerId as string,
-          headers: { authorization: `Trial ${r.json().token}` },
+          base: `/api/v1/learners/${r.learnerId}`,
+          learnerId: r.learnerId,
+          headers: { authorization: `Trial ${r.token}` },
         };
       };
       const trial = await create(),
@@ -98,7 +93,9 @@ test(
       const first = await serve(),
         assisted = await serve(),
         prefetched = await serve();
-      const privateFirst = generateProblem(first.templateId, first.seed);
+      const key = async (p: PublicProblem) =>
+        (await storedProblem(repository.pool, p.id)).answer;
+      const privateFirst = await storedProblem(repository.pool, first.id);
       const correct = parseSelection(privateFirst.answer)!;
       const requestId = randomUUID();
       const input = {
@@ -190,7 +187,7 @@ test(
       const second = await send({
         problemId: assisted.id,
         requestId: randomUUID(),
-        response: generateProblem(assisted.templateId, assisted.seed).answer,
+        response: await key(assisted),
       });
       assert.equal(second.statusCode, 200, second.body);
       assert.equal(second.json().correct, true);
@@ -199,8 +196,7 @@ test(
       const exhausted = await send({
         problemId: prefetched.id,
         requestId: randomUUID(),
-        response: generateProblem(prefetched.templateId, prefetched.seed)
-          .answer,
+        response: await key(prefetched),
       });
       assert.equal(exhausted.statusCode, 402);
       const replay = await send({
@@ -254,8 +250,7 @@ test(
             {
               problemId: skipped.id,
               requestId: randomUUID(),
-              response: generateProblem(skipped.templateId, skipped.seed)
-                .answer,
+              response: await key(skipped),
             },
             foreign.headers,
             foreign.base,
@@ -265,7 +260,7 @@ test(
       );
       const legacy = await create();
       const numeric = await serve(legacy, "count-objects");
-      const answer = generateProblem(numeric.templateId, numeric.seed).answer;
+      const answer = await key(numeric);
       const oldInput = {
         problemId: numeric.id,
         requestId: randomUUID(),

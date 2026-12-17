@@ -1,3 +1,4 @@
+import { withArticle } from "./agreement";
 import { article } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import {
@@ -21,6 +22,7 @@ const meta = (
   skillId: string,
   difficultyOffset: number,
   description: string,
+  requiredFigureCapability?: TemplateMetadata["requiredFigureCapability"],
 ): TemplateMetadata => ({
   id,
   version: 1,
@@ -29,6 +31,7 @@ const meta = (
   gradeBand: "9–12",
   difficultyOffset,
   requiredResponseCapability: "single-choice-v1",
+  ...(requiredFigureCapability ? { requiredFigureCapability } : {}),
   description,
 });
 
@@ -38,6 +41,7 @@ export const seriesRecursionTemplate = meta(
   "arithmetic-sequences",
   0.3,
   "Sum an arithmetic series, convert between recursive and explicit rules, read a term from a table, or compute a term from a recursive rule.",
+  "scenes-v1",
 );
 export const compoundGrowthTemplate = meta(
   "compound-growth",
@@ -59,6 +63,7 @@ export const residualFunctionFitTemplate = meta(
   "regression-interpretation",
   0.4,
   "Use a residual plot or a table to choose a model type, and compute or interpret a residual from a nonlinear model and a data point.",
+  "scenes-v1",
 );
 export const graphFeaturesTemplate = meta(
   "function-graph-features",
@@ -66,6 +71,7 @@ export const graphFeaturesTemplate = meta(
   "logarithms",
   0.4,
   "Read intercepts, asymptotes, domain, range, direction and end behavior of exponential and logarithmic functions from an equation or a graph.",
+  "scenes-v1",
 );
 export const advancedMathGapTemplates: readonly TemplateMetadata[] = [
   seriesRecursionTemplate,
@@ -573,7 +579,7 @@ function compoundGrowth(r: Random): Built {
           },
           {
             label: text(wrongRoot),
-            feedback: `Raise the ${unit} factor to the power ${per}; do not take a ${per}th root.`,
+            feedback: `Raise the ${unit} factor to the power ${per}; do not take ${withArticle(per)}th root.`,
           },
           {
             label: text(
@@ -1209,14 +1215,14 @@ function residualFunctionFit(r: Random): Built {
     hint: `Find the predicted value, then compare it with the observed value ${observed}. Is the prediction larger or smaller than what was observed?`,
     explanation: [
       `Predicted value at $x=${x}$ is ${predicted}; the observed value is ${observed}.`,
-      `Residual = observed − predicted = ${e}. ${over ? "A negative residual means the prediction is above the observed value" : "A positive residual means the prediction is below the observed value"}.`,
+      `Residual = observed − predicted = $${e}$. ${over ? "A negative residual means the prediction is above the observed value" : "A positive residual means the prediction is below the observed value"}.`,
       correct,
     ],
     correct,
     wrong: pickWrong(r, correct, [
       {
         label: stmt(!over, gap),
-        feedback: `A ${over ? "negative" : "positive"} residual means observed minus predicted is ${over ? "below" : "above"} 0, so the prediction is ${over ? "too high" : "too low"}.`,
+        feedback: `${withArticle(over ? "negative" : "positive", true)} residual means observed minus predicted is ${over ? "below" : "above"} 0, so the prediction is ${over ? "too high" : "too low"}.`,
       },
       {
         label: stmt(over, predicted),

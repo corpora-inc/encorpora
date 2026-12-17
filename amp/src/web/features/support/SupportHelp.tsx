@@ -7,7 +7,10 @@ import { Checkbox } from "../../ui/Checkbox";
 import { Dialog } from "../../ui/Dialog";
 import { TextArea } from "../../ui/TextField";
 import styles from "./SupportHelp.module.css";
-export const SUPPORT_EMAIL = "support@corpora.inc";
+import { ContactAddress } from "./ContactAddress";
+import { SUPPORT_EMAIL } from "./support-email";
+import { Form } from "../../ui/Form";
+export { SUPPORT_EMAIL } from "./support-email";
 type Context = z.infer<typeof parentFeedbackSchema>["context"];
 type Program = z.infer<typeof parentFeedbackSchema>["program"];
 /** Voluntary adult feedback, shown only after a deliberate click. Never exit-blocking. */
@@ -53,7 +56,10 @@ export function ParentFeedbackForm({
       );
       setSent(true);
       setMessage("");
-    } catch {
+    } catch (error) {
+      // Logged here, not through lib/report-error: every framed page loads
+      // this form, and the entry's dependency map would carry that chunk.
+      console.error("AMP couldn’t send parent feedback", error);
       setError(
         "Your feedback wasn’t confirmed. Try again, or email support@corpora.inc.",
       );
@@ -62,12 +68,12 @@ export function ParentFeedbackForm({
     }
   }
   return (
-    <form onSubmit={(e) => void submit(e)} className={styles.form}>
+    <Form onSubmit={(e) => void submit(e)} className={styles.form}>
       {sent ? (
-        <p role="status">Thank you. Your feedback helps us improve AMP.</p>
+        <p role="status">Thank you. Your feedback was sent.</p>
       ) : (
         <>
-          <p>How’s AMP working for you? Tell us what would make it better.</p>
+          <p>How’s AMP working for you?</p>
           <TextArea
             label="Your feedback"
             value={message}
@@ -80,8 +86,8 @@ export function ParentFeedbackForm({
             I’m a parent or adult learner.
           </Checkbox>
           <p>
-            Please leave out names and other private information. We keep
-            feedback for 90 days to improve AMP. Need a reply?{" "}
+            Please leave out names and other private information. We use
+            feedback to improve AMP. Need a reply?{" "}
             <a href={`mailto:${SUPPORT_EMAIL}`}>Email support.</a>
           </p>
           <p role="alert" className={styles.status}>
@@ -99,7 +105,7 @@ export function ParentFeedbackForm({
           {sent ? "Done" : "Close"}
         </Button>
       </div>
-    </form>
+    </Form>
   );
 }
 export function SupportHelp({
@@ -121,9 +127,10 @@ export function SupportHelp({
       className={styles.help}
     >
       {contact && (
-        <p>
-          Need a hand? <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
-        </p>
+        <>
+          <p>Need a hand?</p>
+          <ContactAddress />
+        </>
       )}
       {feedback && (
         <>

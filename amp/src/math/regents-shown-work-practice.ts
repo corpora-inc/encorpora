@@ -1,9 +1,11 @@
+import { withArticle } from "./agreement";
 import type { TemplateMetadata } from "./contracts";
 import { chainFamily, decimalText, dispatch, pick } from "./chain-kit";
 import { cosD, sinD, tanD } from "./regents-geometry-kit";
 import { workModeAxisNoOrder } from "./structured-work-kit";
 import { rowsWork, workSurface, type RowSpec } from "./structured-work-rows";
 import { defineAxis } from "./variation/axes";
+import { clauseTask, keepSeed, solutionCountSteps } from "./equation-clause";
 
 /**
  * Regents constructed responses whose rating guides credit the shown work:
@@ -109,7 +111,11 @@ export const regentsShownWorkTemplates: readonly TemplateMetadata[] = [
     0.65,
     "Divide the target by the starting amount, take the natural logarithm of the ratio and of the growth factor, and divide to find the time to the nearest hundredth.",
   ),
-];
+].map((t) =>
+  t.id === "grouped-both-sides-steps"
+    ? { ...t, version: 2, reprintsFrom: 1 }
+    : t,
+);
 const T = Object.fromEntries(
   regentsShownWorkTemplates.map((t) => [t.id, t]),
 ) as Record<string, TemplateMetadata>;
@@ -440,7 +446,7 @@ const elevation = chainFamily({
       },
     ];
     return workSurface(rowsWork(rows, axes.mode, r, "Your work"), {
-      prompt: `A lookout is ${tex(m.d)} feet from a ${m.thing}, measured along level ground. From the lookout, the angle of elevation to the top of the ${m.thing} is ${tex(`${m.up}^\\circ`)} and the angle of depression to its base is ${tex(`${m.down}^\\circ`)}. What is the height of the ${m.thing}, to the nearest foot? ${task(axes.mode)}`,
+      prompt: `A lookout is ${tex(m.d)} feet from ${withArticle(m.thing)}, measured along level ground. From the lookout, the angle of elevation to the top of the ${m.thing} is ${tex(`${m.up}^\\circ`)} and the angle of depression to its base is ${tex(`${m.down}^\\circ`)}. What is the height of the ${m.thing}, to the nearest foot? ${task(axes.mode)}`,
       hint: `A horizontal line through the lookout splits the ${m.thing} into a part above it and a part below it. Each part is the opposite side of a right triangle whose adjacent side is the ${m.d} feet along the ground, so use the tangent of ${m.up}° for the upper part and of ${m.down}° for the lower part.`,
       explanation: [
         "Angles of elevation and depression are measured from a horizontal line. Each makes a right triangle, so the tangent ratio, opposite leg over adjacent leg, gives the height of each part.",
@@ -937,7 +943,22 @@ export const regentsShownWorkGenerate = dispatch(regentsShownWorkTemplates, {
   "parallelogram-angle-steps": (seed) => parallelogram.generate(seed).problem,
   "parallel-segment-steps": (seed) => parallelSegment.generate(seed).problem,
   "two-radical-steps": (seed) => twoRadical.generate(seed).problem,
-  "grouped-both-sides-steps": (seed) => grouped.generate(seed).problem,
+  "grouped-both-sides-steps": (seed) => {
+    if (clauseTask("grouped-both-sides-steps", seed) !== "solution-count-steps")
+      return grouped.generate(seed).problem;
+    const meta = T["grouped-both-sides-steps"]!;
+    let last = "";
+    for (let attempt = 0; attempt < 40; attempt++)
+      try {
+        return keepSeed(
+          solutionCountSteps(meta, attempt ? `${seed}#${attempt}` : seed),
+          seed,
+        );
+      } catch (error) {
+        last = error instanceof Error ? error.message : "";
+      }
+    throw new Error(`grouped-both-sides-steps: ${last}`);
+  },
   "exponential-time-steps": (seed) => expTime.generate(seed).problem,
 });
 export const regentsShownWorkCases = {

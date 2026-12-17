@@ -1,0 +1,5872 @@
+{
+  "id": "rational-expression-operation--sr",
+  "title": "Fraction rules for rational expressions",
+  "skill": "rational-expressions",
+  "teaches": [
+    "rational-expression-simplify"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -3.6,
+          -1.6,
+          14.2,
+          11.6
+        ],
+        "points": {
+          "Zlo": [
+            0,
+            0
+          ],
+          "Zhi": [
+            0,
+            10
+          ],
+          "Ta": [
+            0,
+            8.8
+          ],
+          "T": [
+            12,
+            8.8
+          ],
+          "G0": [
+            0,
+            6.1
+          ],
+          "G1": [
+            6,
+            6.1
+          ],
+          "G2": [
+            12,
+            6.1
+          ],
+          "Ba": [
+            0,
+            3.2
+          ],
+          "B": [
+            6,
+            3.2
+          ],
+          "L0": [
+            -0.9,
+            0
+          ],
+          "L1": [
+            -1.8,
+            0
+          ],
+          "R0": [
+            12.9,
+            0
+          ],
+          "R1": [
+            13.9,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              -1,
+              13
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lineL",
+            "vector": [
+              "L0",
+              "L1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "R0",
+              "R1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "zero",
+            "seg": [
+              "Zlo",
+              "Zhi"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "topArrow",
+            "vector": [
+              "Ta",
+              "T"
+            ],
+            "ink": "accent",
+            "w": 14
+          },
+          {
+            "id": "botArrow",
+            "vector": [
+              "Ba",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 14
+          },
+          {
+            "id": "copy1",
+            "seg": [
+              "G0",
+              "G1"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "copies"
+          },
+          {
+            "id": "copy2",
+            "seg": [
+              "G1",
+              "G2"
+            ],
+            "ink": "violet",
+            "w": 7,
+            "group": "copies"
+          },
+          {
+            "id": "c0",
+            "dot": "G0",
+            "ink": "blue",
+            "r": 11,
+            "group": "copies"
+          },
+          {
+            "id": "c1",
+            "dot": "G1",
+            "ink": "blue",
+            "r": 11,
+            "group": "copies"
+          },
+          {
+            "id": "c2",
+            "dot": "G2",
+            "ink": "violet",
+            "r": 11,
+            "group": "copies"
+          },
+          {
+            "id": "copiesName",
+            "label": "\\text{two bottoms}",
+            "at": "G1",
+            "dir": "s",
+            "size": "s",
+            "ink": "blue",
+            "group": "copies",
+            "flies": true
+          },
+          {
+            "id": "Tdot",
+            "dot": "Ta",
+            "ink": "accent",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "Bdot",
+            "dot": "Ba",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "topName",
+            "label": "\\text{top}",
+            "at": "Ta",
+            "dir": "w",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "botName",
+            "label": "\\text{bottom}",
+            "at": "Ba",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "topVal",
+            "label": "12",
+            "at": "T",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "botVal",
+            "label": "6",
+            "at": "B",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a fraction built from *x*. Can we write it in a shorter form that gives the same output for every input?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "header",
+              "label": "A rational expression",
+              "tex": "\\dfrac{\\ca{x^2+5x+6}}{\\cb{x^2+3x+2}}",
+              "keep": true
+            },
+            {
+              "do": "text",
+              "text": "A shorter form with the same output?",
+              "at": "shorter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, the names. The top is the numerator. The bottom is the denominator. Each is a polynomial: terms like *x* squared, five *x*, and six, added or subtracted.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "numerator"
+            },
+            {
+              "do": "text",
+              "text": "Top: $\\ca{\\text{numerator}}$",
+              "at": "numerator"
+            },
+            {
+              "do": "highlight",
+              "target": "topName",
+              "at": "numerator",
+              "until": "bottom"
+            },
+            {
+              "do": "text",
+              "text": "Bottom: $\\cb{\\text{denominator}}$",
+              "at": "denominator"
+            },
+            {
+              "do": "highlight",
+              "target": "botName",
+              "at": "denominator",
+              "until": "polynomial"
+            },
+            {
+              "do": "text",
+              "text": "Polynomial: terms added or subtracted",
+              "at": "polynomial"
+            },
+            {
+              "do": "write",
+              "tex": "x^2,\\;\\;5x,\\;\\;6\\;\\;\\text{are terms}",
+              "at": "squared",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A polynomial over a polynomial is a rational expression. It works like a machine: a number goes in for *x*, and a number comes out.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "rational"
+            },
+            {
+              "do": "text",
+              "text": "Rational expression: polynomial over polynomial",
+              "at": "rational"
+            },
+            {
+              "do": "text",
+              "text": "A number goes in for $x$. A number comes out.",
+              "at": "machine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put in one. The top is one plus five plus six: twelve.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Input: $x=1$"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{1+5+6=12}",
+              "at": "one",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "topArrow",
+              "at": "plus",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "topVal",
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bottom is one plus three plus two: six.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cb{1+3+2=6}",
+              "at": "one",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "botArrow",
+              "at": "plus",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "botVal",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Top divided by bottom: two copies of six fill twelve, so out comes two.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "topArrow",
+              "at": "Top",
+              "until": "bottom"
+            },
+            {
+              "do": "highlight",
+              "target": "botArrow",
+              "at": "bottom",
+              "until": "copies"
+            },
+            {
+              "do": "show",
+              "target": "copies",
+              "at": "copies"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\ca{12}}{\\cb{6}}=2",
+              "at": "comes",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.2,
+          -1.5,
+          8,
+          13.1
+        ],
+        "points": {
+          "a0": [
+            0,
+            11.6
+          ],
+          "a1": [
+            3.4,
+            11.6
+          ],
+          "a2": [
+            5.4,
+            11.6
+          ],
+          "b0": [
+            0,
+            8.2
+          ],
+          "b1": [
+            3.4,
+            8.2
+          ],
+          "b2": [
+            5.4,
+            8.2
+          ],
+          "c0": [
+            0,
+            5.2
+          ],
+          "c1": [
+            3.4,
+            5.2
+          ],
+          "c2": [
+            5.4,
+            5.2
+          ],
+          "d0": [
+            0,
+            4.4
+          ],
+          "d1": [
+            3.4,
+            4.4
+          ],
+          "d2": [
+            5.4,
+            4.4
+          ],
+          "e0": [
+            0,
+            1
+          ],
+          "e1": [
+            3.4,
+            1
+          ],
+          "e2": [
+            5.4,
+            1
+          ],
+          "f0": [
+            0,
+            0
+          ],
+          "f1": [
+            3.4,
+            0
+          ],
+          "f2": [
+            5.4,
+            0
+          ],
+          "F0": [
+            -2.4,
+            4.8
+          ],
+          "F1": [
+            7.2,
+            4.8
+          ],
+          "g1": [
+            3.4,
+            7.2
+          ],
+          "g2": [
+            5.4,
+            7.2
+          ],
+          "g3": [
+            3.4,
+            6.2
+          ],
+          "g4": [
+            5.4,
+            6.2
+          ],
+          "h1": [
+            4.4,
+            8.2
+          ],
+          "h2": [
+            4.4,
+            5.2
+          ],
+          "j1": [
+            4.4,
+            1
+          ],
+          "j2": [
+            4.4,
+            0
+          ],
+          "sq": [
+            1.7,
+            9.9
+          ],
+          "r2": [
+            4.4,
+            9.9
+          ],
+          "r3": [
+            1.7,
+            6.7
+          ],
+          "r6": [
+            4.4,
+            6.7
+          ],
+          "sq2": [
+            1.7,
+            2.7
+          ],
+          "s2": [
+            4.4,
+            2.7
+          ],
+          "s1": [
+            1.7,
+            0.5
+          ],
+          "s0": [
+            4.4,
+            0.5
+          ],
+          "w1": [
+            2.7,
+            11.6
+          ],
+          "w2": [
+            2.7,
+            0
+          ],
+          "ht": [
+            0,
+            8.4
+          ],
+          "hb": [
+            0,
+            2.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "Axx",
+            "poly": [
+              "b0",
+              "b1",
+              "a1",
+              "a0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "tx"
+          },
+          {
+            "id": "A2x",
+            "poly": [
+              "b1",
+              "b2",
+              "a2",
+              "a1"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "t2"
+          },
+          {
+            "id": "A3x",
+            "poly": [
+              "c0",
+              "c1",
+              "b1",
+              "b0"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "t3"
+          },
+          {
+            "id": "A6",
+            "poly": [
+              "c1",
+              "c2",
+              "b2",
+              "b1"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "group": "t6"
+          },
+          {
+            "id": "A6a",
+            "seg": [
+              "g1",
+              "g2"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "t6"
+          },
+          {
+            "id": "A6b",
+            "seg": [
+              "g3",
+              "g4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "t6"
+          },
+          {
+            "id": "A6c",
+            "seg": [
+              "h1",
+              "h2"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "t6"
+          },
+          {
+            "id": "lAxx",
+            "label": "x^2",
+            "at": "sq",
+            "dir": "c",
+            "size": "m",
+            "group": "tx"
+          },
+          {
+            "id": "lA2x",
+            "label": "2x",
+            "at": "r2",
+            "dir": "c",
+            "size": "m",
+            "group": "t2"
+          },
+          {
+            "id": "lA3x",
+            "label": "3x",
+            "at": "r3",
+            "dir": "c",
+            "size": "m",
+            "group": "t3"
+          },
+          {
+            "id": "lA6",
+            "label": "6",
+            "at": "r6",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "t6"
+          },
+          {
+            "id": "Bxx",
+            "poly": [
+              "e0",
+              "e1",
+              "d1",
+              "d0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "bx"
+          },
+          {
+            "id": "B2x",
+            "poly": [
+              "e1",
+              "e2",
+              "d2",
+              "d1"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "b2g"
+          },
+          {
+            "id": "B1x",
+            "poly": [
+              "f0",
+              "f1",
+              "e1",
+              "e0"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "b1g"
+          },
+          {
+            "id": "B2",
+            "poly": [
+              "f1",
+              "f2",
+              "e2",
+              "e1"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "group": "b0g"
+          },
+          {
+            "id": "B2c",
+            "seg": [
+              "j1",
+              "j2"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "b0g"
+          },
+          {
+            "id": "lBxx",
+            "label": "x^2",
+            "at": "sq2",
+            "dir": "c",
+            "size": "m",
+            "group": "bx"
+          },
+          {
+            "id": "lB2x",
+            "label": "2x",
+            "at": "s2",
+            "dir": "c",
+            "size": "m",
+            "group": "b2g"
+          },
+          {
+            "id": "lB1x",
+            "label": "x",
+            "at": "s1",
+            "dir": "c",
+            "size": "s",
+            "group": "b1g"
+          },
+          {
+            "id": "lB2",
+            "label": "2",
+            "at": "s0",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "group": "b0g"
+          },
+          {
+            "id": "bar",
+            "seg": [
+              "F0",
+              "F1"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "wTop",
+            "dim": [
+              "a0",
+              "a2"
+            ],
+            "side": "n",
+            "tex": "x+2",
+            "ink": "warm"
+          },
+          {
+            "id": "wBot",
+            "dim": [
+              "f0",
+              "f2"
+            ],
+            "side": "s",
+            "tex": "x+2",
+            "ink": "warm"
+          },
+          {
+            "id": "hTop",
+            "dim": [
+              "c0",
+              "a0"
+            ],
+            "side": "w",
+            "tex": "x+3",
+            "ink": "ink"
+          },
+          {
+            "id": "hBot",
+            "dim": [
+              "f0",
+              "d0"
+            ],
+            "side": "w",
+            "tex": "x+1",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To shorten it, factor: rewrite each sum as a product. The things multiplied are called factors.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Factoring: a sum becomes a product",
+              "at": "factor"
+            },
+            {
+              "do": "text",
+              "text": "In $3\\cdot 4$, the $3$ and $4$ are factors.",
+              "at": "factors"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Picture the top as area. First find two numbers that multiply to six and add to five: two and three. So the pieces are *x* squared, two *x*, three *x*, and six ones.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "multiply"
+            },
+            {
+              "do": "text",
+              "text": "$2\\cdot 3=6$ and $2+3=5$",
+              "at": "multiply"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tx",
+                "bar"
+              ],
+              "at": "squared"
+            },
+            {
+              "do": "show",
+              "target": "t2",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "t3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "t6",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "They make one rectangle, *x* plus two wide and *x* plus three tall. So the top is those two sides multiplied.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "wTop",
+              "at": "wide"
+            },
+            {
+              "do": "show",
+              "target": "hTop",
+              "at": "tall"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{x^2+5x+6}=\\cw{(x+2)}(x+3)",
+              "at": "So",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For the bottom, one and two multiply to two and add to three. It makes a rectangle too: *x* plus two wide again, and *x* plus one tall.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "$1\\cdot 2=2$ and $1+2=3$",
+              "at": "multiply"
+            },
+            {
+              "do": "show",
+              "target": "bx",
+              "at": "bottom"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b2g",
+                "b1g"
+              ],
+              "at": "rectangle"
+            },
+            {
+              "do": "show",
+              "target": "b0g",
+              "at": "too"
+            },
+            {
+              "do": "show",
+              "target": "wBot",
+              "at": "wide"
+            },
+            {
+              "do": "show",
+              "target": "hBot",
+              "at": "tall"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{x^2+3x+2}=\\cw{(x+2)}(x+1)",
+              "at": "tall",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both have the same width. *x* plus two is a factor of the top and of the bottom.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "wTop",
+                "wBot"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "clear",
+              "at": "factor"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\cw{(x+2)}(x+3)}{\\cw{(x+2)}(x+1)}",
+              "at": "factor",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -2.3,
+          2.8,
+          2.9
+        ],
+        "points": {
+          "L0": [
+            -4.2,
+            0
+          ],
+          "L1": [
+            -4.65,
+            0
+          ],
+          "R0": [
+            2.2,
+            0
+          ],
+          "R1": [
+            2.65,
+            0
+          ],
+          "m2": [
+            -2,
+            0
+          ],
+          "m1": [
+            -1,
+            0
+          ],
+          "n2": [
+            -2,
+            0.2
+          ],
+          "n1": [
+            -1,
+            0.2
+          ],
+          "q2": [
+            -2.55,
+            1.25
+          ],
+          "q1": [
+            -0.45,
+            1.25
+          ],
+          "s0": [
+            -4.2,
+            0
+          ],
+          "s1": [
+            -2.17,
+            0
+          ],
+          "s2": [
+            -1.83,
+            0
+          ],
+          "s3": [
+            -1.17,
+            0
+          ],
+          "s4": [
+            -0.83,
+            0
+          ],
+          "s5": [
+            2.2,
+            0
+          ],
+          "name": [
+            -1,
+            -1.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -4.2,
+              2.2
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lineL",
+            "vector": [
+              "L0",
+              "L1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "R0",
+              "R1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "dom1",
+            "seg": [
+              "s0",
+              "s1"
+            ],
+            "ink": "accent",
+            "w": 13,
+            "group": "dom"
+          },
+          {
+            "id": "dom2",
+            "seg": [
+              "s2",
+              "s3"
+            ],
+            "ink": "accent",
+            "w": 13,
+            "group": "dom"
+          },
+          {
+            "id": "dom3",
+            "seg": [
+              "s4",
+              "s5"
+            ],
+            "ink": "accent",
+            "w": 13,
+            "group": "dom"
+          },
+          {
+            "id": "domL",
+            "vector": [
+              "L0",
+              "L1"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "group": "dom"
+          },
+          {
+            "id": "domR",
+            "vector": [
+              "R0",
+              "R1"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "group": "dom"
+          },
+          {
+            "id": "o2",
+            "circle": "m2",
+            "r": 0.15,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "o1",
+            "circle": "m1",
+            "r": 0.15,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "lead2",
+            "seg": [
+              "n2",
+              "q2"
+            ],
+            "ink": "warm",
+            "w": 2.5,
+            "dash": true
+          },
+          {
+            "id": "lead1",
+            "seg": [
+              "n1",
+              "q1"
+            ],
+            "ink": "warm",
+            "w": 2.5,
+            "dash": true
+          },
+          {
+            "id": "why2",
+            "label": "x+2=0",
+            "at": "q2",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "why1",
+            "label": "x+1=0",
+            "at": "q1",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "inName",
+            "label": "\\text{inputs } x",
+            "at": "name",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Nothing can be divided by zero. This bottom is zero when *x* is negative two or negative one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The bottom must not be $0$."
+            },
+            {
+              "do": "text",
+              "text": "$\\cw{(x+2)}(x+1)=0$",
+              "at": "bottom"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o2",
+                "lead2",
+                "why2"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o1",
+                "lead1",
+                "why1"
+              ],
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These are excluded values: put either in, and there is no answer. All the other inputs make up the domain.",
+          "pause": 1.59,
+          "do": [
+            {
+              "do": "text",
+              "text": "Excluded values: $x=-2$ and $x=-1$",
+              "at": "excluded"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o2",
+                "o1"
+              ],
+              "at": "either",
+              "until": "All"
+            },
+            {
+              "do": "draw",
+              "target": "dom",
+              "at": "other",
+              "dur": 1
+            },
+            {
+              "do": "text",
+              "text": "Domain: the allowed inputs",
+              "at": "domain"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.6,
+          -1.6,
+          14.2,
+          11.6
+        ],
+        "points": {
+          "Zlo": [
+            0,
+            0
+          ],
+          "Zhi": [
+            0,
+            10
+          ],
+          "Ta": [
+            0,
+            8.8
+          ],
+          "T": [
+            4,
+            8.8
+          ],
+          "G0": [
+            0,
+            6.1
+          ],
+          "G1": [
+            2,
+            6.1
+          ],
+          "G2": [
+            4,
+            6.1
+          ],
+          "Ba": [
+            0,
+            3.2
+          ],
+          "B": [
+            2,
+            3.2
+          ],
+          "L0": [
+            -0.9,
+            0
+          ],
+          "L1": [
+            -1.8,
+            0
+          ],
+          "R0": [
+            12.9,
+            0
+          ],
+          "R1": [
+            13.9,
+            0
+          ],
+          "op": [
+            8.8,
+            10.4
+          ],
+          "gap": [
+            2.5,
+            6.1
+          ],
+          "g2up": [
+            2,
+            5.2
+          ],
+          "g3up": [
+            3,
+            5.2
+          ],
+          "g3": [
+            3,
+            6.1
+          ],
+          "g3t": [
+            3,
+            8.8
+          ],
+          "gapName": [
+            2.5,
+            5.2
+          ],
+          "CN": [
+            3.2,
+            6.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              -1,
+              13
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lineL",
+            "vector": [
+              "L0",
+              "L1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "R0",
+              "R1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "zero",
+            "seg": [
+              "Zlo",
+              "Zhi"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "topArrow",
+            "vector": [
+              "Ta",
+              "T"
+            ],
+            "ink": "accent",
+            "w": 14
+          },
+          {
+            "id": "botArrow",
+            "vector": [
+              "Ba",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 14
+          },
+          {
+            "id": "copy1",
+            "seg": [
+              "G0",
+              "G1"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "copies"
+          },
+          {
+            "id": "copy2",
+            "seg": [
+              "G1",
+              "G2"
+            ],
+            "ink": "violet",
+            "w": 7,
+            "group": "copies"
+          },
+          {
+            "id": "c0",
+            "dot": "G0",
+            "ink": "blue",
+            "r": 11,
+            "group": "copies"
+          },
+          {
+            "id": "c1",
+            "dot": "G1",
+            "ink": "blue",
+            "r": 11,
+            "group": "copies"
+          },
+          {
+            "id": "c2",
+            "dot": "G2",
+            "ink": "violet",
+            "r": 11,
+            "group": "copies"
+          },
+          {
+            "id": "copiesName",
+            "label": "\\text{two bottoms}",
+            "at": "CN",
+            "dir": "s",
+            "size": "s",
+            "ink": "blue",
+            "group": "copies",
+            "flies": true
+          },
+          {
+            "id": "short",
+            "seg": [
+              "g3",
+              "g3t"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "shortSeg",
+            "seg": [
+              "G2",
+              "g3"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "dash": true
+          },
+          {
+            "id": "Tdot",
+            "dot": "Ta",
+            "ink": "accent",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "Bdot",
+            "dot": "Ba",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "topName",
+            "label": "x+3",
+            "at": "Ta",
+            "dir": "w",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "botName",
+            "label": "x+1",
+            "at": "Ba",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "topName3",
+            "label": "3(x+3)",
+            "at": "Ta",
+            "dir": "w",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "botName3",
+            "label": "3(x+1)",
+            "at": "Ba",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "topBad",
+            "label": "\\cancel{x}+3",
+            "at": "Ta",
+            "dir": "w",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "botBad",
+            "label": "\\cancel{x}+1",
+            "at": "Ba",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "topVal",
+            "label": "@x",
+            "at": "T",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "botVal",
+            "label": "@x",
+            "at": "B",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "times",
+            "label": "\\times 3",
+            "at": "op",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "divide",
+            "label": "\\div 3",
+            "at": "op",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "minus",
+            "label": "\\text{take }1\\text{ off each}",
+            "at": "op",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now put *x* equals one into the factored form. The shared factor, *x* plus two, is three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "At x = 1",
+              "tex": "\\dfrac{\\cw{(x+2)}(x+3)}{\\cw{(x+2)}(x+1)}"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\cw{3}\\cdot 4}{\\cw{3}\\cdot 2}",
+              "at": "three",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other factors are four on top and two on the bottom. Two bottoms fill the top.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": "topArrow",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "topVal",
+              "at": "top"
+            },
+            {
+              "do": "draw",
+              "target": "botArrow",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "botVal",
+              "at": "bottom"
+            },
+            {
+              "do": "show",
+              "target": "copies",
+              "at": "bottoms"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now multiply both by three, and watch them stretch.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": "times",
+              "at": "multiply"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "topVal",
+                "botVal"
+              ],
+              "at": "stretch",
+              "dur": 0.3
+            },
+            {
+              "do": "hide",
+              "target": [
+                "topName",
+                "botName"
+              ],
+              "at": "multiply",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "topName3",
+                "botName3"
+              ],
+              "at": "multiply"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": [
+                  12,
+                  8.8
+                ],
+                "B": [
+                  6,
+                  3.2
+                ],
+                "G1": [
+                  6,
+                  6.1
+                ],
+                "G2": [
+                  12,
+                  6.1
+                ],
+                "CN": [
+                  6,
+                  6.1
+                ]
+              },
+              "at": "stretch",
+              "dur": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve and six, and two bottoms still fill the top. The value, top divided by bottom, is still two.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "topVal",
+              "at": "Twelve"
+            },
+            {
+              "do": "show",
+              "target": "botVal",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "copies",
+              "at": "bottoms",
+              "until": "value"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "topArrow",
+                "botArrow"
+              ],
+              "at": "value"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{12}{6}=2",
+              "at": "still",
+              "nth": 2,
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Run it backwards: divide both by three. Four and two again. Still two.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "times"
+            },
+            {
+              "do": "show",
+              "target": "divide",
+              "at": "divide"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "topVal",
+                "botVal"
+              ],
+              "at": "divide",
+              "dur": 0.3
+            },
+            {
+              "do": "hide",
+              "target": [
+                "topName3",
+                "botName3"
+              ],
+              "at": "divide",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "topName",
+                "botName"
+              ],
+              "at": "divide"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": [
+                  4,
+                  8.8
+                ],
+                "B": [
+                  2,
+                  3.2
+                ],
+                "G1": [
+                  2,
+                  6.1
+                ],
+                "G2": [
+                  4,
+                  6.1
+                ],
+                "CN": [
+                  3.2,
+                  6.1
+                ]
+              },
+              "at": "divide",
+              "dur": 2.8
+            },
+            {
+              "do": "show",
+              "target": "topVal",
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": "botVal",
+              "at": "two"
+            },
+            {
+              "do": "clear",
+              "at": "Still"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{12}{6}=\\dfrac{4}{2}=2",
+              "at": "Still",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So a shared factor that is not zero can be removed, because a number divided by itself is one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "divide"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "A shared nonzero factor can be removed."
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\cw{x+2}}{\\cw{x+2}}=1",
+              "at": "itself",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That leaves *x* plus three, over *x* plus one. It gives the same output as the long fraction, everywhere on the domain.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{What remains: }\\;\\dfrac{x+3}{x+1}",
+              "at": "leaves",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "topName",
+                "botName"
+              ],
+              "at": "plus",
+              "until": "same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "topArrow",
+                "botArrow"
+              ],
+              "at": "output"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why not cross out the *x*'s too? They are added, not multiplied. At *x* equals one, that takes one off each arrow.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "A tempting mistake",
+              "tex": "\\dfrac{x+3}{x+1}"
+            },
+            {
+              "do": "write",
+              "id": "bad",
+              "tex": "\\dfrac{x+3}{x+1}\\;\\to\\;\\dfrac{3}{1}",
+              "at": "cross",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "topName",
+                "botName"
+              ],
+              "at": "added"
+            },
+            {
+              "do": "show",
+              "target": "minus",
+              "at": "takes"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "topName",
+                "botName",
+                "topVal",
+                "botVal"
+              ],
+              "at": "takes",
+              "dur": 0.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "topBad",
+                "botBad"
+              ],
+              "at": "takes"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": [
+                  3,
+                  8.8
+                ],
+                "B": [
+                  1,
+                  3.2
+                ],
+                "G1": [
+                  1,
+                  6.1
+                ],
+                "G2": [
+                  2,
+                  6.1
+                ]
+              },
+              "at": "takes",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two bottoms now fall short, and the value jumped from two to three. Cancel factors, never terms.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "topVal",
+                "botVal"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "short",
+                "shortSeg"
+              ],
+              "at": "short"
+            },
+            {
+              "do": "strike",
+              "target": "bad",
+              "at": "jumped"
+            },
+            {
+              "do": "text",
+              "text": "Cancel factors (multiplied), never terms (added).",
+              "at": "cancel"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.7,
+          -1.4,
+          3.1,
+          4.6
+        ],
+        "points": {
+          "Zlo": [
+            0,
+            0
+          ],
+          "Zhi": [
+            0,
+            4.1
+          ],
+          "Ta": [
+            0,
+            3.2
+          ],
+          "T": [
+            1,
+            3.2
+          ],
+          "Ba": [
+            0,
+            1.4
+          ],
+          "B": [
+            -1,
+            1.4
+          ],
+          "Ua": [
+            0,
+            3.2
+          ],
+          "U": [
+            2,
+            3.2
+          ],
+          "Va": [
+            0,
+            1.4
+          ],
+          "V": [
+            1,
+            1.4
+          ],
+          "L0": [
+            -2.4,
+            0
+          ],
+          "L1": [
+            -2.8,
+            0
+          ],
+          "R0": [
+            2.4,
+            0
+          ],
+          "R1": [
+            2.8,
+            0
+          ],
+          "tn": [
+            -2.7,
+            3.2
+          ],
+          "bn": [
+            -2.7,
+            1.4
+          ],
+          "op": [
+            2.05,
+            3.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -2.4,
+              2.4
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lineL",
+            "vector": [
+              "L0",
+              "L1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "R0",
+              "R1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "zero",
+            "seg": [
+              "Zlo",
+              "Zhi"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "otherT",
+            "vector": [
+              "Ua",
+              "U"
+            ],
+            "ink": "violet",
+            "w": 14
+          },
+          {
+            "id": "otherB",
+            "vector": [
+              "Va",
+              "V"
+            ],
+            "ink": "violet",
+            "w": 14
+          },
+          {
+            "id": "uVal",
+            "label": "@x",
+            "at": "U",
+            "dir": "n",
+            "size": "l",
+            "ink": "violet",
+            "flies": true
+          },
+          {
+            "id": "vVal",
+            "label": "@x",
+            "at": "V",
+            "dir": "n",
+            "size": "l",
+            "ink": "violet",
+            "flies": true
+          },
+          {
+            "id": "topArrow",
+            "vector": [
+              "Ta",
+              "T"
+            ],
+            "ink": "accent",
+            "w": 14
+          },
+          {
+            "id": "botArrow",
+            "vector": [
+              "Ba",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 14
+          },
+          {
+            "id": "Tdot",
+            "dot": "Ta",
+            "ink": "ink",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "Bdot",
+            "dot": "Ba",
+            "ink": "ink",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "topName",
+            "label": "\\text{top}",
+            "at": "tn",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "botName",
+            "label": "\\text{bottom}",
+            "at": "bn",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "topVal",
+            "label": "@x",
+            "at": "T",
+            "dir": "ne",
+            "size": "l",
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "botVal",
+            "label": "@x",
+            "at": "B",
+            "dir": "nw",
+            "size": "l",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "times",
+            "label": "\\times 0",
+            "at": "op",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now try an excluded input, negative two. The other factors are one and negative one: arrows pointing opposite ways.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "At an excluded input",
+              "tex": "x=-2"
+            },
+            {
+              "do": "text",
+              "text": "Other factors: $x+3=1$ and $x+1=-1$",
+              "at": "factors"
+            },
+            {
+              "do": "draw",
+              "target": "topArrow",
+              "at": "one",
+              "nth": 1
+            },
+            {
+              "do": "show",
+              "target": "topVal",
+              "at": "one",
+              "nth": 1
+            },
+            {
+              "do": "draw",
+              "target": "botArrow",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "botVal",
+              "at": "arrows"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The short fraction alone says negative one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{short: }\\;\\dfrac{1}{-1}=-1",
+              "at": "says",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But the original also multiplies both by *x* plus two, which is now zero.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{original: }\\;\\dfrac{\\cw{0}\\cdot 1}{\\cw{0}\\cdot(-1)}",
+              "at": "multiplies",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "times",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both arrows collapse to a point.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "T": [
+                  0,
+                  3.2
+                ],
+                "B": [
+                  0,
+                  1.4
+                ]
+              },
+              "at": "collapse",
+              "dur": 2.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Can anything bring them back? Start with different arrows, two and one. Times zero, they land on the same points.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "otherT",
+                "otherB"
+              ],
+              "at": "different"
+            },
+            {
+              "do": "show",
+              "target": [
+                "uVal",
+                "vVal"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "uVal",
+                "vVal"
+              ],
+              "at": "land"
+            },
+            {
+              "do": "move",
+              "points": {
+                "U": [
+                  0,
+                  3.2
+                ],
+                "V": [
+                  0,
+                  1.4
+                ]
+              },
+              "at": "Times",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So from zero and zero, there is no way to tell what the value was. Zero over zero is undefined.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Was the value $-1$? Was it $2$?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Tdot",
+                "Bdot"
+              ],
+              "at": "way"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{0}{0}\\;\\text{ is undefined}",
+              "at": "undefined",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Multiplying by $0$ cannot be undone.",
+              "at": "undefined"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -2.3,
+          2.8,
+          2.9
+        ],
+        "points": {
+          "L0": [
+            -4.2,
+            0
+          ],
+          "L1": [
+            -4.65,
+            0
+          ],
+          "R0": [
+            2.2,
+            0
+          ],
+          "R1": [
+            2.65,
+            0
+          ],
+          "m2": [
+            -2,
+            0
+          ],
+          "m1": [
+            -1,
+            0
+          ],
+          "s0": [
+            -4.2,
+            0
+          ],
+          "s1": [
+            -2.17,
+            0
+          ],
+          "s2": [
+            -1.83,
+            0
+          ],
+          "s3": [
+            -1.17,
+            0
+          ],
+          "s4": [
+            -0.83,
+            0
+          ],
+          "s5": [
+            2.2,
+            0
+          ],
+          "name": [
+            -1,
+            -1.3
+          ],
+          "ex": [
+            -1.5,
+            0.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -4.2,
+              2.2
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "dom1",
+            "seg": [
+              "s0",
+              "s1"
+            ],
+            "ink": "accent",
+            "w": 13,
+            "start": true
+          },
+          {
+            "id": "dom2",
+            "seg": [
+              "s2",
+              "s3"
+            ],
+            "ink": "accent",
+            "w": 13,
+            "start": true
+          },
+          {
+            "id": "dom3",
+            "seg": [
+              "s4",
+              "s5"
+            ],
+            "ink": "accent",
+            "w": 13,
+            "start": true
+          },
+          {
+            "id": "domL",
+            "vector": [
+              "L0",
+              "L1"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "domR",
+            "vector": [
+              "R0",
+              "R1"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "o2",
+            "circle": "m2",
+            "r": 0.15,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "o1",
+            "circle": "m1",
+            "r": 0.15,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "exName",
+            "label": "\\text{still excluded}",
+            "at": "ex",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "inName",
+            "label": "\\text{inputs } x",
+            "at": "name",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So the short form must carry both exclusions with it. The factor disappears. Its excluded value does not.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Simplified",
+              "tex": "\\dfrac{x^2+5x+6}{x^2+3x+2}"
+            },
+            {
+              "do": "text",
+              "text": "Equal at every allowed input:"
+            },
+            {
+              "do": "answer",
+              "tex": "\\dfrac{x+3}{x+1},\\quad x\\ne-2,\\,-1",
+              "at": "carry"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o2",
+                "o1"
+              ],
+              "at": "excluded"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To simplify: first factor the top and the bottom. Take out any shared number or *x* first: three *x* squared plus six *x* is three *x*, times *x* plus two. Then exclude every *x* that makes the original bottom zero. Then cancel.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "factor"
+            },
+            {
+              "do": "text",
+              "text": "1. Factor the top and the bottom.",
+              "at": "factor"
+            },
+            {
+              "do": "write",
+              "tex": "3x^2+6x=3x(x+2)",
+              "at": "three",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "2. Exclude every $x$ that makes the original bottom $0$.",
+              "at": "exclude"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o2",
+                "o1"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "text",
+              "text": "3. Cancel shared factors.",
+              "at": "cancel"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.2,
+          -0.4,
+          3.2,
+          2.65
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "R0": [
+            3,
+            0
+          ],
+          "R1": [
+            3.15,
+            0
+          ],
+          "a00": [
+            0,
+            1.6
+          ],
+          "a05": [
+            0.5,
+            1.6
+          ],
+          "a10": [
+            1,
+            1.6
+          ],
+          "a15": [
+            1.5,
+            1.6
+          ],
+          "a20": [
+            2,
+            1.6
+          ],
+          "A00": [
+            0,
+            2.1
+          ],
+          "A05": [
+            0.5,
+            2.1
+          ],
+          "A10": [
+            1,
+            2.1
+          ],
+          "A15": [
+            1.5,
+            2.1
+          ],
+          "A20": [
+            2,
+            2.1
+          ],
+          "b0": [
+            0,
+            0.4
+          ],
+          "b2": [
+            0.2,
+            0.4
+          ],
+          "b4": [
+            0.4,
+            0.4
+          ],
+          "b6": [
+            0.6,
+            0.4
+          ],
+          "b8": [
+            0.8,
+            0.4
+          ],
+          "B0": [
+            0,
+            0.9
+          ],
+          "B2": [
+            0.2,
+            0.9
+          ],
+          "B4": [
+            0.4,
+            0.9
+          ],
+          "B6": [
+            0.6,
+            0.9
+          ],
+          "B8": [
+            0.8,
+            0.9
+          ],
+          "x1": [
+            0.1,
+            1.6
+          ],
+          "X1": [
+            0.1,
+            2.1
+          ],
+          "x2": [
+            0.2,
+            1.6
+          ],
+          "X2": [
+            0.2,
+            2.1
+          ],
+          "x3": [
+            0.3,
+            1.6
+          ],
+          "X3": [
+            0.3,
+            2.1
+          ],
+          "x4": [
+            0.4,
+            1.6
+          ],
+          "X4": [
+            0.4,
+            2.1
+          ],
+          "x6": [
+            0.6,
+            1.6
+          ],
+          "X6": [
+            0.6,
+            2.1
+          ],
+          "x7": [
+            0.7,
+            1.6
+          ],
+          "X7": [
+            0.7,
+            2.1
+          ],
+          "x8": [
+            0.8,
+            1.6
+          ],
+          "X8": [
+            0.8,
+            2.1
+          ],
+          "x9": [
+            0.9,
+            1.6
+          ],
+          "X9": [
+            0.9,
+            2.1
+          ],
+          "x11": [
+            1.1,
+            1.6
+          ],
+          "X11": [
+            1.1,
+            2.1
+          ],
+          "x12": [
+            1.2,
+            1.6
+          ],
+          "X12": [
+            1.2,
+            2.1
+          ],
+          "x13": [
+            1.3,
+            1.6
+          ],
+          "X13": [
+            1.3,
+            2.1
+          ],
+          "x14": [
+            1.4,
+            1.6
+          ],
+          "X14": [
+            1.4,
+            2.1
+          ],
+          "x16": [
+            1.6,
+            1.6
+          ],
+          "X16": [
+            1.6,
+            2.1
+          ],
+          "x17": [
+            1.7,
+            1.6
+          ],
+          "X17": [
+            1.7,
+            2.1
+          ],
+          "x18": [
+            1.8,
+            1.6
+          ],
+          "X18": [
+            1.8,
+            2.1
+          ],
+          "x19": [
+            1.9,
+            1.6
+          ],
+          "X19": [
+            1.9,
+            2.1
+          ],
+          "y1": [
+            0.1,
+            0.4
+          ],
+          "Y1": [
+            0.1,
+            0.9
+          ],
+          "y3": [
+            0.3,
+            0.4
+          ],
+          "Y3": [
+            0.3,
+            0.9
+          ],
+          "y5": [
+            0.5,
+            0.4
+          ],
+          "Y5": [
+            0.5,
+            0.9
+          ],
+          "y7": [
+            0.7,
+            0.4
+          ],
+          "Y7": [
+            0.7,
+            0.9
+          ],
+          "aName": [
+            1,
+            2.1
+          ],
+          "bName": [
+            0.4,
+            0.9
+          ],
+          "sumName": [
+            1.4,
+            2.1
+          ],
+          "difName": [
+            0.6,
+            2.1
+          ],
+          "gName": [
+            1.6,
+            1.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              0,
+              3
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "zdot",
+            "dot": "O",
+            "ink": "muted",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "R0",
+              "R1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "a1",
+            "poly": [
+              "a00",
+              "a05",
+              "A05",
+              "A00"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "group": "rowA"
+          },
+          {
+            "id": "a2",
+            "poly": [
+              "a05",
+              "a10",
+              "A10",
+              "A05"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "group": "rowA"
+          },
+          {
+            "id": "a3",
+            "poly": [
+              "a10",
+              "a15",
+              "A15",
+              "A10"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "group": "rowA"
+          },
+          {
+            "id": "a4",
+            "poly": [
+              "a15",
+              "a20",
+              "A20",
+              "A15"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "group": "rowA"
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "x1",
+              "X1"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cutA"
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "x2",
+              "X2"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cutA"
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "x3",
+              "X3"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cutA"
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "x4",
+              "X4"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cutA"
+          },
+          {
+            "id": "k6",
+            "seg": [
+              "x6",
+              "X6"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cutA"
+          },
+          {
+            "id": "k7",
+            "seg": [
+              "x7",
+              "X7"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cutA"
+          },
+          {
+            "id": "k8",
+            "seg": [
+              "x8",
+              "X8"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cutA"
+          },
+          {
+            "id": "k9",
+            "seg": [
+              "x9",
+              "X9"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cutA"
+          },
+          {
+            "id": "k11",
+            "seg": [
+              "x11",
+              "X11"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cutA"
+          },
+          {
+            "id": "k12",
+            "seg": [
+              "x12",
+              "X12"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cutA"
+          },
+          {
+            "id": "k13",
+            "seg": [
+              "x13",
+              "X13"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cutA"
+          },
+          {
+            "id": "k14",
+            "seg": [
+              "x14",
+              "X14"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cutA"
+          },
+          {
+            "id": "k16",
+            "seg": [
+              "x16",
+              "X16"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cutA"
+          },
+          {
+            "id": "k17",
+            "seg": [
+              "x17",
+              "X17"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cutA"
+          },
+          {
+            "id": "k18",
+            "seg": [
+              "x18",
+              "X18"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cutA"
+          },
+          {
+            "id": "k19",
+            "seg": [
+              "x19",
+              "X19"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cutA"
+          },
+          {
+            "id": "gone",
+            "poly": [
+              "x12",
+              "a20",
+              "A20",
+              "X12"
+            ],
+            "fill": "paper",
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "q1",
+            "poly": [
+              "b0",
+              "b2",
+              "B2",
+              "B0"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 5,
+            "group": "rowB"
+          },
+          {
+            "id": "q2",
+            "poly": [
+              "b2",
+              "b4",
+              "B4",
+              "B2"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 5,
+            "group": "rowB"
+          },
+          {
+            "id": "q3",
+            "poly": [
+              "b4",
+              "b6",
+              "B6",
+              "B4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 5,
+            "group": "rowB"
+          },
+          {
+            "id": "q4",
+            "poly": [
+              "b6",
+              "b8",
+              "B8",
+              "B6"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 5,
+            "group": "rowB"
+          },
+          {
+            "id": "j1",
+            "seg": [
+              "y1",
+              "Y1"
+            ],
+            "ink": "gold",
+            "w": 2,
+            "group": "cutB"
+          },
+          {
+            "id": "j3",
+            "seg": [
+              "y3",
+              "Y3"
+            ],
+            "ink": "gold",
+            "w": 2,
+            "group": "cutB"
+          },
+          {
+            "id": "j5",
+            "seg": [
+              "y5",
+              "Y5"
+            ],
+            "ink": "gold",
+            "w": 2,
+            "group": "cutB"
+          },
+          {
+            "id": "j7",
+            "seg": [
+              "y7",
+              "Y7"
+            ],
+            "ink": "gold",
+            "w": 2,
+            "group": "cutB"
+          },
+          {
+            "id": "halves",
+            "label": "\\text{4 halves}",
+            "at": "aName",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "fifths",
+            "label": "\\text{4 fifths}",
+            "at": "bName",
+            "dir": "n",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "n20",
+            "label": "\\text{20 tenths}",
+            "at": "aName",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "n8",
+            "label": "\\text{8 tenths}",
+            "at": "bName",
+            "dir": "n",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "n28",
+            "label": "20+8=28\\text{ tenths}",
+            "at": "sumName",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "n12",
+            "label": "20-8=12\\text{ tenths}",
+            "at": "difName",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "taken",
+            "label": "\\text{taken away}",
+            "at": "gName",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Adding, subtracting, multiplying and dividing follow the number rules. Add four over *x* and four over *x* plus three. Zero and negative three are excluded.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Add",
+              "tex": "\\dfrac{4}{x}+\\dfrac{4}{x+3}"
+            },
+            {
+              "do": "text",
+              "text": "Same rules as number fractions",
+              "at": "rules"
+            },
+            {
+              "do": "text",
+              "text": "Excluded: $x=0$ and $x=-3$",
+              "at": "Zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At *x* equals two, that is four halves and four fifths: pieces of different sizes.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x=2:\\;\\;\\dfrac{4}{2}+\\dfrac{4}{5}",
+              "at": "two",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "rowA",
+                "halves"
+              ],
+              "at": "halves"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rowB",
+                "fifths"
+              ],
+              "at": "fifths"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rowA",
+                "rowB"
+              ],
+              "at": "different"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut each half in five and each fifth in two. Now every piece is a tenth: twenty, and eight.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "cutA",
+              "at": "five",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "cutB",
+              "at": "two",
+              "dur": 0.9
+            },
+            {
+              "do": "hide",
+              "target": "halves",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "n20",
+              "at": "twenty"
+            },
+            {
+              "do": "hide",
+              "target": "fifths",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "n8",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In letters, make the same cuts. Multiply the first top and bottom by *x* plus three, the second by *x*.",
+          "pause": 1.51,
+          "do": [
+            {
+              "do": "clear",
+              "at": "first"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{4}{x}=\\dfrac{4\\cw{(x+3)}}{x\\cw{(x+3)}}",
+              "at": "first",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "rowA",
+              "at": "three",
+              "until": "second"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{4}{x+3}=\\dfrac{4\\cw{x}}{x(x+3)}",
+              "at": "second",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "rowB",
+              "at": "second"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the bottoms match: a common denominator. So just add the tops.",
+          "pause": 1.77,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Common denominator: $x(x+3)$"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n20",
+                "n8"
+              ],
+              "at": "common"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{4(x+3)+4x}{x(x+3)}",
+              "at": "tops",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is eight *x* plus twelve, over *x* times *x* plus three.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "\\dfrac{8x+12}{x(x+3)},\\;\\;x\\ne 0,-3",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At two, the strips make twenty-eight tenths, and the formula agrees.",
+          "pause": 2.1,
+          "do": [
+            {
+              "do": "text",
+              "text": "Check at $x=2$"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "n20",
+                "n8"
+              ],
+              "at": "strips"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "rowB",
+                "cutB"
+              ],
+              "by": [
+                2,
+                1.2
+              ],
+              "at": "strips",
+              "dur": 1.5
+            },
+            {
+              "do": "show",
+              "target": "n28",
+              "at": "tenths"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{8(2)+12}{2(5)}=\\dfrac{28}{10}=\\dfrac{14}{5}",
+              "at": "formula",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To subtract, use the same common denominator, and subtract the second top, four *x*, from the first.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Subtract",
+              "tex": "\\dfrac{4}{x}-\\dfrac{4}{x+3}"
+            },
+            {
+              "do": "hide",
+              "target": "n28"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "rowB",
+                "cutB"
+              ],
+              "by": [
+                -2,
+                -1.2
+              ],
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "n20",
+                "n8"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "=\\dfrac{4(x+3)-4x}{x(x+3)}",
+              "at": "second",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four *x* plus twelve, minus four *x*, leaves twelve. That is subtracting terms, not cancelling a factor.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{4x+12-4x}{x(x+3)}",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "\\dfrac{12}{x(x+3)},\\;\\;x\\ne 0,-3",
+              "at": "leaves"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In tenths: twenty take away eight is twelve, which is six fifths.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "n20",
+                "n8"
+              ]
+            },
+            {
+              "do": "slide",
+              "target": [
+                "rowB",
+                "cutB"
+              ],
+              "by": [
+                1.2,
+                1.2
+              ],
+              "at": "take",
+              "dur": 1.3
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rowB",
+                "cutB"
+              ],
+              "at": "away",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "gone",
+                "taken"
+              ],
+              "at": "away",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "n12",
+              "at": "twelve"
+            },
+            {
+              "do": "clear",
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "x=2:\\;\\;\\dfrac{12}{10}=\\dfrac{6}{5}",
+              "at": "twelve",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.2,
+          -1.8,
+          11.4,
+          9.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "X": [
+            7,
+            0
+          ],
+          "XY": [
+            7,
+            7
+          ],
+          "Y": [
+            0,
+            7
+          ],
+          "m3": [
+            0,
+            3
+          ],
+          "n3": [
+            7,
+            3
+          ],
+          "c4": [
+            4,
+            0
+          ],
+          "c43": [
+            4,
+            3
+          ],
+          "s73": [
+            7,
+            3
+          ],
+          "k3": [
+            4,
+            3
+          ],
+          "P0": [
+            0,
+            0
+          ],
+          "P1": [
+            4,
+            0
+          ],
+          "P2": [
+            4,
+            3
+          ],
+          "P3": [
+            0,
+            3
+          ],
+          "R": [
+            10,
+            3
+          ],
+          "RY": [
+            10,
+            7
+          ],
+          "rc": [
+            3.5,
+            6.5
+          ],
+          "big": [
+            3.5,
+            3.5
+          ],
+          "nine": [
+            5.5,
+            1.5
+          ],
+          "mid": [
+            5,
+            5
+          ]
+        },
+        "parts": [
+          {
+            "id": "whole",
+            "poly": [
+              "O",
+              "X",
+              "XY",
+              "Y"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "upper",
+            "poly": [
+              "m3",
+              "n3",
+              "XY",
+              "Y"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 5,
+            "group": "ell"
+          },
+          {
+            "id": "lower",
+            "poly": [
+              "P0",
+              "P1",
+              "P2",
+              "P3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "group": "ell"
+          },
+          {
+            "id": "cutout",
+            "poly": [
+              "c4",
+              "X",
+              "s73",
+              "k3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "ghost1",
+            "seg": [
+              "c4",
+              "X"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true,
+            "group": "ghost"
+          },
+          {
+            "id": "ghost2",
+            "seg": [
+              "X",
+              "s73"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true,
+            "group": "ghost"
+          },
+          {
+            "id": "bigName",
+            "label": "x^2",
+            "at": "big",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "nineName",
+            "label": "9",
+            "at": "nine",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "xTop",
+            "dim": [
+              "Y",
+              "XY"
+            ],
+            "side": "n",
+            "tex": "x"
+          },
+          {
+            "id": "xSide",
+            "dim": [
+              "O",
+              "Y"
+            ],
+            "side": "w",
+            "tex": "x"
+          },
+          {
+            "id": "threeB",
+            "dim": [
+              "c4",
+              "X"
+            ],
+            "side": "s",
+            "tex": "3",
+            "ink": "warm"
+          },
+          {
+            "id": "threeR",
+            "dim": [
+              "X",
+              "s73"
+            ],
+            "side": "e",
+            "tex": "3",
+            "ink": "warm"
+          },
+          {
+            "id": "newW",
+            "dim": [
+              "Y",
+              "RY"
+            ],
+            "side": "n",
+            "tex": "x+3"
+          },
+          {
+            "id": "newH",
+            "dim": [
+              "m3",
+              "Y"
+            ],
+            "side": "w",
+            "tex": "x-3"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To multiply, multiply tops and multiply bottoms, but factor first. *x* squared minus nine is a difference of squares.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Multiply",
+              "tex": "\\dfrac{x^2-9}{x+1}\\cdot\\dfrac{x+1}{x-3}"
+            },
+            {
+              "do": "write",
+              "tex": "x\\ne -1,\\,3",
+              "at": "bottoms",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "whole",
+                "bigName",
+                "xTop",
+                "xSide"
+              ],
+              "at": "squared"
+            },
+            {
+              "do": "text",
+              "text": "Factor first: a difference of squares",
+              "at": "factor"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A square, *x* by *x*, with a three by three corner cut out.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "cutout",
+                "nineName",
+                "threeB",
+                "threeR"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "upper",
+                "lower"
+              ],
+              "at": "corner"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "whole",
+                "bigName"
+              ],
+              "at": "corner"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "cutout",
+                "nineName"
+              ],
+              "at": "cut",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "ghost",
+              "at": "cut"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slice what is left. Turn the lower piece and set it beside the upper one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "upper",
+                "lower"
+              ],
+              "at": "Slice",
+              "until": "Turn"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ghost",
+                "threeB",
+                "threeR",
+                "xSide",
+                "xTop"
+              ],
+              "at": "Turn"
+            },
+            {
+              "do": "turn",
+              "target": "lower",
+              "about": "rc",
+              "deg": 90,
+              "at": "Turn",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One rectangle, *x* plus three by *x* minus three. It has the same area, so *x* squared minus nine equals *x* minus three, times *x* plus three.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": "newW",
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": "newH",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "x^2-9=(x-3)(x+3)",
+              "at": "squared",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put all the factors in one fraction. *x* minus three and *x* plus one are shared.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "All the tops above, all the bottoms below"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\cw{(x-3)}(x+3)\\cv{(x+1)}}{\\cv{(x+1)}\\cw{(x-3)}}",
+              "at": "fraction",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Shared: $\\cw{x-3}$ and $\\cv{x+1}$",
+              "at": "shared"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*x* plus three remains, and *x* still cannot be negative one, and cannot be three.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "still"
+            },
+            {
+              "do": "answer",
+              "tex": "x+3,\\;\\;x\\ne -1,\\,3",
+              "at": "still"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At negative three the answer is zero, and that is fine. A zero top is allowed. Only a zero bottom is not.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x=-3:\\;\\;x+3=0",
+              "at": "zero",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A way to remember it, where *K* is any nonzero number and *N* is any number: zero over *K* is O K, and *N* over zero is no.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "remember"
+            },
+            {
+              "do": "text",
+              "text": "$K$: any nonzero number. $N$: any number.",
+              "at": "remember"
+            },
+            {
+              "do": "text",
+              "text": "$\\dfrac{0}{K}$ is OK.$\\qquad\\dfrac{N}{0}$ is NO.",
+              "at": "zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.2,
+          -3.2,
+          6,
+          6.1
+        ],
+        "points": {
+          "p1": [
+            -1.1,
+            4.95
+          ],
+          "p2": [
+            -1.1,
+            3.45
+          ],
+          "b1a": [
+            -2.5,
+            4.2
+          ],
+          "b1b": [
+            0.3,
+            4.2
+          ],
+          "q1": [
+            3.9,
+            4.95
+          ],
+          "q2": [
+            3.9,
+            3.45
+          ],
+          "b2a": [
+            2.6,
+            4.2
+          ],
+          "b2b": [
+            5.2,
+            4.2
+          ],
+          "op": [
+            1.45,
+            4.2
+          ],
+          "k": [
+            -1.1,
+            2.1
+          ],
+          "c": [
+            1.45,
+            2.1
+          ],
+          "f": [
+            3.9,
+            2.1
+          ],
+          "fa": [
+            2,
+            4.2
+          ],
+          "fb": [
+            5.8,
+            4.2
+          ],
+          "L0": [
+            -2.3,
+            -1
+          ],
+          "L1": [
+            -2.75,
+            -1
+          ],
+          "R0": [
+            5.2,
+            -1
+          ],
+          "R1": [
+            5.65,
+            -1
+          ],
+          "Z": [
+            0,
+            -1
+          ],
+          "m1": [
+            -1,
+            -1
+          ],
+          "m3": [
+            3,
+            -1
+          ],
+          "m4": [
+            4,
+            -1
+          ],
+          "w1": [
+            -1.2,
+            -0.2
+          ],
+          "w3": [
+            3,
+            -2.5
+          ],
+          "w4": [
+            4.4,
+            -0.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "n1",
+            "label": "x^2-9",
+            "at": "p1",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "label": "x+1",
+            "at": "p2",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "bar1",
+            "seg": [
+              "b1a",
+              "b1b"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "x-3",
+            "at": "q1",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true,
+            "group": "div",
+            "flies": true
+          },
+          {
+            "id": "d2",
+            "label": "x-4",
+            "at": "q2",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold",
+            "start": true,
+            "group": "div",
+            "flies": true
+          },
+          {
+            "id": "bar2",
+            "seg": [
+              "b2a",
+              "b2b"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "opDiv",
+            "label": "\\div",
+            "at": "op",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "opMul",
+            "label": "\\times",
+            "at": "op",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "keep",
+            "label": "\\text{Keep}",
+            "at": "k",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "change",
+            "label": "\\text{Change}",
+            "at": "c",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "flipw",
+            "label": "\\text{Flip}",
+            "at": "f",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "line",
+            "seg": [
+              "L0",
+              "R0"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "lineL",
+            "vector": [
+              "L0",
+              "L1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "R0",
+              "R1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "zdot",
+            "dot": "Z",
+            "ink": "muted",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "zname",
+            "label": "0",
+            "at": "Z",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "o1",
+            "circle": "m1",
+            "r": 0.17,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "o3",
+            "circle": "m3",
+            "r": 0.17,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "o4",
+            "circle": "m4",
+            "r": 0.17,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "v1",
+            "label": "-1",
+            "at": "m1",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "v3",
+            "label": "3",
+            "at": "m3",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "v4",
+            "label": "4",
+            "at": "m4",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "r1",
+            "label": "x+1=0",
+            "at": "w1",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "r3",
+            "label": "\\text{divisor}=0",
+            "at": "w3",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "r4",
+            "label": "x-4=0",
+            "at": "w4",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To divide, first exclude what makes either bottom zero: negative one and four.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Divide",
+              "tex": "\\dfrac{x^2-9}{x+1}\\div\\dfrac{x-3}{x-4}"
+            },
+            {
+              "do": "text",
+              "text": "Excluded: $-1$ and $4$ (bottoms)",
+              "at": "bottom"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o1",
+                "v1",
+                "r1"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o4",
+                "v4",
+                "r4"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The divisor is the fraction we divide by. It must not be zero, so also exclude three, where its top, *x* minus three, is zero.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Divisor: the fraction we divide by",
+              "at": "divisor"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n2",
+                "bar2",
+                "d2"
+              ],
+              "at": "fraction",
+              "until": "top"
+            },
+            {
+              "do": "text",
+              "text": "Excluded: $3$ (divisor would be $0$)",
+              "at": "exclude"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o3",
+                "v3",
+                "r3"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "n2",
+              "at": "top"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then the easy way: keep, change, flip. Keep the first fraction, change divide to times, flip the second.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "keep",
+              "at": "keep",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "opDiv",
+              "at": "change",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "opMul",
+                "change"
+              ],
+              "at": "change",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "flipw",
+              "at": "flip",
+              "nth": 2
+            },
+            {
+              "do": "flip",
+              "target": "div",
+              "over": [
+                "fa",
+                "fb"
+              ],
+              "at": "flip",
+              "nth": 2,
+              "dur": 1.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why it works: the flipped fraction, the reciprocal, times the divisor is one. So multiplying by the reciprocal undoes multiplying by the divisor, and that undoing is exactly what dividing does.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Reciprocal: the flipped fraction"
+            },
+            {
+              "do": "highlight",
+              "target": "div",
+              "at": "flipped",
+              "until": "times"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{x-3}{x-4}\\cdot\\dfrac{x-4}{x-3}=1",
+              "at": "times",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Dividing undoes multiplying by the divisor. So does multiplying by the reciprocal.",
+              "at": "undoes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Factor, and *x* minus three is shared.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\cw{(x-3)}(x+3)(x-4)}{(x+1)\\cw{(x-3)}}",
+              "at": "Factor",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That leaves *x* plus three, times *x* minus four, over *x* plus one, with all three exclusions.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\dfrac{(x+3)(x-4)}{x+1},\\;\\;x\\ne -1,\\,3,\\,4",
+              "at": "leaves"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o1",
+                "o3",
+                "o4"
+              ],
+              "at": "exclusions"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check at zero. The original gives negative nine, divided by three fourths. The answer gives three times negative four, over one. Both are negative twelve.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Check at $x=0$"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{-9}{1}\\div\\dfrac{-3}{-4}=-12",
+              "at": "original",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{(0+3)(0-4)}{0+1}=-12",
+              "at": "answer",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.1,
+          -3.5,
+          9.5,
+          6.6
+        ],
+        "points": {
+          "A0": [
+            0,
+            2
+          ],
+          "A1": [
+            3.4,
+            2
+          ],
+          "A2": [
+            3.4,
+            5.4
+          ],
+          "A3": [
+            0,
+            5.4
+          ],
+          "B0": [
+            3.4,
+            2
+          ],
+          "B1": [
+            4.4,
+            2
+          ],
+          "B2": [
+            4.4,
+            5.4
+          ],
+          "B3": [
+            3.4,
+            5.4
+          ],
+          "C0": [
+            4.4,
+            2
+          ],
+          "C1": [
+            5.4,
+            2
+          ],
+          "C2": [
+            5.4,
+            5.4
+          ],
+          "C3": [
+            4.4,
+            5.4
+          ],
+          "D0": [
+            5.4,
+            2
+          ],
+          "D1": [
+            6.4,
+            2
+          ],
+          "D2": [
+            6.4,
+            5.4
+          ],
+          "D3": [
+            5.4,
+            5.4
+          ],
+          "E0": [
+            0,
+            1
+          ],
+          "E1": [
+            3.4,
+            1
+          ],
+          "E2": [
+            3.4,
+            2
+          ],
+          "E3": [
+            0,
+            2
+          ],
+          "F0": [
+            0,
+            0
+          ],
+          "F1": [
+            3.4,
+            0
+          ],
+          "F2": [
+            3.4,
+            1
+          ],
+          "F3": [
+            0,
+            1
+          ],
+          "u10": [
+            -0.9,
+            -2.4
+          ],
+          "u11": [
+            0.1,
+            -2.4
+          ],
+          "u12": [
+            0.1,
+            -1.4
+          ],
+          "u13": [
+            -0.9,
+            -1.4
+          ],
+          "u20": [
+            0.45,
+            -2.4
+          ],
+          "u21": [
+            1.45,
+            -2.4
+          ],
+          "u22": [
+            1.45,
+            -1.4
+          ],
+          "u23": [
+            0.45,
+            -1.4
+          ],
+          "u30": [
+            1.8,
+            -2.4
+          ],
+          "u31": [
+            2.8,
+            -2.4
+          ],
+          "u32": [
+            2.8,
+            -1.4
+          ],
+          "u33": [
+            1.8,
+            -1.4
+          ],
+          "u40": [
+            3.15,
+            -2.4
+          ],
+          "u41": [
+            4.15,
+            -2.4
+          ],
+          "u42": [
+            4.15,
+            -1.4
+          ],
+          "u43": [
+            3.15,
+            -1.4
+          ],
+          "u50": [
+            4.5,
+            -2.4
+          ],
+          "u51": [
+            5.5,
+            -2.4
+          ],
+          "u52": [
+            5.5,
+            -1.4
+          ],
+          "u53": [
+            4.5,
+            -1.4
+          ],
+          "u60": [
+            5.85,
+            -2.4
+          ],
+          "u61": [
+            6.85,
+            -2.4
+          ],
+          "u62": [
+            6.85,
+            -1.4
+          ],
+          "u63": [
+            5.85,
+            -1.4
+          ],
+          "u70": [
+            7.2,
+            -2.4
+          ],
+          "u71": [
+            8.2,
+            -2.4
+          ],
+          "u72": [
+            8.2,
+            -1.4
+          ],
+          "u73": [
+            7.2,
+            -1.4
+          ],
+          "lx2": [
+            1.7,
+            3.7
+          ],
+          "lt1": [
+            3.9,
+            3.7
+          ],
+          "lt2": [
+            4.9,
+            3.7
+          ],
+          "lt3": [
+            5.9,
+            3.7
+          ],
+          "lf1": [
+            1.7,
+            1.5
+          ],
+          "lf2": [
+            1.7,
+            0.5
+          ],
+          "TL": [
+            0,
+            5.4
+          ],
+          "TR": [
+            6.4,
+            5.4
+          ],
+          "BL": [
+            0,
+            0
+          ],
+          "left": [
+            8.15,
+            0.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "sq",
+            "poly": [
+              "A0",
+              "A1",
+              "A2",
+              "A3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "tiles"
+          },
+          {
+            "id": "s1",
+            "poly": [
+              "B0",
+              "B1",
+              "B2",
+              "B3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "tiles"
+          },
+          {
+            "id": "s2",
+            "poly": [
+              "C0",
+              "C1",
+              "C2",
+              "C3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "tiles"
+          },
+          {
+            "id": "s3",
+            "poly": [
+              "D0",
+              "D1",
+              "D2",
+              "D3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "tiles"
+          },
+          {
+            "id": "s4",
+            "poly": [
+              "E0",
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "tiles"
+          },
+          {
+            "id": "s5",
+            "poly": [
+              "F0",
+              "F1",
+              "F2",
+              "F3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "tiles"
+          },
+          {
+            "id": "one1",
+            "poly": [
+              "u10",
+              "u11",
+              "u12",
+              "u13"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "group": "ones"
+          },
+          {
+            "id": "one2",
+            "poly": [
+              "u20",
+              "u21",
+              "u22",
+              "u23"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "group": "ones"
+          },
+          {
+            "id": "one3",
+            "poly": [
+              "u30",
+              "u31",
+              "u32",
+              "u33"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "group": "ones"
+          },
+          {
+            "id": "one4",
+            "poly": [
+              "u40",
+              "u41",
+              "u42",
+              "u43"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "group": "ones"
+          },
+          {
+            "id": "one5",
+            "poly": [
+              "u50",
+              "u51",
+              "u52",
+              "u53"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "group": "ones"
+          },
+          {
+            "id": "one6",
+            "poly": [
+              "u60",
+              "u61",
+              "u62",
+              "u63"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "group": "ones"
+          },
+          {
+            "id": "one7",
+            "poly": [
+              "u70",
+              "u71",
+              "u72",
+              "u73"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "ones"
+          },
+          {
+            "id": "lsq",
+            "label": "x^2",
+            "at": "lx2",
+            "dir": "c",
+            "size": "l",
+            "group": "tiles"
+          },
+          {
+            "id": "lt1",
+            "label": "x",
+            "at": "lt1",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "tiles"
+          },
+          {
+            "id": "lt2",
+            "label": "x",
+            "at": "lt2",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "tiles"
+          },
+          {
+            "id": "lt3",
+            "label": "x",
+            "at": "lt3",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "tiles"
+          },
+          {
+            "id": "lf1",
+            "label": "x",
+            "at": "lf1",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "tiles"
+          },
+          {
+            "id": "lf2",
+            "label": "x",
+            "at": "lf2",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "tiles"
+          },
+          {
+            "id": "w",
+            "dim": [
+              "TL",
+              "TR"
+            ],
+            "side": "n",
+            "tex": "x+3"
+          },
+          {
+            "id": "h",
+            "dim": [
+              "BL",
+              "TL"
+            ],
+            "side": "w",
+            "tex": "x+2",
+            "ink": "warm"
+          },
+          {
+            "id": "leftName",
+            "label": "\\text{left over: }1",
+            "at": "left",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "What if nothing is shared? Take *x* squared plus five *x* plus seven, over *x* plus two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Divide with a remainder",
+              "tex": "\\dfrac{x^2+5x+7}{x+2}"
+            },
+            {
+              "do": "write",
+              "tex": "x\\ne -2",
+              "at": "over",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "tiles",
+              "at": "squared"
+            },
+            {
+              "do": "show",
+              "target": "ones",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six of the seven ones complete a rectangle with side *x* plus two. One is left over.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "slide",
+              "target": "one1",
+              "by": [
+                4.3,
+                3.4
+              ],
+              "at": "Six",
+              "dur": 1.4
+            },
+            {
+              "do": "slide",
+              "target": "one2",
+              "by": [
+                3.95,
+                3.4
+              ],
+              "at": "Six",
+              "dur": 1.6
+            },
+            {
+              "do": "slide",
+              "target": "one3",
+              "by": [
+                3.6,
+                3.4
+              ],
+              "at": "Six",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "one4",
+              "by": [
+                0.25,
+                2.4
+              ],
+              "at": "Six",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "one5",
+              "by": [
+                -0.1,
+                2.4
+              ],
+              "at": "Six",
+              "dur": 2.2
+            },
+            {
+              "do": "slide",
+              "target": "one6",
+              "by": [
+                -0.45,
+                2.4
+              ],
+              "at": "Six",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "h",
+              "at": "side"
+            },
+            {
+              "do": "show",
+              "target": "w",
+              "at": "side"
+            },
+            {
+              "do": "slide",
+              "target": "one7",
+              "by": [
+                0.45,
+                2.4
+              ],
+              "at": "One",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "leftName",
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the top is *x* plus two, times *x* plus three, plus one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x^2+5x+7=(x+2)(x+3)+1",
+              "at": "So",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "h",
+                "w"
+              ],
+              "at": "times",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "one7",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide by *x* plus two. The rectangle gives its other side, *x* plus three. The leftover one stays over *x* plus two.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "w",
+              "at": "side"
+            },
+            {
+              "do": "highlight",
+              "target": "one7",
+              "at": "leftover"
+            },
+            {
+              "do": "answer",
+              "tex": "x+3+\\dfrac{1}{x+2},\\;\\;x\\ne -2",
+              "at": "leftover"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In division with a remainder, the polynomial part, here *x* plus three, is called the quotient. So the result is quotient, plus remainder over divisor, just as seven halves is three, plus one half.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "w",
+              "at": "polynomial",
+              "until": "called"
+            },
+            {
+              "do": "clear",
+              "at": "quotient"
+            },
+            {
+              "do": "text",
+              "text": "Quotient $q$: here $x+3$",
+              "at": "quotient"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{a}{b}=q+\\dfrac{r}{b}",
+              "at": "quotient",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "one7",
+              "at": "remainder",
+              "until": "just"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{7}{2}=3+\\dfrac{1}{2}",
+              "at": "seven",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The remainder's degree, its highest power of *x*, must be lower than the divisor's. Otherwise the divisor could still go into it again. Here it is zero, below one.",
+          "pause": 1.67,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x+3+\\dfrac{1}{x+2},\\;\\;x\\ne -2",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Degree: the highest power of $x$",
+              "at": "highest"
+            },
+            {
+              "do": "highlight",
+              "target": "one7",
+              "at": "lower",
+              "until": "Otherwise"
+            },
+            {
+              "do": "highlight",
+              "target": "h",
+              "at": "divisor",
+              "until": "Here"
+            },
+            {
+              "do": "text",
+              "text": "Remainder degree $0$ is below divisor degree $1$.",
+              "at": "zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.2,
+          -2.1,
+          10.4,
+          9.2
+        ],
+        "points": {
+          "tl": [
+            0,
+            9
+          ],
+          "note": [
+            5,
+            -1.05
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "tl",
+            "head": [
+              "Rule",
+              "Our example"
+            ],
+            "rows": [
+              {
+                "label": "Add",
+                "cells": [
+                  "$\\dfrac{AD+BC}{BD}$",
+                  "$\\dfrac{8x+12}{x(x+3)}$"
+                ]
+              },
+              {
+                "label": "Subtract",
+                "cells": [
+                  "$\\dfrac{AD-BC}{BD}$",
+                  "$\\dfrac{12}{x(x+3)}$"
+                ]
+              },
+              {
+                "label": "Multiply",
+                "cells": [
+                  "$\\dfrac{AC}{BD}$",
+                  "$\\dfrac{x+3}{1}$"
+                ]
+              },
+              {
+                "label": "Divide",
+                "cells": [
+                  "$\\dfrac{AD}{BC}$",
+                  "$\\dfrac{(x+3)(x-4)}{x+1}$"
+                ]
+              }
+            ],
+            "cell": [
+              3.5,
+              1.75
+            ],
+            "labelW": 3,
+            "size": "m"
+          },
+          {
+            "id": "ab",
+            "label": "\\text{from }\\dfrac{A}{B}\\text{ and }\\dfrac{C}{D}",
+            "at": "note",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "All four results are again a polynomial over a polynomial, even *x* plus three, written over one. Each keeps its own excluded values.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Four operations, four results"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.col.0",
+                "t.col.1",
+                "t.col.2",
+                "ab"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "again",
+              "until": "even"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.3.2",
+              "at": "even",
+              "until": "keeps"
+            },
+            {
+              "do": "text",
+              "text": "Each keeps its own excluded values.",
+              "at": "keeps"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No accident: each rule builds its top and bottom by adding, subtracting, and multiplying polynomials, which gives polynomials.",
+          "pause": 1.84,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "rule",
+              "until": "adding"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.1",
+              "at": "adding",
+              "until": "subtracting"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.1",
+              "at": "subtracting",
+              "until": "multiplying"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.3.1",
+              "at": "multiplying",
+              "until": "gives"
+            },
+            {
+              "do": "text",
+              "text": "Sums, differences and products of polynomials are polynomials.",
+              "at": "gives"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So rational expressions are closed under these operations: the result is always another rational expression. Just never divide by the zero expression, the one that is zero for every *x*.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Closed: the result is again a rational expression."
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "closed",
+              "until": "never"
+            },
+            {
+              "do": "text",
+              "text": "Never divide by the zero expression (zero for every $x$).",
+              "at": "never"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.4",
+              "at": "divide"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -2.3,
+          2.8,
+          2.9
+        ],
+        "points": {
+          "L0": [
+            -4.2,
+            0
+          ],
+          "L1": [
+            -4.65,
+            0
+          ],
+          "R0": [
+            2.2,
+            0
+          ],
+          "R1": [
+            2.65,
+            0
+          ],
+          "m2": [
+            -2,
+            0
+          ],
+          "m1": [
+            -1,
+            0
+          ],
+          "s0": [
+            -4.2,
+            0
+          ],
+          "s1": [
+            -2.17,
+            0
+          ],
+          "s2": [
+            -1.83,
+            0
+          ],
+          "s3": [
+            -1.17,
+            0
+          ],
+          "s4": [
+            -0.83,
+            0
+          ],
+          "s5": [
+            2.2,
+            0
+          ],
+          "name": [
+            -1,
+            -1.3
+          ],
+          "ex": [
+            -1.5,
+            0.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -4.2,
+              2.2
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "dom1",
+            "seg": [
+              "s0",
+              "s1"
+            ],
+            "ink": "accent",
+            "w": 13,
+            "start": true
+          },
+          {
+            "id": "dom2",
+            "seg": [
+              "s2",
+              "s3"
+            ],
+            "ink": "accent",
+            "w": 13,
+            "start": true
+          },
+          {
+            "id": "dom3",
+            "seg": [
+              "s4",
+              "s5"
+            ],
+            "ink": "accent",
+            "w": 13,
+            "start": true
+          },
+          {
+            "id": "domL",
+            "vector": [
+              "L0",
+              "L1"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "domR",
+            "vector": [
+              "R0",
+              "R1"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "o2",
+            "circle": "m2",
+            "r": 0.15,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "o1",
+            "circle": "m1",
+            "r": 0.15,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "exName",
+            "label": "\\text{excluded}",
+            "at": "ex",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "inName",
+            "label": "\\text{inputs } x",
+            "at": "name",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Use the fraction rules. Cancel shared nonzero factors, never terms. And keep every input the original excluded.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Same value, same domain",
+              "tex": "\\dfrac{x+3}{x+1},\\;\\;x\\ne-2,-1"
+            },
+            {
+              "do": "text",
+              "text": "Use the fraction rules.",
+              "at": "fraction"
+            },
+            {
+              "do": "text",
+              "text": "Cancel shared nonzero factors, never terms.",
+              "at": "Cancel"
+            },
+            {
+              "do": "text",
+              "text": "Keep every input the original excluded.",
+              "at": "keep"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o2",
+                "o1"
+              ],
+              "at": "excluded"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

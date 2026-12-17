@@ -62,14 +62,18 @@ test("every new format is deterministic, valid and reaches every axis value", ()
     }
     const axes = axesOf[id as keyof typeof axesOf] as Record<
       string,
-      { values: readonly string[] }
+      { values: readonly string[]; silentLegacy?: boolean; legacy?: string }
     >;
-    for (const [axis, { values }] of Object.entries(axes))
+    for (const [axis, spec] of Object.entries(axes)) {
+      const values = spec.silentLegacy
+        ? spec.values.filter((value) => value !== spec.legacy)
+        : spec.values;
       assert.deepEqual(
         [...(reached.get(axis) ?? [])].sort(),
         [...values].sort(),
         `${id}: ${axis} values reached`,
       );
+    }
     assert.ok(prompts.size >= 60, `${id}: ${prompts.size} distinct problems`);
     assert.ok(enumerateAxes(axes as never).length >= 2);
   }
@@ -127,7 +131,8 @@ test("option figures lay out at card size so labels stay legible at 320 px", () 
           layout.width <= 280 && layout.height <= 300,
           `${id}: ${layout.width}x${layout.height}`,
         );
-        assert.ok(layout.width >= 200, `${id}: ${layout.width} wide`);
+        if (option.scene.elements[0]?.type !== "numberLine")
+          assert.ok(layout.width >= 200, `${id}: ${layout.width} wide`);
         assert.ok(layout.dropped.length <= 6, `${id}: dropped labels`);
       }
     }
@@ -224,6 +229,7 @@ test("table rules and equation tables are decided by their own numbers", () => {
   }
   for (const seed of seeds(200, "subst")) {
     const problem = generateProblem("substitution-match-table", seed);
+    if (problem.variant?.id === "values-from-set") continue;
     const response = problem.public.response as MultiPartChoiceResponse;
     const value = Number(/= (-?\d+)\$\.$/.exec(problem.public.prompt)![1]);
     const key = JSON.parse(problem.answer) as Record<string, string>;

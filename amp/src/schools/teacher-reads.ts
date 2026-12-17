@@ -1,4 +1,8 @@
+import { SchoolError } from "./contracts.js";
+import { adultNameSql } from "../account/profile.js";
 import type { Pool } from "pg";
+import { levelAndRange } from "../learning/level-check.js";
+import { EARNED_AFTER } from "../learning/earned.js";
 import { hasProblemLesson } from "../content/problem-lessons.js";
 import { templates } from "../math/engine.js";
 import {
@@ -14,6 +18,7 @@ import {
   DEFAULT_GRADE_POLICY,
   rangeLetters,
   type GradeComponentId,
+  type GradeSuggestion,
 } from "./grade-policy.js";
 import {
   classContext,
@@ -24,10 +29,13 @@ import {
   gradebookRows,
   objectivesBySpan,
   PERSON_FIRST,
+  proposedCurve,
+  standardLetters,
   PERSON_NAME,
   skillStrandOf,
   skillTitleOf,
   termById,
+  termCurve,
   termRoster,
   termsFor,
   toSuggestionResource,
@@ -39,6 +47,8 @@ import {
   type TermStudent,
 } from "./term-grades.js";
 import type {
+  ClassSkillResponse,
+  StudentSkillResponse,
   EvidenceResponse,
   GradebookResponse,
   MapResponse,
@@ -52,6 +62,14 @@ import type {
   WorkItem,
 } from "./teacher-contracts.js";
 import { shownTeachers } from "./teacher-line.js";
+import { visibleToSql } from "./demo/sql.js";
+import {
+  curveLetters,
+  curveSentence,
+  type CurveLetter,
+} from "./grade-curve.js";
+import { helpWeeks } from "./help-events.js";
+import { practiceCounts } from "./practice-rules.js";
 import {
   todayTodos,
   weekStart,
@@ -60,6 +78,8 @@ import {
 } from "./today.js";
 
 const DAY = 86_400_000;
+/** Before any AMP record: a span from here covers every day of one. */
+const EVER = "2000-01-01";
 const shift = (iso: string, days: number) =>
   new Date(Date.parse(`${iso}T00:00:00Z`) + days * DAY)
     .toISOString()
@@ -95,12 +115,13 @@ const teacherOf = async (pool: Pool, personId: string | null) =>
   personId
     ? ((
         await pool.query(
-          `SELECT ${PERSON_NAME} AS name FROM amp_people p WHERE p.id=$1`,
+          `SELECT ${adultNameSql()} AS name FROM amp_people p WHERE p.id=$1`,
           [personId],
         )
       ).rows[0]?.name ?? null)
     : null;
 
+const tenth = (value: number) => Math.round(value * 10) / 10;
 const partOfDay = (hour: number): TodayResponse["partOfDay"] =>
   hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
 
@@ -128,8 +149,11 @@ export async function readToday(
   pool: Pool,
   context: ClassContext,
   actorPersonId: string | null,
+  /** Authorized ownership projection; IDs key children, not class persons.
+   * Its aggregates and tasks must be computed before any presentation. */
+  projection?: { children: Named[]; weeklyTargetMinutes: number | null },
 ): Promise<Omit<TodayResponse, "canPrint">> {
-  const named = await namedRoster(pool, context.id);
+  const named = projection?.children ?? (await namedRoster(pool, context.id));
   const roster = members(named);
   const policy = DEFAULT_GRADE_POLICY;
   const today = context.today;
@@ -151,7 +175,9 @@ export async function readToday(
     totals(pool, roster, { from: lookback, to: today }),
     totals(pool, roster, { from: today, to: today }),
     levels(pool, roster),
-    weeklyTargetFor(pool, context),
+    projection
+      ? Promise.resolve({ minutes: projection.weeklyTargetMinutes })
+      : weeklyTargetFor(pool, context),
     teacherOf(pool, actorPersonId),
     pool
       .query(
@@ -177,6 +203,9 @@ export async function readToday(
         endOn: null,
       })),
       policy,
+      // A family's week counts what its children earned, as their pages and
+      // Pathways do (learning/earned.ts); a class counts a grade's objectives.
+      projection ? EARNED_AFTER : undefined,
     ),
     perSkill(pool, roster, { from, to: today }),
   ]);
@@ -205,25 +234,25 @@ export async function readToday(
         : null,
       weekMinutes: thisWeek?.activeMinutes ?? 0,
       weekProblems: thisWeek?.problems ?? 0,
-      workedToday:
-        (dayRows.get(student.id)?.problems ?? 0) > 0 ||
-        (dayRows.get(student.id)?.activeMinutes ?? 0) > 0,
       todayMinutes: dayRows.get(student.id)?.activeMinutes ?? 0,
+      todayProblems: dayRows.get(student.id)?.problems ?? 0,
       usualWeeklyMinutes: earlierMinutes > 0 ? earlierMinutes / 4 : null,
       lastActive: lately?.lastActive ?? null,
       review: lately?.review ?? 0,
       reviewIndependent: lately?.reviewIndependent ?? 0,
       objectivesThisWeek: countedObjectives(
         objectives.get(student.id) ?? [],
-        stored?.overall.level,
+        projection ? null : stored?.overall.level,
         policy,
       ).length,
     };
   });
   const course = courseBand(context.courseBands);
+  const family = context.orgKind === "family";
   const todos = todayTodos(
     {
       today,
+      family,
       students,
       skills: evidence.map((row) => ({
         studentId: learnerToPerson.get(row.learner_id)!,
@@ -239,15 +268,35 @@ export async function readToday(
   );
   return {
     class: classSummaryOf(context),
+    family,
+    weeklyTargetMinutes: target.minutes,
+    students: named.map((student, index) => {
+      const stored = levelRows.get(student.id);
+      const day = dayRows.get(student.id);
+      return {
+        id: student.id,
+        // A family's own children are matched to their learners on screen.
+        ...(family ? { learnerId: student.learnerId } : {}),
+        name: student.name,
+        gradeLevel: student.gradeLevel,
+        level: stored ? levelAndRange(stored.overall) : null,
+        provisional: !stored || stored.overall.answered < PROVISIONAL_ANSWERS,
+        // To a tenth, as the rollup keeps them: a screen rounds, so a
+        // class of 20-second sessions reads "<1", never a median of 0.
+        todayMinutes: tenth(day?.activeMinutes ?? 0),
+        todayProblems: day?.problems ?? 0,
+        weekMinutes: tenth(students[index]!.weekMinutes),
+        weekProblems: students[index]!.weekProblems,
+        lastActive: students[index]!.lastActive,
+      };
+    }),
     teacherName,
     today,
     partOfDay: partOfDay(context.hour),
     todos,
     week: {
       from,
-      minutes: Math.round(
-        week.reduce((sum, row) => sum + row.activeMinutes, 0),
-      ),
+      minutes: tenth(week.reduce((sum, row) => sum + row.activeMinutes, 0)),
       problems: week.reduce((sum, row) => sum + row.problems, 0),
       skills: new Set(
         skillsThisWeek.filter((row) => row.skillId).map((row) => row.skillId),
@@ -256,8 +305,8 @@ export async function readToday(
         (sum, student) => sum + student.objectivesThisWeek,
         0,
       ),
-      working: week.filter((row) => row.problems > 0 || row.activeMinutes > 0)
-        .length,
+      // By the rule Today's "practiced today" uses, over the same rows.
+      working: practiceCounts(students).week,
       students: named.length,
     },
   };
@@ -289,11 +338,14 @@ const mapLevel = (row: StoredLevel | undefined) => ({
   provisional: !row || row.overall.answered < PROVISIONAL_ANSWERS,
   level: row
     ? {
-        overall: { level: row.overall.level, sd: row.overall.sd },
+        overall: {
+          ...levelAndRange(row.overall),
+          answered: row.overall.answered,
+        },
         strands: Object.fromEntries(
-          Object.entries(row.strands).map(([id, { level, sd }]) => [
+          Object.entries(row.strands).map(([id, estimate]) => [
             id,
-            { level, sd },
+            levelAndRange(estimate),
           ]),
         ),
       }
@@ -310,7 +362,7 @@ export async function readMap(
 ): Promise<MapResponse> {
   const [named, teachers] = await Promise.all([
     namedRoster(pool, context.id),
-    shownTeachers(pool, context.id),
+    shownTeachers(pool, context.id, readerAccountId),
   ]);
   const stored = new Map(
     (await levels(pool, [...members(named), ...teachers])).map((row) => [
@@ -345,6 +397,7 @@ export async function readMap(
     teachers: teachers.map((teacher) => ({
       id: teacher.personId,
       name: teacher.name,
+      adultName: teacher.adultName,
       first: teacher.first,
       you: teacher.accountId === readerAccountId,
       ...mapLevel(stored.get(teacher.personId)),
@@ -358,19 +411,22 @@ export async function readGradebook(
   context: ClassContext,
   requestedTerm: string | undefined,
   canEdit: boolean,
-): Promise<GradebookResponse> {
+): Promise<Omit<GradebookResponse, "lms">> {
   const terms = await termsFor(pool, context);
   const term = requestedTerm
     ? termById(terms, requestedTerm)
     : currentTerm(terms, context.today);
   const target = await weeklyTargetFor(pool, context);
   const rows = term ? await gradebookRows(pool, context, term, target) : [];
+  const own = term ? await termCurve(pool, context, term, rows) : null;
   return {
     class: classSummaryOf(context),
     terms,
     term,
     weeklyTargetMinutes: target.minutes,
     targetLocked: target.locked,
+    targetOwn: target.own,
+    inheritedTargetMinutes: target.inherited,
     canEdit,
     students: rows.map(({ student, suggestion, final }) => ({
       id: student.id,
@@ -380,6 +436,20 @@ export async function readGradebook(
       suggestion: toSuggestionResource(suggestion),
       final,
     })),
+    curve:
+      term && rows.length
+        ? {
+            own,
+            proposed: proposedCurve(rows),
+            standard: Object.fromEntries(
+              curveLetters.map((letter) => [
+                letter,
+                standardLetters(rows).filter((found) => found === letter)
+                  .length,
+              ]),
+            ) as Record<CurveLetter, number>,
+          }
+        : null,
   };
 }
 
@@ -391,7 +461,11 @@ const COMPONENT_LABELS: Record<GradeComponentId, string> = {
 };
 const WORK_PAGE = 12;
 /** "Why a B?", or "Why B to A−?" when the range spans letters. */
-function whyQuestion(letters: string | null): string {
+function whyQuestion(
+  letters: string | null,
+  status: GradeSuggestion["status"],
+): string {
+  if (status === "facts-only") return "What the work shows";
   if (!letters) return "Why no range yet?";
   if (letters.includes(" to ")) return `Why ${letters}?`;
   return `Why ${/^[AF]/.test(letters) ? "an" : "a"} ${letters}?`;
@@ -450,12 +524,20 @@ export async function readEvidence(
     canEdit: canEdit && term.state === "open",
     final: row.final,
     suggestion: resource,
-    question: whyQuestion(rangeLetters(row.suggestion)),
-    lines: row.suggestion.components.map((component) => ({
+    question: whyQuestion(rangeLetters(row.suggestion), row.suggestion.status),
+    basis:
+      row.suggestion.curve && row.suggestion.status === "ready"
+        ? curveSentence({
+            ...row.suggestion.curve,
+            letterHigh: row.suggestion.letterHigh!,
+            letterLow: row.suggestion.letterLow!,
+          })
+        : null,
+    lines: row.suggestion.components.map((component, index) => ({
       id: component.id,
       label: COMPONENT_LABELS[component.id],
       weight: component.weight,
-      score: component.score,
+      score: resource.components[index]!.score,
       sentence: componentSentence(component),
     })),
     joined: row.beginOn && row.beginOn > term.startsOn ? row.beginOn : null,
@@ -477,23 +559,42 @@ export async function readEvidence(
   };
 }
 
+/** Inclusive calendar days; shared by every Time JSON and CSV reader. */
+export const MAX_TIME_DAYS = 400;
+
 /** The dates a report covers, in the school's timezone. */
 export async function periodRange(
   pool: Pool,
   context: ClassContext,
   period: TimePeriod,
+  from?: string,
 ): Promise<{ from: string; to: string }> {
   const today = context.today;
-  if (period === "week") return { from: weekStart(today), to: today };
-  if (period === "month")
-    return { from: shift(weekStart(today), -21), to: today };
-  const term = currentTerm(await termsFor(pool, context), today);
-  return term && term.startsOn <= today
-    ? {
-        from: term.startsOn,
-        to: term.endsOn < today ? term.endsOn : today,
-      }
-    : { from: shift(weekStart(today), -21), to: today };
+  let range: { from: string; to: string };
+  if (period === "week") range = { from: weekStart(today), to: today };
+  else if (period === "month")
+    range = { from: shift(weekStart(today), -21), to: today };
+  else {
+    const term = context.sessionId
+      ? currentTerm(await termsFor(pool, context), today)
+      : null;
+    range =
+      term && term.startsOn <= today
+        ? {
+            from: term.startsOn,
+            to: term.endsOn < today ? term.endsOn : today,
+          }
+        : { from: shift(weekStart(today), -21), to: today };
+  }
+  if (from !== undefined) range.from = from;
+  if (range.from > range.to) throw new SchoolError(400, "invalid_time_range");
+  const days =
+    (Date.parse(`${range.to}T00:00:00Z`) -
+      Date.parse(`${range.from}T00:00:00Z`)) /
+      86_400_000 +
+    1;
+  if (days > MAX_TIME_DAYS) throw new SchoolError(400, "time_range_too_long");
+  return range;
 }
 
 function mondays({ from, to }: { from: string; to: string }): string[] {
@@ -509,14 +610,25 @@ export async function readTime(
   pool: Pool,
   context: ClassContext,
   period: TimePeriod,
+  from?: string,
 ): Promise<TimeResponse> {
-  const range = await periodRange(pool, context, period);
+  const range = await periodRange(pool, context, period, from);
   const students = await termRoster(pool, context.id, range);
   const roster = asMembers(students);
-  const [days, skills, target] = await Promise.all([
+  const weeks = mondays(range);
+  const [days, skills, target, help] = await Promise.all([
     perDay(pool, roster, range),
     perSkill(pool, roster, range),
     weeklyTargetFor(pool, context),
+    helpWeeks(
+      pool,
+      students.map((student) => ({
+        learnerId: student.learnerId,
+        from: student.from,
+        to: student.to,
+      })),
+      weeks,
+    ),
   ]);
   const spanOf = new Map(students.map((student) => [student.id, student]));
   const enrolled = days.filter((row) => {
@@ -535,8 +647,9 @@ export async function readTime(
     class: classSummaryOf(context),
     period,
     range,
-    weeks: mondays(range),
+    weeks,
     weeklyTargetMinutes: target.minutes,
+    help,
     students: students.map((student) => {
       const rows = enrolled.filter((row) => row.personId === student.id);
       return {
@@ -547,7 +660,13 @@ export async function readTime(
           rows.reduce((sum, row) => sum + row.activeMinutes, 0),
         ),
         problems: rows.reduce((sum, row) => sum + row.problems, 0),
-        days: rows.map((row) => ({ day: row.day, minutes: row.activeMinutes })),
+        from: student.from,
+        to: student.to,
+        days: rows.map((row) => ({
+          day: row.day,
+          minutes: row.activeMinutes,
+          problems: row.problems,
+        })),
       };
     }),
     skills: [...skillTotals.entries()]
@@ -571,8 +690,9 @@ export async function readStudentTime(
   context: ClassContext,
   period: TimePeriod,
   personId: string,
+  from?: string,
 ): Promise<StudentTimeResponse | null> {
-  const range = await periodRange(pool, context, period);
+  const range = await periodRange(pool, context, period, from);
   const student = (await termRoster(pool, context.id, range)).find(
     (entry) => entry.id === personId,
   );
@@ -607,35 +727,52 @@ export async function readStudentTime(
   };
 }
 
-export async function teachersOf(pool: Pool, context: ClassContext) {
+/** The class's teachers by name; another visitor of a shared demo than
+ * `viewer` (an account) isn't named. */
+export async function teachersOf(
+  pool: Pool,
+  context: ClassContext,
+  viewer: string | null = null,
+) {
   const { rows } = await pool.query(
-    `SELECT ${PERSON_NAME} AS name FROM amp_enrollments e JOIN amp_people p ON p.id=e.person_id
+    `SELECT ${adultNameSql()} AS name FROM amp_enrollments e JOIN amp_people p ON p.id=e.person_id
      WHERE e.class_id=$1 AND e.role='teacher' AND p.deleted_at IS NULL
        AND e.begin_on<=$2::date AND (e.end_on IS NULL OR e.end_on>$2::date)
+       AND ${visibleToSql("p", "$3::text")}
      ORDER BY e.begin_on,p.id`,
-    [context.id, context.today],
+    [context.id, context.today, viewer],
   );
-  return rows.map((row) => row.name as string);
+  return rows.map((row) => row.name as string | null);
 }
 
 export async function readReportCards(
   pool: Pool,
   context: ClassContext,
   termId: string,
+  viewer: string | null = null,
 ): Promise<ReportCardsResponse> {
   const terms = await termsFor(pool, context);
   const term = termById(terms, termId);
   const target = await weeklyTargetFor(pool, context);
   const [rows, teachers] = await Promise.all([
     gradebookRows(pool, context, term, target),
-    teachersOf(pool, context),
+    teachersOf(pool, context, viewer),
   ]);
   const course = courseBand(context.courseBands);
   return {
+    ...(context.orgKind === "family"
+      ? {
+          family: {
+            displayName: context.familyDisplayName ?? null,
+            parentName: context.parentName ?? null,
+          },
+        }
+      : {}),
     school: context.orgName,
     class: { name: context.name, course: course?.label ?? context.name },
     term,
-    teachers,
+    teacherNames: teachers,
+    teachers: teachers.filter((name): name is string => name !== null),
     students: rows.map(({ student, suggestion, final }) => {
       const end = suggestion.inputs.endLevel;
       return {
@@ -663,29 +800,43 @@ export async function readProgress(
   timezone: string,
   today: string,
   reference: { from: number; to: number } | null,
+  /** "counted": objectives as a grade counts them (shown twice on their
+   * own, above the student's working level less the reach, this year).
+   * "all": every skill earned (learning/earned.ts), ever, for a family's or
+   * an adult's own record, where something earned never disappears: the
+   * same skills Pathways lights. */
+  objectiveList: "counted" | "all" = "counted",
 ): Promise<ProgressRecord> {
   const roster: RosterMember[] = [
     { personId: member.personId, learnerId: member.learnerId },
   ];
   const firstWeek = shift(weekStart(today), -7 * 11);
   const lastTerm = shift(today, -365);
+  const all = objectiveList === "all";
+  // Earned stays earned: the whole record, not this year's.
+  const since = all ? EVER : lastTerm;
   const [stored, days, objectives, work] = await Promise.all([
     levels(pool, roster),
     perDay(pool, roster, { from: firstWeek, to: today }),
-    objectivesBySpan(pool, [
-      {
-        id: member.personId,
-        learnerId: member.learnerId,
-        name: "",
-        first: "",
-        identifier: null,
-        gradeLevel: member.gradeLevel,
-        from: lastTerm,
-        to: today,
-        beginOn: lastTerm,
-        endOn: null,
-      },
-    ]),
+    objectivesBySpan(
+      pool,
+      [
+        {
+          id: member.personId,
+          learnerId: member.learnerId,
+          name: "",
+          first: "",
+          identifier: null,
+          gradeLevel: member.gradeLevel,
+          from: since,
+          to: today,
+          beginOn: since,
+          endOn: null,
+        },
+      ],
+      DEFAULT_GRADE_POLICY,
+      all ? EARNED_AFTER : undefined,
+    ),
     workSamples(
       pool,
       member.learnerId,
@@ -695,6 +846,10 @@ export async function readProgress(
     ),
   ]);
   const level = stored[0] ?? null;
+  const gained = countedObjectives(
+    objectives.get(member.personId) ?? [],
+    level && !all ? level.overall.level - 1 : null,
+  );
   const weekly = new Map<string, number>();
   for (const row of days) {
     const week = weekStart(row.day);
@@ -703,11 +858,14 @@ export async function readProgress(
   return {
     level: level
       ? {
-          overall: { level: level.overall.level, sd: level.overall.sd },
+          overall: {
+            ...levelAndRange(level.overall),
+            answered: level.overall.answered,
+          },
           strands: Object.fromEntries(
-            Object.entries(level.strands).map(([id, { level: at, sd }]) => [
+            Object.entries(level.strands).map(([id, estimate]) => [
               id,
-              { level: at, sd },
+              levelAndRange(estimate),
             ]),
           ),
         }
@@ -720,21 +878,22 @@ export async function readProgress(
           )
           .map(([id]) => ({ id, label: strandLabel(id) }))
       : [],
+    // A family's or an adult's own record: exact minutes, rounded once as
+    // they are shown (web/lib/practice-minutes.ts), so a week of 40 seconds
+    // is "<1 min" here as on Today. A teacher's record keeps whole minutes.
     weeks: mondays({ from: firstWeek, to: today }).map((week) => ({
       week,
-      minutes: Math.round(weekly.get(week) ?? 0),
+      minutes: all
+        ? (weekly.get(week) ?? 0)
+        : Math.round(weekly.get(week) ?? 0),
     })),
-    objectives: countedObjectives(
-      objectives.get(member.personId) ?? [],
-      level ? level.overall.level - 1 : null,
-    )
-      .slice(0, 10)
-      .map(({ skillId, day }) => ({
-        skillId,
-        day,
-        title: skillTitleOf(skillId),
-        strand: skillStrandOf(skillId),
-      })),
+    ...(all ? { earned: gained.length } : {}),
+    objectives: gained.slice(0, 10).map(({ skillId, day }) => ({
+      skillId,
+      day,
+      title: skillTitleOf(skillId),
+      strand: skillStrandOf(skillId),
+    })),
     work,
   };
 }
@@ -772,7 +931,11 @@ export async function readStudentRecord(
   const course =
     contexts.map((context) => courseBand(context.courseBands)).find(Boolean) ??
     null;
-  const [progress, signIn, gradeRows] = await Promise.all([
+  const helpWeekList = mondays({
+    from: shift(weekStart(today), -7 * 11),
+    to: today,
+  });
+  const [progress, signIn, gradeRows, help] = await Promise.all([
     readProgress(
       pool,
       {
@@ -817,6 +980,14 @@ export async function readStudentRecord(
                     {
                       classId: context.id,
                       className: context.name,
+                      ...(context.orgKind === "family"
+                        ? {
+                            family: {
+                              displayName: context.familyDisplayName ?? null,
+                              parentName: context.parentName ?? null,
+                            },
+                          }
+                        : {}),
                       termId: term.id,
                       termName: term.name,
                       state: term.state,
@@ -828,6 +999,11 @@ export async function readStudentRecord(
             }),
           );
         }),
+    ),
+    helpWeeks(
+      pool,
+      [{ learnerId: person.learnerId, from: helpWeekList[0]!, to: today }],
+      helpWeekList,
     ),
   ]);
   const flags = signIn.rows[0];
@@ -843,10 +1019,14 @@ export async function readStudentRecord(
     classes: contexts.map((context) => ({
       id: context.id,
       name: context.name,
+      ...(context.orgKind === "family"
+        ? { familyDisplayName: context.familyDisplayName ?? null }
+        : {}),
       course: courseBand(context.courseBands),
     })),
     ...progress,
     grades: gradeRows.flat(2),
+    help,
     signIn: {
       cardIssuedAt: flags.cardIssuedAt?.toISOString() ?? null,
       picturesSet: flags.picturesSet,
@@ -854,5 +1034,106 @@ export async function readStudentRecord(
       activeSessions: flags.activeSessions,
       lastSeenAt: flags.lastSeenAt?.toISOString() ?? null,
     },
+  };
+}
+
+/** A learner's counts on one skill, as the engine keeps them. */
+type SkillCounts = StudentSkillResponse["evidence"];
+const NO_EVIDENCE: SkillCounts = {
+  attempts: 0,
+  independentCorrect: 0,
+  status: "new",
+  lastPracticedAt: null,
+};
+async function skillCounts(
+  pool: Pick<Pool, "query">,
+  learnerIds: readonly string[],
+  skillId: string,
+): Promise<Map<string, SkillCounts>> {
+  if (!learnerIds.length) return new Map();
+  const { rows } = await pool.query(
+    `SELECT learner_id,
+       COALESCE((state->>'attempts')::numeric,0) AS attempts,
+       COALESCE((state->>'independentCorrect')::numeric,0) AS "independentCorrect",
+       COALESCE(state->>'status','new') AS status,
+       state->>'lastPracticedAt' AS "lastPracticedAt"
+     FROM amp_skill_evidence WHERE learner_id=ANY($1::text[]) AND skill_id=$2`,
+    [learnerIds, skillId],
+  );
+  return new Map(
+    rows.map((row) => [
+      row.learner_id as string,
+      {
+        attempts: Number(row.attempts),
+        independentCorrect: Number(row.independentCorrect),
+        status: row.status as string,
+        lastPracticedAt: (row.lastPracticedAt as string | null) ?? null,
+      },
+    ]),
+  );
+}
+
+/** One student on one skill (a skill layer over their record): the
+ * engine's counts and their latest answers on it. */
+export async function readStudentSkill(
+  pool: Pool,
+  personId: string,
+  skillId: string,
+): Promise<StudentSkillResponse | null> {
+  const person = (
+    await pool.query(
+      `SELECT learner_id AS "learnerId",COALESCE(timezone,'America/New_York') AS timezone
+       FROM amp_people WHERE id=$1 AND deleted_at IS NULL`,
+      [personId],
+    )
+  ).rows[0] as { learnerId: string | null; timezone: string } | undefined;
+  if (!person) return null;
+  if (!person.learnerId) return { skillId, evidence: NO_EVIDENCE, work: [] };
+  return readLearnerSkill(pool, person.learnerId, person.timezone, skillId);
+}
+
+/** A learner on one skill, by their learner id: a student's (above), or a
+ * learner's own (a skill layer over Pathways). The counts and answers come
+ * one after the other, so a transaction's one connection can read them. */
+export async function readLearnerSkill(
+  db: Pick<Pool, "query">,
+  learnerId: string,
+  timezone: string,
+  skillId: string,
+): Promise<StudentSkillResponse> {
+  const counts = await skillCounts(db, [learnerId], skillId);
+  const work = await workSamples(
+    db,
+    learnerId,
+    { from: "2000-01-01", to: "2100-01-01" },
+    timezone,
+    WORK_PAGE,
+    0,
+    skillId,
+  );
+  return { skillId, evidence: counts.get(learnerId) ?? NO_EVIDENCE, work };
+}
+
+/** A class on one skill (a skill layer over a class page): each student's
+ * counts, in roster order. */
+export async function readClassSkill(
+  pool: Pool,
+  classId: string,
+  skillId: string,
+): Promise<ClassSkillResponse> {
+  const named = await namedRoster(pool, classId);
+  const counts = await skillCounts(
+    pool,
+    named.map((student) => student.learnerId).filter(Boolean),
+    skillId,
+  );
+  return {
+    skillId,
+    students: named.map((student) => ({
+      id: student.id,
+      name: student.name,
+      first: student.first,
+      evidence: counts.get(student.learnerId) ?? NO_EVIDENCE,
+    })),
   };
 }

@@ -4,9 +4,9 @@ import { workContent, type WorkEntry } from "./structured-work-lesson-kit";
 const entries: WorkEntry[] = [
   {
     id: "show-work-box-cost",
-    title: "Write costs as expressions, with a one-time coupon",
+    title: "Write costs and operation phrases as expressions",
     summary:
-      "If each item costs the same, the total cost is the price times the number of items. A coupon used once comes off the total just once.",
+      "If each item costs the same, the total cost is the price times the number of items. A coupon used once comes off the total just once. An operation phrase, such as subtract $y$ from 5, also names an expression.",
     objectives: [
       "Find the cost of a number of items and write expressions for the cost of $c$ items, with and without a one-time discount.",
       "Work back from an amount spent to the number of items by undoing the discount and then the price.",
@@ -25,6 +25,7 @@ const entries: WorkEntry[] = [
       "Replace the number of items with the letter: the price times $c$.",
       "Subtract a one-time coupon once, from the whole expression.",
       "To find how many items an amount spent buys, add the coupon back to it, then divide by the price. Check by working forward.",
+      "To write a phrase as an expression, name the operation and which quantity comes first. Group a sum or difference before you multiply or divide all of it.",
     ],
     watch:
       "A coupon used once comes off the total once. Subtracting it from the price would take it off every item.",
@@ -179,21 +180,15 @@ export const showWorkFacetMappings: FacetMapping[] = [
     templateId: "show-work-box-cost",
     facetId: "variable-expressions.core",
     extent: "partial",
-    rationale:
-      "Labeled steps: a total cost by entry, typed expressions for the cost of c items with and without a one-time coupon (graded by exact symbolic equivalence), the amount before the coupon and the number of items a budget buys. Whole and decimal prices. Does not assess evaluating given expressions or multi-variable expressions.",
   },
   {
     templateId: "show-work-percent-count",
     facetId: "percentages.core",
     extent: "partial",
-    rationale:
-      "Labeled steps: a percent as a fraction (any equivalent fraction), that percent of a total of 20, 25, 40 or 50, the count after more are added, the new percent, the count for a target percent and how many more reach it. Does not assess percents above 100, tax or discount contexts.",
   },
   {
     templateId: "show-work-rental-plans",
     facetId: "linear-inequalities.core",
     extent: "partial",
-    rationale:
-      "Labeled steps: typed costs of two plans with a fixed fee and a rate per mile or hour, the typed inequality saying one plan costs less or more than the other (graded side by side, either way round) and the amount where the costs are equal. Does not assess solving the inequality or graphing its solutions.",
   },
 ];

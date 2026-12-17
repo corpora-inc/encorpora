@@ -1,11 +1,13 @@
 import { queryOptions } from "@tanstack/react-query";
-import { z } from "zod";
+import type { z } from "zod";
 import {
   activityPeopleResponse,
+  anySchoolRequestSchema,
   activityResponse,
   eraseResponse,
   integrationsResponse,
   overviewResponse,
+  practiceResponse,
   privacyResponse,
   rolloverOptionsResponse,
   rolloverResponse,
@@ -18,13 +20,21 @@ import {
 } from "../../../../schools/org-contracts";
 import type { AuthSession } from "../../../auth";
 import { AppError } from "../../../lib/AppError";
-import { call, keyFor } from "../api";
+import { call, keyFor } from "../core-api";
 
 export const overviewOptions = (session: AuthSession, orgId: string) =>
   queryOptions({
     queryKey: keyFor(session, "org", orgId, "overview"),
     queryFn: ({ signal }) =>
       call(`/orgs/${orgId}/overview`, overviewResponse, session, { signal }),
+  });
+/** The heat map and dose-response, beside the overview: its own read, so the
+ * overview never waits on the term's weeks. */
+export const practiceOptions = (session: AuthSession, orgId: string) =>
+  queryOptions({
+    queryKey: keyFor(session, "org", orgId, "practice"),
+    queryFn: ({ signal }) =>
+      call(`/orgs/${orgId}/practice`, practiceResponse, session, { signal }),
   });
 export const schoolsOptions = (session: AuthSession, orgId: string) =>
   queryOptions({
@@ -40,19 +50,13 @@ export const yearsOptions = (session: AuthSession, orgId: string) =>
         (data) => data.years,
       ),
   });
-export const classYearOptions = (session: AuthSession, classId: string) =>
-  queryOptions({
-    queryKey: keyFor(session, "class-year", classId),
-    queryFn: ({ signal }) =>
-      call(
-        `/classes/${classId}/year`,
-        z.object({ past: z.boolean() }),
-        session,
-        {
-          signal,
-        },
-      ),
-  });
+// A class's year is the shell's (core-api.ts); here for the screens that
+// import it from the org's API.
+export {
+  classYearOptions,
+  classYearResource,
+  type ClassYear,
+} from "../core-api";
 export const rolloverOptions = (session: AuthSession, orgId: string) =>
   queryOptions({
     queryKey: keyFor(session, "org", orgId, "year"),
@@ -119,6 +123,16 @@ export const requestIntegration = (
 ) =>
   call(`/orgs/${orgId}/integrations/request`, integrationsResponse, session, {
     body: { id },
+  });
+
+/** Ask for Clever AnySchool: Clever's invitation goes to `setupEmail`. */
+export const requestAnySchool = (
+  session: AuthSession,
+  orgId: string,
+  body: z.input<typeof anySchoolRequestSchema>,
+) =>
+  call(`/orgs/${orgId}/integrations/anyschool`, integrationsResponse, session, {
+    body: anySchoolRequestSchema.parse(body),
   });
 
 export const privacyOptions = (session: AuthSession, orgId: string) =>

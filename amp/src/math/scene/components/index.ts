@@ -9,6 +9,7 @@ import { arraySchema } from "./array";
 import { barChartSchema } from "./bar-chart";
 import { barsSchema } from "./bars";
 import { baseTenSchema } from "./base-ten";
+import { billSchema } from "./bill";
 import { boxPlotSchema } from "./box-plot";
 import { circleDiagramSchema } from "./circle-diagram";
 import { circleGraphSchema } from "./circle-graph";
@@ -31,6 +32,7 @@ import { shapeSortSchema } from "./shape-sort";
 import { tableSchema } from "./table";
 import { tenFrameSchema } from "./ten-frame";
 import { thermometerSchema } from "./thermometer";
+import { thingsSchema } from "./things";
 import { treeSchema } from "./tree";
 import { triangleSchema } from "./triangle";
 import { vennSchema } from "./venn";
@@ -42,6 +44,7 @@ export const componentSchemas = [
   barChartSchema,
   barsSchema,
   baseTenSchema,
+  billSchema,
   boxPlotSchema,
   circleDiagramSchema,
   circleGraphSchema,
@@ -65,6 +68,7 @@ export const componentSchemas = [
   tableSchema,
   tenFrameSchema,
   thermometerSchema,
+  thingsSchema,
   treeSchema,
   triangleSchema,
   vennSchema,
@@ -76,6 +80,7 @@ export * from "./array";
 export * from "./bar-chart";
 export * from "./bars";
 export * from "./base-ten";
+export * from "./bill";
 export * from "./box-plot";
 export * from "./circle-diagram";
 export * from "./circle-graph";
@@ -98,6 +103,8 @@ export * from "./shape-sort";
 export * from "./table";
 export * from "./ten-frame";
 export * from "./thermometer";
+export * from "./things";
+export * from "./things-art";
 export * from "./tree";
 export * from "./triangle";
 export * from "./venn";

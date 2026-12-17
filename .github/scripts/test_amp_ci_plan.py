@@ -1,3 +1,4 @@
+import errno
 import json
 import os
 from pathlib import Path
@@ -7,7 +8,7 @@ import subprocess
 import pytest
 import yaml
 
-from amp_ci_plan import ROOT, browser_entries, plan, test_catalog as catalog
+from amp_ci_plan import COMPLETENESS_TEST, RATCHET_TEST, ROOT, browser_entries, browser_inputs, plan, test_catalog as catalog
 
 
 def test_single_database_regression_does_not_rebuild_or_sweep_unrelated_suites():
@@ -24,6 +25,13 @@ def test_unit_entrypoint_and_browser_entrypoint_are_independent():
     assert result['browser_scripts'] == ['scripts/verify-multiselect-ui.ts']
     assert result['typecheck']
     assert not any(result[key] for key in ('database', 'build', 'browser', 'content'))
+
+
+@pytest.mark.parametrize('path', ['amp/scripts/verify-no-flash-ui.ts', 'amp/scripts/no-flash-judge.ts'])
+def test_the_no_flash_guard_runs_only_as_its_sharded_matrix(path):
+    result = plan([path])
+    assert result['browser'] and not result['browser_scripts'], result
+    assert result['typecheck']
 
 
 @pytest.mark.parametrize('path', ['amp/docs/deployment.md', 'amp/README.md', 'amp/AGENTS.md'])
@@ -118,6 +126,25 @@ def test_unrelated_changes_do_not_enable_amp_even_in_quick_mode():
     assert not result['affected'] and not result['core'] and not result['database']
 
 
+@pytest.mark.parametrize('path', [
+    'amp/src/math/engine.ts', 'amp/src/families/new-family.ts',
+    'amp/src/content/area-volume-worksheets.ts', 'amp/src/content/lessons.ts',
+    'amp/scripts/trend_line_fit_math_oracle.py', 'amp/tests/frontier.test.ts',
+    'amp/tests/trial-exhaustion.integration.ts', 'amp/AGENTS.md',
+])
+def test_every_amp_quick_plan_checks_problem_type_completeness(path):
+    assert COMPLETENESS_TEST in plan([path], quick=True)['core']
+
+
+def test_quick_plan_fails_closed_if_completeness_test_is_removed(tmp_path):
+    (tmp_path / 'amp/tests').mkdir(parents=True)
+    (tmp_path / 'amp/package.json').write_text('{"scripts":{}}')
+    (tmp_path / 'amp/tests/example.test.ts').write_text('')
+    (tmp_path / 'amp/tests/example.integration.ts').write_text('')
+    with pytest.raises(ValueError, match='required quick-check test is missing'):
+        plan(['amp/tests/problem-type-complete.test.ts'], root=tmp_path, quick=True)
+
+
 def test_new_test_is_discovered_and_a_reused_entrypoint_is_not_isolated(tmp_path):
     (tmp_path / 'amp/tests').mkdir(parents=True)
     (tmp_path / 'amp/scripts').mkdir()
@@ -172,14 +199,37 @@ def test_workflow_wiring_keeps_parallel_lanes_behind_existing_required_statuses(
     assert 'git diff --no-renames' in detection
     browser = deep['amp-browser']
     assert browser['strategy']['fail-fast'] is False
-    assert browser['strategy']['matrix']['lane'] == '${{ fromJSON(needs.changes.outputs.amp_plan).browser && fromJSON(\'["ui-1", "ui-2a", "ui-2b", "family-a", "family-b", "contrast-light-390", "contrast-light-1280", "contrast-dark-390", "contrast-dark-1280"]\') || fromJSON(\'["selected"]\') }}'
+    assert browser['strategy']['matrix']['lane'] == '${{ fromJSON(needs.changes.outputs.amp_plan).browser && fromJSON(\'["ui-1a", "ui-1b", "ui-1c", "ui-2a", "ui-2b", "ui-2c", "ui-2d", "family-a", "family-b1", "family-b2", "family-b3", "family-b4", "family-b5", "family-b6", "family-b7", "no-flash-family-390", "no-flash-family-1280", "no-flash-second-parent-390", "no-flash-second-parent-1280", "no-flash-adult-390", "no-flash-adult-1280", "no-flash-tutor-390", "no-flash-tutor-1280", "no-flash-teacher-390", "no-flash-teacher-1280", "no-flash-school-390", "no-flash-school-1280", "no-flash-student-390", "no-flash-student-1280", "contrast-light-390", "contrast-light-1280", "contrast-dark-390", "contrast-dark-1280"]\') || fromJSON(\'["selected"]\') }}'
     commands = {step['run']: step for step in browser['steps'] if 'run' in step}
-    for command, lane in [('npm run test:ui:1', 'ui-1'), ('npm run test:ui:2a', 'ui-2a'), ('npm run test:ui:2b', 'ui-2b'),
-                          ('npm run test:family-ui:a', 'family-a'), ('npm run test:family-ui:b', 'family-b'),
+    for command, lane in [('npm run test:ui:1a', 'ui-1a'), ('npm run test:ui:1b', 'ui-1b'),
+                          ('npm run test:ui:1c', 'ui-1c'),
+                          ('npm run test:ui:2a', 'ui-2a'), ('npm run test:ui:2b', 'ui-2b'),
+                          ('npm run test:ui:2c', 'ui-2c'), ('npm run test:ui:2d', 'ui-2d'),
+                          ('npm run test:family-ui:a', 'family-a'), ('npm run test:family-ui:b1', 'family-b1'),
+                          ('npm run test:family-ui:b2', 'family-b2'), ('npm run test:family-ui:b3', 'family-b3'),
+                          ('npm run test:family-ui:b4', 'family-b4'), ('npm run test:family-ui:b5', 'family-b5'),
+                          ('npm run test:family-ui:b6', 'family-b6'), ('npm run test:family-ui:b7', 'family-b7'),
                           ('node scripts/run-ci-tests.mjs browser', 'selected')]:
         assert commands[command]['if'] == f"matrix.lane == '{lane}'"
-    assert commands['npm run test:native-session']['if'] == "needs.changes.outputs.native == 'true' && (matrix.lane == 'ui-1' || matrix.lane == 'selected')"
-    assert sum(step.get('run') == 'npm run test:native-session' for step in browser['steps']) == 1
+    no_flash = next(step for step in browser['steps'] if 'test:no-flash-ui' in step.get('run', ''))
+    assert no_flash['if'] == "startsWith(matrix.lane, 'no-flash-')"
+    # One lane per person group and width: every person the script knows is in
+    # exactly one lane's case, and no lane runs more than one width.
+    lanes = re.findall(r'"(no-flash-[a-z-]+-\d+)"', browser['strategy']['matrix']['lane'])
+    assert len(lanes) == 14 and len(set(lanes)) == 14
+    assert {lane.rsplit('-', 1)[1] for lane in lanes} == {'390', '1280'}
+    people = sorted(re.findall(r'--people "\$people"|people=([\w,-]+)', no_flash['run']))
+    assert sorted(','.join(p for p in people if p).split(',')) == sorted(
+        'family second-parent adult-3wk tutor teacher-class school student signed-out'.split())
+    # The native session's Rust half runs in its own lane with a cached
+    # build; no browser lane installs Rust.
+    assert not any('rust' in str(step.get('uses', '')) for step in browser['steps'])
+    assert not any(step.get('run') == 'npm run test:native-session' for step in browser['steps'])
+    native = deep['amp-native-session']
+    assert native['if'] == "needs.changes.outputs.native == 'true'"
+    assert any(str(step.get('uses', '')).startswith('Swatinem/rust-cache') for step in native['steps'])
+    assert sum(step.get('run') == 'npm run test:native-session' for step in native['steps']) == 1
+    assert 'amp-native-session' in deep['report']['needs']
     contrast_report = next(step for step in browser['steps'] if step.get('name') == 'Preserve the contrast sweep report')
     assert contrast_report['if'] == "always() && (startsWith(matrix.lane, 'contrast-') || matrix.lane == 'selected')"
     assert contrast_report['with']['name'] == 'amp-contrast-${{ matrix.lane }}-${{ github.run_attempt }}'
@@ -216,16 +266,26 @@ def test_ui_groups_preserve_the_full_ordered_suite_without_duplicates():
     full = expand('test:ui')
     first, second = expand('test:ui:1'), expand('test:ui:2')
     assert first and second
+    first_parts = [expand(f'test:ui:1{part}') for part in 'abc']
+    assert all(first_parts) and sum(first_parts, []) == first
     assert first + second == full
-    second_a, second_b = expand('test:ui:2a'), expand('test:ui:2b')
-    assert second_a and second_b
-    assert second_a + second_b == second
-    assert first + second_a + second_b == full
-    assert not set(second_a) & set(second_b)
+    second_parts = [expand(f'test:ui:2{part}') for part in 'abcd']
+    assert all(second_parts) and sum(second_parts, []) == second
+    assert sum(first_parts + second_parts, []) == full
     # The family chain runs as two lanes that together are the whole chain.
     family_a, family_b = expand('test:family-ui:a'), expand('test:family-ui:b')
     assert family_a and family_b and family_a + family_b == expand('test:family-ui')
+    family_parts = [expand(f'test:family-ui:b{n}') for n in (1, 2, 3, 4, 5, 6, 7)]
+    assert all(family_parts) and sum(family_parts, []) == family_b
     assert not set(family_a) & set(family_b)
+    # A live session's checks (a family's, a class's, a student's requests,
+    # an adult's time) each stay in a lane: out of every lane, two went stale
+    # with nobody told. Colorful's moments (test:celebration-ui) join
+    # family-b6 once its timing budget is measured on a runner; see the
+    # lanes' note in amp-deep-checks.yml.
+    for name in ('family-live', 'adult-time', 'live-cockpit-screen', 'live-cockpit',
+                 'student-signals', 'session-report'):
+        assert family_b.count(f'tsx scripts/verify-{name}-ui.ts') == 1, name
     assert len(set(full)) == len(full)
     assert not set(first) & set(second)
     assert any('verify-ui.ts' in command for command in first)
@@ -340,8 +400,9 @@ def test_oracle_consumers_are_followed_through_python_imports(tmp_path):
     (tmp_path / 'amp/scripts/independent-math-review.py').write_text('from base_math_oracle import x\n')
     (tmp_path / 'amp/tests/review.test.ts').write_text("run('scripts/independent-math-review.py')")
     (tmp_path / 'amp/tests/other.test.ts').write_text('')
+    (tmp_path / 'amp' / COMPLETENESS_TEST).write_text('')
     result = plan(['amp/scripts/base_math_oracle.py'], root=tmp_path, quick=True)
-    assert result['core'] == ['tests/review.test.ts'] and not result['database']
+    assert result['core'] == [COMPLETENESS_TEST, 'tests/review.test.ts'] and not result['database']
     # An oracle that runtime code depends on is no longer an isolated input.
     (tmp_path / 'amp/src/server.ts').write_text("spawn('scripts/base_math_oracle.py')")
     result = plan(['amp/scripts/base_math_oracle.py'], root=tmp_path, quick=True)
@@ -357,6 +418,7 @@ def test_oracle_consumers_include_glob_discovery_and_transitive_helpers(tmp_path
     (tmp_path / 'amp/tests/account.integration.ts').write_text('')
     (tmp_path / 'amp/tests/review.test.ts').write_text("run('scripts/independent-math-review.py')")
     (tmp_path / 'amp/tests/other.test.ts').write_text('')
+    (tmp_path / 'amp' / COMPLETENESS_TEST).write_text('')
     (tmp_path / 'amp/scripts/shared_oracle.py').write_text('')
     (tmp_path / 'amp/scripts/new_math_oracle.py').write_text('from shared_oracle import solve\n')
     (tmp_path / 'amp/scripts/unrelated_oracle.py').write_text('')
@@ -365,13 +427,35 @@ def test_oracle_consumers_include_glob_discovery_and_transitive_helpers(tmp_path
         "    importlib.import_module(path.stem)\n")
     for path in ('new_math_oracle.py', 'shared_oracle.py'):
         result = plan(['amp/scripts/' + path], root=tmp_path, quick=quick)
-        assert result['core'] == ['tests/review.test.ts']
+        assert result['core'] == ([COMPLETENESS_TEST] if quick else []) + ['tests/review.test.ts']
         assert result['content'] and not result['content_force']
         assert not any(result[key] for key in ('database', 'build', 'typecheck', 'browser', 'native'))
-    assert not plan(['amp/scripts/unrelated_oracle.py'], root=tmp_path, quick=quick)['core']
+    assert plan(['amp/scripts/unrelated_oracle.py'], root=tmp_path, quick=quick)['core'] == ([COMPLETENESS_TEST] if quick else [])
     # A runtime consumer of the dynamic dispatcher must still force broad checks.
     (tmp_path / 'amp/src/server.ts').write_text("spawn('scripts/independent-math-review.py')")
     result = plan(['amp/scripts/new_math_oracle.py'], root=tmp_path, quick=quick)
+    assert result['content_force'] and result['native']
+
+
+@pytest.mark.parametrize('quick', [True, False])
+def test_a_helper_tests_import_selects_its_tests_not_a_broad_run(tmp_path, quick):
+    for folder in ('amp/tests/helpers', 'amp/scripts', 'amp/src'):
+        (tmp_path / folder).mkdir(parents=True)
+    (tmp_path / 'amp/package.json').write_text('{"scripts":{}}')
+    (tmp_path / 'amp/tests/account.integration.ts').write_text('')
+    (tmp_path / 'amp/tests/other.test.ts').write_text('')
+    (tmp_path / 'amp' / COMPLETENESS_TEST).write_text('')
+    (tmp_path / 'amp/scripts/parts_math_oracle.py').write_text('')
+    (tmp_path / 'amp/tests/parts-helpers.ts').write_text("run('scripts/parts_math_oracle.py')")
+    (tmp_path / 'amp/tests/helpers/outer.ts').write_text("import { x } from '../parts-helpers'")
+    (tmp_path / 'amp/tests/one.test.ts').write_text("import { x } from './parts-helpers.js'")
+    (tmp_path / 'amp/tests/two.test.ts').write_text("import { y } from './helpers/outer.js'")
+    result = plan(['amp/scripts/parts_math_oracle.py'], root=tmp_path, quick=quick)
+    assert result['core'] == ['tests/one.test.ts'] + ([COMPLETENESS_TEST] if quick else []) + ['tests/two.test.ts']
+    assert not any(result[key] for key in ('database', 'build', 'typecheck', 'browser', 'native'))
+    # Runtime code that reaches the helper still forces the broad checks.
+    (tmp_path / 'amp/src/server.ts').write_text("import { x } from '../tests/parts-helpers'")
+    result = plan(['amp/scripts/parts_math_oracle.py'], root=tmp_path, quick=quick)
     assert result['content_force'] and result['native']
 
 
@@ -404,3 +488,236 @@ def test_browser_lanes_verify_configured_font_before_journeys():
         assert journeys and install < verify < min(journeys)
         assert 'if' not in steps[verify]
         assert not steps[verify].get('continue-on-error')
+
+
+def test_publishing_lesson_films_builds_the_app_and_checks_its_budget_without_runtime_suites():
+    # The manifest is bundled into the app's code (a chunk of its own, loaded
+    # where films are listed): a publish changes what browsers download, so
+    # it runs the build, whose last step is the bundle budget. The film's own
+    # lesson file is the film kit's alone.
+    for quick in (True, False):
+        result = plan(['amp/src/content/films/manifest.json', 'amp/film/lessons/x--sx.json'], quick=quick)
+        assert 'tests/lesson-films.test.ts' in result['core']
+        assert result['typecheck'] and result['build']
+        assert not result['database']
+        for key in ('colors', 'browser', 'browser_scripts', 'content', 'native'):
+            assert not result[key], key
+        lessons_only = plan(['amp/film/lessons/x--sx.json'], quick=quick)
+        assert not lessons_only['build'] and not lessons_only['affected']
+    assert (ROOT / 'amp/src/content/films/manifest.json').is_file()
+    assert (ROOT / 'amp/tests/lesson-films.test.ts').is_file()
+    package = json.loads((ROOT / 'amp/package.json').read_text())['scripts']
+    assert 'check-bundle-budget.ts' in package['build:public-pathways']
+    assert 'npm run build:public-pathways' in package['build']
+
+
+def test_a_file_outside_src_that_the_app_bundles_runs_the_build():
+    # The film player is the film kit's, but the app bundles it (the film
+    # screen imports it): a change to it, or to anything it imports, is a
+    # change to the app's code and to its budget.
+    bundled = browser_inputs(ROOT)
+    assert 'amp/film/player.ts' in bundled and 'amp/film/stage.ts' in bundled
+    assert 'amp/src/content/films/manifest.json' in bundled
+    assert not any(path.startswith('amp/film/line/') or '/__tests__/' in path or '.test.' in path for path in bundled)
+    for quick in (True, False):
+        result = plan(['amp/film/player.ts'], quick=quick)
+        assert result['build'] and result['typecheck'], quick
+        assert not result['database'] and not result['content']
+
+
+def test_browser_inputs_follow_relative_imports_from_the_web_app(tmp_path):
+    for folder in ('amp/src/web/screens', 'amp/src/content/films', 'amp/kit', 'amp/tests', 'amp/scripts'):
+        (tmp_path / folder).mkdir(parents=True)
+    (tmp_path / 'amp/package.json').write_text('{"scripts":{}}')
+    (tmp_path / 'amp/src/web/screens/Screen.tsx').write_text(
+        'import { a } from "../../../kit/a";\nconst later = () => import("../../content/data");\n')
+    (tmp_path / 'amp/src/content/data.ts').write_text('import list from "./films/list.json";\nexport { list };\n')
+    (tmp_path / 'amp/src/content/films/list.json').write_text('{}')
+    (tmp_path / 'amp/kit/a.ts').write_text('export * from "./b";\n')
+    (tmp_path / 'amp/kit/b.ts').write_text('export const b = 1;\n')
+    (tmp_path / 'amp/kit/tool.ts').write_text('import "./b";\n')
+    (tmp_path / 'amp/src/web/screens/Screen.test.tsx').write_text('import "../../../kit/tool";\n')
+    bundled = browser_inputs(tmp_path)
+    assert {'amp/kit/a.ts', 'amp/kit/b.ts', 'amp/src/content/data.ts', 'amp/src/content/films/list.json'} <= bundled
+    assert 'amp/kit/tool.ts' not in bundled
+
+
+def _web_tree(tmp_path, kit_source):
+    for folder in ('amp/src/web', 'amp/kit'):
+        (tmp_path / folder).mkdir(parents=True)
+    (tmp_path / 'amp/src/web/App.tsx').write_text('import { count } from "../../kit/count";\n')
+    (tmp_path / 'amp/kit/count.ts').write_text(kit_source)
+    return tmp_path
+
+
+def test_browser_inputs_read_only_real_imports_not_the_word_from_in_code_text(tmp_path):
+    # The film source that once read as an import spanning many lines, then
+    # every way the word `from` or `import` turns up in code that imports nothing.
+    film = (Path(__file__).parent / 'fixtures/film-things-count.ts').read_text()
+    text = film + (
+        '// copied from "./secret" and from \'./secret\'\n'
+        '/* import "./secret"; export * from "./secret" */\n'
+        'const said = "pick one from \'./secret\'";\n'
+        "const note = 'from \"./secret\"';\n"
+        'const line = `from "./secret"`;\n'
+        'const tpl = `import("./secret") ${said} from "./secret"`;\n'
+        'const call = load(from "./secret");\n'
+        'import {\n  real,\n  type Other,\n} from "./real";\n'
+        "export { more } from './more.js';\n"
+        'import data from "./data.json" with { type: "json" };\n'
+        'import "./side";\n'
+        'const later = () => import(\n  "./later?url"\n);\n'
+    )
+    root = _web_tree(tmp_path, text)
+    for name in ('secret', 'real', 'more', 'side', 'later'):
+        (root / f'amp/kit/{name}.ts').write_text('export const x = 1;\n')
+    (root / 'amp/kit/data.json').write_text('{}')
+    bundled = browser_inputs(root)
+    assert {'amp/kit/count.ts', 'amp/kit/real.ts', 'amp/kit/more.ts', 'amp/kit/side.ts', 'amp/kit/later.ts', 'amp/kit/data.json'} <= bundled
+    assert 'amp/kit/secret.ts' not in bundled
+
+
+def test_browser_inputs_treat_a_path_the_filesystem_rejects_as_no_file(tmp_path, monkeypatch, capsys):
+    # A candidate the filesystem cannot even stat (on Linux, ENAMETOOLONG
+    # raises from Path.is_file before Python 3.14) is not a file; the plan goes on.
+    long = 'a' * 300
+    root = _web_tree(tmp_path, f'import "./{long}";\nimport "./b";\n')
+    (root / 'amp/kit/b.ts').write_text('export const b = 1;\n')
+    is_file = Path.is_file
+
+    def stat_or_raise(path):
+        if long in path.name:
+            raise OSError(errno.ENAMETOOLONG, 'File name too long', str(path))
+        return is_file(path)
+
+    monkeypatch.setattr(Path, 'is_file', stat_or_raise)
+    bundled = browser_inputs(root)
+    assert {'amp/kit/count.ts', 'amp/kit/b.ts'} <= bundled
+    assert 'File name too long' in capsys.readouterr().err
+
+
+@pytest.mark.parametrize('path', ['amp/src/web/features/family/Today.tsx', 'amp/src/web/lib/api.ts'])
+def test_every_web_change_runs_the_architecture_ratchet(path):
+    for quick in (True, False):
+        assert RATCHET_TEST in plan([path], quick=quick)['core']
+    assert (ROOT / 'amp' / RATCHET_TEST).is_file()
+
+
+def test_lowering_the_architecture_baseline_runs_only_the_ratchet():
+    for quick in (True, False):
+        result = plan(['amp/tests/architecture-ratchet.baseline.json'], quick=quick)
+        assert RATCHET_TEST in result['core']
+        assert set(result['core']) <= {RATCHET_TEST, COMPLETENESS_TEST}
+        assert not result['database']
+        for key in ('build', 'colors', 'browser', 'browser_scripts', 'content', 'native'):
+            assert not result[key], key
+    assert (ROOT / 'amp/tests/architecture-ratchet.baseline.json').is_file()
+
+
+@pytest.mark.parametrize('path', ['amp/migrations/0999-new.sql', 'amp/migrations/0158-film-flags.sql'])
+def test_a_migration_change_checks_migration_numbers_in_quick_mode(path):
+    # Two PRs that each take the next number pass alone; the queue entry that
+    # holds both must run the test that reads the whole directory.
+    assert 'tests/migration-names.test.ts' in plan([path], quick=True)['core']
+    assert 'tests/migration-names.test.ts' not in plan(['amp/src/server/app.ts'], quick=True)['core']
+
+
+GRANT_READERS = 'tests/adult-grant-readers.test.ts'
+PAGE_LAYOUT = 'tests/page-layout.test.ts'
+
+
+@pytest.mark.parametrize('paths,guard', [
+    # #2741: the PR and queue ran 5 core files; main's full core failed the
+    # grant-reader inventory on a composed query in a changed source file.
+    (['amp/docs/signup-conversions.md', 'amp/src/advertising/google-account-conversions.ts',
+      'amp/src/advertising/milestone-job.ts', 'amp/src/advertising/milestone-measurement.ts',
+      'amp/tests/google-milestones.integration.ts', 'amp/tests/google-milestones.test.ts'], GRANT_READERS),
+    # #2720: a new stylesheet passed the PR and queue, then failed the page
+    # width guard on main.
+    (['amp/src/web/reimbursement.css', 'amp/src/web/ReceiptDetails.tsx',
+      'amp/src/billing/evidence/routes.ts', 'amp/migrations/0171-payment-student-name.sql'], PAGE_LAYOUT),
+])
+def test_quick_plans_of_the_prs_that_broke_main_run_the_guard_that_caught_them(paths, guard):
+    quick = plan(paths, quick=True)
+    assert guard in quick['core'], quick['core']
+    assert guard in plan(paths)['core']
+
+
+@pytest.mark.parametrize('path', [
+    'amp/src/advertising/google-account-conversions.ts', 'amp/src/server/app.ts',
+    'amp/src/web/features/account/Receipts.tsx', 'amp/src/math/engine.ts',
+    'amp/migrations/0999-new.sql', 'amp/scripts/signup-measurement.ts',
+    'amp/tests/fixtures/grant-readers.json', 'amp/tests/helpers/grant-reader-audit.ts',
+])
+def test_a_quick_plan_runs_the_grant_reader_inventory_for_anything_it_scans(path):
+    assert GRANT_READERS in plan([path], quick=True)['core']
+
+
+@pytest.mark.parametrize('path', ['amp/src/web/reimbursement.css', 'amp/src/web/features/practice/practice.css'])
+def test_a_quick_plan_runs_the_stylesheet_guards_for_any_web_stylesheet(path):
+    core = plan([path], quick=True)['core']
+    for guard in (PAGE_LAYOUT, 'tests/button-hover.test.ts', 'tests/danger-surface-token.test.ts'):
+        assert guard in core, guard
+
+
+@pytest.mark.parametrize('path', ['amp/src/web/app/Page.tsx', 'amp/src/web/ReceiptDetails.tsx'])
+def test_a_quick_plan_runs_the_page_layout_guard_for_web_components(path):
+    # page-layout also reads every web .ts/.tsx (in-page Back, Page frames).
+    assert PAGE_LAYOUT in plan([path], quick=True)['core']
+
+
+def test_guards_skip_files_they_never_read():
+    # The grant-reader scan reads code and SQL, not Python oracles or docs.
+    assert GRANT_READERS not in plan(['amp/scripts/point_plot_math_oracle.py'], quick=True)['core']
+    assert 'tests/button-hover.test.ts' not in plan(['amp/src/web/app/Page.tsx'], quick=True)['core']
+
+
+@pytest.mark.parametrize('path', [
+    'amp/docs/deployment.md', 'amp/tests/frontier.test.ts',
+    'amp/tests/trial-exhaustion.integration.ts', 'corpan/corpan-app/src/App.tsx',
+])
+def test_source_guards_stay_out_of_quick_plans_that_change_no_scanned_source(path):
+    core = plan([path], quick=True)['core']
+    assert GRANT_READERS not in core and PAGE_LAYOUT not in core
+
+
+def test_source_guards_keep_the_quick_plan_small():
+    quick = plan(['amp/src/web/reimbursement.css', 'amp/src/server/app.ts',
+                  'amp/migrations/0999-new.sql'], quick=True)
+    assert len(quick['core']) <= 15, quick['core']
+    assert len(quick['core']) < len(catalog(ROOT)['core']) // 10
+
+
+def test_quick_plan_fails_closed_if_a_source_guard_is_removed(tmp_path):
+    (tmp_path / 'amp/tests').mkdir(parents=True)
+    (tmp_path / 'amp/package.json').write_text('{"scripts":{}}')
+    (tmp_path / 'amp/tests/problem-type-complete.test.ts').write_text('')
+    (tmp_path / 'amp/tests/example.integration.ts').write_text('')
+    with pytest.raises(ValueError, match='required quick-check test is missing'):
+        plan(['amp/src/advertising/permission.ts'], root=tmp_path, quick=True)
+
+
+@pytest.mark.parametrize('path,guard', [
+    # Every email composer needs a preview: the scan covers src and scripts.
+    ('amp/src/foo/welcome-mail.ts', 'tests/email.test.ts'),
+    ('amp/scripts/followup-previews.ts', 'tests/email.test.ts'),
+    # Fixture auth stubs must export what src/web/auth.ts exports.
+    ('amp/src/web/auth.ts', 'tests/auth-stubs.test.ts'),
+    ('amp/scripts/fixture-server.ts', 'tests/auth-stubs.test.ts'),
+    # The newest migration's event CHECK must match the event vocabulary.
+    ('amp/migrations/0999-new.sql', 'tests/funnel-events.test.ts'),
+    ('amp/src/analytics/events.ts', 'tests/funnel-events.test.ts'),
+    # The committed family index lists exactly the descriptor files.
+    ('amp/src/families/new-family.ts', 'tests/family-index.test.ts'),
+])
+def test_a_quick_plan_runs_each_directory_scanning_guard_for_what_it_scans(path, guard):
+    assert guard in plan([path], quick=True)['core']
+
+
+def test_a_missing_guard_is_named(tmp_path):
+    (tmp_path / 'amp/tests').mkdir(parents=True)
+    (tmp_path / 'amp/package.json').write_text('{"scripts":{}}')
+    (tmp_path / 'amp/tests/problem-type-complete.test.ts').write_text('')
+    (tmp_path / 'amp/tests/example.integration.ts').write_text('')
+    with pytest.raises(ValueError, match='tests/adult-grant-readers.test.ts'):
+        plan(['amp/src/advertising/permission.ts'], root=tmp_path, quick=True)

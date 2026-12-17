@@ -42,6 +42,9 @@
   margin: 0;
   font-size: 0.875rem;
   color: var(--color-subtle-text);
+  line-height: 1.4;
+  min-block-size: 2lh;
+  text-wrap: balance;
 }
 .progress-heading .eyebrow {
   font-size: 0.625rem;
@@ -66,42 +69,49 @@
 .progress-controls label {
   margin: 0;
   min-width: 0;
+  /* Longest area name ("Mathematical models") plus the chevron. Choosing a
+     short name must not shrink the control. 100% keeps a 320px column inside
+     the screen. */
+  width: min(100%, calc(var(--space-8) * 3 + var(--space-6)));
 }
-.progress-controls select {
-  appearance: none;
-  -webkit-appearance: none;
+.progress-controls .premium-select {
   width: 100%;
-  max-width: 260px;
-  padding: 8px 34px 8px 12px;
+  max-width: none;
   font-size: 0.875rem;
-  background: var(--color-surface-raised);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23183e3a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-position: right 12px center;
-  background-repeat: no-repeat;
 }
 .progress-filters {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 360px;
+  max-width: 100%;
   gap: 4px;
   padding: 4px;
   background: var(--color-surface-sunken);
   border-radius: 12px;
 }
 .progress-filters button {
-  min-height: 44px;
-  padding: 8px 16px;
+  height: 48px;
+  min-width: 0;
+  padding: 4px;
+  /* A count stays on its label's line ("Review · 29"), never below it. */
+  white-space: nowrap;
+  line-height: 1.25;
   border: 0;
   background: transparent;
   color: var(--color-muted-text);
   font-size: 0.875rem;
 }
 .progress-filters button[aria-pressed="true"] {
-  background: var(--color-surface-raised);
-  box-shadow: 0 2px 5px var(--color-shadow);
-  color: var(--color-on-surface-raised);
+  background: var(--color-selected);
+  color: var(--color-on-selected);
 }
 .progress-card-stage {
-  /* A card with a one-line title; page sizes are counted in these. */
+  /* A page's layout: its columns, a card with a one-line title, and the gap
+     between them. Page sizes are counted in these, whatever is on screen
+     (progress-page-size.ts). */
+  --progress-columns: 1;
   --progress-card-estimate: 141px;
+  --progress-card-gap: 12px;
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -109,8 +119,8 @@
 }
 .progress-cards {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(var(--progress-columns), minmax(0, 1fr));
+  gap: var(--progress-card-gap);
   align-content: start;
 }
 .progress-skill-card {
@@ -164,6 +174,7 @@
 }
 .progress-observations {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   list-style: none;
   margin: 0;
@@ -172,10 +183,12 @@
 .progress-observations [role="listitem"] {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  flex: none;
+  width: 1.625em;
+  height: 1.625em;
   border-radius: 50%;
   font-size: 1rem;
+  line-height: 1;
   font-weight: 600;
   border: 1px solid transparent;
 }
@@ -349,8 +362,8 @@
   color: var(--color-subtle-text);
 }
 @media (min-width: 900px) {
-  .progress-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .progress-card-stage {
+    --progress-columns: 2;
   }
   .progress-detail-content {
     display: grid;
@@ -402,17 +415,19 @@
     gap: 8px;
     margin: 14px 0 10px;
   }
-  .progress-controls select {
+  .progress-controls .premium-select {
     max-width: none;
   }
+  /* Fixed tracks, so a count that arrives or changes moves nothing. Review
+     carries the count, so its track is wider: a three-digit count still
+     fits on one line at 320px. */
   .progress-filters {
-    justify-content: stretch;
+    width: auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
   }
-  /* A longer label ("Review · 27") takes the room it needs. */
   .progress-filters button {
-    flex: 1 1 auto;
     min-height: 44px;
-    padding: 8px 4px;
+    padding: 4px;
     font-size: 0.8125rem;
   }
   .progress-skill-card {
@@ -422,9 +437,7 @@
   /* Phone cards are shorter, and a tighter gap fits one more on a page. */
   .progress-card-stage {
     --progress-card-estimate: 132px;
-  }
-  .progress-cards {
-    gap: 10px;
+    --progress-card-gap: 10px;
   }
   .progress-card-title {
     font-size: 1.125rem;
@@ -546,7 +559,7 @@
 .progress-detail-actions {
   letter-spacing: 0;
 }
-.progress-controls label select {
+.progress-controls label .premium-select {
   margin-top: 0;
 }
 
@@ -594,6 +607,11 @@
   overflow: visible;
   display: block;
 }
+.progress-workspace.large-text .progress-card-stage {
+  /* The scrolling page needs the cards' intrinsic height. */
+  container-type: normal;
+  --progress-columns: 1;
+}
 .progress-workspace.large-text .progress-heading {
   flex-wrap: wrap;
 }
@@ -607,7 +625,13 @@
   flex-wrap: wrap;
 }
 .progress-workspace.large-text .progress-filters {
-  flex-wrap: wrap;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12ch), 1fr));
+}
+.progress-workspace.large-text .progress-filters button {
+  height: auto;
+  min-height: max(48px, calc(1.25em + 16px));
+  padding: 8px;
 }
 .progress-workspace.large-text .progress-detail-actions {
   grid-template-columns: 1fr;
@@ -618,9 +642,6 @@
 }
 .progress-workspace.large-text .progress-page-controls {
   flex-wrap: wrap;
-}
-.progress-workspace.large-text .progress-cards {
-  grid-template-columns: 1fr;
 }
 .progress-workspace.large-text .progress-controls {
   flex-wrap: wrap;

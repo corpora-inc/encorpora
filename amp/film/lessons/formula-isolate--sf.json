@@ -1,0 +1,4684 @@
+{
+  "id": "formula-isolate--sf",
+  "title": "Rearranging a formula",
+  "skill": "formula-rearrangement",
+  "teaches": [
+    "formula-value",
+    "nonlinear-formula-isolate",
+    "isolate-two-term-formula",
+    "solve-justify-formula"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -1.3,
+          8,
+          5.7
+        ],
+        "points": {
+          "A": [
+            0,
+            4
+          ],
+          "B": [
+            6,
+            4
+          ],
+          "C": [
+            6,
+            0
+          ],
+          "D": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "top",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 9
+          },
+          {
+            "id": "bottom",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 9
+          },
+          {
+            "id": "left",
+            "seg": [
+              "D",
+              "A"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 9
+          },
+          {
+            "id": "right",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 9
+          },
+          {
+            "id": "length",
+            "label": "l=6\\text{ in}",
+            "at": "top",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "width",
+            "label": "w",
+            "at": "right",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "four",
+            "label": "w=4\\,\\text{in}",
+            "at": "right",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A rectangular sign needs twenty inches of border. Its top and bottom are each six inches long. How long is each side piece?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "How long is each side piece of the sign?"
+            },
+            {
+              "do": "write",
+              "tex": "P=20\\text{ in},\\quad l=6\\text{ in}",
+              "fresh": true,
+              "at": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "bottom"
+              ],
+              "at": "six",
+              "until": "How"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "left",
+                "right",
+                "width"
+              ],
+              "at": "side"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Perimeter, *P*, is the distance around: all four pieces.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "right",
+                "bottom",
+                "left"
+              ],
+              "at": "around"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*l* is the length of the top and bottom. *w* is the width: the length of each side piece, the number we want.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "bottom",
+                "length"
+              ],
+              "at": "length",
+              "until": "w"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "left",
+                "right",
+                "width"
+              ],
+              "at": "w"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add the pieces: two lengths plus two widths. Two *l* means two times *l*.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "P=\\cb{l+l}+\\cw{w+w}",
+              "at": "Add"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "bottom"
+              ],
+              "at": "two",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "left",
+                "right"
+              ],
+              "at": "two",
+              "nth": 2,
+              "until": "Two",
+              "untilNth": 3
+            },
+            {
+              "do": "write",
+              "tex": "P=\\cb{2l}+\\cw{2w}",
+              "at": "means",
+              "id": "f0"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "bottom"
+              ],
+              "at": "Two",
+              "nth": 3
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is a formula: an equation that connects quantities. To isolate *w* means to get *w* alone on one side. Treat every other letter, *P* and *l*, as a known number.",
+          "do": [
+            {
+              "do": "term",
+              "word": "Isolate",
+              "meaning": "Get the chosen letter alone on one side. Treat every other letter as a known number.",
+              "at": "isolate"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "bottom",
+                "left",
+                "right"
+              ],
+              "at": "P",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "bottom",
+                "length"
+              ],
+              "at": "l"
+            }
+          ],
+          "pause": 1
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -11,
+          -3,
+          11,
+          4
+        ],
+        "points": {
+          "A": [
+            -8,
+            3
+          ],
+          "B": [
+            -2,
+            3
+          ],
+          "C": [
+            -8,
+            2
+          ],
+          "D": [
+            -2,
+            2
+          ],
+          "E": [
+            0,
+            -2
+          ],
+          "F": [
+            0,
+            2
+          ],
+          "G": [
+            2,
+            -2
+          ],
+          "H": [
+            2,
+            2
+          ],
+          "T": [
+            -10,
+            -1
+          ],
+          "U": [
+            2,
+            -1
+          ],
+          "V": [
+            10,
+            -1
+          ],
+          "LL": [
+            -7,
+            3.2
+          ],
+          "LR": [
+            -1,
+            3.2
+          ],
+          "WL": [
+            4,
+            3.2
+          ],
+          "WR": [
+            8,
+            3.2
+          ],
+          "PT": [
+            0,
+            -2
+          ]
+        },
+        "parts": [
+          {
+            "id": "lone",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 12,
+            "tickAt": [
+              0,
+              1
+            ],
+            "ticks": 1
+          },
+          {
+            "id": "ltwo",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 12,
+            "tickAt": [
+              0,
+              1
+            ],
+            "ticks": 1
+          },
+          {
+            "id": "wone",
+            "seg": [
+              "E",
+              "F"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 12,
+            "tickAt": [
+              0,
+              1
+            ],
+            "ticks": 1
+          },
+          {
+            "id": "wtwo",
+            "seg": [
+              "G",
+              "H"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 12,
+            "tickAt": [
+              0,
+              1
+            ],
+            "ticks": 1
+          },
+          {
+            "id": "loneL",
+            "label": "l",
+            "at": "LL",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "ltwoL",
+            "label": "l",
+            "at": "LR",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "woneL",
+            "label": "w",
+            "at": "WL",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "wtwoL",
+            "label": "w",
+            "at": "WR",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "totalLeft",
+            "seg": [
+              "T",
+              "U"
+            ],
+            "ink": "accent",
+            "w": 12
+          },
+          {
+            "id": "totalRight",
+            "seg": [
+              "U",
+              "V"
+            ],
+            "ink": "accent",
+            "w": 12
+          },
+          {
+            "id": "totalLabel",
+            "label": "P",
+            "at": "PT",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "remaining",
+            "label": "P-2l",
+            "at": "totalRight",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Lay the pieces end to end: two lengths, then two widths. Under them, one strip as long as the whole perimeter, *P*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "P=\\cb{2l}+\\cw{2w}",
+              "fresh": true,
+              "id": "g1"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  -10,
+                  2
+                ],
+                "B": [
+                  -4,
+                  2
+                ],
+                "C": [
+                  -4,
+                  2
+                ],
+                "D": [
+                  2,
+                  2
+                ]
+              },
+              "at": "end",
+              "dur": 1.8
+            },
+            {
+              "do": "turn",
+              "target": "wone",
+              "about": "E",
+              "deg": -90,
+              "at": "widths",
+              "dur": 1
+            },
+            {
+              "do": "turn",
+              "target": "wtwo",
+              "about": "G",
+              "deg": -90,
+              "at": "widths",
+              "dur": 1
+            },
+            {
+              "do": "slide",
+              "target": "wone",
+              "by": [
+                2,
+                4
+              ],
+              "at": "Under",
+              "dur": 1
+            },
+            {
+              "do": "slide",
+              "target": "wtwo",
+              "by": [
+                4,
+                4
+              ],
+              "at": "Under",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": [
+                "loneL",
+                "ltwoL",
+                "woneL",
+                "wtwoL"
+              ],
+              "at": "Under"
+            },
+            {
+              "do": "show",
+              "target": [
+                "totalLeft",
+                "totalRight",
+                "totalLabel"
+              ],
+              "at": "strip"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take both lengths off the top, and the same amount off the strip: subtract two *l* from both sides.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lone",
+                "ltwo",
+                "loneL",
+                "ltwoL"
+              ],
+              "at": "Take",
+              "dur": 1.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "totalLeft",
+                "totalLabel"
+              ],
+              "at": "same",
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "P-\\cb{2l}=\\cb{2l}+\\cw{2w}-\\cb{2l}",
+              "at": "subtract",
+              "id": "g2"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two *l* minus two *l* is zero, so the two widths match what is left. That is the subtraction property of equality.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "P-\\cb{2l}=\\cw{2w}",
+              "at": "zero",
+              "id": "g3"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "wone",
+                "wtwo"
+              ],
+              "by": [
+                -6,
+                0
+              ],
+              "at": "zero",
+              "dur": 1.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "U": [
+                  -4,
+                  -1
+                ],
+                "V": [
+                  4,
+                  -1
+                ],
+                "WL": [
+                  -2,
+                  3.2
+                ],
+                "WR": [
+                  2,
+                  3.2
+                ]
+              },
+              "at": "zero",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "remaining",
+              "at": "left"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wone",
+                "wtwo",
+                "totalRight"
+              ],
+              "at": "match",
+              "until": "That"
+            },
+            {
+              "do": "text",
+              "text": "Subtraction property of equality",
+              "at": "subtraction"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -2,
+          9,
+          4
+        ],
+        "points": {
+          "A": [
+            0,
+            2
+          ],
+          "B": [
+            4,
+            2
+          ],
+          "C": [
+            4,
+            2.6
+          ],
+          "D": [
+            0,
+            2.6
+          ],
+          "E": [
+            4,
+            2
+          ],
+          "F": [
+            8,
+            2
+          ],
+          "G": [
+            8,
+            2.6
+          ],
+          "H": [
+            4,
+            2.6
+          ],
+          "T": [
+            0,
+            0
+          ],
+          "U": [
+            4,
+            0
+          ],
+          "V": [
+            4,
+            0.6
+          ],
+          "W": [
+            0,
+            0.6
+          ],
+          "J": [
+            4,
+            0
+          ],
+          "K": [
+            8,
+            0
+          ],
+          "L": [
+            8,
+            0.6
+          ],
+          "M": [
+            4,
+            0.6
+          ],
+          "AX": [
+            4,
+            -0.3
+          ],
+          "AY": [
+            4,
+            3.5
+          ],
+          "N": [
+            4,
+            -1.2
+          ],
+          "WA": [
+            2,
+            3.2
+          ],
+          "WB": [
+            6,
+            3.2
+          ],
+          "HALF": [
+            2,
+            1.2
+          ],
+          "HALFT": [
+            2,
+            -1
+          ],
+          "Q1": [
+            4,
+            2.6
+          ],
+          "Q2": [
+            8,
+            2.6
+          ],
+          "Q3": [
+            8,
+            2
+          ],
+          "Q4": [
+            4,
+            2
+          ],
+          "R1": [
+            4,
+            0.6
+          ],
+          "R2": [
+            8,
+            0.6
+          ],
+          "R3": [
+            8,
+            0
+          ],
+          "R4": [
+            4,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "wa",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "wb",
+            "poly": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "pa",
+            "poly": [
+              "T",
+              "U",
+              "V",
+              "W"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "pb",
+            "poly": [
+              "J",
+              "K",
+              "L",
+              "M"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "waL",
+            "label": "w",
+            "at": "WA",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "wbL",
+            "label": "w",
+            "at": "WB",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "remL",
+            "label": "P-2l",
+            "at": "N",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "ink": "accent"
+          },
+          {
+            "id": "fold",
+            "seg": [
+              "AX",
+              "AY"
+            ],
+            "ink": "muted",
+            "dash": true
+          },
+          {
+            "id": "halfTotal",
+            "label": "\\frac{\\ca{P-2l}}{\\ca{2}}",
+            "at": "HALFT",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "gwTop",
+            "seg": [
+              "Q1",
+              "Q2"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 2
+          },
+          {
+            "id": "gwEnd",
+            "seg": [
+              "Q2",
+              "Q3"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 2
+          },
+          {
+            "id": "gwBot",
+            "seg": [
+              "Q3",
+              "Q4"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 2
+          },
+          {
+            "id": "gpTop",
+            "seg": [
+              "R1",
+              "R2"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 2
+          },
+          {
+            "id": "gpEnd",
+            "seg": [
+              "R2",
+              "R3"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 2
+          },
+          {
+            "id": "gpBot",
+            "seg": [
+              "R3",
+              "R4"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 2
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here are the two widths, over what is left. Fold at the join: the widths match, so one width is half of what is left.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "wa",
+                "wb"
+              ],
+              "at": "widths",
+              "until": "over"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pa",
+                "pb"
+              ],
+              "at": "left",
+              "until": "Fold"
+            },
+            {
+              "do": "show",
+              "target": "fold",
+              "at": "Fold"
+            },
+            {
+              "do": "hide",
+              "target": "wbL",
+              "at": "Fold"
+            },
+            {
+              "do": "flip",
+              "target": [
+                "wb",
+                "pb"
+              ],
+              "over": [
+                "AX",
+                "AY"
+              ],
+              "at": "Fold",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "gwTop",
+                "gwEnd",
+                "gwBot",
+                "gpTop",
+                "gpEnd",
+                "gpBot"
+              ],
+              "at": "Fold"
+            },
+            {
+              "do": "hide",
+              "target": "remL",
+              "at": "Fold"
+            },
+            {
+              "do": "show",
+              "target": "halfTotal",
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wa",
+                "wb",
+                "pa",
+                "pb"
+              ],
+              "at": "half"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Halving is dividing both sides by two: the division property of equality. Two *w* over two is *w*.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "wb",
+                "pb"
+              ],
+              "at": "Halving",
+              "dur": 0.05
+            },
+            {
+              "do": "move",
+              "points": {
+                "F": [
+                  0,
+                  2
+                ],
+                "G": [
+                  0,
+                  2.6
+                ],
+                "K": [
+                  0,
+                  0
+                ],
+                "L": [
+                  0,
+                  0.6
+                ],
+                "WB": [
+                  2,
+                  3.2
+                ]
+              },
+              "at": "both",
+              "dur": 0.05
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{P-\\cb{2l}}{2}=\\frac{\\cw{2w}}{2}=\\cw{w}",
+              "at": "dividing",
+              "id": "g4"
+            },
+            {
+              "do": "text",
+              "text": "Division property of equality",
+              "at": "division"
+            },
+            {
+              "do": "highlight",
+              "target": "wa",
+              "at": "is",
+              "nth": 2
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swap the sides so *w* comes first: the symmetric property of equality.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\cw{w}=\\frac{P-\\cb{2l}}{2}",
+              "at": "Swap",
+              "id": "g6"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The fraction bar covers all of *P* minus two *l*. So every term is divided by two, not just the first: half of *P*, minus *l*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\cw{w}=\\frac{P-\\cb{2l}}{2}"
+            },
+            {
+              "do": "highlight",
+              "target": "halfTotal",
+              "at": "covers",
+              "until": "every"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{P-\\cb{2l}}{2}=\\frac{P}{2}-\\frac{\\cb{2l}}{2}",
+              "fresh": true,
+              "at": "every"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{w}=\\frac{P}{2}-\\cb{l}",
+              "at": "half"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.2,
+          -1.3,
+          9.4,
+          5.7
+        ],
+        "points": {
+          "A": [
+            0,
+            4
+          ],
+          "B": [
+            6,
+            4
+          ],
+          "C": [
+            6,
+            0
+          ],
+          "D": [
+            0,
+            0
+          ],
+          "RA": [
+            7.1,
+            0
+          ],
+          "RB": [
+            7.1,
+            4
+          ],
+          "FM": [
+            3,
+            2
+          ]
+        },
+        "parts": [
+          {
+            "id": "top",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 9
+          },
+          {
+            "id": "bottom",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 9
+          },
+          {
+            "id": "left",
+            "seg": [
+              "D",
+              "A"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 9
+          },
+          {
+            "id": "right",
+            "seg": [
+              "RA",
+              "RB"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 9
+          },
+          {
+            "id": "length",
+            "label": "l=6\\text{ in}",
+            "at": "top",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "width",
+            "label": "w",
+            "at": "right",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "four",
+            "label": "w=4\\,\\text{in}",
+            "at": "right",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "formula",
+            "label": "\\cw{w}=\\frac{P-\\cb{2l}}{2}",
+            "at": "FM",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the sign's numbers: twenty for *P*, and six for *l*.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "twenty"
+            },
+            {
+              "do": "write",
+              "tex": "w=\\frac{20-2(6)}{2}",
+              "fresh": true,
+              "at": "twenty",
+              "id": "n1"
+            },
+            {
+              "do": "highlight",
+              "target": "formula",
+              "at": "Now",
+              "until": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": "length",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two times six is twelve. Twenty minus twelve is eight, so *w* is eight over two.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "w=\\frac{20-12}{2}=\\frac{8}{2}",
+              "at": "Twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight divided by two is four. Each side piece is four inches.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "w=4\\,\\text{in}",
+              "at": "four",
+              "id": "n2"
+            },
+            {
+              "do": "hide",
+              "target": "width",
+              "at": "side"
+            },
+            {
+              "do": "show",
+              "target": "four",
+              "at": "side"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "left",
+                "right",
+                "four"
+              ],
+              "at": "four",
+              "nth": 2
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: two times six, plus two times four, is twenty. Both side pieces fit.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2(6)+2(4)=20",
+              "fresh": true,
+              "at": "Check",
+              "id": "n3"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "bottom",
+                "left",
+                "right"
+              ],
+              "at": "twenty"
+            },
+            {
+              "do": "move",
+              "points": {
+                "RA": [
+                  6,
+                  0
+                ],
+                "RB": [
+                  6,
+                  4
+                ]
+              },
+              "at": "fit",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "bottom"
+              ],
+              "at": "six",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "left",
+                "right"
+              ],
+              "at": "four",
+              "until": "is"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.4,
+          -4,
+          3.4,
+          7.5
+        ],
+        "points": {
+          "A": [
+            0,
+            -3.1
+          ],
+          "B": [
+            0,
+            6
+          ],
+          "L": [
+            -0.35,
+            0
+          ],
+          "R": [
+            0.35,
+            0
+          ],
+          "Top": [
+            0,
+            3.3
+          ],
+          "F": [
+            -2,
+            6.8
+          ],
+          "C": [
+            2,
+            6.8
+          ],
+          "f0": [
+            -2,
+            0
+          ],
+          "c0": [
+            2,
+            0
+          ],
+          "f1": [
+            -2,
+            3.3
+          ],
+          "c1": [
+            2,
+            3.3
+          ],
+          "f2": [
+            -2,
+            6
+          ],
+          "c2": [
+            2,
+            6
+          ],
+          "x1": [
+            -0.8,
+            3.3
+          ],
+          "x2": [
+            0.8,
+            3.3
+          ],
+          "nF": [
+            -2,
+            -2.4
+          ],
+          "nC": [
+            2,
+            -2.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "tube",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "muted",
+            "w": 13,
+            "start": true
+          },
+          {
+            "id": "liquid",
+            "seg": [
+              "A",
+              "Top"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "bulb",
+            "circle": "A",
+            "r": 0.3,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "level",
+            "seg": [
+              "x1",
+              "x2"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "f",
+            "label": "{}^\\circ\\!F",
+            "at": "F",
+            "dir": "c",
+            "size": "l",
+            "start": false
+          },
+          {
+            "id": "c",
+            "label": "{}^\\circ\\!C",
+            "at": "C",
+            "dir": "c",
+            "size": "l",
+            "start": false
+          },
+          {
+            "id": "fzero",
+            "label": "32",
+            "at": "f0",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "czero",
+            "label": "0",
+            "at": "c0",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "fhigh",
+            "label": "212",
+            "at": "f2",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "chigh",
+            "label": "100",
+            "at": "c2",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "reading",
+            "label": "131",
+            "at": "f1",
+            "dir": "c",
+            "size": "l",
+            "start": false,
+            "ink": "warm"
+          },
+          {
+            "id": "unknown",
+            "label": "?",
+            "at": "c1",
+            "dir": "c",
+            "size": "l",
+            "start": false,
+            "ink": "warm"
+          },
+          {
+            "id": "result",
+            "label": "55",
+            "at": "c1",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "negativeF",
+            "label": "-40",
+            "at": "nF",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "negativeC",
+            "label": "-40",
+            "at": "nC",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One thermometer, two scales. Find Celsius, *C*, when Fahrenheit, *F*, reads one hundred thirty-one degrees.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "F=\\frac95C+32",
+              "fresh": true,
+              "id": "t1"
+            },
+            {
+              "do": "show",
+              "target": [
+                "f",
+                "c"
+              ],
+              "at": "scales"
+            },
+            {
+              "do": "show",
+              "target": "unknown",
+              "at": "Celsius"
+            },
+            {
+              "do": "write",
+              "tex": "F=131,\\quad C=?",
+              "fresh": true,
+              "at": "reads"
+            },
+            {
+              "do": "show",
+              "target": "reading",
+              "at": "reads"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "*C* is multiplied by nine fifths, then thirty-two is added. Undo the last step first: subtract thirty-two from both sides.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "C\\xrightarrow{\\textstyle{\\times}\\frac95}\\square\\xrightarrow{\\textstyle{+}32}F",
+              "fresh": true,
+              "at": "multiplied"
+            },
+            {
+              "do": "highlight",
+              "target": "unknown",
+              "at": "multiplied",
+              "until": "Undo"
+            },
+            {
+              "do": "write",
+              "tex": "F-32=\\frac95C+32-32",
+              "at": "subtract"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty-two minus thirty-two is zero. That leaves *F* minus thirty-two equals nine fifths *C*.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "F-32=\\frac95C",
+              "at": "leaves",
+              "id": "t2"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "To undo times nine fifths, the easy way is its reciprocal: the fraction flipped, five ninths. A number times its reciprocal is one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "F-32=\\frac95C"
+            },
+            {
+              "do": "highlight",
+              "target": "unknown",
+              "at": "undo",
+              "until": "reciprocal"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac59\\cdot\\frac95=\\frac{45}{45}=1",
+              "fresh": true,
+              "at": "flipped"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So multiply both sides by five ninths: the multiplication property of equality.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac59(F-32)=\\frac59\\cdot\\frac95C",
+              "at": "multiply",
+              "id": "t3"
+            },
+            {
+              "do": "text",
+              "text": "Multiplication property of equality",
+              "at": "multiplication"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five ninths times nine fifths is one, and one *C* is *C*. Swap the sides so *C* comes first.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\frac59(F-32)=C",
+              "fresh": true,
+              "at": "one",
+              "nth": 2,
+              "id": "t4"
+            },
+            {
+              "do": "answer",
+              "tex": "C=\\frac59(F-32)",
+              "at": "Swap",
+              "id": "t5"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put in one hundred thirty-one for *F*. The parentheses mean subtract first: one hundred thirty-one minus thirty-two is ninety-nine.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "C=\\frac59(F-32)"
+            },
+            {
+              "do": "write",
+              "tex": "C=\\frac59(131-32)",
+              "fresh": true,
+              "at": "hundred"
+            },
+            {
+              "do": "write",
+              "tex": "C=\\frac59(99)",
+              "at": "ninety-nine"
+            },
+            {
+              "do": "highlight",
+              "target": "reading",
+              "at": "hundred",
+              "nth": 2,
+              "until": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": "reading",
+              "at": "hundred",
+              "until": "parentheses"
+            }
+          ],
+          "pause": 1.64
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then multiply by five ninths. Ninety-nine divided by nine is eleven, and five times eleven is fifty-five. So *C* is fifty-five degrees Celsius.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "C=\\frac59(99)",
+              "fresh": true,
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "C=5\\cdot\\frac{99}{9}=5(11)",
+              "at": "eleven"
+            },
+            {
+              "do": "answer",
+              "tex": "C=55^\\circ\\text{C}",
+              "at": "fifty-five",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "unknown",
+              "at": "fifty-five",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "result",
+              "at": "fifty-five",
+              "nth": 2
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check in the first formula: nine fifths of fifty-five is ninety-nine, plus thirty-two is one hundred thirty-one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "F=\\frac95C+32",
+              "label": "The first formula"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac95(55)+32=131",
+              "fresh": true,
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "level",
+                "reading",
+                "result"
+              ],
+              "at": "hundred"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "One reading is the same on both scales. Put negative forty for *F* into the new formula. Negative forty minus thirty-two is negative seventy-two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "C=\\frac59(F-32)"
+            },
+            {
+              "do": "write",
+              "tex": "C=\\tfrac59(-40-32)",
+              "fresh": true,
+              "at": "Put"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "reading",
+                "result",
+                "level"
+              ],
+              "at": "One"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Top": [
+                  0,
+                  -2.4
+                ],
+                "x1": [
+                  -0.8,
+                  -2.4
+                ],
+                "x2": [
+                  0.8,
+                  -2.4
+                ],
+                "c1": [
+                  2,
+                  -2.4
+                ]
+              },
+              "at": "Put",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "negativeF",
+                "unknown",
+                "level"
+              ],
+              "at": "forty"
+            },
+            {
+              "do": "write",
+              "tex": "C=\\tfrac59(-72)",
+              "at": "seventy-two"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five ninths of negative seventy-two is negative forty. So negative forty degrees Fahrenheit is negative forty degrees Celsius.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "-40^\\circ\\text{F}=-40^\\circ\\text{C}",
+              "at": "forty"
+            },
+            {
+              "do": "hide",
+              "target": "unknown",
+              "at": "forty",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": "negativeC",
+              "at": "forty",
+              "nth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "negativeF",
+                "negativeC",
+                "level"
+              ],
+              "at": "forty",
+              "nth": 3
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8,
+          -2.6,
+          8,
+          11.9
+        ],
+        "points": {
+          "A": [
+            -6,
+            0
+          ],
+          "B": [
+            6,
+            0
+          ],
+          "C": [
+            2,
+            9
+          ],
+          "D": [
+            -2,
+            9
+          ],
+          "E": [
+            2,
+            0
+          ],
+          "HL": [
+            3.55,
+            1.25
+          ],
+          "MID": [
+            -1.6,
+            3.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "shape",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "baseOne",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 6
+          },
+          {
+            "id": "baseTwo",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 6
+          },
+          {
+            "id": "height",
+            "seg": [
+              "E",
+              "C"
+            ],
+            "ink": "warm",
+            "start": true,
+            "dash": true
+          },
+          {
+            "id": "rightAngle",
+            "angle": [
+              "C",
+              "E",
+              "B"
+            ],
+            "right": true,
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "bOne",
+            "label": "b_1",
+            "at": "baseOne",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "bTwo",
+            "label": "b_2",
+            "at": "baseTwo",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "h",
+            "label": "h",
+            "at": "height",
+            "dir": "e",
+            "size": "l",
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "bTwoN",
+            "label": "12",
+            "at": "baseTwo",
+            "dir": "s",
+            "size": "l"
+          },
+          {
+            "id": "hN",
+            "label": "9",
+            "at": "height",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "bOneQ",
+            "label": "?",
+            "at": "baseOne",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "bOneN",
+            "label": "4",
+            "at": "baseOne",
+            "dir": "n",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "areaN",
+            "label": "A=72",
+            "at": "MID",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "In a trapezoid, the bases are the two parallel sides. The height is the distance between them, at a right angle.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "A=\\frac12(b_1+b_2)h",
+              "fresh": true,
+              "id": "z1"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "baseOne",
+                "baseTwo"
+              ],
+              "at": "bases",
+              "until": "height"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "height",
+                "rightAngle"
+              ],
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Find base one. Follow it: add base two, multiply by *h*, then halve.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "baseOne",
+              "at": "Find"
+            },
+            {
+              "do": "write",
+              "tex": "b_1\\xrightarrow{\\textstyle{+}b_2}{\\scriptstyle\\square}\\xrightarrow{\\textstyle{\\times}h}{\\scriptstyle\\square}\\xrightarrow{\\textstyle{\\div}2}A",
+              "fresh": true,
+              "at": "Follow"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To get base one back, undo from last to first: double, divide by *h*, subtract base two.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "A\\xrightarrow{\\textstyle{\\times}2}{\\scriptstyle\\square}\\xrightarrow{\\textstyle{\\div}h}{\\scriptstyle\\square}\\xrightarrow{\\textstyle{-}b_2}b_1",
+              "fresh": true,
+              "at": "undo"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "height",
+                "h"
+              ],
+              "at": "divide",
+              "until": "subtract"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "baseTwo",
+                "bTwo"
+              ],
+              "at": "subtract"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Undo the halving first: multiply both sides by two. Two times one half is one, which leaves base one plus base two, times *h*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "A=\\frac12(b_1+b_2)h"
+            },
+            {
+              "do": "write",
+              "tex": "2A=2\\cdot\\frac12(b_1+b_2)h",
+              "at": "multiply",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "2A=(b_1+b_2)h",
+              "at": "leaves"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next, divide both sides by *h*. That is allowed, because a height is more than zero. *h* over *h* is one, leaving base one plus base two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "2A=(b_1+b_2)h"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "height",
+                "h"
+              ],
+              "at": "height",
+              "until": "leaving"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{2A}{h}=\\frac{(b_1+b_2)h}{h}",
+              "fresh": true,
+              "at": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{2A}{h}=b_1+b_2",
+              "at": "leaving"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Last, subtract base two from both sides. That leaves base one alone. Swap the sides so base one comes first.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\frac{2A}{h}=b_1+b_2"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{2A}{h}-b_2=b_1+b_2-b_2",
+              "fresh": true,
+              "at": "subtract"
+            },
+            {
+              "do": "answer",
+              "tex": "b_1=\\frac{2A}{h}-b_2",
+              "at": "Swap"
+            },
+            {
+              "do": "highlight",
+              "target": "baseOne",
+              "at": "alone"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Say the area is seventy-two square centimeters, the height is nine centimeters, and base two is twelve.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "b_1=\\frac{2A}{h}-b_2"
+            },
+            {
+              "do": "hide",
+              "target": "bOne",
+              "at": "area"
+            },
+            {
+              "do": "show",
+              "target": "bOneQ",
+              "at": "area"
+            },
+            {
+              "do": "show",
+              "target": "areaN",
+              "at": "seventy-two"
+            },
+            {
+              "do": "hide",
+              "target": "h",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": "hN",
+              "at": "nine"
+            },
+            {
+              "do": "hide",
+              "target": "bTwo",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "bTwoN",
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "b_1=\\frac{2(72)}{9}-12",
+              "fresh": true,
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two times seventy-two is one hundred forty-four.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "b_1=\\frac{144}{9}-12",
+              "at": "hundred"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "One hundred forty-four divided by nine is sixteen, and sixteen minus twelve is four. Base one is four centimeters.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "b_1=16-12",
+              "fresh": true,
+              "at": "sixteen"
+            },
+            {
+              "do": "answer",
+              "tex": "b_1=4\\text{ cm}",
+              "at": "four",
+              "nth": 1
+            },
+            {
+              "do": "highlight",
+              "target": "baseTwo",
+              "at": "twelve",
+              "until": "four"
+            },
+            {
+              "do": "hide",
+              "target": "bOneQ",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "bOneN",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "baseOne",
+              "at": "four"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: four plus twelve is sixteen, times nine is one hundred forty-four, and half of that is seventy-two.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac12(4+12)(9)=72",
+              "fresh": true,
+              "at": "Check"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "baseOne",
+                "baseTwo"
+              ],
+              "at": "plus",
+              "until": "times"
+            },
+            {
+              "do": "highlight",
+              "target": "height",
+              "at": "nine",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "areaN",
+              "at": "seventy-two"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4,
+          -1.8,
+          4,
+          5
+        ],
+        "points": {
+          "A": [
+            -1,
+            0
+          ],
+          "B": [
+            1,
+            0
+          ],
+          "C": [
+            1,
+            3
+          ],
+          "D": [
+            -1,
+            3
+          ],
+          "O": [
+            0,
+            3
+          ],
+          "R": [
+            -1,
+            3
+          ],
+          "HA": [
+            1.35,
+            0
+          ],
+          "HB": [
+            1.35,
+            3
+          ],
+          "NL": [
+            -3.141592653589793,
+            0
+          ],
+          "NR": [
+            3.141592653589793,
+            0
+          ],
+          "bottomP0": [
+            1,
+            0
+          ],
+          "bottomP1": [
+            0.9238795325112867,
+            0.13393920132778142
+          ],
+          "bottomP2": [
+            0.7071067811865476,
+            0.2474873734152916
+          ],
+          "bottomP3": [
+            0.38268343236508984,
+            0.3233578363789503
+          ],
+          "bottomP4": [
+            6.123233995736766e-17,
+            0.35
+          ],
+          "bottomP5": [
+            -0.3826834323650897,
+            0.3233578363789503
+          ],
+          "bottomP6": [
+            -0.7071067811865475,
+            0.24748737341529164
+          ],
+          "bottomP7": [
+            -0.9238795325112867,
+            0.13393920132778145
+          ],
+          "bottomP8": [
+            -1,
+            4.286263797015736e-17
+          ],
+          "bottomP9": [
+            -0.9238795325112868,
+            -0.13393920132778137
+          ],
+          "bottomP10": [
+            -0.7071067811865477,
+            -0.2474873734152916
+          ],
+          "bottomP11": [
+            -0.38268343236509034,
+            -0.32335783637895027
+          ],
+          "bottomP12": [
+            -1.8369701987210297e-16,
+            -0.35
+          ],
+          "bottomP13": [
+            0.38268343236509,
+            -0.3233578363789503
+          ],
+          "bottomP14": [
+            0.7071067811865474,
+            -0.24748737341529167
+          ],
+          "bottomP15": [
+            0.9238795325112865,
+            -0.13393920132778162
+          ],
+          "bottomP16": [
+            1,
+            -8.572527594031472e-17
+          ],
+          "topP0": [
+            1,
+            3
+          ],
+          "topP1": [
+            0.9238795325112867,
+            3.1339392013277814
+          ],
+          "topP2": [
+            0.7071067811865476,
+            3.2474873734152916
+          ],
+          "topP3": [
+            0.38268343236508984,
+            3.32335783637895
+          ],
+          "topP4": [
+            6.123233995736766e-17,
+            3.35
+          ],
+          "topP5": [
+            -0.3826834323650897,
+            3.32335783637895
+          ],
+          "topP6": [
+            -0.7071067811865475,
+            3.2474873734152916
+          ],
+          "topP7": [
+            -0.9238795325112867,
+            3.1339392013277814
+          ],
+          "topP8": [
+            -1,
+            3
+          ],
+          "topP9": [
+            -0.9238795325112868,
+            2.8660607986722186
+          ],
+          "topP10": [
+            -0.7071067811865477,
+            2.7525126265847084
+          ],
+          "topP11": [
+            -0.38268343236509034,
+            2.67664216362105
+          ],
+          "topP12": [
+            -1.8369701987210297e-16,
+            2.65
+          ],
+          "topP13": [
+            0.38268343236509,
+            2.67664216362105
+          ],
+          "topP14": [
+            0.7071067811865474,
+            2.7525126265847084
+          ],
+          "topP15": [
+            0.9238795325112865,
+            2.866060798672218
+          ],
+          "topP16": [
+            1,
+            3
+          ],
+          "topFill0": [
+            1,
+            3
+          ],
+          "topFill1": [
+            0.9876883405951378,
+            3.0547520627640807
+          ],
+          "topFill2": [
+            0.9510565162951535,
+            3.1081559480312317
+          ],
+          "topFill3": [
+            0.8910065241883679,
+            3.158896674908841
+          ],
+          "topFill4": [
+            0.8090169943749475,
+            3.2057248383023658
+          ],
+          "topFill5": [
+            0.7071067811865476,
+            3.2474873734152916
+          ],
+          "topFill6": [
+            0.5877852522924731,
+            3.2831559480312316
+          ],
+          "topFill7": [
+            0.4539904997395468,
+            3.3118522834659285
+          ],
+          "topFill8": [
+            0.30901699437494745,
+            3.332869780703304
+          ],
+          "topFill9": [
+            0.15643446504023092,
+            3.345690919208298
+          ],
+          "topFill10": [
+            6.123233995736766e-17,
+            3.35
+          ],
+          "topFill11": [
+            -0.1564344650402306,
+            3.345690919208298
+          ],
+          "topFill12": [
+            -0.30901699437494734,
+            3.332869780703304
+          ],
+          "topFill13": [
+            -0.4539904997395467,
+            3.311852283465929
+          ],
+          "topFill14": [
+            -0.587785252292473,
+            3.2831559480312316
+          ],
+          "topFill15": [
+            -0.7071067811865475,
+            3.2474873734152916
+          ],
+          "topFill16": [
+            -0.8090169943749473,
+            3.2057248383023658
+          ],
+          "topFill17": [
+            -0.8910065241883678,
+            3.158896674908841
+          ],
+          "topFill18": [
+            -0.9510565162951535,
+            3.1081559480312317
+          ],
+          "topFill19": [
+            -0.9876883405951377,
+            3.0547520627640807
+          ],
+          "topFill20": [
+            -1,
+            3
+          ],
+          "topFill21": [
+            -0.9876883405951378,
+            2.9452479372359193
+          ],
+          "topFill22": [
+            -0.9510565162951538,
+            2.8918440519687687
+          ],
+          "topFill23": [
+            -0.8910065241883679,
+            2.841103325091159
+          ],
+          "topFill24": [
+            -0.8090169943749476,
+            2.7942751616976347
+          ],
+          "topFill25": [
+            -0.7071067811865477,
+            2.7525126265847084
+          ],
+          "topFill26": [
+            -0.5877852522924732,
+            2.7168440519687684
+          ],
+          "topFill27": [
+            -0.4539904997395469,
+            2.6881477165340715
+          ],
+          "topFill28": [
+            -0.30901699437494756,
+            2.667130219296696
+          ],
+          "topFill29": [
+            -0.15643446504023104,
+            2.654309080791702
+          ],
+          "topFill30": [
+            -1.8369701987210297e-16,
+            2.65
+          ],
+          "topFill31": [
+            0.15643446504023067,
+            2.654309080791702
+          ],
+          "topFill32": [
+            0.30901699437494723,
+            2.667130219296696
+          ],
+          "topFill33": [
+            0.45399049973954664,
+            2.688147716534071
+          ],
+          "topFill34": [
+            0.5877852522924729,
+            2.7168440519687684
+          ],
+          "topFill35": [
+            0.7071067811865474,
+            2.7525126265847084
+          ],
+          "topFill36": [
+            0.8090169943749473,
+            2.7942751616976342
+          ],
+          "topFill37": [
+            0.8910065241883678,
+            2.8411033250911584
+          ],
+          "topFill38": [
+            0.9510565162951535,
+            2.8918440519687683
+          ],
+          "topFill39": [
+            0.9876883405951377,
+            2.9452479372359193
+          ],
+          "bottomFill0": [
+            1,
+            0
+          ],
+          "bottomFill1": [
+            0.9876883405951378,
+            0.0547520627640808
+          ],
+          "bottomFill2": [
+            0.9510565162951535,
+            0.10815594803123159
+          ],
+          "bottomFill3": [
+            0.8910065241883679,
+            0.15889667490884135
+          ],
+          "bottomFill4": [
+            0.8090169943749475,
+            0.2057248383023656
+          ],
+          "bottomFill5": [
+            0.7071067811865476,
+            0.2474873734152916
+          ],
+          "bottomFill6": [
+            0.5877852522924731,
+            0.28315594803123156
+          ],
+          "bottomFill7": [
+            0.4539904997395468,
+            0.3118522834659287
+          ],
+          "bottomFill8": [
+            0.30901699437494745,
+            0.3328697807033037
+          ],
+          "bottomFill9": [
+            0.15643446504023092,
+            0.3456909192082982
+          ],
+          "bottomFill10": [
+            6.123233995736766e-17,
+            0.35
+          ],
+          "bottomFill11": [
+            -0.1564344650402306,
+            0.3456909192082982
+          ],
+          "bottomFill12": [
+            -0.30901699437494734,
+            0.33286978070330375
+          ],
+          "bottomFill13": [
+            -0.4539904997395467,
+            0.31185228346592875
+          ],
+          "bottomFill14": [
+            -0.587785252292473,
+            0.28315594803123156
+          ],
+          "bottomFill15": [
+            -0.7071067811865475,
+            0.24748737341529164
+          ],
+          "bottomFill16": [
+            -0.8090169943749473,
+            0.20572483830236563
+          ],
+          "bottomFill17": [
+            -0.8910065241883678,
+            0.15889667490884138
+          ],
+          "bottomFill18": [
+            -0.9510565162951535,
+            0.10815594803123162
+          ],
+          "bottomFill19": [
+            -0.9876883405951377,
+            0.05475206276408084
+          ],
+          "bottomFill20": [
+            -1,
+            4.286263797015736e-17
+          ],
+          "bottomFill21": [
+            -0.9876883405951378,
+            -0.054752062764080754
+          ],
+          "bottomFill22": [
+            -0.9510565162951538,
+            -0.10815594803123141
+          ],
+          "bottomFill23": [
+            -0.8910065241883679,
+            -0.15889667490884132
+          ],
+          "bottomFill24": [
+            -0.8090169943749476,
+            -0.20572483830236554
+          ],
+          "bottomFill25": [
+            -0.7071067811865477,
+            -0.2474873734152916
+          ],
+          "bottomFill26": [
+            -0.5877852522924732,
+            -0.28315594803123156
+          ],
+          "bottomFill27": [
+            -0.4539904997395469,
+            -0.3118522834659287
+          ],
+          "bottomFill28": [
+            -0.30901699437494756,
+            -0.3328697807033037
+          ],
+          "bottomFill29": [
+            -0.15643446504023104,
+            -0.34569091920829814
+          ],
+          "bottomFill30": [
+            -1.8369701987210297e-16,
+            -0.35
+          ],
+          "bottomFill31": [
+            0.15643446504023067,
+            -0.3456909192082982
+          ],
+          "bottomFill32": [
+            0.30901699437494723,
+            -0.33286978070330375
+          ],
+          "bottomFill33": [
+            0.45399049973954664,
+            -0.31185228346592875
+          ],
+          "bottomFill34": [
+            0.5877852522924729,
+            -0.2831559480312316
+          ],
+          "bottomFill35": [
+            0.7071067811865474,
+            -0.24748737341529167
+          ],
+          "bottomFill36": [
+            0.8090169943749473,
+            -0.20572483830236565
+          ],
+          "bottomFill37": [
+            0.8910065241883678,
+            -0.15889667490884143
+          ],
+          "bottomFill38": [
+            0.9510565162951535,
+            -0.10815594803123166
+          ],
+          "bottomFill39": [
+            0.9876883405951377,
+            -0.05475206276408088
+          ],
+          "sf1": [
+            -0.9914448613738105,
+            -0.04568416727701796
+          ],
+          "sf2": [
+            -0.9659258262890683,
+            -0.09058666578588227
+          ],
+          "sf3": [
+            -0.9238795325112868,
+            -0.13393920132778137
+          ],
+          "sf4": [
+            -0.8660254037844388,
+            -0.1749999999999999
+          ],
+          "sf5": [
+            -0.7933533402912352,
+            -0.21306650015305223
+          ],
+          "sf6": [
+            -0.7071067811865477,
+            -0.2474873734152916
+          ],
+          "sf7": [
+            -0.6087614290087209,
+            -0.2776736691019322
+          ],
+          "sf8": [
+            -0.5000000000000004,
+            -0.30310889132455343
+          ],
+          "sf9": [
+            -0.38268343236509034,
+            -0.32335783637895027
+          ],
+          "sf10": [
+            -0.25881904510252063,
+            -0.3380740392011739
+          ],
+          "sf11": [
+            -0.13052619222005163,
+            -0.3470057014808336
+          ],
+          "sf12": [
+            -1.8369701987210297e-16,
+            -0.35
+          ],
+          "sf13": [
+            0.13052619222005127,
+            -0.34700570148083365
+          ],
+          "sf14": [
+            0.2588190451025203,
+            -0.3380740392011739
+          ],
+          "sf15": [
+            0.38268343236508917,
+            -0.32335783637895044
+          ],
+          "sf16": [
+            0.49999999999999933,
+            -0.30310889132455365
+          ],
+          "sf17": [
+            0.6087614290087207,
+            -0.2776736691019323
+          ],
+          "sf18": [
+            0.7071067811865474,
+            -0.24748737341529167
+          ],
+          "sf19": [
+            0.7933533402912349,
+            -0.21306650015305229
+          ],
+          "sf20": [
+            0.8660254037844388,
+            -0.17499999999999988
+          ],
+          "sf21": [
+            0.9238795325112865,
+            -0.13393920132778162
+          ],
+          "sf22": [
+            0.9659258262890683,
+            -0.09058666578588223
+          ],
+          "sf23": [
+            0.9914448613738103,
+            -0.0456841672770184
+          ],
+          "SA": [
+            0,
+            2.0
+          ],
+          "Q0": [
+            -3.141592653589793,
+            0.5
+          ],
+          "Q1": [
+            -1.1415926535897931,
+            0.5
+          ],
+          "Q2": [
+            0.8584073464102069,
+            0.5
+          ],
+          "Q3": [
+            2.858407346410207,
+            0.5
+          ],
+          "DL": [
+            -2.141592653589793,
+            0.5
+          ],
+          "Q4": [
+            3.141592653589793,
+            0.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "side",
+            "poly": [
+              "A",
+              "sf1",
+              "sf2",
+              "sf3",
+              "sf4",
+              "sf5",
+              "sf6",
+              "sf7",
+              "sf8",
+              "sf9",
+              "sf10",
+              "sf11",
+              "sf12",
+              "sf13",
+              "sf14",
+              "sf15",
+              "sf16",
+              "sf17",
+              "sf18",
+              "sf19",
+              "sf20",
+              "sf21",
+              "sf22",
+              "sf23",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "bottom",
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true,
+            "poly": [
+              "bottomFill0",
+              "bottomFill1",
+              "bottomFill2",
+              "bottomFill3",
+              "bottomFill4",
+              "bottomFill5",
+              "bottomFill6",
+              "bottomFill7",
+              "bottomFill8",
+              "bottomFill9",
+              "bottomFill10",
+              "bottomFill11",
+              "bottomFill12",
+              "bottomFill13",
+              "bottomFill14",
+              "bottomFill15",
+              "bottomFill16",
+              "bottomFill17",
+              "bottomFill18",
+              "bottomFill19",
+              "bottomFill20",
+              "bottomFill21",
+              "bottomFill22",
+              "bottomFill23",
+              "bottomFill24",
+              "bottomFill25",
+              "bottomFill26",
+              "bottomFill27",
+              "bottomFill28",
+              "bottomFill29",
+              "bottomFill30",
+              "bottomFill31",
+              "bottomFill32",
+              "bottomFill33",
+              "bottomFill34",
+              "bottomFill35",
+              "bottomFill36",
+              "bottomFill37",
+              "bottomFill38",
+              "bottomFill39"
+            ],
+            "solid": true
+          },
+          {
+            "id": "top",
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true,
+            "poly": [
+              "topFill0",
+              "topFill1",
+              "topFill2",
+              "topFill3",
+              "topFill4",
+              "topFill5",
+              "topFill6",
+              "topFill7",
+              "topFill8",
+              "topFill9",
+              "topFill10",
+              "topFill11",
+              "topFill12",
+              "topFill13",
+              "topFill14",
+              "topFill15",
+              "topFill16",
+              "topFill17",
+              "topFill18",
+              "topFill19",
+              "topFill20",
+              "topFill21",
+              "topFill22",
+              "topFill23",
+              "topFill24",
+              "topFill25",
+              "topFill26",
+              "topFill27",
+              "topFill28",
+              "topFill29",
+              "topFill30",
+              "topFill31",
+              "topFill32",
+              "topFill33",
+              "topFill34",
+              "topFill35",
+              "topFill36",
+              "topFill37",
+              "topFill38",
+              "topFill39"
+            ],
+            "solid": true
+          },
+          {
+            "id": "edge",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "O",
+              "R"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 4
+          },
+          {
+            "id": "rLabel",
+            "label": "r",
+            "at": "R",
+            "dir": "w",
+            "size": "l",
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "height",
+            "dim": [
+              "HA",
+              "HB"
+            ],
+            "side": "e",
+            "tex": "h",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "netWidth",
+            "dim": [
+              "NL",
+              "NR"
+            ],
+            "side": "s",
+            "tex": "2\\pi r",
+            "ink": "blue"
+          },
+          {
+            "id": "sideArea",
+            "label": "2\\pi r\\cdot h",
+            "at": "SA",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "d1",
+            "seg": [
+              "Q0",
+              "Q1"
+            ],
+            "ink": "gold",
+            "w": 8,
+            "tickAt": [
+              0,
+              1
+            ],
+            "ticks": 1
+          },
+          {
+            "id": "d2",
+            "seg": [
+              "Q1",
+              "Q2"
+            ],
+            "ink": "gold",
+            "w": 8,
+            "tickAt": [
+              0,
+              1
+            ],
+            "ticks": 1
+          },
+          {
+            "id": "d3",
+            "seg": [
+              "Q2",
+              "Q3"
+            ],
+            "ink": "gold",
+            "w": 8,
+            "tickAt": [
+              0,
+              1
+            ],
+            "ticks": 1
+          },
+          {
+            "id": "dLabel",
+            "label": "2r",
+            "at": "DL",
+            "dir": "n",
+            "size": "l",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "more",
+            "seg": [
+              "Q3",
+              "Q4"
+            ],
+            "ink": "gold",
+            "w": 8,
+            "tickAt": [
+              1
+            ],
+            "ticks": 1
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A cylinder's total surface area, *S*, is its two circular ends plus its curved side. Find the height, *h*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "S=\\cg{2\\pi r^2}+\\cb{2\\pi rh}",
+              "fresh": true,
+              "id": "c1"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "bottom"
+              ],
+              "at": "ends",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "side",
+              "at": "side",
+              "until": "Find"
+            },
+            {
+              "do": "highlight",
+              "target": "height",
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each end has area pi *r* squared, so the two ends make two pi *r* squared. Lift them off: subtract that from both sides.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "top",
+              "at": "Each",
+              "until": "two"
+            },
+            {
+              "do": "slide",
+              "target": "top",
+              "by": [
+                0,
+                1
+              ],
+              "at": "Lift",
+              "dur": 1.5
+            },
+            {
+              "do": "slide",
+              "target": "bottom",
+              "by": [
+                0,
+                -1
+              ],
+              "at": "Lift",
+              "dur": 1.5
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rad",
+                "rLabel"
+              ],
+              "at": "Lift"
+            },
+            {
+              "do": "write",
+              "tex": "S-\\cg{2\\pi r^2}=\\cb{2\\pi rh}",
+              "at": "subtract"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "bottom"
+              ],
+              "at": "two",
+              "until": "Lift"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How wide is the curved side? Cut it straight down and unroll it.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "side",
+              "at": "wide",
+              "until": "Cut"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "top",
+                "bottom"
+              ],
+              "at": "unroll"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  -3.141592653589793,
+                  0
+                ],
+                "B": [
+                  3.141592653589793,
+                  0
+                ],
+                "C": [
+                  3.141592653589793,
+                  3
+                ],
+                "D": [
+                  -3.141592653589793,
+                  3
+                ],
+                "HA": [
+                  3.491592653589793,
+                  0
+                ],
+                "HB": [
+                  3.491592653589793,
+                  3
+                ],
+                "sf1": [
+                  -2.8797932657906435,
+                  0
+                ],
+                "sf2": [
+                  -2.6179938779914944,
+                  0
+                ],
+                "sf3": [
+                  -2.356194490192345,
+                  0
+                ],
+                "sf4": [
+                  -2.0943951023931957,
+                  0
+                ],
+                "sf5": [
+                  -1.832595714594046,
+                  0
+                ],
+                "sf6": [
+                  -1.5707963267948966,
+                  0
+                ],
+                "sf7": [
+                  -1.3089969389957472,
+                  0
+                ],
+                "sf8": [
+                  -1.0471975511965979,
+                  0
+                ],
+                "sf9": [
+                  -0.7853981633974483,
+                  0
+                ],
+                "sf10": [
+                  -0.5235987755982987,
+                  0
+                ],
+                "sf11": [
+                  -0.2617993877991496,
+                  0
+                ],
+                "sf12": [
+                  0.0,
+                  0
+                ],
+                "sf13": [
+                  0.2617993877991496,
+                  0
+                ],
+                "sf14": [
+                  0.5235987755982987,
+                  0
+                ],
+                "sf15": [
+                  0.7853981633974478,
+                  0
+                ],
+                "sf16": [
+                  1.0471975511965974,
+                  0
+                ],
+                "sf17": [
+                  1.3089969389957474,
+                  0
+                ],
+                "sf18": [
+                  1.5707963267948966,
+                  0
+                ],
+                "sf19": [
+                  1.8325957145940457,
+                  0
+                ],
+                "sf20": [
+                  2.0943951023931957,
+                  0
+                ],
+                "sf21": [
+                  2.356194490192345,
+                  0
+                ],
+                "sf22": [
+                  2.617993877991494,
+                  0
+                ],
+                "sf23": [
+                  2.879793265790643,
+                  0
+                ]
+              },
+              "at": "unroll",
+              "dur": 1.2
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its width wrapped once around the end. Lay the end's diameter, two *r*, along it: one, two, three, and a little more.",
+          "do": [
+            {
+              "do": "show",
+              "target": "edge",
+              "at": "width"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "dLabel"
+              ],
+              "at": "one",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "d2",
+              "at": "two",
+              "nth": 2,
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "d3",
+              "at": "three",
+              "dur": 0.3
+            },
+            {
+              "do": "highlight",
+              "target": "more",
+              "at": "more"
+            },
+            {
+              "do": "show",
+              "target": "more",
+              "at": "little",
+              "dur": 0.3
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is pi diameters: the circumference, the distance around the end, two pi *r*. So the curved area is width times height, two pi *r* times *h*.",
+          "do": [
+            {
+              "do": "show",
+              "target": "netWidth",
+              "at": "pi"
+            },
+            {
+              "do": "show",
+              "target": "sideArea",
+              "at": "width"
+            },
+            {
+              "do": "highlight",
+              "target": "netWidth",
+              "at": "around",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "netWidth",
+              "at": "width",
+              "until": "times"
+            },
+            {
+              "do": "highlight",
+              "target": "height",
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide both sides by the width, two pi *r*. That is allowed, because a radius is more than zero.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "S-\\cg{2\\pi r^2}=\\cb{2\\pi rh}"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{S-\\cg{2\\pi r^2}}{\\cb{2\\pi r}}=\\frac{\\cb{2\\pi rh}}{\\cb{2\\pi r}}=h",
+              "at": "both"
+            },
+            {
+              "do": "highlight",
+              "target": "netWidth",
+              "at": "width",
+              "until": "That"
+            },
+            {
+              "do": "write",
+              "tex": "r>0",
+              "at": "radius"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the right, two pi *r* over two pi *r* is one, which leaves *h*. On the left, the fraction bar covers all of *S* minus two pi *r* squared.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "height",
+              "at": "leaves",
+              "until": "left"
+            },
+            {
+              "do": "highlight",
+              "target": "side",
+              "at": "covers"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swap the sides: *h* is the area left after removing the ends, divided by the width.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "h=\\frac{S-\\cg{2\\pi r^2}}{\\cb{2\\pi r}}",
+              "at": "Swap"
+            },
+            {
+              "do": "highlight",
+              "target": "side",
+              "at": "area",
+              "until": "divided"
+            },
+            {
+              "do": "highlight",
+              "target": "netWidth",
+              "at": "width"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -1.8,
+          6,
+          5
+        ],
+        "points": {
+          "A": [
+            -4,
+            0
+          ],
+          "B": [
+            4,
+            0
+          ],
+          "C": [
+            4,
+            3
+          ],
+          "D": [
+            -4,
+            3
+          ],
+          "O": [
+            0,
+            3
+          ],
+          "R": [
+            4,
+            3
+          ],
+          "HA": [
+            4.3,
+            0
+          ],
+          "HB": [
+            4.3,
+            3
+          ],
+          "bottomP0": [
+            4,
+            0
+          ],
+          "bottomP1": [
+            3.695518130045147,
+            0.4209517756015988
+          ],
+          "bottomP2": [
+            2.8284271247461903,
+            0.7778174593052023
+          ],
+          "bottomP3": [
+            1.5307337294603593,
+            1.0162674857624154
+          ],
+          "bottomP4": [
+            2.4492935982947064e-16,
+            1.1
+          ],
+          "bottomP5": [
+            -1.530733729460359,
+            1.0162674857624154
+          ],
+          "bottomP6": [
+            -2.82842712474619,
+            0.7778174593052024
+          ],
+          "bottomP7": [
+            -3.695518130045147,
+            0.4209517756015989
+          ],
+          "bottomP8": [
+            -4,
+            1.3471114790620887e-16
+          ],
+          "bottomP9": [
+            -3.6955181300451474,
+            -0.4209517756015987
+          ],
+          "bottomP10": [
+            -2.8284271247461907,
+            -0.7778174593052023
+          ],
+          "bottomP11": [
+            -1.5307337294603613,
+            -1.0162674857624152
+          ],
+          "bottomP12": [
+            -7.347880794884119e-16,
+            -1.1
+          ],
+          "bottomP13": [
+            1.53073372946036,
+            -1.0162674857624154
+          ],
+          "bottomP14": [
+            2.8284271247461894,
+            -0.7778174593052025
+          ],
+          "bottomP15": [
+            3.695518130045146,
+            -0.42095177560159946
+          ],
+          "bottomP16": [
+            4,
+            -2.6942229581241775e-16
+          ],
+          "topP0": [
+            4,
+            3
+          ],
+          "topP1": [
+            3.695518130045147,
+            3.4209517756015986
+          ],
+          "topP2": [
+            2.8284271247461903,
+            3.7778174593052025
+          ],
+          "topP3": [
+            1.5307337294603593,
+            4.016267485762415
+          ],
+          "topP4": [
+            2.4492935982947064e-16,
+            4.1
+          ],
+          "topP5": [
+            -1.530733729460359,
+            4.016267485762415
+          ],
+          "topP6": [
+            -2.82842712474619,
+            3.7778174593052025
+          ],
+          "topP7": [
+            -3.695518130045147,
+            3.420951775601599
+          ],
+          "topP8": [
+            -4,
+            3
+          ],
+          "topP9": [
+            -3.6955181300451474,
+            2.5790482243984014
+          ],
+          "topP10": [
+            -2.8284271247461907,
+            2.2221825406947975
+          ],
+          "topP11": [
+            -1.5307337294603613,
+            1.9837325142375848
+          ],
+          "topP12": [
+            -7.347880794884119e-16,
+            1.9
+          ],
+          "topP13": [
+            1.53073372946036,
+            1.9837325142375846
+          ],
+          "topP14": [
+            2.8284271247461894,
+            2.2221825406947975
+          ],
+          "topP15": [
+            3.695518130045146,
+            2.5790482243984005
+          ],
+          "topP16": [
+            4,
+            2.9999999999999996
+          ],
+          "topFill0": [
+            4,
+            3
+          ],
+          "topFill1": [
+            3.950753362380551,
+            3.172077911544254
+          ],
+          "topFill2": [
+            3.804226065180614,
+            3.339918693812442
+          ],
+          "topFill3": [
+            3.5640260967534716,
+            3.4993895497135012
+          ],
+          "topFill4": [
+            3.23606797749979,
+            3.6465637775217203
+          ],
+          "topFill5": [
+            2.8284271247461903,
+            3.7778174593052025
+          ],
+          "topFill6": [
+            2.3511410091698925,
+            3.8899186938124424
+          ],
+          "topFill7": [
+            1.8159619989581872,
+            3.9801071766072047
+          ],
+          "topFill8": [
+            1.2360679774997898,
+            4.046162167924669
+          ],
+          "topFill9": [
+            0.6257378601609237,
+            4.086457174654652
+          ],
+          "topFill10": [
+            2.4492935982947064e-16,
+            4.1
+          ],
+          "topFill11": [
+            -0.6257378601609224,
+            4.086457174654652
+          ],
+          "topFill12": [
+            -1.2360679774997894,
+            4.046162167924669
+          ],
+          "topFill13": [
+            -1.8159619989581868,
+            3.9801071766072047
+          ],
+          "topFill14": [
+            -2.351141009169892,
+            3.8899186938124424
+          ],
+          "topFill15": [
+            -2.82842712474619,
+            3.7778174593052025
+          ],
+          "topFill16": [
+            -3.2360679774997894,
+            3.646563777521721
+          ],
+          "topFill17": [
+            -3.564026096753471,
+            3.4993895497135017
+          ],
+          "topFill18": [
+            -3.804226065180614,
+            3.339918693812442
+          ],
+          "topFill19": [
+            -3.9507533623805506,
+            3.172077911544254
+          ],
+          "topFill20": [
+            -4,
+            3
+          ],
+          "topFill21": [
+            -3.950753362380551,
+            2.8279220884557463
+          ],
+          "topFill22": [
+            -3.804226065180615,
+            2.6600813061875583
+          ],
+          "topFill23": [
+            -3.5640260967534716,
+            2.5006104502864988
+          ],
+          "topFill24": [
+            -3.2360679774997902,
+            2.3534362224782797
+          ],
+          "topFill25": [
+            -2.8284271247461907,
+            2.2221825406947975
+          ],
+          "topFill26": [
+            -2.351141009169893,
+            2.110081306187558
+          ],
+          "topFill27": [
+            -1.8159619989581877,
+            2.0198928233927953
+          ],
+          "topFill28": [
+            -1.2360679774997902,
+            1.9538378320753311
+          ],
+          "topFill29": [
+            -0.6257378601609241,
+            1.9135428253453486
+          ],
+          "topFill30": [
+            -7.347880794884119e-16,
+            1.9
+          ],
+          "topFill31": [
+            0.6257378601609227,
+            1.9135428253453484
+          ],
+          "topFill32": [
+            1.236067977499789,
+            1.953837832075331
+          ],
+          "topFill33": [
+            1.8159619989581866,
+            2.0198928233927953
+          ],
+          "topFill34": [
+            2.3511410091698917,
+            2.1100813061875576
+          ],
+          "topFill35": [
+            2.8284271247461894,
+            2.2221825406947975
+          ],
+          "topFill36": [
+            3.2360679774997894,
+            2.353436222478279
+          ],
+          "topFill37": [
+            3.564026096753471,
+            2.5006104502864983
+          ],
+          "topFill38": [
+            3.804226065180614,
+            2.6600813061875574
+          ],
+          "topFill39": [
+            3.9507533623805506,
+            2.827922088455746
+          ],
+          "bottomFill0": [
+            4,
+            0
+          ],
+          "bottomFill1": [
+            3.950753362380551,
+            0.17207791154425398
+          ],
+          "bottomFill2": [
+            3.804226065180614,
+            0.33991869381244216
+          ],
+          "bottomFill3": [
+            3.5640260967534716,
+            0.49938954971350147
+          ],
+          "bottomFill4": [
+            3.23606797749979,
+            0.6465637775217205
+          ],
+          "bottomFill5": [
+            2.8284271247461903,
+            0.7778174593052023
+          ],
+          "bottomFill6": [
+            2.3511410091698925,
+            0.8899186938124423
+          ],
+          "bottomFill7": [
+            1.8159619989581872,
+            0.9801071766072047
+          ],
+          "bottomFill8": [
+            1.2360679774997898,
+            1.0461621679246689
+          ],
+          "bottomFill9": [
+            0.6257378601609237,
+            1.0864571746546516
+          ],
+          "bottomFill10": [
+            2.4492935982947064e-16,
+            1.1
+          ],
+          "bottomFill11": [
+            -0.6257378601609224,
+            1.0864571746546516
+          ],
+          "bottomFill12": [
+            -1.2360679774997894,
+            1.046162167924669
+          ],
+          "bottomFill13": [
+            -1.8159619989581868,
+            0.9801071766072048
+          ],
+          "bottomFill14": [
+            -2.351141009169892,
+            0.8899186938124423
+          ],
+          "bottomFill15": [
+            -2.82842712474619,
+            0.7778174593052024
+          ],
+          "bottomFill16": [
+            -3.2360679774997894,
+            0.6465637775217207
+          ],
+          "bottomFill17": [
+            -3.564026096753471,
+            0.4993895497135016
+          ],
+          "bottomFill18": [
+            -3.804226065180614,
+            0.3399186938124423
+          ],
+          "bottomFill19": [
+            -3.9507533623805506,
+            0.1720779115442541
+          ],
+          "bottomFill20": [
+            -4,
+            1.3471114790620887e-16
+          ],
+          "bottomFill21": [
+            -3.950753362380551,
+            -0.1720779115442538
+          ],
+          "bottomFill22": [
+            -3.804226065180615,
+            -0.3399186938124416
+          ],
+          "bottomFill23": [
+            -3.5640260967534716,
+            -0.4993895497135014
+          ],
+          "bottomFill24": [
+            -3.2360679774997902,
+            -0.6465637775217203
+          ],
+          "bottomFill25": [
+            -2.8284271247461907,
+            -0.7778174593052023
+          ],
+          "bottomFill26": [
+            -2.351141009169893,
+            -0.8899186938124422
+          ],
+          "bottomFill27": [
+            -1.8159619989581877,
+            -0.9801071766072047
+          ],
+          "bottomFill28": [
+            -1.2360679774997902,
+            -1.0461621679246689
+          ],
+          "bottomFill29": [
+            -0.6257378601609241,
+            -1.0864571746546514
+          ],
+          "bottomFill30": [
+            -7.347880794884119e-16,
+            -1.1
+          ],
+          "bottomFill31": [
+            0.6257378601609227,
+            -1.0864571746546516
+          ],
+          "bottomFill32": [
+            1.236067977499789,
+            -1.046162167924669
+          ],
+          "bottomFill33": [
+            1.8159619989581866,
+            -0.9801071766072048
+          ],
+          "bottomFill34": [
+            2.3511410091698917,
+            -0.8899186938124424
+          ],
+          "bottomFill35": [
+            2.8284271247461894,
+            -0.7778174593052025
+          ],
+          "bottomFill36": [
+            3.2360679774997894,
+            -0.6465637775217208
+          ],
+          "bottomFill37": [
+            3.564026096753471,
+            -0.4993895497135017
+          ],
+          "bottomFill38": [
+            3.804226065180614,
+            -0.3399186938124424
+          ],
+          "bottomFill39": [
+            3.9507533623805506,
+            -0.17207791154425423
+          ],
+          "sf1": [
+            -3.965779445495242,
+            -0.14357881144205648
+          ],
+          "sf2": [
+            -3.8637033051562732,
+            -0.2847009496127729
+          ],
+          "sf3": [
+            -3.6955181300451474,
+            -0.4209517756015987
+          ],
+          "sf4": [
+            -3.4641016151377553,
+            -0.5499999999999998
+          ],
+          "sf5": [
+            -3.1734133611649407,
+            -0.6696375719095927
+          ],
+          "sf6": [
+            -2.8284271247461907,
+            -0.7778174593052023
+          ],
+          "sf7": [
+            -2.4350457160348835,
+            -0.8726886743203585
+          ],
+          "sf8": [
+            -2.0000000000000018,
+            -0.9526279441628823
+          ],
+          "sf9": [
+            -1.5307337294603613,
+            -1.0162674857624152
+          ],
+          "sf10": [
+            -1.0352761804100825,
+            -1.0625184089179753
+          ],
+          "sf11": [
+            -0.5221047688802065,
+            -1.0905893475111914
+          ],
+          "sf12": [
+            -7.347880794884119e-16,
+            -1.1
+          ],
+          "sf13": [
+            0.5221047688802051,
+            -1.0905893475111916
+          ],
+          "sf14": [
+            1.0352761804100812,
+            -1.0625184089179753
+          ],
+          "sf15": [
+            1.5307337294603567,
+            -1.0162674857624157
+          ],
+          "sf16": [
+            1.9999999999999973,
+            -0.952627944162883
+          ],
+          "sf17": [
+            2.4350457160348826,
+            -0.8726886743203588
+          ],
+          "sf18": [
+            2.8284271247461894,
+            -0.7778174593052025
+          ],
+          "sf19": [
+            3.1734133611649398,
+            -0.669637571909593
+          ],
+          "sf20": [
+            3.4641016151377553,
+            -0.5499999999999997
+          ],
+          "sf21": [
+            3.695518130045146,
+            -0.42095177560159946
+          ],
+          "sf22": [
+            3.8637033051562732,
+            -0.28470094961277276
+          ],
+          "sf23": [
+            3.965779445495241,
+            -0.14357881144205784
+          ],
+          "RL": [
+            2,
+            2.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "bottom",
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true,
+            "poly": [
+              "bottomFill0",
+              "bottomFill1",
+              "bottomFill2",
+              "bottomFill3",
+              "bottomFill4",
+              "bottomFill5",
+              "bottomFill6",
+              "bottomFill7",
+              "bottomFill8",
+              "bottomFill9",
+              "bottomFill10",
+              "bottomFill11",
+              "bottomFill12",
+              "bottomFill13",
+              "bottomFill14",
+              "bottomFill15",
+              "bottomFill16",
+              "bottomFill17",
+              "bottomFill18",
+              "bottomFill19",
+              "bottomFill20",
+              "bottomFill21",
+              "bottomFill22",
+              "bottomFill23",
+              "bottomFill24",
+              "bottomFill25",
+              "bottomFill26",
+              "bottomFill27",
+              "bottomFill28",
+              "bottomFill29",
+              "bottomFill30",
+              "bottomFill31",
+              "bottomFill32",
+              "bottomFill33",
+              "bottomFill34",
+              "bottomFill35",
+              "bottomFill36",
+              "bottomFill37",
+              "bottomFill38",
+              "bottomFill39"
+            ]
+          },
+          {
+            "id": "side",
+            "poly": [
+              "A",
+              "sf1",
+              "sf2",
+              "sf3",
+              "sf4",
+              "sf5",
+              "sf6",
+              "sf7",
+              "sf8",
+              "sf9",
+              "sf10",
+              "sf11",
+              "sf12",
+              "sf13",
+              "sf14",
+              "sf15",
+              "sf16",
+              "sf17",
+              "sf18",
+              "sf19",
+              "sf20",
+              "sf21",
+              "sf22",
+              "sf23",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "top",
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true,
+            "poly": [
+              "topFill0",
+              "topFill1",
+              "topFill2",
+              "topFill3",
+              "topFill4",
+              "topFill5",
+              "topFill6",
+              "topFill7",
+              "topFill8",
+              "topFill9",
+              "topFill10",
+              "topFill11",
+              "topFill12",
+              "topFill13",
+              "topFill14",
+              "topFill15",
+              "topFill16",
+              "topFill17",
+              "topFill18",
+              "topFill19",
+              "topFill20",
+              "topFill21",
+              "topFill22",
+              "topFill23",
+              "topFill24",
+              "topFill25",
+              "topFill26",
+              "topFill27",
+              "topFill28",
+              "topFill29",
+              "topFill30",
+              "topFill31",
+              "topFill32",
+              "topFill33",
+              "topFill34",
+              "topFill35",
+              "topFill36",
+              "topFill37",
+              "topFill38",
+              "topFill39"
+            ],
+            "solid": true
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "O",
+              "R"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 4
+          },
+          {
+            "id": "rLabel",
+            "label": "r",
+            "at": "RL",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "height",
+            "dim": [
+              "HA",
+              "HB"
+            ],
+            "side": "e",
+            "tex": "h",
+            "ink": "blue",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A cylinder's volume is pi *r* squared times *h*. This time, find the radius, *r*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "V=\\pi r^2h",
+              "fresh": true,
+              "id": "v1"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rad",
+                "rLabel"
+              ],
+              "at": "radius"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide both sides by pi times *h*. That leaves *r* squared. Neither is zero: pi is about three point one four, and a height is more than zero.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{V}{\\pi h}=\\frac{\\pi r^2h}{\\pi h}",
+              "at": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{V}{\\pi h}=r^2",
+              "at": "leaves"
+            },
+            {
+              "do": "highlight",
+              "target": "height",
+              "at": "height"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "*r* squared is *r* times *r*. A square root undoes squaring: the square root of sixteen is four, because four times four is sixteen.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\frac{V}{\\pi h}=r^2"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rad",
+                "rLabel"
+              ],
+              "at": "times",
+              "until": "A"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{16}=4",
+              "fresh": true,
+              "at": "sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "4\\times4=16",
+              "at": "because"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative four times negative four is sixteen too. But a length is never negative, so the root is four.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "(-4)\\times(-4)=16",
+              "at": "Negative"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rad",
+                "rLabel"
+              ],
+              "at": "length",
+              "until": "so"
+            },
+            {
+              "do": "write",
+              "tex": "r>0",
+              "at": "negative",
+              "nth": 3
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "So take the square root of both sides. Equal numbers have equal square roots, so the sides stay equal. The root covers the whole fraction.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{\\frac{V}{\\pi h}}=\\sqrt{r^2}",
+              "fresh": true,
+              "at": "both"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "A radius is a length, so the square root of *r* squared is *r*. Swap the sides: *r* equals the square root of *V* over pi *h*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "rad",
+                "rLabel"
+              ],
+              "at": "radius",
+              "until": "Swap"
+            },
+            {
+              "do": "answer",
+              "tex": "r=\\sqrt{\\frac{V}{\\pi h}}",
+              "at": "equals"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To isolate a letter is to get it alone on one side. Treat every other letter as a known number.",
+          "do": [
+            {
+              "do": "overview",
+              "of": "g1"
+            },
+            {
+              "do": "recap",
+              "text": "Other letters are known numbers.",
+              "marks": [
+                "g1"
+              ],
+              "at": "Treat"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Undo what was done to it, last step first.",
+          "do": [
+            {
+              "do": "recap",
+              "text": "Undo the last step first.",
+              "marks": [
+                "g2"
+              ]
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Do the same to both sides every time, so they stay equal.",
+          "do": [
+            {
+              "do": "recap",
+              "text": "Do the same to both sides.",
+              "marks": [
+                "g2",
+                "g4"
+              ]
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "If you want the letter first, swap the sides. Then check with numbers in the first formula.",
+          "do": [
+            {
+              "do": "recap",
+              "text": "Swap sides. Check the first formula.",
+              "marks": [
+                "g6"
+              ],
+              "at": "swap"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    }
+  ]
+}

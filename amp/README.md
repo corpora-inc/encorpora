@@ -33,11 +33,17 @@ The tool binds only to `127.0.0.1`; `AMP_REVIEW_PORT` changes its default port. 
 
 ## Verify and publish documents
 
+Create a dedicated fixture database once. Database tests and browser checks refuse the `/amp` development preview.
+
+```sh
+docker compose -p amp-foundation exec -T database createdb -U amp amp_test
+```
+
 ```sh
 npm test
 npm run build
 npm run audit
-export AMP_TEST_DATABASE_URL=postgres://amp:amp@127.0.0.1:55439/amp
+export AMP_TEST_DATABASE_URL=postgres://amp:amp@127.0.0.1:55439/amp_test
 npm run test:db
 node scripts/install-browser.mjs
 npm run test:ui
@@ -74,6 +80,7 @@ The existing `ci-gate` aggregates results; no path-specific job is an independen
 - `src/web` provides the responsive learner interface and browser OIDC sign-in.
 - `src/commerce` separates order approval, delivery, settlement, refund, and student access grants.
 - `src/funding` records US public-funding research, sources, and separate approval gates.
+- `src/research` holds study enrolment and the [research export](docs/research-export.md): de-identified, encrypted study extracts, run as their own Job.
 
 The server accepts numeric answers and fractions. It does not yet grade general symbolic expressions, free-form proofs, or interactive constructions.
 

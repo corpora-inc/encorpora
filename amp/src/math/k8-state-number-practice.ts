@@ -1,4 +1,4 @@
-import { count as plural, article as numberArticle } from "./agreement";
+import { withArticle, count as plural, article as numberArticle } from "./agreement";
 import { createHash } from "node:crypto";
 import type {
   GeneratedProblem,
@@ -11,6 +11,13 @@ import {
   recordedSweepVariant,
   sweepChoose,
 } from "./number-domain-axes";
+import { chooseAxes, generatingVersion } from "./variation/axes";
+import {
+  countComposites,
+  divisibilityOnesAxes,
+  missingOnesDigit,
+  primeCountAxes,
+} from "./k8-number-gap-variants";
 import { compatibleStory } from "./story-kit/operations";
 
 /* State-specific number sense, money, estimation and customary measurement
@@ -34,11 +41,18 @@ type Draft = {
 };
 type Built = Draft & { variant: string };
 
-/** Templates whose stored version 1 must keep the previous skill or wording. */
-const reprintsFromV1: Readonly<Record<string, { previousSkillId?: string }>> = {
+/** Templates whose stored version 1 must keep the previous skill or wording.
+ * `version`, when set, is a later catalog revision for learner text.
+ * Omitted means the reprint's catalog version is 2. */
+const reprintsFromV1: Readonly<
+  Record<string, { previousSkillId?: string; version?: number }>
+> = {
   "prime-factorization-exponents": { previousSkillId: "factors-multiples" },
   "prime-factorization-value": { previousSkillId: "factors-multiples" },
   "compatible-number-estimate": {},
+  "divisibility-rule-check": {},
+  // 3: "1 of the numbers is" when the count is 1.
+  "prime-composite-sort": { version: 3 },
 };
 const metadata = (
   id: string,
@@ -48,19 +62,23 @@ const metadata = (
   difficultyOffset: number,
   choice: boolean,
   description: string,
-): TemplateMetadata => ({
-  id,
-  version: id in reprintsFromV1 ? 2 : 1,
-  ...(id in reprintsFromV1 ? { reprintsFrom: 1, ...reprintsFromV1[id] } : {}),
-  title,
-  skillId,
-  gradeBand,
-  difficultyOffset,
-  ...(choice
-    ? { requiredResponseCapability: "single-choice-v1" as const }
-    : {}),
-  description,
-});
+): TemplateMetadata => {
+  const reprint = reprintsFromV1[id];
+  const { version: wording, ...previous } = reprint ?? {};
+  return {
+    id,
+    version: wording ?? (reprint ? 2 : 1),
+    ...(reprint ? { reprintsFrom: 1 as const, ...previous } : {}),
+    title,
+    skillId,
+    gradeBand,
+    difficultyOffset,
+    ...(choice
+      ? { requiredResponseCapability: "single-choice-v1" as const }
+      : {}),
+    description,
+  };
+};
 
 export const k8StateNumberTemplates: readonly TemplateMetadata[] = [
   metadata(
@@ -831,7 +849,7 @@ function decimalMoneyChange(r: Random): Built {
     const thing = pick(r, THINGS)[0];
     return {
       variant,
-      prompt: `${name} pays for a ${thing} with ${numberArticle(bill / 100)} ${bill / 100}-dollar bill and gets ${dl(bill - price)} dollars in change. How many dollars did the ${thing} cost? ${unit}`,
+      prompt: `${name} pays for ${withArticle(thing)} with ${numberArticle(bill / 100)} ${bill / 100}-dollar bill and gets ${dl(bill - price)} dollars in change. How many dollars did the ${thing} cost? ${unit}`,
       answer: dl(price),
       responseLabel: label,
       hint: `The price and the change together make the amount paid. To find the missing price, take the change away from the ${bill / 100} dollars paid.`,
@@ -1065,7 +1083,7 @@ const U = {
   gal: { one: "gallon", many: "gallons" },
 } satisfies Record<string, Unit>;
 type UnitKey = keyof typeof U;
-const article = (w: string) => (/^[aeiou]/i.test(w) ? "An" : "A");
+const article = (w: string) => numberArticle(w, true);
 const nameOf = (u: UnitKey, n: number) => `${n === 1 ? U[u].one : U[u].many}`;
 const withUnit = (n: number, u: UnitKey) => `${commas(n)} ${nameOf(u, n)}`;
 
@@ -1949,6 +1967,15 @@ export function k8StateNumberCase(templateId: string, seed: string) {
   const build = builders[templateId];
   if (!meta || !build) throw new Error(`Unknown template ${templateId}`);
   const r = random(meta.id, seed);
+  const version = generatingVersion();
+  const onesDigit =
+    templateId === "divisibility-rule-check" && version !== 1
+      ? chooseAxes(templateId, seed, divisibilityOnesAxes).ones
+      : "rules";
+  const primeAsk =
+    templateId === "prime-composite-sort" && version !== 1
+      ? chooseAxes(templateId, seed, primeCountAxes).ask
+      : "which";
   const axes = isSweepId(templateId)
     ? (sweepChoose(templateId, seed) as Readonly<Record<string, string>>)
     : undefined;
@@ -1956,10 +1983,14 @@ export function k8StateNumberCase(templateId: string, seed: string) {
     let draft: Built;
     try {
       draft =
-        templateId === "compatible-number-estimate" &&
-        axes?.bounds === "between"
-          ? betweenEstimate(r)
-          : build(r);
+        onesDigit === "ones-2-5-10"
+          ? missingOnesDigit(r)
+          : primeAsk === "count-composite"
+            ? countComposites(r)
+            : templateId === "compatible-number-estimate" &&
+                axes?.bounds === "between"
+              ? betweenEstimate(r)
+              : build(r);
     } catch (error) {
       if (error instanceof Error && error.message.startsWith("Need three"))
         continue;
@@ -1974,10 +2005,33 @@ export function k8StateNumberCase(templateId: string, seed: string) {
       if (told) draft = { ...draft, prompt: told };
     }
     if (leaks(draft)) continue;
-    const problem = toProblem(meta, seed, r, draft);
-    const variant = axes
-      ? recordedSweepVariant(templateId, draft.variant, axes)
-      : undefined;
+    let problem = toProblem(meta, seed, r, draft);
+    const fresh =
+      draft.variant === "missing-ones-2-5-10" ||
+      draft.variant === "count-composite";
+    if (fresh) {
+      problem = {
+        ...problem,
+        public: {
+          ...problem.public,
+          id: createHash("sha256")
+            .update(JSON.stringify([meta.id, 2, seed]))
+            .digest("hex"),
+        },
+        variant: {
+          id: draft.variant,
+          axes:
+            draft.variant === "missing-ones-2-5-10"
+              ? { ones: "ones-2-5-10" }
+              : { ask: "count-composite" },
+        },
+      };
+    }
+    const variant = fresh
+      ? problem.variant
+      : axes
+        ? recordedSweepVariant(templateId, draft.variant, axes)
+        : undefined;
     return {
       variant: draft.variant,
       problem: variant ? { ...problem, variant } : problem,

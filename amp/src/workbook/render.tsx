@@ -10,10 +10,12 @@ import {
   printFigureCss,
   printTokens,
   publicationCss,
+  sharedOptionBank,
 } from "../content/print-exercise";
 import type { Lesson } from "../content/lessons";
 import type { GeneratedProblem } from "../math/contracts";
 import { figureChoiceName } from "../math/figure-choice";
+import { draftChoices } from "../math/multi-part-choice";
 import { answerText } from "../math/selection-response";
 import { Figure } from "../web/Figure";
 import {
@@ -77,7 +79,9 @@ export const pageGeometry: Record<
   },
 };
 
-const sectionCopy: Record<SectionKind, { title: string; note: string }> = {
+/** Each section's printed heading and note: the worksheet pages' samples
+ * (library/search-page.tsx) name them the same way. */
+export const sectionCopy: Record<SectionKind, { title: string; note: string }> = {
   "warm-up": { title: "Warm-up", note: "Quick problems to start." },
   lesson: { title: "Today's idea", note: "Read the card, then try these." },
   practice: { title: "Practice", note: "Show your work in the space." },
@@ -90,6 +94,7 @@ const sectionCopy: Record<SectionKind, { title: string; note: string }> = {
 
 /** Responses answered in a box; the others are marked on the problem. */
 const boxed = (problem: GeneratedProblem) =>
+  problem.public.response.kind === "unit-square-marking" ||
   problem.public.response.kind === "number" ||
   problem.public.response.kind === "fraction" ||
   problem.public.response.kind === "choice";
@@ -114,7 +119,12 @@ function longestFormula(problem: GeneratedProblem): number {
 }
 /** Worked steps, tables and long formulas need the full width of the page. */
 const fullWidth = (problem: GeneratedProblem) =>
+  problem.public.response.kind === "equal-addends" ||
+  problem.public.response.kind === "counter-builder" ||
+  problem.public.response.kind === "peg-board" ||
+  problem.public.response.kind === "shape-composer" ||
   problem.public.response.kind === "structured-work" ||
+  problem.public.response.kind === "trend-line-fit" ||
   (problem.public.response.kind === "multi-part-choice" &&
     (problem.public.response.layout === "table" ||
       problem.public.response.blanks.length >= 4)) ||
@@ -166,6 +176,19 @@ function keyAnswer(problem: GeneratedProblem): string {
   }
   if (r.kind === "figure-choice")
     return `${figureChoiceName(r, problem.answer)}. ${text}`;
+  // A shared option bank prints lettered: each blank names its letter too.
+  const bank = r.kind === "multi-part-choice" ? sharedOptionBank(r) : null;
+  if (r.kind === "multi-part-choice" && bank) {
+    const chosen = draftChoices(r, problem.answer);
+    return r.blanks
+      .map((b) => {
+        const i = bank.findIndex((o) => o.id === chosen[b.id]);
+        return i >= 0
+          ? `${b.label}: ${letters[i]}. ${bank[i]!.label}`
+          : `${b.label}: —`;
+      })
+      .join("; ");
+  }
   return text;
 }
 
@@ -678,6 +701,8 @@ export function workbookHtml(
   // so stored workbooks of every version print the same way.
   const firstName = options.learnerName?.trim().split(/\s+/)[0] ?? "";
   const title = firstName ? `Workbook for ${firstName}` : "Workbook";
+  // The skills it is held to (compose.ts `WorkbookChoices.skills`), by name.
+  const held = (spec.choices?.skills ?? []).map(options.skillTitle);
   const numbered: {
     n: number;
     kind: SectionKind;
@@ -738,6 +763,12 @@ export function workbookHtml(
       <div className="wb-mast-main">
         <div className="wb-name">
           <h1 className="wb-name-text">{title}</h1>
+          {/* A workbook held to skills says which, on its first page. */}
+          {held.length > 0 && (
+            <p className="wb-mast-skills" data-held-skills="">
+              {held.join(" · ")}
+            </p>
+          )}
           <p className="wb-mast-date">{dateLabel(spec.date)}</p>
           {!firstName && (
             <p className="wb-name-write">
@@ -1148,6 +1179,7 @@ body{margin:0}
 .wb-mark{width:0.42in;height:0.3in;fill:none;stroke:currentColor;stroke-width:34;stroke-linecap:round}
 .wb-brand-name{font-size:19pt;line-height:1;font-weight:700}
 .wb .wb-mast-date{margin:0;font-size:calc(var(--body) * 1.05);color:var(--muted)}
+.wb .wb-mast-skills{margin:1px 0 2px;font-size:calc(var(--body) * 1.15);font-weight:700;line-height:1.25}
 .wb-mast-main{display:flex;justify-content:space-between;align-items:flex-end;gap:0.3in;padding:0.14in 0 0.12in}
 .wb-name{margin:0;display:flex;flex-direction:column;gap:3px;flex:1 1 auto;min-width:0}
 .wb .wb-name-write{margin:8px 0 0;display:flex;align-items:baseline;gap:10px}
@@ -1214,6 +1246,17 @@ body{margin:0}
 .wb-row>.wb-item:only-child .print-parts--grid>li{display:grid;grid-template-columns:fit-content(42%) minmax(0,1fr);column-gap:16px;align-items:baseline}
 .wb-row>.wb-item:only-child .print-part-label{margin:0}
 .wb-row>.wb-item:only-child .print-part-options--4{grid-template-columns:repeat(4,max-content)}
+/* Set by the layout script when typeset options or statements are wider than their column. */
+.wb .print-part-options--wrap{display:flex;flex-wrap:wrap}
+.wb .print-work-bank ol.print-work-bank-one{columns:1}
+/* A shared option bank: the options once, lettered, then a box per blank. */
+.wb-item .print-bank{margin:6px 0 4px;padding-left:24px;line-height:1.45}
+.wb-item .print-bank>li{margin:0 0 3px;padding-left:2px}
+.wb-item .print-bank>li::marker{font-weight:700}
+.wb-item .print-parts--letters{list-style:none;display:flex;flex-wrap:wrap;gap:8px 20px;margin:8px 0 2px;padding:0}
+.wb-item .print-parts--letters>li{display:flex;align-items:center;gap:7px;margin:0}
+.wb-item .print-parts--letters .print-part-label{display:inline;margin:0;white-space:nowrap}
+.print-letter-box{flex:none;display:inline-grid;place-items:center;width:var(--answer-h);height:var(--answer-h);border:1.4px solid var(--ink);border-radius:calc(var(--radius) * 0.6);box-sizing:border-box;font-weight:700}
 .wb-item:has(.print-work) .figure{max-height:1.8in}
 /* Shown work is written in its table; extra room comes only from the page. */
 .wb-item:has(.print-work,.print-work-order) .wb-work{min-height:var(--wb-grow,0px);margin-top:0}

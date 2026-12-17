@@ -10,7 +10,8 @@ export const receiptFields = {
   licenseTerm: "License start and end dates",
   amountPaid: "Amount paid",
   paymentMethod: "Payment method",
-  learnerName: "Learner name entered by the parent",
+  // The key predates the label; private program files name it.
+  learnerName: "Student name",
 } as const;
 const fields = Object.keys(receiptFields) as [
   keyof typeof receiptFields,
@@ -49,19 +50,18 @@ export type ReimbursementProgram = z.infer<
   typeof reimbursementProgramsSchema
 >[number];
 // WinAnsi (Helvetica) printable repertoire, checked against the font in tests. Reject unsupported names before
-// generating a document rather than silently changing a child's name.
+// storing them rather than silently changing a child's name.
+const printable = /^[\x20-\x7e\xa0-\xff€‚ƒ„…†‡ˆ‰Š‹Œ‘’“”•–—˜™š›œŸŽž]*$/u;
+/** The student's name as billing data for one payment: saved once, printed
+ * on every receipt for it. */
+export const studentNameSchema = z
+  .string()
+  .transform((value) => value.normalize("NFC").trim())
+  .pipe(z.string().min(1).max(120).regex(printable));
 export const receiptRequestSchema = z
   .object({
-    learnerName: z
-      .string()
-      .transform((value) => value.normalize("NFC").trim())
-      .pipe(
-        z
-          .string()
-          .max(120)
-          .regex(/^[\x20-\x7e\xa0-\xff€‚ƒ„…†‡ˆ‰Š‹Œ‘’“”•–—˜™š›œŸŽž]*$/u),
-      )
-      .optional(),
+    /** Ignored: sent by clients from before the name was stored. */
+    learnerName: z.string().max(400).optional(),
     programId: z
       .string()
       .regex(/^[a-z0-9-]{1,80}$/)

@@ -1,0 +1,5805 @@
+{
+  "id": "dot-plot-mad--sd",
+  "title": "How much do the waits vary?",
+  "skill": "variability",
+  "teaches": [
+    "dot-plot-iqr",
+    "typical-value-choice"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          0,
+          -1.6,
+          8,
+          3.7
+        ],
+        "points": {
+          "p0": [
+            1,
+            0.6
+          ],
+          "p1": [
+            2,
+            0.6
+          ],
+          "p2": [
+            3,
+            0.6
+          ],
+          "p3": [
+            4,
+            0.6
+          ],
+          "p4": [
+            4,
+            1.25
+          ],
+          "p5": [
+            5,
+            0.6
+          ],
+          "p6": [
+            6,
+            0.6
+          ],
+          "p7": [
+            7,
+            0.6
+          ],
+          "meana": [
+            4,
+            0.1
+          ],
+          "meanb": [
+            4,
+            2.6
+          ],
+          "mlp": [
+            4,
+            3.15
+          ],
+          "unitsp": [
+            4,
+            -1.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              0,
+              8
+            ],
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "d0",
+            "dot": "p0",
+            "r": 14,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "d1",
+            "dot": "p1",
+            "r": 14,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "d2",
+            "dot": "p2",
+            "r": 14,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "d3",
+            "dot": "p3",
+            "r": 14,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "d4",
+            "dot": "p4",
+            "r": 14,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "d5",
+            "dot": "p5",
+            "r": 14,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "d6",
+            "dot": "p6",
+            "r": 14,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "d7",
+            "dot": "p7",
+            "r": 14,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "mean",
+            "seg": [
+              "meana",
+              "meanb"
+            ],
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "avl",
+            "label": "\\text{average }4",
+            "at": "mlp",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "ml",
+            "label": "\\text{mean }4",
+            "at": "mlp",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "units",
+            "label": "\\text{loading time (seconds)}",
+            "at": "unitsp",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A game's loading time is four seconds on average. Does that tell you how long you will wait?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How much do the waits vary?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "mean",
+                "avl"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "text",
+              "text": "Average load: 4 seconds.",
+              "at": "average"
+            },
+            {
+              "do": "text",
+              "text": "Is that how long you will wait?",
+              "at": "Does"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A player times eight loads with a stopwatch, to the nearest second: one, two, three, four, four, five, six, seven seconds.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "8 loads, to the nearest second",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "d0",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "d1",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "d2",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "d3",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "d4",
+              "at": "four",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "d5",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "d6",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "d7",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each dot is one wait: one observation. Eight dots, eight observations.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{1 dot}=\\text{1 observation}",
+              "at": "observation",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "d7"
+              ],
+              "at": "Eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This average is called the mean: the total divided by the count.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear",
+              "at": "mean"
+            },
+            {
+              "do": "hide",
+              "target": "avl",
+              "at": "mean"
+            },
+            {
+              "do": "show",
+              "target": "ml",
+              "at": "mean"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{mean}=\\frac{\\text{total}}{\\text{count}}",
+              "at": "total",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To add, pair the waits: one and seven, two and six, three and five, four and four. Each pair makes eight, so the total is thirty-two seconds.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "write",
+              "tex": "1+7\\qquad 2+6",
+              "at": "one",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "3+5\\qquad 4+4",
+              "at": "three",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d7"
+              ],
+              "at": "one",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d6"
+              ],
+              "at": "two",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d2",
+                "d5"
+              ],
+              "at": "three",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "d4"
+              ],
+              "at": "four",
+              "until": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "d7"
+              ],
+              "at": "Each"
+            },
+            {
+              "do": "write",
+              "tex": "8+8+8+8=32",
+              "at": "Each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty-two divided by eight is four. The mean is four seconds.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{mean}=32\\div8=\\cg{4}",
+              "at": "Thirty-two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mean",
+                "ml"
+              ],
+              "at": "mean"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each pair sits evenly around four, so the dots balance there. The shape is symmetric.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "d7"
+              ],
+              "at": "pair",
+              "until": "symmetric"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mean",
+                "ml"
+              ],
+              "at": "balance"
+            },
+            {
+              "do": "text",
+              "text": "Symmetric: each side mirrors the other.",
+              "at": "symmetric"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The mean, four, is the center: the balance point. But the waits run from one to seven seconds, so we also need the spread: how far the waits sit from the center.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "center"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mean",
+                "ml"
+              ],
+              "at": "center",
+              "until": "But"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{center}=\\text{mean}=\\cg{4}\\text{ s}",
+              "at": "center",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "d0",
+              "at": "one",
+              "until": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "d7",
+              "at": "seven",
+              "until": "spread"
+            },
+            {
+              "do": "text",
+              "text": "Spread: how far the values sit from the center.",
+              "at": "spread"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -2,
+          8.6,
+          8.8
+        ],
+        "points": {
+          "p0": [
+            1,
+            0.6
+          ],
+          "p1": [
+            2,
+            0.6
+          ],
+          "p2": [
+            3,
+            0.6
+          ],
+          "p3": [
+            4,
+            0.6
+          ],
+          "p4": [
+            4,
+            1.25
+          ],
+          "p5": [
+            5,
+            0.6
+          ],
+          "p6": [
+            6,
+            0.6
+          ],
+          "p7": [
+            7,
+            0.6
+          ],
+          "meana": [
+            4,
+            0.1
+          ],
+          "meanb": [
+            4,
+            7.7
+          ],
+          "mlp": [
+            4,
+            8.3
+          ],
+          "unitsp": [
+            4,
+            -1.45
+          ],
+          "s0a": [
+            4,
+            7.0
+          ],
+          "s0b": [
+            1,
+            7.0
+          ],
+          "n0p": [
+            0.44999999999999996,
+            7.0
+          ],
+          "s1a": [
+            4,
+            6.2
+          ],
+          "s1b": [
+            2,
+            6.2
+          ],
+          "n1p": [
+            1.45,
+            6.2
+          ],
+          "s2a": [
+            4,
+            5.4
+          ],
+          "s2b": [
+            3,
+            5.4
+          ],
+          "n2p": [
+            2.45,
+            5.4
+          ],
+          "s3a": [
+            4,
+            4.6
+          ],
+          "s3b": [
+            4,
+            4.6
+          ],
+          "n3p": [
+            4.55,
+            4.6
+          ],
+          "s4a": [
+            4,
+            3.8
+          ],
+          "s4b": [
+            4,
+            3.8
+          ],
+          "n4p": [
+            4.55,
+            3.8
+          ],
+          "s5a": [
+            4,
+            3.0
+          ],
+          "s5b": [
+            5,
+            3.0
+          ],
+          "n5p": [
+            5.55,
+            3.0
+          ],
+          "s6a": [
+            4,
+            2.2
+          ],
+          "s6b": [
+            6,
+            2.2
+          ],
+          "n6p": [
+            6.55,
+            2.2
+          ],
+          "s7a": [
+            4,
+            1.4
+          ],
+          "s7b": [
+            7,
+            1.4
+          ],
+          "n7p": [
+            7.55,
+            1.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              0,
+              8
+            ],
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "mean",
+            "seg": [
+              "meana",
+              "meanb"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ml",
+            "label": "\\text{mean }4",
+            "at": "mlp",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "units",
+            "label": "\\text{seconds}",
+            "at": "unitsp",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "s0",
+            "seg": [
+              "s0a",
+              "s0b"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "n0",
+            "label": "3",
+            "at": "n0p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "s1",
+            "seg": [
+              "s1a",
+              "s1b"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "n1",
+            "label": "2",
+            "at": "n1p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "s2",
+            "seg": [
+              "s2a",
+              "s2b"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "n2",
+            "label": "1",
+            "at": "n2p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "n3",
+            "label": "0",
+            "at": "n3p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "n4",
+            "label": "0",
+            "at": "n4p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "s5",
+            "seg": [
+              "s5a",
+              "s5b"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "n5",
+            "label": "1",
+            "at": "n5p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "s6",
+            "seg": [
+              "s6a",
+              "s6b"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "n6",
+            "label": "2",
+            "at": "n6p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "s7",
+            "seg": [
+              "s7a",
+              "s7b"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "n7",
+            "label": "3",
+            "at": "n7p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "d0",
+            "dot": "p0",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "p1",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "p2",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "p3",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d4",
+            "dot": "p4",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d5",
+            "dot": "p5",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d6",
+            "dot": "p6",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d7",
+            "dot": "p7",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Measure each wait's distance from the mean. Pull the dots apart into rows; none moves left or right.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Distance from the mean"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mean",
+                "ml"
+              ],
+              "at": "mean",
+              "until": "Pull"
+            },
+            {
+              "do": "move",
+              "points": {
+                "p0": [
+                  1,
+                  7.0
+                ],
+                "p1": [
+                  2,
+                  6.2
+                ],
+                "p2": [
+                  3,
+                  5.4
+                ],
+                "p3": [
+                  4,
+                  4.6
+                ],
+                "p4": [
+                  4,
+                  3.8
+                ],
+                "p5": [
+                  5,
+                  3.0
+                ],
+                "p6": [
+                  6,
+                  2.2
+                ],
+                "p7": [
+                  7,
+                  1.4
+                ]
+              },
+              "at": "rows",
+              "dur": 1.4
+            },
+            {
+              "do": "text",
+              "text": "Each dot keeps its value; only its row changes.",
+              "at": "none"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw each distance as a strip. The one-second wait is three seconds below four. The seven-second wait is three seconds above.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "s0",
+                "n0"
+              ],
+              "at": "one-second"
+            },
+            {
+              "do": "write",
+              "tex": "1-4=\\cb{-3}",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s7",
+                "n7"
+              ],
+              "at": "seven-second"
+            },
+            {
+              "do": "write",
+              "tex": "7-4=\\cw{3}",
+              "at": "three",
+              "nth": 2,
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "With their signs, the differences below the mean add to negative six, the two fours add zero, and those above add to six. All eight add to zero. They always do: that is what makes the mean the balance point.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "s1",
+                "s2",
+                "s5",
+                "s6"
+              ],
+              "at": "With"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s0",
+                "s1",
+                "s2"
+              ],
+              "at": "below",
+              "until": "fours"
+            },
+            {
+              "do": "clear",
+              "at": "below"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{-3-2-1}=\\cb{-6}",
+              "at": "below",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "d4"
+              ],
+              "at": "fours",
+              "until": "above"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s5",
+                "s6",
+                "s7"
+              ],
+              "at": "above",
+              "until": "All"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{1+2+3}=\\cw{6}",
+              "at": "above",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{-6}+0+0+\\cw{6}=0",
+              "at": "All",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mean",
+                "ml"
+              ],
+              "at": "balance"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But the waits do vary. So keep only the distance: how far, not which way. The bars mean absolute value: a distance, never negative.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "s0",
+                "s1",
+                "s2",
+                "s5",
+                "s6",
+                "s7"
+              ],
+              "at": "vary",
+              "until": "distance"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s0",
+                "s7",
+                "n0",
+                "n7"
+              ],
+              "at": "distance"
+            },
+            {
+              "do": "clear",
+              "at": "bars"
+            },
+            {
+              "do": "write",
+              "tex": "|1-4|=3\\qquad|7-4|=3",
+              "at": "bars",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Absolute value: never negative.",
+              "at": "absolute"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s0",
+                "n0",
+                "s7",
+                "n7"
+              ],
+              "at": "absolute"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each wait's distance from the mean, the length of its strip, is its absolute deviation: three, two, one, zero, zero, one, two, three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "s0",
+                "s1",
+                "s2",
+                "s5",
+                "s6",
+                "s7"
+              ],
+              "at": "length",
+              "until": "deviation"
+            },
+            {
+              "do": "clear",
+              "at": "deviation"
+            },
+            {
+              "do": "text",
+              "text": "Absolute deviation: distance from the mean.",
+              "at": "deviation"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n1",
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6"
+              ],
+              "at": "deviation"
+            },
+            {
+              "do": "write",
+              "tex": "3,\\ 2,\\ 1,\\ 0,\\ 0,\\ 1,\\ 2,\\ 3",
+              "at": "three",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s0",
+                "n0"
+              ],
+              "at": "three",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "n1"
+              ],
+              "at": "two",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s2",
+                "n2"
+              ],
+              "at": "one",
+              "until": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "n3"
+              ],
+              "at": "zero",
+              "until": "zero",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d4",
+                "n4"
+              ],
+              "at": "zero",
+              "nth": 2,
+              "until": "one",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s5",
+                "n5"
+              ],
+              "at": "one",
+              "nth": 2,
+              "until": "two",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s6",
+                "n6"
+              ],
+              "at": "two",
+              "nth": 2,
+              "until": "three",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s7",
+                "n7"
+              ],
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two fours are zero from the mean, but they are still two of the eight waits, so they count.",
+          "pause": 2.79,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "d4",
+                "n3",
+                "n4"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "text",
+              "text": "8 waits, 8 distances: two of them are 0.",
+              "at": "zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -0.6,
+          -2.2,
+          12.6,
+          7.1
+        ],
+        "points": {
+          "n0p": [
+            10.0,
+            6.57
+          ],
+          "s0a": [
+            2,
+            6.4
+          ],
+          "s0b": [
+            5,
+            6.4
+          ],
+          "s0c": [
+            5,
+            6.74
+          ],
+          "s0d": [
+            2,
+            6.74
+          ],
+          "n1p": [
+            10.0,
+            5.83
+          ],
+          "s1a": [
+            3,
+            5.66
+          ],
+          "s1b": [
+            5,
+            5.66
+          ],
+          "s1c": [
+            5,
+            6.0
+          ],
+          "s1d": [
+            3,
+            6.0
+          ],
+          "n2p": [
+            10.0,
+            5.09
+          ],
+          "s2a": [
+            4,
+            4.92
+          ],
+          "s2b": [
+            5,
+            4.92
+          ],
+          "s2c": [
+            5,
+            5.26
+          ],
+          "s2d": [
+            4,
+            5.26
+          ],
+          "n3p": [
+            10.0,
+            4.35
+          ],
+          "n4p": [
+            10.0,
+            3.61
+          ],
+          "n5p": [
+            10.0,
+            2.87
+          ],
+          "s5a": [
+            5,
+            2.7
+          ],
+          "s5b": [
+            6,
+            2.7
+          ],
+          "s5c": [
+            6,
+            3.04
+          ],
+          "s5d": [
+            5,
+            3.04
+          ],
+          "n6p": [
+            10.0,
+            2.13
+          ],
+          "s6a": [
+            5,
+            1.96
+          ],
+          "s6b": [
+            7,
+            1.96
+          ],
+          "s6c": [
+            7,
+            2.3
+          ],
+          "s6d": [
+            5,
+            2.3
+          ],
+          "n7p": [
+            10.0,
+            1.39
+          ],
+          "s7a": [
+            5,
+            1.22
+          ],
+          "s7b": [
+            8,
+            1.22
+          ],
+          "s7c": [
+            8,
+            1.56
+          ],
+          "s7d": [
+            5,
+            1.56
+          ],
+          "cut1a": [
+            1.5,
+            0.15000000000000002
+          ],
+          "cut1b": [
+            1.5,
+            0.5900000000000001
+          ],
+          "cut2a": [
+            3.0,
+            0.15000000000000002
+          ],
+          "cut2b": [
+            3.0,
+            0.5900000000000001
+          ],
+          "cut3a": [
+            4.5,
+            0.15000000000000002
+          ],
+          "cut3b": [
+            4.5,
+            0.5900000000000001
+          ],
+          "cut4a": [
+            6.0,
+            0.15000000000000002
+          ],
+          "cut4b": [
+            6.0,
+            0.5900000000000001
+          ],
+          "cut5a": [
+            7.5,
+            0.15000000000000002
+          ],
+          "cut5b": [
+            7.5,
+            0.5900000000000001
+          ],
+          "cut6a": [
+            9.0,
+            0.15000000000000002
+          ],
+          "cut6b": [
+            9.0,
+            0.5900000000000001
+          ],
+          "cut7a": [
+            10.5,
+            0.15000000000000002
+          ],
+          "cut7b": [
+            10.5,
+            0.5900000000000001
+          ],
+          "e0a": [
+            0.0,
+            0.2
+          ],
+          "e0b": [
+            1.5,
+            0.2
+          ],
+          "e0c": [
+            1.5,
+            0.54
+          ],
+          "e0d": [
+            0.0,
+            0.54
+          ],
+          "e1a": [
+            1.5,
+            0.2
+          ],
+          "e1b": [
+            3.0,
+            0.2
+          ],
+          "e1c": [
+            3.0,
+            0.54
+          ],
+          "e1d": [
+            1.5,
+            0.54
+          ],
+          "e2a": [
+            3.0,
+            0.2
+          ],
+          "e2b": [
+            4.5,
+            0.2
+          ],
+          "e2c": [
+            4.5,
+            0.54
+          ],
+          "e2d": [
+            3.0,
+            0.54
+          ],
+          "e3a": [
+            4.5,
+            0.2
+          ],
+          "e3b": [
+            6.0,
+            0.2
+          ],
+          "e3c": [
+            6.0,
+            0.54
+          ],
+          "e3d": [
+            4.5,
+            0.54
+          ],
+          "e4a": [
+            6.0,
+            0.2
+          ],
+          "e4b": [
+            7.5,
+            0.2
+          ],
+          "e4c": [
+            7.5,
+            0.54
+          ],
+          "e4d": [
+            6.0,
+            0.54
+          ],
+          "e5a": [
+            7.5,
+            0.2
+          ],
+          "e5b": [
+            9.0,
+            0.2
+          ],
+          "e5c": [
+            9.0,
+            0.54
+          ],
+          "e5d": [
+            7.5,
+            0.54
+          ],
+          "e6a": [
+            9.0,
+            0.2
+          ],
+          "e6b": [
+            10.5,
+            0.2
+          ],
+          "e6c": [
+            10.5,
+            0.54
+          ],
+          "e6d": [
+            9.0,
+            0.54
+          ],
+          "e7a": [
+            10.5,
+            0.2
+          ],
+          "e7b": [
+            12.0,
+            0.2
+          ],
+          "e7c": [
+            12.0,
+            0.54
+          ],
+          "e7d": [
+            10.5,
+            0.54
+          ],
+          "totp": [
+            6,
+            1.55
+          ],
+          "unitsp": [
+            6,
+            -1.05
+          ],
+          "eqa": [
+            0,
+            0.54
+          ],
+          "eqb": [
+            1.5,
+            0.54
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              0,
+              12
+            ],
+            "step": 1,
+            "every": 1,
+            "size": "m"
+          },
+          {
+            "id": "units",
+            "label": "\\text{seconds}",
+            "at": "unitsp",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "n0",
+            "label": "3",
+            "at": "n0p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "s0",
+            "poly": [
+              "s0a",
+              "s0b",
+              "s0c",
+              "s0d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "n1",
+            "label": "2",
+            "at": "n1p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "s1",
+            "poly": [
+              "s1a",
+              "s1b",
+              "s1c",
+              "s1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "1",
+            "at": "n2p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "s2",
+            "poly": [
+              "s2a",
+              "s2b",
+              "s2c",
+              "s2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "0",
+            "at": "n3p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "n4",
+            "label": "0",
+            "at": "n4p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "n5",
+            "label": "1",
+            "at": "n5p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "s5",
+            "poly": [
+              "s5a",
+              "s5b",
+              "s5c",
+              "s5d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "n6",
+            "label": "2",
+            "at": "n6p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "s6",
+            "poly": [
+              "s6a",
+              "s6b",
+              "s6c",
+              "s6d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "n7",
+            "label": "3",
+            "at": "n7p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "s7",
+            "poly": [
+              "s7a",
+              "s7b",
+              "s7c",
+              "s7d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "cut1",
+            "seg": [
+              "cut1a",
+              "cut1b"
+            ],
+            "ink": "paper",
+            "w": 5
+          },
+          {
+            "id": "cut2",
+            "seg": [
+              "cut2a",
+              "cut2b"
+            ],
+            "ink": "paper",
+            "w": 5
+          },
+          {
+            "id": "cut3",
+            "seg": [
+              "cut3a",
+              "cut3b"
+            ],
+            "ink": "paper",
+            "w": 5
+          },
+          {
+            "id": "cut4",
+            "seg": [
+              "cut4a",
+              "cut4b"
+            ],
+            "ink": "paper",
+            "w": 5
+          },
+          {
+            "id": "cut5",
+            "seg": [
+              "cut5a",
+              "cut5b"
+            ],
+            "ink": "paper",
+            "w": 5
+          },
+          {
+            "id": "cut6",
+            "seg": [
+              "cut6a",
+              "cut6b"
+            ],
+            "ink": "paper",
+            "w": 5
+          },
+          {
+            "id": "cut7",
+            "seg": [
+              "cut7a",
+              "cut7b"
+            ],
+            "ink": "paper",
+            "w": 5
+          },
+          {
+            "id": "e0",
+            "poly": [
+              "e0a",
+              "e0b",
+              "e0c",
+              "e0d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "solid": true
+          },
+          {
+            "id": "e1",
+            "poly": [
+              "e1a",
+              "e1b",
+              "e1c",
+              "e1d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "solid": true
+          },
+          {
+            "id": "e2",
+            "poly": [
+              "e2a",
+              "e2b",
+              "e2c",
+              "e2d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "solid": true
+          },
+          {
+            "id": "e3",
+            "poly": [
+              "e3a",
+              "e3b",
+              "e3c",
+              "e3d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "solid": true
+          },
+          {
+            "id": "e4",
+            "poly": [
+              "e4a",
+              "e4b",
+              "e4c",
+              "e4d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "solid": true
+          },
+          {
+            "id": "e5",
+            "poly": [
+              "e5a",
+              "e5b",
+              "e5c",
+              "e5d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "solid": true
+          },
+          {
+            "id": "e6",
+            "poly": [
+              "e6a",
+              "e6b",
+              "e6c",
+              "e6d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "solid": true
+          },
+          {
+            "id": "e7",
+            "poly": [
+              "e7a",
+              "e7b",
+              "e7c",
+              "e7d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "solid": true
+          },
+          {
+            "id": "tot",
+            "label": "12\\text{ seconds in all}",
+            "at": "totp",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "each",
+            "dim": [
+              "eqa",
+              "eqb"
+            ],
+            "side": "n",
+            "tex": "1.5",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To average the distances, first add them. A distance has no direction, so turn every strip the same way.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Average the distances"
+            },
+            {
+              "do": "text",
+              "text": "Average distance = total distance ÷ 8.",
+              "at": "average"
+            },
+            {
+              "do": "move",
+              "points": {
+                "s0a": [
+                  5,
+                  6.4
+                ],
+                "s0b": [
+                  8,
+                  6.4
+                ],
+                "s0c": [
+                  8,
+                  6.74
+                ],
+                "s0d": [
+                  5,
+                  6.74
+                ],
+                "s1a": [
+                  5,
+                  5.66
+                ],
+                "s1b": [
+                  7,
+                  5.66
+                ],
+                "s1c": [
+                  7,
+                  6.0
+                ],
+                "s1d": [
+                  5,
+                  6.0
+                ],
+                "s2a": [
+                  5,
+                  4.92
+                ],
+                "s2b": [
+                  6,
+                  4.92
+                ],
+                "s2c": [
+                  6,
+                  5.26
+                ],
+                "s2d": [
+                  5,
+                  5.26
+                ],
+                "s5a": [
+                  5,
+                  2.7
+                ],
+                "s5b": [
+                  6,
+                  2.7
+                ],
+                "s5c": [
+                  6,
+                  3.04
+                ],
+                "s5d": [
+                  5,
+                  3.04
+                ],
+                "s6a": [
+                  5,
+                  1.96
+                ],
+                "s6b": [
+                  7,
+                  1.96
+                ],
+                "s6c": [
+                  7,
+                  2.3
+                ],
+                "s6d": [
+                  5,
+                  2.3
+                ],
+                "s7a": [
+                  5,
+                  1.22
+                ],
+                "s7b": [
+                  8,
+                  1.22
+                ],
+                "s7c": [
+                  8,
+                  1.56
+                ],
+                "s7d": [
+                  5,
+                  1.56
+                ]
+              },
+              "at": "turn",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay them end to end along a ruler: three, two, one, then one, two, three.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "axis",
+                "units"
+              ],
+              "at": "ruler"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "n0",
+                "n1",
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6",
+                "n7"
+              ],
+              "at": "Lay"
+            },
+            {
+              "do": "move",
+              "points": {
+                "s0a": [
+                  0,
+                  0.2
+                ],
+                "s0b": [
+                  3,
+                  0.2
+                ],
+                "s0c": [
+                  3,
+                  0.54
+                ],
+                "s0d": [
+                  0,
+                  0.54
+                ]
+              },
+              "at": "three",
+              "dur": 0.9
+            },
+            {
+              "do": "move",
+              "points": {
+                "s1a": [
+                  3,
+                  0.2
+                ],
+                "s1b": [
+                  5,
+                  0.2
+                ],
+                "s1c": [
+                  5,
+                  0.54
+                ],
+                "s1d": [
+                  3,
+                  0.54
+                ]
+              },
+              "at": "two",
+              "dur": 0.9
+            },
+            {
+              "do": "move",
+              "points": {
+                "s2a": [
+                  5,
+                  0.2
+                ],
+                "s2b": [
+                  6,
+                  0.2
+                ],
+                "s2c": [
+                  6,
+                  0.54
+                ],
+                "s2d": [
+                  5,
+                  0.54
+                ]
+              },
+              "at": "one",
+              "dur": 0.9
+            },
+            {
+              "do": "move",
+              "points": {
+                "s5a": [
+                  6,
+                  0.2
+                ],
+                "s5b": [
+                  7,
+                  0.2
+                ],
+                "s5c": [
+                  7,
+                  0.54
+                ],
+                "s5d": [
+                  6,
+                  0.54
+                ]
+              },
+              "at": "one",
+              "dur": 0.9,
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "s6a": [
+                  7,
+                  0.2
+                ],
+                "s6b": [
+                  9,
+                  0.2
+                ],
+                "s6c": [
+                  9,
+                  0.54
+                ],
+                "s6d": [
+                  7,
+                  0.54
+                ]
+              },
+              "at": "two",
+              "dur": 0.9,
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "s7a": [
+                  9,
+                  0.2
+                ],
+                "s7b": [
+                  12,
+                  0.2
+                ],
+                "s7c": [
+                  12,
+                  0.54
+                ],
+                "s7d": [
+                  9,
+                  0.54
+                ]
+              },
+              "at": "three",
+              "dur": 0.9,
+              "nth": 2
+            },
+            {
+              "do": "view",
+              "to": [
+                -0.6,
+                -2.2,
+                12.6,
+                3.0
+              ],
+              "at": "three",
+              "nth": 2,
+              "dur": 1.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "n0p": [
+                  10.0,
+                  1.2
+                ],
+                "n1p": [
+                  10.0,
+                  1.2
+                ],
+                "n2p": [
+                  10.0,
+                  1.2
+                ],
+                "n3p": [
+                  10.0,
+                  1.2
+                ],
+                "n4p": [
+                  10.0,
+                  1.2
+                ],
+                "n5p": [
+                  10.0,
+                  1.2
+                ],
+                "n6p": [
+                  10.0,
+                  1.2
+                ],
+                "n7p": [
+                  10.0,
+                  1.2
+                ]
+              },
+              "at": "three",
+              "nth": 2,
+              "dur": 0.05
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Together they reach twelve seconds. The zeros add no length.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3+2+1+1+2+3=12",
+              "at": "reach"
+            },
+            {
+              "do": "show",
+              "target": "tot",
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s0",
+                "s1",
+                "s2",
+                "s5",
+                "s6",
+                "s7"
+              ],
+              "at": "Together",
+              "until": "zeros"
+            },
+            {
+              "do": "text",
+              "text": "The two zeros add 0.",
+              "at": "zeros"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Share the twelve seconds equally among all eight waits: cut eight equal pieces.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "cut1",
+                "cut2",
+                "cut3",
+                "cut4",
+                "cut5",
+                "cut6",
+                "cut7"
+              ],
+              "at": "cut"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "s0",
+                "s1",
+                "s2",
+                "s5",
+                "s6",
+                "s7"
+              ],
+              "at": "pieces"
+            },
+            {
+              "do": "show",
+              "target": [
+                "e0",
+                "e1",
+                "e2",
+                "e3",
+                "e4",
+                "e5",
+                "e6",
+                "e7"
+              ],
+              "at": "pieces"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "cut1",
+                "cut2",
+                "cut3",
+                "cut4",
+                "cut5",
+                "cut6",
+                "cut7"
+              ],
+              "at": "pieces"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve divided by eight: each piece is one and a half seconds long.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "write",
+              "tex": "12\\div8=1.5",
+              "at": "Twelve"
+            },
+            {
+              "do": "highlight",
+              "target": "e0",
+              "at": "piece"
+            },
+            {
+              "do": "show",
+              "target": "each",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is the mean absolute deviation, or MAD: the average distance from the mean.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Mean absolute deviation (MAD)",
+              "meaning": "The average distance of the values from their mean.",
+              "at": "mean"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e0",
+                "e1",
+                "e2",
+                "e3",
+                "e4",
+                "e5",
+                "e6",
+                "e7"
+              ],
+              "at": "average"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read the name backwards and it is the recipe: deviations from the mean, made absolute, then their mean.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "text",
+              "text": "Deviations → Absolute → Mean",
+              "at": "recipe"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On average, a wait is one and a half seconds from the mean of four.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "e0",
+                "e1",
+                "e2",
+                "e3",
+                "e4",
+                "e5",
+                "e6",
+                "e7"
+              ],
+              "at": "average"
+            },
+            {
+              "do": "answer",
+              "tex": "\\mathrm{MAD}=1.5\\text{ seconds}",
+              "at": "one"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -1.6,
+          8,
+          3.9
+        ],
+        "points": {
+          "p0": [
+            1,
+            0.6
+          ],
+          "p1": [
+            2,
+            0.6
+          ],
+          "p2": [
+            3,
+            0.6
+          ],
+          "p3": [
+            4,
+            0.6
+          ],
+          "p4": [
+            4,
+            1.25
+          ],
+          "p5": [
+            5,
+            0.6
+          ],
+          "p6": [
+            6,
+            0.6
+          ],
+          "p7": [
+            7,
+            0.6
+          ],
+          "q1a": [
+            2.5,
+            0.05
+          ],
+          "q1b": [
+            2.5,
+            2.85
+          ],
+          "q3a": [
+            5.5,
+            0.05
+          ],
+          "q3b": [
+            5.5,
+            2.85
+          ],
+          "ba": [
+            2.5,
+            2.05
+          ],
+          "bb": [
+            5.5,
+            2.05
+          ],
+          "bc": [
+            5.5,
+            2.55
+          ],
+          "bd": [
+            2.5,
+            2.55
+          ],
+          "q1p": [
+            2.5,
+            3.35
+          ],
+          "q3p": [
+            5.5,
+            3.35
+          ],
+          "unitsp": [
+            4,
+            -1.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              0,
+              8
+            ],
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "units",
+            "label": "\\text{loading time (seconds)}",
+            "at": "unitsp",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "q1",
+            "seg": [
+              "q1a",
+              "q1b"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "q3",
+            "seg": [
+              "q3a",
+              "q3b"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "band",
+            "poly": [
+              "ba",
+              "bb",
+              "bc",
+              "bd"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "q1l",
+            "label": "Q_1=2.5",
+            "at": "q1p",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "q3l",
+            "label": "Q_3=5.5",
+            "at": "q3p",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "d0",
+            "dot": "p0",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "p1",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "p2",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "p3",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d4",
+            "dot": "p4",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d5",
+            "dot": "p5",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d6",
+            "dot": "p6",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d7",
+            "dot": "p7",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "b0",
+            "dot": "p0",
+            "r": 14,
+            "ink": "blue"
+          },
+          {
+            "id": "b1",
+            "dot": "p1",
+            "r": 14,
+            "ink": "blue"
+          },
+          {
+            "id": "b2",
+            "dot": "p2",
+            "r": 14,
+            "ink": "blue"
+          },
+          {
+            "id": "b3",
+            "dot": "p3",
+            "r": 14,
+            "ink": "blue"
+          },
+          {
+            "id": "u4",
+            "dot": "p4",
+            "r": 14,
+            "ink": "warm"
+          },
+          {
+            "id": "u5",
+            "dot": "p5",
+            "r": 14,
+            "ink": "warm"
+          },
+          {
+            "id": "u6",
+            "dot": "p6",
+            "r": 14,
+            "ink": "warm"
+          },
+          {
+            "id": "u7",
+            "dot": "p7",
+            "r": 14,
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "MAD uses every wait. A second measure of spread uses only the middle of the ordered list.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The middle half"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "d7"
+              ],
+              "at": "every",
+              "until": "second"
+            },
+            {
+              "do": "write",
+              "tex": "1,\\ 2,\\ 3,\\ 4,\\ 4,\\ 5,\\ 6,\\ 7",
+              "at": "ordered",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The median is the middle of the ordered list. With eight values, it is halfway between the fourth and the fifth: four and four, so four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "d7"
+              ],
+              "at": "middle",
+              "until": "With"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "d4"
+              ],
+              "at": "fourth"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{median}=\\frac{4+4}{2}=4\\text{ s}",
+              "at": "halfway"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The median splits the list into a lower half of four values and an upper half of four. Each four counts as its own value, one in each half.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "d4"
+              ],
+              "at": "median",
+              "until": "lower"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b0",
+                "b1",
+                "b2",
+                "b3"
+              ],
+              "at": "lower"
+            },
+            {
+              "do": "show",
+              "target": [
+                "u4",
+                "u5",
+                "u6",
+                "u7"
+              ],
+              "at": "upper"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b3",
+                "u4"
+              ],
+              "at": "Each"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{1,\\ 2,\\ 3,\\ 4}\\quad\\big|\\quad\\cw{4,\\ 5,\\ 6,\\ 7}",
+              "at": "lower",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first quartile, Q one, is the median of the lower half: halfway between two and three, two and a half.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "b0",
+                "b1",
+                "b2",
+                "b3"
+              ],
+              "at": "lower",
+              "until": "halfway"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "b2"
+              ],
+              "at": "halfway"
+            },
+            {
+              "do": "clear",
+              "at": "halfway"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{Q_1}=\\frac{2+3}{2}=2.5\\text{ s}",
+              "at": "halfway",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "q1",
+                "q1l"
+              ],
+              "at": "half",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The third quartile, Q three, is the median of the upper half: halfway between five and six, five and a half.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "u5",
+                "u6"
+              ],
+              "at": "halfway"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{Q_3}=\\frac{5+6}{2}=5.5\\text{ s}",
+              "at": "halfway",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "q3",
+                "q3l"
+              ],
+              "at": "half",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two waits lie below Q one: a quarter of the eight. Two lie above Q three: another quarter. That is why they are called quartiles. The four between are the middle half.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "b0",
+                "b1"
+              ],
+              "at": "below",
+              "until": "above"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u6",
+                "u7"
+              ],
+              "at": "above",
+              "until": "four"
+            },
+            {
+              "do": "text",
+              "text": "Quartiles mark off quarters.",
+              "at": "quartiles"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b2",
+                "b3",
+                "u4",
+                "u5"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "band",
+              "at": "middle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The interquartile range, IQR, is the width of that middle half: Q three minus Q one. Five and a half minus two and a half is three seconds.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "band",
+              "at": "width"
+            },
+            {
+              "do": "clear",
+              "at": "width"
+            },
+            {
+              "do": "write",
+              "tex": "\\cv{\\mathrm{IQR}}=\\cw{Q_3}-\\cb{Q_1}",
+              "at": "width",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q3",
+                "q3l"
+              ],
+              "at": "three",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q1",
+                "q1l"
+              ],
+              "at": "one",
+              "until": "Five"
+            },
+            {
+              "do": "answer",
+              "tex": "5.5-2.5=3\\text{ seconds}",
+              "at": "Five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q3l"
+              ],
+              "at": "Five",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q1l"
+              ],
+              "at": "two",
+              "until": "seconds"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "MAD and IQR answer different questions, so their numbers differ. MAD: how far a wait is from the mean, on average. IQR: how wide the middle half is.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "MAD",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "MAD $=1.5$ s: average distance from the mean.",
+              "at": "MAD",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "d7"
+              ],
+              "at": "far",
+              "until": "IQR",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "IQR $=3$ s: width of the middle half.",
+              "at": "IQR",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "band",
+              "at": "wide"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          4,
+          -1.6,
+          12,
+          3.9
+        ],
+        "points": {
+          "p0": [
+            5,
+            0.6
+          ],
+          "p1": [
+            6,
+            0.6
+          ],
+          "p2": [
+            7,
+            0.6
+          ],
+          "p3": [
+            8,
+            0.6
+          ],
+          "p4": [
+            8,
+            1.25
+          ],
+          "p5": [
+            9,
+            0.6
+          ],
+          "p6": [
+            9,
+            1.25
+          ],
+          "p7": [
+            10,
+            0.6
+          ],
+          "p8": [
+            11,
+            0.6
+          ],
+          "q1a": [
+            6.5,
+            0.05
+          ],
+          "q1b": [
+            6.5,
+            2.85
+          ],
+          "q3a": [
+            9.5,
+            0.05
+          ],
+          "q3b": [
+            9.5,
+            2.85
+          ],
+          "ba": [
+            6.5,
+            2.05
+          ],
+          "bb": [
+            9.5,
+            2.05
+          ],
+          "bc": [
+            9.5,
+            2.55
+          ],
+          "bd": [
+            6.5,
+            2.55
+          ],
+          "q1p": [
+            6.5,
+            3.35
+          ],
+          "q3p": [
+            9.5,
+            3.35
+          ],
+          "unitsp": [
+            8,
+            -1.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              4,
+              12
+            ],
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "units",
+            "label": "\\text{sleep (hours)}",
+            "at": "unitsp",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "q1",
+            "seg": [
+              "q1a",
+              "q1b"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "q3",
+            "seg": [
+              "q3a",
+              "q3b"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "band",
+            "poly": [
+              "ba",
+              "bb",
+              "bc",
+              "bd"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "q1l",
+            "label": "Q_1=6.5",
+            "at": "q1p",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "q3l",
+            "label": "Q_3=9.5",
+            "at": "q3p",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "d0",
+            "dot": "p0",
+            "r": 14,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "d1",
+            "dot": "p1",
+            "r": 14,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "d2",
+            "dot": "p2",
+            "r": 14,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "d3",
+            "dot": "p3",
+            "r": 14,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "d4",
+            "dot": "p4",
+            "r": 14,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "d5",
+            "dot": "p5",
+            "r": 14,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "d6",
+            "dot": "p6",
+            "r": 14,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "d7",
+            "dot": "p7",
+            "r": 14,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "d8",
+            "dot": "p8",
+            "r": 14,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "med",
+            "dot": "p4",
+            "r": 14,
+            "ink": "gold"
+          },
+          {
+            "id": "b0",
+            "dot": "p0",
+            "r": 14,
+            "ink": "blue"
+          },
+          {
+            "id": "b1",
+            "dot": "p1",
+            "r": 14,
+            "ink": "blue"
+          },
+          {
+            "id": "b2",
+            "dot": "p2",
+            "r": 14,
+            "ink": "blue"
+          },
+          {
+            "id": "b3",
+            "dot": "p3",
+            "r": 14,
+            "ink": "blue"
+          },
+          {
+            "id": "u5",
+            "dot": "p5",
+            "r": 14,
+            "ink": "warm"
+          },
+          {
+            "id": "u6",
+            "dot": "p6",
+            "r": 14,
+            "ink": "warm"
+          },
+          {
+            "id": "u7",
+            "dot": "p7",
+            "r": 14,
+            "ink": "warm"
+          },
+          {
+            "id": "u8",
+            "dot": "p8",
+            "r": 14,
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now an odd count: nine students report last night's sleep, in whole hours.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "An odd count"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "d7",
+                "d8"
+              ],
+              "at": "Nine"
+            },
+            {
+              "do": "text",
+              "text": "9 students, sleep in whole hours",
+              "at": "sleep"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine values have one middle value, the fifth, with four below it and four above. The median is eight hours.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "5,\\ 6,\\ 7,\\ 8,\\ \\cg{8},\\ 9,\\ 9,\\ 10,\\ 11",
+              "at": "Nine",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "med",
+              "at": "fifth"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "at": "below",
+              "until": "above"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d5",
+                "d6",
+                "d7",
+                "d8"
+              ],
+              "at": "above",
+              "until": "median"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{median}=8\\text{ h}",
+              "at": "median"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cross out the middle value, the fifth: it belongs to neither half. Split what is left in two. The lower half is five, six, seven, eight. That eight is the fourth value, not the median, so it stays. The upper half is nine, nine, ten, eleven.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cb{5,\\ 6,\\ 7,\\ 8}\\ \\big|\\ \\cancel{\\cg{8}}\\ \\big|\\ \\cw{9,\\ 9,\\ 10,\\ 11}",
+              "at": "Cross",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "med",
+              "at": "middle",
+              "until": "Split"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d5",
+                "d6",
+                "d7",
+                "d8"
+              ],
+              "at": "Split",
+              "until": "lower"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b0",
+                "b1",
+                "b2"
+              ],
+              "at": "lower"
+            },
+            {
+              "do": "show",
+              "target": "b3",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "b3",
+              "at": "eight",
+              "nth": 2,
+              "until": "upper"
+            },
+            {
+              "do": "show",
+              "target": [
+                "u5",
+                "u6",
+                "u7",
+                "u8"
+              ],
+              "at": "upper"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Q one is halfway between six and seven: six and a half. Q three is halfway between nine and ten: nine and a half.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "b2"
+              ],
+              "at": "halfway",
+              "until": "Q",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{Q_1}=\\frac{6+7}{2}=6.5\\text{ h}",
+              "at": "halfway",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "q1",
+                "q1l"
+              ],
+              "at": "six",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u6",
+                "u7"
+              ],
+              "at": "halfway",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{Q_3}=\\frac{9+10}{2}=9.5\\text{ h}",
+              "at": "halfway",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "q3",
+                "q3l"
+              ],
+              "at": "nine",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the IQR is nine and a half minus six and a half: three hours.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "band",
+              "at": "IQR"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cv{\\mathrm{IQR}}=9.5-6.5=3\\text{ hours}",
+              "at": "minus"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -0.6,
+          -1.45,
+          10.4,
+          2.75
+        ],
+        "points": {
+          "p0": [
+            1,
+            0.32
+          ],
+          "p1": [
+            2,
+            0.32
+          ],
+          "p2": [
+            3,
+            0.32
+          ],
+          "p3": [
+            4,
+            0.32
+          ],
+          "p4": [
+            4,
+            0.66
+          ],
+          "p5": [
+            5,
+            0.32
+          ],
+          "p6": [
+            6,
+            0.32
+          ],
+          "p7": [
+            7,
+            0.32
+          ],
+          "meana": [
+            4,
+            0.1
+          ],
+          "meanb": [
+            4,
+            2.0
+          ],
+          "mlp": [
+            4,
+            2.35
+          ],
+          "l31p": [
+            7,
+            0.85
+          ],
+          "unitsp": [
+            4.9,
+            -0.85
+          ],
+          "ra": [
+            8.5,
+            0.32
+          ],
+          "rb": [
+            10.1,
+            0.32
+          ],
+          "l31zp": [
+            9.3,
+            0.85
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              0,
+              32
+            ],
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "units",
+            "label": "\\text{loading time (seconds)}",
+            "at": "unitsp",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true,
+            "pin": true
+          },
+          {
+            "id": "mean",
+            "seg": [
+              "meana",
+              "meanb"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ml",
+            "label": "\\text{mean }4",
+            "at": "mlp",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "ml7",
+            "label": "\\text{mean }7",
+            "at": "mlp",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "d0",
+            "dot": "p0",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "p1",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "p2",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "p3",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d4",
+            "dot": "p4",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d5",
+            "dot": "p5",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d6",
+            "dot": "p6",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d7",
+            "dot": "p7",
+            "r": 14,
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "far",
+            "vector": [
+              "ra",
+              "rb"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "l31",
+            "label": "31",
+            "at": "l31p",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "l31z",
+            "label": "31",
+            "at": "l31zp",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now suppose one load had stalled instead: the seven-second wait becomes thirty-one seconds.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "One very long wait"
+            },
+            {
+              "do": "highlight",
+              "target": "d7",
+              "at": "seven-second",
+              "until": "becomes"
+            },
+            {
+              "do": "move",
+              "points": {
+                "p7": [
+                  31,
+                  0.32
+                ],
+                "l31p": [
+                  31,
+                  0.85
+                ]
+              },
+              "at": "becomes",
+              "dur": 1.6
+            },
+            {
+              "do": "view",
+              "to": [
+                -1.2,
+                -1.45,
+                33.2,
+                2.75
+              ],
+              "at": "becomes",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "l31",
+              "at": "thirty-one"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{one wait: }7\\to\\cw{31}\\text{ s}",
+              "at": "becomes",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Before working it out: where do you think the mean lands now?",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "mean",
+                "ml"
+              ],
+              "at": "mean"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take away seven and add thirty-one: the total grows from thirty-two to fifty-six. Fifty-six divided by eight is seven: the mean moves from four to seven.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "32-7+31=56",
+              "at": "total",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{mean}=56\\div8=\\cg{7}",
+              "at": "divided"
+            },
+            {
+              "do": "move",
+              "points": {
+                "meana": [
+                  7,
+                  0.1
+                ],
+                "meanb": [
+                  7,
+                  2.0
+                ],
+                "mlp": [
+                  7,
+                  2.35
+                ]
+              },
+              "at": "moves",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": "ml",
+              "at": "moves"
+            },
+            {
+              "do": "show",
+              "target": "ml7",
+              "at": "moves"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the mean says seven seconds. But seven of the eight waits were shorter than that.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "d7",
+                "l31"
+              ],
+              "at": "says",
+              "dur": 0.3
+            },
+            {
+              "do": "view",
+              "to": [
+                -0.6,
+                -1.45,
+                10.4,
+                2.75
+              ],
+              "at": "says",
+              "dur": 1.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "far",
+                "l31z"
+              ],
+              "at": "seconds"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mean",
+                "ml7"
+              ],
+              "at": "mean",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "text",
+              "text": "7 of the 8 waits are shorter than the mean.",
+              "at": "shorter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Most waits cluster from one to six seconds; one sits far to the right. That long tail makes the shape skewed right, and thirty-one is an outlier.",
+          "pause": 2.77,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6"
+              ],
+              "at": "cluster",
+              "until": "far"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "far",
+                "l31z"
+              ],
+              "at": "six",
+              "dur": 0.3
+            },
+            {
+              "do": "view",
+              "to": [
+                -1.2,
+                -1.45,
+                33.2,
+                2.75
+              ],
+              "at": "six",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "d7",
+                "l31"
+              ],
+              "at": "far"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d7",
+                "l31"
+              ],
+              "at": "right"
+            },
+            {
+              "do": "clear",
+              "at": "skewed"
+            },
+            {
+              "do": "text",
+              "text": "Skewed right: a long tail to the right.",
+              "at": "skewed"
+            },
+            {
+              "do": "term",
+              "word": "Outlier",
+              "meaning": "A value far from the rest of the data.",
+              "at": "outlier"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -1.2,
+          -1.6,
+          34.6,
+          10.6
+        ],
+        "points": {
+          "p0": [
+            1,
+            0.32
+          ],
+          "p1": [
+            2,
+            0.32
+          ],
+          "p2": [
+            3,
+            0.32
+          ],
+          "p3": [
+            4,
+            0.32
+          ],
+          "p4": [
+            4,
+            0.66
+          ],
+          "p5": [
+            5,
+            0.32
+          ],
+          "p6": [
+            6,
+            0.32
+          ],
+          "p7": [
+            31,
+            0.32
+          ],
+          "meana": [
+            7,
+            0.1
+          ],
+          "meanb": [
+            7,
+            9.0
+          ],
+          "mlp": [
+            7,
+            9.45
+          ],
+          "unitsp": [
+            16,
+            -1.1
+          ],
+          "s0a": [
+            7,
+            8.6
+          ],
+          "s0b": [
+            1,
+            8.6
+          ],
+          "n0p": [
+            8.3,
+            8.6
+          ],
+          "s1a": [
+            7,
+            7.6
+          ],
+          "s1b": [
+            2,
+            7.6
+          ],
+          "n1p": [
+            8.3,
+            7.6
+          ],
+          "s2a": [
+            7,
+            6.6
+          ],
+          "s2b": [
+            3,
+            6.6
+          ],
+          "n2p": [
+            8.3,
+            6.6
+          ],
+          "s3a": [
+            7,
+            5.6
+          ],
+          "s3b": [
+            4,
+            5.6
+          ],
+          "n3p": [
+            8.3,
+            5.6
+          ],
+          "s4a": [
+            7,
+            4.6
+          ],
+          "s4b": [
+            4,
+            4.6
+          ],
+          "n4p": [
+            8.3,
+            4.6
+          ],
+          "s5a": [
+            7,
+            3.6
+          ],
+          "s5b": [
+            5,
+            3.6
+          ],
+          "n5p": [
+            8.3,
+            3.6
+          ],
+          "s6a": [
+            7,
+            2.6
+          ],
+          "s6b": [
+            6,
+            2.6
+          ],
+          "n6p": [
+            8.3,
+            2.6
+          ],
+          "s7a": [
+            7,
+            1.6
+          ],
+          "s7b": [
+            31,
+            1.6
+          ],
+          "n7p": [
+            33.4,
+            1.6
+          ],
+          "j0a": [
+            13,
+            0.35
+          ],
+          "j0b": [
+            13,
+            0.65
+          ],
+          "j1a": [
+            18,
+            0.35
+          ],
+          "j1b": [
+            18,
+            0.65
+          ],
+          "j2a": [
+            22,
+            0.35
+          ],
+          "j2b": [
+            22,
+            0.65
+          ],
+          "j3a": [
+            25,
+            0.35
+          ],
+          "j3b": [
+            25,
+            0.65
+          ],
+          "j4a": [
+            28,
+            0.35
+          ],
+          "j4b": [
+            28,
+            0.65
+          ],
+          "j5a": [
+            30,
+            0.35
+          ],
+          "j5b": [
+            30,
+            0.65
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              0,
+              32
+            ],
+            "step": 1,
+            "every": 4,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "units",
+            "label": "\\text{seconds}",
+            "at": "unitsp",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "mean",
+            "seg": [
+              "meana",
+              "meanb"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ml7",
+            "label": "\\text{mean }7",
+            "at": "mlp",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "s0",
+            "seg": [
+              "s0a",
+              "s0b"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "n0",
+            "label": "6",
+            "at": "n0p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "s1",
+            "seg": [
+              "s1a",
+              "s1b"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "n1",
+            "label": "5",
+            "at": "n1p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "s2",
+            "seg": [
+              "s2a",
+              "s2b"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "n2",
+            "label": "4",
+            "at": "n2p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "s3",
+            "seg": [
+              "s3a",
+              "s3b"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "n3p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "s4",
+            "seg": [
+              "s4a",
+              "s4b"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "n4",
+            "label": "3",
+            "at": "n4p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "s5",
+            "seg": [
+              "s5a",
+              "s5b"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "n5",
+            "label": "2",
+            "at": "n5p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "s6",
+            "seg": [
+              "s6a",
+              "s6b"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "n6",
+            "label": "1",
+            "at": "n6p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "s7",
+            "seg": [
+              "s7a",
+              "s7b"
+            ],
+            "ink": "warm",
+            "w": 11
+          },
+          {
+            "id": "n7",
+            "label": "24",
+            "at": "n7p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "j0",
+            "seg": [
+              "j0a",
+              "j0b"
+            ],
+            "ink": "paper",
+            "w": 5
+          },
+          {
+            "id": "j1",
+            "seg": [
+              "j1a",
+              "j1b"
+            ],
+            "ink": "paper",
+            "w": 5
+          },
+          {
+            "id": "j2",
+            "seg": [
+              "j2a",
+              "j2b"
+            ],
+            "ink": "paper",
+            "w": 5
+          },
+          {
+            "id": "j3",
+            "seg": [
+              "j3a",
+              "j3b"
+            ],
+            "ink": "paper",
+            "w": 5
+          },
+          {
+            "id": "j4",
+            "seg": [
+              "j4a",
+              "j4b"
+            ],
+            "ink": "paper",
+            "w": 5
+          },
+          {
+            "id": "j5",
+            "seg": [
+              "j5a",
+              "j5b"
+            ],
+            "ink": "paper",
+            "w": 5
+          },
+          {
+            "id": "d0",
+            "dot": "p0",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "p1",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "p2",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "p3",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d4",
+            "dot": "p4",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d5",
+            "dot": "p5",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d6",
+            "dot": "p6",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d7",
+            "dot": "p7",
+            "r": 14,
+            "ink": "warm",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now measure every distance again, from the new mean, seven.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "MAD with the long wait"
+            },
+            {
+              "do": "move",
+              "points": {
+                "p0": [
+                  1,
+                  8.6
+                ],
+                "p1": [
+                  2,
+                  7.6
+                ],
+                "p2": [
+                  3,
+                  6.6
+                ],
+                "p3": [
+                  4,
+                  5.6
+                ],
+                "p4": [
+                  4,
+                  4.6
+                ],
+                "p5": [
+                  5,
+                  3.6
+                ],
+                "p6": [
+                  6,
+                  2.6
+                ],
+                "p7": [
+                  31,
+                  1.6
+                ]
+              },
+              "at": "measure",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "s0",
+                "s1",
+                "s2",
+                "s3",
+                "s4",
+                "s5",
+                "s6",
+                "s7"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "text",
+              "text": "Distances from the new mean, 7.",
+              "at": "distance"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six, five, four, three, three, two, one, and twenty-four seconds.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "n0"
+              ],
+              "at": "Six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n1"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n2"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n3"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n4"
+              ],
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "n5"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n6"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n7"
+              ],
+              "at": "twenty-four"
+            },
+            {
+              "do": "write",
+              "tex": "6,\\ 5,\\ 4,\\ 3,\\ 3,\\ 2,\\ 1,\\ 24",
+              "at": "Six",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s7",
+                "n7"
+              ],
+              "at": "twenty-four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay the seven short distances end to end: six, five, four, three, three, two, one. They reach exactly as far as the one long distance: twenty-four seconds.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "s0a": [
+                  7,
+                  0.5
+                ],
+                "s0b": [
+                  13,
+                  0.5
+                ]
+              },
+              "at": "six",
+              "dur": 0.8
+            },
+            {
+              "do": "hide",
+              "target": "n0",
+              "at": "six"
+            },
+            {
+              "do": "move",
+              "points": {
+                "s1a": [
+                  13,
+                  0.5
+                ],
+                "s1b": [
+                  18,
+                  0.5
+                ]
+              },
+              "at": "five",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "j0",
+              "at": "five"
+            },
+            {
+              "do": "hide",
+              "target": "n1",
+              "at": "five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "s2a": [
+                  18,
+                  0.5
+                ],
+                "s2b": [
+                  22,
+                  0.5
+                ]
+              },
+              "at": "four",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "j1",
+              "at": "four"
+            },
+            {
+              "do": "hide",
+              "target": "n2",
+              "at": "four"
+            },
+            {
+              "do": "move",
+              "points": {
+                "s3a": [
+                  22,
+                  0.5
+                ],
+                "s3b": [
+                  25,
+                  0.5
+                ]
+              },
+              "at": "three",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "j2",
+              "at": "three"
+            },
+            {
+              "do": "hide",
+              "target": "n3",
+              "at": "three"
+            },
+            {
+              "do": "move",
+              "points": {
+                "s4a": [
+                  25,
+                  0.5
+                ],
+                "s4b": [
+                  28,
+                  0.5
+                ]
+              },
+              "at": "three",
+              "dur": 0.8,
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "j3",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "n4",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "s5a": [
+                  28,
+                  0.5
+                ],
+                "s5b": [
+                  30,
+                  0.5
+                ]
+              },
+              "at": "two",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "j4",
+              "at": "two"
+            },
+            {
+              "do": "hide",
+              "target": "n5",
+              "at": "two"
+            },
+            {
+              "do": "move",
+              "points": {
+                "s6a": [
+                  30,
+                  0.5
+                ],
+                "s6b": [
+                  31,
+                  0.5
+                ]
+              },
+              "at": "one",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "j5",
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": "n6",
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "6+5+4+3=18",
+              "at": "three",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "18+3+2+1=\\cw{24}",
+              "at": "exactly",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s7",
+                "n7"
+              ],
+              "at": "twenty-four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s0",
+                "s1",
+                "s2",
+                "s3",
+                "s4",
+                "s5",
+                "s6",
+                "s7"
+              ],
+              "at": "exactly",
+              "until": "twenty-four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty-four below the mean, twenty-four above: they balance. That is why seven is the mean, the balance point.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "s0",
+                "s1",
+                "s2",
+                "s3",
+                "s4",
+                "s5",
+                "s6"
+              ],
+              "at": "below",
+              "until": "above"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s7",
+                "n7"
+              ],
+              "at": "above",
+              "until": "balance"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{below: }\\cb{24}\\quad\\text{above: }\\cw{24}",
+              "at": "Twenty-four",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "mean",
+              "at": "balance"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "All eight distances add to forty-eight. Forty-eight divided by eight is six: the MAD jumps from one and a half seconds to six.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "forty-eight"
+            },
+            {
+              "do": "write",
+              "tex": "24+24=48",
+              "at": "forty-eight",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "\\mathrm{MAD}=48\\div8=6\\text{ seconds}",
+              "at": "divided"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s7",
+                "n7"
+              ],
+              "at": "jumps"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.2,
+          -1.6,
+          33.2,
+          4.5
+        ],
+        "points": {
+          "p0": [
+            1,
+            0.6
+          ],
+          "p1": [
+            2,
+            0.6
+          ],
+          "p2": [
+            3,
+            0.6
+          ],
+          "p3": [
+            4,
+            0.6
+          ],
+          "p4": [
+            4,
+            1.25
+          ],
+          "p5": [
+            5,
+            0.6
+          ],
+          "p6": [
+            6,
+            0.6
+          ],
+          "meana": [
+            7,
+            0.1
+          ],
+          "meanb": [
+            7,
+            3.55
+          ],
+          "mlp": [
+            7,
+            4.15
+          ],
+          "q1a": [
+            2.5,
+            0.05
+          ],
+          "q1b": [
+            2.5,
+            2.85
+          ],
+          "q3a": [
+            5.5,
+            0.05
+          ],
+          "q3b": [
+            5.5,
+            2.85
+          ],
+          "ba": [
+            2.5,
+            2.05
+          ],
+          "bb": [
+            5.5,
+            2.05
+          ],
+          "bc": [
+            5.5,
+            2.55
+          ],
+          "bd": [
+            2.5,
+            2.55
+          ],
+          "q1p": [
+            2.5,
+            3.35
+          ],
+          "q3p": [
+            5.5,
+            3.35
+          ],
+          "ra": [
+            8.25,
+            0.6
+          ],
+          "rb": [
+            9.75,
+            0.6
+          ],
+          "l31p": [
+            31,
+            1.25
+          ],
+          "unitsp": [
+            16,
+            -1.1
+          ],
+          "p7": [
+            31,
+            0.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              0,
+              32
+            ],
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "units",
+            "label": "\\text{loading time (seconds)}",
+            "at": "unitsp",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "mean",
+            "seg": [
+              "meana",
+              "meanb"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ml7",
+            "label": "\\text{mean }7",
+            "at": "mlp",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "q1",
+            "seg": [
+              "q1a",
+              "q1b"
+            ],
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "q3",
+            "seg": [
+              "q3a",
+              "q3b"
+            ],
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "band",
+            "poly": [
+              "ba",
+              "bb",
+              "bc",
+              "bd"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "solid": true
+          },
+          {
+            "id": "q1l",
+            "label": "Q_1=2.5",
+            "at": "q1p",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "q3l",
+            "label": "Q_3=5.5",
+            "at": "q3p",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "far",
+            "vector": [
+              "ra",
+              "rb"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "l31",
+            "label": "31",
+            "at": "l31p",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "d0",
+            "dot": "p0",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "p1",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "p2",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "p3",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d4",
+            "dot": "p4",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d5",
+            "dot": "p5",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d6",
+            "dot": "p6",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "b0",
+            "dot": "p0",
+            "r": 14,
+            "ink": "blue"
+          },
+          {
+            "id": "b1",
+            "dot": "p1",
+            "r": 14,
+            "ink": "blue"
+          },
+          {
+            "id": "b2",
+            "dot": "p2",
+            "r": 14,
+            "ink": "blue"
+          },
+          {
+            "id": "b3",
+            "dot": "p3",
+            "r": 14,
+            "ink": "blue"
+          },
+          {
+            "id": "u4",
+            "dot": "p4",
+            "r": 14,
+            "ink": "warm"
+          },
+          {
+            "id": "u5",
+            "dot": "p5",
+            "r": 14,
+            "ink": "warm"
+          },
+          {
+            "id": "u6",
+            "dot": "p6",
+            "r": 14,
+            "ink": "warm"
+          },
+          {
+            "id": "d7",
+            "dot": "p7",
+            "r": 14,
+            "ink": "warm",
+            "start": true
+          }
+        ],
+        "stretch": true
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Push in on the short waits; the thirty-one is far off to the right. In order, the waits are now one, two, three, four, four, five, six, thirty-one.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What one long wait moved"
+            },
+            {
+              "do": "hide",
+              "target": "d7",
+              "at": "Push",
+              "dur": 0.3
+            },
+            {
+              "do": "view",
+              "to": [
+                0,
+                -1.6,
+                10,
+                4.5
+              ],
+              "at": "Push",
+              "dur": 1.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "l31p": [
+                  9.0,
+                  1.25
+                ],
+                "unitsp": [
+                  5,
+                  -1.1
+                ]
+              },
+              "at": "Push",
+              "dur": 1.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "p7": [
+                  9.6,
+                  0.6
+                ]
+              },
+              "at": "far",
+              "dur": 0.05
+            },
+            {
+              "do": "show",
+              "target": "far",
+              "at": "right"
+            },
+            {
+              "do": "write",
+              "tex": "1,\\ 2,\\ 3,\\ 4,\\ 4,\\ 5,\\ 6,\\ \\cw{31}",
+              "at": "order",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "far",
+                "l31"
+              ],
+              "at": "thirty-one",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6"
+              ],
+              "at": "order",
+              "until": "thirty-one",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "d4"
+              ],
+              "at": "four",
+              "until": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The median is still halfway between the fourth and fifth values: four and four, so four seconds.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "d4"
+              ],
+              "at": "fourth"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{median}=\\frac{4+4}{2}=4\\text{ s}",
+              "at": "halfway"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The lower half is one, two, three, four. The upper half is now four, five, six, thirty-one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "b0",
+                "b1",
+                "b2",
+                "b3"
+              ],
+              "at": "lower"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{1,\\ 2,\\ 3,\\ 4}\\quad\\big|\\quad\\cw{4,\\ 5,\\ 6,\\ 31}",
+              "at": "lower",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "u4",
+                "u5",
+                "u6"
+              ],
+              "at": "upper"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "far",
+                "l31"
+              ],
+              "at": "thirty-one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each quartile uses only the middle pair of its half. Q one: two and three, still two and a half seconds. Q three: five and six, still five and a half seconds.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "b2"
+              ],
+              "at": "two",
+              "until": "five"
+            },
+            {
+              "do": "clear",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{Q_1}=\\frac{2+3}{2}=2.5\\text{ s}",
+              "at": "two",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "q1",
+                "q1l"
+              ],
+              "at": "half",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u5",
+                "u6"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{Q_3}=\\frac{5+6}{2}=5.5\\text{ s}",
+              "at": "five",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "q3",
+                "q3l"
+              ],
+              "at": "half",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty-one is never one of those middle values, so it changes none of them. The IQR is still five and a half minus two and a half: three seconds.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "far",
+                "l31"
+              ],
+              "at": "Thirty-one",
+              "until": "IQR"
+            },
+            {
+              "do": "show",
+              "target": "band",
+              "at": "IQR"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cv{\\mathrm{IQR}}=5.5-2.5=3\\text{ s}",
+              "at": "IQR"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One slow load pulled the mean from four to seven and the MAD from one and a half to six, because they use every value. The median and the IQR use only the middle values, so they held.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "mean",
+                "ml7",
+                "far",
+                "l31"
+              ],
+              "at": "mean",
+              "until": "median"
+            },
+            {
+              "do": "clear",
+              "at": "mean"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{mean: }4\\to7",
+              "at": "mean",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\mathrm{MAD:}\\ 1.5\\to6",
+              "at": "MAD",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{median: }4\\to4",
+              "at": "median",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\mathrm{IQR:}\\ 3\\to3",
+              "at": "IQR",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "band",
+                "q1",
+                "q3",
+                "d3",
+                "d4"
+              ],
+              "at": "middle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So with an outlier or a long tail, describe the data with the median and the IQR, and report the outlier. With a symmetric shape, like the first eight waits, the mean and the MAD work well.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Match the summary to the shape",
+              "at": "outlier"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{long tail: median, IQR}",
+              "at": "outlier",
+              "fresh": true,
+              "id": "r1"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "band",
+                "d3",
+                "d4"
+              ],
+              "at": "median",
+              "until": "report"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "far",
+                "l31"
+              ],
+              "at": "report",
+              "until": "symmetric"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{and report the outlier}",
+              "at": "report",
+              "fresh": true,
+              "id": "r2"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{symmetric: mean, MAD}",
+              "at": "symmetric",
+              "fresh": true,
+              "id": "r3"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So does the average tell you how long you will wait? Not by itself. Here the mean is pulled up by one wait; the median, four seconds, is the typical wait.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "header",
+              "text": "Does the average tell you the wait?",
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Not by itself.}",
+              "at": "Not",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mean",
+                "ml7"
+              ],
+              "at": "pulled",
+              "until": "median"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{with the stall: mean }7\\text{ s}",
+              "at": "pulled",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "d4"
+              ],
+              "at": "median"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{typical wait: median }4\\text{ s}",
+              "at": "typical",
+              "fresh": true,
+              "id": "t1"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The middle half take two and a half to five and a half seconds, and now and then one takes much longer.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{middle half: }2.5\\text{ to }5.5\\text{ s}",
+              "at": "middle",
+              "fresh": true,
+              "id": "t2"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "band",
+                "q1",
+                "q3"
+              ],
+              "at": "middle",
+              "until": "seconds"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q1",
+                "q1l"
+              ],
+              "at": "two",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q3",
+                "q3l"
+              ],
+              "at": "five",
+              "until": "seconds"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "axis",
+                "units",
+                "mean",
+                "ml7",
+                "q1",
+                "q3",
+                "band",
+                "q1l",
+                "q3l",
+                "far",
+                "l31",
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "b0",
+                "b1",
+                "b2",
+                "b3",
+                "u4",
+                "u5",
+                "u6",
+                "d7"
+              ],
+              "at": "seconds"
+            },
+            {
+              "do": "overview",
+              "at": "seconds"
+            },
+            {
+              "do": "recap",
+              "text": "Look at the shape first. A long tail: median and IQR, and report the outlier. Symmetric: mean and MAD.",
+              "marks": [
+                "t1",
+                "t2"
+              ],
+              "at": "seconds"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

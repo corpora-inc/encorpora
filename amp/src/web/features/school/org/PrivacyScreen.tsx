@@ -1,3 +1,4 @@
+import { reportError } from "../../../lib/report-error";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -14,7 +15,7 @@ import { useLoggedError } from "../../../feedback";
 import { Button, buttonClass } from "../../../ui/Button";
 import { CheckboxControl } from "../../../ui/Checkbox";
 import { EmptyState } from "../../../ui/EmptyState";
-import { Loading } from "../../../ui/Loading";
+import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { SearchField } from "../../../ui/SearchField";
 import { Sheet } from "../../../ui/Sheet";
 import { TextField } from "../../../ui/TextField";
@@ -37,6 +38,7 @@ import {
   privacyOptions,
 } from "./org-api";
 import styles from "./Org.module.css";
+import { Form } from "../../../ui/Form";
 
 const COLLECTED = [
   "Each student’s name, grade and class. An email address or school ID only if you add one.",
@@ -61,17 +63,13 @@ function Agreement({
   const session = currentSession();
   const [reading, setReading] = useState(false);
   const [name, setName] = useState("");
-  const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
-  const [errors, setErrors] = useState<{ name?: string; title?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string }>({});
   const [error, setError] = useState("");
   useLoggedError(error);
   const accepted = data.agreement;
   const accept = async () => {
-    const missing = {
-      ...(name.trim() ? {} : { name: "Enter your name." }),
-      ...(title.trim() ? {} : { title: "Enter your title." }),
-    };
+    const missing = name.trim() ? {} : { name: "Enter your name." };
     setErrors(missing);
     if (Object.keys(missing).length) return;
     setBusy(true);
@@ -80,14 +78,14 @@ function Agreement({
       await school.acceptAgreement(session, orgId, {
         version: AGREEMENT_VERSION,
         signerName: name.trim(),
-        signerTitle: title.trim(),
       });
       await refreshSchool(session);
     } catch (failure) {
       setError(
-        failure instanceof AppError
-          ? failure.message
-          : "That didn’t save. Try again.",
+        reportError(failure, {
+          doing: "accept the student data agreement",
+          fallback: "That didn’t save. Try again.",
+        }),
       );
     } finally {
       setBusy(false);
@@ -103,7 +101,8 @@ function Agreement({
       </h2>
       {accepted ? (
         <p className={styles.signed}>
-          Accepted by {accepted.signerName}, {accepted.signerTitle}
+          Accepted by {accepted.signerName}
+          {accepted.signerTitle ? `, ${accepted.signerTitle}` : ""}
           {accepted.signedBy ? `, for ${accepted.signedBy},` : ""} on{" "}
           {formatDay(accepted.acceptedAt.slice(0, 10))}.
         </p>
@@ -125,7 +124,7 @@ function Agreement({
         Read the full agreement
       </Button>
       {!accepted && canAccept && (
-        <form
+        <Form
           className={styles.acceptForm}
           onSubmit={(event) => {
             event.preventDefault();
@@ -140,15 +139,6 @@ function Agreement({
             error={errors.name}
             onChange={(event) => setName(event.target.value)}
           />
-          <TextField
-            label="Your title"
-            autoComplete="organization-title"
-            placeholder="Head of School"
-            maxLength={100}
-            value={title}
-            error={errors.title}
-            onChange={(event) => setTitle(event.target.value)}
-          />
           <FormNote error={error} />
           <Button
             variant="primary"
@@ -158,7 +148,7 @@ function Agreement({
           >
             Accept the agreement
           </Button>
-        </form>
+        </Form>
       )}
       <Sheet
         open={reading}
@@ -201,9 +191,10 @@ function ExportSection({ orgId, orgName }: { orgId: string; orgName: string }) {
             .then((name) => setStatus(`Downloaded ${name}.`))
             .catch((failure) =>
               setError(
-                failure instanceof AppError
-                  ? failure.message
-                  : "The export didn’t download. Try again.",
+                reportError(failure, {
+                  doing: "download the export",
+                  fallback: "The export didn’t download. Try again.",
+                }),
               ),
             )
             .finally(() => setBusy(false));
@@ -481,7 +472,7 @@ export function PrivacyScreen() {
         }
       />
       {privacy.isPending ? (
-        <Loading />
+        <LoadingScreen overlay />
       ) : !data || !org ? (
         <EmptyState
           title="Privacy details didn’t load"

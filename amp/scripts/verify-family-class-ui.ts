@@ -1,13 +1,18 @@
+import { schoolShellReview, classShellJourney } from "./school-shell-review";
 /**
  * Families as classes in real browsers, on the real API in accounts mode and a
  * real database (docs/families.md, steps 3 and 4). Everyone here is synthetic.
  *
- *   1. A family from before families had classes: the parent signs in, `/`
- *      converts the family and lands in its class, with one line about how
- *      the children sign in now. Dismissing it keeps it gone after a reload.
+ *   1. A family whose two children have access: the parent signs in and `/`
+ *      opens the family's Today (`/family/<family>`), each child with "Let …
+ *      practice here", the access they share, and under them one "Practice
+ *      on another device" (the class code, a QR code or a printed card). Its
+ *      People is its parents:
+ *      never a roster, a class code or a co-teacher (a co-teacher belongs to
+ *      a tutoring group).
  *   2. "Let Maya practice here" starts Maya's own session on the parent's
  *      device, straight into practice; signing out hands the device back to
- *      the parent's class.
+ *      the family's Today.
  *   3. On a second device, Theo joins by the class code, his name and three
  *      pictures, and practices.
  *
@@ -21,6 +26,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import pg from "pg";
 import {
   chromium as rawChromium,
+  webkit,
   type Browser,
   type BrowserContext,
   type Page,
@@ -41,6 +47,8 @@ import { PostgresRepository } from "../src/server/repository";
 import { probe, settle, shellRecord, shiftRecorder } from "./app-shell-probe";
 import { migrate } from "./migrate";
 import { assertTestDatabaseTarget } from "./test-database-preflight";
+import { todayTitle } from "./today-title";
+import { openHome } from "./launcher";
 
 const chromium = secureChromium(rawChromium);
 const argument = (name: string) => {
@@ -50,7 +58,7 @@ const argument = (name: string) => {
 const webPort = Number(argument("--port") ?? 4438);
 const apiPort = webPort + 1;
 const origin = `http://127.0.0.1:${webPort}`;
-const committed = "docs/reviews/family-class";
+const committed = process.env.AMP_UI_REVIEW ?? "docs/reviews/family-class";
 const scratch = "artifacts/family-class";
 await mkdir(committed, { recursive: true });
 await mkdir(scratch, { recursive: true });
@@ -83,7 +91,17 @@ console.info = (...args: unknown[]) => {
 };
 const app = buildApp({ repository, authenticate, publicUrl: origin });
 await registerAccountRoutes(app, accounts, authenticate);
-await registerFamilyRoutes(app, { pool: db, authenticate });
+// As production registers them: People asks for the second parent and other
+// families' children, which exist only with approval links configured.
+await registerFamilyRoutes(app, {
+  pool: db,
+  authenticate,
+  approvals: {
+    secret: accounts.config.secret,
+    origin,
+    mail: async () => {},
+  },
+});
 await registerSchoolRoutes(app, {
   pool: db,
   authenticate,
@@ -91,7 +109,8 @@ await registerSchoolRoutes(app, {
 });
 await app.listen({ host: "127.0.0.1", port: apiPort });
 const vite = await createServer({
-  cacheDir: "node_modules/.vite-family-class",
+  // Its own dependency cache, never a shared node_modules.
+  cacheDir: process.env.AMP_VITE_CACHE_DIR ?? "node_modules/.vite-family-class",
   server: {
     host: "127.0.0.1",
     port: webPort,
@@ -107,13 +126,14 @@ const check = (label: string, ok: boolean, detail: unknown = "") => {
 };
 const PASSWORD = "synthetic long fixture passphrase";
 const last: { page: Page | null } = { page: null };
-const CLASS_TODAY = /\/school\/[0-9a-f-]{36}\/classes\/[0-9a-f-]{36}\/today$/;
+/** A family's Today: its own address (docs/architecture/spaces.md). */
+const FAMILY_TODAY = /\/family\/[0-9a-f-]{36}$/;
 
 async function signUp(page: Page, email: string, name: string) {
   const fallback = page.getByRole("button", {
     name: "Use a password instead",
   });
-  const password = page.getByLabel("AMP password");
+  const password = page.getByLabel("Password", { exact: true });
   await Promise.race([
     fallback.waitFor({ timeout: 20_000 }),
     password.waitFor({ timeout: 20_000 }),
@@ -122,7 +142,9 @@ async function signUp(page: Page, email: string, name: string) {
   await page.getByLabel("Email").fill(email);
   await password.fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
-  await page.waitForURL(/\/account\/ready|\/try|\/start|\/school/);
+  await page.waitForURL(/\/account\/ready|\/start|\/school/);
+  if (new URL(page.url()).pathname === "/account/ready")
+    await page.locator('[data-account-ready][aria-busy="false"]').waitFor();
   const session = await (
     await page.context().request.get(`${origin}/api/auth/get-session`)
   ).json();
@@ -132,6 +154,26 @@ async function signUp(page: Page, email: string, name: string) {
     [account.slice(4), name],
   );
   return account;
+}
+/** What the page met lately (failed requests, error responses, console
+ * errors), printed when a step gets stuck. */
+const recent = new WeakMap<Page, string[]>();
+function watchPage(page: Page) {
+  const log: string[] = [];
+  recent.set(page, log);
+  const add = (line: string) => {
+    log.push(line);
+    if (log.length > 30) log.shift();
+  };
+  page.on("requestfailed", (r) => add(`failed ${r.method()} ${r.url()}`));
+  page.on("response", (r) => {
+    if (r.status() >= 400)
+      add(`${r.status()} ${r.request().method()} ${r.url()}`);
+  });
+  page.on("console", (m) => {
+    if (m.type() === "error") add(`console ${m.text().slice(0, 300)}`);
+  });
+  page.on("pageerror", (e) => add(`pageerror ${e.message.slice(0, 300)}`));
 }
 async function heading(page: Page, name: RegExp | string) {
   try {
@@ -143,6 +185,7 @@ async function heading(page: Page, name: RegExp | string) {
   } catch (error) {
     await page.screenshot({ path: `${scratch}/stuck.png` }).catch(() => {});
     console.error(`Stuck waiting for ${name} at ${page.url()}`);
+    console.error((recent.get(page) ?? []).join("\n"));
     throw error;
   }
 }
@@ -188,8 +231,9 @@ async function practicing(page: Page) {
   await page.waitForURL(/\/practice/);
   await page.locator("[data-problem-id]").first().waitFor({ timeout: 30_000 });
 }
-/** A family from before: two children with access, made straight in the
- * database as they were, with no roster rows. */
+/** A family of two children with access: consent, then each child added
+ * as the product adds one (into the family's class), then a purchase's
+ * grant. */
 async function existingFamily(account: string) {
   await db.query(
     "INSERT INTO amp_parent_consents(account_id,policy_version,verification_method,evidence_reference) VALUES($1,'fixture','verified','synthetic')",
@@ -200,11 +244,7 @@ async function existingFamily(account: string) {
     ["Maya", 2016],
     ["Theo", 2018],
   ] as const) {
-    const id = randomUUID();
-    await db.query(
-      "INSERT INTO amp_learners(id,account_id,name,birth_year,created_at) VALUES($1,$2,$3,$4,now()-interval '90 days')",
-      [id, account, name, born],
-    );
+    const { id } = await repository.create(account, name, born);
     await db.query(
       "INSERT INTO amp_grants(id,learner_id,channel,external_order_id,status,starts_at,ends_at) VALUES($1,$2,'stripe',$1,'active',now()-interval '90 days',now()+interval '275 days')",
       [`fixture-${id}`, id],
@@ -219,9 +259,10 @@ async function family(
   width: number,
   theme: "light" | "dark",
 ) {
-  const label = `chromium ${width} ${theme}`;
+  const label = `${browser.browserType().name()} ${width} ${theme}`;
   const context = await newContext(browser, width, theme);
   const page = await context.newPage();
+  watchPage(page);
   page.setDefaultTimeout(30_000);
   last.page = page;
   await page.goto(`${origin}/sign-up`);
@@ -232,54 +273,107 @@ async function family(
   );
   await existingFamily(account);
 
-  // 1. `/` converts the family and opens its class, with one calm line.
-  await page.goto(`${origin}/`);
-  await page.waitForURL(CLASS_TODAY);
-  await heading(page, /^Good (morning|afternoon|evening)/);
-  const notice = page.getByText(
-    /Your children now sign in on their own devices/,
-  );
-  await notice.waitFor();
-  const maya = page.getByRole("button", { name: "Let Maya practice here" });
+  // 1. `/` opens the family's Today.
+  await openHome(page, origin);
+  await page.waitForURL(FAMILY_TODAY);
+  await todayTitle(page);
+  const familyUrl = page.url();
+  const maya = page.getByRole("button", { name: "Practice with Maya" });
   await maya.waitFor();
+  await page.getByRole("button", { name: "Practice with Theo" }).waitFor();
   check(
-    `${label} each child's access is dated`,
-    (await page.getByText(/^Access through /).count()) === 2,
+    `${label} the children's shared access is dated once`,
+    (await page.getByText(/^Both have AMP through /).count()) === 1,
+  );
+  // Day 0 (no answer yet): one quiet button under the children, for them
+  // all; no side panel, no per-child one until they have practiced.
+  check(
+    `${label} another device is one tap away, once`,
+    (await page.locator("[data-family-hero] [data-own-devices='']").count()) ===
+      1 &&
+      (await page.locator("[data-own-devices]").count()) === 1 &&
+      (await page.locator("[data-get-in]").count()) === 0,
   );
   check(
     `${label} the class is named for the parent`,
-    (await page.getByText("Marisol’s class").count()) > 0,
+    (
+      await db.query(
+        "SELECT c.name FROM amp_families f JOIN amp_classes c ON c.id=f.class_id WHERE f.account_id=$1",
+        [account],
+      )
+    ).rows[0]?.name === "Marisol’s class",
   );
-  await measured(page, `${label} class with the line`);
-  await shot(page, "class-notice", width, theme);
-  await page.getByRole("button", { name: "Dismiss" }).click();
-  await notice.waitFor({ state: "detached" });
-  await page.reload();
-  await heading(page, /^Good (morning|afternoon|evening)/);
-  await maya.waitFor();
-  check(`${label} the line stays dismissed`, (await notice.count()) === 0);
-  await measured(page, `${label} class`);
+  await measured(page, `${label} family today`);
   await shot(page, "class", width, theme);
+  await page.reload();
+  await todayTitle(page);
+  await maya.waitFor();
+  await schoolShellReview(page);
+  // Tab by tab, the bar kept. On a phone the open tab may sit under More,
+  // which then wears its name (ui/Tabs.tsx); the shared journey waits for
+  // the open tab itself to be visible, so it walks the wider rows only.
+  if (width >= 768) await classShellJourney(page);
 
-  // The parent invites a co-teacher from the class; "Copy link" stays on the row.
-  await page.getByRole("button", { name: "Invite a co-teacher" }).click();
-  await page.getByLabel("Email").fill("rafael@vega.example");
-  await shot(page, "co-teacher-invite", width, theme);
-  await page.getByRole("button", { name: "Send invitation" }).click();
-  await page.getByText("rafael@vega.example").waitFor();
-  check(
-    `${label} the co-teacher's link is always there`,
-    (await page.getByRole("button", { name: "Copy link" }).count()) === 1,
-  );
-  await measured(page, `${label} class with a co-teacher`);
-  await shot(page, "co-teacher-invited", width, theme);
-  const classUrl = page.url();
+  // Practice on another device: the class code, from Today.
+  await page.goto(familyUrl);
+  await todayTitle(page);
+  await page.locator("[data-own-devices]").click();
+  const devices = page.getByRole("dialog", {
+    name: "Practice on another device",
+    exact: true,
+  });
+  await devices.waitFor();
   const code = (
     await db.query(
       "SELECT c.join_code FROM amp_families f JOIN amp_classes c ON c.id=f.class_id WHERE f.account_id=$1",
       [account],
     )
   ).rows[0].join_code as string;
+  const sheet = page.locator("[data-devices-sheet]");
+  await sheet.waitFor();
+  await page.waitForFunction(
+    (expected) =>
+      (document.querySelector("[data-devices-sheet]")?.textContent ?? "")
+        .replace(/[^A-Z0-9]/gi, "")
+        .includes(expected),
+    code.replace(/[^A-Z0-9]/gi, ""),
+  );
+  check(
+    `${label} opened for them all, the sheet says each child taps their name`,
+    (await page.evaluate(() => history.state?.sheet)) === "devices" &&
+      (await devices
+        .getByText(
+          "Scan it on the other device, or open the link there. Each child taps their name.",
+          { exact: true },
+        )
+        .isVisible()),
+  );
+  await measured(page, `${label} another device`);
+  await shot(page, "own-devices", width, theme);
+  await page.keyboard.press("Escape");
+  await devices.waitFor({ state: "detached" });
+
+  // People is the family's parents, a section of its Settings (its old
+  // address opens Settings): no roster, class code or co-teacher.
+  await page.goto(`${familyUrl}/people`);
+  await heading(page, "Settings");
+  await page.locator("[data-settings-people]").waitFor();
+  for (const name of ["Invite a co-teacher", "Parent links"])
+    check(
+      `${label} a family's People offers no ${name}`,
+      (await page.getByRole("button", { name }).count()) === 0,
+    );
+  check(
+    `${label} a family's People shows no class code`,
+    !(await page.locator("[data-settings-people]").innerText())
+      .replace(/[^A-Z0-9]/gi, "")
+      .includes(code.replace(/[^A-Z0-9]/gi, "")),
+  );
+  await measured(page, `${label} family people`);
+  await shot(page, "people", width, theme);
+  await page.goto(familyUrl);
+  await todayTitle(page);
+  await maya.waitFor();
 
   // 2. Maya practices on this device as herself; signing out hands it back.
   await maya.click();
@@ -314,12 +408,12 @@ async function family(
     .filter({ visible: true })
     .first()
     .click();
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await page.waitForURL(CLASS_TODAY);
-  await heading(page, /^Good (morning|afternoon|evening)/);
-  check(`${label} back in the parent's class`, page.url() === classUrl, [
+  await page.getByRole("button", { name: "Back to family" }).click();
+  await page.waitForURL(FAMILY_TODAY);
+  await todayTitle(page);
+  check(`${label} back on the family's Today`, page.url() === familyUrl, [
     page.url(),
-    classUrl,
+    familyUrl,
   ]);
   check(
     `${label} Maya's sign-in is gone`,
@@ -334,9 +428,9 @@ async function family(
   device.setDefaultTimeout(30_000);
   last.page = device;
   await device.goto(`${origin}/join`);
-  await heading(device, "Type your class code");
-  await device.getByLabel("Class code").fill(code);
-  await device.waitForURL(`**/join/${code}`);
+  await heading(device, "Type your code");
+  await device.getByLabel("Code", { exact: true }).fill(code);
+  await device.waitForURL(`**/join/${code.slice(0, 3)}-${code.slice(3)}`);
   await heading(device, "Tap your name");
   await measured(device, `${label} Theo's class`);
   await shot(device, "join-names", width, theme);
@@ -368,11 +462,13 @@ async function family(
 }
 
 try {
-  const browser = await chromium.launch();
-  for (const width of [1280, 390])
-    for (const theme of ["light", "dark"] as const)
-      await family(browser, width, theme);
-  await browser.close();
+  for (const launcher of [chromium, webkit]) {
+    const browser = await launcher.launch();
+    for (const width of [1280, 390])
+      for (const theme of ["light", "dark"] as const)
+        await family(browser, width, theme);
+    await browser.close();
+  }
 } catch (error) {
   await last.page?.screenshot({ path: `${scratch}/stuck.png` }).catch(() => {});
   console.error(`Stopped at ${last.page?.url()}`);

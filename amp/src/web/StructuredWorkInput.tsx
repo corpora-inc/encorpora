@@ -1,3 +1,4 @@
+import { withArticle } from "../math/agreement";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import {
   useEffect,
@@ -9,9 +10,12 @@ import {
   type KeyboardEvent,
 } from "react";
 import { MathText, spokenMath } from "./MathText";
+import { useTileDrag } from "./useTileDrag";
 import { lineTex, parseLine } from "../math/expression";
 import {
   checkEntry,
+  diagramMarks,
+  diagramZeros,
   draftOrder,
   draftRows,
   fieldMaxLength,
@@ -20,12 +24,16 @@ import {
   numberTex,
   rowShape,
   serializeDraft,
+  withDiagramZeros,
   workProgress,
   type StructuredWorkResponse,
   type WorkField,
   type WorkRow,
 } from "../math/structured-work";
 import { deleteBackward, insertText, readField } from "./lib/keypadEdit";
+import { WorkDiagramView, type DiagramSlots } from "./WorkDiagram";
+import { AnswerInput } from "./ui/AnswerInput";
+import { Form } from "./ui/Form";
 
 /* Structured work: a list of steps (or a two-column proof) built field by
    field. Every control keeps its size from the first frame: a choice is as
@@ -75,6 +83,13 @@ export function keypadKeys(r: StructuredWorkResponse): string[] {
   const add = (k: string) => {
     if (!keys.includes(k)) keys.push(k);
   };
+  // A place's digit (one character) takes digits and nothing else, as does
+  // every entry of a column method (its digits and regrouping marks).
+  if (
+    r.diagram?.kind === "columns" ||
+    fields.every((f) => f.kind === "number" && f.maxLength === 1)
+  )
+    return [];
   for (const f of fields)
     if (f.kind === "expression") for (const v of f.variables ?? []) add(v);
   const expressions = fields.some((f) => f.kind === "expression");
@@ -88,6 +103,37 @@ export function keypadKeys(r: StructuredWorkResponse): string[] {
   }
   if (expressions && fields.some((f) => f.kind === "number")) add("/");
   return keys.slice(0, 11);
+}
+
+/** The keypad's cells, four across like the answer keypad's
+ * (PracticeWorkspace): a response's own symbols in rows above, then
+ * 7 8 9 ⌫ / 4 5 6 · / 1 2 3 · / 0 (wide) . Next. The digits, Delete and Next
+ * sit in the same place on every keypad; `null` is an empty cell. */
+export function keypadCells(
+  keys: readonly string[],
+  digitsOnly: boolean,
+): (string | null)[] {
+  const [a = null, b = null, ...rest] = keys;
+  const symbols: (string | null)[] = [...rest];
+  while (symbols.length % 4) symbols.push(null);
+  return [
+    ...symbols,
+    "7",
+    "8",
+    "9",
+    "backspace",
+    "4",
+    "5",
+    "6",
+    a,
+    "1",
+    "2",
+    "3",
+    b,
+    "0",
+    digitsOnly ? null : ".",
+    "next",
+  ];
 }
 const keyInsert = (k: string) => (k === "÷" ? "/" : k === "or" ? " or " : k);
 const keyLabel = (k: string) =>
@@ -142,7 +188,7 @@ function ChoicePicker({
   const [open, setOpen] = useState(false);
   const bank = r.banks.find((b) => b.id === field.bank)!;
   const chosen = bank.options.find((o) => o.id === value);
-  const placeholder = `Choose a ${field.label.toLowerCase()}`;
+  const placeholder = `Choose ${withArticle(field.label.toLowerCase())}`;
   return (
     <DropdownMenu.Root
       open={open && !disabled}
@@ -262,6 +308,9 @@ function unitLabel(unit: string) {
   );
 }
 
+/** Space kept between the active entry and the keypad's top edge. */
+const KEY_GAP = 12;
+
 /** The steps (or proof lines) of the problem itself. */
 export function StructuredWorkInput({
   problemId,
@@ -270,6 +319,7 @@ export function StructuredWorkInput({
   onChange,
   locked,
   marks,
+  answer,
   small,
 }: {
   problemId: string;
@@ -279,6 +329,8 @@ export function StructuredWorkInput({
   locked: boolean;
   /** After an answer: each row right or not (an ordering: each position). */
   marks: boolean[] | null;
+  /** After an answer: the key, so a diagram marks each entry on its own. */
+  answer?: string;
   /** Touch or narrow: entries use the on-screen keypad. */
   small: boolean;
 }) {
@@ -312,31 +364,149 @@ export function StructuredWorkInput({
     input.focus({ preventScroll: true });
     input.setSelectionRange(p.caret, p.caret);
   });
-  const keypadOpen = small && active !== null && !locked && keys.length > 0;
-  // Keep the active entry above the keypad within its own scrolling workspace.
+  // Any typed entry has the keypad (a digits-only stack has no symbols).
+  const typed = (r.open ? [r.rows[0]!] : r.rows).some((row) =>
+    row.fields.some((f) => f.given === undefined && f.kind !== "choice"),
+  );
+  const digitsOnly = typed && keys.length === 0;
+  const keypadOpen = small && active !== null && !locked && typed;
+  // Room for the keypad exists only while it is open, and only as much as it
+  // covers of the problem's scrolling workspace: an out-of-flow spacer below
+  // the work (structured-work.css) lets the last step scroll above it. A
+  // problem that fits has no scroll range when the keypad is closed, and the
+  // spacer never moves what is on screen: it only lengthens the range below.
+  const room = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (!keypadOpen || !active) return;
-    const input = inputs.current.get(`${active.row}:${active.field}`);
+    const spacer = room.current;
+    const work = spacer?.parentElement;
+    if (!spacer || !work) return;
+    if (!keypadOpen || !active) {
+      // Closing gives the range back: a stage scrolled into it settles at
+      // its new end, which is the top when the problem fits. The release
+      // waits a frame, so tapping straight from one entry to another (a blur
+      // then a focus) keeps the room and moves nothing.
+      if (locked) {
+        spacer.style.removeProperty("--keypad-room");
+        return;
+      }
+      let frame = 0;
+      const release = () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() =>
+          spacer.style.removeProperty("--keypad-room"),
+        );
+      };
+      // From an entry to a step's menu, the room stays while the menu is
+      // open, so the menu never moves under the finger. It goes when focus
+      // leaves the work, or comes back to it with no menu open.
+      const within = (node: EventTarget | null) =>
+        node instanceof Element &&
+        node !== document.body &&
+        (work.contains(node) || !!node.closest(".work-menu"));
+      const menuOpen = () => !!work.querySelector('[aria-expanded="true"]');
+      if (!menuOpen() && !within(document.activeElement)) release();
+      const leave = (event: FocusEvent) => {
+        if (!within(event.relatedTarget)) release();
+      };
+      const back = () => {
+        if (!menuOpen()) release();
+      };
+      work.addEventListener("focusout", leave);
+      work.addEventListener("focusin", back);
+      return () => {
+        cancelAnimationFrame(frame);
+        work.removeEventListener("focusout", leave);
+        work.removeEventListener("focusin", back);
+      };
+    }
     const pad = keypad.current;
-    const stage = input?.closest<HTMLElement>(".answer-editor, .problem-stage");
-    if (!input || !pad || !stage) return;
-    const field = input.closest<HTMLElement>(".work-entry") ?? input;
-    const bottom = field.getBoundingClientRect().bottom;
-    const top = pad.getBoundingClientRect().top - 12;
-    if (bottom > top) stage.scrollTop += bottom - top;
-  }, [keypadOpen, active?.row, active?.field]);
+    const stage = work.closest<HTMLElement>(".answer-editor, .problem-stage");
+    if (!pad || !stage) return;
+    const fit = () => {
+      const stageBottom =
+        stage.getBoundingClientRect().top +
+        stage.clientTop +
+        stage.clientHeight;
+      const covered = stageBottom - (pad.getBoundingClientRect().top - KEY_GAP);
+      spacer.style.setProperty(
+        "--keypad-room",
+        `${Math.max(0, Math.ceil(covered))}px`,
+      );
+    };
+    fit();
+    // Scroll only when the keypad would hide the active entry, and then just
+    // enough to show it above the keypad.
+    const input = inputs.current.get(`${active.row}:${active.field}`);
+    const field = input?.closest<HTMLElement>(".work-entry") ?? input;
+    if (field) {
+      const box = field.getBoundingClientRect();
+      const limit = pad.getBoundingClientRect().top - KEY_GAP;
+      const top = stage.getBoundingClientRect().top + stage.clientTop;
+      if (box.bottom > limit)
+        stage.scrollTop += Math.min(box.bottom - limit, box.top - top);
+      else if (box.top < top) stage.scrollTop -= top - box.top + KEY_GAP;
+    }
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(fit);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [keypadOpen, active?.row, active?.field, locked]);
 
   const rows = r.mode === "order" ? [] : draftRows(r, value);
+  // The typed entries in reading order, for the keypad's Next.
+  const typedEntries = rows.flatMap((_, i) =>
+    rowShape(r, i).fields.flatMap((f, j) =>
+      f.given === undefined && f.kind !== "choice"
+        ? [{ row: i, field: j }]
+        : [],
+    ),
+  );
+  const nextLabel =
+    active &&
+    typedEntries.findIndex(
+      (e) => e.row === active.row && e.field === active.field,
+    ) <
+      typedEntries.length - 1
+      ? "Next"
+      : "Done";
   const order = r.mode === "order" ? draftOrder(r, value) : [];
   const setEntry = (row: number, field: number, text: string) => {
     if (locked) return;
     const next = draftRows(r, value).map((x) => [...x]);
     next[row]![field] = text;
-    onChange(serializeDraft(next));
+    // A place a diagram leaves out (nothing fits there) is the page's 0.
+    onChange(serializeDraft(withDiagramZeros(r, next)));
   };
   const markOf = (i: number): Mark =>
     marks ? (marks[i] ? "correct" : "incorrect") : undefined;
   const noun = NOUN(r);
+  // Rows of numbers only (a factor pair, a quotient and remainder) read as
+  // one inline line of small, equal fields: no card, no stacked boxes.
+  const compact =
+    r.layout === "steps" &&
+    r.mode !== "order" &&
+    r.rows.every((row) => row.fields.every((f) => f.kind === "number"));
+  // What an open list adds: its row label ("Pair") when it has one.
+  const item = r.open && r.rows[0]?.label ? r.rows[0].label : noun;
+  // A step with two or more fields names each one over its box, so the boxes
+  // are never told apart by position alone. Names that are all the same
+  // would only repeat ("Coefficient", "Coefficient"); a unit tells those
+  // apart. An open list's rows share one shape, so its first row names the
+  // columns for the rest.
+  const captioned = (row: WorkRow, i: number) =>
+    r.layout === "steps" &&
+    row.fields.length > 1 &&
+    new Set(row.fields.map((f) => f.label)).size > 1 &&
+    (!r.open || i === 0);
+  // A hyphenated name ("Second bring-down") wraps at its space, never at
+  // its hyphen.
+  const caption = (f: WorkField) => (
+    <span className="work-cell-caption" aria-hidden="true">
+      <MathText
+        text={f.label.includes("$") ? f.label : f.label.replace(/-/g, "\u2011")}
+      />
+    </span>
+  );
 
   function press(k: string) {
     if (!active || locked) return;
@@ -344,7 +514,21 @@ export function StructuredWorkInput({
     const input = inputs.current.get(key) ?? null;
     const f = rowShape(r, active.row).fields[active.field]!;
     const current = rows[active.row]?.[active.field] ?? "";
-    if (k === "done") {
+    if (k === "next") {
+      // On to the next typed entry, else close the keypad for Check.
+      const after = typedEntries.findIndex(
+        (e) => e.row === active.row && e.field === active.field,
+      );
+      const next = typedEntries[after + 1];
+      if (next) {
+        const target = `${next.row}:${next.field}`;
+        setActive(next);
+        pendingCaret.current = {
+          key: target,
+          caret: (rows[next.row]?.[next.field] ?? "").length,
+        };
+        return;
+      }
       input?.blur();
       setActive(null);
       return;
@@ -359,7 +543,14 @@ export function StructuredWorkInput({
     setEntry(active.row, active.field, edit.value);
   }
 
-  function entry(i: number, j: number, f: WorkField, rowLabel: string) {
+  function entry(
+    i: number,
+    j: number,
+    f: WorkField,
+    rowLabel: string,
+    /** A diagram names the entry by its place ("Part 1 width"). */
+    name?: string,
+  ) {
     const key = `${i}:${j}`;
     const raw = rows[i]?.[j] ?? "";
     const p = preview(f, raw);
@@ -372,7 +563,7 @@ export function StructuredWorkInput({
     return (
       <span className="work-entry" data-kind={f.kind}>
         <span className="work-entry-row">
-          <input
+          <AnswerInput
             ref={(node) => {
               if (node) inputs.current.set(key, node);
               else inputs.current.delete(key);
@@ -381,14 +572,12 @@ export function StructuredWorkInput({
             data-invalid={showError ? "" : undefined}
             value={raw}
             readOnly={locked}
-            inputMode={small ? "none" : "text"}
-            autoComplete="off"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
+            keypad={small}
+            inputMode="text"
             maxLength={fieldMaxLength(f)}
+            data-field={key}
             aria-label={
-              rowLabel ? `${spokenMath(rowLabel)}: ${f.label}` : label
+              name ?? (rowLabel ? `${spokenMath(rowLabel)}: ${f.label}` : label)
             }
             aria-describedby={noteId}
             aria-invalid={showError || undefined}
@@ -430,27 +619,44 @@ export function StructuredWorkInput({
             </span>
           )}
         </span>
-        {/* One reserved line: the typeset entry, or what to fix. */}
-        <span
-          className="work-note"
-          id={noteId}
-          data-tone={
-            showError ? "error" : p.kind === "error" ? "hint" : undefined
-          }
-        >
-          {p.kind === "math" ? (
-            <MathText text={`$${p.tex}$`} />
-          ) : p.kind === "error" ? (
-            p.text
-          ) : null}
-        </span>
+        {/* An expression reserves one line: its typeset form, or what to
+            fix. A number is its own preview, so it shows only what to fix,
+            overlaid below the field (nothing moves). */}
+        {f.kind === "number" ? (
+          <span
+            className="work-note"
+            id={noteId}
+            data-tone={showError ? "error" : undefined}
+            hidden={!showError}
+          >
+            {showError && p.kind === "error" ? p.text : null}
+          </span>
+        ) : (
+          <span
+            className="work-note"
+            id={noteId}
+            data-tone={
+              showError ? "error" : p.kind === "error" ? "hint" : undefined
+            }
+          >
+            {p.kind === "math" ? (
+              <MathText text={`$${p.tex}$`} />
+            ) : p.kind === "error" ? (
+              p.text
+            ) : null}
+          </span>
+        )}
       </span>
     );
   }
 
   function fieldControl(i: number, j: number, f: WorkField, row: WorkRow) {
     if (f.given !== undefined) return <Given r={r} field={f} />;
-    const rowLabel = row.label ? row.label : `${noun} ${i + 1}`;
+    const rowLabel = r.open
+      ? `${item} ${i + 1}`
+      : row.label
+        ? row.label
+        : `${noun} ${i + 1}`;
     if (f.kind === "choice")
       return (
         <ChoicePicker
@@ -462,7 +668,7 @@ export function StructuredWorkInput({
           label={`${noun} ${i + 1} ${f.label.toLowerCase()}`}
         />
       );
-    return entry(i, j, f, row.label ? rowLabel : "");
+    return entry(i, j, f, row.label || r.open ? rowLabel : "");
   }
 
   const markBadge = (i: number) => {
@@ -515,6 +721,124 @@ export function StructuredWorkInput({
     setAnnounce(`${noun} moved to position ${to + 1} of ${next.length}.`);
   }
 
+  const each =
+    marks && answer !== undefined ? diagramMarks(r, value, answer) : null;
+  const slots: DiagramSlots = {
+    entry: ([i, j], name) => entry(i, j, rowShape(r, i).fields[j]!, "", name),
+    value: ([i, j]) => rows[i]?.[j] ?? "",
+    mark: ([i, j]) =>
+      each?.has(`${i}:${j}`)
+        ? each.get(`${i}:${j}`)
+          ? "correct"
+          : "incorrect"
+        : markOf(i),
+    label: ([i, j]) => rowShape(r, i).fields[j]!.label,
+  };
+
+  // Dragging a row: the others slide aside to show where it will land, and
+  // it settles there on release. Rows keep their layout boxes throughout
+  // (transforms only), so the stage and the dock never move.
+  const list = useRef<HTMLOListElement>(null);
+  const reorder = useRef<{
+    tops: number[];
+    heights: number[];
+    gap: number;
+    from: number;
+    to: number;
+    dropped: boolean;
+  } | null>(null);
+  const rowItems = () => [
+    ...(list.current?.querySelectorAll<HTMLElement>(":scope > .work-row") ??
+      []),
+  ];
+  const drag = useTileDrag<string>({
+    disabled: locked || r.mode !== "order",
+    axis: "y",
+    accepts: (_, zone) => zone === "order",
+    moved: (rowId, point) => {
+      const ol = list.current;
+      if (!ol) return;
+      const items = rowItems();
+      if (!reorder.current) {
+        const tops = items.map((x) => x.offsetTop - items[0]!.offsetTop);
+        const heights = items.map((x) => x.offsetHeight);
+        const from = order.indexOf(rowId);
+        reorder.current = {
+          tops,
+          heights,
+          gap: items.length > 1 ? tops[1]! - heights[0]! : 0,
+          from,
+          to: from,
+          dropped: false,
+        };
+        ol.setAttribute("data-reordering", "");
+      }
+      const p = reorder.current;
+      const y = point.y - items[0]!.getBoundingClientRect().top;
+      // Transforms do not move offsets: measure against the first row's
+      // layout box, which no transform has moved unless it is shifted.
+      const firstShift = items[0]!.style.transform
+        ? parseFloat(items[0]!.style.transform.slice(11)) || 0
+        : 0;
+      const at = y + firstShift;
+      const to = p.tops.filter(
+        (top, i) => i !== p.from && top + p.heights[i]! / 2 < at,
+      ).length;
+      p.to = to;
+      const room = p.heights[p.from]! + p.gap;
+      items.forEach((item, i) => {
+        if (i === p.from) return;
+        const shift =
+          p.from < to && i > p.from && i <= to
+            ? -room
+            : to < p.from && i >= to && i < p.from
+              ? room
+              : 0;
+        item.style.transform = shift ? `translateY(${shift}px)` : "";
+      });
+    },
+    drop: (rowId) => {
+      const p = reorder.current;
+      const items = rowItems();
+      if (!p) return;
+      // Dropped where it started: it settles back into its own place.
+      if (p.to === p.from) return items[p.from]!.getBoundingClientRect();
+      p.dropped = true;
+      const next = order.filter((x) => x !== rowId);
+      next.splice(p.to, 0, rowId);
+      // Where the row lands: after the rows now above it.
+      const source = items[p.from]!.getBoundingClientRect();
+      const listTop =
+        items[0]!.getBoundingClientRect().top -
+        (parseFloat(items[0]!.style.transform.slice(11)) || 0);
+      let top = listTop;
+      for (const id of next) {
+        if (id === rowId) break;
+        top += p.heights[order.indexOf(id)]! + p.gap;
+      }
+      onChange(JSON.stringify(next));
+      setAnnounce(`${noun} moved to position ${p.to + 1} of ${next.length}.`);
+      return new DOMRect(source.left, top, source.width, source.height);
+    },
+    ended: () => {
+      const p = reorder.current;
+      reorder.current = null;
+      // A drop clears the room after the new order renders; a cancel lets
+      // the rows slide back.
+      if (p?.dropped) return;
+      for (const item of rowItems()) item.style.transform = "";
+      setTimeout(() => list.current?.removeAttribute("data-reordering"), 300);
+    },
+  });
+  // The new order is drawn: the rows are where they were shown, so the
+  // room made for the drag goes away without motion.
+  useLayoutEffect(() => {
+    const ol = list.current;
+    if (!ol?.hasAttribute("data-reordering") || reorder.current) return;
+    ol.removeAttribute("data-reordering");
+    for (const item of rowItems()) item.style.transform = "";
+  }, [value]);
+
   const header =
     r.layout === "proof" ? (
       <div className="work-columns" aria-hidden="true">
@@ -525,103 +849,163 @@ export function StructuredWorkInput({
       </div>
     ) : null;
 
-  const body =
-    r.mode === "order" ? (
-      <ol className="work-rows" data-layout={r.layout} data-mode="order">
-        {order.map((rowId, position) => {
-          const row = r.rows.find((x) => x.id === rowId)!;
-          return (
-            <li
-              key={rowId}
-              className="work-row"
-              data-row={rowId}
-              data-mark={markOf(position)}
+  const body = r.diagram ? (
+    <WorkDiagramView diagram={r.diagram} slots={slots} />
+  ) : r.mode === "order" ? (
+    <ol
+      ref={list}
+      className="work-rows"
+      data-layout={r.layout}
+      data-mode="order"
+      data-drop={locked ? undefined : "order"}
+    >
+      {order.map((rowId, position) => {
+        const row = r.rows.find((x) => x.id === rowId)!;
+        return (
+          <li
+            key={rowId}
+            className="work-row"
+            data-row={rowId}
+            data-mark={markOf(position)}
+            data-draggable={locked ? undefined : ""}
+            onPointerDown={(event) => {
+              const target = event.target as HTMLElement;
+              // Touch drags from the grip, so a swipe elsewhere scrolls;
+              // a mouse or pen drags the whole row. The arrows stay buttons.
+              if (target.closest(".work-move")) return;
+              if (
+                event.pointerType === "touch" &&
+                !target.closest(".work-grip")
+              )
+                return;
+              drag.start(rowId, event);
+            }}
+          >
+            <span
+              className="work-grip"
+              data-drag-tile={locked ? undefined : ""}
+              aria-hidden="true"
             >
-              <span className="work-number" aria-hidden="true">
-                {position + 1}
-              </span>
-              <span className="work-fields">
-                {row.label && (
-                  <span className="work-label">
-                    <MathText text={row.label} />
-                  </span>
-                )}
-                {row.fields.map((f, j) => (
-                  <span key={j} className="work-cell" data-field={f.kind}>
-                    <Given r={r} field={f} />
-                  </span>
-                ))}
-              </span>
-              <span className="work-move">
-                <button
-                  type="button"
-                  className="work-move-button"
-                  disabled={locked || position === 0}
-                  aria-label={`Move ${noun.toLowerCase()} ${position + 1} up`}
-                  onClick={() => move(position, -1)}
+              <span className="work-number">{position + 1}</span>
+              {/* Kept once locked, unseen: the grip's height is the row's,
+                  so grading never shortens a step. */}
+              <svg
+                viewBox="0 0 12 16"
+                className="work-grip-dots"
+                style={locked ? { visibility: "hidden" } : undefined}
+              >
+                <circle cx="4" cy="3" r="1.3" />
+                <circle cx="8" cy="3" r="1.3" />
+                <circle cx="4" cy="8" r="1.3" />
+                <circle cx="8" cy="8" r="1.3" />
+                <circle cx="4" cy="13" r="1.3" />
+                <circle cx="8" cy="13" r="1.3" />
+              </svg>
+            </span>
+            <span className="work-fields">
+              {row.label && (
+                <span className="work-label">
+                  <MathText text={row.label} />
+                </span>
+              )}
+              {row.fields.map((f, j) => (
+                <span key={j} className="work-cell" data-field={f.kind}>
+                  <Given r={r} field={f} />
+                </span>
+              ))}
+            </span>
+            <span className="work-move">
+              <button
+                type="button"
+                className="work-move-button"
+                disabled={locked || position === 0}
+                aria-label={`Move ${noun.toLowerCase()} ${position + 1} up`}
+                onClick={() => move(position, -1)}
+              >
+                <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                  <path d="M2.5 7.5 6 4l3.5 3.5" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="work-move-button"
+                disabled={locked || position === order.length - 1}
+                aria-label={`Move ${noun.toLowerCase()} ${position + 1} down`}
+                onClick={() => move(position, 1)}
+              >
+                <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                  <path d="M2.5 4.5 6 8l3.5-3.5" />
+                </svg>
+              </button>
+            </span>
+            {markBadge(position)}
+          </li>
+        );
+      })}
+    </ol>
+  ) : (
+    <ol
+      className="work-rows"
+      data-layout={r.layout}
+      data-mode={r.mode}
+      data-compact={compact ? "" : undefined}
+    >
+      {rows.map((_, i) => {
+        const row = rowShape(r, i);
+        // An open list's row label names its item ("Pair"), not each row.
+        const label = r.open ? undefined : row.label;
+        const named = captioned(row, i);
+        return (
+          <li key={i} className="work-row" data-mark={markOf(i)}>
+            <span className="work-number" aria-hidden="true">
+              {i + 1}
+            </span>
+            <span
+              className="work-fields"
+              data-captioned={named ? "" : undefined}
+            >
+              {label && (
+                <span className="work-label">
+                  <MathText text={label} />
+                </span>
+              )}
+              {compact ? (
+                <span
+                  className="work-cells"
+                  // Named columns keep one width on every row of the list.
+                  data-captioned={
+                    (r.open ? captioned(r.rows[0]!, 0) : named) ? "" : undefined
+                  }
                 >
-                  <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-                    <path d="M2.5 7.5 6 4l3.5 3.5" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  className="work-move-button"
-                  disabled={locked || position === order.length - 1}
-                  aria-label={`Move ${noun.toLowerCase()} ${position + 1} down`}
-                  onClick={() => move(position, 1)}
-                >
-                  <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-                    <path d="M2.5 4.5 6 8l3.5-3.5" />
-                  </svg>
-                </button>
-              </span>
-              {markBadge(position)}
-            </li>
-          );
-        })}
-      </ol>
-    ) : (
-      <ol className="work-rows" data-layout={r.layout} data-mode={r.mode}>
-        {rows.map((_, i) => {
-          const row = rowShape(r, i);
-          return (
-            <li key={i} className="work-row" data-mark={markOf(i)}>
-              <span className="work-number" aria-hidden="true">
-                {i + 1}
-              </span>
-              <span className="work-fields">
-                {row.label && (
-                  <span className="work-label">
-                    <MathText text={row.label} />
-                  </span>
-                )}
-                {row.fields.map((f, j) => (
+                  {row.fields.map((f, j) => (
+                    <span key={j} className="work-cell" data-field={f.kind}>
+                      {named && caption(f)}
+                      {fieldControl(i, j, f, row)}
+                    </span>
+                  ))}
+                </span>
+              ) : (
+                row.fields.map((f, j) => (
                   <span key={j} className="work-cell" data-field={f.kind}>
-                    {r.layout === "proof" && (
-                      <span className="work-cell-caption" aria-hidden="true">
-                        {f.label}
-                      </span>
-                    )}
+                    {(r.layout === "proof" || named) && caption(f)}
                     {fieldControl(i, j, f, row)}
                   </span>
-                ))}
-              </span>
-              {markBadge(i)}
-            </li>
-          );
-        })}
-      </ol>
-    );
+                ))
+              )}
+            </span>
+            {markBadge(i)}
+          </li>
+        );
+      })}
+    </ol>
+  );
 
   return (
     <div
       className="work"
       data-layout={r.layout}
+      data-diagram={r.diagram?.kind}
       data-keypad={keypadOpen ? "" : undefined}
-      // Room for the keypad is reserved from the first frame, so opening
-      // and closing it never changes the scroll extent under a finger.
-      data-keypad-space={small && keys.length > 0 ? "" : undefined}
       role="group"
       aria-label={spokenMath(r.label)}
     >
@@ -646,10 +1030,10 @@ export function StructuredWorkInput({
               next.push(r.rows[0]!.fields.map(() => ""));
               onChange(serializeDraft(next));
               pendingCaret.current = { key: `${next.length - 1}:0`, caret: 0 };
-              setAnnounce(`${noun} ${next.length} added.`);
+              setAnnounce(`${item} ${next.length} added.`);
             }}
           >
-            Add a step
+            Add a {item.toLowerCase()}
           </button>
           <button
             type="button"
@@ -660,10 +1044,10 @@ export function StructuredWorkInput({
               next.pop();
               onChange(serializeDraft(next));
               setActive(null);
-              setAnnounce(`${noun} ${next.length + 1} removed.`);
+              setAnnounce(`${item} ${next.length + 1} removed.`);
             }}
           >
-            Remove last step
+            Remove last {item.toLowerCase()}
           </button>
         </div>
       )}
@@ -675,6 +1059,7 @@ export function StructuredWorkInput({
           </span>
         </p>
       )}
+      <div ref={room} className="work-keypad-room" aria-hidden="true" />
       <p className="sr-only" role="status" aria-live="polite">
         {announce}
       </p>
@@ -686,33 +1071,8 @@ export function StructuredWorkInput({
           aria-label="Math keypad"
           onPointerDown={(event) => event.preventDefault()}
         >
-          {[
-            "7",
-            "8",
-            "9",
-            keys[0],
-            keys[1],
-            "backspace",
-            "4",
-            "5",
-            "6",
-            keys[2],
-            keys[3],
-            keys[4],
-            "1",
-            "2",
-            "3",
-            keys[5],
-            keys[6],
-            keys[7],
-            "0",
-            ".",
-            keys[8],
-            keys[9],
-            keys[10],
-            "done",
-          ].map((k, n) =>
-            k === undefined ? (
+          {keypadCells(keys, digitsOnly).map((k, n) =>
+            k === null ? (
               <span key={`blank-${n}`} className="work-key-blank" />
             ) : (
               <button
@@ -722,16 +1082,17 @@ export function StructuredWorkInput({
                 className="work-key"
                 data-key={k}
                 data-variable={/^[a-zA-Z]$/.test(k) ? "" : undefined}
+                data-wide={k === "0" ? "" : undefined}
                 aria-label={
                   k === "backspace"
                     ? "Delete"
-                    : k === "done"
-                      ? "Done"
+                    : k === "next"
+                      ? nextLabel
                       : keyLabel(k)
                 }
                 onClick={() => press(k)}
               >
-                {k === "backspace" ? "⌫" : k === "done" ? "Done" : k}
+                {k === "backspace" ? "⌫" : k === "next" ? nextLabel : k}
               </button>
             ),
           )}
@@ -768,12 +1129,18 @@ export function StructuredWorkAnswer({
   const order = r.mode === "order";
   const shown = JSON.stringify(r.rows.map((x) => x.id));
   const rows = order ? [] : draftRows(r, value);
+  // A diagram's undrawn places hold the page's 0, not the learner's work.
+  const zeros = diagramZeros(r);
   const empty = order
     ? value === "" || value === shown
     : (!r.open || rows.length <= 1) &&
-      rows.every((row) => row.every((v) => !v.trim()));
+      rows.every((row, i) =>
+        row.every(
+          (v, j) => !v.trim() || zeros.some(([a, b]) => a === i && b === j),
+        ),
+      );
   return (
-    <form
+    <Form
       className="work-form"
       aria-label={spokenMath(r.label)}
       onSubmit={(event: FormEvent) => {
@@ -783,7 +1150,7 @@ export function StructuredWorkAnswer({
     >
       <p className="work-count" role="status" aria-live="polite">
         {order
-          ? `Use the arrows to put the ${r.layout === "proof" ? "lines" : "steps"} in order`
+          ? `Drag or use the arrows to put the ${r.layout === "proof" ? "lines" : "steps"} in order`
           : `${done} of ${total} filled in`}
       </p>
       <div className="work-actions">
@@ -804,16 +1171,39 @@ export function StructuredWorkAnswer({
           Check
         </button>
       </div>
-    </form>
+    </Form>
   );
 }
 
-/** "2 of 4 steps correct", from the server's marks. */
+/** What one row is called: an open list's own label ("pair"), else a line
+ * of a proof or a step. */
+export function workItem(r: StructuredWorkResponse): string {
+  return r.diagram
+    ? "number"
+    : r.open && r.rows[0]?.label
+      ? r.rows[0].label.toLowerCase()
+      : r.layout === "proof"
+        ? "line"
+        : "step";
+}
+
+/** "2 of 4 steps correct", from the server's marks; a diagram's numbers
+ * are counted one by one against the answer key. */
 export function workSummary(
   r: StructuredWorkResponse,
   parts: boolean[] | undefined,
+  response?: string,
+  answer?: string,
 ): string {
-  const what = r.layout === "proof" ? "lines" : "steps";
+  const what = `${workItem(r)}s`;
+  const each =
+    response !== undefined && answer !== undefined
+      ? diagramMarks(r, response, answer)
+      : null;
+  if (each) {
+    const marks = [...each.values()];
+    return `${marks.filter(Boolean).length} of ${marks.length} ${what} correct`;
+  }
   if (!parts?.length) return `Your ${what} are marked above`;
   return `${parts.filter(Boolean).length} of ${parts.length} ${what} correct`;
 }

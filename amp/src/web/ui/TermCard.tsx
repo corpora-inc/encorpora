@@ -15,6 +15,8 @@ import {
   GlossaryContext,
   type GlossaryValue,
 } from "./glossary-context";
+import { usePopover } from "./popover-owner";
+import { holdScrim } from "./scrim";
 
 /** The step that lists a lesson's key words (never a glossary id). */
 export const KEY_WORDS = "\u0000key-words";
@@ -70,6 +72,14 @@ export function TermCard({
     closing.current = true;
     close();
   };
+  // Open while mounted, in the app's popover layer: opening it closes a tip
+  // or menu elsewhere. It is modal, so it handles its own dismissal.
+  usePopover(true, {
+    contains: (node) => !!dialog.current?.contains(node),
+    anchor: () => origin,
+    close: finish,
+    modal: true,
+  });
 
   useLayoutEffect(() => {
     const element = dialog.current!;
@@ -79,7 +89,10 @@ export function TermCard({
     if (origin.isConnected && document.activeElement !== origin)
       origin.focus({ preventScroll: true });
     if (!element.open) element.showModal();
+    // Its ::backdrop is the page's one scrim while it is the top layer.
+    const release = holdScrim(element);
     return () => {
+      release();
       if (element.open) element.close();
       if (origin.isConnected) origin.focus({ preventScroll: true });
     };

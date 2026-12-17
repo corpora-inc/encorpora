@@ -1,5 +1,10 @@
+import { accessGrantsFor, grantReserved } from "../../account/adult-access.js";
 import { parseDocumentProfile } from "../evidence/profile.js";
-import { learningConsentActive } from "../../server/account-access.js";
+import { pastCoppaAgeSql } from "../../privacy/coppa-age.js";
+import {
+  learningConsentActive,
+  purchaseConsentSatisfied,
+} from "../../server/account-access.js";
 import { randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import {
@@ -59,24 +64,61 @@ export class StripeRepository {
     }
   }
   /**
-   * The purchaser's consent, and a learner they may buy for: one their account
-   * owns, or a child enrolled in a family class they teach (a seat).
+   * Whether this purchase needs no parental consent: the account's own adult
+   * learner buys on the account's own terms (docs/families.md). Every other
+   * learner needs the purchaser's consent.
+   */
+  async ownAdultLearner(
+    client: Pick<PoolClient, "query">,
+    accountId: string,
+    learnerId: string,
+  ): Promise<boolean> {
+    return !!(
+      await client.query(
+        "SELECT 1 FROM amp_learners l WHERE l.id=$1 AND l.account_id=$2 AND l.deleted_at IS NULL AND COALESCE((to_jsonb(l)->>'adult')::boolean,false) AND NOT COALESCE((to_jsonb(l)->>'simulation')::boolean,false)",
+        [learnerId, accountId],
+      )
+    ).rowCount;
+  }
+  /** The purchaser's parental consent, current for this policy. */
+  async purchaseConsentActive(
+    client: Pick<PoolClient, "query">,
+    accountId: string,
+  ): Promise<boolean> {
+    const consent = await client.query(
+      "SELECT 1 FROM amp_parent_consents WHERE account_id=$1 AND policy_version=$2 AND withdrawn_at IS NULL",
+      [accountId, this.config.consentPolicyVersion],
+    );
+    return (
+      !!consent.rowCount && (await learningConsentActive(client, accountId))
+    );
+  }
+  /**
+   * A learner the purchaser may buy for: one their account owns, or a child
+   * enrolled in a family class they teach (a seat). An owned learner is
+   * bought for on the basis they already learn on (`purchaseConsentSatisfied`:
+   * the account's adult, 13 or older, the restricted basis of 16 CFR
+   * 312.5(c)(7), or verified consent); buying access collects nothing more.
+   * A seat, another family's child, needs the purchaser's consent.
    */
   async assertPurchaseAllowed(
     client: PoolClient,
     accountId: string,
     learnerId: string,
   ): Promise<PurchaseFor> {
-    const consent = await client.query(
-      "SELECT 1 FROM amp_parent_consents WHERE account_id=$1 AND policy_version=$2 AND withdrawn_at IS NULL",
-      [accountId, this.config.consentPolicyVersion],
-    );
-    if (!consent.rowCount || !(await learningConsentActive(client, accountId)))
-      throw new BillingError("parent_consent_required", 403);
+    // A practice profile is never bought for: the account's access covers
+    // it (docs/families.md), so it isn't a learner a purchase can name.
     const learner = await client.query(
-      "SELECT account_id FROM amp_learners WHERE id=$1 AND deleted_at IS NULL FOR SHARE",
+      "SELECT account_id FROM amp_learners l WHERE id=$1 AND deleted_at IS NULL AND NOT COALESCE((to_jsonb(l)->>'simulation')::boolean,false) FOR SHARE",
       [learnerId],
     );
+    const own = learner.rows[0]?.account_id === accountId;
+    if (
+      own
+        ? !(await purchaseConsentSatisfied(client, accountId, learnerId))
+        : !(await this.purchaseConsentActive(client, accountId))
+    )
+      throw new BillingError("parent_consent_required", 403);
     if (learner.rows[0]?.account_id === accountId) return "own";
     if (
       learner.rowCount &&
@@ -123,6 +165,81 @@ export class StripeRepository {
     );
     return paid.rowCount ? "extra" : "full";
   }
+  /** Shared checkout blockers, batched for Family and rechecked under billing locks. */
+  async checkoutBlockers(
+    db: Pick<PoolClient, "query">,
+    accountId: string,
+    ids: string[],
+  ) {
+    const table = (
+      await db.query(
+        "SELECT to_regclass('amp_account_entitlements') AS relation",
+      )
+    ).rows[0].relation;
+    const unassigned =
+      table &&
+      !!(
+        await db.query(
+          `SELECT 1 FROM amp_account_entitlements e JOIN amp_stripe_checkouts c ON c.id=e.checkout_id
+       WHERE c.account_id=$1 AND e.namespace=$2 AND c.learner_id IS NULL AND c.assigned_learner_id IS NULL
+         AND e.status='active' AND e.ends_at>now() LIMIT 1`,
+          [accountId, this.namespace],
+        )
+      ).rowCount;
+    const access = await accessGrantsFor(db, ids);
+    const licensed = new Set(
+      access.grants
+        .filter((g) => grantReserved(g, access.now))
+        .map((g) => g.learner_id),
+    );
+    return new Map(
+      ids.map((id) => [
+        id,
+        licensed.has(id)
+          ? "learner_already_licensed"
+          : unassigned
+            ? "license_ready_for_assignment"
+            : null,
+      ]),
+    );
+  }
+  /** Whether a new annual checkout can be reserved for an owned child.
+   * Submission still rechecks consent and blockers in the account transaction. */
+  async ownedCheckoutEligibility(
+    db: Pick<PoolClient, "query">,
+    accountId: string,
+    ids: string[],
+  ) {
+    // No confirmed-email gate: card-backed consent rests on the card
+    // transaction's notice to the account holder (16 CFR 312.5(b)(2)), and
+    // a child is bought for on the basis they already learn on (as
+    // `learningConsentActive` per learner, in one query for every child):
+    // the account's consent, 13 or older, or the restricted basis unless
+    // the parent withdrew.
+    const consented = await learningConsentActive(
+      db,
+      accountId,
+      false,
+      undefined,
+      false,
+    );
+    const withdrawn = !!(
+      await db.query(
+        "SELECT 1 FROM amp_parent_consents WHERE account_id=$1 AND withdrawn_at IS NOT NULL",
+        [accountId],
+      )
+    ).rowCount;
+    const owned = (
+      await db.query<{ id: string }>(
+        `SELECT id FROM amp_learners WHERE account_id=$1 AND id=ANY($2::text[])
+       AND deleted_at IS NULL AND NOT adult AND NOT simulation
+       AND ($3::boolean OR ${pastCoppaAgeSql("birth_year")} OR (name_pending AND NOT $4::boolean))`,
+        [accountId, ids, consented, withdrawn],
+      )
+    ).rows.map((row) => row.id);
+    const blockers = await this.checkoutBlockers(db, accountId, owned);
+    return new Set(owned.filter((id) => !blockers.get(id)));
+  }
   async reserve(
     accountId: string,
     learnerId: string,
@@ -146,11 +263,10 @@ export class StripeRepository {
         "SELECT pg_advisory_xact_lock(hashtextextended($1,1))",
         [`${this.namespace}:${learnerId}`],
       );
-      const grants = await client.query(
-        "SELECT 1 FROM amp_grants WHERE learner_id=$1 AND status='active' AND ends_at>now() LIMIT 1",
-        [learnerId],
-      );
-      if (grants.rowCount) throw new BillingError("learner_already_licensed");
+      const blocker = (
+        await this.checkoutBlockers(client, accountId, [learnerId])
+      ).get(learnerId);
+      if (blocker) throw new BillingError(blocker);
       const retry = await client.query(
         "SELECT id,learner_id,closed,billing_interval,price_tier FROM amp_stripe_checkouts WHERE namespace=$1 AND account_id=$2 AND request_id=$3",
         [this.namespace, accountId, requestId],

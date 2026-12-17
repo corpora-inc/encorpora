@@ -9,12 +9,19 @@ import {
   dayOfWeek,
   inSentence,
   joinNames,
+  skillsEarnedWords,
   todayTodos,
   weekStart,
   type RecentOutcome,
   type TodayInput,
   type TodayStudent,
 } from "../src/schools/today";
+import {
+  minutesFigure,
+  minutesWords,
+  practiceCounts,
+} from "../src/schools/practice-rules";
+import { summarize } from "../src/schools/practice-stats";
 
 /** A Friday. */
 const TODAY = "2026-11-06";
@@ -56,7 +63,7 @@ const student = (
   level: level(5),
   weekMinutes: 45,
   weekProblems: 80,
-  workedToday: false,
+  todayProblems: 0,
   todayMinutes: 0,
   usualWeeklyMinutes: 50,
   lastActive: "2026-11-05",
@@ -101,6 +108,13 @@ test("weeks start on Monday and a list of names reads as a sentence", () => {
   assert.equal(inSentence("Fraction addition"), "fraction addition");
   assert.equal(inSentence("Pythagorean theorem"), "Pythagorean theorem");
   assert.equal(inSentence("GCF LCM"), "GCF LCM");
+  // A title's leading article is lowercase mid-sentence.
+  assert.equal(
+    inSentence("A fraction times a whole number"),
+    "a fraction times a whole number",
+  );
+  assert.equal(inSentence("Cartesian plane"), "Cartesian plane");
+  assert.equal(inSentence("Venn diagrams"), "Venn diagrams");
 });
 
 test("no students yet: the next step is adding them", () => {
@@ -127,6 +141,91 @@ test("no work yet: the next step is Start class, not an empty screen", () => {
   );
 });
 
+test("a family's Today speaks of children and never asks to start a class", () => {
+  const fresh = (first: string) =>
+    student(first, { lastActive: null, weekMinutes: 0, weekProblems: 0 });
+  assert.deepEqual(
+    todayTodos(input({ family: true, students: [fresh("Ada"), fresh("Ben")] })),
+    [],
+  );
+  const todos = todayTodos(
+    input({
+      family: true,
+      students: [
+        fresh("Ada"),
+        student("Ben", { todayMinutes: 20, todayProblems: 12 }),
+        student("Cy", { todayMinutes: 15, todayProblems: 12 }),
+      ],
+    }),
+  );
+  assert.ok(todos.every((todo) => todo.kind !== "start"));
+  assert.ok(todos.every((todo) => !/\bstudents?\b/.test(todo.title)));
+  // Each child who worked, by name; everyone, as one line.
+  assert.ok(
+    todos.some((todo) => todo.title === "Ben practiced 20 minutes today"),
+  );
+  const all = todayTodos(
+    input({
+      family: true,
+      students: [
+        student("Ada", { todayMinutes: 12, todayProblems: 12 }),
+        student("Ben", { todayMinutes: 20, todayProblems: 12 }),
+      ],
+    }),
+  );
+  assert.ok(all.some((todo) => todo.title === "Both children worked today"));
+  // Repeated misses at home: the lesson, and a sheet on paper.
+  const stuck = todayTodos(
+    input({
+      family: true,
+      students: [student("Ada"), student("Ben")],
+      skills: [gap("ada", [miss(4), miss(2), miss(1)])],
+    }),
+  ).find((todo) => todo.kind === "stuck");
+  assert.equal(stuck?.title, "Ada keeps missing fraction addition");
+  assert.equal(
+    stuck?.detail,
+    "3 misses without help in 14 days, none right since.",
+  );
+  assert.equal(stuck?.action.label, "Open the lesson");
+  assert.equal(stuck?.groupSheet?.label, "Print a sheet");
+});
+
+test("a family's line says earned, the word its key defines and its week sums", () => {
+  // A family's count is skills earned (right once without help: the
+  // server reads it with learning/earned.ts `EARNED_AFTER`), so its words
+  // are the key's and the week's, never a grade's "shown twice".
+  assert.equal(skillsEarnedWords(1), "1 skill earned");
+  assert.equal(skillsEarnedWords(10), "10 skills earned");
+  const worked = (first: string, objectivesThisWeek: number) =>
+    student(first, { todayMinutes: 12, todayProblems: 14, objectivesThisWeek });
+  const home = todayTodos(
+    input({ family: true, students: [worked("Ada", 10), student("Ben")] }),
+  );
+  const line = home.find((todo) => todo.id === "worked:ada");
+  assert.equal(line?.detail, "10 skills earned this week.");
+  const one = todayTodos(
+    input({ family: true, students: [worked("Ada", 1), student("Ben")] }),
+  ).find((todo) => todo.id === "worked:ada");
+  assert.equal(one?.detail, "1 skill earned this week.");
+  // No family line borrows a grade's rule, whoever worked.
+  for (const todo of [
+    ...home,
+    ...todayTodos(
+      input({ family: true, students: [worked("Ada", 3), worked("Ben", 2)] }),
+    ),
+  ])
+    assert.doesNotMatch(
+      `${todo.title} ${todo.detail}`,
+      /shown (once|twice|\d+ times)/,
+    );
+  // A class's wording and count are its grade's, unchanged.
+  const room = todayTodos(
+    input({ students: [worked("Ada", 4), worked("Ben", 2), student("Cy")] }),
+  ).find((todo) => todo.id === "going-well");
+  assert.equal(room?.title, "6 skills shown twice on their own this week");
+});
+
 test("a shared gap can also go on paper, for those students and that skill", () => {
   const todos = todayTodos(
     input({ skills: [gap("amara"), gap("diego"), gap("lena")] }),
@@ -147,13 +246,23 @@ test("a shared gap names the skill and the students, and opens the lesson", () =
   );
   const [first] = todos;
   assert.equal(first!.kind, "shared-gap");
-  assert.equal(first!.title, "3 students are stuck on fraction addition");
-  assert.match(first!.detail, /Amara, Diego and Lena keep missing it/);
+  assert.equal(first!.title, "3 students keep missing fraction addition");
+  // The faces say who; how it's decided is a tap away.
+  assert.equal(first!.detail, "");
+  assert.deepEqual(
+    first!.students.map((student) => student.name.split(" ")[0]),
+    ["Amara", "Diego", "Lena"],
+  );
+  assert.equal(
+    first!.rule,
+    "Each has 2 or more misses without help in the last 14 days, and no right answer since.",
+  );
+  assert.doesNotMatch(first!.rule!, /should|together|try/i);
   assert.deepEqual(first!.action, {
     kind: "lesson",
     templateId: "fraction-add",
     skillId: "fraction-addition",
-    label: "Teach this lesson",
+    label: "Open the lesson",
   });
   assert.deepEqual(
     first!.students.map((entry) => entry.id),
@@ -226,7 +335,8 @@ test("one student stuck, with the action on their work", () => {
     }),
   );
   const stuck = todos.find((todo) => todo.kind === "stuck")!;
-  assert.equal(stuck.title, "Noor is stuck on fraction addition");
+  assert.equal(stuck.title, "Noor keeps missing fraction addition");
+  assert.doesNotMatch(stuck.detail, /should|side by side/i);
   assert.deepEqual(stuck.action, {
     kind: "student",
     personId: "noor",
@@ -242,72 +352,25 @@ test("a student in a shared gap isn't also listed as stuck on it", () => {
   assert.equal(kinds(todos).includes("stuck"), false);
 });
 
-test("a quiet week names the student, and says when they last worked", () => {
-  const todos = todayTodos(
-    input({
-      students: [
-        student("Amara"),
-        student("Marcus", {
-          weekMinutes: 0,
-          weekProblems: 0,
-          lastActive: "2026-10-29",
-          usualWeeklyMinutes: 44,
-        }),
-      ],
-    }),
-  );
-  const quiet = todos.find((todo) => todo.kind === "no-practice")!;
-  assert.equal(quiet.title, "Marcus hasn’t practiced this week");
-  assert.match(quiet.detail, /Marcus last worked on Thursday, October 29/);
-  assert.match(quiet.detail, /about 44 minutes/);
-  assert.doesNotMatch(quiet.detail, /\b(he|she|his|her|him)\b/i);
-});
-
-test("several behind reads as a group, against the target", () => {
-  const todos = todayTodos(
-    input({
-      students: [
-        student("Amara"),
-        student("Diego", { weekMinutes: 0, weekProblems: 0 }),
-        student("Lena", { weekMinutes: 3, weekProblems: 5 }),
-      ],
-    }),
-  );
-  const quiet = todos.find((todo) => todo.kind === "no-practice")!;
-  assert.equal(quiet.title, "2 students are behind this week’s target");
-  assert.deepEqual(quiet.action, {
-    kind: "tab",
-    tab: "time",
-    label: "See the time report",
-  });
-});
-
-test("early in the week an empty row means nothing", () => {
-  const monday = "2026-11-02";
-  const todos = todayTodos(
-    input({
-      today: monday,
-      students: [student("Marcus", { weekMinutes: 0, weekProblems: 0 })],
-    }),
-  );
-  assert.equal(kinds(todos).includes("no-practice"), false);
-  const wednesday = todayTodos(
-    input({
-      today: "2026-11-04",
-      students: [student("Marcus", { weekMinutes: 0, weekProblems: 0 })],
-    }),
-  );
-  assert.equal(kinds(wednesday).includes("no-practice"), true);
-});
-
-test("without a target, only an empty week counts as behind", () => {
-  const todos = todayTodos(
-    input({
-      weeklyTargetMinutes: null,
-      students: [student("Lena", { weekMinutes: 3, weekProblems: 5 })],
-    }),
-  );
-  assert.equal(kinds(todos).includes("no-practice"), false);
+test("Today makes no practice judgement: an empty week is data on Time, not an item", () => {
+  for (const today of ["2026-11-02", "2026-11-04", "2026-11-06"])
+    for (const weeklyTargetMinutes of [60, null])
+      assert.equal(
+        kinds(
+          todayTodos(
+            input({
+              today,
+              weeklyTargetMinutes,
+              students: [
+                student("Amara"),
+                student("Diego", { weekMinutes: 0, weekProblems: 0 }),
+                student("Lena", { weekMinutes: 3, weekProblems: 5 }),
+              ],
+            }),
+          ),
+        ).includes("no-practice"),
+        false,
+      );
 });
 
 test("students who never started get a next step, apart from those who stopped", () => {
@@ -337,8 +400,11 @@ test("ready for more means past the course in every strand, and holding it", () 
     student("Sam", past),
     student("Lena"),
   ])!;
-  assert.equal(both.title, "Priya and Sam are ready for more");
-  assert.match(both.detail, /Both are past Grade 5 in every strand/);
+  assert.equal(both.title, "Priya and Sam: above Grade 5 in every strand");
+  assert.equal(
+    both.rule,
+    "Spaced review right without help in 80% or more of at least 3 reviews.",
+  );
   assert.equal(both.action.kind, "tab");
   const one = ready([student("Priya", past), student("Lena")])!;
   assert.equal(one.action.kind, "student");
@@ -374,11 +440,11 @@ test("ready for more means past the course in every strand, and holding it", () 
       students: [student("Priya", { ...past, gradeLevel: 5 })],
     }),
   ).find((todo) => todo.kind === "ready")!;
-  assert.match(mixed.detail, /past their own grade/);
+  assert.match(mixed.title, /above their own grade/);
 });
 
-test("a good day says so", () => {
-  const worked = { workedToday: true, todayMinutes: 20, objectivesThisWeek: 2 };
+test("a day with most of the class working says how many, without a verdict", () => {
+  const worked = { todayMinutes: 20, todayProblems: 12, objectivesThisWeek: 2 };
   const todos = todayTodos(
     input({
       students: [
@@ -390,8 +456,8 @@ test("a good day says so", () => {
     }),
   );
   const good = todos.find((todo) => todo.kind === "good-day")!;
-  assert.equal(good.title, "A good day: 3 of 4 students worked today");
-  assert.match(good.detail, /60 active minutes so far, and 6 new objectives/);
+  assert.equal(good.title, "3 of 4 students practiced today");
+  assert.equal(good.detail, "60 active minutes.");
   // Too few for a good day, but what's going well still shows.
   const quiet = todayTodos(
     input({
@@ -405,7 +471,8 @@ test("a good day says so", () => {
   );
   const going = quiet.find((todo) => todo.kind === "good-day")!;
   assert.equal(going.id, "going-well");
-  assert.equal(going.title, "3 new objectives this week");
+  assert.equal(going.title, "3 skills shown twice on their own this week");
+  assert.equal(going.detail, "Amara 3.");
 });
 
 test("never a wall of deficits: what's going well keeps its place", () => {
@@ -446,7 +513,7 @@ test("never a wall of deficits: what's going well keeps its place", () => {
   assert.equal(list.includes("good-day"), true);
   assert.equal(list[0], "shared-gap");
   // One of each kind before a second of any.
-  assert.deepEqual(list.slice(0, 3), ["shared-gap", "stuck", "no-practice"]);
+  assert.deepEqual(list.slice(0, 3), ["shared-gap", "stuck", "start"]);
   assert.equal(new Set(todos.map((todo) => todo.id)).size, todos.length);
 });
 
@@ -477,4 +544,156 @@ test("thresholds come from the versioned policy", () => {
     kinds(todayTodos(input({ skills }), policy)).includes("shared-gap"),
     true,
   );
+});
+
+test("keeps missing links each student's latest miss without help", () => {
+  const withIds = (id: string) => [
+    miss(4, { id: `${id}-1` }),
+    miss(3, { id: `${id}-2` }),
+    miss(2, { id: `${id}-3` }),
+    // A miss with a hint since: not the one to open.
+    miss(1, { id: `${id}-4`, assisted: true }),
+  ];
+  const stuck = todayTodos(
+    input({
+      skills: [{ ...gap("noor", withIds("noor")) }],
+    }),
+  ).find((todo) => todo.kind === "stuck")!;
+  assert.deepEqual(stuck.misses, [
+    { personId: "noor", attempt: "noor-3", skillId: "fraction-addition" },
+  ]);
+  assert.equal(stuck.action.label, "See Noor’s misses");
+  const shared = todayTodos(
+    input({
+      skills: [
+        gap("amara", withIds("amara")),
+        gap("diego", withIds("diego")),
+        gap("lena"),
+      ],
+    }),
+  ).find((todo) => todo.kind === "shared-gap")!;
+  // Evidence folded before attempt ids were kept links nothing.
+  assert.deepEqual(
+    shared.misses?.map((entry) => entry.attempt),
+    ["amara-3", "diego-3"],
+  );
+});
+
+/* Finding #24 (2026-11-17 product grabs): a class's Today said "3 of 3 students
+   practiced today" beside "students practiced 2 of 3" this week, with "1
+   active minutes" and a spread of "median 0, mean 0". Today counted any work;
+   the week, the practiced rule; and every minute was rounded to a whole one
+   before it was summed or summarized. */
+test("Today and the week count practice by one rule, minutes under one included", () => {
+  // The recorded class: three sub-minute sessions, one of only two problems.
+  const recorded = [
+    student("Ava", {
+      todayMinutes: 0.4,
+      todayProblems: 6,
+      weekMinutes: 0.4,
+      weekProblems: 6,
+    }),
+    student("Ben", {
+      todayMinutes: 0.3,
+      todayProblems: 5,
+      weekMinutes: 0.3,
+      weekProblems: 5,
+    }),
+    student("Leo", {
+      todayMinutes: 0.2,
+      todayProblems: 2,
+      weekMinutes: 0.2,
+      weekProblems: 2,
+    }),
+  ];
+  const counts = practiceCounts(recorded);
+  assert.deepEqual(counts, { today: 2, week: 2 });
+  const todos = todayTodos(input({ students: recorded }));
+  // Two of three is too few for a good-day line: no "3 of 3" beside "2 of 3".
+  assert.ok(
+    todos.every((todo) => !/3 of 3/.test(todo.title)),
+    JSON.stringify(todos),
+  );
+  // A fourth student who practiced makes the day: its count is the rule's.
+  const four = [
+    ...recorded,
+    student("Mia", {
+      todayMinutes: 0.3,
+      todayProblems: 7,
+      weekMinutes: 0.3,
+      weekProblems: 7,
+    }),
+  ];
+  const good = todayTodos(input({ students: four })).find(
+    (todo) => todo.id === "good-day",
+  )!;
+  assert.equal(good.title, "3 of 4 students practiced today");
+  assert.equal(practiceCounts(four).today, 3);
+  // 0.4 + 0.3 + 0.3 minutes: one minute, singular.
+  assert.equal(good.detail, "1 active minute.");
+  assert.match(good.rule ?? "", /5 active minutes or 5 problems/);
+  const brief = todayTodos(
+    input({
+      students: four.map((one) => ({ ...one, todayMinutes: 0.1 })),
+    }),
+  ).find((todo) => todo.id === "good-day")!;
+  assert.equal(brief.detail, "Under 1 active minute.");
+  // A family's lines count any work: no family screen counts "practiced",
+  // so a short go of two problems still shows.
+  const home = todayTodos(input({ family: true, students: recorded }));
+  const all = home.find((todo) => todo.id === "good-day");
+  assert.equal(all?.title, "All 3 children worked today");
+  // 0.4 + 0.3 + 0.2 minutes is under one: never rounded up to "1" (the
+  // one rule every family screen shares, web/lib/practice-minutes.ts).
+  assert.equal(all?.detail, "Under 1 active minute.");
+  const one = todayTodos(
+    input({ family: true, students: [recorded[2]!, student("Ada")] }),
+  );
+  assert.ok(
+    one.some((todo) => todo.title === "Leo practiced under 1 minute today"),
+    JSON.stringify(one.map((todo) => todo.title)),
+  );
+  // The spread's statistics read the tenths the server keeps, not zeros.
+  const spread = summarize(recorded.map((one) => one.weekMinutes))!;
+  assert.equal(spread.median, 0.3);
+  assert.ok(spread.mean > 0.29 && spread.mean < 0.31);
+  assert.equal(minutesFigure(0.3), "<1");
+  assert.equal(minutesFigure(0), "0");
+  assert.equal(minutesFigure(1.4), "1");
+  assert.equal(minutesFigure(1234.2), "1,234");
+  assert.equal(minutesWords(0.3, "active minute"), "under 1 active minute");
+  assert.equal(minutesWords(1, "active minute"), "1 active minute");
+  assert.equal(minutesWords(0, "active minute"), "0 active minutes");
+  assert.equal(minutesWords(12.6), "13 minutes");
+});
+
+test("today's practiced count never passes the week's, whatever the work", () => {
+  let seed = 11;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let run = 0; run < 300; run++) {
+    const students = Array.from(
+      { length: 1 + Math.floor(random() * 30) },
+      (_, i) => {
+        const todayMinutes = Math.round(random() * random() * 90) / 10;
+        const todayProblems = Math.floor(random() * 9);
+        return student(`S${i}`, {
+          todayMinutes,
+          todayProblems,
+          // A day is inside its week.
+          weekMinutes: todayMinutes + Math.round(random() * 80) / 10,
+          weekProblems: todayProblems + Math.floor(random() * 6),
+        });
+      },
+    );
+    const counts = practiceCounts(students);
+    assert.ok(counts.today <= counts.week, JSON.stringify(counts));
+    const good = todayTodos(input({ students })).find(
+      (todo) => todo.id === "good-day",
+    );
+    if (good)
+      assert.equal(
+        good.title,
+        `${counts.today} of ${students.length} students practiced today`,
+      );
+  }
 });

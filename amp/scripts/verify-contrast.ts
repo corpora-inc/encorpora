@@ -22,11 +22,16 @@ import { buildApp } from "../src/server/app";
 import { PostgresRepository } from "../src/server/repository";
 import { developmentAuth } from "../src/server/auth";
 import { registerFamilyRoutes } from "../src/family/routes.js";
+import { registerSchoolRoutes } from "../src/schools/routes.js";
+import { FIRST_RESULT_ANSWERS } from "../src/learning/first-result";
 import { migrate } from "./migrate";
+import { openMenu, practiceHere } from "./ui-controls";
+import { openTopicLesson, startTopic } from "./ui-practice";
 import {
   assertContrastCoverage,
   contrastPartition,
 } from "./contrast-partition";
+import { openHome } from "./launcher";
 
 const pairs = contrastPartition(process.argv.slice(2));
 const url = process.env.AMP_TEST_DATABASE_URL;
@@ -41,6 +46,12 @@ const learner = await repository.create(
   "Contrast sweep",
   2016,
 );
+// Four children: the drawer and Today list a family with several kids.
+const otherLearners = await Promise.all(
+  ["Jordan", "Avery", "Casey"].map((name) =>
+    repository.create("development-household", name, 2016),
+  ),
+);
 const app = buildApp({
   repository,
   authenticate: developmentAuth(),
@@ -51,8 +62,16 @@ await registerFamilyRoutes(app, {
   authenticate: developmentAuth(),
   development: true,
 });
-await app.listen({ host: "127.0.0.1", port: 4393 });
-const origin = "http://127.0.0.1:4392";
+// A family's Settings reads its school year from its place (an org), as
+// the app's own server serves it (src/server/main.ts).
+await registerSchoolRoutes(app, {
+  pool: repository.pool,
+  authenticate: developmentAuth(),
+});
+// Ports: 4392 and the next, or AMP_CONTRAST_PORT and the next.
+const webPort = Number(process.env.AMP_CONTRAST_PORT ?? 4392);
+await app.listen({ host: "127.0.0.1", port: webPort + 1 });
+const origin = `http://127.0.0.1:${webPort}`;
 const vite = await createServer({
   root: new URL("../", import.meta.url).pathname,
   configFile: new URL("../vite.config.ts", import.meta.url).pathname,
@@ -60,9 +79,9 @@ const vite = await createServer({
   server: {
     fs: { strict: false },
     host: "127.0.0.1",
-    port: 4392,
+    port: webPort,
     strictPort: true,
-    proxy: { "/api": { target: "http://127.0.0.1:4393" } },
+    proxy: { "/api": { target: `http://127.0.0.1:${webPort + 1}` } },
   },
 });
 await vite.listen();
@@ -339,7 +358,7 @@ async function sweep(browser: Browser, theme: "light" | "dark", width: number) {
     } catch (error) {
       console.error(
         `Sweep step failed: ${theme} ${width} ${state}`,
-        String(error).split("\n")[0],
+        String(error).split("\n").slice(0, 30).join("\n"),
       );
       await page
         .screenshot({
@@ -359,37 +378,109 @@ async function sweep(browser: Browser, theme: "light" | "dark", width: number) {
       });
     }
   };
-  await step("home", async () => {
-    await page.goto(origin);
-    const learnerButton = page.getByRole("button", {
-      name: "Learner",
-      exact: true,
+  // The parent's own screens: the family's Today (where a parent lands),
+  // the drawer with the family's children, a child's page and map, every
+  // family tab and the account's settings.
+  let family = "";
+  await step("family-today", async () => {
+    await openHome(page, origin);
+    await page.waitForURL((url) => /^\/family\/[^/]+$/.test(url.pathname));
+    family = new URL(page.url()).pathname;
+    await page.locator("[data-today-title]").waitFor();
+    await settle();
+  });
+  await step("family-drawer-open", async () => {
+    const drawer = await openMenu(page);
+    await drawer.locator(`a[href$="/kids/${learner.id}"]`).waitFor();
+  });
+  await page.keyboard.press("Escape");
+  for (const [state, leaf] of [
+    ["child-page", `/kids/${learner.id}`],
+    ["child-pathways", `/kids/${learner.id}/pathways`],
+    ["family-map", "/map"],
+    ["family-workbooks", "/workbooks"],
+    ["family-time", "/time"],
+    ["family-reports", "/reports"],
+    ["family-people", "/people"],
+    ["family-settings", "/settings"],
+  ] as const)
+    await step(state, async () => {
+      await page.goto(origin + family + leaf);
+      await settle();
     });
-    await learnerButton.waitFor();
-    await learnerButton.click();
-    await page
-      .getByRole("dialog")
-      .locator(`[role="option"][data-value=${JSON.stringify(learner.id)}]`)
-      .click();
-    await page.getByRole("button", { name: /^(Go|Continue)$/ }).waitFor();
-  });
-  await step("learner-select-open", async () => {
-    await page.getByRole("button", { name: "Learner", exact: true }).click();
-    await page.getByRole("option").first().waitFor();
-  });
-  await page.keyboard.press("Escape");
-  await step("family-menu-open", async () => {
-    await page.getByRole("button", { name: "Open AMP menu" }).click();
-    await page
-      .getByRole("dialog", { name: "Adaptive Math Pathways" })
-      .waitFor();
-  });
-  await page.keyboard.press("Escape");
-  for (const route of ["/lessons", "/progress"])
+  for (const route of [
+    "/account/security",
+    "/account/billing",
+    "/account/privacy",
+    "/start/plan",
+    "/start",
+    "/start/parent",
+    "/start/school",
+    "/purchase",
+    "/purchase/annual",
+    "/purchase/funded",
+  ])
     await step(route, async () => {
       await page.goto(origin + route);
       await settle();
     });
+  // The kit's select, open (ui/Select.tsx): its list on the menu surface
+  // with the chosen row, a row not available and the row the keys reached
+  // (its focus ring), and `record` forcing hover, press and focus on every
+  // row; on the page and inside a sheet.
+  for (const [state, specimen, label] of [
+    ["select-open", "select", "Grade band"],
+    ["select-open-sheet", "select-sheet", "State"],
+  ] as const) {
+    await step(state, async () => {
+      await page.goto(`${origin}/design/specimen/${specimen}`);
+      const field = page.getByRole("button", { name: label, exact: true });
+      await field.focus();
+      await page.keyboard.press("ArrowDown");
+      await page.getByRole("listbox", { name: label, exact: true }).waitFor();
+      await page.keyboard.press("ArrowUp");
+    });
+    await page.keyboard.press("Escape");
+  }
+  // "Add a child" (the family's Settings): the sheet, its anchored birth years,
+  // and the error a failed save shows in place. Choosing the year saves the
+  // child (features/family/AddChildren.tsx).
+  const adding = page.getByRole("dialog", { name: "Add a child" });
+  const year = "Birth year, Jordan";
+  await step("add-child-sheet", async () => {
+    await page.goto(`${origin}${family}/settings`);
+    await page
+      .getByRole("button", { name: "Add a child", exact: true })
+      .click();
+    await adding
+      .getByRole("textbox", { name: /^Name, / })
+      .last()
+      .fill("Jordan");
+    // The row has taken the name: its year is now Jordan's.
+    await adding.getByRole("button", { name: year, exact: true }).waitFor();
+  });
+  await step("dialog-birth-year", async () => {
+    await adding.getByRole("button", { name: year, exact: true }).click();
+    await page.getByRole("listbox", { name: year }).waitFor();
+  });
+  await step("add-child-error", async () => {
+    await page.route("**/api/v1/learners", (r) =>
+      r.request().method() === "POST"
+        ? r.fulfill({
+            status: 503,
+            json: { error: "temporarily_unavailable" },
+          })
+        : r.fallback(),
+    );
+    await page
+      .getByRole("listbox", { name: year })
+      .getByRole("option", { name: "2018", exact: true })
+      .click();
+    await page.getByRole("alert").waitFor();
+    await page.unroute("**/api/v1/learners");
+  });
+  // The child's own session on this device: practice, every feedback state,
+  // the child's drawer, a lesson over their Pathways, and progress.
   // Pin every planned batch so each state sees the answer form it measures.
   // The client plans the next problem as soon as an answer is recorded, so the
   // pin in force at each Check decides what Next shows.
@@ -415,92 +506,109 @@ async function sweep(browser: Browser, theme: "light" | "dark", width: number) {
   };
   // The answered problem stays mounted until the next batch arrives, so wait
   // for its feedback panel to leave before looking for the new answer form.
+  // Next after the learner's eighth answer opens the first result over the
+  // next problem (learning/first-result.ts): read its colors, then Keep going.
+  let answered = 0;
   const next = async () => {
     await page.getByRole("button", { name: "Next", exact: false }).click();
     await page.locator(".solution-panel").waitFor({ state: "detached" });
+    if (answered !== FIRST_RESULT_ANSWERS) return;
+    const keepGoing = page.getByRole("button", { name: "Keep going" });
+    await step("first-result", () => keepGoing.waitFor());
+    await keepGoing.click();
+    await keepGoing.waitFor({ state: "detached" });
   };
   const check = async (panel: string) => {
     await page.getByRole("button", { name: "Check" }).click();
     await page.locator(panel).waitFor();
+    answered += 1;
   };
-  await step("practice-problem", async () => {
-    await page.goto(`${origin}/lessons?strand=data&topic=mean-data`);
-    await page
-      .getByRole("button", { name: "Practice this", exact: true })
-      .click();
-    await page.locator(".problem-stage").waitFor();
-    await page.locator("#answer").waitFor();
+  /** The child's practice, every feedback state, in one look: Calm's
+   * states are named plainly, Colorful's with `colorful-` before them. */
+  const practiceStates = async (prefix: "" | "colorful-") => {
+    pinned = "mean-data";
+    await step(`${prefix}practice-problem`, async () => {
+      await page.goto(`${origin}${family}`);
+      await practiceHere(page, learner.id);
+      await startTopic(page, "mean-data");
+      await page.locator("#answer").waitFor();
+      if (prefix)
+        await page.waitForFunction(
+          () => document.documentElement.getAttribute("data-look") === "bold",
+        );
+    });
+    await step(`${prefix}feedback-incorrect`, async () => {
+      await page.locator("#answer").fill("999");
+      await check(".solution-panel");
+    });
+    await step(`${prefix}feedback-correct`, async () => {
+      await verdict(true, false);
+      await next();
+      await page.locator("#answer").fill("1");
+      await check(".solution-panel.correct");
+    });
+    await step(`${prefix}feedback-assisted`, async () => {
+      await verdict(true, true);
+      await next();
+      await page.locator("#answer").fill("1");
+      pinned = "larger-share"; // multiple choice from here on
+      await check(".solution-panel.correct");
+    });
+    await step(`${prefix}choice-problem`, async () => {
+      await next();
+      // Where a child taps: the option itself.
+      await page.locator(".choice-option").first().click();
+    });
+    await step(`${prefix}choice-feedback-incorrect`, async () => {
+      await verdict(false, false);
+      await check(".solution-panel.incorrect");
+    });
+    await step(`${prefix}choice-feedback-correct`, async () => {
+      await verdict(true, false);
+      await next();
+      // Where a child taps: the option itself.
+      await page.locator(".choice-option").first().click();
+      await check(".solution-panel.correct");
+    });
+  };
+  await practiceStates("");
+  // Colorful (learning/look.ts): the same states in its colors, chosen as
+  // the child's own look.
+  const statePath = `${origin}/api/v1/learners/${learner.id}/practice-state`;
+  const headers = { origin, authorization: "Bearer amp-local-development" };
+  const { revision } = (await (
+    await page.request.get(statePath, { headers })
+  ).json()) as { revision: number };
+  const chosen = await page.request.post(statePath, {
+    headers,
+    data: {
+      kind: "look",
+      look: "bold",
+      revision,
+      requestId: crypto.randomUUID(),
+    },
   });
-  await step("feedback-incorrect", async () => {
-    await page.locator("#answer").fill("999");
-    await check(".solution-panel");
-  });
-  await step("feedback-correct", async () => {
-    await verdict(true, false);
-    await next();
-    await page.locator("#answer").fill("1");
-    await check(".solution-panel.correct");
-  });
-  await step("feedback-assisted", async () => {
-    await verdict(true, true);
-    await next();
-    await page.locator("#answer").fill("1");
-    pinned = "larger-share"; // multiple choice from here on
-    await check(".solution-panel.correct");
-  });
-  await step("choice-problem", async () => {
-    await next();
-    await page.getByRole("radio").first().check();
-  });
-  await step("choice-feedback-incorrect", async () => {
-    await verdict(false, false);
-    await check(".solution-panel.incorrect");
-  });
-  await step("choice-feedback-correct", async () => {
-    await verdict(true, false);
-    await next();
-    await page.getByRole("radio").first().check();
-    await check(".solution-panel.correct");
-  });
+  if (!chosen.ok()) throw Error(`Colorful not chosen: ${await chosen.text()}`);
+  await practiceStates("colorful-");
   await page.unroute("**/attempts");
   await page.unroute("**/batches");
-  for (const route of [
-    "/start/plan",
-    "/try",
-    "/try/map",
-    "/try/plans",
-    "/family/learners",
-    "/family/access",
-    "/family/privacy",
-    "/purchase",
-    "/purchase/annual",
-    "/purchase/funded",
-  ])
+  await step("child-drawer-open", async () => {
+    const drawer = await openMenu(page);
+    // A handed device's own way back.
+    await drawer
+      .getByRole("button", { name: "Back to family", exact: true })
+      .waitFor();
+  });
+  await page.keyboard.press("Escape");
+  await step("pathways-lesson", async () => {
+    await openTopicLesson(page, "mean-data");
+    await page.waitForTimeout(400);
+  });
+  for (const route of ["/overview", "/progress"])
     await step(route, async () => {
       await page.goto(origin + route);
       await settle();
     });
-  await step("dialog-birth-year", async () => {
-    await page.goto(`${origin}/family/learners`);
-    await page
-      .getByRole("button", { name: "Add learner", exact: false })
-      .first()
-      .click();
-    await page.getByPlaceholder("First name or nickname").fill("Jordan");
-    await page.getByRole("button", { name: "Birth year", exact: true }).click();
-    await page.getByRole("dialog", { name: "Birth year" }).waitFor();
-  });
-  await step("toast-error", async () => {
-    await page.getByRole("option", { name: "2018", exact: true }).click();
-    await page.route("**/api/v1/learners", (r) =>
-      r.fulfill({ status: 503, json: { error: "temporarily_unavailable" } }),
-    );
-    await page
-      .getByRole("button", { name: "Add learner", exact: true })
-      .click();
-    await page.getByRole("alert").waitFor();
-    await page.unroute("**/api/v1/learners");
-  });
   await context.close();
 }
 
@@ -514,6 +622,10 @@ try {
   await browser.close();
   await vite.close();
   await app.close();
+  await repository.pool.query(
+    "DELETE FROM amp_learners WHERE id=ANY($1::text[])",
+    [[learner, ...otherLearners].map((entry) => entry.id)],
+  );
   await repository.pool.end();
 }
 

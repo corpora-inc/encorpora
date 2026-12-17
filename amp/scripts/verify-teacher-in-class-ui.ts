@@ -2,14 +2,13 @@
  * The teacher in their class (docs/families.md) in real browsers, against the
  * real API and a real database. Everyone here is synthetic.
  *
- *   1. A teacher who practices sees their own line on the class map, marked
- *      Teacher, apart from the students, and it opens their own record. A
- *      colleague's line opens nothing, and the students are exactly as many.
+ *   1. The class map shows the students only: a teacher's own practice is
+ *      theirs, on `/me`, never a row among the class.
  *   2. A student opens standings: the teacher sits in place by value with no
  *      number, the students' numbers still run 1 to 10, and a colleague below
  *      the list shows after the student's own line.
- *   3. The teacher switches "Show me in my class" off on the Student experience
- *      tab: nothing on the screen moves, the map and the board drop the line,
+ *   3. The teacher switches "Show me in this class" off on the Student experience
+ *      tab: nothing on the screen moves, the board drops the line,
  *      a reload keeps the choice, a failed save puts it back and says so, and
  *      switching on brings the line back.
  *
@@ -37,6 +36,7 @@ import { registerUnavailableBilling } from "../src/billing/stripe/routes";
 import { registerFamilyRoutes } from "../src/family/routes";
 import { SchoolRepository } from "../src/schools/repository";
 import { registerSchoolRoutes } from "../src/schools/routes";
+import { classTerm } from "../src/schools/standings";
 import { buildApp } from "../src/server/app";
 import { refuseStudentTokens } from "../src/server/auth";
 import { ApiError, PostgresRepository } from "../src/server/repository";
@@ -127,7 +127,8 @@ await registerAnalyticsRoutes(api, { pool: db, authenticate });
 api.get("/api/v1/auth-config", async () => ({ mode: "development" }));
 await api.listen({ host: "127.0.0.1", port: apiPort });
 const vite = await createServer({
-  cacheDir: "node_modules/.vite-teacher-in-class",
+  cacheDir:
+    process.env.AMP_VITE_CACHE_DIR ?? "node_modules/.vite-teacher-in-class",
   server: {
     host: "127.0.0.1",
     port: webPort,
@@ -161,13 +162,16 @@ await schools.addStaff({
   familyName: "Okafor",
   accountId: ACCOUNTS.admin,
 });
+const CLASS_NAME = "Grade 5 Math";
 const klass = await schools.createClass(school.id, {
-  name: "Grade 5 Math",
+  name: CLASS_NAME,
   courseBands: ["5"],
 });
-for (const [account, given, family, shown] of [
-  [ACCOUNTS.teacher, "Elena", "Rivera", "Ms. Rivera"],
-  [ACCOUNTS.colleague, "Daniel", "Chen", "Mr. Chen"],
+// An adult reads by their own name everywhere (given and family names; no
+// staff display name is shown).
+for (const [account, given, family] of [
+  [ACCOUNTS.teacher, "Elena", "Rivera"],
+  [ACCOUNTS.colleague, "Daniel", "Chen"],
 ] as const) {
   await schools.addStaff({
     orgId: school.id,
@@ -177,17 +181,16 @@ for (const [account, given, family, shown] of [
     accountId: account,
     classId: klass.id,
   });
-  await db.query("UPDATE amp_people SET display_name=$2 WHERE account_id=$1", [
-    account,
-    shown,
-  ]);
 }
 
 const day = (back: number) =>
   new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10);
 const STRANDS = ["number", "fractions", "geometry", "measurement", "data"];
-/** A term of independent work and stored levels: started at `start`, up
- * `points` hundredths of a grade by yesterday, each strand a little apart. */
+/** A term of independent work and stored levels on a straight line, each
+ * strand a little apart. A board's term growth is the settled pace times the
+ * term's elapsed days (schools/growth.ts), so the line's pace is `points`
+ * hundredths of a grade over the class's term: any two of its days give the
+ * same figure. */
 async function worked(
   learnerId: string,
   {
@@ -230,12 +233,16 @@ async function worked(
       day(30),
       frontier(start),
       day(9),
-      frontier(start + (points * 0.6) / 100),
+      frontier(start + (21 * points) / 100 / termDays),
       day(1),
-      frontier(start + points / 100),
+      frontier(start + (29 * points) / 100 / termDays),
     ],
   );
 }
+
+// The class's term, as its board reads it (standings.ts classTerm).
+const term = await classTerm(db, klass.id);
+const termDays = (Date.parse(term.to) - Date.parse(term.from)) / 86_400_000;
 
 type Student = Awaited<ReturnType<typeof schools.provisionStudent>>;
 const roster: Student[] = [];
@@ -246,6 +253,13 @@ for (const [index, [given, family, points]] of NAMES.entries()) {
     gradeLevel: 5,
     classId: klass.id,
   });
+  // On the roster since the term began: a student's growth window opens
+  // the day they joined (standings.ts termStartSql), so a student added
+  // today would have no settled days on this board yet.
+  await db.query(
+    "UPDATE amp_org_roles SET begin_on=$2::date WHERE person_id=$1 AND role='student'",
+    [student.personId, term.from],
+  );
   await worked(student.learnerId, {
     start: 4.3 + ((index * 5) % 11) / 10,
     points,
@@ -423,33 +437,14 @@ const heading = (page: Page, name: string | RegExp) =>
 
 /** The map's lines, in order, as a screen reader names them (an avatar's
  * initials are decorative). */
-const mapNames = async (page: Page, width: number) => {
+const mapNames = async (page: Page) => {
   await page.evaluate("globalThis.__name ??= (f) => f");
-  return width < 640
-    ? page
-        .locator("[data-teacher], a[href*='/students/']")
-        .evaluateAll((elements) =>
-          elements.map((element) => {
-            const copy = element.cloneNode(true) as Element;
-            copy
-              .querySelectorAll("[aria-hidden=true]")
-              .forEach((e) => e.remove());
-            return (copy.textContent ?? "").replace(/\s+/g, " ").trim();
-          }),
-        )
-    : page
-        .getByRole("grid", { name: "Class map" })
-        .getByRole("row")
-        .evaluateAll((rows) =>
-          rows.slice(1).map((row) => {
-            const name = row.querySelector("a,[data-teacher]");
-            const copy = name?.cloneNode(true) as Element | undefined;
-            copy
-              ?.querySelectorAll("[aria-hidden=true]")
-              .forEach((e) => e.remove());
-            return (copy?.textContent ?? "").replace(/\s+/g, " ").trim();
-          }),
-        );
+  return page
+    .getByRole("table", { name: /^Map, / })
+    .locator("[role=row] [role=cell]:first-child")
+    .evaluateAll((cells) =>
+      cells.map((cell) => (cell.textContent ?? "").replace(/\s+/g, " ").trim()),
+    );
 };
 /** The board as it reads: each line's number (blank for a teacher) and name. */
 const boardLines = (page: Page) =>
@@ -480,41 +475,17 @@ async function journeys(browser: Browser, engine: string, width: number) {
     student: onList,
   });
   try {
-    // 1. The map: her own line, marked, opening her own record.
+    // 1. The map: the students, exactly, and no teacher's line.
     await teacher.page.goto(classUrl("map"));
     await heading(teacher.page, "Class map").waitFor();
     await settled(teacher.page);
-    const names = await mapNames(teacher.page, width);
+    const names = await mapNames(teacher.page);
     check(
-      `${label} the map has both teachers, marked`,
-      names.includes("Ms. Rivera, Teacher") &&
-        names.includes("Mr. Chen, Teacher"),
+      `${label} the map's students are all there, once, and only them`,
+      names.length === NAMES.length &&
+        !names.some((name) => /Rivera|Chen/.test(name)),
       names,
     );
-    check(
-      `${label} the map's students are all there, once`,
-      names.filter((name) => !name.endsWith("Teacher")).length === NAMES.length,
-      names,
-    );
-    // Ms. Rivera at 6.6 sits among the students by level, not pinned.
-    const at = names.indexOf("Ms. Rivera, Teacher");
-    check(
-      `${label} her line sits in place`,
-      at > 0 && at < names.length - 1,
-      names,
-    );
-    check(
-      `${label} a colleague's line opens nothing`,
-      (await teacher.page.getByRole("link", { name: /Mr\. Chen/ }).count()) ===
-        0,
-    );
-    await teacher.page
-      .getByRole("link", { name: "Ms. Rivera, Teacher" })
-      .click();
-    await teacher.page.waitForURL(/\/me$/);
-    await heading(teacher.page, /.+/).waitFor();
-    await teacher.page.goBack();
-    await heading(teacher.page, "Class map").waitFor();
 
     // 2. The board: in place, no number; the students still 1 to 10.
     await child.page.goto(`${origin}/standings`);
@@ -532,13 +503,13 @@ async function journeys(browser: Browser, engine: string, width: number) {
       `${label} the teacher sits between 97 and 88, unranked`,
       lines[3]?.teacher === true &&
         lines[3].rank === "" &&
-        /^Ms\. Rivera/.test(lines[3].name),
+        /^Elena Rivera/.test(lines[3].name),
       lines,
     );
     check(
       `${label} the colleague under the list follows your own line`,
       (await child.page
-        .getByRole("region", { name: "Mr. Chen, teacher" })
+        .getByRole("region", { name: "Daniel Chen, teacher" })
         .count()) === 1 &&
         (
           await child.page
@@ -546,14 +517,14 @@ async function journeys(browser: Browser, engine: string, width: number) {
             .evaluateAll((sections) =>
               sections.map((section) => section.getAttribute("aria-label")),
             )
-        ).join("|") === "Your line|Mr. Chen, teacher",
+        ).join("|") === "Your line|Daniel Chen, teacher",
     );
 
     // 3. The switch: off, nothing moves, the line goes everywhere.
     await teacher.page.goto(classUrl("experience"));
     await heading(teacher.page, "Student experience").waitFor();
     const group = teacher.page.getByRole("radiogroup", {
-      name: "Show me in my class",
+      name: "Show me in this class",
     });
     await group.waitFor();
     check(
@@ -602,33 +573,16 @@ async function journeys(browser: Browser, engine: string, width: number) {
         .getByRole("radio", { name: "Hidden" })
         .getAttribute("aria-checked")) === "true",
     );
-    await teacher.page.goto(classUrl("map"));
-    await heading(teacher.page, "Class map").waitFor();
-    await settled(teacher.page);
-    const hidden = await mapNames(teacher.page, width);
-    check(
-      `${label} off the map`,
-      !hidden.includes("Ms. Rivera, Teacher") &&
-        hidden.includes("Mr. Chen, Teacher"),
-      hidden,
-    );
     await child.page.reload();
     await child.page.getByRole("region", { name: "Your line" }).waitFor();
     check(
       `${label} off the board`,
       !(await boardLines(child.page)).some((line) => line.teacher),
     );
-    await teacher.page.goBack();
     await group.waitFor();
     await group.getByRole("radio", { name: "Shown" }).click();
     await teacher.page.waitForResponse((response) =>
       response.url().endsWith("/experience/me"),
-    );
-    await teacher.page.goto(classUrl("map"));
-    await heading(teacher.page, "Class map").waitFor();
-    check(
-      `${label} back on the map`,
-      (await mapNames(teacher.page, width)).includes("Ms. Rivera, Teacher"),
     );
   } catch (error) {
     for (const [who, page] of [
@@ -677,9 +631,16 @@ async function sweep(
   });
   try {
     for (const [name, leaf, title, ready] of [
-      ["map", "map", "Class map", "Ms. Rivera"],
-      ["today", "today", /^Good /, "Mr. Chen"],
-      ["experience", "experience", "Student experience", "Show me in my class"],
+      ["map", "map", "Class map", `${NAMES[0]![0]} ${NAMES[0]![1]}`],
+      // Today is titled by the class, never a greeting (today-title.ts), and
+      // names students by first name only: its week is the settled mark.
+      ["today", "today", CLASS_NAME, "students practiced"],
+      [
+        "experience",
+        "experience",
+        "Student experience",
+        "Show me in this class",
+      ],
     ] as const) {
       await teacher.page.goto(classUrl(leaf));
       await heading(teacher.page, title).waitFor();

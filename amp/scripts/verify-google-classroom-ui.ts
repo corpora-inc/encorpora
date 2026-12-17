@@ -1,8 +1,9 @@
 /**
  * Google Classroom roster import in a real browser, against the real API and a
- * real database, with Google mocked by a local server: from a class's roster,
- * connect (the consent redirect carries the three read-only scopes), pick a
- * course, preview the dry run, import. Geometry at 390 and 1280.
+ * real database, with Google mocked by a local server: from a class's Add
+ * students, connect (the consent redirect carries the three read-only scopes),
+ * pick a course, review, import; then the school's import, and consent turned
+ * down. Geometry at 320, 390, 768 and 1280, light and dark.
  *
  *     AMP_TEST_DATABASE_URL=... npx tsx scripts/verify-google-classroom-ui.ts
  */
@@ -41,9 +42,19 @@ const check = (label: string, ok: boolean, detail: unknown = "") => {
 /** Google: a consent screen that redirects straight back, a token endpoint, and
  * Classroom's two lists. */
 const asked: string[] = [];
+let decline = false;
 const google = createHttp((request, response) => {
   const target = new URL(request.url!, `http://127.0.0.1:${googlePort}`);
   response.setHeader("content-type", "application/json");
+  if (target.pathname === "/authorize" && decline) {
+    decline = false;
+    const back = new URL(target.searchParams.get("redirect_uri")!);
+    back.searchParams.set("error", "access_denied");
+    back.searchParams.set("state", target.searchParams.get("state")!);
+    response.statusCode = 302;
+    response.setHeader("location", back.href);
+    return void response.end();
+  }
   if (target.pathname === "/authorize") {
     asked.push(target.searchParams.get("scope") ?? "");
     const back = new URL(target.searchParams.get("redirect_uri")!);
@@ -166,65 +177,105 @@ async function geometry(page: Page, label: string) {
 let exit = 0;
 const browser = await secureChromium(chromium).launch();
 try {
-  for (const width of [390, 1280]) {
-    const label = `${width}`;
-    const context = await browser.newContext({
-      viewport: { width, height: width < 720 ? 844 : 900 },
-    });
-    await context.addInitScript(shiftRecorder);
-    const page = await context.newPage();
-    page.setDefaultTimeout(20_000);
-    page.on("pageerror", (error) =>
-      check(`${label} page error`, false, String(error)),
-    );
-    await page.goto(`${origin}/school/${org.id}/classes/${klass.id}/roster`);
-    await page
-      .getByRole("button", { name: "Import from Google Classroom" })
-      .click();
-    // Google's consent, then back to the import with a connection.
-    await page.waitForURL(/\/import\?google=ready/);
-    check(
-      `${label} three read-only scopes`,
-      asked.at(-1) === CLASSROOM_SCOPES.join(" "),
-      asked.at(-1),
-    );
-    await page.getByRole("button", { name: "Choose a course" }).click();
-    await page.getByRole("button", { name: "Period 2 Math" }).click();
-    await geometry(page, `${label} courses`);
-    await page.getByRole("button", { name: "Preview changes" }).click();
-    await page.getByRole("heading", { name: /^4 students/ }).waitFor();
-    assert.ok(await page.getByText("Ana Fixture").first().isVisible());
-    await geometry(page, `${label} preview`);
-    if (width === 390) {
-      await page.getByRole("button", { name: "Apply changes" }).click();
-      await page.getByRole("heading", { name: /4 students added/ }).waitFor();
-      await geometry(page, `${label} done`);
-    } else {
-      // The second import of the same course changes nothing.
-      await page.getByText("Your roster already matches this file.").waitFor();
-    }
-    await context.close();
-    // Importing again, the same four are already here.
-    if (width === 390) {
-      const students = await learning.pool.query(
-        `SELECT count(*)::int AS n FROM amp_external_refs WHERE source='google-classroom:c-100' AND kind='person'`,
+  const shots = process.env.GOOGLE_CLASSROOM_SHOTS;
+  let imported = false;
+  for (const colorScheme of ["light", "dark"] as const)
+    for (const width of [320, 390, 768, 1280]) {
+      const label = `${width} ${colorScheme}`;
+      const context = await browser.newContext({
+        colorScheme,
+        viewport: { width, height: width < 720 ? 844 : 900 },
+      });
+      await context.addInitScript(shiftRecorder);
+      const page = await context.newPage();
+      page.setDefaultTimeout(20_000);
+      page.on("pageerror", (error) =>
+        check(`${label} page error`, false, String(error)),
       );
+      const shot = async (name: string) => {
+        await geometry(page, `${label} ${name}`);
+        if (shots)
+          await page.screenshot({
+            path: `${shots}/${name}-${width}-${colorScheme}.png`,
+            fullPage: true,
+          });
+      };
+      const connect = page.getByRole("button", {
+        name: "Import from Google Classroom",
+      });
+      const home = `${origin}/school/${org.id}/classes/${klass.id}/import`;
+      await page.goto(home);
+      await connect.waitFor();
+      await shot("start");
+      // Turned down at Google: back where they were, with the reason and the
+      // same button.
+      decline = true;
+      await connect.click();
+      await page.waitForURL(`${home}/google-declined`);
+      await page.getByText("Google Classroom access wasn’t granted.").waitFor();
+      await shot("declined");
+      await connect.click();
+      await page.waitForURL(`${home}/google-ready`);
       check(
-        "four students imported",
-        students.rows[0].n === 4,
-        students.rows[0],
+        `${label} three read-only scopes`,
+        asked.at(-1) === CLASSROOM_SCOPES.join(" "),
+        asked.at(-1),
       );
-      const classes = await learning.pool.query(
-        `SELECT local_id FROM amp_external_refs WHERE source='google-classroom:c-100' AND kind='class'`,
-      );
+      await page.getByRole("button", { name: "Choose a course" }).waitFor();
       check(
-        "linked to the class the teacher was on",
-        classes.rows[0]?.local_id === klass.id,
-        classes.rows,
+        `${label} the panel is in view after Google`,
+        await page
+          .getByRole("button", { name: "Choose a course" })
+          .evaluate((button) => {
+            const box = button.getBoundingClientRect();
+            return box.top >= 0 && box.bottom <= innerHeight;
+          }),
       );
+      await page.getByRole("button", { name: "Choose a course" }).click();
+      await page.getByRole("button", { name: "Period 2 Math" }).click();
+      await shot("courses");
+      await page.getByRole("button", { name: "Preview changes" }).click();
+      await page.waitForURL(`${home}/review`);
+      await page.getByText("Ana Fixture").first().waitFor();
+      check(
+        `${label} no Columns step`,
+        (await page.getByText("Columns", { exact: true }).count()) === 0,
+      );
+      await shot("review");
+      if (!imported) {
+        imported = true;
+        await page.getByRole("button", { name: "Add 4 students" }).click();
+        await page.waitForURL(/\/roster$/);
+        await page.getByText("4 students added", { exact: true }).waitFor();
+        // The message lies over the list by design, then leaves.
+        await page
+          .getByText("4 students added", { exact: true })
+          .waitFor({ state: "detached" });
+        await shot("added");
+        const { rows } = await learning.pool.query(
+          "SELECT count(*)::int AS n FROM amp_enrollments WHERE class_id=$1 AND role='student' AND end_on IS NULL",
+          [klass.id],
+        );
+        check("four students in the class", rows[0].n === 4, rows[0]);
+      }
+      // The same course again changes nothing.
+      else
+        await page.getByRole("heading", { name: "No new students" }).waitFor();
+      // A review lost to a refresh asks for the course again.
+      if (page.url().endsWith("/review")) {
+        await page.reload();
+        await page.getByText("Choose the course again to review it").waitFor();
+        await shot("lost");
+      }
+      // The school's own import has it too, and comes back there.
+      await page.goto(`${origin}/school/${org.id}/import`);
+      await connect.click();
+      await page.waitForURL(/\/import\/google-ready$/);
+      await page.getByRole("button", { name: "Choose a course" }).waitFor();
+      await shot("school");
+      await context.close();
+      await learning.pool.query("DELETE FROM amp_google_classroom_grants");
     }
-    // 1280 starts over: the same students reconcile as unchanged, never again new.
-  }
   if (failures.length) {
     console.error(`${failures.length} failed:\n${failures.join("\n")}`);
     exit = 1;

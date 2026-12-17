@@ -1,0 +1,5949 @@
+{
+  "id": "trig-ratio--st",
+  "title": "Sine, cosine, and tangent",
+  "skill": "right-triangle-trigonometry",
+  "teaches": [
+    "trig-context-triangle",
+    "geo-trig-leg-degrees",
+    "trig-leg-steps",
+    "geo-elevation-depression",
+    "elevation-depression-steps",
+    "geo-isosceles-trig",
+    "isosceles-perimeter-steps"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -3.6,
+          -6.6,
+          12.6,
+          9.6
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "H": [
+            10,
+            0
+          ],
+          "T": [
+            10,
+            4.2
+          ],
+          "B": [
+            10,
+            -1.8
+          ],
+          "Gl": [
+            -3,
+            -1.8
+          ],
+          "Gr": [
+            12,
+            -1.8
+          ],
+          "F1": [
+            -3,
+            -0.35
+          ],
+          "F2": [
+            0.7,
+            -0.35
+          ]
+        },
+        "parts": [
+          {
+            "id": "gnd",
+            "seg": [
+              "Gl",
+              "Gr"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "bld",
+            "seg": [
+              "F1",
+              "Gl"
+            ],
+            "ink": "wood",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "balc",
+            "seg": [
+              "F1",
+              "F2"
+            ],
+            "ink": "wood",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "tower",
+            "seg": [
+              "T",
+              "B"
+            ],
+            "ink": "wood",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "triUp",
+            "poly": [
+              "O",
+              "H",
+              "T"
+            ],
+            "fill": "warm-fill",
+            "sheer": true,
+            "ink": "warm",
+            "w": 1
+          },
+          {
+            "id": "triDn",
+            "poly": [
+              "O",
+              "H",
+              "B"
+            ],
+            "fill": "blue-fill",
+            "sheer": true,
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "level",
+            "seg": [
+              "O",
+              "H"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "up",
+            "seg": [
+              "O",
+              "T"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "down",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "rtU",
+            "angle": [
+              "O",
+              "H",
+              "T"
+            ],
+            "right": true
+          },
+          {
+            "id": "rtD",
+            "angle": [
+              "O",
+              "H",
+              "B"
+            ],
+            "right": true
+          },
+          {
+            "id": "you",
+            "dot": "O",
+            "ink": "accent",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "lYou",
+            "label": "\\text{you}",
+            "at": "O",
+            "dir": "nw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lTop",
+            "label": "\\text{top}",
+            "at": "T",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lBase",
+            "label": "\\text{base}",
+            "at": "B",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lLevel",
+            "label": "\\text{level line}",
+            "at": "H",
+            "dir": "e",
+            "size": "m",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "How tall is this tower?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "An angle fixes a right triangle's shape"
+            },
+            {
+              "do": "problem",
+              "text": "How tall is the tower, if we can reach neither its top nor its base?"
+            },
+            {
+              "do": "highlight",
+              "target": "tower",
+              "at": "tower"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We can't reach the top, and we can't reach the bottom.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "lTop",
+              "at": "top",
+              "until": "bottom"
+            },
+            {
+              "do": "highlight",
+              "target": "lBase",
+              "at": "bottom"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We can only stand on this balcony, and look.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "balc",
+                "you"
+              ],
+              "at": "balcony"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Trigonometry finds the lengths we can't measure, from angles and one length we can.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "Trigonometry: angles and one measured length give the rest."
+            },
+            {
+              "do": "highlight",
+              "target": "tower",
+              "at": "lengths",
+              "until": "angles"
+            },
+            {
+              "do": "highlight",
+              "target": "balc",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look straight out: that is the level line. Now look up to the top, and down to the base.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "level",
+                "lLevel"
+              ],
+              "at": "level"
+            },
+            {
+              "do": "draw",
+              "target": "up",
+              "at": "up"
+            },
+            {
+              "do": "draw",
+              "target": "down",
+              "at": "down"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each line of sight, the level line, and the tower make a triangle with a square corner: a right triangle.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "triUp",
+                "triDn"
+              ],
+              "at": "triangle"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rtU",
+                "rtD"
+              ],
+              "at": "square"
+            },
+            {
+              "do": "text",
+              "text": "Each sight line makes a right triangle.",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So let's learn how a single angle tells us about the sides of a right triangle.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "triUp",
+              "at": "angle",
+              "until": "sides"
+            },
+            {
+              "do": "highlight",
+              "target": "triDn",
+              "at": "sides"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We'll start with a small one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "triUp",
+                "triDn"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -2.8,
+          6.6,
+          5.6
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            4,
+            0
+          ],
+          "C": [
+            4,
+            3
+          ],
+          "tA": [
+            1.2,
+            0.33
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "hyp",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "opp",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "adj",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "right": true
+          },
+          {
+            "id": "th",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "l3",
+            "label": "3",
+            "at": "opp",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "l4",
+            "label": "4",
+            "at": "adj",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "l5",
+            "label": "5",
+            "at": "hyp",
+            "dir": "nw",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "lth",
+            "label": "\\theta",
+            "at": "tA",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "wHyp",
+            "label": "\\text{hypotenuse}\\ \\ 5",
+            "at": "hyp",
+            "dir": "nw",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "wOpp",
+            "label": "\\text{opposite}",
+            "at": "opp",
+            "dir": "e",
+            "far": 3.4,
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "wAdj",
+            "label": "\\text{adjacent}",
+            "at": "adj",
+            "dir": "s",
+            "far": 3.2,
+            "size": "m",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A right triangle has one square corner, ninety degrees. This one has sides three, four, and five.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Naming the sides of a right triangle"
+            },
+            {
+              "do": "draw",
+              "target": "tri"
+            },
+            {
+              "do": "show",
+              "target": "rt",
+              "at": "square"
+            },
+            {
+              "do": "show",
+              "target": "l3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "l4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "l5",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The longest side is across from the square corner. It is called the hypotenuse.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "hyp",
+              "at": "longest"
+            },
+            {
+              "do": "hide",
+              "target": "l5",
+              "at": "hypotenuse"
+            },
+            {
+              "do": "show",
+              "target": "wHyp",
+              "at": "hypotenuse"
+            },
+            {
+              "do": "term",
+              "word": "hypotenuse",
+              "meaning": "the side across from the square corner; the longest side",
+              "at": "hypotenuse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other two sides, which form the square corner, are the legs.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "opp",
+                "adj"
+              ],
+              "at": "legs"
+            },
+            {
+              "do": "text",
+              "text": "Legs: the two sides that form the square corner.",
+              "at": "legs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now pick one of the other two corners: the one beside the four.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "th",
+              "at": "beside"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We call its angle theta.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "lth",
+              "at": "theta"
+            },
+            {
+              "do": "clear",
+              "at": "theta"
+            },
+            {
+              "do": "term",
+              "word": "θ (theta)",
+              "meaning": "the angle we chose",
+              "at": "theta"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is acute: smaller than the square corner, so between zero and ninety degrees.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "text",
+              "text": "Acute: smaller than a square corner, 0° < θ < 90°",
+              "at": "acute"
+            },
+            {
+              "do": "highlight",
+              "target": "th"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From theta, the leg across from it, the three, is the opposite side.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "opp",
+              "at": "across"
+            },
+            {
+              "do": "show",
+              "target": "wOpp",
+              "at": "opposite"
+            },
+            {
+              "do": "clear",
+              "at": "opposite"
+            },
+            {
+              "do": "term",
+              "word": "opposite",
+              "meaning": "the leg across from θ",
+              "at": "opposite"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The leg that touches theta, the four, is the adjacent side.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "adj",
+              "at": "touches"
+            },
+            {
+              "do": "show",
+              "target": "wAdj",
+              "at": "adjacent"
+            },
+            {
+              "do": "term",
+              "word": "adjacent",
+              "meaning": "the leg that touches θ",
+              "at": "adjacent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A ratio divides one length by another. Three ratios are so useful that they have names.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "opp",
+                "adj",
+                "hyp"
+              ],
+              "at": "ratios"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sine of theta is opposite over hypotenuse: three fifths.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin\\theta=\\frac{\\text{opp}}{\\text{hyp}}=\\frac{3}{5}",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "opp",
+              "at": "opposite",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "hyp",
+              "at": "hypotenuse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cosine of theta is adjacent over hypotenuse: four fifths.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cos\\theta=\\frac{\\text{adj}}{\\text{hyp}}=\\frac{4}{5}",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "adj",
+              "at": "adjacent",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "hyp",
+              "at": "hypotenuse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Tangent of theta is opposite over adjacent: three fourths.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tan\\theta=\\frac{\\text{opp}}{\\text{adj}}=\\frac{3}{4}",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "opp",
+              "at": "opposite",
+              "until": "adjacent"
+            },
+            {
+              "do": "highlight",
+              "target": "adj",
+              "at": "adjacent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To remember them, say Soh, Cah, Toa. Sine is opposite over hypotenuse; cosine is adjacent over hypotenuse; tangent is opposite over adjacent.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "SOH · CAH · TOA"
+            },
+            {
+              "do": "write",
+              "tex": "\\mathbf{S}\\text{in}=\\frac{\\mathbf{O}}{\\mathbf{H}}",
+              "fresh": true,
+              "at": "Sine"
+            },
+            {
+              "do": "write",
+              "tex": "\\mathbf{C}\\text{os}=\\frac{\\mathbf{A}}{\\mathbf{H}}",
+              "fresh": true,
+              "at": "cosine"
+            },
+            {
+              "do": "write",
+              "tex": "\\mathbf{T}\\text{an}=\\frac{\\mathbf{O}}{\\mathbf{A}}",
+              "fresh": true,
+              "at": "tangent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.2,
+          -4.9,
+          12.6,
+          8.9
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B1": [
+            4,
+            0
+          ],
+          "C1": [
+            4,
+            3
+          ],
+          "B2": [
+            8,
+            0
+          ],
+          "C2": [
+            8,
+            6
+          ],
+          "K1a": [
+            0,
+            0
+          ],
+          "K1b": [
+            4,
+            0
+          ],
+          "K1c": [
+            4,
+            3
+          ],
+          "K2a": [
+            0,
+            0
+          ],
+          "K2b": [
+            8,
+            0
+          ],
+          "K2c": [
+            8,
+            6
+          ],
+          "tA": [
+            1.45,
+            0.5
+          ],
+          "m3": [
+            4,
+            1.5
+          ],
+          "m4": [
+            2,
+            0
+          ],
+          "m5": [
+            2,
+            1.5
+          ],
+          "m6": [
+            8,
+            3
+          ],
+          "m10": [
+            6,
+            4.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri2",
+            "poly": [
+              "A",
+              "B2",
+              "C2"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "tri1",
+            "poly": [
+              "A",
+              "B1",
+              "C1"
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "hy2",
+            "seg": [
+              "A",
+              "C2"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "bs2",
+            "seg": [
+              "A",
+              "B2"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "rt1",
+            "angle": [
+              "A",
+              "B1",
+              "C1"
+            ],
+            "right": true
+          },
+          {
+            "id": "rt2",
+            "angle": [
+              "A",
+              "B2",
+              "C2"
+            ],
+            "right": true
+          },
+          {
+            "id": "th",
+            "angle": [
+              "B1",
+              "A",
+              "C1"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "lth",
+            "label": "\\theta",
+            "at": "tA",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "m3",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "m4",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "m5",
+            "dir": "nw",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "n6",
+            "label": "6",
+            "at": "m6",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "d8",
+            "dim": [
+              "A",
+              "B2"
+            ],
+            "side": "s",
+            "tex": "8",
+            "ink": "warm",
+            "far": 3.8
+          },
+          {
+            "id": "n10",
+            "label": "10",
+            "at": "m10",
+            "dir": "nw",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "cp1",
+            "poly": [
+              "K1a",
+              "K1b",
+              "K1c"
+            ],
+            "fill": "blue-fill",
+            "sheer": true,
+            "ink": "blue",
+            "w": 2,
+            "group": "cp1g"
+          },
+          {
+            "id": "cp2",
+            "poly": [
+              "K2a",
+              "K2b",
+              "K2c"
+            ],
+            "fill": "warm-fill",
+            "sheer": true,
+            "ink": "warm",
+            "w": 2,
+            "group": "cp2g"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is that triangle again, with theta at the left corner.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Same angle, same ratios"
+            },
+            {
+              "do": "problem",
+              "text": "Two triangles share the angle θ. What else do they share?"
+            },
+            {
+              "do": "draw",
+              "target": "tri1"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rt1",
+                "th",
+                "lth",
+                "n3",
+                "n4",
+                "n5"
+              ],
+              "at": "theta"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now double every side: six, eight, ten. A bigger triangle.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "tri2",
+              "at": "double"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rt2",
+                "n6",
+                "d8",
+                "n10"
+              ],
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its bottom runs along the same line as the small one's, and so does its long side. Two sides on the same two lines meet at the same corner: the angle at theta is exactly the same.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "draw",
+              "target": "bs2",
+              "at": "bottom",
+              "dur": 1.0
+            },
+            {
+              "do": "draw",
+              "target": "hy2",
+              "at": "long",
+              "dur": 1.0
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "th",
+                "lth"
+              ],
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Copy each triangle, lift it away, and shrink it evenly until its hypotenuse is one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "bs2",
+                "hy2"
+              ],
+              "at": "Copy"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cp1g",
+                "cp2g"
+              ],
+              "at": "Copy"
+            },
+            {
+              "do": "text",
+              "text": "Shrink each copy until its hypotenuse is 1.",
+              "at": "shrink"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide every side of the first by five.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "K1a": [
+                  9,
+                  0
+                ],
+                "K1b": [
+                  9.8,
+                  0
+                ],
+                "K1c": [
+                  9.8,
+                  0.6
+                ]
+              },
+              "at": "Divide",
+              "dur": 3
+            },
+            {
+              "do": "write",
+              "tex": "(3,\\,4,\\,5)\\div5=(0.6,\\,0.8,\\,1)",
+              "fresh": true,
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide every side of the second by ten.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "K2a": [
+                  10.8,
+                  0
+                ],
+                "K2b": [
+                  11.6,
+                  0
+                ],
+                "K2c": [
+                  11.6,
+                  0.6
+                ]
+              },
+              "at": "Divide",
+              "dur": 3
+            },
+            {
+              "do": "write",
+              "tex": "(6,\\,8,\\,10)\\div10=(0.6,\\,0.8,\\,1)",
+              "fresh": true,
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both copies now have a hypotenuse of one. They are small, so let's zoom in.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "cp1g",
+                "cp2g"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.35,
+          -0.3,
+          1.65,
+          1.7
+        ],
+        "points": {
+          "P": [
+            0,
+            0
+          ],
+          "Q": [
+            0.8,
+            0
+          ],
+          "R": [
+            0.8,
+            0.6
+          ],
+          "S": [
+            0.6,
+            0.8
+          ],
+          "U": [
+            1.4,
+            0.8
+          ],
+          "V": [
+            1.4,
+            1.4
+          ],
+          "tP": [
+            0.25,
+            0.085
+          ],
+          "tS": [
+            0.85,
+            0.885
+          ]
+        },
+        "parts": [
+          {
+            "id": "c2",
+            "poly": [
+              "S",
+              "U",
+              "V"
+            ],
+            "fill": "warm-fill",
+            "sheer": true,
+            "ink": "warm",
+            "w": 8,
+            "group": "c2g",
+            "start": true
+          },
+          {
+            "id": "c1",
+            "poly": [
+              "P",
+              "Q",
+              "R"
+            ],
+            "fill": "blue-fill",
+            "sheer": true,
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "r1",
+            "angle": [
+              "P",
+              "Q",
+              "R"
+            ],
+            "right": true,
+            "start": true
+          },
+          {
+            "id": "r2",
+            "angle": [
+              "S",
+              "U",
+              "V"
+            ],
+            "right": true,
+            "group": "c2g",
+            "start": true
+          },
+          {
+            "id": "a1",
+            "angle": [
+              "Q",
+              "P",
+              "R"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "a2",
+            "angle": [
+              "U",
+              "S",
+              "V"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "c2g",
+            "start": true
+          },
+          {
+            "id": "c1o",
+            "seg": [
+              "Q",
+              "R"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "c1a",
+            "seg": [
+              "P",
+              "Q"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "c1h",
+            "seg": [
+              "P",
+              "R"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "n06",
+            "label": "0.6",
+            "at": "c1o",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "n08",
+            "label": "0.8",
+            "at": "c1a",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "c1h",
+            "dir": "nw",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "lthA",
+            "label": "\\theta",
+            "at": "tP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lthB",
+            "label": "\\theta",
+            "at": "tS",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Look closely at the two small copies.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Same angle, same ratios"
+            },
+            {
+              "do": "text",
+              "text": "Two copies, each with hypotenuse 1."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The blue one came from the three, four, five triangle; the other one from the six, eight, ten.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "c1",
+              "at": "blue",
+              "until": "other"
+            },
+            {
+              "do": "text",
+              "text": "Blue: from 3, 4, 5.",
+              "at": "blue"
+            },
+            {
+              "do": "highlight",
+              "target": "c2g",
+              "at": "other"
+            },
+            {
+              "do": "text",
+              "text": "The other: from 6, 8, 10.",
+              "at": "other"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide one onto the other.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "slide",
+              "target": "c2g",
+              "by": [
+                -0.6,
+                -0.8
+              ],
+              "dur": 2.4
+            },
+            {
+              "do": "highlight",
+              "target": "c1",
+              "at": "other"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "They land exactly on each other. Different sizes, one picture. The short leg is zero point six, the long leg zero point eight, the hypotenuse one.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "c1o",
+                "c1a",
+                "c1h"
+              ],
+              "at": "short"
+            },
+            {
+              "do": "show",
+              "target": "n06",
+              "at": "zero",
+              "nth": 1
+            },
+            {
+              "do": "show",
+              "target": "n08",
+              "at": "long"
+            },
+            {
+              "do": "show",
+              "target": "n1",
+              "at": "hypotenuse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Opposite over hypotenuse: three fifths, and six tenths. Both are zero point six. That is sine of theta.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin\\theta=\\frac{3}{5}=\\frac{6}{10}=0.6",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1o",
+                "c1h"
+              ],
+              "until": "Both"
+            },
+            {
+              "do": "highlight",
+              "target": "n06",
+              "at": "Both",
+              "until": "That"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1o",
+                "c1h"
+              ],
+              "at": "That"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Adjacent over hypotenuse: four fifths, and eight tenths. Both are zero point eight. That is cosine of theta.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cos\\theta=\\frac{4}{5}=\\frac{8}{10}=0.8",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1a",
+                "c1h"
+              ],
+              "until": "Both"
+            },
+            {
+              "do": "highlight",
+              "target": "n08",
+              "at": "Both",
+              "until": "That"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1a",
+                "c1h"
+              ],
+              "at": "That"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Opposite over adjacent: three fourths, and six eighths. Both are zero point seven five. That is tangent of theta.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tan\\theta=\\frac{3}{4}=\\frac{6}{8}=0.75",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1o",
+                "c1a"
+              ],
+              "until": "Both"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n06",
+                "n08"
+              ],
+              "at": "Both",
+              "until": "That"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1o",
+                "c1a"
+              ],
+              "at": "That"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The size changed, but the angle did not, so these ratios did not. Sine, cosine, and tangent belong to the angle.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "a2"
+              ],
+              "at": "angle",
+              "until": "Sine"
+            },
+            {
+              "do": "text",
+              "text": "Sine, cosine, tangent belong to the angle θ.",
+              "at": "Sine"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -1.0,
+          5.1,
+          5.0
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            4,
+            0
+          ],
+          "C": [
+            4,
+            3
+          ],
+          "tA": [
+            1.3,
+            0.35
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "hyp",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "opp",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "adj",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "right": true,
+            "start": true
+          },
+          {
+            "id": "th",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lo3",
+            "label": "3",
+            "at": "opp",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "lo2",
+            "label": "2",
+            "at": "opp",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lo4",
+            "label": "4",
+            "at": "opp",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "la4",
+            "label": "4",
+            "at": "adj",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lth",
+            "label": "\\theta",
+            "at": "tA",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now change the angle. Keep the square corner and the four, and move the top corner.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Change the angle, and the ratios change"
+            },
+            {
+              "do": "text",
+              "text": "Keep the square corner and the 4; move the top corner.",
+              "at": "Keep"
+            },
+            {
+              "do": "highlight",
+              "target": "adj",
+              "at": "four",
+              "until": "top"
+            },
+            {
+              "do": "highlight",
+              "target": "opp",
+              "at": "top"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At first, tangent is three fourths.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tan\\theta=\\frac{3}{4}=0.75",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "opp",
+                "adj"
+              ]
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lower it. The opposite leg is only two, so tangent is two fourths: one half.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "lo3"
+            },
+            {
+              "do": "move",
+              "points": {
+                "C": [
+                  4,
+                  2
+                ],
+                "tA": [
+                  1.45,
+                  0.25
+                ]
+              },
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "lo2",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan\\theta=\\frac{2}{4}=0.5",
+              "fresh": true,
+              "at": "tangent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Raise it to four. Now tangent is four fourths: exactly one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "lo2"
+            },
+            {
+              "do": "move",
+              "points": {
+                "C": [
+                  4,
+                  4
+                ],
+                "tA": [
+                  1.2,
+                  0.6
+                ]
+              },
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "lo4",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan\\theta=\\frac{4}{4}=1",
+              "fresh": true,
+              "at": "tangent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A different angle gives different ratios.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "A different angle gives different ratios."
+            },
+            {
+              "do": "highlight",
+              "target": "th"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each angle has its own ratios. A calculator's sine, cosine, and tangent keys give them for any angle.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "th",
+              "at": "own"
+            },
+            {
+              "do": "text",
+              "text": "The sin, cos, tan keys give the ratios of any angle.",
+              "at": "keys"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -4.2,
+          18.6,
+          16.2
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "P": [
+            4,
+            0
+          ],
+          "Q": [
+            4,
+            3
+          ],
+          "tA": [
+            1.2,
+            0.35
+          ],
+          "tG": [
+            5.6,
+            1.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "P",
+              "Q"
+            ],
+            "fill": "gold-fill",
+            "sheer": true,
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "hyp",
+            "seg": [
+              "A",
+              "Q"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "opp",
+            "seg": [
+              "P",
+              "Q"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "adj",
+            "seg": [
+              "A",
+              "P"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "A",
+              "P",
+              "Q"
+            ],
+            "right": true,
+            "start": true
+          },
+          {
+            "id": "th",
+            "angle": [
+              "P",
+              "A",
+              "Q"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "l3",
+            "label": "3",
+            "at": "opp",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "l4",
+            "label": "4",
+            "at": "adj",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "l5",
+            "label": "5",
+            "at": "hyp",
+            "dir": "nw",
+            "size": "m",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "l20",
+            "label": "20",
+            "at": "hyp",
+            "dir": "nw",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "lq1",
+            "label": "?",
+            "at": "opp",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lq2",
+            "label": "?",
+            "at": "adj",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "l12",
+            "label": "12",
+            "at": "opp",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "l16",
+            "label": "16",
+            "at": "adj",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lth",
+            "label": "\\theta",
+            "at": "tA",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to our angle, where sine is three fifths and cosine is four fifths. Now grow the hypotenuse to twenty, keeping theta. How long are the legs?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Side = hypotenuse × ratio"
+            },
+            {
+              "do": "problem",
+              "text": "Same θ, hypotenuse 20. Find both legs."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "l3",
+                "l4",
+                "l5"
+              ],
+              "at": "grow"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  16,
+                  0
+                ],
+                "Q": [
+                  16,
+                  12
+                ],
+                "tA": [
+                  4.2,
+                  1.3
+                ]
+              },
+              "at": "twenty",
+              "dur": 3
+            },
+            {
+              "do": "show",
+              "target": [
+                "l20",
+                "lq1",
+                "lq2"
+              ],
+              "at": "legs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The ratio is still three fifths, because the angle did not change.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "th",
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the opposite, divided by twenty, equals three fifths.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{\\text{opp}}{20}=\\frac{3}{5}",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "opp"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply by twenty: the opposite is twenty times three fifths, which is twelve.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{opp}=20\\cdot\\frac{3}{5}=12"
+            },
+            {
+              "do": "hide",
+              "target": "lq1",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "l12",
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Likewise, the adjacent over twenty equals four fifths, so the adjacent is twenty times four fifths: sixteen.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{\\text{adj}}{20}=\\frac{4}{5}",
+              "fresh": true,
+              "at": "adjacent"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{adj}=20\\cdot\\frac{4}{5}=16",
+              "at": "twenty",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "lq2",
+              "at": "sixteen"
+            },
+            {
+              "do": "show",
+              "target": "l16",
+              "at": "sixteen"
+            },
+            {
+              "do": "highlight",
+              "target": "adj"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: twelve, sixteen, twenty is the three, four, five triangle made four times as big.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(3,\\,4,\\,5)\\times4=(12,\\,16,\\,20)",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "opp",
+                "adj",
+                "hyp"
+              ],
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The picture and the arithmetic scale together.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tri"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.2,
+          -2.2,
+          11.8,
+          14.8
+        ],
+        "points": {
+          "W0": [
+            0,
+            0
+          ],
+          "F": [
+            5,
+            0
+          ],
+          "T": [
+            0,
+            12
+          ],
+          "Gl": [
+            -2,
+            0
+          ],
+          "Gr": [
+            8,
+            0
+          ],
+          "Wt": [
+            0,
+            13.6
+          ],
+          "tF": [
+            3.9,
+            1.2
+          ],
+          "tT": [
+            0.4,
+            9.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "gnd",
+            "seg": [
+              "Gl",
+              "Gr"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "wall",
+            "seg": [
+              "W0",
+              "Wt"
+            ],
+            "ink": "wood",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "triL",
+            "poly": [
+              "W0",
+              "F",
+              "T"
+            ],
+            "fill": "gold-fill",
+            "sheer": true,
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "lad",
+            "seg": [
+              "F",
+              "T"
+            ],
+            "ink": "violet",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "foot",
+            "seg": [
+              "W0",
+              "F"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "wh",
+            "seg": [
+              "W0",
+              "T"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "wh2",
+            "seg": [
+              "W0",
+              "T"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "foot2",
+            "seg": [
+              "W0",
+              "F"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "F",
+              "W0",
+              "T"
+            ],
+            "right": true
+          },
+          {
+            "id": "thF",
+            "angle": [
+              "T",
+              "F",
+              "W0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "thT",
+            "angle": [
+              "F",
+              "T",
+              "W0"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "l13",
+            "label": "13",
+            "at": "lad",
+            "dir": "ne",
+            "size": "l",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "l5",
+            "label": "5",
+            "at": "foot",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lq",
+            "label": "?",
+            "at": "wh",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "l12",
+            "label": "12",
+            "at": "wh",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "l12b",
+            "label": "12",
+            "at": "wh",
+            "dir": "w",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "l5b",
+            "label": "5",
+            "at": "foot",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lth",
+            "label": "\\theta",
+            "at": "tF",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "lal",
+            "label": "\\alpha",
+            "at": "tT",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "wO12",
+            "label": "\\text{opp}\\ 12",
+            "at": "wh",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "wA5",
+            "label": "\\text{adj}\\ 5",
+            "at": "foot",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "wH13",
+            "label": "\\text{hyp}\\ 13",
+            "at": "lad",
+            "dir": "ne",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "wA12",
+            "label": "\\text{adj}\\ 12",
+            "at": "wh",
+            "dir": "w",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "wO5",
+            "label": "\\text{opp}\\ 5",
+            "at": "foot",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A thirteen foot ladder leans on a vertical wall.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find the missing side first, then name the ratios"
+            },
+            {
+              "do": "problem",
+              "text": "A 13 ft ladder's foot is 5 ft from a vertical wall. Find sin, cos, tan at the foot."
+            },
+            {
+              "do": "highlight",
+              "target": "lad",
+              "at": "ladder",
+              "until": "wall"
+            },
+            {
+              "do": "highlight",
+              "target": "wall",
+              "at": "wall"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its foot is five feet from the wall, on level ground.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "foot",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "triL",
+              "at": "level"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Find sine, cosine, and tangent at the foot.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "l5",
+              "at": "foot"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First the missing side, the height *h*. The Pythagorean Theorem: in every right triangle, the two legs squared add up to the hypotenuse squared.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "rt",
+              "at": "Pythagorean"
+            },
+            {
+              "do": "clear",
+              "at": "Pythagorean"
+            },
+            {
+              "do": "text",
+              "text": "Pythagorean Theorem: $\\text{leg}^2+\\text{leg}^2=\\text{hyp}^2$",
+              "at": "Pythagorean"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "foot",
+                "wh"
+              ],
+              "at": "legs",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "lad",
+              "at": "hypotenuse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five squared plus *h* squared equals thirteen squared.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "5^2+h^2=13^2",
+              "fresh": true,
+              "at": "Five"
+            },
+            {
+              "do": "highlight",
+              "target": "foot",
+              "at": "Five",
+              "until": "h"
+            },
+            {
+              "do": "highlight",
+              "target": "wh",
+              "at": "h",
+              "until": "thirteen"
+            },
+            {
+              "do": "highlight",
+              "target": "lad",
+              "at": "thirteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *h* squared is one hundred sixty-nine minus twenty-five: one hundred forty-four. And *h* is its square root: twelve feet.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "wh",
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "h^2=169-25=144",
+              "at": "sixty-nine"
+            },
+            {
+              "do": "write",
+              "tex": "h=\\sqrt{144}=12\\text{ ft}",
+              "at": "root"
+            },
+            {
+              "do": "hide",
+              "target": "lq",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "l12",
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At the foot, call the angle theta. The wall, twelve, is opposite. The ground, five, is adjacent. The ladder, thirteen, is the hypotenuse.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "thF",
+                "lth"
+              ],
+              "at": "theta"
+            },
+            {
+              "do": "highlight",
+              "target": "wh",
+              "at": "wall",
+              "until": "ground"
+            },
+            {
+              "do": "hide",
+              "target": "l12",
+              "at": "opposite"
+            },
+            {
+              "do": "show",
+              "target": "wO12",
+              "at": "opposite"
+            },
+            {
+              "do": "highlight",
+              "target": "foot",
+              "at": "ground",
+              "until": "ladder"
+            },
+            {
+              "do": "hide",
+              "target": "l5",
+              "at": "adjacent"
+            },
+            {
+              "do": "show",
+              "target": "wA5",
+              "at": "adjacent"
+            },
+            {
+              "do": "highlight",
+              "target": "lad",
+              "at": "ladder"
+            },
+            {
+              "do": "hide",
+              "target": "l13",
+              "at": "hypotenuse"
+            },
+            {
+              "do": "show",
+              "target": "wH13",
+              "at": "hypotenuse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sine, twelve thirteenths. Cosine, five thirteenths. Tangent, twelve fifths.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Sine"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin\\theta=\\tfrac{12}{13}",
+              "fresh": true,
+              "at": "Sine"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos\\theta=\\tfrac{5}{13}",
+              "fresh": true,
+              "at": "Cosine"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan\\theta=\\tfrac{12}{5}",
+              "fresh": true,
+              "at": "Tangent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now stand at the top. Call that angle alpha. The wall, twelve, now touches the angle: adjacent. The ground, five, is across from it: opposite. The hypotenuse is still thirteen.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "thF",
+                "lth"
+              ],
+              "at": "Now"
+            },
+            {
+              "do": "show",
+              "target": [
+                "thT",
+                "lal"
+              ],
+              "at": "alpha"
+            },
+            {
+              "do": "show",
+              "target": "wh2",
+              "at": "wall"
+            },
+            {
+              "do": "highlight",
+              "target": "wh2",
+              "at": "wall",
+              "until": "ground"
+            },
+            {
+              "do": "hide",
+              "target": "wO12",
+              "at": "adjacent"
+            },
+            {
+              "do": "show",
+              "target": "wA12",
+              "at": "adjacent"
+            },
+            {
+              "do": "show",
+              "target": "foot2",
+              "at": "ground"
+            },
+            {
+              "do": "highlight",
+              "target": "foot2",
+              "at": "ground",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "hide",
+              "target": "wA5",
+              "at": "opposite"
+            },
+            {
+              "do": "show",
+              "target": "wO5",
+              "at": "opposite"
+            },
+            {
+              "do": "highlight",
+              "target": "lad",
+              "at": "hypotenuse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sine of alpha is five thirteenths: the same as cosine of theta. Cosine of alpha is twelve thirteenths: the same as sine of theta. Tangent of alpha is five twelfths.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Sine"
+            },
+            {
+              "do": "show",
+              "target": [
+                "thF",
+                "lth"
+              ],
+              "at": "Sine"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin\\alpha=\\tfrac{5}{13}=\\cos\\theta",
+              "fresh": true,
+              "at": "Sine"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos\\alpha=\\tfrac{12}{13}=\\sin\\theta",
+              "fresh": true,
+              "at": "Cosine",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\tan\\alpha=\\tfrac{5}{12}",
+              "fresh": true,
+              "at": "Tangent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The sine at one acute corner is the cosine at the other. That is the co in cosine: it is the sine of the other angle.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$\\sin\\theta=\\cos\\alpha$ and $\\cos\\theta=\\sin\\alpha$",
+              "at": "sine"
+            },
+            {
+              "do": "text",
+              "text": "cosine: the sine of the other acute angle",
+              "at": "co"
+            },
+            {
+              "do": "highlight",
+              "target": "thT",
+              "at": "one",
+              "until": "other"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "thT",
+                "thF"
+              ],
+              "at": "co",
+              "until": "angle"
+            },
+            {
+              "do": "highlight",
+              "target": "thF",
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Opposite and adjacent swapped. The hypotenuse did not: it is always across from the square corner. The names depend on the angle you stand at.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "text",
+              "text": "The hypotenuse is always across from the square corner.",
+              "at": "always"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lad",
+                "rt"
+              ],
+              "at": "always",
+              "until": "names"
+            },
+            {
+              "do": "highlight",
+              "target": "thT",
+              "at": "angle"
+            },
+            {
+              "do": "text",
+              "text": "Opposite and adjacent depend on the angle.",
+              "at": "names"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.5,
+          -3,
+          8.5,
+          13
+        ],
+        "points": {
+          "W": [
+            0,
+            0
+          ],
+          "F": [
+            5,
+            0
+          ],
+          "T": [
+            0,
+            12
+          ],
+          "tT": [
+            0.5,
+            9.0
+          ],
+          "Pv": [
+            2.5,
+            4
+          ],
+          "a12": [
+            -1,
+            6
+          ],
+          "a5": [
+            2.5,
+            -1
+          ],
+          "a13": [
+            3.3,
+            6.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "body",
+            "poly": [
+              "W",
+              "F",
+              "T"
+            ],
+            "fill": "gold-fill",
+            "sheer": true,
+            "ink": "muted",
+            "w": 2,
+            "group": "tri",
+            "start": true
+          },
+          {
+            "id": "a",
+            "seg": [
+              "W",
+              "F"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "tri",
+            "start": true
+          },
+          {
+            "id": "o",
+            "seg": [
+              "W",
+              "T"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "tri",
+            "start": true
+          },
+          {
+            "id": "h",
+            "seg": [
+              "F",
+              "T"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "group": "tri",
+            "start": true
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "F",
+              "W",
+              "T"
+            ],
+            "right": true,
+            "group": "tri",
+            "start": true
+          },
+          {
+            "id": "al",
+            "angle": [
+              "F",
+              "T",
+              "W"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "group": "tri",
+            "start": true
+          },
+          {
+            "id": "l12",
+            "label": "12",
+            "at": "a12",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "group": "tri",
+            "start": true
+          },
+          {
+            "id": "l5",
+            "label": "5",
+            "at": "a5",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "group": "tri",
+            "start": true
+          },
+          {
+            "id": "l13",
+            "label": "13",
+            "at": "a13",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "group": "tri",
+            "start": true
+          },
+          {
+            "id": "lal",
+            "label": "\\alpha",
+            "at": "tT",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "group": "tri",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the ladder triangle again, with alpha at the top.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Name the sides from the angle, not from the page"
+            },
+            {
+              "do": "text",
+              "text": "The ladder triangle: α is at the top."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "al",
+                "lal"
+              ],
+              "at": "alpha"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn it so that alpha is at the lower left.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "Turn the triangle: the labels turn with it."
+            },
+            {
+              "do": "turn",
+              "target": "tri",
+              "about": "Pv",
+              "deg": 90,
+              "at": "Turn",
+              "dur": 2.5
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The labels travel with their sides.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "l12",
+                "l5",
+                "l13"
+              ],
+              "at": "labels"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now alpha's adjacent side runs along the bottom: twelve.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o",
+                "l12"
+              ],
+              "at": "adjacent"
+            },
+            {
+              "do": "text",
+              "text": "Adjacent to α: 12",
+              "at": "adjacent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The opposite side, five, stands at the right.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "a",
+                "l5"
+              ],
+              "at": "opposite"
+            },
+            {
+              "do": "text",
+              "text": "Opposite α: 5",
+              "at": "opposite"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The hypotenuse is still thirteen. Same triangle, new view: we name the sides from the angle, not from the page.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "h",
+                "l13"
+              ],
+              "at": "hypotenuse",
+              "until": "Same"
+            },
+            {
+              "do": "text",
+              "text": "Hypotenuse: 13",
+              "at": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "al",
+              "at": "angle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.6,
+          -5.5,
+          19.4,
+          16.5
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            16.383,
+            0
+          ],
+          "C": [
+            16.383,
+            11.472
+          ],
+          "tA": [
+            4.4,
+            1.15
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "gold-fill",
+            "sheer": true,
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "hyp",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "opp",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "adj",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "right": true,
+            "start": true
+          },
+          {
+            "id": "th",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "l20",
+            "label": "20",
+            "at": "hyp",
+            "dir": "nw",
+            "size": "l",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "lq1",
+            "label": "?",
+            "at": "opp",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "lq2",
+            "label": "?",
+            "at": "adj",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "l35",
+            "label": "35^\\circ",
+            "at": "tA",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "l115",
+            "label": "11.5",
+            "at": "opp",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "l164",
+            "label": "16.4",
+            "at": "adj",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now we are given an angle in degrees.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Pick the ratio that links what you know to what you want"
+            },
+            {
+              "do": "problem",
+              "text": "Hypotenuse 20, one angle 35°. Find both legs to the nearest tenth."
+            },
+            {
+              "do": "highlight",
+              "target": "th",
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The hypotenuse is twenty, and one angle is thirty-five degrees.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "hyp",
+              "at": "hypotenuse",
+              "until": "angle"
+            },
+            {
+              "do": "highlight",
+              "target": "th",
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Find both legs, to the nearest tenth.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "opp",
+                "adj"
+              ],
+              "at": "legs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The opposite leg and the hypotenuse go together in sine.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "opp",
+              "at": "opposite",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "hyp",
+              "at": "hypotenuse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So sine of thirty-five degrees equals the opposite over twenty.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sin35^\\circ=\\frac{\\text{opp}}{20}",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "opp",
+                "hyp"
+              ],
+              "at": "opposite"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply both sides by twenty: the opposite is twenty times sine of thirty-five degrees.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{opp}=20\\sin35^\\circ",
+              "note": "\\times20",
+              "at": "Multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Set the calculator to degree mode. In any other mode it reads thirty-five as a different unit, and the answer comes out wrong.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Calculator in degree mode, or the answer is wrong."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "th",
+                "l35"
+              ],
+              "at": "thirty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sine of thirty-five degrees is about zero point five seven three six. The wavy equals sign means approximately equal.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sin35^\\circ\\approx0.5736",
+              "fresh": true,
+              "at": "about"
+            },
+            {
+              "do": "highlight",
+              "target": "th",
+              "at": "wavy"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That number means: in every right triangle with a thirty-five degree angle, the opposite is zero point five seven three six of the hypotenuse.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "opp",
+                "hyp"
+              ],
+              "at": "opposite"
+            },
+            {
+              "do": "highlight",
+              "target": "th",
+              "at": "thirty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the opposite is about twenty times zero point five seven three six: eleven point five.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{opp}\\approx20(0.5736)",
+              "fresh": true,
+              "at": "twenty"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{opp}\\approx11.5",
+              "at": "eleven"
+            },
+            {
+              "do": "hide",
+              "target": "lq1",
+              "at": "eleven"
+            },
+            {
+              "do": "show",
+              "target": "l115",
+              "at": "eleven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The adjacent leg and the hypotenuse go together in cosine: cosine of thirty-five degrees equals the adjacent over twenty.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "adj",
+              "at": "adjacent",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "hyp",
+              "at": "hypotenuse"
+            },
+            {
+              "do": "clear",
+              "at": "equals"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos35^\\circ=\\frac{\\text{adj}}{20}",
+              "fresh": true,
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply by twenty: the adjacent is twenty times cosine of thirty-five degrees, about twenty times zero point eight one nine two,",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{adj}=20\\cos35^\\circ",
+              "note": "\\times20",
+              "at": "Multiply"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "adj",
+                "hyp"
+              ],
+              "at": "about"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "which is sixteen point four.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{adj}\\approx16.4",
+              "at": "sixteen"
+            },
+            {
+              "do": "hide",
+              "target": "lq2",
+              "at": "sixteen"
+            },
+            {
+              "do": "show",
+              "target": "l164",
+              "at": "sixteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both legs are shorter than the hypotenuse, as legs must be.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "text",
+              "text": "Each leg is shorter than 20. ✓",
+              "at": "shorter"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "opp",
+                "adj"
+              ],
+              "at": "legs"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.5,
+          -6.5,
+          19.5,
+          17.5
+        ],
+        "points": {
+          "P0": [
+            0,
+            0
+          ],
+          "Tt": [
+            0,
+            11
+          ],
+          "S": [
+            18,
+            0
+          ],
+          "Sun": [
+            -3,
+            12.833
+          ],
+          "Gl": [
+            -4,
+            0
+          ],
+          "Gr": [
+            19,
+            0
+          ],
+          "tS": [
+            14.2,
+            0.95
+          ]
+        },
+        "parts": [
+          {
+            "id": "gnd",
+            "seg": [
+              "Gl",
+              "Gr"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "pole",
+            "seg": [
+              "P0",
+              "Tt"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "shadow",
+            "seg": [
+              "P0",
+              "S"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "Sun",
+              "S"
+            ],
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "S",
+              "P0",
+              "Tt"
+            ],
+            "right": true
+          },
+          {
+            "id": "th",
+            "angle": [
+              "P0",
+              "S",
+              "Tt"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "l11",
+            "label": "11",
+            "at": "pole",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "l18",
+            "label": "18",
+            "at": "shadow",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "ls",
+            "label": "s",
+            "at": "shadow",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lth",
+            "label": "\\theta",
+            "at": "tS",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "l40",
+            "label": "40^\\circ",
+            "at": "tS",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "An eleven meter pole stands on level ground,",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Use the inverse ratio to find an angle"
+            },
+            {
+              "do": "problem",
+              "text": "An 11 m pole casts an 18 m shadow. Find the sun's angle θ to the nearest tenth of a degree."
+            },
+            {
+              "do": "highlight",
+              "target": "pole",
+              "at": "pole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "and casts an eighteen meter shadow.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "shadow",
+              "at": "shadow"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What is the sun's angle above the ground?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "ray",
+              "at": "What"
+            },
+            {
+              "do": "show",
+              "target": [
+                "th",
+                "lth"
+              ],
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The sun's ray, the pole, and the shadow make a right triangle.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "rt",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pole",
+                "shadow",
+                "ray"
+              ],
+              "at": "pole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The pole is opposite the sun's angle, and the shadow is adjacent.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "pole",
+              "at": "pole",
+              "until": "shadow"
+            },
+            {
+              "do": "highlight",
+              "target": "shadow",
+              "at": "shadow"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Opposite and adjacent: tangent of theta is eleven over eighteen.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tan\\theta=\\frac{\\text{opp}}{\\text{adj}}=\\frac{11}{18}",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "pole",
+              "at": "eleven",
+              "until": "eighteen"
+            },
+            {
+              "do": "highlight",
+              "target": "shadow",
+              "at": "eighteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is a ratio, and we want the angle.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "th",
+                "lth"
+              ],
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So we work backward with inverse tangent, written tan to the minus one.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\theta=\\tan^{-1}\\!\\left(\\frac{11}{18}\\right)",
+              "fresh": true,
+              "at": "inverse"
+            },
+            {
+              "do": "text",
+              "text": "$\\tan^{-1}$: ratio in, angle out. The $-1$ is not a power.",
+              "at": "written"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It takes a ratio and gives back the angle. The minus one is not a power.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "th",
+                "lth"
+              ],
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In degree mode, theta is about thirty-one point four degrees.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\theta\\approx31.4^\\circ"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the other way. Later in the day, the sun is forty degrees up. How long is the shadow now?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "forty"
+            },
+            {
+              "do": "text",
+              "text": "Sun at 40°: how long is the shadow $s$?",
+              "at": "forty"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "l18",
+                "lth"
+              ],
+              "at": "Later"
+            },
+            {
+              "do": "move",
+              "points": {
+                "S": [
+                  13.109,
+                  0
+                ],
+                "Sun": [
+                  -3,
+                  13.517
+                ],
+                "tS": [
+                  9.54,
+                  1.3
+                ]
+              },
+              "at": "Later",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "l40",
+              "at": "forty"
+            },
+            {
+              "do": "show",
+              "target": "ls",
+              "at": "shadow"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The pole is still opposite, and the shadow adjacent: tangent of forty degrees equals eleven over *s*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "pole",
+              "at": "pole",
+              "until": "shadow"
+            },
+            {
+              "do": "highlight",
+              "target": "shadow",
+              "at": "shadow"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan40^\\circ=\\frac{11}{s}",
+              "fresh": true,
+              "at": "tangent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This time *s* is on the bottom. Multiply both sides by *s*, then divide both sides by tangent of forty degrees.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "shadow",
+                "ls"
+              ],
+              "at": "bottom"
+            },
+            {
+              "do": "write",
+              "tex": "s\\tan40^\\circ=11",
+              "note": "\\times s",
+              "at": "Multiply"
+            },
+            {
+              "do": "write",
+              "tex": "s=\\frac{11}{\\tan40^\\circ}",
+              "note": "\\div\\tan40^\\circ",
+              "at": "divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eleven over zero point eight three nine one is about thirteen point one meters. A higher sun, a shorter shadow.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "pole",
+              "at": "Eleven",
+              "until": "thirteen"
+            },
+            {
+              "do": "answer",
+              "tex": "s\\approx13.1\\text{ m}",
+              "at": "thirteen"
+            },
+            {
+              "do": "highlight",
+              "target": "shadow",
+              "at": "shorter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -12,
+          -28,
+          62,
+          46
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "H": [
+            50,
+            0
+          ],
+          "T": [
+            50,
+            41.955
+          ],
+          "B": [
+            50,
+            -18.199
+          ],
+          "Gl": [
+            -10,
+            -18.199
+          ],
+          "Gr": [
+            60,
+            -18.199
+          ],
+          "Fb1": [
+            -10,
+            -1.5
+          ],
+          "Fb2": [
+            3,
+            -1.5
+          ],
+          "G0": [
+            0,
+            -18.199
+          ],
+          "aE": [
+            20.7,
+            7.5
+          ],
+          "aD": [
+            21.7,
+            -3.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "gnd",
+            "seg": [
+              "Gl",
+              "Gr"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "bld",
+            "seg": [
+              "Fb1",
+              "Gl"
+            ],
+            "ink": "wood",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "balc",
+            "seg": [
+              "Fb1",
+              "Fb2"
+            ],
+            "ink": "wood",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "tower",
+            "seg": [
+              "T",
+              "B"
+            ],
+            "ink": "wood",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "hT",
+            "seg": [
+              "H",
+              "T"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "hB",
+            "seg": [
+              "H",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "level",
+            "seg": [
+              "O",
+              "H"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "up",
+            "seg": [
+              "O",
+              "T"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "down",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "rtU",
+            "angle": [
+              "O",
+              "H",
+              "T"
+            ],
+            "right": true,
+            "start": true
+          },
+          {
+            "id": "rtD",
+            "angle": [
+              "O",
+              "H",
+              "B"
+            ],
+            "right": true,
+            "start": true
+          },
+          {
+            "id": "elev",
+            "angle": [
+              "H",
+              "O",
+              "T"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "depr",
+            "angle": [
+              "H",
+              "O",
+              "B"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "you",
+            "dot": "O",
+            "ink": "accent",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "d50",
+            "dim": [
+              "G0",
+              "B"
+            ],
+            "side": "s",
+            "tex": "50\\text{ m}",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lE",
+            "label": "40^\\circ",
+            "at": "aE",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lD",
+            "label": "20^\\circ",
+            "at": "aD",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "l41",
+            "label": "41.955",
+            "at": "hT",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "l18",
+            "label": "18.199",
+            "at": "hB",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to the tower, now with numbers.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Split a problem into right triangles"
+            },
+            {
+              "do": "problem",
+              "text": "50 m from a tower, the top is 40° above level and the base 20° below. How tall is it?"
+            },
+            {
+              "do": "highlight",
+              "target": "tower",
+              "at": "tower"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We stand fifty meters away, horizontally.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d50",
+                "level"
+              ],
+              "at": "fifty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The top is forty degrees above level,",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "elev",
+                "lE"
+              ],
+              "at": "forty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "and the base is twenty degrees below.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "depr",
+                "lD"
+              ],
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How tall is the tower?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tower",
+              "at": "tall"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An angle of elevation is measured up from the level line. An angle of depression is measured down from it.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "elev",
+                "lE"
+              ],
+              "at": "elevation",
+              "until": "depression"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "depr",
+                "lD"
+              ],
+              "at": "depression"
+            },
+            {
+              "do": "term",
+              "word": "elevation",
+              "meaning": "an angle measured up from the level line",
+              "at": "elevation"
+            },
+            {
+              "do": "term",
+              "word": "depression",
+              "meaning": "an angle measured down from the level line",
+              "at": "depression"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The level line splits the tower into two right triangles. In each, the fifty is adjacent and the height is opposite. Opposite and adjacent: tangent.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Fifty is adjacent; the height is opposite: tangent."
+            },
+            {
+              "do": "highlight",
+              "target": "level",
+              "at": "level",
+              "until": "right"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rtU",
+                "rtD"
+              ],
+              "at": "right",
+              "until": "fifty"
+            },
+            {
+              "do": "highlight",
+              "target": "d50",
+              "at": "fifty",
+              "until": "height"
+            },
+            {
+              "do": "highlight",
+              "target": "tower",
+              "at": "height",
+              "until": "tangent"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "up",
+                "down"
+              ],
+              "at": "tangent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Above the level line, the height is fifty times tangent of forty degrees: about forty-two meters.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "h_1=50\\tan40^\\circ\\approx41.955",
+              "fresh": true,
+              "at": "fifty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "hT",
+                "l41"
+              ],
+              "at": "forty-two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Below it, fifty times tangent of twenty degrees: about eighteen meters.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "h_2=50\\tan20^\\circ\\approx18.199",
+              "fresh": true,
+              "at": "fifty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "hB",
+                "l18"
+              ],
+              "at": "eighteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add the two pieces: the tower is about sixty point two meters tall.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "h_1+h_2\\approx60.2\\text{ m}",
+              "at": "sixty"
+            },
+            {
+              "do": "highlight",
+              "target": "tower",
+              "at": "tower"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two angles and one length we could measure gave us a height we could not reach.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "elev",
+                "depr"
+              ],
+              "at": "angles",
+              "until": "length"
+            },
+            {
+              "do": "highlight",
+              "target": "d50",
+              "at": "length",
+              "until": "height"
+            },
+            {
+              "do": "highlight",
+              "target": "tower",
+              "at": "height"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -11.5,
+          -5.5,
+          11.5,
+          17.5
+        ],
+        "points": {
+          "Ap": [
+            0,
+            12
+          ],
+          "M": [
+            0,
+            0
+          ],
+          "L": [
+            -8.402,
+            0
+          ],
+          "R": [
+            8.402,
+            0
+          ],
+          "fL": [
+            -8.402,
+            0
+          ],
+          "fM": [
+            0,
+            0
+          ],
+          "fA": [
+            0,
+            12
+          ],
+          "a35R": [
+            1.75,
+            7.0
+          ],
+          "a35L": [
+            -1.75,
+            7.0
+          ],
+          "p12": [
+            1.5,
+            2.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "foldL",
+            "poly": [
+              "fL",
+              "fM",
+              "fA"
+            ],
+            "fill": "blue-fill",
+            "sheer": true,
+            "ink": "blue",
+            "w": 2,
+            "group": "fold"
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "L",
+              "R",
+              "Ap"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "apex",
+            "angle": [
+              "L",
+              "Ap",
+              "R"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "alt",
+            "seg": [
+              "Ap",
+              "M"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "R",
+              "M",
+              "Ap"
+            ],
+            "right": true
+          },
+          {
+            "id": "xR",
+            "seg": [
+              "M",
+              "R"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "xL",
+            "seg": [
+              "L",
+              "M"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "sR",
+            "seg": [
+              "R",
+              "Ap"
+            ],
+            "ink": "violet",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "sL",
+            "seg": [
+              "L",
+              "Ap"
+            ],
+            "ink": "violet",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "l70",
+            "label": "70^\\circ",
+            "at": "Ap",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "l12",
+            "label": "12",
+            "at": "p12",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lA",
+            "label": "35^\\circ",
+            "at": "a35R",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "lB",
+            "label": "35^\\circ",
+            "at": "a35L",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "lxR",
+            "label": "8.402",
+            "at": "xR",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "lxL",
+            "label": "8.402",
+            "at": "xL",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "lsR",
+            "label": "14.649",
+            "at": "sR",
+            "dir": "ne",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "lsL",
+            "label": "14.649",
+            "at": "sL",
+            "dir": "nw",
+            "size": "m",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "An isosceles triangle has two equal sides.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Cut an isosceles triangle into two right triangles"
+            },
+            {
+              "do": "problem",
+              "text": "Equal sides meet at 70°; the height to the base is 12 cm. Find the perimeter to the nearest tenth."
+            },
+            {
+              "do": "show",
+              "target": [
+                "sL",
+                "sR"
+              ],
+              "at": "equal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "They meet at seventy degrees,",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "apex",
+              "at": "meet"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The height from that corner meets the base at a square corner, and it is twelve centimeters.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "alt",
+                "rt"
+              ],
+              "at": "height"
+            },
+            {
+              "do": "show",
+              "target": "l12",
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Find the perimeter.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tri"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To make right triangles, fold along the height.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "foldL",
+              "at": "fold"
+            },
+            {
+              "do": "flip",
+              "target": "fold",
+              "over": [
+                "Ap",
+                "M"
+              ],
+              "at": "along",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The halves match exactly, because the two sides are equal. So the height cuts the base in half, and cuts the seventy degree angle in half: thirty-five degrees each.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sL",
+                "sR"
+              ],
+              "at": "equal"
+            },
+            {
+              "do": "hide",
+              "target": "l70",
+              "at": "seventy"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lA",
+                "lB"
+              ],
+              "at": "thirty-five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "xR",
+                "xL"
+              ],
+              "at": "base"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In one half, the height, twelve, is adjacent to the thirty-five degree angle. The half-base is opposite; call it *x*. Opposite and adjacent: tangent of thirty-five degrees is *x* over twelve.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "alt",
+              "at": "adjacent",
+              "until": "opposite"
+            },
+            {
+              "do": "highlight",
+              "target": "xR",
+              "at": "opposite"
+            },
+            {
+              "do": "clear",
+              "at": "tangent"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan35^\\circ=\\frac{x}{12}",
+              "fresh": true,
+              "at": "tangent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*x* is on top, so multiply both sides by twelve: *x* is twelve times tangent of thirty-five degrees, about eight point four centimeters.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x=12\\tan35^\\circ",
+              "note": "\\times12",
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "x\\approx8.402",
+              "at": "about"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lxR",
+                "lxL"
+              ],
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The equal side is the hypotenuse.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sR",
+              "at": "hypotenuse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Adjacent over hypotenuse is cosine: cosine of thirty-five degrees equals twelve over the side *s*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "alt",
+              "at": "Adjacent",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "sR",
+              "at": "hypotenuse"
+            },
+            {
+              "do": "clear",
+              "at": "equals"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos35^\\circ=\\frac{12}{s}",
+              "fresh": true,
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now *s* is on the bottom, so multiply both sides by *s*, then divide by cosine of thirty-five degrees: *s* is about fourteen point six centimeters.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "s\\cos35^\\circ=12",
+              "note": "\\times s",
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "s=\\frac{12}{\\cos35^\\circ}",
+              "at": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "s\\approx14.649",
+              "at": "about"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lsR",
+                "lsL"
+              ],
+              "at": "fourteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now walk the whole boundary: two equal sides, and a base made of two half-bases.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Perimeter = two equal sides + two half-bases"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sL",
+                "sR"
+              ],
+              "at": "sides",
+              "until": "base"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "xL",
+                "xR"
+              ],
+              "at": "base"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twice the side plus twice the half-base: about forty-six point one centimeters.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "P=2s+2x\\approx2(14.649)+2(8.402)",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "P\\approx46.1\\text{ cm}",
+              "at": "forty-six"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -10.5,
+          -7,
+          10.5,
+          14
+        ],
+        "points": {
+          "L": [
+            -8,
+            0
+          ],
+          "R": [
+            8,
+            0
+          ],
+          "Ap": [
+            0,
+            6
+          ],
+          "M": [
+            0,
+            0
+          ],
+          "tL": [
+            -5.4,
+            0.8
+          ],
+          "b8L": [
+            -3.0,
+            1.1
+          ],
+          "b8R": [
+            3.0,
+            1.1
+          ],
+          "S10": {
+            "mid": [
+              "L",
+              "Ap"
+            ]
+          }
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "L",
+              "R",
+              "Ap"
+            ],
+            "fill": "gold-fill",
+            "sheer": true,
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "alt",
+            "seg": [
+              "Ap",
+              "M"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "R",
+              "M",
+              "Ap"
+            ],
+            "right": true
+          },
+          {
+            "id": "xL",
+            "seg": [
+              "L",
+              "M"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "xR",
+            "seg": [
+              "M",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "an",
+            "angle": [
+              "M",
+              "L",
+              "Ap"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "d16",
+            "dim": [
+              "L",
+              "R"
+            ],
+            "side": "s",
+            "tex": "16\\text{ ft}",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "l6",
+            "label": "6",
+            "at": "alt",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "l8L",
+            "label": "8",
+            "at": "b8L",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "l8R",
+            "label": "8",
+            "at": "b8R",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lth",
+            "label": "\\theta",
+            "at": "tL",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "sideL",
+            "seg": [
+              "L",
+              "Ap"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "l10",
+            "label": "10",
+            "at": "S10",
+            "dir": "nw",
+            "size": "l",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now reverse the question.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Inverse tangent turns two sides into an angle"
+            },
+            {
+              "do": "problem",
+              "text": "A roof end is 16 ft wide and 6 ft tall. Find the base angle to the nearest degree."
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "reverse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A roof end is sixteen feet wide,",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "d16",
+              "at": "sixteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "and rises six feet in the middle.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "draw",
+              "target": "alt",
+              "at": "rises"
+            },
+            {
+              "do": "show",
+              "target": "l6",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What angle does each side of the roof make with the level?",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "an",
+                "lth"
+              ],
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The height halves the width, as the fold showed. So each right triangle has a horizontal leg of eight and a height of six.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "show",
+              "target": "rt",
+              "at": "right"
+            },
+            {
+              "do": "write",
+              "tex": "16\\div2=8",
+              "fresh": true,
+              "at": "halves"
+            },
+            {
+              "do": "show",
+              "target": [
+                "xL",
+                "xR",
+                "l8L",
+                "l8R"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "l6",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At the base angle, six is opposite and eight is adjacent. Opposite over adjacent: tangent of theta is six eighths, which is three fourths.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "l6",
+              "at": "six",
+              "until": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "l8L",
+                "l8R"
+              ],
+              "at": "eight",
+              "until": "tangent"
+            },
+            {
+              "do": "clear",
+              "at": "tangent"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan\\theta=\\tfrac{6}{8}=\\tfrac{3}{4}",
+              "fresh": true,
+              "at": "tangent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Inverse tangent turns the ratio into the angle: about thirty-six point eight seven degrees. To the nearest degree, thirty-seven.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\theta=\\tan^{-1}(\\tfrac{3}{4})",
+              "at": "Inverse"
+            },
+            {
+              "do": "answer",
+              "tex": "\\theta\\approx36.87^\\circ\\approx37^\\circ",
+              "at": "thirty-seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "an",
+                "lth"
+              ],
+              "at": "about"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three fourths is the tangent of our very first triangle. Each half of this roof is the three, four, five triangle doubled: six, eight, ten. So this is the same angle theta we started with.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "an",
+              "at": "Three",
+              "until": "half"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "xL",
+                "alt"
+              ],
+              "at": "half",
+              "until": "doubled"
+            },
+            {
+              "do": "draw",
+              "target": "sideL",
+              "at": "doubled"
+            },
+            {
+              "do": "show",
+              "target": "l10",
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "an",
+                "lth"
+              ],
+              "at": "same"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -0.35,
+          4.3,
+          2.15
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B1": [
+            0.8,
+            0
+          ],
+          "C1": [
+            0.8,
+            0.6
+          ],
+          "B2": [
+            1.6,
+            0
+          ],
+          "C2": [
+            1.6,
+            1.2
+          ],
+          "B3": [
+            2.4,
+            0
+          ],
+          "C3": [
+            2.4,
+            1.8
+          ],
+          "K1a": [
+            0,
+            0
+          ],
+          "K1b": [
+            0.8,
+            0
+          ],
+          "K1c": [
+            0.8,
+            0.6
+          ],
+          "K2a": [
+            0,
+            0
+          ],
+          "K2b": [
+            1.6,
+            0
+          ],
+          "K2c": [
+            1.6,
+            1.2
+          ],
+          "K3a": [
+            0,
+            0
+          ],
+          "K3b": [
+            2.4,
+            0
+          ],
+          "K3c": [
+            2.4,
+            1.8
+          ],
+          "U1": [
+            3.2,
+            0
+          ],
+          "U2": [
+            4,
+            0
+          ],
+          "U3": [
+            4,
+            0.6
+          ],
+          "tA": [
+            0.55,
+            0.17
+          ]
+        },
+        "parts": [
+          {
+            "id": "ghost",
+            "poly": [
+              "U1",
+              "U2",
+              "U3"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "tri3",
+            "poly": [
+              "A",
+              "B3",
+              "C3"
+            ],
+            "fill": "none",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "tri2",
+            "poly": [
+              "A",
+              "B2",
+              "C2"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "tri1",
+            "poly": [
+              "A",
+              "B1",
+              "C1"
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "th",
+            "angle": [
+              "B1",
+              "A",
+              "C1"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "lth",
+            "label": "\\theta",
+            "at": "tA",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "cp3",
+            "poly": [
+              "K3a",
+              "K3b",
+              "K3c"
+            ],
+            "fill": "gold-fill",
+            "sheer": true,
+            "ink": "gold",
+            "w": 10,
+            "group": "g3"
+          },
+          {
+            "id": "cp2",
+            "poly": [
+              "K2a",
+              "K2b",
+              "K2c"
+            ],
+            "fill": "warm-fill",
+            "sheer": true,
+            "ink": "warm",
+            "w": 6,
+            "group": "g2"
+          },
+          {
+            "id": "cp1",
+            "poly": [
+              "K1a",
+              "K1b",
+              "K1c"
+            ],
+            "fill": "blue-fill",
+            "sheer": true,
+            "ink": "blue",
+            "w": 2,
+            "group": "g1"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Every right triangle with this angle theta is one shape, at some size.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The angle fixes the ratios"
+            },
+            {
+              "do": "draw",
+              "target": "tri1",
+              "at": "Every"
+            },
+            {
+              "do": "draw",
+              "target": "tri2",
+              "at": "triangle"
+            },
+            {
+              "do": "draw",
+              "target": "tri3",
+              "at": "angle"
+            },
+            {
+              "do": "show",
+              "target": [
+                "th",
+                "lth"
+              ],
+              "at": "theta"
+            },
+            {
+              "do": "text",
+              "text": "One angle θ: one shape, any size.",
+              "at": "shape"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Shrink each one to a hypotenuse of one, and they all land on one outline. So the angle fixes the ratios.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "g1",
+                "g2",
+                "g3"
+              ],
+              "at": "Shrink"
+            },
+            {
+              "do": "move",
+              "points": {
+                "K1a": "U1",
+                "K1b": "U2",
+                "K1c": "U3",
+                "K2a": "U1",
+                "K2b": [
+                  4,
+                  0
+                ],
+                "K2c": "U3",
+                "K3a": "U1",
+                "K3b": "U2",
+                "K3c": "U3"
+              },
+              "at": "Shrink",
+              "dur": 3.2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ghost",
+                "g1",
+                "g2",
+                "g3"
+              ],
+              "at": "outline"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here are the three ratios once more: Soh, Cah, Toa.",
+          "pause": 1.85,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The angle fixes the ratios"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin\\theta=\\frac{\\text{opp}}{\\text{hyp}}",
+              "fresh": true,
+              "at": "Soh"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos\\theta=\\frac{\\text{adj}}{\\text{hyp}}",
+              "fresh": true,
+              "at": "Cah"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan\\theta=\\frac{\\text{opp}}{\\text{adj}}",
+              "fresh": true,
+              "at": "Toa"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And here is the method. First, mark the angle, and name the sides from it.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "1. Mark the angle; name the sides from it."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Second, choose the two sides you need: one you know, and one you want.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "2. Choose the two sides you need."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Third, write the ratio that uses exactly those two sides.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "3. Write the ratio that uses them."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fourth, solve.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "4. Solve."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For a length: if the unknown is on top of the fraction, multiply; if it is on the bottom, divide.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear",
+              "at": "top"
+            },
+            {
+              "do": "text",
+              "text": "Unknown on top: multiply.",
+              "at": "top"
+            },
+            {
+              "do": "text",
+              "text": "Unknown on the bottom: divide.",
+              "at": "bottom"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For an angle, use the inverse: ratio in, angle out.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "text",
+              "text": "Angle: the inverse. Ratio in, angle out.",
+              "at": "inverse"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

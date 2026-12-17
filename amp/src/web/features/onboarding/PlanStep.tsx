@@ -1,12 +1,17 @@
-import { SupportHelp } from "../support/SupportHelp";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Link, Navigate, useSearch } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { signOut, type AuthSession } from "../../auth";
+import { Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { signOut } from "../../auth";
+import { useSession } from "../../lib/session";
 import { AppError } from "../../lib/AppError";
-import { chosenPlan, forgetPlanChoice } from "../../lib/pending-trial";
+import {
+  chosenPlan,
+  forgetPlanChoice,
+  rememberPlanChoice,
+} from "../../lib/pending-trial";
+import { meOptions } from "../../lib/query";
+import { PurchaseStep } from "./PurchaseStep";
 import { Button, buttonClass } from "../../ui/Button";
-import { Checkbox } from "../../ui/Checkbox";
 import { FrameBrand, frameCard } from "../../ui/PageFrame";
 import { Toast } from "../../ui/Toast";
 import {
@@ -20,7 +25,6 @@ import {
   useEnrollmentCheckout,
 } from "../billing";
 import { Progress } from "./Progress";
-import { TrialPathwaysOffer } from "../pathways/TrialPathwaysOffer";
 import styles from "./Start.module.css";
 import { track } from "../../lib/analytics";
 
@@ -29,19 +33,20 @@ const exitFailed =
 const names = { year: "annual", month: "monthly" } as const;
 
 /**
- * Plan choice with the direct notice and an explicit parent acknowledgement.
- * Paying is the verified parental consent; no learner details are asked for.
+ * Plan choice with the direct notice and an explicit parent acknowledgement,
+ * at `/start/plan`: the plan before any learner, for a parent whose payment
+ * is the consent another family's approval needs. Paying is the verified
+ * parental consent; no learner details are asked for. A learner's own plan
+ * is the pay flow's (features/pay).
  */
-export function PlanStep({
-  session,
-  trial = false,
-}: {
-  session: AuthSession;
-  /** The parent has no purchase yet and can return to free practice. */
-  trial?: boolean;
-}) {
-  const search = useSearch({ from: "/start/plan" });
+export function PlanStep() {
+  const session = useSession();
+  const Frame = CardFrame;
   const enrollment = useQuery(enrollmentOptions(session));
+  const me = useQuery(meOptions(session)).data;
+  const metaPermission = me?.signedIn
+    ? me.family.metaPurchaseMeasurement
+    : undefined;
   const available = enrollment.data?.available;
   const offers = useQuery({
     ...offerOptions(session),
@@ -56,12 +61,13 @@ export function PlanStep({
     mutationFn: signOut,
     onError: () => new AppError("unavailable", exitFailed, true).log(),
   });
-  // The plan chosen on the free-trial paywall, if any, stays selected.
+  // The plan already chosen (on the pitch, or here before Stripe), if any,
+  // stays selected (lib/pending-trial.ts).
   const [interval, chooseInterval] = useState<"year" | "month">(
-    () => search.interval ?? chosenPlan() ?? "year",
+    () => chosenPlan() ?? "year",
   );
-  const [acknowledged, setAcknowledged] = useState<string | null>(null);
   const requests = useRef<Partial<Record<"year" | "month", string>>>({});
+  const [changedPlan, setChangedPlan] = useState(() => !!chosenPlan());
   useEffect(() => track("plan_view"), []);
   // Back from Stripe restores this page from the browser cache: re-read the
   // enrollment and drop the finished "opening checkout" state.
@@ -77,19 +83,18 @@ export function PlanStep({
   const purchase = enrollment.data?.purchase;
   const phase = purchase?.phase;
 
+  // Paid or paying: this plan's checkout shows its progress here.
   if (
     phase &&
     !["ready", "expired", "checkout-open"].includes(phase) &&
     enrollment.data
   )
-    return <Navigate to="/start/purchase" replace />;
+    return <PurchaseStep metaPermission={metaPermission} />;
   const failed =
     enrollment.error ?? (available ? offers.error : emailPlus.error);
   if (failed)
     return (
-      <section className={`${frameCard} ${styles.step}`} key="error">
-        <FrameBrand expanded />
-        <Progress step={1} />
+      <Frame key="error">
         <h1>Choose your plan</h1>
         <p role="alert">
           {failed instanceof AppError
@@ -108,27 +113,28 @@ export function PlanStep({
             Try again
           </Button>
         </div>
-      </section>
+      </Frame>
     );
   if (available === false && emailPlus.data)
     return emailPlus.data.available ? (
-      <section className={`${frameCard} ${styles.step}`} key="email-plus">
-        <FrameBrand expanded />
-        <Progress step={1} />
+      <Frame key="email-plus">
         <h1>Confirm by email first</h1>
         <p>
           Card enrollment isn’t available for this service. Confirm parent
           consent by email instead. Then add your learner and choose a plan.
         </p>
         <div className={styles.actions}>
-          <Link to="/start/consent" className={buttonClass("primary")}>
+          <Link
+            to="/$"
+            params={{ _splat: "consent" }}
+            className={buttonClass("primary")}
+          >
             Continue with email
           </Link>
         </div>
-      </section>
+      </Frame>
     ) : (
-      <section className={`${frameCard} ${styles.step}`} key="unavailable">
-        <FrameBrand expanded />
+      <Frame key="unavailable">
         <Toast message={exit.error ? exitFailed : ""} onDismiss={exit.reset} />
         <h1>Enrollment isn’t open yet</h1>
         <p>
@@ -148,20 +154,14 @@ export function PlanStep({
             Sign out
           </Button>
         </div>
-      </section>
+      </Frame>
     );
   const notice = enrollment.data?.notice;
   const digest = enrollment.data?.noticeDigest;
   const plans = offers.data?.offers ?? [];
   if (!notice || !digest || !plans.length)
     return (
-      <section
-        className={`${frameCard} ${styles.step}`}
-        key="loading"
-        aria-busy="true"
-      >
-        <FrameBrand expanded />
-        <Progress step={1} />
+      <Frame key="loading" busy>
         <h1>Choose your plan</h1>
         <p>Adaptive practice, lessons and printable books for one learner.</p>
         <div
@@ -173,35 +173,35 @@ export function PlanStep({
           <span style={{ height: 66 }} />
           <span style={{ height: 48 }} />
         </div>
-      </section>
+      </Frame>
     );
-  // An open checkout fixes the plan. With a verified Stripe link it resumes;
-  // without one (Stripe failed after the reservation) the same plan retries.
+  // Keep an abandoned plan selected until the parent chooses another. The
+  // server safely closes its open Stripe session when a new plan is requested.
   const pending = phase === "checkout-open" ? purchase : null;
   const resume = pending?.url ? safeCheckout(pending.url) : null;
-  const open = resume ? pending : null;
-  const chosen = pending?.interval ?? interval;
+  const chosen = changedPlan ? interval : (pending?.interval ?? interval);
+  const open = resume && pending?.interval === chosen ? pending : null;
   const offer = plans.find((entry) => entry.interval === chosen) ?? plans[0]!;
-  const agreed = acknowledged === digest;
   return (
-    <section className={`${frameCard} ${styles.step}`} key="ready">
-      <FrameBrand expanded />
+    <Frame key="ready">
       <Toast
         message={checkout.error?.message ?? ""}
         onDismiss={() => checkout.reset()}
       />
-      <Progress step={1} />
       <h1>Choose your plan</h1>
       <p>Adaptive practice, lessons and printable books for one learner.</p>
-      <TrialPathwaysOffer hideWithoutTrial />
       <PlanChoice
         offers={plans}
         extra={offers.data?.extraOffers}
         interval={offer.interval}
-        disabled={!!pending || checkout.isPending}
+        disabled={checkout.isPending}
         onChange={(next) => {
           track("plan_select", { interval: next });
           chooseInterval(next);
+          // Kept for this device: a refresh, or Back from Stripe, shows it.
+          rememberPlanChoice(next);
+          setChangedPlan(true);
+          delete requests.current[next];
           checkout.reset();
         }}
       />
@@ -225,18 +225,26 @@ export function PlanStep({
         </>
       ) : (
         <>
-          <Checkbox
-            checked={agreed}
-            disabled={checkout.isPending}
-            onChange={(checked) => setAcknowledged(checked ? digest : null)}
-          >
-            I am this learner’s parent or legal guardian. I have read the parent
-            notice and agree to it.
-          </Checkbox>
+          {/* The checkout action is the affirmative response, with the notice
+              visible before it. No separate checkbox is required by
+              16 CFR 312.5(a)(1), (b)(2)(ii); payment verification stays server-owned. */}
+          <p className={styles.fine}>
+            By continuing, I confirm I’m this learner’s parent or guardian and
+            agree to AMP’s use of their learning information described above and
+            the{" "}
+            <a
+              href="https://corpora.inc/legal/terms/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              terms of use
+            </a>
+            .
+          </p>
           <div className={styles.actions}>
             <Button
               variant="primary"
-              disabled={!agreed || checkout.isPending}
+              disabled={checkout.isPending}
               onClick={() => {
                 track("checkout_start", { interval: offer.interval });
                 const requestId = (requests.current[offer.interval] ??=
@@ -258,7 +266,6 @@ export function PlanStep({
                         ["validation", "permission"].includes(error.kind)
                       ) {
                         delete requests.current[offer.interval];
-                        setAcknowledged(null);
                       }
                     },
                   },
@@ -267,24 +274,33 @@ export function PlanStep({
             >
               {checkout.isPending || checkout.isSuccess
                 ? "Opening secure checkout…"
-                : "Continue to secure checkout"}
+                : "Continue to Stripe"}
             </Button>
           </div>
           <p className={styles.fine}>
             Stripe handles payment. You’ll add your learner right after.
           </p>
-          {trial && (
-            <Link
-              to="/try/map"
-              className={`${buttonClass("quiet")} ${styles.textLink}`}
-              onClick={forgetPlanChoice}
-            >
-              Back to free practice
-            </Link>
-          )}
         </>
       )}
-      <SupportHelp context="plans" contact={false} />
+    </Frame>
+  );
+}
+
+function CardFrame({
+  children,
+  busy,
+}: {
+  children: ReactNode;
+  busy?: boolean;
+}) {
+  return (
+    <section
+      className={`${frameCard} ${styles.step}`}
+      aria-busy={busy || undefined}
+    >
+      <FrameBrand expanded />
+      <Progress step={1} />
+      {children}
     </section>
   );
 }

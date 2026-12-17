@@ -3,13 +3,15 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { Pool } from "pg";
 import type {
+  ConsentMail,
   ConsentTransport,
   DeliveryResult,
   ConsentPolicy,
 } from "../parent-consent/contracts.js";
+import { renderEmail, retryPayload } from "../email/email.js";
 import { currentPolicy } from "../parent-consent/policy.js";
 import { digest } from "../parent-consent/crypto.js";
-import { learningConsentActive } from "../server/account-access.js";
+import { fundedLearningAllowed } from "./learning-permission.js";
 import { FundingPurchaseRepository } from "./repository.js";
 
 /** Preserve the reviewed account sender, including a display name. */
@@ -26,6 +28,49 @@ export function fundedNotificationSender(value: unknown): string {
   const name = named[1]!.trim();
   if (!name) throw new Error("Sender display name is empty");
   return `${name} <${z.email().max(254).parse(named[2]!.trim())}>`;
+}
+
+/** The funded-purchase confirmation: access is ready, or a scheduled next
+ * term is confirmed. It names no learner. */
+export function fundedActivationMail(input: {
+  requestId: string;
+  recipient: string;
+  /** The parent account URL. */
+  link: string;
+  scheduled?: { period: "month" | "year"; startsAt: string; endsAt: string };
+}): ConsentMail {
+  const { requestId, link, scheduled } = input;
+  const open = {
+    button: { label: "Open AMP", url: link },
+    lead: "Open AMP:",
+    sameLine: true,
+  };
+  const subject = scheduled
+    ? `Your next ${scheduled.period} of AMP Math is confirmed`
+    : "Your AMP Math access is ready";
+  return {
+    idempotencyKey: `amp-funded-activation:${requestId}`,
+    recipient: input.recipient,
+    ...renderEmail({
+      origin: new URL(link).origin,
+      subject,
+      heading: subject,
+      body: scheduled
+        ? [
+            `Payment for invoice ${requestId} was received.`,
+            `Your learner's next ${scheduled.period} runs from ${scheduled.startsAt} to ${scheduled.endsAt} (UTC).`,
+            open,
+          ]
+        : [
+            "Your funded AMP Mathematics purchase is confirmed and your learner's access is active.",
+            `Invoice: ${requestId}`,
+            "Sign in to your AMP parent account, then select your learner to start learning.",
+            open,
+            "You do not need to make another payment.",
+            "Need help getting started? Email support@corpora.inc and include the invoice number above.",
+          ],
+    }),
+  };
 }
 
 /** One leased notification per call. Provider acceptance is not inbox delivery.
@@ -60,8 +105,8 @@ export async function deliverFundedActivationMail(
       await currentPolicy(client, policy);
       const row = (
         await client.query(
-          `SELECT o.*, r.account_id,r.learner_id,r.order_id,
-      c.grant_state,u.email,u."emailVerified",l.deleted_at,
+          `SELECT o.*, r.account_id,r.learner_id,r.order_id,r.offer_snapshot,
+      c.grant_state,c.order_state,u.email,u."emailVerified",l.deleted_at,
       o.first_dispatch_at+interval '23 hours'<=clock_timestamp()+interval '15 seconds' AS window_ended
       FROM amp_funded_activation_outbox o JOIN amp_funding_requests r ON r.id=o.request_id
       JOIN amp_commerce_orders c ON c.id=r.order_id JOIN amp_learners l ON l.id=r.learner_id
@@ -74,27 +119,40 @@ export async function deliverFundedActivationMail(
       ).rows[0];
       if (!row) return null;
       const grant = row.grant_state;
-      const active =
+      // Issuance and term dates are immutable. A retry crossing the start date
+      // must keep the same confirmation and provider idempotency binding.
+      const scheduled =
+        Date.parse(grant?.startsAt) > Date.parse(grant?.issuedAt) &&
+        row.order_state.settlement === "settled";
+      const eligible =
         grant?.status === "active" &&
-        Date.parse(grant.startsAt) <= Date.now() &&
+        (scheduled || Date.parse(grant.startsAt) <= Date.now()) &&
         Date.parse(grant.endsAt) > Date.now() &&
         !row.deleted_at &&
-        (await learningConsentActive(client, row.account_id));
-      const mail = {
-        idempotencyKey: `amp-funded-activation:${row.request_id}`,
+        (await fundedLearningAllowed(client, row.account_id, row.learner_id));
+      const period = row.offer_snapshot.termMonths === 1 ? "month" : "year";
+      const composed = fundedActivationMail({
+        requestId: row.request_id,
         recipient: row.email ?? "",
-        subject: "Your AMP Math access is ready",
-        text: [
-          "Your funded AMP Mathematics purchase is confirmed and your learner's access is active.",
-          `Invoice: ${row.request_id}`,
-          "Sign in to your AMP parent account, then select your learner to start learning.",
-          `Open AMP: ${link.href}`,
-          "You do not need to make another payment.",
-          "Need help getting started? Email support@corpora.inc and include the invoice number above.",
-        ].join("\n\n"),
-      };
+        link: link.href,
+        ...(scheduled
+          ? {
+              scheduled: {
+                period,
+                startsAt: grant.startsAt.slice(0, 10),
+                endsAt: grant.endsAt.slice(0, 10),
+              },
+            }
+          : {}),
+      });
+      const mail = retryPayload(
+        composed,
+        (payload) =>
+          row.delivery_binding ===
+          digest({ transport: transport.binding, mail: payload }),
+      );
       const binding = digest({ transport: transport.binding, mail });
-      const reason = !active
+      const reason = !eligible
         ? "access-inactive"
         : row.emailVerified !== true || !z.email().safeParse(row.email).success
           ? "verified-recipient-unavailable"
@@ -149,12 +207,15 @@ export async function deliverFundedActivationMail(
         !check.deleted_at &&
         check.grant_state?.status === "active" &&
         Date.parse(check.grant_state.endsAt) > Date.now() &&
-        (await learningConsentActive(client, candidate.account_id));
+        (await fundedLearningAllowed(
+          client,
+          candidate.account_id,
+          claimed.row.learner_id,
+        ));
       return eligible
         ? Math.min(
             Number(check.remaining),
             Date.parse(check.grant_state.endsAt) - Date.now(),
-            Date.parse(policy.review.expiresAt) - Date.now(),
           )
         : 0;
     },

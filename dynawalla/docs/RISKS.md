@@ -440,8 +440,9 @@ directory.
 
 ### R-43 · M · Founder — closed 2026-10-16
 **The repo was public with no license.** Closed: the founder chose Apache-2.0
-([ADR-0014](DECISIONS/ADR-0014-repository-license.md)); `LICENSE` and `NOTICE` are at the
-repo root, and "it's open source anyway" is now true.
+([ADR-0014](DECISIONS/ADR-0014-repository-license.md)), then BUSL-1.1 the next day
+([ADR-0026](DECISIONS/ADR-0026-repository-license-busl.md)); `LICENSE` and `NOTICE` are at the
+repo root. The source is public; it is no longer "open source" in the OSI sense.
 
 ### R-44 · M · Program
 **A role with no name is a gate that does not run.** Several roles in this register are

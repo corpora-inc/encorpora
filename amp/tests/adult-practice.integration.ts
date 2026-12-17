@@ -207,6 +207,22 @@ test(
           },
         );
         assert.equal(answered.statusCode, 200, answered.body);
+        // The skill layer over their Pathways: their counts and their answer
+        // on that skill, and no one else's to read.
+        const skill = await get(
+          `/api/v1/learners/${adultId}/skills/${problem.skillId}`,
+          teacher,
+        );
+        assert.equal(skill.statusCode, 200, skill.body);
+        assert.equal(skill.json().skillId, problem.skillId);
+        assert.equal(skill.json().evidence.attempts, 1);
+        assert.equal(skill.json().work.length, 1);
+        assert.ok(skill.json().work[0].prompt);
+        const stranger = await get(
+          `/api/v1/learners/${adultId}/skills/${problem.skillId}`,
+          "amp|someone-else",
+        );
+        assert.ok([403, 404].includes(stranger.statusCode), stranger.body);
         // Their facts roll up like a student's, in their own time zone.
         const days = await db.query(
           "SELECT attempts FROM amp_skill_days WHERE learner_id=$1",
@@ -218,6 +234,20 @@ test(
           [adultId],
         );
         assert.equal(level.rowCount, 1);
+        // A day is stored when practice is planned (app.ts saveLevelDay), so
+        // the one stored so far was planned before this answer, and a level
+        // with no answer behind it is not a level (Q-201, CP-5 69ed8aeef).
+        // The next batch stores the day this answer moved.
+        const next = await batch(teacher, adultId);
+        assert.equal(next.statusCode, 200, next.body);
+        const stored = await db.query(
+          "SELECT overall_answered FROM amp_level_days WHERE learner_id=$1",
+          [adultId],
+        );
+        assert.deepEqual(
+          stored.rows.map((row) => row.overall_answered),
+          [1],
+        );
         const heartbeat = await post("/api/v1/me/practice/activity", teacher, {
           deltas: [
             { surface: "practice", problemId: problem.id, activeMs: 90_000 },
@@ -229,6 +259,13 @@ test(
           [adultId],
         );
         assert.ok(active.rows[0].ms > 0 && active.rows[0].ms <= 90_000);
+        // Their record reads its level from the stored day.
+        const measuredRecord = await get("/api/v1/me/practice", teacher);
+        assert.equal(measuredRecord.statusCode, 200, measuredRecord.body);
+        assert.ok(
+          measuredRecord.json().record.level,
+          "levels from the stored day",
+        );
         // An adult starts again from where they chose to begin.
         const reset = await post(
           `/api/v1/learners/${adultId}/practice-state`,
@@ -243,7 +280,8 @@ test(
         assert.equal(body.learner.id, adultId);
         assert.equal(body.learner.start, "algebra-1");
         assert.equal(body.learner.active, true);
-        assert.ok(body.record.level, "levels from the stored day");
+        // A reset starts the level again: none until they answer again.
+        assert.equal(body.record.level, null);
         assert.equal(body.record.weeks.length, 12);
         assert.equal(body.record.work.length, 1);
         assert.ok(body.time.days.length >= 1);
@@ -292,19 +330,38 @@ test(
     );
 
     await t.test("access ends when the teaching role ends", async () => {
+      await db.query(
+        "UPDATE amp_learners SET free_online_used=100 WHERE id=$1",
+        [adultId],
+      );
       const role = await db.query(
         `UPDATE amp_org_roles r SET end_on=$2 FROM amp_people p
          WHERE p.id=r.person_id AND p.account_id=$1 AND r.role='teacher' RETURNING r.id`,
         [teacher, daysFromNow(0)],
       );
       assert.equal(role.rowCount, 1);
+      const storedBeforeRead = await grant(adultId);
       const after = await me(teacher);
+      assert.deepEqual(
+        await grant(adultId),
+        storedBeforeRead,
+        "GET does not refresh the stored grant",
+      );
       assert.deepEqual(after.adultPractice, {
         eligible: false,
         learner: { id: adultId, name: "Dana Fixture", active: false },
       });
-      assert.ok((await grant(adultId)).ends_at.getTime() <= Date.now());
-      assert.equal((await batch(teacher, adultId)).statusCode, 403);
+      const projected = after.family.learners.find(
+        (l: { id: string }) => l.id === adultId,
+      );
+      assert.ok(
+        Date.parse(
+          projected.access.find(
+            (g: { channel: string }) => g.channel === "pilot",
+          ).endsAt,
+        ) <= Date.now(),
+      );
+      assert.equal((await batch(teacher, adultId)).statusCode, 402);
       // Their record stays theirs to read.
       assert.equal((await get("/api/v1/me/practice", teacher)).statusCode, 200);
       // A role that ends on a later date carries access to that day.
@@ -314,7 +371,13 @@ test(
         [teacher, daysFromNow(10)],
       );
       assert.equal((await me(teacher)).adultPractice.learner.active, true);
-      const ends = (await grant(adultId)).ends_at.getTime();
+      const extended = (await me(teacher)).family.learners.find(
+        (l: { id: string }) => l.id === adultId,
+      );
+      const ends = Date.parse(
+        extended.access.find((g: { channel: string }) => g.channel === "pilot")
+          .endsAt,
+      );
       assert.ok(ends < licenseEnds.getTime());
       assert.ok(Math.abs(ends - (Date.now() + 10 * DAY)) < 1.1 * DAY);
       assert.equal((await batch(teacher, adultId)).statusCode, 200);
@@ -326,7 +389,7 @@ test(
         [org.id],
       );
       assert.equal((await me(teacher)).adultPractice.eligible, false);
-      assert.equal((await batch(teacher, adultId)).statusCode, 403);
+      assert.equal((await batch(teacher, adultId)).statusCode, 402);
       await db.query(
         "UPDATE amp_school_licenses SET status='active' WHERE org_id=$1",
         [org.id],
@@ -336,7 +399,7 @@ test(
     });
 
     await t.test(
-      "a parent of a paid child gets it; a parent with none doesn't",
+      "a paid child supplies adult access; other adults start with their free allowance",
       async () => {
         const paid = await user("Avery Fixture");
         await consent(paid);
@@ -360,22 +423,36 @@ test(
         assert.equal((await batch(paid, own)).statusCode, 200);
         // The child's access ends, and so does the parent's.
         await db.query(
+          "UPDATE amp_learners SET free_online_used=100 WHERE id=$1",
+          [own],
+        );
+        await db.query(
           "UPDATE amp_grants SET status='revoked' WHERE learner_id=$1",
           [child],
         );
         assert.equal((await me(paid)).adultPractice.learner.active, false);
-        assert.equal((await batch(paid, own)).statusCode, 403);
+        assert.equal((await batch(paid, own)).statusCode, 402);
 
         const unpaid = await user("Morgan Fixture");
         await consent(unpaid);
         await learning.create(unpaid, "Sky Fixture", 2017);
-        assert.equal((await me(unpaid)).adultPractice, undefined);
-        const refused = await start(unpaid);
-        assert.equal(refused.statusCode, 403);
-        assert.equal(refused.json().error, "adult_practice_unavailable");
+        assert.deepEqual((await me(unpaid)).adultPractice, {
+          eligible: true,
+          learner: null,
+        });
+        const free = await start(unpaid);
+        assert.equal(free.statusCode, 201);
+        assert.equal(
+          await grant(free.json().learnerId),
+          undefined,
+          "free practice does not fabricate a grant",
+        );
         const nobody = await user("Quinn Fixture");
-        assert.equal((await me(nobody)).adultPractice, undefined);
-        assert.equal((await start(nobody)).statusCode, 403);
+        assert.deepEqual((await me(nobody)).adultPractice, {
+          eligible: true,
+          learner: null,
+        });
+        assert.equal((await start(nobody)).statusCode, 201);
         assert.equal(
           (
             await db.query(
@@ -383,7 +460,7 @@ test(
               [[unpaid, nobody]],
             )
           ).rows[0].n,
-          0,
+          2,
         );
       },
     );
@@ -416,15 +493,14 @@ test(
           [`fixture:${child}`, child],
         );
         assert.equal((await batch(teacher, child)).statusCode, 403);
-        assert.equal(
-          (
-            await post("/api/v1/learners", teacher, {
-              name: "New child",
-              birthYear: 2016,
-            })
-          ).statusCode,
-          403,
-        );
+        // A parent names a new child with no consent step; without consent the
+        // child learns on the restricted basis (docs/parent-consent.md#childrens-names).
+        const added = await post("/api/v1/learners", teacher, {
+          name: "New child",
+          birthYear: 2016,
+        });
+        assert.equal(added.statusCode, 201, added.body);
+        assert.equal(added.json().namePending, true);
         const view = (await me(teacher)).family.learners.find(
           (l: { id: string }) => l.id === child,
         );

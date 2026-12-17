@@ -1,8 +1,8 @@
+import { reportError } from "../../lib/report-error";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
-import { formatDay } from "../../../schools/calendar";
-import { AppError } from "../../lib/AppError";
+import { formatDay, formatLastDay } from "../../../schools/calendar";
 import { useLoggedError } from "../../feedback";
 import { Badge } from "../../ui/Badge";
 import { Button, buttonClass } from "../../ui/Button";
@@ -15,7 +15,9 @@ import { currentSession, licenseOptions, orgOptions, school } from "./api";
 import { OrgFrame } from "./OrgFrame";
 import { FormNote, PageHead } from "./parts";
 import { orgPath } from "./paths";
+import { institutionPilotView, pilotLeft } from "./pilots/presentation";
 import styles from "./School.module.css";
+import { Form } from "../../ui/Form";
 
 /** A seat count as the overview writes it: 9,992, not 9992. */
 const count = (value: number | undefined) =>
@@ -30,7 +32,7 @@ function RequestSeats({ orgId, waiting }: { orgId: string; waiting: number }) {
   const [error, setError] = useState("");
   useLoggedError(error);
   return (
-    <form
+    <Form
       className={styles.seatRequest}
       onSubmit={(event) => {
         event.preventDefault();
@@ -50,9 +52,10 @@ function RequestSeats({ orgId, waiting }: { orgId: string; waiting: number }) {
           })
           .catch((failure) =>
             setError(
-              failure instanceof AppError
-                ? failure.message
-                : "The request didn’t send. Email support@corpora.inc.",
+              reportError(failure, {
+                doing: "send the request",
+                fallback: "The request didn’t send. Email support@corpora.inc.",
+              }),
             ),
           )
           .finally(() => setBusy(false));
@@ -85,31 +88,43 @@ function RequestSeats({ orgId, waiting }: { orgId: string; waiting: number }) {
       >
         Request seats
       </Button>
-    </form>
+    </Form>
   );
 }
 
-/** Seats and dates. Never a price: that conversation happens with a person. */
-export function LicenseScreen() {
-  const { org: orgId } = useParams({ strict: false }) as { org: string };
+/** Seats and dates. Never a price: that conversation happens with a person.
+ * The School's License tab (`LicenseScreen`). */
+export function LicenseSection({ orgId }: { orgId: string }) {
   const session = currentSession();
   const org = useQuery(orgOptions(session, orgId)).data;
   const view = useQuery(licenseOptions(session, orgId));
   const data = view.data;
   const license = data?.license;
   const ended = !!license && Date.parse(license.endsAt) <= Date.now();
+  const zone = org?.timezone ?? "UTC";
+  // With no seats in force, a running institution pilot is what lets
+  // students practice: its line stands where the license's dates would.
+  const pilot =
+    data?.pilot && !data.seats ? institutionPilotView(data.pilot) : null;
   return (
-    <OrgFrame orgId={orgId} nav="license" title="License">
-      <PageHead
-        title="License"
-        detail={
-          license
-            ? ended
-              ? `Ended ${formatDay(license.endsAt.slice(0, 10))}`
-              : `${license.evaluation ? "Evaluation, through" : "Through"} ${formatDay(license.endsAt.slice(0, 10))}`
-            : " "
-        }
-      />
+    <section className={styles.settingsSection} aria-labelledby="license">
+      <div className={styles.settingsHead}>
+        <div>
+          <h2 id="license">License</h2>
+          <p className={styles.quiet}>
+            {pilot
+              ? pilotLeft(pilot)
+              : license
+                ? ended
+                  ? `Ended ${formatLastDay(license.endsAt, zone)}`
+                  : `${license.evaluation ? "Evaluation, through" : "Through"} ${formatLastDay(license.endsAt, zone)}`
+                : "\u00a0"}
+            {!pilot && license?.reference
+              ? ` · Reference ${license.reference}`
+              : ""}
+          </p>
+        </div>
+      </div>
       {view.isError ? (
         <EmptyState
           title="Your license didn’t load"
@@ -146,15 +161,27 @@ export function LicenseScreen() {
                 </Link>
               </p>
             )}
-            {license?.reference && (
-              <p className={styles.quiet}>Reference: {license.reference}</p>
-            )}
           </section>
           {org?.can?.includes("license.request") && (
             <RequestSeats orgId={orgId} waiting={data?.waiting ?? 0} />
           )}
         </div>
       )}
+    </section>
+  );
+}
+
+/** `/school/$org/license`: the license, a tab of its own for those who may
+ * read it (features/spaces/tabs.ts). */
+export function LicenseScreen() {
+  const { org: orgId } = useParams({ strict: false }) as { org: string };
+  return (
+    <OrgFrame orgId={orgId} nav="license" title="License" narrow>
+      {/* The screen's one h1 (its tab names it, so it isn't shown again). */}
+      <PageHead title="License" />
+      <div className={styles.settingsPage}>
+        <LicenseSection orgId={orgId} />
+      </div>
     </OrgFrame>
   );
 }

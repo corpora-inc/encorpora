@@ -1,12 +1,20 @@
+import { practiceStateFixture } from "./lib/practice-state-fixture";
+import {
+  assertLookOnScreen,
+  lookThemes,
+  type LookTheme,
+} from "./lib/fixture-look";
+import type { Look } from "../src/learning/look";
 import { secureChromium } from "../browser-security.mjs";
 /**
  * Practice polish verification and audit: drives the real practice app (Vite dev server,
  * synthetic learning API) through every response kind. Each case starts a
  * topic, opens the hint and the lesson, answers wrong, answers right, then
- * skips, in chromium and webkit, light and dark, at phone, tablet and desktop
- * sizes. It records horizontal overflow, layout shift, small targets,
- * truncation, mid-word wraps, tiny text, covered controls, figure fit, axe
- * contrast and keyboard focus, and writes a screenshot of every state.
+ * skips, in chromium and webkit, in Colorful and in Calm light and dark, at
+ * phone, tablet and desktop sizes. It records horizontal overflow, layout
+ * shift, small targets, truncation, mid-word wraps, tiny text, covered
+ * controls, a result mark cut by its scroller, figure fit, axe contrast and
+ * keyboard focus, and writes a screenshot of every state.
  *
  * By default it verifies a representative matrix and fails on any finding,
  * any layout shift on a problem state, any axe violation or invisible focus.
@@ -14,6 +22,7 @@ import { secureChromium } from "../browser-security.mjs";
  * reports (amp/docs/reviews/practice-polish/README.md). Narrow either with
  *   AUDIT_BROWSERS=chromium,webkit AUDIT_CASES=number,choice
  *   AUDIT_SIZES=320x568,390x844 AUDIT_THEMES=light AUDIT_OUT=artifacts/...
+ *   AMP_UI_LOOKS=bold (Colorful only) or calm
  *
  * Synthetic data only: no database, no account, no network beyond loopback.
  */
@@ -31,6 +40,11 @@ import {
 } from "playwright";
 const chromium = secureChromium(rawChromium);
 import { fixtureMe } from "./me-fixture";
+import {
+  FIXTURE_FAMILY_ID,
+  fixtureFamilies,
+  fixtureFamilyProjection,
+} from "./family-space-fixture";
 import { retentionNotice } from "../src/family/contracts";
 import { skills } from "../src/curriculum/catalog";
 import { templates, generateProblemFor } from "../src/math/engine";
@@ -73,6 +87,11 @@ export const CASES = [
   ["work-steps", "scientific-notation-work"],
   ["work-fill", "scale-drawing-work"],
   ["work-proof", "two-column-congruence-proof"],
+  ["work-diagram", "partial-products-by-place"],
+  ["work-captions", "bracket-steps"],
+  ["work-derivation", "solve-justify-linear"],
+  ["work-columns", "multidigit-decimal-sum"],
+  ["shape-composer", "compose-flat-shape"],
 ] as const;
 const SIZES: [number, number][] = [
   [320, 568],
@@ -98,9 +117,15 @@ const VERIFY = [
   "multi-select-figure",
   "parts-inline",
   "parts-cards",
+  "parts-slots",
   "point-plot",
   "figure-choice",
   "work-steps",
+  "work-diagram",
+  "work-captions",
+  "work-derivation",
+  "work-columns",
+  "shape-composer",
 ];
 const browsers =
   list(process.env.AUDIT_BROWSERS) ??
@@ -124,6 +149,11 @@ const sizes =
 const themes = (list(process.env.AUDIT_THEMES) ?? ["light", "dark"]) as (
   "light" | "dark"
 )[];
+/** Every pass of a case: Colorful once (one scheme under a device's light
+ * and dark), then Calm in each theme (lib/fixture-look.ts; `AMP_UI_LOOKS`
+ * narrows a run to one look). */
+const passes = lookThemes(themes);
+const calmPasses = passes.filter((pass) => pass.look === "calm");
 const out = process.env.AUDIT_OUT ?? "artifacts/practice-polish";
 const workers = Number(process.env.AUDIT_WORKERS ?? 4);
 await mkdir(out, { recursive: true });
@@ -131,14 +161,17 @@ await mkdir(out, { recursive: true });
 const root = new URL("../", import.meta.url).pathname;
 const vite = await createServer({
   configFile: new URL("../vite.config.ts", import.meta.url).pathname,
-  cacheDir: "node_modules/.vite-practice-polish",
+  // Its own cache, or the one a worktree names (vite.config.ts): a worktree
+  // that shares another's node_modules cannot share a Vite cache with it.
+  cacheDir:
+    process.env.AMP_VITE_CACHE_DIR || "node_modules/.vite-practice-polish",
   plugins: [
     {
       name: "practice-polish-fixture-auth",
       enforce: "pre",
       load(id) {
         if (id.split("?")[0] === root + "src/web/auth.ts")
-          return `export async function accessSession(){return localStorage.getItem("fixture.parent")?{token:"synthetic",accountId:"fixture-parent"}:null;}export function onSessionChanged(){return()=>{}}export async function signIn(){}export async function signOut(){}export function notifyAccountSessionChanged(){}export async function authConfig(){return {mode:"accounts",passwords:true,providers:[]}}`;
+          return `export async function accessSession(){return localStorage.getItem("fixture.parent")?{token:"synthetic",accountId:"fixture-parent"}:null;}export function onSessionChanged(){return()=>{}}export async function signIn(){}export async function signOut(){}export function notifyDeviceSessionChanged(){}export function notifyAccountSessionChanged(){}export async function authConfig(){return {mode:"accounts",passwords:true,providers:[]}}`;
       },
     },
   ],
@@ -182,15 +215,27 @@ const frontier = {
   strands: {},
 };
 
+const seedCycles: Record<string, number[]> = {
+  "solve-justify-linear": [2, 9, 10],
+  // The widest first, where the stage's fit is measured: a sum that
+  // reaches the tens has four digits and the point.
+  "multidigit-decimal-sum": [2, 10, 20],
+};
+
 /** One synthetic learning API per context. `grade` decides the next result. */
-async function mockApi(context: BrowserContext, templateId: string) {
+async function mockApi(
+  context: BrowserContext,
+  templateId: string,
+  look: Look,
+) {
   const state = {
     templateId,
     grade: false,
     problems: new Map<string, GeneratedProblem>(),
     count: 0,
   };
-  let practice = defaultPracticeSettings();
+  // The learner's own choice of look, as the server would answer it.
+  let practice = { ...defaultPracticeSettings(), look };
   await context.route("**/api/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     const body = route.request().postDataJSON() ?? {};
@@ -198,34 +243,21 @@ async function mockApi(context: BrowserContext, templateId: string) {
     if (path === "/api/v1/auth-config")
       return json({ mode: "accounts", passwords: true, providers: [] });
     if (path === "/api/v1/me") return json(account);
-    if (path === "/api/v1/trials/current")
-      return json({
-        trial: {
-          token: "synthetic-trial",
-          learnerId: "trial-learner",
-          birthYear: 2014,
-          expiresAt: "2099-01-01T00:00:00.000Z",
-        },
-      });
-    if (path === "/api/v1/catalog")
+    // The parent's family, which the app frame reads for its places.
+    if (path === "/api/v1/families") return json(fixtureFamilies());
+    if (path === `/api/v1/families/${FIXTURE_FAMILY_ID}`)
+      return json(
+        fixtureFamilyProjection([
+          { id: "sample-learner", name: "Sample learner", birthYear: 2014 },
+        ]),
+      );
+    if (/^\/api\/v1\/catalog(?:\/map)?$/.test(path))
       return json({
         skills,
         templates,
         lessons: [],
         mode: "hosted",
         trial: { free: 100, placement: 10 },
-      });
-    if (path === "/api/v1/learners")
-      return json({ learners: [{ id: "trial-learner", birthYear: 2014 }] });
-    if (path.endsWith("/trial-progress"))
-      return json({
-        phase: "practice",
-        free: 100,
-        placement: 10,
-        remaining: 58,
-        totals: { answered: 42, correct: 30, assisted: 0 },
-        mastered: [],
-        frontier: { placement: null, current: frontier },
       });
     if (path.endsWith("/progress"))
       return json({ asOf: new Date().toISOString(), skills: [] });
@@ -234,7 +266,7 @@ async function mockApi(context: BrowserContext, templateId: string) {
     if (path.endsWith("/practice-state")) {
       if (route.request().method() === "POST")
         practice = { ...practice, revision: practice.revision + 1 };
-      return json(practice);
+      return json(practiceStateFixture(practice));
     }
     if (path.endsWith("/batches")) {
       const problemIndex = state.count++;
@@ -242,12 +274,27 @@ async function mockApi(context: BrowserContext, templateId: string) {
         "quadratic-from-data": "independent-68",
         "trig-equation-solutions": "95d3e70d-9422-4921-b88f-0407b2bb0fad",
         "randomization-test-decision": "tablet-independent-5",
+        "order-whole-numbers-slots": "721a617f-1a51-4990-8ce8-4357815eb50e",
+        // Five pieces in the tray, the most a stage holds.
+        "compose-flat-shape": "polish-compose-flat-shape-8",
       };
       const problem = generateProblemFor(
         state.templateId,
         (problemIndex === 0 ? firstSeeds[state.templateId] : undefined) ??
+          // Every problem of the case is the surface under test: fill-ins
+          // with given lines beside typed ones; column methods with a
+          // carry into the tens, then borrowing marks, then no marks.
+          (seedCycles[state.templateId]
+            ? `polish-${state.templateId}-${seedCycles[state.templateId]![problemIndex % 3]}`
+            : undefined) ??
           `polish-${state.templateId}-${problemIndex}`,
         body.figureCapabilities ?? [],
+        undefined,
+        // The column method is a clause surface, served (as the API does)
+        // to a client that declares structured work.
+        state.templateId === "multidigit-decimal-sum"
+          ? (body.responseCapabilities ?? [])
+          : [],
       );
       problem.public = responseForClient(
         problem.public,
@@ -263,7 +310,6 @@ async function mockApi(context: BrowserContext, templateId: string) {
           },
         },
         lesson: null,
-        trialRemaining: 58,
       });
     }
     const problem = state.problems.get(body.problemId);
@@ -308,7 +354,6 @@ async function mockApi(context: BrowserContext, templateId: string) {
       });
     if (path.includes("/events") || path.includes("/engagement"))
       return route.fulfill({ status: 204, body: "" });
-    // The trial loads Buy's prices with the route (verify-trial-invitations-ui).
     if (path === "/api/v1/billing/prices")
       return json({ available: false, offers: [] });
     console.warn(`unmocked ${route.request().method()} ${path}`);
@@ -346,7 +391,13 @@ async function fill(page: Page, kind: string) {
     return;
   }
   if (kind.startsWith("choice")) {
-    await area.locator(".choice-option").first().click();
+    // A template can draw its options as figure panels (clocks) instead.
+    const option = area
+      .locator(".choice-option, .figure-panel")
+      .locator("visible=true")
+      .first();
+    await option.scrollIntoViewIfNeeded();
+    await option.click();
     return;
   }
   if (kind.startsWith("multi-select")) {
@@ -407,6 +458,11 @@ async function fill(page: Page, kind: string) {
     }
     return;
   }
+  if (kind === "shape-composer") {
+    await page.locator(".shape-tray button").first().click();
+    await page.locator(".shape-grid button").first().click();
+    return;
+  }
   if (kind.startsWith("work")) {
     for (let pass = 0; pass < 6; pass++) {
       const inputs = page.locator(".work-input");
@@ -414,10 +470,15 @@ async function fill(page: Page, kind: string) {
         const input = inputs.nth(i);
         if (await input.inputValue()) continue;
         await input.scrollIntoViewIfNeeded();
-        await input.fill("1");
+        // An entry that takes a relation needs one to be complete.
+        const kind = await input.getAttribute("placeholder");
+        await input.fill(
+          kind === "Equation" ? "x=1" : kind === "Inequality" ? "x<1" : "1",
+        );
       }
-      const done = page.locator('.work-keypad [data-key="done"]:visible');
-      if (await done.count()) await done.click();
+      // Next walks the entries; on the last it closes the keypad.
+      const next = page.locator('.work-keypad [data-key="next"]:visible');
+      for (let n = 0; n < 24 && (await next.count()); n++) await next.click();
       const choices = page.locator(".work-choice");
       for (let i = 0; i < (await choices.count()); i++) {
         const c = choices.nth(i);
@@ -527,8 +588,8 @@ async function runCase(
   browserName: string,
   [label, templateId]: readonly [string, string],
   [width, height]: [number, number],
-  theme: "light" | "dark",
-  mode: "account" | "trial",
+  { look, theme, name: tone }: LookTheme,
+  mode: "account",
 ) {
   const phone = width < 600;
   const context = await browser.newContext({
@@ -543,19 +604,18 @@ async function runCase(
   await context.addInitScript("globalThis.__name ??= (f) => f");
   await context.addInitScript(
     ({ theme }) => {
-      localStorage.setItem("amp.trial", "synthetic-trial");
       localStorage.setItem("fixture.parent", "1");
       localStorage.setItem("amp.theme", theme);
       navigator.sendBeacon = () => true;
     },
     { theme },
   );
-  const api = await mockApi(context, templateId);
+  const api = await mockApi(context, templateId, look);
   const page = await context.newPage();
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(10_000);
-  const dir = `${out}/${browserName}/${width}x${height}-${theme}${mode === "trial" ? "-trial" : ""}`;
+  const dir = `${out}/${browserName}/${width}x${height}-${tone}`;
   await mkdir(dir, { recursive: true });
   const record = async (
     state: string,
@@ -581,7 +641,7 @@ async function runCase(
       template: templateId,
       width,
       height,
-      theme,
+      theme: tone,
       mode,
       state,
       cls: browserName === "chromium" ? shifts.cls : null,
@@ -595,17 +655,14 @@ async function runCase(
     });
   };
   try {
-    await page.goto(
-      origin + (mode === "trial" ? "/try/practice" : "/practice"),
-      {
-        timeout: 120_000,
-      },
-    );
+    await page.goto(`${origin}/practice`, { timeout: 120_000 });
     await page
       .locator(".problem-content .question")
       .waitFor({ timeout: 60_000 });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(400);
+    // The pass measures the look it says it does.
+    await assertLookOnScreen(page, look, `${label} ${width}×${height}`);
     if (label === "choice-randomization") {
       const id = await page
         .locator(".problem-content")
@@ -620,7 +677,12 @@ async function runCase(
           `${label} ${width}×${height}: the complete study and chart fit`,
         );
     }
-    if (label === "choice-table" || label === "choice-radical") {
+    if (
+      label === "choice-table" ||
+      label === "choice-radical" ||
+      label === "parts-slots" ||
+      label === "work-columns"
+    ) {
       // Match the hosted Chromium gutter on overlay-scrollbar hosts. WebKit
       // does not reserve custom scrollbar space until overflow, so use its
       // native scrollbars and keep the same layout and reachability checks.
@@ -650,7 +712,64 @@ async function runCase(
             );
         }
       }
+      if (label === "work-columns") {
+        // The widest sum, as the hosted sweep drew it (7.84 + 6.74 there):
+        // at 320 px, between the gutters, it ran 16 px past the stage.
+        const id = await page
+          .locator(".problem-content")
+          .getAttribute("data-problem-id");
+        assert.equal(
+          (
+            api.problems.get(id ?? "")?.public.response as {
+              diagram?: { answer: unknown[] };
+            }
+          ).diagram?.answer.length,
+          5,
+          "Render the sum that reaches the tens: four digits and the point",
+        );
+      }
       await assertProblemReachable(page, `${label} ${width}×${height}`);
+    }
+    if (label === "parts-slots") {
+      const id = await page
+        .locator(".problem-content")
+        .getAttribute("data-problem-id");
+      assert.equal(
+        api.problems.get(id ?? "")?.public.seed,
+        "721a617f-1a51-4990-8ce8-4357815eb50e",
+        "Render the five-row ordering question captured by the hosted sweep",
+      );
+      const spacing = await page
+        .locator(".multi-part-slots")
+        .evaluate((list) => {
+          const rows = [...list.children].map((row) =>
+            row.getBoundingClientRect(),
+          );
+          return {
+            count: rows.length,
+            gap: parseFloat(getComputedStyle(list).rowGap),
+            gaps: rows
+              .slice(1)
+              .map((row, index) => row.top - rows[index]!.bottom),
+            trailing: list.getBoundingClientRect().bottom - rows.at(-1)!.bottom,
+          };
+        });
+      assert.equal(
+        spacing.count,
+        5,
+        "The long ordering case has all five rows",
+      );
+      assert.ok(
+        spacing.gaps.every((gap) => Math.abs(gap - spacing.gap) < 0.5) &&
+          Math.abs(spacing.trailing) < 0.5,
+        `Answer rows use the grid gap without extra prose-list spacing: ${JSON.stringify(spacing)}`,
+      );
+      if (width >= 768)
+        assert.deepEqual(
+          await problemInView(page),
+          [],
+          `${label} ${width}×${height}: the complete question and five answers fit`,
+        );
     }
     if (label === "choice-table") {
       const geometry = await page.locator(".question").evaluate((question) => {
@@ -679,6 +798,82 @@ async function runCase(
       ...(deep ? { axe: await axe(page) } : {}),
       ...(deep && !phone ? { focus: await focusWalk(page) } : {}),
     });
+    if (label.startsWith("work")) {
+      // A step of several fields names each box above it, visibly, and its
+      // boxes stay level whatever their names' lengths.
+      const named = await page.evaluate(() =>
+        [...document.querySelectorAll(".work-row")].flatMap((row) => {
+          const cells = [
+            ...row.querySelectorAll<HTMLElement>(
+              ".work-fields > .work-cell, .work-cells > .work-cell",
+            ),
+          ];
+          if (
+            cells.length < 2 ||
+            !row.querySelector(".work-fields[data-captioned]")
+          )
+            return [];
+          const boxes = cells.map((c) =>
+            c
+              .querySelector(".work-input, .work-choice, .work-given")!
+              .getBoundingClientRect(),
+          );
+          const captions = cells.map((c) => {
+            const e = c.querySelector<HTMLElement>(".work-cell-caption");
+            const b = e?.getBoundingClientRect();
+            return {
+              text: e?.textContent?.trim() ?? "",
+              shown: !!b && b.height > 0 && b.width > 0,
+            };
+          });
+          const level = boxes.every(
+            (b) =>
+              b.top >= boxes[0]!.bottom ||
+              b.bottom <= boxes[0]!.top ||
+              Math.abs(b.top - boxes[0]!.top) <= 1,
+          );
+          return [{ captions, level }];
+        }),
+      );
+      if (
+        label === "work-captions" ||
+        label === "work-steps" ||
+        label === "work-derivation"
+      )
+        assert.ok(named.length > 0, `${label}: a step of several fields`);
+      for (const step of named) {
+        assert.ok(
+          step.captions.every((c) => c.text && c.shown),
+          `${label} ${width}×${height}: every field of a step is named: ${JSON.stringify(step.captions)}`,
+        );
+        assert.ok(
+          step.level,
+          `${label} ${width}×${height}: a step's boxes are level`,
+        );
+      }
+    }
+    if (label === "shape-composer") {
+      // Five pieces sit in one tray row at every width, and on a phone the
+      // whole problem fits its stage: no scroll to reach a piece.
+      const fit = await page.evaluate(() => {
+        const buttons = [...document.querySelectorAll(".shape-tray button")];
+        const stage = document.querySelector(".problem-stage")!;
+        return {
+          pieces: buttons.length,
+          rows: new Set(
+            buttons.map((b) => Math.round(b.getBoundingClientRect().top)),
+          ).size,
+          overflow: stage.scrollHeight - stage.clientHeight,
+        };
+      });
+      assert.equal(fit.pieces, 5, "The five-piece tray is the rendered stage");
+      assert.equal(fit.rows, 1, `${width}×${height}: the tray is one row`);
+      if (phone && height >= 700)
+        assert.ok(
+          fit.overflow <= 1,
+          `${width}×${height}: the shape problem fits its stage (${fit.overflow}px over)`,
+        );
+    }
     // Touch phones answer on AMP's keypad: the system keyboard never rises
     // over the problem for numeric or worked entry.
     if (phone && browserName === "chromium") {
@@ -738,55 +933,92 @@ async function runCase(
     await page.keyboard.press("Escape");
     await page.locator("dialog[open]").waitFor({ state: "detached" });
     await record("lesson-closed", before);
+    // The keypad's room: opening it moves nothing, each entry it walks to
+    // is shown above it, and closing it leaves a fitting problem unscrolled.
+    if (label.startsWith("work") && phone)
+      await assertKeypadRoom(page, `${label} ${width}×${height} ${tone}`, dir);
     // Wrong
     before = await anchors(page);
     await fill(page, label);
     await record("filled", before);
-    before = await anchors(page);
-    api.grade = false;
-    const check = visibleCheck(page);
-    if (!(await check.isEnabled()))
-      throw new Error("Check stayed disabled after fill");
-    await check.click();
-    await page.locator(".feedback.incorrect").waitFor();
-    await page.waitForTimeout(300);
-    await record("incorrect", before, deep ? { axe: await axe(page) } : {});
-    // Right
-    await page.locator(".next-action").click();
-    await page.locator(".feedback").waitFor({ state: "detached" });
-    await page.waitForTimeout(200);
-    await takeShifts(page);
-    await fill(page, label);
-    before = await anchors(page);
-    api.grade = true;
-    await visibleCheck(page).click();
-    await page.locator(".feedback.correct").waitFor();
-    await page.waitForTimeout(1300);
-    await record("correct", before);
-    const why = page.getByRole("button", { name: "See why", exact: true });
-    if (await why.count()) {
+    // The composer's review redraws the board above the feedback sheet; its
+    // own suite (verify-shape-composer-ui.ts) checks those states.
+    if (label !== "shape-composer") {
       before = await anchors(page);
-      await why.first().click();
+      api.grade = false;
+      const check = visibleCheck(page);
+      if (!(await check.isEnabled()))
+        throw new Error("Check stayed disabled after fill");
+      await check.click();
+      await page.locator(".feedback.incorrect").waitFor();
+      await page.waitForTimeout(300);
+      await record("incorrect", before, deep ? { axe: await axe(page) } : {});
+      // Right
+      await page.locator(".next-action").click();
+      await page.locator(".feedback").waitFor({ state: "detached" });
       await page.waitForTimeout(200);
-      await record(
-        "see-why",
-        (await page.locator("dialog[open]").count()) ? null : before,
-      );
-      if (await page.locator("dialog[open]").count()) {
-        await page.keyboard.press("Escape");
+      await takeShifts(page);
+      const slotBoxes = () =>
+        page.locator(".multi-part-slots").evaluate((list) => {
+          const scroll = list.closest(".problem-stage")!.scrollTop;
+          return [
+            ...list.querySelectorAll(
+              ".multi-part-slot-label, .multi-part-blank",
+            ),
+          ].map((element) => {
+            const r = element.getBoundingClientRect();
+            return [r.x, r.y + scroll, r.width, r.height].map(Math.round);
+          });
+        });
+      const unfilledSlots = label === "parts-slots" ? await slotBoxes() : null;
+      if (unfilledSlots) await record("long-options", null);
+      before = await anchors(page);
+      await fill(page, label);
+      if (unfilledSlots) {
+        assert.deepEqual(
+          await slotBoxes(),
+          unfilledSlots,
+          "Choosing long options preserves the label and picker positions",
+        );
+        await record("long-options-filled", before);
       }
+      before = await anchors(page);
+      api.grade = true;
+      await visibleCheck(page).click();
+      await page.locator(".feedback.correct").waitFor();
+      await page.waitForTimeout(1300);
+      await record("correct", before);
+      if (unfilledSlots)
+        assert.deepEqual(
+          await slotBoxes(),
+          unfilledSlots,
+          "Feedback preserves the label and picker positions",
+        );
+      const why = page.getByRole("button", { name: "See why", exact: true });
+      if (await why.count()) {
+        before = await anchors(page);
+        await why.first().click();
+        await page.waitForTimeout(200);
+        await record(
+          "see-why",
+          (await page.locator("dialog[open]").count()) ? null : before,
+        );
+        if (await page.locator("dialog[open]").count()) {
+          await page.keyboard.press("Escape");
+        }
+      }
+      // Skip
+      await page.locator(".next-action").click();
+      await page.locator(".feedback").waitFor({ state: "detached" });
+      await page.waitForTimeout(200);
+      await takeShifts(page);
+      before = await anchors(page);
+      const skip = page.getByRole("button", { name: /Skip/ }).first();
+      await skip.click();
+      await page.locator(".feedback.skipped").waitFor();
+      await page.waitForTimeout(300);
+      await record("skipped", before);
     }
-    // Skip
-    await page.locator(".next-action").click();
-    await page.locator(".feedback").waitFor({ state: "detached" });
-    await page.waitForTimeout(200);
-    await takeShifts(page);
-    before = await anchors(page);
-    const skip = page.getByRole("button", { name: /Skip/ }).first();
-    await skip.click();
-    await page.locator(".feedback.skipped").waitFor();
-    await page.waitForTimeout(300);
-    await record("skipped", before);
   } catch (error) {
     const screenshot = `${dir}/${label}-error.png`;
     await page.screenshot({ path: screenshot }).catch(() => {});
@@ -796,7 +1028,7 @@ async function runCase(
       template: templateId,
       width,
       height,
-      theme,
+      theme: tone,
       mode,
       state: "error",
       cls: null,
@@ -814,7 +1046,7 @@ async function runCase(
       template: templateId,
       width,
       height,
-      theme,
+      theme: tone,
       mode,
       state: "page-errors",
       cls: null,
@@ -825,6 +1057,131 @@ async function runCase(
       screenshot: "",
     });
   await context.close();
+}
+
+/** Stage and keypad geometry while walking a worked problem's entries. */
+const stageState = (page: Page) =>
+  page.evaluate(() => {
+    const stage = document.querySelector<HTMLElement>(".problem-stage")!;
+    const s = stage.getBoundingClientRect();
+    const pad = document.querySelector(".work-keypad")?.getBoundingClientRect();
+    const field = document.activeElement?.closest(".work-entry");
+    const f = field?.getBoundingClientRect();
+    return {
+      scrollTop: stage.scrollTop,
+      overflow: stage.scrollHeight - stage.clientHeight,
+      top: s.top + stage.clientTop,
+      question: document
+        .querySelector(".problem-content .question")!
+        .getBoundingClientRect().top,
+      padTop: pad?.top ?? null,
+      field: f ? { top: f.top, bottom: f.bottom } : null,
+    };
+  });
+
+async function assertKeypadRoom(page: Page, where: string, dir: string) {
+  await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+  await settle(page);
+  await takeShifts(page);
+  const closed = await stageState(page);
+  const first = page.locator(".problem-stage .work-input").first();
+  if (!(await first.count())) return;
+  // The entry is its box and, for an expression, the typeset line under it:
+  // the keypad keeps both in view (StructuredWorkInput).
+  const box = (await first
+    .locator(
+      "xpath=ancestor::*[contains(concat(' ', @class, ' '), ' work-entry ')][1]",
+    )
+    .boundingBox())!;
+  await first.tap();
+  await page.locator(".work-keypad").waitFor();
+  await settle(page);
+  const opened = await stageState(page);
+  assert.ok(opened.field && opened.padTop !== null, `${where}: entry active`);
+  assert.ok(
+    opened.field!.bottom <= opened.padTop! + 0.5,
+    `${where}: the first entry is hidden by the keypad`,
+  );
+  // An entry the keypad leaves uncovered never scrolls the problem.
+  if (box.y + box.height <= opened.padTop! - 12)
+    assert.equal(
+      opened.question,
+      closed.question,
+      `${where}: opening the keypad moved the problem`,
+    );
+  await page.screenshot({ path: `${dir}/${where.split(" ")[0]}-keypad.png` });
+  // Next walks every entry; each one shows above the keypad, and the last
+  // step can always scroll there.
+  const next = page.locator('.work-keypad [data-key="next"]');
+  const walk = async (stopAtLast: boolean) => {
+    for (let n = 0; n < 40 && (await next.count()); n++) {
+      const state = await stageState(page);
+      if (state.field && state.padTop !== null) {
+        assert.ok(
+          state.field.bottom <= state.padTop + 0.5,
+          `${where}: entry ${n + 1} is hidden by the keypad ${JSON.stringify(state)}`,
+        );
+        assert.ok(
+          state.field.top >= state.top - 0.5,
+          `${where}: entry ${n + 1} is above the stage ${JSON.stringify(state)}`,
+        );
+      }
+      if ((await next.textContent())?.trim() === "Done") {
+        if (stopAtLast) return;
+        await page.screenshot({
+          path: `${dir}/${where.split(" ")[0]}-keypad-last.png`,
+        });
+      }
+      // As fill() does: WebKit's emulated tap does not click a key whose
+      // pointerdown is prevented (the keypad keeps focus in the entry).
+      await next.click();
+      await settle(page);
+    }
+  };
+  await walk(true);
+  // Tapping straight back to the first entry, while it shows above the
+  // keypad, keeps the keypad's room: nothing drops under the finger.
+  const last = await stageState(page);
+  const back = (await first.boundingBox())!;
+  if (
+    last.padTop !== null &&
+    back.y >= last.top &&
+    back.y + back.height <= last.padTop - 12
+  ) {
+    await first.tap();
+    await settle(page);
+    const again = await stageState(page);
+    assert.ok(again.padTop !== null, `${where}: the keypad stays open`);
+    assert.equal(
+      again.question,
+      last.question,
+      `${where}: tapping from entry to entry moved the problem`,
+    );
+    await walk(true);
+  }
+  await walk(false);
+  await page.locator(".work-keypad").waitFor({ state: "detached" });
+  await settle(page);
+  const after = await stageState(page);
+  // The keypad's room goes with it: no scroll range is left behind.
+  assert.ok(
+    after.overflow <= closed.overflow,
+    `${where}: closing the keypad left ${after.overflow - closed.overflow}px of room`,
+  );
+  if (closed.overflow <= 0)
+    assert.equal(
+      after.scrollTop,
+      0,
+      `${where}: a fitting problem stays scrolled`,
+    );
+  const { cls, sources } = await takeShifts(page);
+  assert.ok(
+    cls <= 0.001,
+    `${where}: the keypad shifted layout ${cls.toFixed(4)} ${sources.join(",")}`,
+  );
+  await page.locator(".problem-stage").evaluate((stage) => {
+    stage.scrollTop = 0;
+  });
 }
 
 async function axeDialog(page: Page) {
@@ -861,6 +1218,27 @@ async function probeSelfTest(browser: Browser) {
   await page.setContent(sentence(false));
   await page.evaluate(shim);
   const failing = await probe(page);
+  // A word whose hit area ends a fraction of a pixel past the viewport's
+  // bottom (its point 21 px down, 0.43 px inside, rounds onto the edge) is off screen, not a
+  // miss. A word whose area covers part of a boxed control's visible box
+  // takes that control's presses: rejected.
+  await page.setContent(sentence(true));
+  await page.evaluate(shim);
+  await page.locator("p").evaluate((p) => {
+    const word = p.querySelector(".t")!.getBoundingClientRect();
+    const centre = word.top + word.height / 2;
+    (p as HTMLElement).style.marginTop =
+      `${120 + innerHeight - 21 - 0.43 - centre}px`;
+  });
+  const atEdge = await probe(page);
+  await page.setContent(
+    sentence(true).replace(
+      "</p></main>",
+      '</p><button style="display:block;margin:-115px 0 0 20px;width:200px;height:48px">Check</button></main>',
+    ),
+  );
+  await page.evaluate(shim);
+  const overButton = await probe(page);
   // A small inline control below the fold, and a row of small inline
   // controls whose neighbours cover each other, are still caught; a hidden
   // "$" beside an input (no named control around it) is still text.
@@ -891,7 +1269,115 @@ async function probeSelfTest(browser: Browser) {
     (e as HTMLElement).style.marginLeft = "380px";
   });
   const offscreenClip = await probe(page);
+  // A scrollport's bottom edge is exclusive: a partly visible input whose
+  // centre lies exactly on that edge is below the fold, not under the dock.
+  for (const offset of [0, 0.515625]) {
+    await page.setContent(`<main class="practice-workspace" style="position:relative">
+    <div id="scroller" style="height:${100 + Math.ceil(offset)}px;width:220px;overflow:auto">
+      <input aria-label="Scrollable answer" style="display:block;box-sizing:border-box;margin:${76 + offset}px 0 0;width:160px;height:48px;font:16px sans-serif">
+      <div style="height:100px"></div>
+    </div>
+    <button style="display:block;width:220px;height:48px;font:16px sans-serif">Check</button>
+  </main>`);
+    await page.evaluate(shim);
+    const boundaryControl = await probe(page);
+    assert.equal(
+      boundaryControl.some((f) => f.kind === "covered-control"),
+      false,
+      "Probe must recognize a control at the scrollport's clipped bottom edge",
+    );
+    await page.locator("#scroller").evaluate((el) => {
+      el.scrollTop = 48;
+    });
+    const revealedControl = await probe(page);
+    assert.equal(
+      revealedControl.some((f) => f.kind === "covered-control"),
+      false,
+      "Scrolling must reveal the control's own hit target",
+    );
+    await page.locator(".practice-workspace").evaluate((el) => {
+      const cover = document.createElement("div");
+      cover.style.cssText =
+        "position:absolute;top:28px;left:0;width:220px;height:48px;background:white";
+      el.append(cover);
+    });
+    const obscuredControl = await probe(page);
+    assert.equal(
+      obscuredControl.some((f) => f.kind === "covered-control"),
+      true,
+      "Probe must still reject a genuinely covered control inside the scrollport",
+    );
+  }
+  // A problem that fits its stage: an empty reservation below it (padding,
+  // a min-height) that makes the stage scroll is caught; a problem that
+  // really is taller than its stage is not.
+  const stage = (inner: string) =>
+    page.setContent(`<main class="practice-workspace">
+      <div class="problem-stage" style="height:300px;overflow:auto">
+        <div class="problem-content" style="padding:20px 6px">
+          <h2 class="question" style="margin:0;font:20px/1.4 sans-serif">Fill in the steps</h2>
+          ${inner}
+        </div>
+      </div></main>`);
+  await stage(
+    `<div class="work" style="padding-bottom:272px"><input aria-label="Step" style="display:block;height:48px"></div>`,
+  );
+  await page.evaluate(shim);
+  const reserved = await probe(page);
+  await stage(
+    `<div class="work" style="min-height:400px"><input aria-label="Step" style="display:block;height:48px"></div>`,
+  );
+  await page.evaluate(shim);
+  const minHeight = await probe(page);
+  await stage(
+    `<div class="work"><input aria-label="Step" style="display:block;height:48px"></div>`,
+  );
+  await page.evaluate(shim);
+  const fitting = await probe(page);
+  await stage(
+    `<div class="work"><input aria-label="Step" style="display:block;height:400px"></div>`,
+  );
+  await page.evaluate(shim);
+  const tall = await probe(page);
+  // A result mark's ring: a 3 px spread shadow at a scroller's very edge is
+  // cut on two sides; with room inside the scroller it is whole. An inset
+  // ring is inside the mark and can't be cut.
+  const markIn = (room: number, shadow: string) =>
+    page.setContent(`<main class="practice-workspace"><div class="feedback" style="padding:16px">
+      <div style="overflow:auto;height:120px;margin:-${room}px;padding:${room}px">
+        <span class="result-mark" style="display:block;width:38px;height:38px;border-radius:50%;box-shadow:${shadow}">✕</span>
+      </div></div></main>`);
+  await markIn(0, "0 0 0 3px oklch(0.6 0.2 40), 0 4px 0 3px rgb(0, 0, 0)");
+  await page.evaluate(shim);
+  const cutMark = await probe(page);
+  await markIn(8, "0 0 0 3px oklch(0.6 0.2 40), 0 4px 0 3px rgb(0, 0, 0)");
+  await page.evaluate(shim);
+  const roomyMark = await probe(page);
+  await markIn(0, "inset 0 0 0 3px oklch(0.6 0.2 40)");
+  await page.evaluate(shim);
+  const insetMark = await probe(page);
   await page.close();
+  const clippedMark = (f: Finding[]) =>
+    f.filter((x) => x.kind === "clipped-mark").map((x) => x.detail);
+  if (
+    clippedMark(cutMark).join() !==
+    "the mark's ring is cut by 3.0px at the left, 3.0px at the top"
+  )
+    throw new Error(
+      `Probe misreads a ring cut at a scroller's edge: ${clippedMark(cutMark)}`,
+    );
+  if (clippedMark(roomyMark).length || clippedMark(insetMark).length)
+    throw new Error(
+      `Probe flags a ring drawn whole: ${[...clippedMark(roomyMark), ...clippedMark(insetMark)]}`,
+    );
+  const needless = (f: Finding[]) =>
+    f.some((x) => x.kind === "needless-scroll");
+  if (!needless(reserved) || !needless(minHeight))
+    throw new Error(
+      "Probe misses a reservation that scrolls a fitting problem",
+    );
+  if (needless(fitting) || needless(tall))
+    throw new Error("Probe flags a stage whose scroll range is its content");
   if (clippedSvg.some((f) => f.kind === "horizontal-overflow"))
     throw new Error("Probe measures a clipped SVG tail as visible overflow");
   if (
@@ -925,6 +1411,18 @@ async function probeSelfTest(browser: Browser) {
     );
   if (!failing.some((f) => f.kind === "small-target"))
     throw new Error("Probe accepts an inline word without a hit area");
+  if (atEdge.some((f) => f.kind === "small-target"))
+    throw new Error(
+      `Probe rejects a word whose hit area ends at the viewport's edge: ${kinds(atEdge)}`,
+    );
+  if (
+    !overButton.some(
+      (f) => f.kind === "small-target" && /overlaps button/.test(f.detail),
+    )
+  )
+    throw new Error(
+      `Probe accepts a word whose hit area covers a button: ${kinds(overButton)}`,
+    );
   if (passing.some((f) => f.kind === "tiny-text" && f.text === "?"))
     throw new Error("Probe holds a hidden icon glyph to the text size");
   if (!passing.some((f) => f.kind === "tiny-text" && f.text === "A"))
@@ -940,23 +1438,43 @@ try {
     await probeSelfTest(browser);
     const jobs: (() => Promise<void>)[] = [];
     for (const size of sizes)
-      for (const theme of themes) {
+      for (const pass of passes)
         for (const c of cases)
-          jobs.push(() => runCase(browser, name, c, size, theme, "account"));
-        jobs.push(() => runCase(browser, name, CASES[0], size, theme, "trial"));
-      }
-    // The default matrix must exercise this study's narrow landscape column.
+          jobs.push(() => runCase(browser, name, c, size, pass, "account"));
+    // Long questions and answer rows must fit the narrow landscape column.
     // Explicit viewport filters already describe their own requested coverage.
-    const studyCase = cases.find(([label]) => label === "choice-randomization");
+    const landscapeCases = cases.filter(
+      ([label]) => label === "choice-randomization" || label === "parts-slots",
+    );
     if (
-      studyCase &&
       !process.env.AUDIT_SIZES &&
       !sizes.some(([w, h]) => w === 1024 && h === 768)
     )
-      for (const theme of themes)
-        jobs.push(() =>
-          runCase(browser, name, studyCase, [1024, 768], theme, "account"),
-        );
+      for (const studyCase of landscapeCases)
+        for (const pass of calmPasses)
+          jobs.push(() =>
+            runCase(browser, name, studyCase, [1024, 768], pass, "account"),
+          );
+    // The phone where a fitting worked diagram once scrolled (a Galaxy in
+    // Chrome, 384×688 CSS px): the problem fits, so the stage must not scroll.
+    if (!process.env.AUDIT_SIZES)
+      for (const phoneCase of cases.filter(
+        ([label]) => label === "work-diagram",
+      ))
+        for (const pass of calmPasses)
+          jobs.push(() =>
+            runCase(browser, name, phoneCase, [384, 688], pass, "account"),
+          );
+    // A 360 px phone, where the five-piece tray once wrapped to two rows
+    // and the problem needed a scroll.
+    if (!process.env.AUDIT_SIZES)
+      for (const phoneCase of cases.filter(
+        ([label]) => label === "shape-composer",
+      ))
+        for (const pass of calmPasses)
+          jobs.push(() =>
+            runCase(browser, name, phoneCase, [360, 740], pass, "account"),
+          );
     let next = 0;
     await Promise.all(
       Array.from({ length: workers }, async () => {
@@ -983,6 +1501,7 @@ const steady = new Set([
   "hint-closed",
   "lesson-closed",
   "filled",
+  "long-options-filled",
   "incorrect",
   "correct",
   "skipped",
@@ -1021,6 +1540,6 @@ if (!full) {
     process.exitCode = 1;
   } else
     console.log(
-      `Practice polish: ${rows.length} states across ${cases.length} response surfaces, ${sizes.length} sizes, ${themes.length} themes and ${browsers.join("+")} passed: no overflow, no shift, 44 px targets, one-line actions, unclipped feedback, visible review, no raw TeX, axe clean; screenshots in ${out}`,
+      `Practice polish: ${rows.length} states across ${cases.length} response surfaces, ${sizes.length} sizes, ${passes.map((pass) => pass.name).join("/")} and ${browsers.join("+")} passed: no overflow, no shift, 44 px targets, one-line actions, unclipped feedback, visible review, no raw TeX, axe clean; screenshots in ${out}`,
     );
 }

@@ -1,10 +1,5 @@
+import { useSession } from "../../../lib/session";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Link,
-  useNavigate,
-  useParams,
-  useSearch,
-} from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   StackSet,
@@ -16,9 +11,16 @@ import { Dialog } from "../../../ui/Dialog";
 import { EmptyState } from "../../../ui/EmptyState";
 import { Wave } from "../../../ui/Loading";
 import { Segmented } from "../../../ui/Segmented";
+import { meOptions } from "../../../lib/query";
+import { AllowancePause } from "../../continue/AllowancePause";
+import { AccessStep } from "../pilots/ClassAccess";
 import { dateLabel, defaultPaper } from "../../workbooks/model";
+import { currentSession, orgOptions } from "../api";
 import { useStaffSession } from "../classes/api";
-import { ClassFrame } from "../classes/ClassFrame";
+import { useClassHost, type ClassHost } from "../classes/host";
+import { useScreenView } from "../view-store";
+import { ViewLink } from "../ViewLink";
+import { stackSearchSchema } from "./search";
 import { PageHead } from "../parts";
 import { invalidateStack, say, stackOptions } from "./api";
 import type { StackSearch } from "./search";
@@ -31,6 +33,7 @@ import {
   type Tile,
 } from "./stack-run";
 import styles from "./Stack.module.css";
+import { freeWorkbooksUsed, printableStudents } from "./stack-selection";
 
 const dayOf = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString(undefined, {
@@ -136,25 +139,51 @@ function Sheet({ tile, chosen }: { tile?: Tile; chosen: boolean }) {
 }
 
 /** `.../workbooks`: one click prints a different workbook for each student. */
-export function WorkbookStackScreen() {
-  const params = useParams({ from: "/school/$org/classes/$class/workbooks" });
-  const search = useSearch({
-    from: "/school/$org/classes/$class/workbooks",
-  }) as StackSearch;
-  const navigate = useNavigate();
+export function WorkbookStackScreen({
+  host: given,
+}: { host?: ClassHost } = {}) {
+  const host = useClassHost(given);
+  const params = host.place;
+  // What's chosen here (the day, the length, the paper, the workbook, who):
+  // this screen's view (view-store.ts). Another screen's link to a group
+  // sheet sets `students` and `skill` before it navigates.
+  const [raw, set] = useScreenView<StackSearch>();
+  const search = useMemo(
+    () => stackSearchSchema.parse(raw) as StackSearch,
+    [raw],
+  );
   const session = useStaffSession();
   const client = useQueryClient();
   const query = useQuery(stackOptions(session, params.class, search.skill));
+  // Only the people this host shows: a family's own children.
+  const shown = useMemo(
+    () =>
+      query.data && host.keep
+        ? {
+            ...query.data,
+            students: query.data.students.filter((student) =>
+              host.keep!(student.id),
+            ),
+          }
+        : query.data,
+    // The host is the screen's for its life.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [query.data],
+  );
   const run = useStackRun(params.class);
-  const data = query.data;
-  const set = (change: Partial<StackSearch>) =>
-    void navigate({
-      to: "/school/$org/classes/$class/workbooks",
-      params,
-      search: (previous: StackSearch) => ({ ...previous, ...change }),
-      replace: true,
-    });
+  const data = shown;
   const busy = run?.status === "running" || run?.status === "merging";
+  // A family's class is its children.
+  const family =
+    useQuery({
+      ...orgOptions(currentSession(), params.org),
+      refetchOnMount: false,
+    }).data?.kind === "family";
+  const who = given
+    ? (host.words.learner as "student" | "child")
+    : family
+      ? "child"
+      : "student";
 
   // A print that just finished shows in "Mark" below.
   const status = run?.status;
@@ -164,66 +193,95 @@ export function WorkbookStackScreen() {
   }, [client, session, status]);
 
   return (
-    <ClassFrame
-      org={params.org}
-      classId={params.class}
+    <host.Frame
       className={data?.class.name}
       loading={query.isPending}
       tab="workbooks"
+      title={host.frameHeading ? "Workbooks" : undefined}
     >
-      <PageHead
-        title="Workbooks"
-        detail="A different workbook for each student, made from their own work."
-      />
+      {!host.frameHeading && <PageHead title="Workbooks" />}
       {!data ? (
         <EmptyState
-          title="This class’s workbooks didn’t load"
+          title="These workbooks didn’t load"
           action={
             <Button variant="primary" onClick={() => void query.refetch()}>
               Try again
             </Button>
           }
         >
-          {say(query.error, "The class’s list couldn’t be read.")}
+          {say(query.error, "The list couldn’t be read.")}
         </EmptyState>
       ) : !data.students.length ? (
-        <EmptyState title="No students in this class yet">
-          Add students to the class, then print a workbook for each of them.
+        <EmptyState
+          title={
+            given
+              ? `No ${host.words.learners} here yet`
+              : family
+                ? "No children in this class yet"
+                : "No students in this class yet"
+          }
+        >
+          {given || family ? "Add a child first." : "Add students first."}
         </EmptyState>
       ) : (
         <Stack
           data={data}
-          search={search}
+          view={search}
           set={set}
           busy={busy}
           org={params.org}
           classId={params.class}
-          session={session}
+
+          who={who}
+          href={host.href}
         />
       )}
-    </ClassFrame>
+    </host.Frame>
   );
 }
 
 function Stack({
   data,
-  search,
+  view: search,
   set,
   busy,
   org,
   classId,
-  session,
+  who,
+  href,
 }: {
+  /** A sibling screen's address in this host. */
+  href: (leaf: string) => string;
+  /** What the class calls the people in it: "student", or "child". */
+  who: "student" | "child";
   data: StackView;
-  search: StackSearch;
+  view: StackSearch;
   set: (change: Partial<StackSearch>) => void;
   busy: boolean;
   org: string;
   classId: string;
-  session: ReturnType<typeof useStaffSession>;
 }) {
+  const session = useSession();
   const run = useStackRun(classId);
   const [parts, setParts] = useState(false);
+  const me = useQuery(meOptions(currentSession())).data;
+  // A family's own parent continues with AMP; a class or school has no
+  // checkout, so its next step is to talk to us.
+  // A school's students have no free allowance: theirs is the class's
+  // practice, and after it a seat ("Needs a seat"), never "free" words.
+  const orgKind = useQuery({
+    ...orgOptions(currentSession(), org),
+    refetchOnMount: false,
+  }).data?.kind;
+  const used =
+    orgKind === "school" ? [] : data.students.filter(freeWorkbooksUsed);
+  // A family's own child continues with AMP; any other class talks to us.
+  const family = me?.signedIn && me.familyClass?.classId === classId;
+  const child = family
+    ? me.learners.find((learner) =>
+        used.some((student) => student.name === learner.name),
+      )
+    : undefined;
   const date =
     search.date && search.date >= data.today && search.date <= data.lastDate
       ? search.date
@@ -232,23 +290,6 @@ function Stack({
   const paper = search.paper ?? defaultPaper();
   const focus = data.focus;
   const skill = focus?.id;
-  const seated = useMemo(
-    () => data.students.filter((student) => student.seated),
-    [data.students],
-  );
-  // "," is a teacher who cleared everyone; a list with nobody real in it is a bad
-  // link, and falls back to the whole class.
-  const none = search.students === ",";
-  const chosen = useMemo(() => {
-    if (none) return [];
-    const named = new Set((search.students ?? "").split(",").filter(Boolean));
-    const known = seated.filter((student) => named.has(student.id));
-    return known.length ? known : seated;
-  }, [none, search.students, seated]);
-  const chosenIds = useMemo(
-    () => new Set(chosen.map((student) => student.id)),
-    [chosen],
-  );
   const onDate = data.recent.filter((entry) => entry.date === date);
   const existing =
     !skill && !search.set
@@ -256,8 +297,26 @@ function Stack({
       : undefined;
   const newest = Math.max(0, ...onDate.map((entry) => entry.number));
   const number = search.set ?? existing?.number ?? newest + 1;
-  const reprint = onDate.some(
+  const issued = onDate.find(
     (entry) => entry.number === number && entry.minutes === minutes,
+  );
+  const reprint = !!issued;
+  const eligible = useMemo(
+    () => printableStudents(data.students, data.recent, date, number, minutes),
+    [data.students, data.recent, date, number, minutes],
+  );
+  // "," is a teacher who cleared everyone; a list with nobody real in it is a bad
+  // link, and falls back to the whole class.
+  const none = search.students === ",";
+  const chosen = useMemo(() => {
+    if (none) return [];
+    const named = new Set((search.students ?? "").split(",").filter(Boolean));
+    const known = eligible.filter((student) => named.has(student.id));
+    return known.length ? known : eligible;
+  }, [none, search.students, eligible]);
+  const chosenIds = useMemo(
+    () => new Set(chosen.map((student) => student.id)),
+    [chosen],
   );
   const key = [
     date,
@@ -273,6 +332,12 @@ function Stack({
   const ids = here?.students ?? chosen.map((student) => student.id);
   const ready = ids.filter((id) => tiles[id]?.state === "ready").length;
   const printable = ids.filter((id) => tiles[id]?.state !== "seat").length;
+  // Someone here can't get a workbook until they have a seat.
+  const seatless = data.students.some(
+    (student) =>
+      !(student.canMakeWorkbook ?? student.seated) ||
+      tiles[student.id]?.state === "seat",
+  );
   const left = printable - ready;
   const toggles = !here;
 
@@ -283,9 +348,9 @@ function Stack({
     set({
       students: !next.size
         ? ","
-        : next.size === seated.length
+        : next.size === eligible.length
           ? undefined
-          : seated
+          : eligible
               .filter((student) => next.has(student.id))
               .map((student) => student.id)
               .join(","),
@@ -307,6 +372,7 @@ function Stack({
         number,
         ...(skill ? { skill } : {}),
       },
+      Object.fromEntries(chosen.map((student) => [student.id, student.name])),
     );
   };
   const changeSetting = (change: Partial<StackSearch>) => {
@@ -332,8 +398,11 @@ function Stack({
       return here?.note
         ? `${ready} of ${printable} ready. ${here.note}`
         : `Stopped at ${ready} of ${printable}.`;
-    if (!selected) return "Choose at least one student.";
-    return `${count(selected, "workbook")}, about ${minutes} minutes each.${reprint ? " The same ones as last time." : ""}`;
+    if (!eligible.length)
+      return `No ${who === "child" ? "child" : "student"} here can get a new workbook.`;
+    if (!selected)
+      return `Choose at least one ${who === "child" ? "child" : "student"}.`;
+    return `About ${minutes} minutes each.${reprint ? " The same ones as last time." : ""}`;
   })();
   const firstFile = here?.files[0];
 
@@ -393,12 +462,9 @@ function Stack({
       </div>
       <section aria-labelledby="stack-students" className={styles.students}>
         <div className={styles.studentsHead}>
+          {/* Who gets one: the boxes show it, and Print says how many. */}
           <h2 id="stack-students">
-            {toggles
-              ? selected === seated.length
-                ? count(seated.length, "student")
-                : `${selected} of ${seated.length} students`
-              : count(ids.length, "student")}
+            {who === "child" ? "Children" : "Students"}
           </h2>
           {data.canPrint &&
             (status === "done" ? (
@@ -413,14 +479,18 @@ function Stack({
               <Button
                 variant="quiet"
                 className={styles.allNone}
-                style={toggles ? undefined : { visibility: "hidden" }}
+                style={
+                  toggles && eligible.length
+                    ? undefined
+                    : { visibility: "hidden" }
+                }
                 onClick={() =>
                   set({
-                    students: selected === seated.length ? "," : undefined,
+                    students: selected === eligible.length ? "," : undefined,
                   })
                 }
               >
-                {selected === seated.length ? "Clear all" : "Choose all"}
+                {selected === eligible.length ? "Clear all" : "Choose all"}
               </Button>
             ))}
         </div>
@@ -430,7 +500,9 @@ function Stack({
             const on = here
               ? here.students.includes(student.id)
               : chosenIds.has(student.id);
-            const seat = !student.seated || tile?.state === "seat";
+            const seat =
+              !eligible.some((entry) => entry.id === student.id) ||
+              tile?.state === "seat";
             return (
               <li key={student.id}>
                 <button
@@ -449,14 +521,15 @@ function Stack({
                     <span className={styles.tileName}>{student.name}</span>
                     <span className={styles.tileStatus}>
                       {seat
-                        ? "Needs a seat"
+                        ? used.includes(student)
+                          ? "Free workbooks used"
+                          : statusWord.seat
                         : tile
                           ? tile.state === "ready" && tile.problems
                             ? count(tile.problems, "problem")
                             : statusWord[tile.state]
-                          : on
-                            ? "Will print"
-                            : "Left out"}
+                          : // The box says whether it prints: no word for it.
+                            ""}
                     </span>
                   </span>
                 </button>
@@ -464,6 +537,21 @@ function Stack({
             );
           })}
         </ul>
+        {/* From the class's data on first paint, whatever set is chosen, so
+            choosing never moves what follows. */}
+        {/* A school's students who need a seat: the class's step that gets
+            them one, made right here (pilots/ClassAccess.tsx). */}
+        {orgKind === "school" && seatless && (
+          <AccessStep place={{ org, class: classId }} />
+        )}
+        {data.canPrint && used.length > 0 && (
+          <AllowancePause
+            kind="workbooks"
+            compact
+            viewer={child ? "parent" : "staff"}
+            learner={child ? { id: child.id, name: child.name } : undefined}
+          />
+        )}
       </section>
       {data.recent.length > 0 && (
         <section aria-labelledby="stack-recent" className={styles.recent}>
@@ -477,7 +565,12 @@ function Stack({
                   <strong>{dateLabel(entry.date, "short")}</strong>
                   <span>
                     {entry.focus ? "Group sheet, " : ""}
-                    {entry.minutes} minutes, {count(entry.students, "student")}
+                    {entry.minutes} minutes,{" "}
+                    {count(
+                      entry.students,
+                      who,
+                      who === "child" ? "children" : "students",
+                    )}
                   </span>
                 </span>
                 <Badge
@@ -493,14 +586,13 @@ function Stack({
                     ? "All marked"
                     : `${entry.marked} of ${entry.students} marked`}
                 </Badge>
-                <Link
-                  to="/school/$org/classes/$class/workbooks/$date"
-                  params={{ org, class: classId, date: entry.date }}
-                  search={{ set: entry.number }}
+                <ViewLink
+                  to={href(`workbooks/${entry.date}`)}
+                  view={{ set: entry.number, student: undefined }}
                   className={buttonClass("secondary")}
                 >
                   Mark
-                </Link>
+                </ViewLink>
               </li>
             ))}
           </ul>
@@ -586,10 +678,6 @@ function Stack({
         onOpenChange={setParts}
         title={`${here?.files.length ?? 0} files, ready to print`}
       >
-        <p className={styles.partsIntro}>
-          A class this size prints as several files, so each one stays quick to
-          open.
-        </p>
         <ul className={styles.parts}>
           {here?.files.map((file, index) => (
             <li key={file.name}>

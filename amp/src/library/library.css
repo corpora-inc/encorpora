@@ -1,0 +1,2032 @@
+/*
+ * The open library's stylesheet. The build puts AMP's design tokens
+ * (web/ui/tokens.css: colors, type, spacing, radii, in light and dark) and
+ * the figure and printed-problem rules before it, so these rules use roles
+ * and scales only, never a literal. Every page type shares it; its names are
+ * the contract in library/contract.ts.
+ *
+ * Nothing here moves after first paint: the pitch and the hand-off's
+ * words are decided by `html[data-ask]`, which the gate sets before the
+ * body is parsed, and `html[data-visit]` (the library script, for words
+ * below the first screen).
+ */
+
+/* ---- The page ---------------------------------------------------------- */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--color-surface);
+}
+body.library {
+  margin: 0;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+.library *,
+.library *::before,
+.library *::after {
+  box-sizing: border-box;
+}
+.library a {
+  color: var(--color-primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.library a:hover {
+  text-decoration-thickness: 2px;
+}
+.library :focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-small);
+}
+.library-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.library-skip {
+  position: absolute;
+  left: var(--space-3);
+  top: calc(-1 * var(--target-size) - var(--space-3));
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-primary);
+  color: var(--color-on-primary) !important;
+  font-weight: 600;
+}
+.library-skip:focus {
+  top: var(--space-3);
+}
+
+/* One column, the app's reading width, with its gutters. */
+.library-bar,
+.library-page {
+  width: 100%;
+  max-width: calc(var(--width-content) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding-inline: var(--page-gutter);
+}
+
+/* ---- Header and footer ------------------------------------------------- */
+
+.library-header {
+  border-bottom: 1px solid var(--color-border);
+}
+.library-header .library-bar,
+.library-footer .library-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+}
+/* One row at every width: the mark and two links fit in 320 px. */
+.library-header .library-bar {
+  flex-wrap: nowrap;
+  min-height: 64px;
+}
+.library-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-size);
+  color: var(--color-on-surface) !important;
+  text-decoration: none;
+}
+.library-brand svg {
+  flex: none;
+  width: 34px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  color: var(--color-primary);
+}
+.library-wordmark {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.library-expansion {
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--color-muted-text);
+}
+/* The tagline needs a wider screen than a phone's to share the row. */
+@media (max-width: 479px) {
+  .library-expansion {
+    display: none;
+  }
+}
+.library-header nav,
+.library-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-1);
+}
+.library-header nav a,
+.library-footer nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  text-decoration: none;
+}
+/* The way in: "Sign in", or "Open AMP" where the gate found a sign-in on
+   this device (before first paint, so nothing changes after it). */
+.library-header nav a[data-member-link],
+html[data-ask="member"] .library-header nav a[data-sign-in-link] {
+  display: none;
+}
+html[data-ask="member"] .library-header nav a[data-member-link] {
+  display: inline-flex;
+}
+.library-header nav a:hover,
+.library-footer nav a:hover {
+  background: var(--button-secondary);
+}
+.library-footer {
+  margin-top: var(--space-8);
+  padding-block: var(--space-5) var(--space-6);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+}
+.library-footer p {
+  margin: 0;
+}
+
+/* ---- Breadcrumbs and the page's opening ------------------------------- */
+
+.library-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-label);
+  color: var(--color-muted-text);
+}
+.library-crumbs li {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+.library-crumbs li + li::before {
+  content: "›";
+  padding: 0 var(--space-2);
+  color: var(--color-subtle-text);
+}
+.library-crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-weight: 600;
+}
+.library-intro h1 {
+  margin: var(--space-3) 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-title-min), 6vw, var(--text-title-max));
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.library-lead {
+  margin: 0 0 var(--space-3);
+  font-size: calc(var(--text-body) + 2px);
+}
+.library-placement {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+}
+
+/* ---- On this page: plain links to the page's parts ---------------------- */
+
+.library-main > .library-toc {
+  margin-top: var(--space-5);
+  padding-block: var(--space-2);
+  border-block: 1px solid var(--color-border);
+}
+.library-main .library-toc h2 {
+  margin: var(--space-2) 0 0;
+  font-family: inherit;
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--color-muted-text);
+}
+/* One link a row on a phone; wider, a wrapping row, every link on one
+   baseline, the rows an even step apart. Each link is its own 44 px target,
+   so the rows need no gap of their own. */
+.library-main .library-toc ul {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 600px) {
+  .library-main .library-toc ul {
+    flex-flow: row wrap;
+    align-items: baseline;
+    column-gap: var(--space-5);
+  }
+}
+.library-toc li {
+  display: flex;
+  margin: 0;
+}
+/* The padding makes one line a 44 px target; a label that wraps grows by
+   its lines, so the space between words of one row and the next is the
+   same whether a label takes one line or two. */
+.library-toc a {
+  display: flex;
+  min-height: var(--target-min);
+  padding-block: calc((var(--target-min) - 1.3em) / 2);
+  line-height: 1.3;
+  font-weight: 600;
+}
+/* A part reached from "On this page" sits a little below the top. */
+.library-main :target {
+  scroll-margin-top: var(--space-4);
+}
+
+/* ---- Sections ----------------------------------------------------------- */
+
+.library-main {
+  padding-bottom: var(--space-2);
+}
+.library-main > * + *,
+.library-section + .library-section {
+  margin-top: var(--space-7);
+}
+.library-main h2 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-heading-2);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+/* A lesson sheet (web/lesson-sheet.css) sets its own type and rhythm, as
+   it does in the app: these page rules stop at its edge. */
+.library-main h3:where(:not(.problem-lesson *)) {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-heading-3);
+  line-height: 1.35;
+}
+.library-main h4:where(:not(.problem-lesson *)) {
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: var(--text-heading-4);
+  line-height: 1.4;
+}
+.library-main :is(p, ul, ol):where(:not(.problem-lesson *)) {
+  margin: 0 0 var(--space-3);
+}
+.library-main :is(ul, ol):where(:not(.problem-lesson *)) {
+  padding-inline-start: var(--space-5);
+}
+.library-main li + li:where(:not(.problem-lesson *)) {
+  margin-top: var(--space-1);
+}
+
+/* A lesson: its title over its sheet (library/lesson-sheet.tsx), set as
+   the app sets a lesson (web/lesson-sheet.css). */
+.library-lesson + .library-lesson {
+  margin-top: var(--space-7);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+.library-lesson > h2 {
+  margin-bottom: var(--space-5);
+}
+.library-problem {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-sunken);
+  color: var(--color-on-surface-sunken);
+}
+.library-answer {
+  margin: var(--space-3) 0 0 !important;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+.library .lesson-illustration,
+.library .figure,
+.library .scene-figure {
+  max-width: 100%;
+}
+.library svg {
+  max-width: 100%;
+  height: auto;
+}
+/* A figure's words in the page's type, as the app sets them (web/style.css
+   `svg text`), at the same weight so a figure's own classes still win; and
+   in the page's ink where the figure gives them none (the default is
+   black). */
+:where(.library) svg text {
+  font-family: inherit;
+  font-size: 18px;
+}
+:where(.library) svg text:not([fill]):not([style*="fill"]) {
+  fill: var(--color-on-surface);
+}
+
+/* ---- Glossary words' definitions (library/glossary.tsx) ---------------- */
+
+/* A definition is a popover: a sheet from the bottom edge on a phone, a
+   card in the middle of a wider screen, as the app places a term's card
+   (web/ui/glossary.css). Its contents are the app's (glossary-term.css).
+   Without popovers (older browsers), the definitions read after their
+   block. */
+.library-term {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+}
+@supports selector(:popover-open) {
+  /* Only hidden popovers inside: no box, so no gap in the sheet. */
+  .library-terms {
+    display: contents;
+  }
+  .library-term {
+    position: fixed;
+    inset: auto 0 0;
+    width: auto;
+    max-width: none;
+    max-height: min(85dvh, 640px);
+    margin: 0;
+    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-width: 0;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+    box-shadow: var(--shadow-overlay);
+  }
+  .library-term:not(:popover-open) {
+    display: none;
+  }
+  .library-term::backdrop {
+    background: var(--color-scrim);
+  }
+  @media (min-width: 768px) {
+    .library-term {
+      inset: 0;
+      width: min(400px, calc(100vw - 2 * var(--space-4)));
+      height: fit-content;
+      max-height: calc(100dvh - 2 * var(--space-4));
+      margin: auto;
+      border-width: 1px;
+      border-radius: var(--radius-panel);
+    }
+  }
+}
+
+/* ---- The film ------------------------------------------------------------ */
+
+/*
+ * A film's box (library/film-player.tsx): the placeholder at rest, then the
+ * app's live player (film/player.ts) in the same box, so nothing on the page
+ * moves when it takes over. The box is the player's shape: its picture and
+ * its control bar. Wide boxes show the film's wide edition (16:9); a narrow
+ * column gives a tall box, and the player draws its tall edition, as it does
+ * on a phone in the app. The bar is the player's height: one row, or two
+ * where the player wraps it (live.css, 600 px).
+ */
+.library-film {
+  container-type: inline-size;
+}
+.library-player {
+  --film-bar: 60px;
+  position: relative;
+  height: calc(100cqw * 9 / 16 + var(--film-bar));
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  isolation: isolate;
+}
+@media (max-width: 600px) {
+  .library-player {
+    --film-bar: 110px;
+  }
+}
+@container (max-width: 559px) {
+  .library-player {
+    /* Tall, within the screen, and never so short the picture turns wide. */
+    height: calc(
+      clamp(125cqw, 100svh - var(--space-6) - var(--film-bar), 178cqw) +
+        var(--film-bar)
+    );
+  }
+}
+
+.library-player-stage {
+  position: absolute;
+  inset: 0;
+}
+/* The player, inline: in its box, not over the screen (live.css places it
+   fixed over everything, as the app's film screen does). */
+.library-player .live {
+  position: absolute;
+  inset: 0;
+  z-index: auto;
+}
+html:has(.library-player .live),
+html:has(.library-player .live) body.library {
+  width: auto;
+  height: auto;
+  overflow: visible;
+}
+/* The page names the film; the player's own title card is the app's. */
+.library-player .live-poster {
+  display: none;
+}
+
+/* The placeholder: a card with the film's title, its length and the play
+   button. */
+.library-player-start {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-5);
+  width: 100%;
+  margin: 0;
+  padding: var(--space-6) var(--space-5);
+  border: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      var(--color-figure-accent-fill) 0%,
+      transparent 70%
+    ),
+    var(--color-surface-sunken);
+  color: var(--color-on-surface);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+.library-player-start:focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--radius-panel);
+}
+.library-player-disc {
+  order: 2;
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--color-figure-accent);
+  box-shadow: 0 2px 14px var(--color-shadow);
+  transition: transform 0.2s ease;
+}
+.library-player-disc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 30px;
+  height: 30px;
+  transform: translateX(2px);
+  background: var(--color-on-primary);
+  clip-path: polygon(22% 8%, 92% 50%, 22% 92%);
+}
+.library-player-start:hover .library-player-disc {
+  transform: scale(1.06);
+}
+.library-player-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.library-player-title {
+  max-width: 22em;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 4.2cqw, 28px);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.library-player-time {
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+}
+.library-player-still {
+  display: none;
+}
+
+/* A film's still, where it has one. Stills are drawn on the film's light
+   paper, so they show in the light theme only: in the dark the card stands
+   in, and the still is never fetched (it is a background, set here). */
+@media (prefers-color-scheme: light) {
+  .library-player--still .library-player-still {
+    display: block;
+    width: 100%;
+    background: var(--library-still) center / cover no-repeat
+      var(--color-surface-sunken);
+  }
+  /* Wide: the still is the picture, the title and time the bar under it. */
+  .library-player--still .library-player-start {
+    grid-template-rows: minmax(0, 1fr) var(--film-bar);
+    align-content: stretch;
+    justify-items: stretch;
+    gap: 0;
+    padding: 0;
+    background: var(--color-surface);
+    text-align: start;
+  }
+  .library-player--still .library-player-still,
+  .library-player--still .library-player-disc {
+    grid-area: 1 / 1;
+  }
+  .library-player--still .library-player-disc {
+    place-self: center;
+  }
+  .library-player--still .library-player-card {
+    grid-row: 2;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0 var(--space-4);
+  }
+  .library-player--still .library-player-title {
+    overflow: hidden;
+    font-family: inherit;
+    font-size: var(--text-label);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Tall: the card, the still at its head. */
+  @container (max-width: 559px) {
+    .library-player--still .library-player-start {
+      grid-template-rows: none;
+      align-content: center;
+      justify-items: center;
+      gap: var(--space-5);
+      padding: var(--space-5) var(--space-4);
+      background:
+        radial-gradient(
+          120% 90% at 50% 0%,
+          var(--color-figure-accent-fill) 0%,
+          transparent 70%
+        ),
+        var(--color-surface-sunken);
+      text-align: center;
+    }
+    .library-player--still .library-player-still {
+      grid-area: auto;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-control);
+      box-shadow: 0 1px 8px var(--color-shadow);
+    }
+    .library-player--still .library-player-disc {
+      grid-area: auto;
+      place-self: auto;
+    }
+    .library-player--still .library-player-card {
+      grid-row: auto;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: 0;
+    }
+    .library-player--still .library-player-title {
+      font-family: var(--font-display);
+      font-size: clamp(20px, 4.2cqw, 28px);
+      white-space: normal;
+    }
+  }
+}
+
+/* Without JavaScript the film can't play: no button that does nothing. */
+html:not([data-ask]) .library-player-disc {
+  display: none;
+}
+html:not([data-ask]) .library-player-start {
+  cursor: default;
+}
+
+/* Pressed: the button breathes while the player loads behind it. */
+[data-film-state="starting"] .library-player-start {
+  cursor: progress;
+}
+[data-film-state="starting"] .library-player-disc::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 3px solid var(--color-figure-accent);
+  opacity: 0.5;
+  animation: library-film-breathe 1.2s ease-in-out infinite;
+}
+@keyframes library-film-breathe {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-film-state="starting"] .library-player-disc::after {
+    animation: none;
+  }
+  .library-player-start {
+    transition: none;
+  }
+}
+/* Playing: the player is the box. */
+[data-film-state="playing"] .library-player-start {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s 0.25s;
+}
+
+/* Its own line, and a whole target. */
+.library-film-watch {
+  margin: var(--space-2) 0 0 !important;
+}
+.library-film-watch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+.library-film-more {
+  margin: 0 !important;
+  padding-left: var(--space-5) !important;
+}
+
+/* ---- Problems to try ------------------------------------------------------ */
+
+.library-problems {
+  margin: 0;
+  padding: 0 !important;
+  list-style: none;
+}
+.library-problem h3 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.library-problem .print-choices {
+  padding-inline-start: var(--space-5);
+  column-gap: var(--space-5);
+}
+.library-problem .print-match th,
+.library-problem .print-match td,
+.library-problem .print-work th,
+.library-problem .print-work td,
+.library-problem .print-figure {
+  border-color: var(--color-border-strong);
+}
+.library-problem .print-blank,
+.library-problem .print-work-blank,
+.library-problem .print-letter-box {
+  border-color: var(--color-on-surface);
+}
+.library-problem .writing {
+  display: none;
+}
+
+/* "Check", "More lessons": a native disclosure, opened by the reader. */
+.library details > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-size);
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-primary);
+  list-style: none;
+}
+.library details > summary::-webkit-details-marker {
+  display: none;
+}
+.library details > summary::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline: 2px var(--space-1);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+.library details[open] > summary::before {
+  transform: rotate(45deg);
+}
+.library-check {
+  margin-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+.library-check-body {
+  padding-bottom: var(--space-1);
+}
+.library-more {
+  margin-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+/* ---- Buttons and the hand-off ------------------------------------------- */
+
+.library-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-size);
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--button-primary-edge);
+  border-radius: var(--radius-control);
+  background: var(--color-primary);
+  box-shadow: var(--button-primary-lift);
+  color: var(--color-on-primary) !important;
+  font: inherit;
+  font-weight: var(--button-weight);
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard);
+}
+.library-button:hover {
+  background: var(--color-primary-hover);
+}
+.library-button:active {
+  background: var(--color-primary-active);
+  box-shadow: none;
+}
+.library-button--quiet {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-primary) !important;
+}
+.library-button--quiet:hover {
+  background: var(--button-secondary);
+}
+.library-button--quiet:active {
+  background: var(--button-secondary-hover);
+}
+/* The hand-off's words: one shows. "Practice in AMP" is the gate's, before
+   first paint; a held visit's words are the library script's, set before
+   the hand-off (below the first screen) is seen. */
+[data-try-label] {
+  display: none;
+}
+html:not([data-visit="resume"]):not([data-visit="result"]):not([data-ask="member"])
+  [data-try-label="fresh"],
+html[data-visit="resume"]:not([data-ask="member"]) [data-try-label="resume"],
+html[data-visit="result"]:not([data-ask="member"]) [data-try-label="result"],
+html[data-ask="member"] [data-try-label="member"] {
+  display: inline;
+}
+
+/* ---- The pitch (library/pitch.tsx) ---------------------------------------- */
+
+/* What AMP adds to the free page, its action and its terms: a panel in the
+   lesson sheet's look (web/lesson-sheet.css: the principle's tint, the
+   callout's accent edge). In the flow, never dismissed: the gate decides
+   before first paint who sees it, so nothing moves. */
+.library-pitch {
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+@media (min-width: 480px) {
+  .library-pitch {
+    padding: var(--space-6) var(--space-5);
+  }
+}
+@media (min-width: 768px) {
+  .library-pitch {
+    padding: var(--space-6);
+  }
+}
+.library-pitch h2 {
+  margin-bottom: var(--space-5) !important;
+}
+/* What it adds: one a row on a phone, two wider; each under the callout's
+   accent edge. */
+.library-pitch .library-pitch-points {
+  display: grid;
+  gap: var(--space-4) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 600px) {
+  .library-pitch .library-pitch-points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.library-pitch .library-pitch-points > li {
+  margin: 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: 3px solid var(--color-primary);
+}
+.library-pitch-points strong,
+.library-pitch-points span {
+  display: block;
+}
+.library-pitch-points strong {
+  font-size: var(--text-heading-3);
+  line-height: 1.35;
+}
+.library-pitch-points span {
+  margin-top: var(--space-1);
+  font-size: var(--text-dense);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* This lesson on a learner's path: what it builds on, it, what it leads
+   to. A rail down a phone; across, wider. The way here is a solid line,
+   the way on dashed. */
+.library-pitch-path {
+  --path-dot: 12px;
+  --path-here: 18px;
+  --path-line: 2px;
+  margin: var(--space-6) 0 0;
+}
+.library-pitch .library-pitch-path ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-pitch .library-pitch-path li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 var(--space-4) calc(var(--path-here) + var(--space-3));
+  min-width: 0;
+}
+.library-pitch .library-pitch-path li:last-child {
+  padding-bottom: 0;
+}
+/* The stop. */
+.library-pitch-path li::after {
+  content: "";
+  position: absolute;
+  top: calc(0.75em - var(--path-dot) / 2);
+  left: calc((var(--path-here) - var(--path-dot)) / 2);
+  width: var(--path-dot);
+  height: var(--path-dot);
+  border: var(--path-line) solid var(--color-figure-accent);
+  border-radius: 50%;
+  background: var(--color-secondary);
+}
+.library-pitch-path li[data-step="here"]::after {
+  top: calc(0.75em - var(--path-here) / 2);
+  left: 0;
+  width: var(--path-here);
+  height: var(--path-here);
+  border-width: 0;
+  background: var(--color-figure-accent);
+  box-shadow: 0 0 0 4px var(--color-figure-accent-fill-strong);
+}
+/* The way to the next stop, from this one. */
+.library-pitch-path li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 0.75em;
+  bottom: -0.75em;
+  left: calc((var(--path-here) - var(--path-line)) / 2);
+  width: var(--path-line);
+  background: var(--color-figure-accent);
+}
+.library-pitch-path li[data-step="here"]:not(:last-child)::before {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--color-figure-accent) 0 5px,
+    transparent 5px 9px
+  );
+}
+.library-pitch-path-label {
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+.library-pitch-path-skill {
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.library-pitch-path li[data-step="here"] .library-pitch-path-skill {
+  font-weight: 700;
+}
+@media (min-width: 600px) {
+  .library-pitch .library-pitch-path ol {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    column-gap: var(--space-4);
+  }
+  .library-pitch .library-pitch-path li {
+    align-items: center;
+    padding: calc(var(--path-here) + var(--space-3)) 0 0;
+    text-align: center;
+  }
+  .library-pitch-path li::after {
+    top: calc((var(--path-here) - var(--path-dot)) / 2);
+    left: calc(50% - var(--path-dot) / 2);
+  }
+  .library-pitch-path li[data-step="here"]::after {
+    top: 0;
+    left: calc(50% - var(--path-here) / 2);
+  }
+  .library-pitch-path li:not(:last-child)::before {
+    top: calc((var(--path-here) - var(--path-line)) / 2);
+    bottom: auto;
+    left: 50%;
+    width: calc(100% + var(--space-4));
+    height: var(--path-line);
+  }
+  .library-pitch-path li[data-step="here"]:not(:last-child)::before {
+    background: repeating-linear-gradient(
+      to right,
+      var(--color-figure-accent) 0 5px,
+      transparent 5px 9px
+    );
+  }
+}
+.library-pitch-path figcaption {
+  margin-top: var(--space-4);
+  text-wrap: pretty;
+  font-size: var(--text-label);
+  line-height: 1.5;
+}
+@media (min-width: 600px) {
+  .library-pitch-path figcaption {
+    text-align: center;
+  }
+}
+
+/* The one action, and what it asks. A phone's button spans the panel. */
+.library-pitch-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin-top: var(--space-6);
+}
+.library-pitch-action .library-button {
+  flex: 1 1 100%;
+  /* "Start with a free assessment" on one line at 320 px. */
+  padding-inline: var(--space-3);
+}
+.library-pitch .library-pitch-action p {
+  margin: 0;
+  font-size: var(--text-label);
+}
+@media (min-width: 600px) {
+  .library-pitch-action .library-button {
+    flex: none;
+    padding-inline: var(--space-5);
+  }
+}
+/* The terms, one quiet line. */
+.library-pitch .library-pitch-terms {
+  margin: var(--space-5) 0 0;
+  text-wrap: pretty;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-figure-accent-fill-strong);
+  font-size: var(--text-label);
+  line-height: 1.55;
+}
+.library-pitch-terms a {
+  color: inherit !important;
+  font-weight: 600;
+}
+/* Only a reader sees the pitch; a signed-in browser has a plain "Practice
+   in AMP" in its place, a student's device neither. */
+.library-member-practice,
+html[data-ask="member"] .library-pitch,
+html[data-ask="off"] .library-pitch {
+  display: none;
+}
+html[data-ask="member"] .library-member-practice {
+  display: block;
+}
+
+/* ---- Links to other skills, and the map ---------------------------------- */
+
+.library-neighbors {
+  display: grid;
+  gap: var(--space-6);
+}
+.library-links ul {
+  margin: 0;
+  padding: 0 !important;
+  list-style: none;
+}
+.library-links li {
+  margin: 0 !important;
+  border-bottom: 1px solid var(--color-border);
+}
+.library-links li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  font-weight: 600;
+}
+.library-note {
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+}
+.library-map {
+  margin-top: var(--space-6) !important;
+}
+/* The map is the app, which needs JavaScript. */
+html:not([data-ask]) [data-map-link] {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .library-problem {
+    padding: var(--space-5);
+  }
+}
+
+/* ---- A watch page (library/watch-page.tsx) ------------------------------- */
+
+/* The film sits right under its title, in the first screen at every width. */
+[data-library-kind="film"] > .library-film {
+  margin-top: var(--space-5);
+}
+.library-transcript-text {
+  max-width: 68ch;
+}
+.library-transcript-file a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  font-weight: 600;
+}
+/* A long page name in the breadcrumbs wraps, whole: at 320 px a cut name
+   took a line of its own anyway and lost its words. */
+.library-crumbs li:last-child,
+.library-crumbs li:last-child > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Search (library/find.tsx, web/library-search.ts) -------------------- */
+
+/* The header's way to search: a magnifier and its word, the word dropped
+   where a phone's row has no room for it. */
+.library-header nav a.library-find-link {
+  gap: var(--space-2);
+  min-width: var(--target-min);
+  justify-content: center;
+}
+.library-find-link svg,
+.library-find-glass,
+.library-find-close svg,
+.library-find-clear svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+@media (max-width: 479px) {
+  .library-find-link-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .library-header nav a.library-find-link {
+    padding: 0;
+  }
+}
+/* At the narrowest the map's link gives search its room: the map is the
+   breadcrumbs' first link and the footer's. */
+@media (max-width: 359px) {
+  .library-header nav a.library-map-link {
+    display: none;
+  }
+}
+
+/* Search over a page: the whole screen on a phone, a panel from 768 px.
+   It opens in the top layer, over the page, so nothing under it moves. */
+.library-find-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  overflow: hidden;
+}
+.library-find-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-on-surface) 34%, transparent);
+}
+@media (min-width: 768px) {
+  .library-find-dialog {
+    inset: 8vh 0 auto;
+    width: min(680px, calc(100% - 2 * var(--space-6)));
+    height: min(84vh, 720px);
+    margin: 0 auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-overlay);
+  }
+}
+.library-finder {
+  --find-field: 56px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.library-find-dialog .library-finder {
+  height: 100%;
+}
+
+/* The field: a magnifier, the words, and Close (over a page) or Clear (on
+   the search screen), each a 44 px target. */
+.library-find-field {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--find-field);
+  padding-inline: var(--space-4) var(--space-1);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised);
+  color: var(--color-muted-text);
+}
+.library-find-field:focus-within {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  color: var(--color-on-surface);
+}
+.library-find-dialog .library-find-field {
+  margin: var(--space-3);
+}
+.library-find-input {
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--find-field) - 2px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-on-surface);
+  font: inherit;
+  /* 16 px or more, so a phone never zooms into the field. */
+  font-size: calc(var(--text-body) + 1px);
+  outline: none;
+}
+.library-find-input::placeholder {
+  color: var(--color-subtle-text);
+  opacity: 1;
+}
+.library .library-find-input:focus-visible {
+  outline: none;
+}
+.library-find-close,
+.library-find-clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-muted-text);
+  cursor: pointer;
+}
+.library-find-close:hover,
+.library-find-clear:hover {
+  background: var(--button-secondary);
+  color: var(--color-on-surface);
+}
+/* Clear holds its place while there is nothing to clear. */
+.library-finder:not([data-find-typed]) .library-find-clear {
+  visibility: hidden;
+}
+
+/* The results area: its size is the dialog's, or most of a screen on the
+   search screen, whatever it shows, so a state changing moves nothing. */
+.library-find-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.library-find-dialog .library-find-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--space-3) var(--space-3);
+}
+.library-main > .library-finder--page {
+  margin-top: var(--space-4);
+}
+.library-finder--page .library-find-body {
+  min-height: 70vh;
+  padding-top: var(--space-5);
+}
+.library-find-results,
+.library-find-start,
+.library-find-none,
+.library-find-wait,
+.library-find-error,
+.library-find-all {
+  display: none;
+}
+[data-find-state="results"] .library-find-results,
+[data-find-state="empty"] .library-find-start,
+[data-find-state="none"] .library-find-start,
+[data-find-state="none"] .library-find-none,
+[data-find-state="wait"] .library-find-wait,
+[data-find-state="error"] .library-find-error {
+  display: block;
+}
+[data-find-state="results"] .library-find-all,
+[data-find-state="none"] .library-find-all {
+  display: flex;
+}
+.library-main .library-find-results,
+.library-find-results {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-main [data-find-state="results"] .library-find-results,
+[data-find-state="results"] .library-find-results {
+  display: grid;
+  gap: var(--space-1);
+}
+.library-main .library-find-results li + li {
+  margin: 0;
+}
+
+/* A result: what it is and its grade, the standards it teaches (the ones
+   searched for marked), and its first words. */
+.library-find-hit {
+  display: grid;
+  gap: var(--space-1);
+  min-height: var(--target-size);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--color-on-surface) !important;
+  text-decoration: none;
+}
+.library-find-hit:hover {
+  background: var(--color-surface-sunken);
+}
+.library-find-hit[aria-selected="true"] {
+  background: var(--color-surface-sunken);
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+/* A film found shows its picture, after its words: titles stay in line
+   with the lessons' above and below. */
+.library-find-hit:has(.library-film-poster) {
+  grid-template-columns: minmax(0, 1fr) 112px;
+  column-gap: var(--space-3);
+}
+.library-find-hit > * {
+  grid-column: 1;
+}
+.library-find-hit > .library-film-poster {
+  grid-area: 1 / 2 / span 3;
+  align-self: start;
+  width: 100%;
+  margin: 0;
+}
+.library-find-title {
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+.library-find-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+.library-find-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.library-find-kind svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.library-find-hit[data-kind="film"] .library-find-kind svg {
+  fill: currentColor;
+}
+.library-find-code {
+  white-space: nowrap;
+}
+.library-find-snippet {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.45;
+}
+.library-finder mark {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+  color: inherit;
+}
+.library-find-meta mark.library-find-code {
+  padding-inline: var(--space-1);
+  color: var(--color-on-surface);
+  font-weight: 600;
+}
+
+/* Where to start, and where to go when nothing matches. */
+.library-find-start,
+.library-find-none {
+  padding: var(--space-2) var(--space-3);
+}
+.library-find-label,
+.library-main .library-find-label {
+  margin: var(--space-2) 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+.library-main .library-find-starters,
+.library-find-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-main .library-find-starters li + li {
+  margin: 0;
+}
+.library-find-starters a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  color: var(--color-on-surface) !important;
+  font-size: var(--text-label);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.library-find-starters a:hover {
+  background: var(--button-secondary);
+}
+.library-find-none p,
+.library-main .library-find-none p {
+  margin: 0 0 var(--space-2);
+}
+.library-find-none a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-weight: 600;
+}
+[data-find-state="none"] .library-find-none {
+  padding-bottom: 0;
+}
+
+/* A wait: the AMP wave, shown only if the wait outlasts a moment. */
+[data-find-state="wait"] .library-find-wait {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-6) 0;
+  color: var(--color-primary);
+  animation: library-find-appear 120ms linear 160ms both;
+}
+.library-find-wave {
+  width: 56px;
+  height: 36px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  overflow: hidden;
+  mask-image: var(--wave-edge);
+}
+.library-find-wave path {
+  animation: library-find-flow 1.1s linear infinite;
+}
+@keyframes library-find-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes library-find-flow {
+  to {
+    transform: translateX(-24px);
+  }
+}
+.library-find-error {
+  padding: var(--space-3);
+}
+.library-find-error p,
+.library-main .library-find-error p {
+  margin: 0 0 var(--space-3);
+}
+
+/* Every result, on the search screen. */
+.library-find-all {
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-size);
+  margin: 0 var(--space-3) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--button-secondary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.library-find-all:hover {
+  background: var(--button-secondary-hover);
+}
+
+/* Without JavaScript the field does nothing: the search screen says where
+   every lesson is instead. */
+.library-find-nojs {
+  margin-top: var(--space-5);
+}
+html[data-ask] .library-find-nojs,
+html:not([data-ask]) .library-finder {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-find-wave path,
+  [data-find-state="wait"] .library-find-wait {
+    animation: none;
+  }
+}
+
+/* ---- Every film (library/films-page.tsx) ------------------------------- */
+
+/* The header's way to the films: a phone's row has no room for it, and has
+   it in the footer. */
+@media (max-width: 599px) {
+  .library-header nav a.library-films-link {
+    display: none;
+  }
+}
+/* The films take the width a screen has, a card wide enough to read. */
+.library:has([data-library-kind="films"]) .library-bar,
+.library-page:has([data-library-kind="films"]) {
+  max-width: calc(1200px + 2 * var(--page-gutter));
+}
+.library-finder--films {
+  margin-top: var(--space-5);
+}
+/* The field stays in reach down the page. */
+.library-finder--films .library-find-field {
+  position: sticky;
+  top: var(--space-2);
+  z-index: 1;
+  max-width: 680px;
+}
+.library-finder--films .library-find-body {
+  min-height: 70vh;
+  padding-top: var(--space-4);
+}
+/* A search takes the films' place, and gives it back. */
+.library-finder--films:not([data-find-state="empty"]) .library-films-all {
+  display: none;
+}
+.library-finder--films .library-find-start,
+.library-finder--films .library-find-none {
+  padding-inline: 0;
+}
+/* Without JavaScript the field is gone and the films stay. */
+html:not([data-ask]) .library-finder--films {
+  display: block;
+}
+html:not([data-ask]) .library-finder--films > .library-find-field,
+html:not([data-ask]) .library-finder--films .library-find-start,
+html:not([data-ask]) .library-finder--films .library-find-wait {
+  display: none;
+}
+html:not([data-ask]) .library-finder--films .library-films-all {
+  display: block;
+}
+.library-main .library-grades ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.library-main .library-grades li {
+  margin: 0;
+}
+.library-grades a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  color: var(--color-on-surface) !important;
+  font-size: var(--text-label);
+  font-weight: 600;
+  text-decoration: none;
+}
+.library-grades a:hover {
+  background: var(--button-secondary);
+}
+/* A jump lands under the field. */
+.library-films-grade {
+  scroll-margin-top: calc(56px + var(--space-4));
+}
+.library-main .library-films-grade > h2 {
+  margin: var(--space-7) 0 0;
+}
+.library-films-grade > h2 .library-note {
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+.library-main .library-films-grade h3 {
+  margin: var(--space-5) 0 var(--space-3);
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  font-weight: 700;
+}
+.library-main .library-film-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-films-all .library-film-grid,
+.library-main [data-find-state="results"] .library-film-grid {
+  display: grid;
+  gap: var(--space-5) var(--space-3);
+}
+@media (min-width: 768px) {
+  .library-main .library-film-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .library-films-all .library-film-grid,
+  .library-main [data-find-state="results"] .library-film-grid {
+    column-gap: var(--space-5);
+  }
+}
+@media (min-width: 1100px) {
+  .library-main .library-film-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.library-main .library-film-grid > li,
+.library-main .library-film-grid > li + li {
+  margin: 0;
+  min-width: 0;
+}
+.library-film-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  height: 100%;
+  border-radius: var(--radius-small);
+  color: var(--color-on-surface) !important;
+  text-decoration: none;
+}
+/* Its picture's box is there before it, on the films' own paper. */
+.library-film-poster {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  margin-bottom: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-small);
+  background: var(--film-paper, var(--color-surface-sunken));
+}
+.library-film-poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.library-film-poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-border);
+  border-radius: inherit;
+}
+.library-film-card:hover .library-film-poster::after {
+  border-color: var(--color-primary);
+}
+.library-film-card[aria-selected="true"] {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 4px;
+}
+.library-film-name {
+  font-weight: 650;
+  line-height: 1.35;
+}
+.library-film-facts,
+.library-film-skill {
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+/* ---- The search pages (library/search-page.tsx) ------------------------- */
+
+/* The intro's hand-off and what it asks, beside it where there is room. A
+   student's device has no ask, as it has no pitch. */
+.library-intro-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin-top: var(--space-5);
+}
+.library-intro-action .library-button {
+  flex: 1 1 100%;
+  padding-inline: var(--space-3);
+}
+.library-main .library-intro-action p {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+}
+@media (min-width: 600px) {
+  .library-intro-action .library-button {
+    flex: none;
+    padding-inline: var(--space-5);
+  }
+}
+html[data-ask="off"] .library-intro-action {
+  display: none;
+}
+/* What it asks is a new reader's: a returning visit or a signed-in browser
+   is past it. */
+html[data-ask="member"] .library-intro-action p,
+html[data-visit="resume"] .library-intro-action p,
+html[data-visit="result"] .library-intro-action p {
+  display: none;
+}
+
+/* A sample workbook: one sheet, its sections in the order AMP prints them,
+   the problems ruled apart as on paper. */
+.library-sheet {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+}
+@media (min-width: 768px) {
+  .library-sheet {
+    padding: var(--space-5) var(--space-6);
+  }
+}
+.library-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  padding-bottom: var(--space-3);
+  border-bottom: 2px solid var(--color-on-surface-raised);
+}
+.library-main .library-sheet-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading-3);
+  font-weight: 700;
+}
+.library-sheet-facts {
+  display: flex;
+  gap: var(--space-5);
+  margin: 0;
+}
+.library-sheet-facts div {
+  display: flex;
+  flex-direction: column;
+}
+.library-sheet-facts dt {
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.library-sheet-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.library-sheet-section {
+  margin-top: var(--space-5);
+}
+.library-main .library-sheet-section > h3 {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.library-main .library-sheet-section > .library-note {
+  margin: var(--space-1) 0 0;
+}
+.library-sheet .library-problem {
+  margin: 0;
+  padding: var(--space-4) 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+.library-sheet .library-sheet-section:last-child .library-problem:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.library-main .library-problem h4 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.5;
+}
+/* Where a sample problem comes from ("Algebra 1"), over it. */
+.library-main .library-problem-label {
+  margin: 0 0 var(--space-2);
+  color: var(--color-primary);
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The answer key: each problem's number, its steps and its answer. */
+.library-main .library-key-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-main .library-key-list > li {
+  margin: 0;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.library-main .library-key-number {
+  margin: 0 0 var(--space-1);
+  font-weight: 700;
+}
+
+/* A grade's skills, an area at a time: each a link over its first
+   sentence. */
+.library-main .library-skill-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-main .library-skill-list > li {
+  margin: 0;
+  padding: var(--space-2) 0 var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.library-skill-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-weight: 600;
+}
+.library-skill-list span {
+  display: block;
+  color: var(--color-muted-text);
+  font-size: var(--text-dense);
+  line-height: 1.5;
+}
+.library-main .library-film-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-main .library-film-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.library-film-list .library-note {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.library-film-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  font-weight: 600;
+}
+
+/* Numbered parts, each a title over a line: a workbook's sections, the
+   placement's steps. */
+.library-main .library-parts {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-4) 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: part;
+}
+.library-main .library-parts > li {
+  position: relative;
+  margin: 0;
+  padding-inline-start: calc(var(--target-min) + var(--space-2));
+  counter-increment: part;
+}
+ol.library-parts > li::before {
+  content: counter(part);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  border-radius: 50%;
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
+  font-weight: 700;
+}
+.library-main ul.library-parts > li {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 3px solid var(--color-primary);
+}
+.library-parts strong,
+.library-parts span {
+  display: block;
+}
+.library-parts span {
+  margin-top: var(--space-1);
+  color: var(--color-muted-text);
+  line-height: 1.5;
+}
+ol.library-parts strong {
+  min-height: var(--target-min);
+  padding-top: calc((var(--target-min) - 1.6em) / 2);
+}
+
+/* Every grade: a card a grade, the whole card the link. */
+.library-main .library-grade-grid {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 600px) {
+  .library-main .library-grade-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.library-main .library-grade-grid > li {
+  margin: 0;
+}
+.library-grade-grid a {
+  display: block;
+  height: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+  text-decoration: none;
+  transition: border-color var(--motion-fast) var(--ease-standard);
+}
+.library-grade-grid a:hover {
+  border-color: var(--color-primary);
+}
+.library-grade-grid strong {
+  display: block;
+  color: var(--color-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-heading-3);
+}
+.library-grade-grid span {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-muted-text);
+  font-size: var(--text-dense);
+  line-height: 1.5;
+}
+
+/* A few counts, large. */
+.library-main .library-facts {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 600px) {
+  .library-main .library-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.library-main .library-facts > li {
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+.library-facts strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--text-heading-1);
+  line-height: 1.1;
+}
+.library-facts span {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-dense);
+}

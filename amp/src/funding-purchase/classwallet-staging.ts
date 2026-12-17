@@ -1,3 +1,5 @@
+import { fundedLearningAllowed } from "./learning-permission.js";
+import { fundingPaymentDeadline } from "./timely-settlement.js";
 import type { Pool } from "pg";
 import { z } from "zod";
 import { canonicalCommercePayload } from "../commerce/ledger.js";
@@ -7,7 +9,7 @@ import {
   type FundingOffer,
 } from "./contracts.js";
 import { fundingRequestRow } from "./repository.js";
-import { provisionFundingRequest } from "./provision.js";
+import { fundedTermStart, provisionFundingRequest } from "./provision.js";
 import {
   reconcilePayBySettlement,
   verifyPayByReportBinding,
@@ -110,7 +112,12 @@ export async function stageClassWalletPayment(
       )
         throw new ClassWalletError("previous_payment_mismatch");
     } else if (
-      verified.updated > iso(stored.expires_at) &&
+      verified.updated >
+        fundingPaymentDeadline({
+          createdAt: iso(stored.created_at),
+          expiresAt: iso(stored.expires_at),
+          status: stored.status,
+        }) &&
       !(checkout && stored.order_id)
     )
       throw new ClassWalletError("payment_after_invoice_expiry");
@@ -207,14 +214,37 @@ export async function reconcileClassWalletPayments(
       }
       const stored = requests.rows[0],
         request = fundingRequestRow(stored);
+      // Paid access uses the claimed invoice's existing learning permission.
+      // Withdrawal or an unavailable learner defers activation without spending
+      // the error-retry budget or fixing the paid term before it can start.
+      if (
+        !request.orderId &&
+        !(await fundedLearningAllowed(
+          client,
+          request.accountId,
+          request.learnerId,
+        ))
+      ) {
+        await client.query(
+          "UPDATE amp_classwallet_payments SET next_attempt_at=now()+interval '5 minutes',error_code='awaiting_parent_consent' WHERE order_id=$1",
+          [orderId],
+        );
+        await client.query("COMMIT");
+        deferred++;
+        continue;
+      }
+      const at = new Date().toISOString();
       payload =
         payment.conversion_payload ??
         prepareClassWalletProvision(
           payment.payment_row,
           request,
           payment.verified_config,
-          new Date().toISOString(),
+          at,
           stored.conversion_payload ?? undefined,
+          // A month (or year) paid before the learner's access ends starts
+          // when it ends.
+          await fundedTermStart(client, request.learnerId, at, request.id),
         );
       if (
         request.orderId &&

@@ -361,56 +361,40 @@ export const grade4MeasurementMoneyFacetMappings = [
     templateId: "elapsed-time-intervals",
     facetId: "unit-conversion.tables-intervals",
     extent: "partial" as const,
-    rationale:
-      "Finds the end time after one duration or two activities, to the minute, including intervals that cross an hour and noon. Does not ask for a duration between two given clock times.",
   },
   {
     templateId: "conversion-table-slots",
     facetId: "unit-conversion.tables-intervals",
     extent: "partial" as const,
-    rationale:
-      "Fills one missing entry in each column of a feet and inches, kilograms and grams, hours and minutes, or liters and milliliters table. Does not ask the learner to build the table.",
   },
   {
     templateId: "unit-rename-larger",
     facetId: "unit-conversion.tables-intervals",
     extent: "partial" as const,
-    rationale:
-      "Renames a smaller unit as a whole number of a larger unit. A Florida axis omits grams to kilograms, meters to kilometers and milliliters to liters. The core axis includes those pairs. Decimal notation is not used.",
   },
   {
     templateId: "measurement-line-fraction-story",
     facetId: "unit-conversion.tables-intervals",
     extent: "partial" as const,
-    rationale:
-      "Reads the distance between two marks on a mile scale as a fraction with denominator 2, 3, 4, 5, 6, 8, 10 or 12. Denominators 16 and 100 are not used.",
   },
   {
     templateId: "measuring-tool-choice",
     facetId: "unit-conversion.tables-intervals",
     extent: "partial" as const,
-    rationale:
-      "Chooses among a ruler, a balance, a thermometer, a measuring cup and a scale. Does not read a scale or use a physical tool.",
   },
   {
     templateId: "decimal-sum-difference",
     facetId: "decimal-money-operations.operations",
     extent: "partial" as const,
-    rationale:
-      "Adds or subtracts decimals through hundredths, including a tenth written beside a hundredth. Thousandths and multiplication are not used.",
   },
   {
     templateId: "money-decimal-story",
     facetId: "decimal-money-operations.operations",
     extent: "partial" as const,
-    rationale:
-      "Adds prices, makes change from a whole bill or a bill plus quarters, multiplies or divides a cents price in two steps, or counts the fewest coins under one dollar.",
   },
   {
     templateId: "money-model-decimal",
     facetId: "decimal-money-operations.operations",
     extent: "partial" as const,
-    rationale:
-      "Totals the bills in one set and exactly ten mixed coins of all four denominations in the other, written as dollars and cents. Does not ask for the fewest coins.",
   },
 ];

@@ -36,7 +36,7 @@ test("only complete, fixed labels survive; no arbitrary queries or identifiers",
   });
 });
 test("privacy signals remove measurement without losing the funded destination", () => {
-  for (const privacy of [{ globalPrivacyControl: true }, { doNotTrack: "1" }]) {
+  for (const privacy of [{ globalPrivacyControl: true }]) {
     vi.stubGlobal("navigator", privacy);
     expect(continuationSearch({ ...campaign, return: "arkansas-efa" })).toEqual(
       { return: "arkansas-efa" },
@@ -69,7 +69,7 @@ test("authentication returns only to fixed internal paths", () => {
     "/family/private",
     "javascript:alert(1)",
   ])
-    expect(continuationUrl({ return: value })).toBe("/start");
+    expect(continuationUrl({ return: value })).toBe("/");
   expect(
     continuationUrl({
       ...campaign,
@@ -80,7 +80,7 @@ test("authentication returns only to fixed internal paths", () => {
   ).toBe(
     "/purchase/arkansas-efa?utm_campaign=ar-efa-launch&utm_source=facebook&utm_medium=paid-social",
   );
-  expect(continuationUrl({ return: "security" })).toBe("/family/security");
+  expect(continuationUrl({ return: "security" })).toBe("/account/security");
 });
 
 test("purchase continuation belongs to one account, expires, and rechecks privacy", () => {
@@ -152,6 +152,26 @@ test("funded attribution cannot label a different program's purchase", () => {
   ).toBe("az-esa-launch");
 });
 
+test("a campaign with no program is never funded attribution, with or without a program", () => {
+  for (const utm_campaign of [
+    "lessons-search",
+    "compare-search",
+    "programs-search",
+    "free-search",
+    "research-search",
+    "parents-video",
+    "parents-social",
+    "world-search",
+    "growth-pmax",
+  ]) {
+    const search = { ...campaign, utm_campaign };
+    expect(fundedAttribution(search)).toBeUndefined();
+    expect(
+      fundedAttribution(search, { programId: "ar-efa", jurisdiction: "AR" }),
+    ).toBeUndefined();
+  }
+});
+
 test("gift invitations survive sign-in without sharing a recipient address or token", () => {
   expect(
     continuationSearch({
@@ -163,7 +183,14 @@ test("gift invitations survive sign-in without sharing a recipient address or to
   expect(continuationUrl({ return: "access" })).toBe("/access");
 });
 
-test("free account sign-in preserves a fixed practice destination and funding context", () => {
+test("the invoice email's Billing link survives sign-in (or account creation) without its address", () => {
+  expect(
+    continuationSearch({ return: "billing", email: "private@example.test" }),
+  ).toEqual({ return: "billing" });
+  expect(continuationUrl({ return: "billing" })).toBe("/account/billing");
+});
+
+test("free entry resumes account home while preserving funding context", () => {
   expect(
     continuationUrl({
       return: "free-practice",
@@ -171,7 +198,7 @@ test("free account sign-in preserves a fixed practice destination and funding co
       ...campaign,
     }),
   ).toBe(
-    "/try?utm_campaign=ar-efa-launch&utm_source=facebook&utm_medium=paid-social&program=az-esa&return=free-practice",
+    "/?utm_campaign=ar-efa-launch&utm_source=facebook&utm_medium=paid-social&program=az-esa",
   );
   expect(
     continuationSearch({ return: "free-practice", program: "bad" }),
@@ -187,7 +214,7 @@ test("a shared-state card retains its identity without inventing a funding progr
   });
   expect(
     continuationUrl({ return: "free-practice", entry: "openai-math-plans" }),
-  ).toBe("/try?entry=openai-math-plans&return=free-practice");
+  ).toBe("/?entry=openai-math-plans");
   expect(
     continuationSearch({
       return: "free-practice",
@@ -209,7 +236,7 @@ test("NH free practice retains its program and attribution through authenticatio
   };
   expect(continuationSearch(nh)).toEqual(nh);
   expect(continuationUrl(nh)).toBe(
-    "/try?utm_campaign=nh-efa-launch&utm_source=google&utm_medium=cpc&utm_content=nh-efa-adaptive-v1&program=nh-efa&return=free-practice",
+    "/?utm_campaign=nh-efa-launch&utm_source=google&utm_medium=cpc&utm_content=nh-efa-adaptive-v1&program=nh-efa",
   );
   expect(
     fundedAttribution(nh, { programId: "nh-efa", jurisdiction: "NH" }),
@@ -229,8 +256,9 @@ test("NH free practice retains its program and attribution through authenticatio
   });
 });
 
-test("only a path inside staff screens survives a school sign-in", () => {
-  const next = "/school/new?org=abc-1&step=calendar";
+test("a sign-in comes back to any place, or a school's own setup step, by the one return contract", () => {
+  const next =
+    "/school/new?org=00000000-0000-4000-8000-0000000000ab&step=calendar";
   expect(continuationSearch({ return: "school", next })).toEqual({
     return: "school",
     next,
@@ -240,14 +268,60 @@ test("only a path inside staff screens survives a school sign-in", () => {
     "https://example.com/school",
     "//example.com",
     "/school/../start",
-    "/school//example.com",
-    "/schoolhouse",
     "/school\\example.com",
-    `/school/${"a".repeat(300)}`,
+    "/join/ABC123",
+    "/p",
     12,
   ])
     expect(continuationUrl({ return: "school", next: hostile })).toBe(
       "/school",
     );
   expect(continuationSearch({ next })).toEqual({});
+  // A setup step keeps only its own validated fields: never a token, a
+  // nested return or an unknown key.
+  const org = "00000000-0000-4000-8000-000000000009";
+  expect(
+    continuationUrl({
+      return: "school",
+      next: `/school/new?org=${org}&step=calendar&token=fixture-secret&next=/x`,
+    }),
+  ).toBe(`/school/new?org=${org}&step=calendar`);
+  expect(
+    continuationUrl({ return: "school", next: "/school/new?org=nope&step=x" }),
+  ).toBe("/school/new");
+  // A family's own screens: a signed-out parent signs in and comes back,
+  // with its view keys and never a fragment.
+  const family =
+    "/family/00000000-0000-4000-8000-000000000001/kids/pip?sort=name%3Aascending";
+  expect(continuationUrl({ return: "school", next: family })).toBe(family);
+  expect(continuationUrl({ return: "school", next: `${family}#secret` })).toBe(
+    family,
+  );
+});
+
+test("security sign-in only returns to the validated deletion page", () => {
+  // Its own address (the account's delete overlay), and the older ones,
+  // which continue at it.
+  for (const next of [
+    "/account/delete-account",
+    "/account/security/delete",
+    "/family/security/delete",
+  ])
+    expect(continuationUrl({ return: "security", next })).toBe(
+      "/account/delete-account",
+    );
+  for (const next of [
+    "https://example.test",
+    "//example.test",
+    "/api/v1/account/delete",
+    "/school/other",
+    "/family/security/delete?unexpected=1",
+  ]) {
+    expect(continuationSearch({ return: "security", next })).toEqual({
+      return: "security",
+    });
+    expect(continuationUrl({ return: "security", next })).toBe(
+      "/account/security",
+    );
+  }
 });

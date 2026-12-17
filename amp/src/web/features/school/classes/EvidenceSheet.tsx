@@ -1,47 +1,50 @@
+import { useSession } from "../../../lib/session";
+import { EntityLink } from "../../../nav/links";
+import { work } from "../../../nav/entities";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { WorkItem } from "../../../../schools/teacher-contracts";
-import type { AuthSession } from "../../../auth";
 import { AppError } from "../../../lib/AppError";
-import { Avatar } from "../../../ui/Avatar";
 import { Button } from "../../../ui/Button";
 import { Loading } from "../../../ui/Loading";
 import { Meter } from "../../../ui/Meter";
 import { Sheet } from "../../../ui/Sheet";
+import { ViewLink } from "../ViewLink";
 import { FinalField, Suggested } from "./grade-parts";
+import { CurvePlace } from "./GradeCurve";
 import { evidenceOptions, type Place } from "./teacher-api";
-import {
-  buttonClass,
-  classUrl,
-  shortDay,
-  studentUrl,
-  WorkList,
-} from "./teacher-shared";
+import { buttonClass, classUrl, shortDay, WorkList } from "./teacher-shared";
 import styles from "./Teacher.module.css";
 
 /** "Why a B?" in one click: each component in a sentence with its number, the
  * objectives with their dates, and the actual problems. */
 export function EvidenceSheet({
   place,
-  session,
   term,
   student,
   returnFocus,
   onClose,
   onError,
   onSaved,
+  links,
 }: {
   place: Place;
-  session: AuthSession | null;
   term: string;
   student: string | undefined;
+  /** Where the person's own record and report card are, from the page that
+   * composes this sheet; without them, the class's own. */
+  links?: {
+    record: (person: string) => string | null;
+    reportCard: string;
+  };
   /** The row this opened from, for when the sheet came from a shared link. */
   returnFocus: string | undefined;
   onClose: () => void;
   onError: (message: string) => void;
   onSaved: (message: string) => void;
 }) {
+  const session = useSession();
   const evidence = useQuery({
     ...evidenceOptions(session, place, term, student ?? ""),
     enabled: !!session && !!student,
@@ -65,14 +68,6 @@ export function EvidenceSheet({
       title={data?.student.name ?? "Evidence"}
       description={
         data ? `${data.class.name}, ${data.term.name}` : "Reading the evidence"
-      }
-      lead={
-        data ? (
-          <Avatar name={data.student.name} size="large" />
-        ) : (
-          // The avatar's place, kept while the evidence is on its way.
-          <span className={`${styles.leadWait} amp-skeleton`} aria-hidden />
-        )
       }
       returnFocus={() =>
         document.querySelector<HTMLElement>(`[data-student="${returnFocus}"]`)
@@ -103,7 +98,6 @@ export function EvidenceSheet({
                 Final
               </div>
               <FinalField
-                session={session}
                 place={place}
                 student={data.student}
                 term={term}
@@ -124,6 +118,12 @@ export function EvidenceSheet({
           )}
           <section>
             <h3>{data.question}</h3>
+            {data.basis && data.suggestion.curve && (
+              <CurvePlace
+                basis={data.basis}
+                letters={data.suggestion.curve.letters}
+              />
+            )}
             <dl className={styles.lines}>
               {data.lines.map((line) => (
                 <div key={line.id} className={styles.line}>
@@ -141,11 +141,11 @@ export function EvidenceSheet({
             </dl>
           </section>
           <section>
-            <h3>Objectives gained</h3>
+            <h3>Skills shown on their own</h3>
             {data.objectives.length === 0 ? (
               <p className={styles.quietLine}>
-                None yet this term. An objective counts once{" "}
-                {data.student.first} gets it right without help, more than once.
+                None yet this term. A skill counts once {data.student.first}{" "}
+                gets it right twice without help.
               </p>
             ) : (
               <ul className={styles.objectives}>
@@ -165,30 +165,40 @@ export function EvidenceSheet({
             key={`${term}:${student}`}
             first={data.work}
             next={data.nextOffset}
-            session={session}
+
             place={place}
             term={term}
             student={data.student.id}
           />
           <div className={styles.sheetLinks}>
-            <Link
-              to="/$"
-              params={{ _splat: studentUrl(place.org, data.student.id) }}
-              search={{ class: place.class } as never}
-              className={buttonClass("quiet", "", "start")}
-            >
-              Open {data.student.first}’s record
-            </Link>
-            <Link
-              to="/$"
-              params={{
-                _splat: classUrl(place.org, place.class, "report-cards"),
-              }}
-              search={{ term, student: data.student.id } as never}
+            {links ? (
+              links.record(data.student.id) && (
+                <Link
+                  to="/$"
+                  params={{ _splat: links.record(data.student.id)! }}
+                  className={buttonClass("quiet", "", "start")}
+                >
+                  Open {data.student.first}’s page
+                </Link>
+              )
+            ) : (
+              <EntityLink
+                entity={{ kind: "student", id: data.student.id }}
+                className={buttonClass("quiet", "", "start")}
+              >
+                Open {data.student.first}’s record
+              </EntityLink>
+            )}
+            <ViewLink
+              to={
+                links?.reportCard ??
+                classUrl(place.org, place.class, "report-cards")
+              }
+              view={{ term, student: data.student.id }}
               className={buttonClass("quiet")}
             >
               Report card
-            </Link>
+            </ViewLink>
           </div>
         </div>
       )}
@@ -200,18 +210,17 @@ export function EvidenceSheet({
 function EvidenceWork({
   first,
   next,
-  session,
   place,
   term,
   student,
 }: {
   first: readonly WorkItem[];
   next: number | null;
-  session: AuthSession | null;
   place: Place;
   term: string;
   student: string;
 }) {
+  const session = useSession();
   const client = useQueryClient();
   const [more, setMore] = useState<readonly WorkItem[]>([]);
   const [offset, setOffset] = useState(next);
@@ -235,12 +244,16 @@ function EvidenceWork({
       .finally(() => setBusy(false));
   };
   return (
-    <section>
+    // The problems as the student saw them: their own words, not ours.
+    <section data-evidence-problems="">
       <h3>Problems</h3>
       {shown.length === 0 ? (
         <p className={styles.quietLine}>No problems in this term yet.</p>
       ) : (
-        <WorkList work={shown} />
+        <WorkList
+          work={shown}
+          href={(item) => ({ entity: work(student, item.id) })}
+        />
       )}
       {offset !== null && (
         <div className={styles.moreWork}>

@@ -5,6 +5,7 @@ import type {
   TemplateMetadata,
 } from "./contracts.js";
 import { isAre, wasWere, count } from "./agreement.js";
+import { clauseTask, subtractionUnknown } from "./equation-clause.js";
 
 type Random = (low: number, high: number) => number;
 /** Grade levels of the catalog skills these families serve. */
@@ -47,7 +48,17 @@ export const earlyOperationsTemplates: readonly TemplateMetadata[] =
     skillId,
     description,
     gradeBand: "K–2",
-    version: 1,
+    version:
+      id === "number-bond-missing" ||
+      id === "three-addend-story" ||
+      id === "unknown-addend-story"
+        ? 2
+        : 1,
+    ...(id === "number-bond-missing" ||
+    id === "three-addend-story" ||
+    id === "unknown-addend-story"
+      ? { reprintsFrom: 1 as const }
+      : {}),
   }));
 
 function random(id: string, seed: string): Random {
@@ -96,6 +107,11 @@ export function generateEarlyOperationsProblem(
     throw new Error(`Unknown early-operations template: ${templateId}`);
   if (typeof seed !== "string" || !seed.length || seed.length > 128)
     throw new Error("Seed must contain 1–128 characters");
+  if (
+    templateId === "unknown-addend-story" &&
+    clauseTask(templateId, seed) === "subtraction-unknown"
+  )
+    return subtractionUnknown(meta, seed);
   const r = random(templateId, seed);
   let prompt = "",
     answer = 0,
@@ -303,8 +319,8 @@ export function generateEarlyOperationsProblem(
           ],
           end: null,
         };
-        prompt = `A bus has ${start} people. At a stop, ${off} ${off === 1 ? "gets" : "get"} off and then ${on} ${on === 1 ? "gets" : "get"} on. How many people are on the bus now?`;
-        hint = `First find how many are left after ${off} get off: ${start} − ${off}.`;
+        prompt = `A bus has ${start} people. At a stop, ${count(off, "person")} ${off === 1 ? "gets" : "get"} off and then ${count(on, "person")} ${on === 1 ? "gets" : "get"} on. How many people are on the bus now?`;
+        hint = `First find how many are left after ${count(off, "person")} ${off === 1 ? "gets" : "get"} off: ${start} − ${off}.`;
         explanation = [
           `Follow the changes in order: first people get off, then people get on.`,
           `Getting off makes fewer, so subtract: ${start} − ${off} = ${start - off}.`,

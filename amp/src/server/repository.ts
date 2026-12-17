@@ -1,4 +1,12 @@
+import type { ExplainQuestionId } from "../ai/explain/contracts";
+import {
+  recordActivation,
+  recordLearnerActivation,
+} from "../analytics/activation.js";
+import { courseBand } from "../schools/term-grades.js";
+import { activeToday } from "../schools/principal.js";
 import type { PoolConfig } from "pg";
+import { schoolPilotAccess, schoolAllowance } from "../schools/pilot-access.js";
 import type { GlossaryCard, GlossaryLexicon } from "../glossary/types";
 import {
   defaultPracticeSettings,
@@ -7,6 +15,7 @@ import {
   type PracticeChange,
 } from "../learning/practice-settings";
 import { activateGiftInTransaction } from "../access-grants/repository.js";
+import { pastCoppaAge } from "../privacy/coppa-age.js";
 import {
   isLiveTrial,
   masteredSkills,
@@ -19,15 +28,38 @@ import {
 import { skills } from "../curriculum/catalog";
 import { templates } from "../math/engine";
 import { historicalTemplates } from "../math/historical-templates";
+import { recordPrint } from "../schools/help-events.js";
+import { learnerClassLooks } from "../schools/learner-look.js";
+import type { ClassLook, ShownLook } from "../learning/look.js";
+import { recordLearnerActivity } from "../schools/evidence.js";
+import {
+  noteLearnerEvent,
+  noteLearnerSettings,
+} from "../schools/live/events.js";
+import {
+  recordCheckin,
+  type CheckinKind,
+  type CheckinRole,
+} from "../learning/checkins.js";
+import { readLearnerSkill } from "../schools/teacher-reads.js";
+import type { StudentSkillResponse } from "../schools/teacher-contracts.js";
 import {
   estimateFrontier,
   initialLevel,
+  NO_COURSE_START,
+  startFromGrade,
+  startingSd,
   overallTrend,
   type Estimate,
   type Frontier,
   type FrontierObservation,
 } from "../learning/frontier";
 import { DEFAULT_FRONTIER_POLICY } from "../learning/frontier-policy";
+import {
+  REPORTED_SD_VERSION,
+  reportEstimate,
+  storedEstimate,
+} from "../learning/frontier-report";
 import {
   advanceLearnerFrontier,
   applyStrandRestart,
@@ -42,7 +74,11 @@ import {
   type LearnerObservation,
 } from "./learner-frontier";
 import { workbookWorker } from "../workbook/off-thread";
-import { trendCounts, type TrendPoint } from "../learning/level-check";
+import {
+  trendCounts,
+  trendStep,
+  type TrendPoint,
+} from "../learning/level-check";
 const templateById = new Map(
   [...templates, ...historicalTemplates].map((t) => [t.id, t]),
 );
@@ -52,13 +88,38 @@ function frontierFrom(
   start: number,
   observations: readonly FrontierObservation[],
   now: number,
+  startSd?: number,
+  gradeStart?: boolean,
 ): Frontier {
-  return estimateFrontier({ start, observations, now, ...frontierCatalog });
+  return estimateFrontier({
+    start,
+    startSd,
+    gradeStart,
+    observations,
+    now,
+    ...frontierCatalog,
+  });
 }
 import {
   lockLearningAccount,
   learningConsentActive,
+  namingConsentActive,
 } from "./account-access.js";
+import { insertFamilyChild } from "./learner-label.js";
+import { goesByNumber, PARENT_ENTRY } from "../learning/nickname.js";
+import {
+  familyHasLearnerRoom,
+  freeAllowance,
+  TOO_MANY_LEARNERS,
+  type FreeAllowance,
+} from "../learning/free-allowance.js";
+import {
+  refreshAdultAccess,
+  accessGrantsFor,
+  grantInForce,
+} from "../account/adult-access.js";
+import { profilesCovered } from "../account/practice-profiles.js";
+import { secondParentOwner } from "../family/second-parent.js";
 import {
   resolveStudentSession,
   type StudentSession,
@@ -75,7 +136,7 @@ import {
 } from "./trials";
 import type { Pool, PoolClient } from "pg";
 import { createDatabasePool } from "./database.js";
-import { ensureFamilyClass } from "../family/family-class.js";
+import { ensureFamilyClass, syncFamilyGrade } from "../family/family-class.js";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { eq, and, isNull } from "drizzle-orm";
 import * as schema from "./schema";
@@ -83,13 +144,31 @@ import type { SkillEvidence } from "./evidence.js";
 import type { LearnerSkillProgress } from "./progress";
 import type { GeneratedProblem, ProblemVariant } from "../math/contracts";
 import type { PracticeSkip } from "../learning/skip";
+import { checkpointSince, type Checkpoint } from "../learning/checkpoints";
+import type { CheckpointProgress } from "../learning/checkpoint-progress";
+import { checkpointProgress, type PlacedAttempt } from "./checkpoint";
 import type { ProblemFlag } from "../feedback/problem-flags";
+import type { FilmFlag } from "../feedback/film-flags";
+import { saveFilmFlag } from "../feedback/film-flag-store.js";
 import type { WorkbookRecord } from "../workbook/contracts";
-import type {
-  StartingBand,
-  PracticeStartingPoint,
+import {
+  UNCHOSEN_ADULT_START,
+  type StartingBand,
+  type PracticeStartingPoint,
 } from "../learning/starting-point";
-export type Learner = { id: string; name: string; birthYear: number | null };
+import {
+  isVisitStart,
+  visitPrior,
+  type VisitStart,
+} from "../learning/visit-start.js";
+export type Learner = {
+  id: string;
+  name: string;
+  birthYear: number | null;
+  namePending?: boolean;
+  /** Goes by their number ("Child 2"): no nickname chosen yet. */
+  defaultName?: boolean;
+};
 export type Outcome = {
   ingestionSequence?: string;
   id: string;
@@ -111,6 +190,12 @@ export type Outcome = {
   skipped?: true;
   /** The instance's realized variant and axis values, for per-axis evidence. */
   variant?: ProblemVariant;
+  /** The kinds of help the answer had (`answerHelp`); absent for none and
+   * for answers stored before it was recorded. */
+  help?: ("hint" | "lesson" | "video" | "example" | "person")[];
+  /** The look on screen when it was answered (`learning/look.ts`); absent
+   * from older and native clients. */
+  look?: ShownLook;
   /** Where the answer came from; absent for in-app answers. */
   evidenceSource?: "paper";
   /** Below 1 for evidence weaker than a graded answer (a parent's mark
@@ -120,6 +205,9 @@ export type Outcome = {
    * never stored with the attempt. */
   glossary?: GlossaryCard[];
   glossaryLexicon?: GlossaryLexicon;
+  /** The AI questions this answer can be asked (docs/ai-help.md). Added to
+   * the response only, never stored with the attempt. */
+  explain?: ExplainQuestionId[];
 };
 export type SavedProblem = GeneratedProblem & {
   /** Serving context is private and immutable for evidence interpretation. */
@@ -142,14 +230,21 @@ export class ApiError extends Error {
     super(message);
   }
 }
+/** Whose sign-in made a practice change (migration 0145): a student's own
+ * session, or an account's. An account's sign-in on a family device is the
+ * parent's and the child's alike, so `account` can't say which of them. */
+export type PracticeChangeSource = "student" | "account";
 export interface LearnerTransaction {
   practiceSettings(): Promise<PracticeSettings>;
+  /** What this learner's classes say about look (`learning/look.ts`). */
+  classLooks(): Promise<ClassLook[]>;
   practiceChange(
     requestId: string,
   ): Promise<{ change: PracticeChange; result: PracticeSettings } | undefined>;
   savePracticeChange(
     change: PracticeChange,
     result: PracticeSettings,
+    madeIn?: PracticeChangeSource,
   ): Promise<void>;
   startingPoint(): Promise<PracticeStartingPoint>;
   setStartingPoint(band: StartingBand): Promise<void>;
@@ -158,18 +253,22 @@ export interface LearnerTransaction {
   setSatMathFocus(enabled: boolean): Promise<void>;
   /** Placement estimate replayed from the learner's whole attempt history. */
   frontier(now?: number): Promise<Frontier>;
-  /** A school student's or an adult's level for today, in their timezone. A
-   * no-op for any other learner. */
+  /** This learner's level for today, in their day (`amp_learner_zone`). */
   saveLevelDay(frontier: Frontier): Promise<void>;
-  /** Whether this learner is a school student (has an amp_people row). */
-  onSchoolRoster(): Promise<boolean>;
-  /** Whether this is an adult's own learner (docs/families.md). */
+  /** Whether this is an adult's own learner (docs/families.md), or one of
+   * their practice profiles. */
   isAdult(): Promise<boolean>;
+  /** Whether this is a practice profile: an adult practicing as someone else. */
+  isSimulation(): Promise<boolean>;
+  namePending(): Promise<boolean>;
   recentAttempts(): Promise<Outcome[]>;
   skillEvidence(): Promise<SkillEvidence[]>;
   attemptByRequest(requestId: string): Promise<Outcome | undefined>;
   attemptByProblem(problemId: string): Promise<Outcome | undefined>;
   progress(skillIds: string[]): Promise<LearnerSkillProgress[]>;
+  /** This learner on one skill (a skill layer over Pathways): the engine's
+   * counts and their latest answers on it, as a teacher reads a student's. */
+  skillWork(skillId: string): Promise<StudentSkillResponse>;
   problem(id: string): Promise<SavedProblem | undefined>;
   saveProblem(problem: SavedProblem): Promise<void>;
   saveProblems(problems: readonly SavedProblem[]): Promise<void>;
@@ -179,6 +278,7 @@ export interface LearnerTransaction {
   /** This session's skips, oldest first, for the planner's variety. */
   recentSkips(): Promise<PracticeSkip[]>;
   hasAccess(): Promise<boolean>;
+  freeAllowance(): Promise<FreeAllowance>;
   /** Answers left in an anonymous trial, or null for a parent's learner. */
   trialRemaining(): Promise<number | null>;
   /** The free run's phase and totals, or null for a parent's learner. */
@@ -188,8 +288,12 @@ export interface LearnerTransaction {
   /** The frontier as estimated from only the first `answers` answers. */
   frontierAfter(answers: number): Promise<Frontier>;
   /** The overall estimate after 0, every level-check step and all answers:
-   * how the level moved over the free run (learning/level-check.ts). */
-  frontierTrend(): Promise<TrendPoint[]>;
+   * how the level moved (learning/level-check.ts). With `points`, the step
+   * widens so a long record gives at most about that many. */
+  frontierTrend(points?: number): Promise<TrendPoint[]>;
+  /** What moved from the checkpoint before `at` to `at` on the free meter
+   * (learning/checkpoints.ts, server/checkpoint.ts). */
+  checkpoint(at: Checkpoint): Promise<CheckpointProgress>;
   trialPaywall(): Promise<void>;
   /** The learner's birth year, or null when none was given. */
   birthYear(): Promise<number | null>;
@@ -208,19 +312,55 @@ export interface LearnerTransaction {
   setWorkbookPaper(id: string, paper: WorkbookRecord["paper"]): Promise<void>;
   /** The workbook printed with this code (newest when codes repeat). */
   workbookByCode(code: string): Promise<WorkbookRecord | undefined>;
+  /** Results entered from paper so far, by workbook id (none: absent). */
+  paperResultCounts(): Promise<Map<string, number>>;
   /** Workbooks made in the last day, whose problems mixed practice holds back. */
   recentWorkbooks(): Promise<WorkbookRecord[]>;
+  /** A visit's answers become this new learner's first (server/visit). */
+  adoptVisit?(visit: AdoptedVisit): Promise<"adopted" | "already" | "refused">;
 }
+/** A visit's answers, checked, for the learner made from it. */
+export type AdoptedVisit = {
+  start: VisitStart;
+  /** Names the visit once (`amp_learners.visit_digest`). */
+  digest: string;
+  problems: readonly SavedProblem[];
+  outcomes: readonly Outcome[];
+};
 export interface Repository {
   /** The anonymous free-trial allowance and its placement length. */
   readonly limits?: TrialLimits;
+  /** Records a lesson PDF sent to an authorized learner, when their help is
+   * recorded (`help-events.ts`). */
+  recordPrint?(
+    learnerId: string,
+    lessonId: string,
+    kind: string,
+  ): Promise<void>;
+  /** Records an adult checking in on a learner (`learning/checkins.ts`). */
+  recordCheckin?(
+    log: Parameters<typeof recordCheckin>[1],
+    learnerId: string,
+    role: CheckinRole,
+    kind: CheckinKind,
+  ): Promise<void>;
+  /** Credits a heartbeat of active time and help to one of the account's
+   * learners (`recordLearnerActivity`). False when it has no such learner. */
+  recordActivity?(
+    accountId: string,
+    learnerId: string,
+    body: unknown,
+  ): Promise<boolean>;
+  /** Saves a "Report this film" report; a retry returns the saved one, and
+   * null when another viewer used the request id (feedback/film-flag-store). */
+  saveFilmFlag?(flag: FilmFlag): Promise<{ id: string } | null>;
   /** Whether learning is allowed: for the account, or for one of its
    * learners, where the account's adult learner needs no parental consent. */
   hasConsent(accountId: string, learnerId?: string): Promise<boolean>;
   list(accountId: string): Promise<Learner[]>;
   create(
     accountId: string,
-    name: string,
+    name: string | undefined,
     birthYear?: number | null,
   ): Promise<Learner>;
   transaction<T>(
@@ -247,11 +387,34 @@ export interface Repository {
   trialAccount(token: string, owner?: string): Promise<string | null>;
   /** A live student token's learner and the account it acts as, or null. */
   studentAccount?(token: string): Promise<StudentSession | null>;
+  /** The account holder who owns this child, when `accountId` is that
+   * family's second parent (docs/families.md); otherwise null. */
+  secondParentOwner?(
+    accountId: string,
+    learnerId: string,
+  ): Promise<string | null>;
   /** Moves a trial learner, with all answers, into a parent's account. */
   adoptTrial(accountId: string, token: string, name: string): Promise<Learner>;
 }
 export class PostgresRepository implements Repository {
   readonly pool: Pool;
+  recordPrint(learnerId: string, lessonId: string, kind: string) {
+    return recordPrint(this.pool, learnerId, lessonId, kind);
+  }
+  recordCheckin(
+    log: Parameters<typeof recordCheckin>[1],
+    learnerId: string,
+    role: CheckinRole,
+    kind: CheckinKind,
+  ) {
+    return recordCheckin(this.pool, log, learnerId, role, kind);
+  }
+  recordActivity(accountId: string, learnerId: string, body: unknown) {
+    return recordLearnerActivity(this.pool, accountId, learnerId, body);
+  }
+  saveFilmFlag(flag: FilmFlag) {
+    return saveFilmFlag(this.pool, flag);
+  }
   constructor(
     connectionString: string,
     private readonly options: {
@@ -276,10 +439,13 @@ export class PostgresRepository implements Repository {
   }
 
   async list(accountId: string) {
-    return drizzle(this.pool)
+    const rows = await drizzle(this.pool)
       .select({
         id: schema.learners.id,
         name: schema.learners.name,
+        namePending: schema.learners.namePending,
+        identityScope: schema.learners.identityScope,
+        labelNumber: schema.learners.labelNumber,
         birthYear: schema.learners.birthYear,
         satMathFocus: schema.learners.satMathFocus,
       })
@@ -288,34 +454,95 @@ export class PostgresRepository implements Repository {
         and(
           eq(schema.learners.accountId, accountId),
           isNull(schema.learners.deletedAt),
+          // Practice profiles are the adult's own practice, never the
+          // family's learners.
+          eq(schema.learners.simulation, false),
         ),
       );
+    return rows.map(({ identityScope, labelNumber, ...learner }) => ({
+      ...learner,
+      ...(goesByNumber({
+        name: learner.name,
+        identity_scope: identityScope,
+        label_number: labelNumber,
+      })
+        ? { defaultName: true }
+        : {}),
+    }));
   }
-  async create(accountId: string, name: string, birthYear?: number | null) {
-    const learner = { id: randomUUID(), name, birthYear: birthYear ?? null };
+  async create(
+    accountId: string,
+    name: string | undefined,
+    birthYear?: number | null,
+  ) {
     const client = await this.pool.connect();
     try {
       await client.query("BEGIN");
       await lockLearningAccount(client, accountId);
-      if (
-        !(await learningConsentActive(
+      // A parent names their own child with or without verified consent
+      // (docs/parent-consent.md#childrens-names). Without it a child who may
+      // be under 13 learns on the restricted basis, so a birth year is
+      // needed; blank is "Child 2". A child 13 or older is outside COPPA
+      // (16 CFR 312.2): never restricted, never stopped by a withdrawal.
+      const canName =
+        pastCoppaAge(birthYear) ||
+        (await namingConsentActive(
           client,
           accountId,
           this.options.development,
-        ))
+        ));
+      const restricted = !canName || name === undefined;
+      if (restricted && birthYear == null)
+        throw new ApiError(400, "A birth year is required");
+      if (
+        !canName &&
+        (
+          await client.query(
+            "SELECT 1 FROM amp_parent_consents WHERE account_id=$1 AND withdrawn_at IS NOT NULL",
+            [accountId],
+          )
+        ).rowCount
       )
-        throw new ApiError(
-          403,
-          "Parent consent is required before collecting learning data",
+        throw new ApiError(403, "Learning consent has been withdrawn");
+      if (!(await familyHasLearnerRoom(client, accountId)))
+        throw new ApiError(403, TOO_MANY_LEARNERS);
+      let learner: {
+        id: string;
+        name: string;
+        birthYear: number | null;
+        namePending: boolean;
+      };
+      if (restricted)
+        learner = await insertFamilyChild(client, accountId, birthYear!, name);
+      else {
+        learner = {
+          id: randomUUID(),
+          name,
+          birthYear: birthYear ?? null,
+          namePending: false,
+        };
+        await client.query(
+          `INSERT INTO amp_learners(id,account_id,name,birth_year,name_basis,name_basis_version,name_basis_at)
+           VALUES($1,$2,$3,$4,$5,$6,now())`,
+          [
+            learner.id,
+            accountId,
+            learner.name,
+            learner.birthYear,
+            PARENT_ENTRY.method,
+            PARENT_ENTRY.version,
+          ],
         );
-      await client.query(
-        "INSERT INTO amp_learners(id,account_id,name,birth_year) VALUES($1,$2,$3,$4)",
-        [learner.id, accountId, learner.name, learner.birthYear],
-      );
+      }
       // A child is a student of their family's class from the start.
       await ensureFamilyClass(client, this.pool, accountId, {
         converting: false,
       });
+      if (!restricted)
+        await recordActivation(client, { accountId, step: "learner_added" });
+      // A gift waiting for this account starts for the new child on the
+      // basis they learn on; access is not collection, so consent is not
+      // asked for it.
       await activateGiftInTransaction(
         client,
         accountId,
@@ -476,6 +703,9 @@ export class PostgresRepository implements Repository {
   studentAccount(token: string) {
     return resolveStudentSession(this.pool, token);
   }
+  secondParentOwner(accountId: string, learnerId: string) {
+    return secondParentOwner(this.pool, accountId, learnerId);
+  }
   async trialAccount(token: string, owner?: string) {
     const result = await this.pool.query(
       `SELECT id FROM amp_trials WHERE
@@ -553,6 +783,11 @@ export class PostgresRepository implements Repository {
     }
   }
 }
+/** The start a learner made from a visit keeps (migration 0164), if any. */
+function visitStartOf(learner: Record<string, unknown> | undefined) {
+  const start = learner?.visit_start;
+  return isVisitStart(start) ? start : null;
+}
 const observationColumns = `a.outcome->>'templateId' AS "templateId",(outcome->>'correct')::boolean AS correct,
         (outcome->>'assisted')::boolean AS assisted,outcome->>'createdAt' AS "createdAt",(outcome->>'evidenceWeight')::float8 AS "evidenceWeight", COALESCE((i.content->>'practiceRevision')::int,0) AS "practiceRevision"`;
 const workbookColumns = `id,to_char(workbook_date,'YYYY-MM-DD') AS date,number,minutes,paper,spec,code,created_at AS "createdAt"`;
@@ -581,6 +816,9 @@ export class PgTransaction implements LearnerTransaction {
           : defaultPracticeSettings(),
       ));
   }
+  classLooks(): Promise<ClassLook[]> {
+    return learnerClassLooks(this.db, this.learnerId);
+  }
   async practiceChange(requestId: string) {
     const { rows } = await this.db.query(
       "SELECT change,result FROM amp_practice_changes WHERE learner_id=$1 AND request_id=$2",
@@ -589,14 +827,19 @@ export class PgTransaction implements LearnerTransaction {
     return rows[0] as
       { change: PracticeChange; result: PracticeSettings } | undefined;
   }
-  async savePracticeChange(change: PracticeChange, result: PracticeSettings) {
+  async savePracticeChange(
+    change: PracticeChange,
+    result: PracticeSettings,
+    madeIn?: PracticeChangeSource,
+  ) {
     await this.db.query(
-      "INSERT INTO amp_practice_changes(learner_id,request_id,change,result) VALUES($1,$2,$3,$4)",
+      "INSERT INTO amp_practice_changes(learner_id,request_id,change,result,made_in) VALUES($1,$2,$3,$4,$5)",
       [
         this.learnerId,
         change.requestId,
         JSON.stringify(change),
         JSON.stringify(result),
+        madeIn ?? null,
       ],
     );
     await this.db.query(
@@ -604,6 +847,10 @@ export class PgTransaction implements LearnerTransaction {
       [this.learnerId, JSON.stringify(result)],
     );
     this.settingsCache = Promise.resolve(result);
+    // A grown-up's "Allow Colorful" reaches the child's open screen: the
+    // stream it holds says its settings changed (schools/live/events.ts).
+    if (change.kind === "allowColorful")
+      await noteLearnerSettings(this.db, this.learnerId);
   }
   constructor(
     private db: PoolClient,
@@ -617,7 +864,10 @@ export class PgTransaction implements LearnerTransaction {
       'SELECT starting_band AS band,starting_policy AS "policyVersion",COALESCE(starting_excluded_strands,ARRAY[]::text[]) AS "excludedStrands" FROM amp_learners WHERE id=$1',
       [this.learnerId],
     );
-    return result.rows[0];
+    const point = result.rows[0] as PracticeStartingPoint;
+    if (point.band === null && (await this.learner())?.adult === true)
+      return { ...point, band: UNCHOSEN_ADULT_START, policyVersion: 1 };
+    return point;
   }
   async setStartingPoint(band: StartingBand): Promise<void> {
     const observed = await this.db.query(
@@ -662,6 +912,8 @@ export class PgTransaction implements LearnerTransaction {
       this.learnerId,
       birthYear,
     ]);
+    // A family class shows the grade the year implies.
+    await syncFamilyGrade(this.db, this.learnerId);
   }
   async frontier(
     now = Date.now(),
@@ -671,38 +923,28 @@ export class PgTransaction implements LearnerTransaction {
       ? this.currentFrontier(now)
       : this.frontierAtAnswer(now, answers);
   }
-  async onSchoolRoster() {
-    return (
-      (
-        await this.db.query("SELECT 1 FROM amp_people WHERE learner_id=$1", [
-          this.learnerId,
-        ])
-      ).rowCount === 1
-    );
-  }
   async isAdult() {
     return (await this.learner())?.adult === true;
   }
+  async isSimulation() {
+    return (await this.learner())?.simulation === true;
+  }
+  async namePending() {
+    return (await this.learner())?.name_pending === true;
+  }
   async saveLevelDay(frontier: Frontier) {
-    const estimate = ({ level, sd, answered, independent }: Estimate) => ({
-      level,
-      sd,
-      answered,
-      independent,
-    });
-    // A school student's day is the school's; an adult's is their own.
+    // Scheduling has already read the posterior sd. The stored width is the
+    // calibrated report, so a level day and the live planner do not share it.
+    const estimate = (e: Estimate) => storedEstimate(e);
+    // Every learner's level day, in the day their answers roll up in.
     await this.db.query(
       `INSERT INTO amp_level_days(learner_id,day,frontier,policy_version)
-       SELECT $1,(now() AT TIME ZONE z.zone)::date,$2::jsonb,$3 FROM (
-         SELECT p.timezone AS zone FROM amp_people p WHERE p.learner_id=$1
-         UNION ALL
-         SELECT COALESCE(l.timezone,'America/New_York') FROM amp_learners l
-         WHERE l.id=$1 AND l.adult AND NOT EXISTS(SELECT 1 FROM amp_people p WHERE p.learner_id=$1)
-       ) z
+       VALUES($1,(now() AT TIME ZONE amp_learner_zone($1))::date,$2::jsonb,$3)
        ON CONFLICT(learner_id,day) DO UPDATE SET frontier=EXCLUDED.frontier,policy_version=EXCLUDED.policy_version`,
       [
         this.learnerId,
         JSON.stringify({
+          sdVersion: REPORTED_SD_VERSION,
           overall: estimate(frontier.overall),
           strands: Object.fromEntries(
             Object.entries(frontier.strands).map(([id, e]) => [
@@ -721,6 +963,8 @@ export class PgTransaction implements LearnerTransaction {
     const key = {
       epoch: settings.epoch,
       start: await this.startingLevel(now),
+      startSd: await this.startingSd(),
+      gradeStart: await this.gradeStart(now),
       strandStarts: settings.strandStarts,
     };
     const row = await this.db.query(
@@ -761,11 +1005,15 @@ export class PgTransaction implements LearnerTransaction {
   }
   /** The level as it was after a learner's first `answers` answers. */
   private async frontierAtAnswer(now: number, answers: number) {
-    const { start, observations, settings } = await this.frontierInputs(
+    const { start, startSd, gradeStart, observations, settings } =
+      await this.frontierInputs(now, answers);
+    const frontier = frontierFrom(
+      start,
+      observations,
       now,
-      answers,
+      startSd,
+      gradeStart,
     );
-    const frontier = frontierFrom(start, observations, now);
     for (const [strand, reset] of Object.entries(settings.strandStarts))
       applyStrandRestart(
         frontier,
@@ -784,10 +1032,119 @@ export class PgTransaction implements LearnerTransaction {
       );
     return frontier;
   }
+  /** The reported level's prior width (`startingSd`): wide for an adult. */
+  private async startingSd() {
+    const learner = await this.learner();
+    const visit = visitStartOf(learner);
+    if (visit) return visitPrior(visit).startSd;
+    return startingSd({
+      birthYear: learner?.birth_year as number | null | undefined,
+      adult: learner?.adult === true,
+      simulation: learner?.simulation === true,
+      band: learner?.starting_band as Parameters<typeof startingSd>[0]["band"],
+    });
+  }
+  /** Whether the start is the learner's grade, not a guess (`startFromGrade`):
+   * a birth year, or a start that came from the course of their class. */
+  private async gradeStart(now: number) {
+    const learner = await this.learner();
+    const visit = visitStartOf(learner);
+    if (visit) return visitPrior(visit).gradeStart;
+    const birthYear = learner?.birth_year as number | null | undefined;
+    if (birthYear != null) return startFromGrade({ birthYear });
+    // The start is settled first: a course start is kept on the learner.
+    await this.startingLevel(now);
+    if (
+      !learner ||
+      learner.starting_band ||
+      learner.adult ||
+      learner.starting_course_level == null
+    )
+      return false;
+    const courseStart = Number(learner.starting_course_level);
+    return startFromGrade({
+      courseStart,
+      // Only the one ambiguous level needs the classes read.
+      classCourses:
+        courseStart === NO_COURSE_START ? await this.classCourses() : [],
+    });
+  }
+  /** The levels of the courses of the learner's classes today, in the order
+   * a start is taken from them; none while course placement is off. Read
+   * once a request. */
+  private classCourseLevels?: Promise<number[]>;
+  private classCourses() {
+    return (this.classCourseLevels ??= this.db
+      .query<{ course_bands: string[] }>(
+        `SELECT c.course_bands FROM amp_people p
+         JOIN amp_enrollments e ON e.person_id=p.id AND e.role='student'
+         JOIN amp_classes c ON c.id=e.class_id AND c.archived_at IS NULL
+         JOIN amp_orgs o ON o.id=c.org_id
+         WHERE p.learner_id=$1 AND p.deleted_at IS NULL AND ${activeToday("e", "o")}
+           AND EXISTS(SELECT 1 FROM amp_org_roles r WHERE r.person_id=p.id AND r.role='student'
+             AND r.org_id=ANY(o.path) AND ${activeToday("r", "o")})
+           AND (SELECT enabled FROM amp_course_placement WHERE singleton)
+         ORDER BY e.begin_on,c.id`,
+        [this.learnerId],
+      )
+      .then((classes) =>
+        classes.rows.flatMap((row) => {
+          const course = courseBand(row.course_bands);
+          return course ? [course.level] : [];
+        }),
+      ));
+  }
   private async startingLevel(now: number) {
     const learner = await this.learner();
+    // A learner made from a visit starts where the visit did, ahead of a
+    // birth year: the level they saw before signing up is theirs.
+    const visit = visitStartOf(learner);
+    if (visit) return visitPrior(visit).start;
+    if (
+      learner &&
+      "starting_course_level" in learner &&
+      learner.birth_year == null &&
+      !learner.starting_band &&
+      !learner.adult
+    ) {
+      if (learner.starting_course_level != null)
+        return Number(learner.starting_course_level);
+      // Legacy writers can have recorded evidence after the schema migration.
+      // This indexed existence check also handles pre-migration learners lazily.
+      const answered = (
+        await this.db.query(
+          "SELECT 1 FROM amp_attempts WHERE learner_id=$1 LIMIT 1",
+          [this.learnerId],
+        )
+      ).rowCount;
+      if (answered) {
+        await this.db.query(
+          "UPDATE amp_learners SET starting_course_level=2 WHERE id=$1",
+          [this.learnerId],
+        );
+        learner.starting_course_level = 2;
+        return 2;
+      }
+      const enabled = (
+        await this.db.query(
+          "SELECT enabled FROM amp_course_placement WHERE singleton",
+        )
+      ).rows[0]?.enabled;
+      if (!enabled) return 2;
+      const [course] = await this.classCourses();
+      {
+        const level = course ?? 2;
+        await this.db.query(
+          "UPDATE amp_learners SET starting_course_level=$2 WHERE id=$1",
+          [this.learnerId, level],
+        );
+        learner.starting_course_level = level;
+        return level;
+      }
+    }
     return initialLevel({
       birthYear: learner?.birth_year as number | null | undefined,
+      adult: learner?.adult === true,
       band: learner?.starting_band as Parameters<
         typeof initialLevel
       >[0]["band"],
@@ -805,18 +1162,87 @@ export class PgTransaction implements LearnerTransaction {
     return {
       settings,
       start: await this.startingLevel(now),
+      startSd: await this.startingSd(),
+      gradeStart: await this.gradeStart(now),
       observations: history.rows as (FrontierObservation & {
         practiceRevision: number;
       })[],
     };
   }
-  async frontierTrend(): Promise<TrendPoint[]> {
+  async frontierTrend(points?: number): Promise<TrendPoint[]> {
     const now = Date.now();
-    const { start, observations } = await this.frontierInputs(now);
+    const { start, startSd, gradeStart, observations } =
+      await this.frontierInputs(now);
     return overallTrend(
-      { start, observations, now, ...frontierCatalog },
-      trendCounts(observations.length),
+      { start, startSd, gradeStart, observations, now, ...frontierCatalog },
+      trendCounts(observations.length, trendStep(observations.length, points)),
+    ).map((point) => {
+      const { level, sd, low, high } = reportEstimate({
+        ...point,
+        independent: 0,
+      });
+      return { answered: point.answered, level, sd, low, high };
+    });
+  }
+  async checkpoint(at: Checkpoint): Promise<CheckpointProgress> {
+    const since = checkpointSince(at);
+    // The free meter's steps in order: answers in the app and skips (never
+    // a workbook's results, which spend nothing: learning/free-allowance.ts).
+    const steps = (
+      await this.db.query<{ at: Date }>(
+        `SELECT at FROM (
+           SELECT created_at AS at FROM amp_attempts
+            WHERE learner_id=$1 AND outcome->>'evidenceSource' IS DISTINCT FROM 'paper'
+           UNION ALL
+           SELECT (content->>'skippedAt')::timestamptz FROM amp_instances
+            WHERE learner_id=$1 AND (content->>'skipped')::boolean AND content->>'skippedAt' IS NOT NULL
+         ) steps ORDER BY at`,
+        [this.learnerId],
+      )
+    ).rows;
+    // When the meter reached `n`; a meter not there yet reaches past now.
+    const reached = (n: number) =>
+      n > steps.length
+        ? Infinity
+        : n < 1
+          ? -Infinity
+          : steps[n - 1]!.at.getTime();
+    const start = reached(since);
+    const end = reached(at);
+    const { epoch } = await this.practiceSettings();
+    const { rows } = await this.db.query<{
+      outcome: Outcome;
+      at: Date;
+      current: boolean;
+    }>(
+      `SELECT a.outcome,a.created_at AS at,COALESCE((i.content->>'practiceEpoch')::int,0)=$2 AS current
+         FROM amp_attempts a JOIN amp_instances i ON i.id=a.problem_id
+        WHERE a.learner_id=$1 ORDER BY a.evidence_sequence`,
+      [this.learnerId, epoch],
     );
+    const placed = rows.map(({ outcome, at: time, current }) => {
+      const t = time.getTime();
+      const window: PlacedAttempt["window"] =
+        t <= start ? "before" : t <= end ? "in" : "after";
+      return { outcome, window, current };
+    });
+    // The level replays this practice's answers only (a reset starts anew).
+    const answers = (upTo: (window: PlacedAttempt["window"]) => boolean) =>
+      placed.filter((a) => a.current && upTo(a.window)).length;
+    const now = Date.now();
+    return checkpointProgress({
+      at,
+      since,
+      before: await this.frontier(
+        now,
+        answers((w) => w === "before"),
+      ),
+      after: await this.frontier(
+        now,
+        answers((w) => w !== "after"),
+      ),
+      attempts: placed,
+    });
   }
   async recentAttempts() {
     const settings = await this.practiceSettings();
@@ -848,6 +1274,18 @@ export class PgTransaction implements LearnerTransaction {
       [this.learnerId],
     );
     return result.rows.map((row) => row.state as SkillEvidence);
+  }
+  async skillWork(skillId: string): Promise<StudentSkillResponse> {
+    const { rows } = await this.db.query(
+      "SELECT COALESCE(timezone,'America/New_York') AS timezone FROM amp_learners WHERE id=$1",
+      [this.learnerId],
+    );
+    return readLearnerSkill(
+      this.db,
+      this.learnerId,
+      (rows[0]?.timezone as string | undefined) ?? "America/New_York",
+      skillId,
+    );
   }
   async progress(skillIds: string[]): Promise<LearnerSkillProgress[]> {
     const bySkill = new Map(
@@ -912,7 +1350,12 @@ export class PgTransaction implements LearnerTransaction {
         JSON.stringify(outcome),
       ],
     );
+    if (outcome.evidenceSource !== "paper") await this.chargeFreeOnline();
     await recordTrialMilestones(this.db, this.learnerId, this.limits);
+    await recordLearnerActivation(this.db, this.learnerId, "answer");
+    // Live class sessions: tell a running session's cockpit (schools/live).
+    if (outcome.evidenceSource !== "paper")
+      await noteLearnerEvent(this.db, this.learnerId, "answer");
   }
   async trialProgress() {
     const result = await this.db.query(
@@ -929,7 +1372,9 @@ export class PgTransaction implements LearnerTransaction {
       : null;
   }
   async saveSkip(problem: SavedProblem) {
+    const previous = await this.problem(problem.public.id);
     await this.saveProblem(problem);
+    if (!previous?.skipped) await this.chargeFreeOnline();
     await recordTrialMilestones(this.db, this.learnerId, this.limits);
   }
   async recentSkips(): Promise<PracticeSkip[]> {
@@ -1015,7 +1460,7 @@ export class PgTransaction implements LearnerTransaction {
     return result.rows[0] ? workbookRow(result.rows[0]) : undefined;
   }
   async saveWorkbook(workbook: WorkbookRecord) {
-    await this.db.query(
+    const inserted = await this.db.query(
       `INSERT INTO amp_workbooks(id,learner_id,workbook_date,number,minutes,paper,spec,code)
         VALUES($1,$2,$3,$4,$5,$6,$7,$8)
         ON CONFLICT(learner_id,workbook_date,number,minutes) DO NOTHING`,
@@ -1030,6 +1475,13 @@ export class PgTransaction implements LearnerTransaction {
         workbook.code,
       ],
     );
+    if (inserted.rowCount && !(await this.hasAccess()))
+      await this.db.query(
+        "UPDATE amp_learners SET free_workbooks_used=LEAST(5,free_workbooks_used+1) WHERE id=$1",
+        [this.learnerId],
+      );
+    if (inserted.rowCount)
+      await recordLearnerActivation(this.db, this.learnerId, "workbook");
     const result = await this.db.query(
       `SELECT ${workbookColumns} FROM amp_workbooks WHERE learner_id=$1
         AND workbook_date=$2 AND number=$3 AND minutes=$4`,
@@ -1051,6 +1503,19 @@ export class PgTransaction implements LearnerTransaction {
     );
     return result.rows[0] ? workbookRow(result.rows[0]) : undefined;
   }
+  async paperResultCounts() {
+    // Paper results are attempts with request ids `paper:<workbook>:<n>`
+    // (workbook/results.ts), read with the learner's own index.
+    const result = await this.db.query(
+      `SELECT split_part(request_id,':',2) AS id,count(*)::int AS entered
+        FROM amp_attempts WHERE learner_id=$1 AND request_id LIKE 'paper:%'
+        GROUP BY 1`,
+      [this.learnerId],
+    );
+    return new Map(
+      result.rows.map((row) => [row.id as string, row.entered as number]),
+    );
+  }
   async recentWorkbooks() {
     const result = await this.db.query(
       `SELECT ${workbookColumns} FROM amp_workbooks WHERE learner_id=$1
@@ -1062,11 +1527,79 @@ export class PgTransaction implements LearnerTransaction {
   async trialRemaining() {
     return (await this.trialProgress())?.remaining ?? null;
   }
+  /** Shared by online access and offline issue/reuse/preflight/reconcile.
+   * Caller holds the account and learner locks; profiles never get grants. */
+  async refreshDerivedAccess() {
+    const learner = await this.learner();
+    if (learner?.adult && !learner.simulation)
+      await refreshAdultAccess(
+        this.db,
+        learner.account_id as string,
+        this.learnerId,
+      );
+  }
   async hasAccess() {
+    const learner = await this.learner();
+    // A practice profile has no grant: the account's own access covers it.
+    if (learner?.simulation)
+      return profilesCovered(this.db, learner.account_id as string);
+    await this.refreshDerivedAccess();
+    const access = await accessGrantsFor(this.db, [this.learnerId]);
     const result = await this.db.query(
-      "SELECT 1 FROM amp_grants WHERE learner_id=$1 AND status='active' AND starts_at<=now() AND ends_at>now() LIMIT 1",
+      "SELECT 1 FROM unnest($1::text[]) g(id) WHERE amp_school_grant_valid(id) LIMIT 1",
+      [
+        access.grants
+          .filter((g) => grantInForce(g, access.now))
+          .map((g) => g.id),
+      ],
+    );
+    return (
+      !!result.rowCount ||
+      (await schoolPilotAccess(this.db, this.learnerId)).active
+    );
+  }
+  async freeAllowance() {
+    const { rows } = await this.db.query(
+      "SELECT free_online_used,free_workbooks_used FROM amp_learners WHERE id=$1",
       [this.learnerId],
     );
-    return !!result.rowCount;
+    return schoolAllowance(
+      freeAllowance(rows[0].free_online_used, rows[0].free_workbooks_used),
+      (await schoolPilotAccess(this.db, this.learnerId)).managed,
+    );
+  }
+  /**
+   * A visit's answers become this learner's first, as if answered here: each
+   * problem and answer stored in order (evidence, the free problems used and
+   * the activation milestones follow as for any answer), the visit's start
+   * kept so the level is the one it showed, and today's level saved. Only a
+   * learner with no answers takes a visit, and one visit makes one learner:
+   * a retry finds it already taken.
+   */
+  async adoptVisit(visit: AdoptedVisit) {
+    const learner = await this.learner();
+    if (learner?.visit_digest === visit.digest) return "already" as const;
+    if (learner?.visit_digest != null) return "refused" as const;
+    const answered = await this.db.query(
+      "SELECT 1 FROM amp_attempts WHERE learner_id=$1 LIMIT 1",
+      [this.learnerId],
+    );
+    if (answered.rowCount) return "refused" as const;
+    await this.db.query(
+      "UPDATE amp_learners SET visit_start=$2,visit_digest=$3 WHERE id=$1",
+      [this.learnerId, visit.start, visit.digest],
+    );
+    this.learnerRow = undefined;
+    await this.saveProblems(visit.problems);
+    for (const outcome of visit.outcomes) await this.saveAttempt(outcome);
+    await this.saveLevelDay(await this.frontier());
+    return "adopted" as const;
+  }
+  private async chargeFreeOnline() {
+    if (await this.hasAccess()) return;
+    await this.db.query(
+      "UPDATE amp_learners SET free_online_used=LEAST(100,free_online_used+1) WHERE id=$1",
+      [this.learnerId],
+    );
   }
 }

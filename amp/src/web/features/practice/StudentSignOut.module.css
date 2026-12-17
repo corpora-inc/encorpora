@@ -15,7 +15,8 @@
   background: transparent;
   color: var(--color-muted-text);
 }
-.signOut.signOut:hover:not(:disabled) {
+.signOut.signOut:hover:not(:disabled),
+a.signOut.signOut:hover {
   background: var(--color-surface-sunken);
   color: var(--color-on-surface-sunken);
 }

@@ -2,9 +2,11 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: var(--color-scrim);
   animation: fade 160ms ease-out;
 }
+/* Its color is the one scrim's (ui/scrim.css): a layer opened over another
+   (a layer frame over a page's own sheet, a dialog over a sheet) dims the
+   page once, never a second time. */
 .sheet {
   --avatar-ring: var(--color-surface-raised);
   --target-size: 44px;
@@ -33,6 +35,10 @@
   min-width: 0;
   padding-block: var(--space-1);
 }
+/* A title still on its way: its line is held, and nothing stands in for it. */
+.heading[data-unnamed] {
+  visibility: hidden;
+}
 .title {
   margin: 0;
   font-family: var(--font-display);
@@ -46,36 +52,6 @@
   color: var(--color-muted-text);
   font-size: var(--text-table);
   line-height: 1.4;
-}
-button.close {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-muted-text);
-  cursor: pointer;
-}
-button.close:hover:not(:disabled) {
-  filter: none;
-  background: var(--color-surface-raised-hover);
-  color: var(--color-on-surface-raised);
-}
-button.close:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: -3px;
-}
-.close svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
 }
 .body {
   flex: 1;
@@ -94,19 +70,47 @@ button.close:focus-visible {
     border-radius: var(--radius-panel) var(--radius-panel) 0 0;
     animation-name: from-bottom;
   }
-  .tall {
+  /* A frame (ui/LayerFrame, nav/RouteSheet) whose panel asks for the full
+     height (`SheetPanel`'s `tall`) takes it while that panel shows, and so
+     does a sheet waiting for a screen (ui/loading.css): its wait centres in
+     the height its content arrives into. */
+  .tall,
+  .sheet:has(> * > [data-sheet-tall]),
+  .sheet:has([data-layer-body] :global(.app-loading)) {
     height: 88dvh;
   }
-  /* A phone's narrow header can take a second line of detail when the
-     content arrives: the room is there from the start. */
-  .tall .heading {
+  /* A phone's header is compact: the title a step down the type scale, the
+     detail tight under it, the close button's 44 px centred on the title's
+     line, and the content close below. */
+  .header {
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  }
+  .heading {
+    padding-block: calc((44px - var(--text-heading-3) * 1.25) / 2) 0;
+  }
+  .title {
+    font-size: var(--text-heading-3);
+    line-height: 1.25;
+  }
+  .description {
+    margin-top: 0;
+    font-size: var(--text-table);
+    line-height: 1.35;
+  }
+  /* Content that arrives later can fill in the detail line: it has its one
+     line from the start, so nothing moves when it lands. */
+  .tall .heading,
+  .sheet:has(> * > [data-sheet-tall]) .heading {
     min-height: calc(
-      var(--text-heading-2) * 1.2 + var(--text-table) * 2.8 + 2px + 2 *
-        var(--space-1)
+      (44px - var(--text-heading-3) * 1.25) / 2 + var(--text-heading-3) * 1.25 +
+        var(--text-table) * 1.35
     );
   }
-  .header {
-    padding-inline-start: var(--space-4);
+  .tall .description,
+  .sheet:has(> * > [data-sheet-tall]) .description {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .body {
     padding-inline: var(--space-4);

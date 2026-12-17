@@ -1,0 +1,128 @@
+import type { AuthSession } from "../auth";
+import { meOptions, queryClient } from "../lib/query";
+import { classYearOptions, preload } from "../features/school/core-api";
+import { familyOptions } from "../features/family/api";
+import { sessionReport } from "./class-live-loaders";
+import { ownClassOf } from "../features/spaces/resolve";
+import { logAhead } from "../lib/ahead";
+
+const orNull =
+  (what: string) =>
+  (error: unknown): null => {
+    logAhead(`${what} didn’t load ahead`, error);
+    return null;
+  };
+
+/**
+ * A family's practice sessions, with the Today that shows them: the class's
+ * `can`, the live snapshot (a session already running paints with the
+ * cockpit in place, its chunk loaded with it) and the first page of past
+ * sessions, for a parent who may watch them. Nothing is asked of a family
+ * that may not (a co-teacher, say), and a family with nothing running loads
+ * none of the cockpit's code.
+ */
+export async function familySessions(session: AuthSession, familyId: string) {
+  const [data, me] = await Promise.all([
+    queryClient
+      .ensureQueryData(familyOptions(session, familyId))
+      .catch(orNull("The family")),
+    queryClient
+      .ensureQueryData(meOptions(session))
+      .catch(orNull("Your account")),
+  ]);
+  const own = ownClassOf(me?.signedIn ? me : null, familyId, data);
+  if (!own) return null;
+  const [year, { liveOptions, sessionsOptions }] = await Promise.all([
+    preload(classYearOptions(session, own.id)) as Promise<
+      { can?: readonly string[] } | undefined
+    >,
+    import("../features/live/api"),
+  ]);
+  if (!year?.can?.includes("session.read")) return null;
+  const place = { org: own.org, class: own.id };
+  const [snapshot] = await Promise.all([
+    preload(liveOptions(session, place)) as Promise<
+      { session: unknown; signals: unknown[] } | undefined
+    >,
+    preload(sessionsOptions(session, place)),
+  ]);
+  // Running, or a child asking: the cockpit is there on first paint.
+  if (snapshot && (snapshot.session || snapshot.signals.length > 0))
+    await import("../features/family/cockpit-chunk").then(
+      ({ loadFamilyCockpit }) => loadFamilyCockpit(),
+    );
+  return own;
+}
+
+/** Today's reads: the dashboard, and the family's sessions. */
+export async function todayLoader(session: AuthSession, id: string) {
+  const { familyDashboardOptions } =
+    await import("../features/family/dashboard-api");
+  await Promise.all([
+    preload(familyDashboardOptions(session, id)),
+    familySessions(session, id),
+  ]);
+}
+
+/** A session's report, with the dashboard's per-child settings. */
+export async function reportLoader(input: {
+  context: unknown;
+  params: unknown;
+}) {
+  const { session } = input.context as { session: AuthSession };
+  const { family: id, session: sessionId } = input.params as {
+    family: string;
+    session: string;
+  };
+  const [own] = await Promise.all([
+    familySessions(session, id),
+    todayLoader(session, id).catch(orNull("The family's dashboard")),
+  ]);
+  if (own)
+    await sessionReport(session, { org: own.org, class: own.id }, sessionId);
+}
+
+/** Settings paints whole: the school year, the family code, the practice
+ * defaults and the second parent are read before the screen shows. */
+export async function settingsLoader(session: AuthSession, id: string) {
+  const [data, me] = await Promise.all([
+    queryClient
+      .ensureQueryData(familyOptions(session, id))
+      .catch(orNull("The family")),
+    queryClient
+      .ensureQueryData(meOptions(session))
+      .catch(orNull("Your account")),
+  ]);
+  const own = ownClassOf(me?.signedIn ? me : null, id, data);
+  if (!own) return;
+  const [
+    { orgOptions, calendarOptions, classesOptions },
+    { presenceOptions },
+    { experienceOptions },
+    { secondParentOptions },
+  ] = await Promise.all([
+    import("../features/school/api"),
+    import("../features/school/classes/api"),
+    import("../features/school/classroom/api"),
+    import("../features/second-parent/api"),
+  ]);
+  const org = await queryClient
+    .ensureQueryData(orgOptions(session, own.org))
+    .catch(orNull("The family"));
+  // Every section's data, so the page paints whole (no section arrives
+  // late and pushes the next down): the school year, the devices, the
+  // second parent.
+  await Promise.all([
+    org?.can?.includes("calendar.read")
+      ? preload(calendarOptions(session, own.org))
+      : null,
+    org?.can?.includes("calendar.read")
+      ? preload(classesOptions(session, own.org))
+      : null,
+    preload(presenceOptions(session, { org: own.org, class: own.id })),
+    preload(experienceOptions(session, { kind: "class", id: own.id })),
+    data?.capabilities.manageSecondParent
+      ? preload(secondParentOptions(session))
+      : null,
+  ]);
+}

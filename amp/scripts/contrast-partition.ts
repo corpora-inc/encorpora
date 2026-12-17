@@ -7,13 +7,36 @@ export const contrastPairs = [
   { id: "dark:1280", theme: "dark", width: 1280 },
 ] as const;
 
-// Every pair must visit the complete route and interaction inventory.
+// Every pair must visit the complete route and interaction inventory: the
+// parent's family and account screens, the start and purchase routes, the
+// Add-a-child sheet, and a child's own practice session on this device.
 export const contrastStates = [
-  "home",
-  "learner-select-open",
-  "family-menu-open",
-  "/lessons",
-  "/progress",
+  "family-today",
+  "family-drawer-open",
+  "child-page",
+  "child-pathways",
+  "family-map",
+  "family-workbooks",
+  "family-time",
+  "family-reports",
+  "family-people",
+  "family-settings",
+  "/account/security",
+  "/account/billing",
+  "/account/privacy",
+  "/start/plan",
+  "/start",
+  "/start/parent",
+  "/start/school",
+  "/purchase",
+  "/purchase/annual",
+  "/purchase/funded",
+  // The kit's select, open, on a page and in a sheet (ui/Select.tsx).
+  "select-open",
+  "select-open-sheet",
+  "add-child-sheet",
+  "dialog-birth-year",
+  "add-child-error",
   "practice-problem",
   "feedback-incorrect",
   "feedback-correct",
@@ -21,18 +44,20 @@ export const contrastStates = [
   "choice-problem",
   "choice-feedback-incorrect",
   "choice-feedback-correct",
-  "/start/plan",
-  "/try",
-  "/try/map",
-  "/try/plans",
-  "/family/learners",
-  "/family/access",
-  "/family/privacy",
-  "/purchase",
-  "/purchase/annual",
-  "/purchase/funded",
-  "dialog-birth-year",
-  "toast-error",
+  // The same, in Colorful (learning/look.ts).
+  "colorful-practice-problem",
+  "colorful-feedback-incorrect",
+  "colorful-feedback-correct",
+  "colorful-feedback-assisted",
+  // The child's first result, after the eighth answer (learning/first-result.ts).
+  "first-result",
+  "colorful-choice-problem",
+  "colorful-choice-feedback-incorrect",
+  "colorful-choice-feedback-correct",
+  "child-drawer-open",
+  "pathways-lesson",
+  "/overview",
+  "/progress",
 ] as const;
 
 export function contrastPartition(args: readonly string[]) {

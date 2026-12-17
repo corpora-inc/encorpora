@@ -11,13 +11,13 @@ import type { ArtifactEvidence, CoverageInput } from "../src/content/coverage";
 
 test("target membership includes every jurisdiction and separately blocks unreviewed inventories", () => {
   assert.equal(coverageTargets.filter((t) => t.kind === "state").length, 51);
-  assert.equal(new Set(coverageTargets.map((t) => t.id)).size, 55);
-  for (const id of ["US.DC", "US.AK", "US.HI", "SAT", "PSAT-8/9"])
+  assert.equal(new Set(coverageTargets.map((t) => t.id)).size, 57);
+  for (const id of ["US.DC", "US.AK", "US.HI", "SAT", "PSAT-8/9", "ACT"])
     assert.ok(coverageTargets.some((t) => t.id === id));
   const report = buildGapLedger();
   assert.equal(report.valid, true);
   assert.equal(report.targetComplete, false);
-  assert.equal(report.summary.pendingTargetInventories, 50);
+  assert.equal(report.summary.pendingTargetInventories, 52);
   assert.equal(
     report.summary.skillsWithPractice + report.summary.skillsWithoutPractice,
     skills.length,
@@ -77,7 +77,6 @@ test("presence, scope and independently reviewed facets have distinct states", (
         templateId: "fixture",
         facetId,
         extent: "partial",
-        rationale: "Only one case.",
       },
     ],
   };
@@ -89,7 +88,6 @@ test("presence, scope and independently reviewed facets have distinct states", (
         templateId: "fixture",
         facetId,
         extent: "complete",
-        rationale: "All declared bounded cases.",
       },
     ],
   };
@@ -138,7 +136,6 @@ test("invalid mappings cannot promote facets or suppress template reconciliation
         templateId: "nonexistent",
         facetId,
         extent: "complete",
-        rationale: "Invalid claim",
       },
     ],
   });

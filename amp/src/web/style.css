@@ -273,6 +273,20 @@ nav button:hover {
   width: 100%;
   margin: 15px auto 28px;
 }
+/* Two rows of ten-rods need the stage width. A height cap shrinks the
+   cubes to dots and the place labels below 12 px. */
+.figure[data-kind="base-ten-pair"] {
+  height: auto;
+  /* No height cap but the labels' own (FigureTextCap.tsx): a wide stage
+     never draws the place labels above the figure type size. */
+  max-height: var(--figure-cap-height, none);
+  min-height: 0;
+}
+.figure[data-kind="base-ten-pair"] .base-ten-label {
+  fill: var(--color-figure-ink);
+  font-size: 18px;
+  font-weight: 600;
+}
 .answer-row {
   display: flex;
   align-items: stretch;
@@ -302,14 +316,19 @@ nav button:hover {
   color: var(--color-on-surface);
   text-decoration: underline;
 }
+/* The shared secondary button (ui/Controls.module.css), for the legacy
+   screens' `.secondary` class: one look everywhere (tokens.css
+   --button-secondary-*). */
 .secondary {
-  border: 1px solid var(--color-border);
-  background: transparent;
-  color: var(--color-primary);
+  border: 1px solid var(--button-secondary-edge);
+  background: var(--button-secondary);
+  color: var(--button-on-secondary);
   font-size: 13px;
 }
-.secondary:hover {
-  background: var(--color-success);
+.secondary:hover:not(:disabled) {
+  border-color: var(--button-secondary-edge-hover);
+  background: var(--button-secondary-hover);
+  filter: none;
 }
 .companion {
   padding: 28px;
@@ -379,10 +398,15 @@ nav button:hover {
   font-size: 14px;
   flex: 1;
 }
-.lesson-reader {
-  padding: 44px;
-  max-width: 800px;
-  margin: 32px auto;
+/* A lesson is text on the page, not a card (docs/design/ia.md). */
+.lesson-reader,
+.lesson-reader.card {
+  padding: 0;
+  max-width: 720px;
+  margin: var(--space-4) 0 var(--space-6);
+  border: 0;
+  border-radius: 0;
+  background: none;
 }
 .lesson-reader p {
   max-width: 65ch;
@@ -546,9 +570,6 @@ footer {
   }
   .library-grid {
     grid-template-columns: 1fr;
-  }
-  .lesson-reader {
-    padding: 24px;
   }
   .progress-card {
     align-items: flex-start;

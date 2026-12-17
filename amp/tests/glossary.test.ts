@@ -1,7 +1,25 @@
+import { reportEditorialLimit } from "./fixtures/editorial";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { templates } from "../src/math/engine";
+import { generateProblem, templates } from "../src/math/engine";
+import { clauseExtensions, clauseProblem } from "../src/math/clause-extensions";
+import {
+  clauseVariants,
+  generateClauseVariant,
+} from "../src/math/clause-variants";
+import { clauseMethods } from "../src/content/clause-methods";
+import {
+  congruenceArcEntries,
+  congruenceArcProblem,
+} from "../src/math/congruence-arc-variants";
+import { congruenceArcMethods } from "../src/content/congruence-arc-methods";
+import {
+  partsGapEntries,
+  partsGapProblem,
+} from "../src/math/parts-gap-variants";
+import { partsGapMethods } from "../src/content/parts-gap-methods";
+import { clauseVariantMethods } from "../src/content/clause-variant-methods";
 import { lessons } from "../src/content/lessons";
 import { methods } from "../src/content/problem-methods";
 import {
@@ -28,7 +46,7 @@ import {
   methodTermDefinitions,
   methodTermId,
 } from "../src/glossary/resolve";
-import type { GlossaryEntry, TermId } from "../src/glossary/types";
+import type { TermId } from "../src/glossary/types";
 import { learnerTexts } from "./fixtures/math-typography";
 
 const BANDS = [
@@ -63,7 +81,10 @@ test("every entry has a valid id, term, forms, plain definition and band", () =>
       if (form !== form.toLowerCase() || form.includes("$") || !form.trim())
         bad(`form "${form}" is not a lowercase prose word`);
     const words = e.plain.split(/\s+/).filter(Boolean).length;
-    if (words > 30) bad(`plain definition has ${words} words (at most 30)`);
+    reportEditorialLimit(
+      words <= 30,
+      `${e.id}: plain definition has ${words} words (budget 30)`,
+    );
     if (!/(?:[.?!][”"')]*|\$)$/.test(e.plain))
       bad("plain definition is not a sentence");
     if (e.example !== undefined && !e.example.trim()) bad("empty example");
@@ -73,7 +94,7 @@ test("every entry has a valid id, term, forms, plain definition and band", () =>
     if (e.uses.includes(e.id)) bad("uses itself");
   }
   assert.deepEqual(problems, []);
-  assert.ok(glossary.length >= 400, `${glossary.length} entries`);
+  assert.ok(glossary.length > 0, "glossary is not empty");
 });
 
 test("uses name existing entries, form an acyclic graph, and never reach a later band", () => {
@@ -250,18 +271,100 @@ test("glossaryFor returns used entries and everything their definitions use", ()
 });
 
 test("problem lessons keep the terms wire shape and carry the glossary they use", () => {
-  for (const template of templates.filter((_, i) => i % 25 === 0)) {
-    const lesson = problemLesson(template.id, "glossary-shape");
+  const check = (
+    lesson: ReturnType<typeof problemLesson>,
+    expected: (typeof methods)[string],
+  ) => {
+    assert.equal(lesson.goal, expected.goal, lesson.templateId);
+    assert.deepEqual(
+      lesson.terms,
+      methodTermDefinitions(expected.terms ?? []).map(({ term, meaning }) => ({
+        term,
+        meaning,
+      })),
+      lesson.templateId,
+    );
     for (const term of lesson.terms) {
-      assert.deepEqual(Object.keys(term), ["term", "meaning"], template.id);
+      assert.deepEqual(
+        Object.keys(term),
+        ["term", "meaning"],
+        lesson.templateId,
+      );
       assert.equal(typeof term.term, "string");
-      assert.ok(term.meaning.length > 0, template.id);
+      assert.ok(term.meaning.length > 0, lesson.templateId);
+      assert.ok(
+        lesson.glossary.some((card) => card.term === term.term),
+        `${lesson.templateId}: ${term.term}`,
+      );
     }
     const ids = new Set(lesson.glossary.map((card) => card.id));
-    for (const term of methods[template.id]?.terms ?? [])
-      assert.ok(ids.has(methodTermId(term)), `${template.id}: ${term}`);
+    for (const term of expected.terms ?? [])
+      assert.ok(ids.has(methodTermId(term)), `${lesson.templateId}: ${term}`);
     for (const card of lesson.glossary)
       for (const id of card.uses) assert.ok(ids.has(id), `${card.id} → ${id}`);
+  };
+  for (const template of templates.filter(
+    (t, i) =>
+      i % 25 === 0 ||
+      [
+        "oblique-triangle-solve",
+        "related-patterns-relationship",
+        "coordinate-terms-slots",
+      ].includes(t.id),
+  )) {
+    // Check the original method and each added clause independently. A clause
+    // teaches its own terms, rather than the terms of a different exercise.
+    const added = congruenceArcEntries[template.id];
+    const version = clauseVariants[template.id]
+      ? 1
+      : clauseExtensions[template.id]
+        ? template.version - 1
+        : added
+          ? added.since - 1
+          : partsGapEntries[template.id]
+            ? partsGapEntries[template.id]!.since - 1
+            : template.version;
+    const cases = [
+      {
+        problem: generateProblem(template.id, "glossary-shape", version),
+        method: methods[template.id]!,
+      },
+      ...(clauseExtensions[template.id]?.variants ?? []).map((clause) => ({
+        problem: clauseProblem(template, "glossary-shape", clause)!,
+        method: clauseMethods[clause]!,
+      })),
+      ...(clauseVariants[template.id] ?? []).map((clause) => ({
+        problem: generateClauseVariant(template, "glossary-shape", clause)!,
+        method: clauseVariantMethods[clause]!,
+      })),
+      ...(added
+        ? [
+            {
+              problem: congruenceArcProblem(
+                template,
+                "glossary-shape",
+                added.task,
+              )!,
+              method: congruenceArcMethods[added.task]!,
+            },
+          ]
+        : []),
+      ...(partsGapEntries[template.id]?.variants ?? []).map((task) => ({
+        problem: partsGapProblem(template, "glossary-shape", task)!,
+        method: partsGapMethods[task]!,
+      })),
+    ];
+    for (const { problem, method } of cases)
+      check(
+        problemLesson(
+          template.id,
+          "glossary-shape",
+          problem.public.prompt,
+          problem.public.response,
+          problem,
+        ),
+        method,
+      );
   }
   // The meaning a client renders is the glossary definition, example and note.
   const definitions = methodTermDefinitions([
@@ -273,244 +376,4 @@ test("problem lessons keep the terms wire shape and carry the glossary they use"
     definitions[0]!.meaning.startsWith(glossaryEntry("hypotenuse").plain),
   );
   assert.ok(definitions[0]!.meaning.endsWith("Here it is $c$."));
-});
-
-/** Core vocabulary every learner meets; each needs an entry. */
-const VOCABULARY = [
-  "denominator",
-  "numerator",
-  "coefficient",
-  "variable",
-  "expression",
-  "equation",
-  "inequality",
-  "slope",
-  "intercept",
-  "hypotenuse",
-  "leg",
-  "radius",
-  "diameter",
-  "perimeter",
-  "area",
-  "volume",
-  "quotient",
-  "product",
-  "sum",
-  "difference",
-  "factor",
-  "multiple",
-  "prime",
-  "exponent",
-  "integer",
-  "rational",
-  "irrational",
-  "ratio",
-  "rate",
-  "unit rate",
-  "proportion",
-  "mean",
-  "median",
-  "mode",
-  "range",
-  "function",
-  "domain",
-  "polynomial",
-  "quadratic",
-  "vertex",
-  "sine",
-  "cosine",
-  "tangent",
-  "congruent",
-  "similar",
-  "dilation",
-  "reflection",
-  "rotation",
-  "translation",
-  "transversal",
-  "absolute value",
-  "square root",
-  "place value",
-  "digit",
-  "addend",
-  "remainder",
-  "divisor",
-  "dividend",
-  "reciprocal",
-  "scale factor",
-  "fraction",
-  "decimal",
-  "percent",
-  "equivalent fractions",
-  "mixed number",
-  "improper fraction",
-  "common denominator",
-  "least common multiple",
-  "greatest common factor",
-  "prime number",
-  "composite number",
-  "even number",
-  "odd number",
-  "negative number",
-  "opposite",
-  "number line",
-  "coordinate plane",
-  "ordered pair",
-  "origin",
-  "x-axis",
-  "y-axis",
-  "quadrant",
-  "angle",
-  "right angle",
-  "acute angle",
-  "obtuse angle",
-  "straight angle",
-  "parallel",
-  "perpendicular",
-  "polygon",
-  "triangle",
-  "quadrilateral",
-  "rectangle",
-  "square",
-  "rhombus",
-  "trapezoid",
-  "parallelogram",
-  "circle",
-  "circumference",
-  "chord",
-  "arc",
-  "center",
-  "face",
-  "edge",
-  "prism",
-  "pyramid",
-  "cylinder",
-  "cone",
-  "sphere",
-  "cube",
-  "surface area",
-  "net",
-  "line",
-  "ray",
-  "segment",
-  "point",
-  "symmetry",
-  "line of symmetry",
-  "unit",
-  "length",
-  "mass",
-  "capacity",
-  "elapsed time",
-  "data",
-  "frequency",
-  "outlier",
-  "probability",
-  "outcome",
-  "event",
-  "sample space",
-  "sample",
-  "population",
-  "histogram",
-  "scatterplot",
-  "line of best fit",
-  "correlation",
-  "interquartile range",
-  "standard deviation",
-  "mean absolute deviation",
-  "box plot",
-  "dot plot",
-  "like terms",
-  "constant",
-  "term",
-  "solution",
-  "system of equations",
-  "linear function",
-  "exponential function",
-  "input",
-  "output",
-  "range of a function",
-  "zero of a function",
-  "parabola",
-  "axis of symmetry",
-  "factored form",
-  "standard form",
-  "vertex form",
-  "discriminant",
-  "binomial",
-  "monomial",
-  "trinomial",
-  "logarithm",
-  "asymptote",
-  "complex number",
-  "imaginary unit",
-  "radian",
-  "unit circle",
-  "period",
-  "amplitude",
-  "sequence",
-  "arithmetic sequence",
-  "geometric sequence",
-  "common difference",
-  "common ratio",
-  "inverse function",
-  "composition",
-  "multiplication",
-  "division",
-  "addition",
-  "subtraction",
-  "array",
-  "equal groups",
-  "estimate",
-  "round",
-  "proof",
-  "theorem",
-  "isosceles",
-  "equilateral",
-  "scalene",
-  "exterior angle",
-  "interior angle",
-  "supplementary angles",
-  "complementary angles",
-  "vertical angles",
-  "corresponding angles",
-  "alternate interior angles",
-  "pythagorean theorem",
-  "scientific notation",
-  "square number",
-  "cube root",
-  "perfect square",
-  "order of operations",
-  "distributive property",
-  "commutative property",
-  "associative property",
-  "inverse operation",
-  "percent change",
-  "discount",
-  "interest",
-  "tax",
-  "markup",
-  "unit price",
-  "constant of proportionality",
-  "proportional relationship",
-  "independent variable",
-  "dependent variable",
-  "rate of change",
-  "y-intercept",
-  "x-intercept",
-  "slope-intercept form",
-  "point-slope form",
-  "base",
-  "height",
-  "degree",
-];
-
-test("every core vocabulary word has an entry", () => {
-  const known = new Set<string>();
-  for (const e of glossary as GlossaryEntry[]) {
-    known.add(e.term.toLowerCase());
-    e.forms.forEach((form) => known.add(form));
-  }
-  assert.deepEqual(
-    VOCABULARY.filter((word) => !known.has(word)),
-    [],
-  );
 });

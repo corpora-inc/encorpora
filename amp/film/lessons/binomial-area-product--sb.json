@@ -1,0 +1,4334 @@
+{
+  "id": "binomial-area-product--sb",
+  "title": "Terms, factors, and the same quantity",
+  "skill": "expression-structure",
+  "teaches": [
+    "structure-meaning",
+    "structure-rewrite"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.7,
+          -1.5,
+          12.5,
+          8.7
+        ],
+        "points": {
+          "sq0": [
+            0,
+            0
+          ],
+          "sq1": [
+            4.4,
+            0
+          ],
+          "sq2": [
+            4.4,
+            4.4
+          ],
+          "sq3": [
+            0,
+            4.4
+          ],
+          "s00": [
+            5,
+            0
+          ],
+          "s01": [
+            6,
+            0
+          ],
+          "s02": [
+            6,
+            4.4
+          ],
+          "s03": [
+            5,
+            4.4
+          ],
+          "s10": [
+            6.25,
+            0
+          ],
+          "s11": [
+            7.25,
+            0
+          ],
+          "s12": [
+            7.25,
+            4.4
+          ],
+          "s13": [
+            6.25,
+            4.4
+          ],
+          "s20": [
+            7.5,
+            0
+          ],
+          "s21": [
+            8.5,
+            0
+          ],
+          "s22": [
+            8.5,
+            4.4
+          ],
+          "s23": [
+            7.5,
+            4.4
+          ],
+          "s30": [
+            8.75,
+            0
+          ],
+          "s31": [
+            9.75,
+            0
+          ],
+          "s32": [
+            9.75,
+            4.4
+          ],
+          "s33": [
+            8.75,
+            4.4
+          ],
+          "s40": [
+            10,
+            0
+          ],
+          "s41": [
+            11,
+            0
+          ],
+          "s42": [
+            11,
+            4.4
+          ],
+          "s43": [
+            10,
+            4.4
+          ],
+          "u00": [
+            7.4,
+            5.9
+          ],
+          "u01": [
+            8.4,
+            5.9
+          ],
+          "u02": [
+            8.4,
+            6.9
+          ],
+          "u03": [
+            7.4,
+            6.9
+          ],
+          "u10": [
+            8.8,
+            5.9
+          ],
+          "u11": [
+            9.8,
+            5.9
+          ],
+          "u12": [
+            9.8,
+            6.9
+          ],
+          "u13": [
+            8.8,
+            6.9
+          ],
+          "u20": [
+            10.2,
+            5.9
+          ],
+          "u21": [
+            11.2,
+            5.9
+          ],
+          "u22": [
+            11.2,
+            6.9
+          ],
+          "u23": [
+            10.2,
+            6.9
+          ],
+          "u30": [
+            7.4,
+            7.3
+          ],
+          "u31": [
+            8.4,
+            7.3
+          ],
+          "u32": [
+            8.4,
+            8.3
+          ],
+          "u33": [
+            7.4,
+            8.3
+          ],
+          "u40": [
+            8.8,
+            7.3
+          ],
+          "u41": [
+            9.8,
+            7.3
+          ],
+          "u42": [
+            9.8,
+            8.3
+          ],
+          "u43": [
+            8.8,
+            8.3
+          ],
+          "u50": [
+            10.2,
+            7.3
+          ],
+          "u51": [
+            11.2,
+            7.3
+          ],
+          "u52": [
+            11.2,
+            8.3
+          ],
+          "u53": [
+            10.2,
+            8.3
+          ],
+          "sqC": [
+            2.2,
+            2.2
+          ],
+          "PT1": [
+            5.2,
+            5.2
+          ],
+          "PT2": [
+            6.9,
+            6.9
+          ],
+          "o": [
+            0,
+            0
+          ],
+          "xR": [
+            4.4,
+            0
+          ],
+          "xT": [
+            0,
+            4.4
+          ],
+          "s4b0": [
+            10,
+            0
+          ],
+          "s4b1": [
+            11,
+            0
+          ],
+          "s4t1": [
+            11,
+            4.4
+          ],
+          "c4a": [
+            4.4,
+            5.4
+          ],
+          "c4b": [
+            8.4,
+            5.4
+          ],
+          "c4c": [
+            8.4,
+            4.4
+          ],
+          "c3a": [
+            4.4,
+            6.4
+          ],
+          "c3b": [
+            7.4,
+            6.4
+          ],
+          "c3c": [
+            7.4,
+            4.4
+          ],
+          "wR": [
+            7.4,
+            0
+          ],
+          "wT": [
+            0,
+            6.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "square",
+            "poly": [
+              "sq0",
+              "sq1",
+              "sq2",
+              "sq3"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "s0",
+            "poly": [
+              "s00",
+              "s01",
+              "s02",
+              "s03"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "s1",
+            "poly": [
+              "s10",
+              "s11",
+              "s12",
+              "s13"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "s2",
+            "poly": [
+              "s20",
+              "s21",
+              "s22",
+              "s23"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "s3",
+            "poly": [
+              "s30",
+              "s31",
+              "s32",
+              "s33"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "s4",
+            "poly": [
+              "s40",
+              "s41",
+              "s42",
+              "s43"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "u0",
+            "poly": [
+              "u00",
+              "u01",
+              "u02",
+              "u03"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "u1",
+            "poly": [
+              "u10",
+              "u11",
+              "u12",
+              "u13"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "u2",
+            "poly": [
+              "u20",
+              "u21",
+              "u22",
+              "u23"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "u3",
+            "poly": [
+              "u30",
+              "u31",
+              "u32",
+              "u33"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "u4",
+            "poly": [
+              "u40",
+              "u41",
+              "u42",
+              "u43"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "u5",
+            "poly": [
+              "u50",
+              "u51",
+              "u52",
+              "u53"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "squareX",
+            "dim": [
+              "o",
+              "xR"
+            ],
+            "tex": "x",
+            "side": "s",
+            "start": true
+          },
+          {
+            "id": "squareY",
+            "dim": [
+              "o",
+              "xT"
+            ],
+            "tex": "x",
+            "side": "w",
+            "start": true
+          },
+          {
+            "id": "stripOne",
+            "dim": [
+              "s4b0",
+              "s4b1"
+            ],
+            "tex": "1",
+            "side": "s",
+            "start": true
+          },
+          {
+            "id": "stripX",
+            "dim": [
+              "s4b1",
+              "s4t1"
+            ],
+            "tex": "x",
+            "side": "e",
+            "start": true
+          },
+          {
+            "id": "sqArea",
+            "label": "x^2",
+            "at": "sqC",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "trialW",
+            "dim": [
+              "c4a",
+              "c4b"
+            ],
+            "tex": "4",
+            "side": "n"
+          },
+          {
+            "id": "trialH",
+            "dim": [
+              "c4c",
+              "c4b"
+            ],
+            "tex": "1",
+            "side": "e"
+          },
+          {
+            "id": "cornerW",
+            "dim": [
+              "c3a",
+              "c3b"
+            ],
+            "tex": "3",
+            "side": "n"
+          },
+          {
+            "id": "cornerH",
+            "dim": [
+              "c3c",
+              "c3b"
+            ],
+            "tex": "2",
+            "side": "e"
+          },
+          {
+            "id": "wholeW",
+            "dim": [
+              "o",
+              "wR"
+            ],
+            "tex": "x+3",
+            "side": "s"
+          },
+          {
+            "id": "wholeH",
+            "dim": [
+              "o",
+              "wT"
+            ],
+            "tex": "x+2",
+            "side": "w"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Let *x* be any positive length. This square is *x* by *x*, so its area is *x* squared.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "squareX",
+                "squareY"
+              ],
+              "at": "Let",
+              "until": "area"
+            },
+            {
+              "do": "highlight",
+              "target": "square",
+              "at": "area"
+            },
+            {
+              "do": "write",
+              "tex": "x\\cdot x=x^2",
+              "at": "area"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each strip is *x* long and one wide, so its area is *x*. Five strips and six unit squares: the total area is *x* squared plus five *x* plus six.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "stripOne",
+                "stripX"
+              ],
+              "at": "strip",
+              "until": "area"
+            },
+            {
+              "do": "highlight",
+              "target": "s4",
+              "at": "area",
+              "until": "Five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s0",
+                "s1",
+                "s2",
+                "s3",
+                "s4"
+              ],
+              "at": "five",
+              "until": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u0",
+                "u1",
+                "u2",
+                "u3",
+                "u4",
+                "u5"
+              ],
+              "at": "six",
+              "until": "total"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+5x+6",
+              "at": "total"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The parts added are the terms: *x* squared, five *x*, and six. Five, the number multiplying *x*, is its coefficient. Six has no *x*: it is the constant term.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\underbrace{x^2}_{\\text{term}}+\\underbrace{5x}_{\\text{term}}+\\underbrace{6}_{\\text{term}}",
+              "at": "terms"
+            },
+            {
+              "do": "highlight",
+              "target": "square",
+              "at": "squared",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s0",
+                "s1",
+                "s2",
+                "s3",
+                "s4"
+              ],
+              "at": "five",
+              "until": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u0",
+                "u1",
+                "u2",
+                "u3",
+                "u4",
+                "u5"
+              ],
+              "at": "six",
+              "until": "Five",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u0",
+                "u1",
+                "u2",
+                "u3",
+                "u4",
+                "u5"
+              ],
+              "at": "constant"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{coefficient: }5",
+              "fresh": true,
+              "at": "Five",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{constant: }6",
+              "fresh": true,
+              "at": "Six",
+              "nth": 2
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Can all these pieces fit together into one rectangle?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2+5x+6"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "square",
+                "s0",
+                "s1",
+                "s2",
+                "s3",
+                "s4",
+                "u0",
+                "u1",
+                "u2",
+                "u3",
+                "u4",
+                "u5"
+              ],
+              "at": "pieces"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try one strip on top of the square, and four along its side.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "stripOne",
+                "stripX"
+              ],
+              "at": "Try"
+            },
+            {
+              "do": "turn",
+              "target": "s0",
+              "about": "PT1",
+              "deg": -90,
+              "at": "one",
+              "dur": 1.6
+            },
+            {
+              "do": "slide",
+              "target": "s1",
+              "by": [
+                -1.85,
+                0
+              ],
+              "at": "four",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "s2",
+              "by": [
+                -2.1,
+                0
+              ],
+              "at": "four",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "s3",
+              "by": [
+                -2.35,
+                0
+              ],
+              "at": "four",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "s4",
+              "by": [
+                -2.6,
+                0
+              ],
+              "at": "four",
+              "dur": 1.8
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then the corner is four wide and one tall. It holds only four unit squares, so two are left over.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "trialW",
+                "trialH"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "1+4=5,\\quad 1\\cdot4=4",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u4",
+                "u5"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "slide",
+              "target": "u0",
+              "by": [
+                -3,
+                -1.5
+              ],
+              "at": "holds",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "u1",
+              "by": [
+                -3.4,
+                -1.5
+              ],
+              "at": "holds",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "u2",
+              "by": [
+                -3.8,
+                -1.5
+              ],
+              "at": "holds",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "u3",
+              "by": [
+                0,
+                -2.9
+              ],
+              "at": "holds",
+              "dur": 2
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Move one strip from the side to the top: two strips on top, three along the side.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "trialW",
+                "trialH"
+              ]
+            },
+            {
+              "do": "slide",
+              "target": "u3",
+              "by": [
+                0.2,
+                2.8
+              ],
+              "at": "Move",
+              "dur": 1.2
+            },
+            {
+              "do": "turn",
+              "target": "s4",
+              "about": "PT2",
+              "deg": -90,
+              "at": "strip",
+              "dur": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s0",
+                "s4"
+              ],
+              "at": "two",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "s2",
+                "s3"
+              ],
+              "at": "three"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the corner is three wide and two tall: six places, and all six unit squares fit. Two and three add to five, and multiply to six.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "cornerW",
+                "cornerH"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "2+3=5,\\quad 2\\cdot3=6",
+              "at": "three",
+              "fresh": true
+            },
+            {
+              "do": "slide",
+              "target": "u3",
+              "by": [
+                -1.2,
+                -1.8
+              ],
+              "at": "six",
+              "dur": 2.2
+            },
+            {
+              "do": "slide",
+              "target": "u4",
+              "by": [
+                -3.4,
+                -1.9
+              ],
+              "at": "six",
+              "dur": 2.2
+            },
+            {
+              "do": "slide",
+              "target": "u5",
+              "by": [
+                -5.8,
+                -1.9
+              ],
+              "at": "six",
+              "dur": 2.2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s0",
+                "s1",
+                "s2",
+                "s3",
+                "s4"
+              ],
+              "at": "add",
+              "until": "multiply"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u0",
+                "u1",
+                "u2",
+                "u3",
+                "u4",
+                "u5"
+              ],
+              "at": "multiply"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the rectangle is *x* plus three wide and *x* plus two tall, and its area is their product. Writing a sum as a product is called factoring.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "squareX",
+                "squareY",
+                "cornerW",
+                "cornerH"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "wholeW",
+              "at": "wide"
+            },
+            {
+              "do": "show",
+              "target": "wholeH",
+              "at": "tall"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+5x+6"
+            },
+            {
+              "do": "write",
+              "tex": "=(x+2)(x+3)",
+              "at": "product"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wholeW",
+                "wholeH"
+              ],
+              "at": "factoring"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -1.5,
+          9.1,
+          8
+        ],
+        "points": {
+          "g00": [
+            0,
+            0
+          ],
+          "gX0": [
+            4.4,
+            0
+          ],
+          "g30": [
+            7.4,
+            0
+          ],
+          "g0X": [
+            0,
+            4.4
+          ],
+          "gXX": [
+            4.4,
+            4.4
+          ],
+          "g3X": [
+            7.4,
+            4.4
+          ],
+          "g02": [
+            0,
+            6.4
+          ],
+          "gX2": [
+            4.4,
+            6.4
+          ],
+          "g32": [
+            7.4,
+            6.4
+          ],
+          "sqLP": [
+            2.2,
+            2.2
+          ],
+          "topLP": [
+            2.2,
+            5.4
+          ],
+          "sideLP": [
+            5.9,
+            2.2
+          ],
+          "cornerLP": [
+            5.9,
+            5.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "square",
+            "poly": [
+              "g00",
+              "gX0",
+              "gXX",
+              "g0X"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "side",
+            "poly": [
+              "gX0",
+              "g30",
+              "g3X",
+              "gXX"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "top",
+            "poly": [
+              "g0X",
+              "gXX",
+              "gX2",
+              "g02"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "corner",
+            "poly": [
+              "gXX",
+              "g3X",
+              "g32",
+              "gX2"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "squareL",
+            "label": "x^2",
+            "at": "sqLP",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "topL",
+            "label": "2x",
+            "at": "topLP",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "sideL",
+            "label": "3x",
+            "at": "sideLP",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "cornerL",
+            "label": "6",
+            "at": "cornerLP",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "wide",
+            "dim": [
+              "g00",
+              "g30"
+            ],
+            "tex": "x+3",
+            "side": "s",
+            "start": true
+          },
+          {
+            "id": "tall",
+            "dim": [
+              "g00",
+              "g02"
+            ],
+            "tex": "x+2",
+            "side": "w",
+            "start": true
+          },
+          {
+            "id": "xWide",
+            "dim": [
+              "g02",
+              "gX2"
+            ],
+            "tex": "x",
+            "side": "n",
+            "start": true
+          },
+          {
+            "id": "three",
+            "dim": [
+              "gX2",
+              "g32"
+            ],
+            "tex": "3",
+            "side": "n",
+            "start": true
+          },
+          {
+            "id": "xHigh",
+            "dim": [
+              "g30",
+              "g3X"
+            ],
+            "tex": "x",
+            "side": "e",
+            "start": true
+          },
+          {
+            "id": "two",
+            "dim": [
+              "g3X",
+              "g32"
+            ],
+            "tex": "2",
+            "side": "e",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Why are they equal? Split the height into *x* and two. Then *x* plus two, times *x* plus three, is *x* times the quantity *x* plus three, plus two times the quantity *x* plus three.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x+2)(x+3)"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "xHigh",
+                "two"
+              ],
+              "at": "Split",
+              "until": "Then"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "square",
+                "side"
+              ],
+              "at": "times",
+              "nth": 2,
+              "until": "plus",
+              "untilNth": 4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "corner"
+              ],
+              "at": "two",
+              "nth": 3
+            },
+            {
+              "do": "write",
+              "tex": "=x(x+3)+2(x+3)",
+              "fresh": true,
+              "at": "quantity",
+              "nth": 2
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is the distributive property. *x* times *x* is *x* squared: the square. *x* times three is three *x*: the side piece.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "square",
+              "at": "times",
+              "until": "times",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": "squareL",
+              "at": "squared"
+            },
+            {
+              "do": "highlight",
+              "target": "side",
+              "at": "times",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "sideL",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "=\\cb{x^2}+\\cw{3x}+2(x+3)",
+              "at": "three",
+              "nth": 2,
+              "fresh": true
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two times *x* is two *x*: the top piece. Two times three is six: the corner.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "top",
+              "until": "times",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": "topL",
+              "at": "top"
+            },
+            {
+              "do": "highlight",
+              "target": "corner",
+              "at": "times",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "cornerL",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "=\\cb{x^2}+\\cw{3x}+\\cw{2x}+\\cg{6}",
+              "at": "six",
+              "fresh": true
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three *x* and two *x* are like terms: the same variable, raised to the same power. Together they make five *x*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sideL",
+                "topL"
+              ],
+              "at": "Three",
+              "until": "Together"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "side",
+                "top"
+              ],
+              "at": "Together"
+            },
+            {
+              "do": "write",
+              "tex": "=x^2+5x+6",
+              "at": "five"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The distributive property shows the two forms are equal for every *x*. As a check, try *x* equals one: one plus five plus six is twelve, and three times four is twelve.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "check"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{check at }x=1\\text{:}",
+              "fresh": true,
+              "at": "check"
+            },
+            {
+              "do": "write",
+              "tex": "1^2+5(1)+6=12",
+              "fresh": true,
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "(1+2)(1+3)=3\\cdot4=12",
+              "fresh": true,
+              "at": "three"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Expressions equal for every *x* are equivalent. In the product, *x* plus two and *x* plus three are the factors: the quantities multiplied.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "equivalent"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{equivalent: equal for every }x",
+              "fresh": true,
+              "at": "equivalent"
+            },
+            {
+              "do": "write",
+              "tex": "\\underbrace{(x+2)}_{\\text{factor}}\\underbrace{(x+3)}_{\\text{factor}}",
+              "fresh": true,
+              "at": "product"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tall",
+                "wide"
+              ],
+              "at": "factors"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each factor has two terms, so each is a binomial.",
+          "do": [
+            {
+              "do": "term",
+              "word": "binomial",
+              "meaning": "an expression with two terms, such as $x+2$.",
+              "at": "binomial"
+            }
+          ],
+          "pause": 2.69
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.5,
+          -0.6,
+          9.5,
+          6.6
+        ],
+        "points": {
+          "T": [
+            0,
+            6
+          ],
+          "tF": [
+            2.92,
+            3.88
+          ],
+          "tO": [
+            5.92,
+            3.88
+          ],
+          "tI": [
+            2.92,
+            2.18
+          ],
+          "tL": [
+            5.92,
+            2.18
+          ]
+        },
+        "parts": [
+          {
+            "id": "products",
+            "table": true,
+            "at": "T",
+            "corner": "$\\times$",
+            "head": [
+              "$x$",
+              "$-4$"
+            ],
+            "rows": [
+              {
+                "label": "$2x$",
+                "cells": [
+                  "$2x^2$",
+                  "$-8x$"
+                ]
+              },
+              {
+                "label": "$-2$",
+                "cells": [
+                  "$-2x$",
+                  "$+8$"
+                ]
+              }
+            ],
+            "cell": [
+              3,
+              1.7
+            ],
+            "labelW": 2.5,
+            "size": "l"
+          },
+          {
+            "id": "foilF",
+            "label": "\\text{F}",
+            "at": "tF",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "foilO",
+            "label": "\\text{O}",
+            "at": "tO",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "foilI",
+            "label": "\\text{I}",
+            "at": "tI",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "foilL",
+            "label": "\\text{L}",
+            "at": "tL",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now expand the quantity two *x* minus two, times the quantity *x* minus four: multiply it out into a sum.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(2x-2)(x-4)"
+            },
+            {
+              "do": "show",
+              "target": [
+                "products.cell.1.0",
+                "products.cell.2.0"
+              ],
+              "at": "quantity"
+            },
+            {
+              "do": "show",
+              "target": "products.row.0",
+              "at": "quantity",
+              "nth": 2
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "A side of negative four cannot be drawn, so a table keeps track of the four products. Keep each sign with its term.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "products.cell.0.2",
+              "at": "negative",
+              "until": "table"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "products.cell.1.0",
+                "products.cell.2.0",
+                "products.row.0"
+              ],
+              "at": "table",
+              "until": "Keep"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "products.cell.2.0",
+                "products.cell.0.2"
+              ],
+              "at": "sign"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two *x* times *x* is two *x* squared. Two *x* times negative four is negative eight *x*.",
+          "do": [
+            {
+              "do": "show",
+              "target": "products.cell.1.1",
+              "at": "squared"
+            },
+            {
+              "do": "show",
+              "target": "products.cell.1.2",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "2x(x-4)=2x^2-8x",
+              "fresh": true,
+              "at": "eight"
+            }
+          ],
+          "pause": 0.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative two times *x* is negative two *x*. Negative two times negative four is positive eight.",
+          "do": [
+            {
+              "do": "show",
+              "target": "products.cell.2.1",
+              "at": "is"
+            },
+            {
+              "do": "show",
+              "target": "products.cell.2.2",
+              "at": "positive"
+            },
+            {
+              "do": "write",
+              "tex": "-2(x-4)=-2x+8",
+              "fresh": true,
+              "at": "eight"
+            }
+          ],
+          "pause": 2.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "FOIL is a way to remember the four products: the First terms, the Outer terms at the two ends, the Inner terms in the middle, and the Last terms.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "FOIL"
+            },
+            {
+              "do": "write",
+              "tex": "\\underbrace{2x^2}_{\\text{F}}\\;\\;\\underbrace{-8x}_{\\text{O}}\\;\\;\\underbrace{-2x}_{\\text{I}}\\;\\;\\underbrace{+8}_{\\text{L}}",
+              "fresh": true,
+              "at": "FOIL"
+            },
+            {
+              "do": "show",
+              "target": "foilF",
+              "at": "First"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "products.cell.1.0",
+                "products.cell.0.1",
+                "products.cell.1.1"
+              ],
+              "at": "First",
+              "until": "Outer"
+            },
+            {
+              "do": "show",
+              "target": "foilO",
+              "at": "Outer"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "products.cell.1.0",
+                "products.cell.0.2",
+                "products.cell.1.2"
+              ],
+              "at": "Outer",
+              "until": "Inner"
+            },
+            {
+              "do": "show",
+              "target": "foilI",
+              "at": "Inner"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "products.cell.2.0",
+                "products.cell.0.1",
+                "products.cell.2.1"
+              ],
+              "at": "Inner",
+              "until": "Last"
+            },
+            {
+              "do": "show",
+              "target": "foilL",
+              "at": "Last"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "products.cell.2.0",
+                "products.cell.0.2",
+                "products.cell.2.2"
+              ],
+              "at": "Last"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add the four products. The outer and inner products are like terms: negative eight *x* plus negative two *x* is negative ten *x*. So the product is two *x* squared minus ten *x* plus eight.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "products.cell.1.2",
+                "products.cell.2.1",
+                "foilO",
+                "foilI"
+              ],
+              "at": "outer",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "-8x-2x=-10x",
+              "fresh": true,
+              "at": "ten"
+            },
+            {
+              "do": "answer",
+              "tex": "2x^2-10x+8",
+              "at": "So"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -1.5,
+          12,
+          12
+        ],
+        "points": {
+          "big0": [
+            0,
+            0
+          ],
+          "big1": [
+            10,
+            0
+          ],
+          "big2": [
+            10,
+            10
+          ],
+          "big3": [
+            0,
+            10
+          ],
+          "vertical0": [
+            7,
+            0
+          ],
+          "vertical1": [
+            10,
+            0
+          ],
+          "vertical2": [
+            10,
+            10
+          ],
+          "vertical3": [
+            7,
+            10
+          ],
+          "horizontal0": [
+            0,
+            7
+          ],
+          "horizontal1": [
+            10,
+            7
+          ],
+          "horizontal2": [
+            10,
+            10
+          ],
+          "horizontal3": [
+            0,
+            10
+          ],
+          "overlap0": [
+            7,
+            7
+          ],
+          "overlap1": [
+            10,
+            7
+          ],
+          "overlap2": [
+            10,
+            10
+          ],
+          "overlap3": [
+            7,
+            10
+          ],
+          "survivor0": [
+            0,
+            0
+          ],
+          "survivor1": [
+            7,
+            0
+          ],
+          "survivor2": [
+            7,
+            7
+          ],
+          "survivor3": [
+            0,
+            7
+          ],
+          "sideP": [
+            0,
+            0
+          ],
+          "sideQ": [
+            10,
+            0
+          ],
+          "sideYP": [
+            0,
+            0
+          ],
+          "sideYQ": [
+            0,
+            10
+          ],
+          "widthP": [
+            7,
+            10
+          ],
+          "widthQ": [
+            10,
+            10
+          ],
+          "heightP": [
+            10,
+            7
+          ],
+          "heightQ": [
+            10,
+            10
+          ],
+          "newSideP": [
+            0,
+            0
+          ],
+          "newSideQ": [
+            7,
+            0
+          ],
+          "nineP": [
+            8.5,
+            8.5
+          ],
+          "newSideYP": [
+            0,
+            0
+          ],
+          "newSideYQ": [
+            0,
+            7
+          ]
+        },
+        "parts": [
+          {
+            "id": "big",
+            "poly": [
+              "big0",
+              "big1",
+              "big2",
+              "big3"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "vertical",
+            "poly": [
+              "vertical0",
+              "vertical1",
+              "vertical2",
+              "vertical3"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true
+          },
+          {
+            "id": "horizontal",
+            "poly": [
+              "horizontal0",
+              "horizontal1",
+              "horizontal2",
+              "horizontal3"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true
+          },
+          {
+            "id": "overlap",
+            "poly": [
+              "overlap0",
+              "overlap1",
+              "overlap2",
+              "overlap3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2
+          },
+          {
+            "id": "survivor",
+            "poly": [
+              "survivor0",
+              "survivor1",
+              "survivor2",
+              "survivor3"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 2
+          },
+          {
+            "id": "side",
+            "dim": [
+              "sideP",
+              "sideQ"
+            ],
+            "tex": "2x",
+            "side": "s",
+            "start": true
+          },
+          {
+            "id": "sideY",
+            "dim": [
+              "sideYP",
+              "sideYQ"
+            ],
+            "tex": "2x",
+            "side": "w",
+            "start": true
+          },
+          {
+            "id": "width",
+            "dim": [
+              "widthP",
+              "widthQ"
+            ],
+            "tex": "3",
+            "side": "n"
+          },
+          {
+            "id": "height",
+            "dim": [
+              "heightP",
+              "heightQ"
+            ],
+            "tex": "3",
+            "side": "e"
+          },
+          {
+            "id": "newSide",
+            "dim": [
+              "newSideP",
+              "newSideQ"
+            ],
+            "tex": "2x-3",
+            "side": "s"
+          },
+          {
+            "id": "nine",
+            "label": "9",
+            "at": "nineP",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "newSideY",
+            "dim": [
+              "newSideYP",
+              "newSideYQ"
+            ],
+            "tex": "2x-3",
+            "side": "w"
+          },
+          {
+            "id": "bigEdge",
+            "poly": [
+              "big0",
+              "big1",
+              "big2",
+              "big3"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 2
+          },
+          {
+            "id": "verticalEdge",
+            "poly": [
+              "vertical0",
+              "vertical1",
+              "vertical2",
+              "vertical3"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 2
+          },
+          {
+            "id": "horizontalEdge",
+            "poly": [
+              "horizontal0",
+              "horizontal1",
+              "horizontal2",
+              "horizontal3"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 2
+          },
+          {
+            "id": "overlapEdge",
+            "poly": [
+              "overlap0",
+              "overlap1",
+              "overlap2",
+              "overlap3"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 2
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Which binomial, squared, equals four *x* squared minus twelve *x* plus nine? Look at the end terms: four *x* squared is two *x*, squared, and nine is three squared.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "4x^2-12x+9"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "binomial",
+              "until": "four",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "big",
+                "side",
+                "sideY"
+              ],
+              "at": "four",
+              "nth": 2,
+              "until": "nine",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "4x^2=(2x)^2",
+              "at": "end"
+            },
+            {
+              "do": "write",
+              "tex": "9=3^2",
+              "fresh": true,
+              "at": "nine",
+              "nth": 2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start with a square of side two *x*, and cut off a strip three wide. Its area is two *x* times three: six *x*.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "vertical",
+                "width"
+              ],
+              "at": "cut"
+            },
+            {
+              "do": "highlight",
+              "target": "vertical",
+              "at": "area"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut a strip three wide off the top too: another six *x*.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "horizontal",
+                "height"
+              ],
+              "at": "Cut"
+            },
+            {
+              "do": "write",
+              "tex": "4x^2-6x-6x",
+              "fresh": true,
+              "at": "another"
+            },
+            {
+              "do": "highlight",
+              "target": "horizontal",
+              "at": "another"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "But the three-by-three corner was in both strips, so it was cut away twice. Add its nine back once.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "overlap",
+                "nine"
+              ],
+              "at": "corner"
+            },
+            {
+              "do": "highlight",
+              "target": "overlap",
+              "at": "twice"
+            },
+            {
+              "do": "clear",
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "4x^2-6x-6x+9",
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "=4x^2-12x+9",
+              "at": "once"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "What is left is a square with side two *x* minus three. So the expression equals two *x* minus three, squared.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "side",
+                "sideY"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "survivor",
+                "newSide",
+                "newSideY"
+              ],
+              "at": "left"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "newSide",
+                "newSideY"
+              ],
+              "at": "side",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "survivor",
+              "at": "equals"
+            },
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "answer",
+              "tex": "=(2x-3)^2",
+              "at": "equals"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiplying out shows why, for any *A* and *B*. *A* minus *B*, squared, is *A* minus *B*, times *A* minus *B*: *A* squared, minus *A* *B*, minus *A* *B*, plus *B* squared.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "(A-B)^2",
+              "fresh": true,
+              "at": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "=(A-B)(A-B)",
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "=A^2-AB-AB+B^2",
+              "at": "squared",
+              "nth": 2
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is *A* squared minus two *A* *B* plus *B* squared: square the first term, subtract twice the first times the second, and add the square of the second.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=A^2-2AB+B^2",
+              "at": "That"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bigEdge"
+              ],
+              "at": "square",
+              "dur": 0.01
+            },
+            {
+              "do": "highlight",
+              "target": "bigEdge",
+              "at": "square",
+              "until": "subtract"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "bigEdge"
+              ],
+              "at": "subtract",
+              "dur": 0.15
+            },
+            {
+              "do": "show",
+              "target": [
+                "verticalEdge",
+                "horizontalEdge"
+              ],
+              "at": "subtract",
+              "dur": 0.01
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "verticalEdge",
+                "horizontalEdge"
+              ],
+              "at": "subtract",
+              "until": "add"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "verticalEdge",
+                "horizontalEdge"
+              ],
+              "at": "add",
+              "dur": 0.15
+            },
+            {
+              "do": "show",
+              "target": [
+                "overlapEdge"
+              ],
+              "at": "add",
+              "dur": 0.01
+            },
+            {
+              "do": "highlight",
+              "target": "overlapEdge",
+              "at": "add"
+            }
+          ],
+          "pause": 1.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here *A* is two *x* and *B* is three. Check the middle term: two times two *x* times three is twelve *x*, and it is subtracted.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(A-B)^2=A^2-2AB+B^2",
+              "fresh": true,
+              "at": "Here"
+            },
+            {
+              "do": "write",
+              "tex": "A=2x,\\quad B=3",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "verticalEdge",
+                "horizontalEdge"
+              ],
+              "at": "middle"
+            },
+            {
+              "do": "write",
+              "tex": "2AB=2(2x)(3)=12x",
+              "fresh": true,
+              "at": "twelve"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "overlapEdge"
+              ],
+              "dur": 0.15
+            },
+            {
+              "do": "show",
+              "target": [
+                "verticalEdge",
+                "horizontalEdge"
+              ],
+              "at": "middle",
+              "dur": 0.01
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "*A* plus *B*, squared, multiplies out the same way, with plus two *A* *B* in the middle.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "(A+B)^2=A^2+2AB+B^2",
+              "fresh": true,
+              "at": "multiplies"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "verticalEdge",
+                "horizontalEdge"
+              ],
+              "dur": 0.15
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So when the end terms are *A* squared and *B* squared, and the middle term is two *A* *B* with either sign, that sign goes in the binomial: minus gives *A* minus *B*, squared; plus gives *A* plus *B*, squared.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{end terms: }A^2,\\ B^2",
+              "fresh": true,
+              "at": "end"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{middle term}=\\pm2AB",
+              "fresh": true,
+              "at": "middle"
+            },
+            {
+              "do": "write",
+              "tex": "A^2-2AB+B^2=(A-B)^2",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "A^2+2AB+B^2=(A+B)^2",
+              "fresh": true,
+              "at": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bigEdge",
+                "overlapEdge"
+              ],
+              "at": "end",
+              "until": "middle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "verticalEdge",
+                "horizontalEdge"
+              ],
+              "at": "middle",
+              "until": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": "survivor",
+              "at": "minus",
+              "until": "plus",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "bigEdge",
+                "overlapEdge"
+              ],
+              "at": "end",
+              "dur": 0.01
+            },
+            {
+              "do": "hide",
+              "target": [
+                "bigEdge",
+                "overlapEdge"
+              ],
+              "at": "middle",
+              "dur": 0.15
+            },
+            {
+              "do": "show",
+              "target": [
+                "verticalEdge",
+                "horizontalEdge"
+              ],
+              "at": "middle",
+              "dur": 0.01
+            },
+            {
+              "do": "hide",
+              "target": [
+                "verticalEdge",
+                "horizontalEdge"
+              ],
+              "at": "minus",
+              "dur": 0.15
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -1.4,
+          9.4,
+          7.7
+        ],
+        "points": {
+          "base0": [
+            0,
+            0
+          ],
+          "base1": [
+            6,
+            0
+          ],
+          "base2": [
+            6,
+            4
+          ],
+          "base3": [
+            0,
+            4
+          ],
+          "arm0": [
+            0,
+            4
+          ],
+          "arm1": [
+            4,
+            4
+          ],
+          "arm2": [
+            4,
+            6
+          ],
+          "arm3": [
+            0,
+            6
+          ],
+          "removed0": [
+            4,
+            4
+          ],
+          "removed1": [
+            6,
+            4
+          ],
+          "removed2": [
+            6,
+            6
+          ],
+          "removed3": [
+            4,
+            6
+          ],
+          "AP": [
+            0,
+            0
+          ],
+          "AQ": [
+            6,
+            0
+          ],
+          "AYP": [
+            0,
+            0
+          ],
+          "AYQ": [
+            0,
+            6
+          ],
+          "BP": [
+            4,
+            6
+          ],
+          "BQ": [
+            6,
+            6
+          ],
+          "BYP": [
+            6,
+            4
+          ],
+          "BYQ": [
+            6,
+            6
+          ],
+          "longP": [
+            0,
+            4
+          ],
+          "longQ": [
+            8,
+            4
+          ],
+          "shortP": [
+            0,
+            0
+          ],
+          "shortQ": [
+            0,
+            4
+          ],
+          "fourP": [
+            5,
+            5
+          ],
+          "armWP": [
+            0,
+            6
+          ],
+          "armWQ": [
+            4,
+            6
+          ],
+          "armHP": [
+            0,
+            4
+          ],
+          "armHQ": [
+            0,
+            6
+          ],
+          "turnedP": [
+            8,
+            0
+          ],
+          "turnedQ": [
+            8,
+            4
+          ],
+          "twoWP": [
+            6,
+            0
+          ],
+          "twoWQ": [
+            8,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "base",
+            "poly": [
+              "base0",
+              "base1",
+              "base2",
+              "base3"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "arm",
+            "poly": [
+              "arm0",
+              "arm1",
+              "arm2",
+              "arm3"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "removed",
+            "poly": [
+              "removed0",
+              "removed1",
+              "removed2",
+              "removed3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "A",
+            "dim": [
+              "AP",
+              "AQ"
+            ],
+            "tex": "A",
+            "side": "s",
+            "start": true
+          },
+          {
+            "id": "AY",
+            "dim": [
+              "AYP",
+              "AYQ"
+            ],
+            "tex": "A",
+            "side": "w",
+            "start": true
+          },
+          {
+            "id": "B",
+            "dim": [
+              "BP",
+              "BQ"
+            ],
+            "tex": "2",
+            "side": "n",
+            "start": true
+          },
+          {
+            "id": "BY",
+            "dim": [
+              "BYP",
+              "BYQ"
+            ],
+            "tex": "2",
+            "side": "e",
+            "start": true
+          },
+          {
+            "id": "armW",
+            "dim": [
+              "armWP",
+              "armWQ"
+            ],
+            "tex": "A-2",
+            "side": "n"
+          },
+          {
+            "id": "armH",
+            "dim": [
+              "armHP",
+              "armHQ"
+            ],
+            "tex": "2",
+            "side": "w"
+          },
+          {
+            "id": "long",
+            "dim": [
+              "longP",
+              "longQ"
+            ],
+            "tex": "A+2",
+            "side": "n"
+          },
+          {
+            "id": "short",
+            "dim": [
+              "shortP",
+              "shortQ"
+            ],
+            "tex": "A-2",
+            "side": "w"
+          },
+          {
+            "id": "turned",
+            "dim": [
+              "turnedP",
+              "turnedQ"
+            ],
+            "tex": "A-2",
+            "side": "e"
+          },
+          {
+            "id": "four",
+            "label": "4",
+            "at": "fourP",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "twoW",
+            "dim": [
+              "twoWP",
+              "twoWQ"
+            ],
+            "tex": "2",
+            "side": "s"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Can *x* plus five, squared, minus four be written as a product? Treat the whole quantity *x* plus five as one length, and call it *A*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x+5)^2-4"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "base",
+                "arm",
+                "removed"
+              ],
+              "at": "squared",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "removed",
+                "four"
+              ],
+              "at": "four",
+              "until": "Treat"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "A",
+                "AY"
+              ],
+              "at": "length"
+            },
+            {
+              "do": "write",
+              "tex": "A=x+5",
+              "at": "call"
+            }
+          ],
+          "pause": 1.47
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four is two squared: the small square in the corner, with side two. So the expression is *A* squared minus two squared: the big square, with the small square removed.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x+5)^2-4,\\quad A=x+5"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "removed",
+                "four"
+              ],
+              "at": "small",
+              "until": "side"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "B",
+                "BY"
+              ],
+              "at": "side",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "=A^2-2^2",
+              "at": "expression"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "removed",
+                "four"
+              ],
+              "at": "removed"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut what is left across. The top strip is *A* minus two long and two wide.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "B",
+                "BY",
+                "AY"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "arm",
+              "at": "top"
+            },
+            {
+              "do": "show",
+              "target": "armW",
+              "at": "long"
+            },
+            {
+              "do": "show",
+              "target": "armH",
+              "at": "wide"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn the strip and slide it to the right. Its side of *A* minus two now stands against the bottom piece, which is also *A* minus two tall.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "armW",
+                "armH",
+                "A",
+                "AY"
+              ],
+              "at": "Turn"
+            },
+            {
+              "do": "turn",
+              "target": "arm",
+              "about": "arm0",
+              "deg": -90,
+              "at": "Turn",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "arm",
+              "by": [
+                6,
+                0
+              ],
+              "at": "slide",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "turned",
+              "at": "side"
+            },
+            {
+              "do": "highlight",
+              "target": "turned",
+              "at": "stands",
+              "until": "also"
+            },
+            {
+              "do": "show",
+              "target": "short",
+              "at": "bottom"
+            },
+            {
+              "do": "highlight",
+              "target": "short",
+              "at": "also"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Together they make one rectangle, *A* plus two wide and *A* minus two tall, with no area lost.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "turned",
+              "at": "Together"
+            },
+            {
+              "do": "show",
+              "target": [
+                "A",
+                "twoW"
+              ],
+              "at": "rectangle"
+            },
+            {
+              "do": "show",
+              "target": "long",
+              "at": "rectangle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "A",
+                "twoW",
+                "long"
+              ],
+              "at": "wide",
+              "until": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": "short",
+              "at": "tall"
+            },
+            {
+              "do": "write",
+              "tex": "=(A-2)(A+2)",
+              "at": "tall",
+              "fresh": true
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put *x* plus five back in for *A*, in both factors. Then combine the numbers in each pair of parentheses.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=(x+5-2)(x+5+2)",
+              "at": "both"
+            },
+            {
+              "do": "answer",
+              "tex": "=(x+3)(x+7)",
+              "at": "combine"
+            }
+          ],
+          "pause": 2.2
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This is the difference of squares. Multiplying out proves it for any *A* and *B*: the two middle terms cancel.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "A^2-B^2=(A-B)(A+B)",
+              "keep": true
+            },
+            {
+              "do": "write",
+              "tex": "(A-B)(A+B)",
+              "at": "Multiplying"
+            },
+            {
+              "do": "write",
+              "tex": "=A^2+AB-AB-B^2",
+              "at": "any"
+            },
+            {
+              "do": "write",
+              "tex": "=A^2-B^2",
+              "at": "cancel"
+            }
+          ],
+          "pause": 1.8
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "*A* can be *x* squared: *x* to the fourth minus eighty-one is *x* squared, squared, minus nine squared.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "squared",
+              "nth": 3
+            },
+            {
+              "do": "write",
+              "tex": "x^4-81=(x^2)^2-9^2",
+              "fresh": true,
+              "at": "squared",
+              "nth": 3
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "can",
+              "until": "eighty-one"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *A* is *x* squared, and *B* is nine, not eighty-one.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "So",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "nine"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "As a difference of squares, it is the quantity *x* squared minus nine, times the quantity *x* squared plus nine.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "x^4-81=(x^2-9)(x^2+9)",
+              "fresh": true,
+              "at": "it"
+            },
+            {
+              "do": "highlight",
+              "target": "dDiff",
+              "at": "minus",
+              "until": "times"
+            },
+            {
+              "do": "highlight",
+              "target": "dSum",
+              "at": "plus"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "And *x* squared minus nine is again a difference of squares: the quantity *x* minus three, times the quantity *x* plus three.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dDiff",
+              "at": "And",
+              "until": "squares"
+            },
+            {
+              "do": "write",
+              "tex": "x^2-9=(x-3)(x+3)",
+              "fresh": true,
+              "at": "squares"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "So, factored completely, *x* to the fourth minus eighty-one has three factors: *x* minus three, *x* plus three, and *x* squared plus nine.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "base",
+                "strip"
+              ],
+              "at": "So",
+              "until": "three"
+            },
+            {
+              "do": "answer",
+              "tex": "(x-3)(x+3)(x^2+9)",
+              "at": "three"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The last factor cannot be split further with real numbers. *x* squared is never negative, so *x* squared plus nine is never zero. A factor such as *x* minus three would make it zero at *x* equals three.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dSum",
+              "at": "last",
+              "until": "x"
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "x",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "dSum",
+              "at": "so",
+              "until": "A"
+            },
+            {
+              "do": "show",
+              "target": "nz",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "base",
+                "strip"
+              ],
+              "at": "factor",
+              "nth": 2,
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "dSum",
+              "at": "three"
+            }
+          ]
+        }
+      ],
+      "figure": {
+        "view": [
+          -1.9,
+          -5.7,
+          9.7,
+          5
+        ],
+        "points": {
+          "b0": [
+            0,
+            0
+          ],
+          "b1": [
+            6,
+            0
+          ],
+          "b2": [
+            6,
+            4
+          ],
+          "b3": [
+            0,
+            4
+          ],
+          "t0": [
+            6,
+            0
+          ],
+          "t1": [
+            8,
+            0
+          ],
+          "t2": [
+            8,
+            4
+          ],
+          "t3": [
+            6,
+            4
+          ],
+          "n0": [
+            0,
+            4
+          ],
+          "n1": [
+            8,
+            4
+          ],
+          "m0": [
+            0,
+            -1.7
+          ],
+          "m1": [
+            8,
+            -1.7
+          ],
+          "nzP": [
+            4,
+            -4.75
+          ]
+        },
+        "parts": [
+          {
+            "id": "base",
+            "poly": [
+              "b0",
+              "b1",
+              "b2",
+              "b3"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "strip",
+            "poly": [
+              "t0",
+              "t1",
+              "t2",
+              "t3"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "dA",
+            "dim": [
+              "b0",
+              "b1"
+            ],
+            "tex": "A=x^2",
+            "side": "s",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dim": [
+              "t0",
+              "t1"
+            ],
+            "tex": "B=9",
+            "side": "s",
+            "start": true
+          },
+          {
+            "id": "dSum",
+            "dim": [
+              "m0",
+              "m1"
+            ],
+            "tex": "x^2+9",
+            "side": "s",
+            "start": true
+          },
+          {
+            "id": "dDiff",
+            "dim": [
+              "b0",
+              "b3"
+            ],
+            "tex": "x^2-9",
+            "side": "w",
+            "start": true
+          },
+          {
+            "id": "nz",
+            "label": "\\cw{x^2+9\\ge9>0}",
+            "at": "nzP",
+            "dir": "c",
+            "size": "l"
+          }
+        ]
+      }
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -0.6,
+          8.8,
+          6.7
+        ],
+        "points": {
+          "T": [
+            0,
+            6
+          ]
+        },
+        "parts": [
+          {
+            "id": "bill",
+            "table": true,
+            "at": "T",
+            "corner": "$h$",
+            "head": [
+              "Fixed",
+              "$15h$",
+              "Total"
+            ],
+            "rows": [
+              {
+                "label": "0",
+                "cells": [
+                  "$40",
+                  "$0",
+                  "$40"
+                ]
+              },
+              {
+                "label": "1",
+                "cells": [
+                  "$40",
+                  "$15",
+                  "$55"
+                ]
+              },
+              {
+                "label": "2",
+                "cells": [
+                  "$40",
+                  "$30",
+                  "$70"
+                ]
+              }
+            ],
+            "cell": [
+              2,
+              1.45
+            ],
+            "labelW": 1.7,
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A kayak rental costs *C* dollars for *h* hours, where *C* equals forty plus fifteen *h*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "C=40+15h"
+            },
+            {
+              "do": "show",
+              "target": "bill.row.0",
+              "at": "rental"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "At zero hours, fifteen times zero is zero, so *C* is forty: a fixed charge, paid before any time is used.",
+          "do": [
+            {
+              "do": "show",
+              "target": "bill.row.1",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "C=40+15(0)=40",
+              "at": "forty"
+            },
+            {
+              "do": "highlight",
+              "target": "bill.col.1",
+              "at": "fixed"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each hour adds fifteen dollars. One hour costs forty plus fifteen: fifty-five dollars. Two hours cost seventy.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "bill.cell.0.2",
+              "at": "adds",
+              "until": "One"
+            },
+            {
+              "do": "show",
+              "target": "bill.row.2",
+              "at": "One"
+            },
+            {
+              "do": "write",
+              "tex": "C=40+15(1)=55",
+              "fresh": true,
+              "at": "fifty-five"
+            },
+            {
+              "do": "show",
+              "target": "bill.row.3",
+              "at": "Two"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "So fifteen is the cost of each hour, on top of the fixed forty. It is not the total for one hour.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "bill.cell.2.2",
+              "at": "fifteen",
+              "until": "fixed"
+            },
+            {
+              "do": "watch",
+              "text": "$15$ is the cost of each hour, on top of the fixed $40$. One hour costs $40+15=55$.",
+              "at": "cost"
+            },
+            {
+              "do": "highlight",
+              "target": "bill.cell.2.3",
+              "at": "total"
+            },
+            {
+              "do": "highlight",
+              "target": "bill.col.1",
+              "at": "fixed",
+              "until": "It"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          -0.8,
+          12.8,
+          6.8
+        ],
+        "points": {
+          "population0": [
+            0,
+            1
+          ],
+          "population1": [
+            10,
+            1
+          ],
+          "population2": [
+            10,
+            3
+          ],
+          "population3": [
+            0,
+            3
+          ],
+          "amountP": [
+            5,
+            4
+          ],
+          "yearP": [
+            5,
+            5.6
+          ],
+          "amountOneP": [
+            5.25,
+            4
+          ],
+          "yearOneP": [
+            5.25,
+            5.6
+          ],
+          "amountTwoP": [
+            5.5125,
+            4
+          ],
+          "yearTwoP": [
+            5.5125,
+            5.6
+          ],
+          "ga0": [
+            10,
+            1
+          ],
+          "ga1": [
+            10.5,
+            1
+          ],
+          "ga2": [
+            10.5,
+            3
+          ],
+          "ga3": [
+            10,
+            3
+          ],
+          "gb0": [
+            10.5,
+            1
+          ],
+          "gb1": [
+            11.025,
+            1
+          ],
+          "gb2": [
+            11.025,
+            3
+          ],
+          "gb3": [
+            10.5,
+            3
+          ],
+          "gaL": [
+            10.25,
+            1
+          ],
+          "gbL": [
+            10.7625,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "population",
+            "poly": [
+              "population0",
+              "population1",
+              "population2",
+              "population3"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2
+          },
+          {
+            "id": "gainA",
+            "poly": [
+              "ga0",
+              "ga1",
+              "ga2",
+              "ga3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2
+          },
+          {
+            "id": "gainB",
+            "poly": [
+              "gb0",
+              "gb1",
+              "gb2",
+              "gb3"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2
+          },
+          {
+            "id": "amount",
+            "label": "P=2400",
+            "at": "amountP",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "year",
+            "label": "t=0",
+            "at": "yearP",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "amountOne",
+            "label": "P=2520",
+            "at": "amountOneP",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "yearOne",
+            "label": "t=1",
+            "at": "yearOneP",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "amountTwo",
+            "label": "P=2646",
+            "at": "amountTwoP",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "yearTwo",
+            "label": "t=2",
+            "at": "yearTwoP",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "gainAL",
+            "label": "+120",
+            "at": "gaL",
+            "dir": "s",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "gainBL",
+            "label": "+126",
+            "at": "gbL",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A town has *P* people after *t* years, where *P* equals two thousand four hundred times one point zero five to the power *t*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "P=2400(1.05)^t"
+            },
+            {
+              "do": "show",
+              "target": "population",
+              "at": "people"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "At the start, *t* is zero. Any nonzero number to the power zero is one, so *P* is two thousand four hundred, the starting population.",
+          "do": [
+            {
+              "do": "show",
+              "target": "year",
+              "at": "start"
+            },
+            {
+              "do": "write",
+              "tex": "P=2400(1.05)^0",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "amount",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "=2400\\cdot1=2400",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "population",
+                "amount"
+              ],
+              "at": "starting"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each year, *P* is multiplied by one point zero five. That keeps all of *P* and adds five hundredths of it, so the population grows five percent each year.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "keeps"
+            },
+            {
+              "do": "write",
+              "tex": "P\\times1.05=P+0.05P",
+              "fresh": true,
+              "at": "keeps"
+            },
+            {
+              "do": "highlight",
+              "target": "population",
+              "at": "all",
+              "until": "grows"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{grows }5\\%\\text{ each year}",
+              "fresh": true,
+              "at": "grows"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "After one year, five percent of two thousand four hundred is one hundred twenty, so *P* is two thousand five hundred twenty.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "amount",
+                "year"
+              ],
+              "at": "After"
+            },
+            {
+              "do": "show",
+              "target": [
+                "yearOne"
+              ],
+              "at": "After"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gainA",
+                "gainAL"
+              ],
+              "at": "hundred",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gainA",
+                "gainAL"
+              ],
+              "at": "twenty",
+              "until": "so"
+            },
+            {
+              "do": "show",
+              "target": "amountOne",
+              "at": "so"
+            },
+            {
+              "do": "clear",
+              "at": "so"
+            },
+            {
+              "do": "write",
+              "tex": "2400\\times1.05=2520",
+              "fresh": true,
+              "at": "so"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The next year adds five percent of that larger amount: one hundred twenty-six, giving two thousand six hundred forty-six.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "amountOne",
+                "yearOne"
+              ],
+              "at": "next"
+            },
+            {
+              "do": "show",
+              "target": "yearTwo",
+              "at": "next"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gainB",
+                "gainBL"
+              ],
+              "at": "twenty-six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gainB",
+                "gainBL"
+              ],
+              "at": "twenty-six",
+              "until": "giving"
+            },
+            {
+              "do": "write",
+              "tex": "0.05\\times2520=126",
+              "fresh": true,
+              "at": "twenty-six"
+            },
+            {
+              "do": "show",
+              "target": "amountTwo",
+              "at": "giving"
+            },
+            {
+              "do": "write",
+              "tex": "2520\\times1.05=2646",
+              "fresh": true,
+              "at": "giving"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "So two thousand four hundred is the starting population, and one point zero five is the growth factor: *P* is multiplied by it once each year.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "starting"
+            },
+            {
+              "do": "write",
+              "tex": "2400\\text{: starting population}",
+              "fresh": true,
+              "at": "starting"
+            },
+            {
+              "do": "highlight",
+              "target": "population",
+              "at": "starting",
+              "until": "growth"
+            },
+            {
+              "do": "write",
+              "tex": "1.05\\text{: growth factor, each year}",
+              "fresh": true,
+              "at": "growth"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "population",
+                "gainA",
+                "gainB"
+              ],
+              "at": "growth"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -1.5,
+          9.1,
+          8
+        ],
+        "points": {
+          "g00": [
+            0,
+            0
+          ],
+          "gX0": [
+            4.4,
+            0
+          ],
+          "g30": [
+            7.4,
+            0
+          ],
+          "g0X": [
+            0,
+            4.4
+          ],
+          "gXX": [
+            4.4,
+            4.4
+          ],
+          "g3X": [
+            7.4,
+            4.4
+          ],
+          "g02": [
+            0,
+            6.4
+          ],
+          "gX2": [
+            4.4,
+            6.4
+          ],
+          "g32": [
+            7.4,
+            6.4
+          ],
+          "sqLP": [
+            2.2,
+            2.2
+          ],
+          "topLP": [
+            2.2,
+            5.4
+          ],
+          "sideLP": [
+            5.9,
+            2.2
+          ],
+          "cornerLP": [
+            5.9,
+            5.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "square",
+            "poly": [
+              "g00",
+              "gX0",
+              "gXX",
+              "g0X"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "side",
+            "poly": [
+              "gX0",
+              "g30",
+              "g3X",
+              "gXX"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "top",
+            "poly": [
+              "g0X",
+              "gXX",
+              "gX2",
+              "g02"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "corner",
+            "poly": [
+              "gXX",
+              "g3X",
+              "g32",
+              "gX2"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "squareL",
+            "label": "x^2",
+            "at": "sqLP",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "topL",
+            "label": "2x",
+            "at": "topLP",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "sideL",
+            "label": "3x",
+            "at": "sideLP",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "cornerL",
+            "label": "6",
+            "at": "cornerLP",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "wide",
+            "dim": [
+              "g00",
+              "g30"
+            ],
+            "tex": "x+3",
+            "side": "s"
+          },
+          {
+            "id": "tall",
+            "dim": [
+              "g00",
+              "g02"
+            ],
+            "tex": "x+2",
+            "side": "w"
+          },
+          {
+            "id": "xWide",
+            "dim": [
+              "g02",
+              "gX2"
+            ],
+            "tex": "x",
+            "side": "n"
+          },
+          {
+            "id": "three",
+            "dim": [
+              "gX2",
+              "g32"
+            ],
+            "tex": "3",
+            "side": "n"
+          },
+          {
+            "id": "xHigh",
+            "dim": [
+              "g30",
+              "g3X"
+            ],
+            "tex": "x",
+            "side": "e"
+          },
+          {
+            "id": "two",
+            "dim": [
+              "g3X",
+              "g32"
+            ],
+            "tex": "2",
+            "side": "e"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One quantity can be written in different forms. As a sum, its terms are what is added: *x* squared, five *x*, and six.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2+5x+6=(x+2)(x+3)"
+            },
+            {
+              "do": "write",
+              "tex": "\\underbrace{x^2+5x+6}_{\\text{sum of terms}}",
+              "at": "sum"
+            },
+            {
+              "do": "show",
+              "target": "squareL",
+              "at": "squared"
+            },
+            {
+              "do": "show",
+              "target": "sideL",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "topL",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "cornerL",
+              "at": "six"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "As a product, its factors are what is multiplied: the quantity *x* plus two, times the quantity *x* plus three. Equivalent forms give the same number for every *x*.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\underbrace{(x+2)}_{\\text{factor}}\\underbrace{(x+3)}_{\\text{factor}}",
+              "fresh": true,
+              "at": "factors"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tall",
+                "xHigh",
+                "two"
+              ],
+              "at": "quantity",
+              "nth": 1
+            },
+            {
+              "do": "show",
+              "target": [
+                "wide",
+                "xWide",
+                "three"
+              ],
+              "at": "quantity",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "tall",
+              "at": "two",
+              "until": "times"
+            },
+            {
+              "do": "highlight",
+              "target": "wide",
+              "at": "three",
+              "until": "Equivalent"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Each part of a formula has a meaning. The value at zero is the start: forty dollars, and two thousand four hundred people.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "C=40+15h,\\qquad P=2400(1.05)^t"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{start: }40,\\ \\ 2400",
+              "fresh": true,
+              "at": "start"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "An amount added each step is a rate: fifteen dollars each hour.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{rate: }15\\text{ per hour}",
+              "fresh": true,
+              "at": "amount"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "A number multiplied each step is a growth factor: one point zero five each year.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{growth factor: }1.05\\text{ per year}",
+              "fresh": true,
+              "at": "number"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    }
+  ]
+}

@@ -42,8 +42,8 @@ export function Legal({
           <h2>Who may purchase</h2>
           <p>
             A parent or legal guardian must manage the account, purchase access,
-            and complete the applicable consent process before creating a
-            child’s learning profile. Keep sign-in details private. Use a
+            and complete the applicable consent process before adding a child’s
+            name to their learning profile. Keep sign-in details private. Use a
             learner nickname rather than a full legal name.
           </p>
           <h2>What a license includes</h2>
@@ -143,23 +143,26 @@ export function Legal({
           </p>
           <h2>Ad clicks, signups and purchases</h2>
           <p>
-            When you follow an ad to AMP's signup page, overview or an Arkansas
-            or Arizona funding page, our server may retain its Google or Meta
-            click identifier, existing Meta browser identifiers, the observation
-            time and fixed campaign labels for up to 90 days. A secure,
+            When you follow an ad to AMP's home, signup or study page,
+            overview, a comparison page or an education-funds page, our
+            server may retain
+            its Google or Meta click identifier, existing Meta browser
+            identifiers, the observation time and fixed campaign labels for up
+            to 90 days. A secure,
             host-only browser cookie contains a random reference, not the ad
             identifiers. It lets AMP associate the visit with the signed-in
-            parent’s account, invoice or checkout without adding a tracking
-            step. These records are separate from learner profiles, assessment
+            parent’s account, invoice, checkout or study join without adding a
+            tracking step. These records are separate from learner profiles, assessment
             answers and progress. Ad identifiers are removed from the page’s
             address before links are shared. OpenAI ads can lead directly to
             AMP’s home or signup page, where the same process retains the
-            original OpenAI click reference for signup and purchase attribution. Learning
-            routes do not collect it.
+            original OpenAI click reference for signup and purchase attribution.
+            Learning routes do not collect it.
           </p>
           <p>
-            Global Privacy Control and Do Not Track prevent this collection and
-            clear the browser reference. Identified purchase attribution appears
+            Global Privacy Control prevents this collection and clears the
+            browser reference. AMP does not respond to Do Not Track signals for
+            this collection. Identified purchase attribution appears
             in the parent’s data export. Withdrawing a provider’s
             purchase-sharing preference deletes that provider’s associated click
             evidence; learning-consent withdrawal and learning-data deletion
@@ -172,14 +175,24 @@ export function Legal({
             or OpenAI ad, AMP may send that provider the original ad identifier,
             signup time and a random event reference. Meta also receives the
             signup-page address and the browser’s user agent, which AMP retains
-            for up to seven days. These events measure which ads lead to
-            signups and help improve ad delivery. They contain no email, birth
-            year, learner name, answer, progress or purchase value. Google and
-            OpenAI events request no user-level ad personalization. Browser
-            privacy signals and provider collection withdrawals stop future
-            sharing. Removing the underlying click evidence removes its local
-            signup delivery records; it does not recall information a provider
-            has already received. Local delivery records expire after 90 days.
+            for up to seven days. For the same accounts, AMP may also tell
+            Google when the account holder adds a learner or creates an
+            education-funds invoice, when the account’s learners answer their
+            first problem, and when they reach 20 answers within 30 days of
+            signup, with the same ad identifier, the time and a random
+            reference. When someone who followed a Google ad to AMP joins the
+            AMP study, AMP may tell Google that a study join happened, with
+            that ad identifier, the time and a random reference. Each of these
+            events says only that the step happened and when. All these events
+            measure which ads lead to signups and later steps and help improve
+            ad delivery. They contain no email, name, account or learner
+            identifier, birth year, answer, score, level, study application or
+            purchase value. Google and OpenAI
+            events request no user-level ad personalization. Global Privacy
+            Control and provider collection withdrawals stop future sharing.
+            Removing the underlying click evidence removes its local delivery
+            records; it does not recall information a provider has
+            already received. Local delivery records expire after 90 days.
           </p>
           <h2>Free-account context and emails</h2>
           <p>
@@ -189,12 +202,12 @@ export function Legal({
             campaign’s target state and a demonstration year are context, not
             confirmed residence, eligibility or a child’s age. The signup page
             says that AMP will email the parent. Parents who sign up or sign in
-            there may receive a personal welcome or follow-up from AMP’s founder.
-            Parents can reply with feedback or ask to stop these messages.
-            Optional product emails can also include math problems, tips, videos
-            and product news. You can stop them through an unsubscribe link or
-            by replying. Opting out does not affect account access or security
-            and purchase messages.
+            there may receive a personal welcome or follow-up from AMP’s
+            founder. Parents can reply with feedback or ask to stop these
+            messages. Optional product emails can also include math problems,
+            tips, videos and product news. You can stop them through an
+            unsubscribe link or by replying. Opting out does not affect account
+            access or security and purchase messages.
           </p>
           <h2>Education-fund purchase documents</h2>
           <p>
@@ -205,7 +218,10 @@ export function Legal({
             the learner’s profile or enter campaign reports. Unconverted
             requests are removed under the request-retention rules; linked
             invoices follow financial-record retention. The parent submits the
-            invoice through the program’s payment service.
+            invoice through the program’s payment service. A student name a
+            parent saves for a card receipt, for a program that reimburses the
+            purchase, is stored with that payment the same way and printed on
+            its receipt.
           </p>
           <h2>Education-fund purchase measurement</h2>
           <p>
@@ -217,8 +233,8 @@ export function Legal({
             Unconverted requests expire; linked request labels follow the
             financial-record retention period and appear in the parent’s family
             export. We do not send these records to an advertising platform.
-            Global Privacy Control and Do Not Track prevent capturing new
-            campaign labels with a request.
+            Global Privacy Control prevents capturing new campaign labels with a
+            request.
           </p>
           <p>
             To resume an Arkansas purchase after parent-consent emails, AMP
@@ -226,7 +242,7 @@ export function Legal({
             expiration, scoped to the signed-in parent account. It contains
             permitted campaign labels and an expiration time, not consent tokens
             or learner details. Preparing a quote or leaving that consent flow
-            clears it. Privacy signals remove its campaign labels. This
+            clears it. Global Privacy Control removes its campaign labels. This
             continuation works across tabs on the same device; it is not sent to
             an advertising platform.
           </p>
@@ -266,9 +282,8 @@ export function Legal({
             purchasing or learning access. Each can be withdrawn independently.
             Withdrawal stops future sharing; it does not recall information
             already received by the provider. Learning-data deletion,
-            learning-consent withdrawal, and Global Privacy Control or Do Not
-            Track received on an authenticated AMP request withdraw all
-            preferences. AMP retains permission evidence for its duration and up
+            learning-consent withdrawal, and Global Privacy Control received on
+            an authenticated AMP request withdraw all preferences. AMP retains permission evidence for its duration and up
             to 90 days after withdrawal or expiry. A minimal opt-out setting
             stays until you change it, so expiry of that evidence cannot resume
             collection. The family export includes these settings and
@@ -283,18 +298,54 @@ export function Legal({
           </p>
           <h2>Free practice</h2>
           <p>
-            Free practice, a short placement followed by adaptive practice up to
-            the free allowance, requires a parent account but no learner’s name.
-            The app stores the supplied birth year, a derived starting-level
-            estimate, a trial linked to the signed-in parent account, generated
-            problems, answer history, and whether a hint or lesson was opened,
-            to estimate levels, choose the next problem and resume on another
-            device. Random identifiers and activity records can be personal
-            information even without a name. Unclaimed placement sessions expire
-            after {TRIAL_DAYS} days and are removed by the retention process. A
-            parent may choose to use the trial answers when setting up a
-            learner, or start fresh; saved learner answers then follow the
-            family’s learning-data policy.
+            Each family or class learner can begin with a picture identity and
+            birth year, without a name. AMP stores their random learner
+            identifier, generated problems, answers, skips, skill estimates and
+            workbooks to provide practice and let their parent or teacher follow
+            their progress. These records are used to operate the learning
+            service, not to contact the child or target advertising. For a
+            parent account that came from a Google ad, AMP may tell Google only
+            when the account’s learners first answered and when they reached 20
+            answers (see Ad clicks, signups and purchases); no answers, skills
+            or other practice records leave AMP. Student sessions do not load
+            analytics or advertising scripts. Unnamed
+            learners can report a problem using fixed choices, without free
+            text.
+          </p>
+          <p>
+            Each learner has 100 free online problems and five workbooks, all
+            available immediately. Recording printed results does not use the
+            online allowance. Payment and verified consent can be attached to
+            the same learner, preserving their answers. The learner’s name is
+            collected only through the applicable parental-consent or
+            school-agreement process. Unnamed learner records follow the same
+            learning-data retention schedule as named records; using up the
+            allowance does not delete their work.
+          </p>
+          <p>
+            A visitor can answer a few problems at /try-it before making an
+            account. Nothing identifying is kept until they do: AMP's servers
+            store none of these answers. The browser keeps them in its local
+            storage for up to 14 days: where practice starts, a random visit
+            identifier, the problems (sealed so their answers can't be read)
+            and the answers as AMP checked them. Making a free account and
+            saving them moves them to the new learner, whose records then follow
+            the rules above. Starting over, signing in to an existing account in
+            that browser, or 14 days passing clears them.
+          </p>
+          <p>
+            The free assessment at /try provides a short placement followed by
+            adaptive practice. It requires a parent account but no learner’s
+            name. The app stores the supplied birth year, a derived
+            starting-level estimate, a trial linked to the signed-in parent
+            account, generated problems, answer history, and whether a hint or
+            lesson was opened, to estimate levels, choose the next problem and
+            resume on another device. Random identifiers and activity records
+            can be personal information even without a name. Unclaimed placement
+            sessions expire after {TRIAL_DAYS} days and are removed by the
+            retention process. A parent may choose to use the trial answers when
+            setting up a learner, or start fresh; saved learner answers then
+            follow the family’s learning-data policy.
           </p>
           {config.privacy ? (
             <p>{config.privacy.placementBasis}</p>
@@ -348,7 +399,8 @@ export function Legal({
             retroactively to an account. Event properties contain no names,
             email addresses, learner identifiers, free-text answers or raw error
             messages. These records stay in AMP; they are not
-            advertising-platform events. Family exports include the account's
+            advertising-platform events. The few conversion events under Ad
+            clicks, signups and purchases come from separate server records. Family exports include the account's
             activity records, and learning-data deletion erases that account's
             diagnostic history.
           </p>
@@ -375,13 +427,14 @@ export function Legal({
             to measure visits, traffic sources, engagement, verified parent
             signups and purchase-flow actions. Google receives limited page and
             campaign information and uses browser cookies that expire after 90
-            days. We do not send
-            learner answers, learning records, names, email addresses, invoice
-            identifiers or form contents to Google Analytics. Assessment,
-            practice, lessons and family-account pages use our first-party
-            measurement instead. Google advertising personalization is disabled
-            for this measurement. We honor browser Do Not Track and Global
-            Privacy Control signals. See{" "}
+            days. We do not send learner answers, learning records, names, email
+            addresses, invoice identifiers or form contents to Google Analytics.
+            Assessment, practice, lessons and family-account pages use our
+            first-party measurement instead. Google advertising personalization
+            is disabled for this measurement. On this website, Do Not Track and
+            Global Privacy Control turn it off. In the AMP app, Global Privacy
+            Control turns off its advertising use, and Do Not Track has no
+            effect. See{" "}
             <a href="https://policies.google.com/technologies/partner-sites">
               how Google uses information from sites that use its services
             </a>
@@ -391,15 +444,40 @@ export function Legal({
           <p>
             “Report a problem” records selected reasons, the learner reference,
             the problem and recorded answer and outcome, software version,
-            device type and viewport size so we can correct errors. Anonymous
-            learners and children under 13 choose fixed reasons only. A learner
-            aged 13 or older in a consented family account may add a note of up
-            to 280 characters. Reports stay in AMP and appear in parent exports.
+            device type and viewport size so we can correct errors. Anonymous or
+            unnamed learners and children under 13 choose fixed reasons only. A
+            learner aged 13 or older in a consented family account may add a
+            note of up to 280 characters. Reports stay in AMP and appear in
+            parent exports.
           </p>
           <p>
             Notes are erased after {RETENTION.problemFlagNoteDays} days and
             reports are deleted after {RETENTION.problemFlagDays} days. Deleting
             learning data removes the learner link and erases notes sooner.
+          </p>
+          <h2>AI help</h2>
+          <p>
+            Live AI help is optional. A learner can tap a question about a
+            problem, such as “Why is mine wrong?”, and read a reply written by
+            AI. AMP sends the problem, its worked steps and the answer given. It
+            sends no name, account, birth year or date. A learner taps; they
+            can’t type to the AI. We keep the problem, the answer, the question
+            and the reply for {RETENTION.aiReplyDays} days, without the
+            learner’s name or account. The learner’s own record notes that an
+            explanation was opened, as it does for a lesson. A parent can turn
+            AI help off for each child in Settings.
+          </p>
+          <p>
+            A parent can ask about their kids’ practice. AMP sends the question
+            and the practice records it needs, with each child’s name replaced
+            by a label such as “Student 1”. AMP doesn’t store the question or
+            the answer. We count how many times each account uses AI help in a
+            day.
+          </p>
+          <p>
+            The AI runs at Amazon Web Services, under our account there. It is
+            set to keep nothing AMP sends, and nothing AMP sends is used to
+            train AI models.
           </p>
           <h2>Parent accounts and learning records</h2>
           <p>
@@ -414,11 +492,11 @@ export function Legal({
           <p>
             Parents and adult learners can voluntarily send written product
             feedback. We store the message, purchase-flow section and selected
-            funding program for {RETENTION.parentFeedbackDays} days to improve
-            AMP. We do not attach account, learner, payment or advertising
-            identifiers, or send these messages to advertising platforms. Please
-            leave out names and other private information. For a reply or help
-            with your account, contact <Contact config={config} />.
+            funding program to improve AMP. We do not attach account, learner,
+            payment or advertising identifiers, or send these messages to
+            advertising platforms. Please leave out names and other private
+            information. For a reply or help with your account, contact{" "}
+            <Contact config={config} />.
           </p>
           <h2>Payments and support</h2>
           <p>
@@ -429,16 +507,29 @@ export function Legal({
             address the request. Do not send passwords, full card details, or
             unnecessary information about a child.
           </p>
+          <h2>Research study</h2>
+          <p>
+            If an adult on an account chooses to join the AMP study, AMP shares
+            the practice records of the learners on that account (such as
+            answers, time spent, help used and workbooks) with university
+            researchers studying how AMP works. Shared records carry a study ID, never a name, email
+            or other contact details. For a child under 13, records are shared
+            only with verifiable parental consent. Joining is voluntary. Sharing
+            can be stopped at any time in Account, Privacy; stopping also ends
+            free study access. Records shared before then stay with the
+            researchers. Advertisers receive no study records; see Ad clicks,
+            signups and purchases for what a join from a Google ad shares.
+          </p>
           <h2>Children under 13 and COPPA</h2>
           <p>
             The Children’s Online Privacy Protection Act (COPPA) regulates
             collection of personal information from children under 13. The
             family enrollment process provides a direct notice to the parent and
-            requires the applicable verified consent before a family learner
-            profile is created. An ordinary login, payment, or checkbox alone
-            does not establish that consent. The free placement flow is separate
-            from family enrollment; the absence of an account does not make its
-            activity records anonymous.
+            requires the applicable verified consent before adding a child’s
+            name. An ordinary login, payment, or checkbox alone does not
+            establish that consent. The unnamed learning and assessment records
+            described above contain persistent identifiers and activity history;
+            the absence of a name does not make them anonymous.
           </p>
           <p>
             Parents can review and export learning records, withdraw consent,
@@ -451,7 +542,8 @@ export function Legal({
           <h2>Providers, retention, and safeguards</h2>
           <p>
             Data is used to provide the service, secure accounts, process
-            purchases, and respond to requests. This site contains no
+            purchases, respond to requests, and share study records when an
+            adult chooses to join the AMP study. This site contains no
             advertising integration or sale-of-data mechanism. Hosting,
             database, email, authentication, and payment providers may process
             data to perform their roles.
@@ -503,8 +595,10 @@ export function Legal({
           <p>
             Contact <Contact config={config} /> with the parent account email
             and order or receipt reference. Do not include card numbers or a
-            child’s learning records. We will confirm the request and process an
-            eligible refund to the original payment method. Bank and
+            child’s learning records. Tell us if you submitted the purchase to
+            a scholarship program for reimbursement. We will confirm the
+            request and process an eligible refund to the original payment
+            method, or to the program as described below. Bank and
             payment-provider processing times vary.
           </p>
           <h2>Access and renewal</h2>
@@ -518,10 +612,12 @@ export function Legal({
           <h2>Personal payments and reimbursement</h2>
           <p>
             Our 30-day full-refund policy applies when you pay personally,
-            including when you later request or receive reimbursement. Tell us
-            and your program about the refund, correct any pending claim, and
-            follow the program’s instructions to return reimbursed funds. Do not
-            retain reimbursement for a refunded purchase.
+            including when you later request or receive reimbursement. If a
+            scholarship program reimbursed the purchase, the refund goes to that
+            program, not to your card; we pay it to the program directly. If
+            your claim is still pending, tell us and your program before we
+            refund, and correct the claim. Do not retain reimbursement for a
+            refunded purchase.
           </p>
           <h2>Arkansas EFA DirectPay purchases</h2>
           <p>

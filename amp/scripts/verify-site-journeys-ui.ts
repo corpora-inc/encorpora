@@ -11,6 +11,16 @@ import { assertTestDatabaseTarget } from "./test-database-preflight.js";
 import { buildApp } from "../src/server/app.js";
 import { PostgresRepository } from "../src/server/repository.js";
 import { registerAnalyticsRoutes } from "../src/analytics/routes.js";
+import { sealedFromProduction } from "./lib/driven-browser.js";
+
+// The site build defines its page titles (corpora-site/src/build.tsx); these
+// bundles define the pages the fixture visits.
+const SITE_PAGES = {
+  __AMP_SITE_PAGES__: JSON.stringify({
+    "/esa/arkansas-efa": "Arkansas EFA",
+    "/amp": "AMP",
+  }),
+};
 
 test(
   "real browser shares marketing and AMP identity, attribution and staff status; privacy opts out",
@@ -33,6 +43,7 @@ test(
     });
     const marketing = await build({
       entryPoints: ["../corpora-site/src/engagement-client.ts"],
+      define: SITE_PAGES,
       bundle: true,
       write: false,
       format: "iife",
@@ -62,7 +73,15 @@ test(
         origin: "https://corpora.inc",
       });
       for (const mode of ["customer", "internal", "gpc", "delayed"] as const) {
-        const context = await browser.newContext();
+        // A person's browser: the server counts a headless one's
+        // user agent as automated (analytics/automated-client.ts).
+        // A person's browser in every way the collectors read, so the
+        // keepalive sends `route` can't see as a page unloads must die at
+        // a refusing proxy rather than reach production (lib/driven-browser.ts).
+        const context = await browser.newContext({
+          ...sealedFromProduction(),
+          userAgent: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${browser.version().split(".")[0]}.0.0.0 Safari/537.36`,
+        });
         let releaseMarketing: () => void = () => {};
         const marketingGate = new Promise<void>((resolve) => {
           releaseMarketing = resolve;
@@ -149,8 +168,8 @@ test(
             contentType: "text/html",
             body:
               u.hostname === "corpora.inc"
-                ? '<!doctype html><button data-invoice-form="open" onclick="document.querySelector(&quot;dialog&quot;).showModal()">Invoice</button><dialog data-invoice-dialog><button data-invoice-close onclick="document.querySelector(&quot;dialog&quot;).close()">Close</button></dialog><a href="https://amp.corpora.inc/try">Start assessment</a><script src="/client.js" data-engagement-endpoint="https://amp.corpora.inc/api/v1/site-events" defer></script>'
-                : '<!doctype html><p>Assessment fixture</p><script src="/client.js" defer></script>',
+                ? '<!doctype html><button data-invoice-form="open" onclick="document.querySelector(&quot;dialog&quot;).showModal()">Invoice</button><dialog data-invoice-dialog><button data-invoice-close onclick="document.querySelector(&quot;dialog&quot;).close()">Close</button></dialog><a href="https://amp.corpora.inc/sign-up">Try it free</a><script src="/client.js" data-engagement-endpoint="https://amp.corpora.inc/api/v1/site-events" defer></script>'
+                : '<!doctype html><p>Sign-up fixture</p><script src="/client.js" defer></script>',
           });
         });
         const page = await context.newPage();
@@ -184,16 +203,16 @@ test(
             .getByRole("button", { name: "Close", exact: true })
             .click();
         }
-        await page.getByRole("link", { name: "Start assessment" }).click();
-        await page.waitForURL("https://amp.corpora.inc/try");
-        await page.getByText("Assessment fixture").waitFor();
+        await page.getByRole("link", { name: "Try it free" }).click();
+        await page.waitForURL("https://amp.corpora.inc/sign-up");
+        await page.getByText("Sign-up fixture").waitFor();
         if (mode !== "gpc") {
           const until = Date.now() + 10000;
           while (
             Date.now() < until &&
             !(
               await repository.pool.query(
-                "SELECT 1 FROM amp_engagement_pages WHERE screen='assessment' AND visitor_id=$1",
+                "SELECT 1 FROM amp_engagement_pages WHERE screen='auth' AND visitor_id=$1",
                 [marketingId],
               )
             ).rowCount
@@ -287,13 +306,14 @@ test(
 test("marketing backlog splits within collector byte limits without blocking navigation", async () => {
   const bundle = await build({
     entryPoints: ["../corpora-site/src/engagement-client.ts"],
+    define: SITE_PAGES,
     bundle: true,
     write: false,
     format: "iife",
     platform: "browser",
   });
   const browser = await chromium.launch();
-  const context = await browser.newContext();
+  const context = await browser.newContext(sealedFromProduction());
   const bodies: string[] = [];
   let release!: () => void;
   const hold = new Promise<void>((resolve) => {

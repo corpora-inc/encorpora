@@ -1,8 +1,8 @@
-.family-center {
-  width: min(100%, 900px);
-  margin: 0 auto;
-  padding: 24px 20px 48px;
-  color: var(--color-on-surface);
+/* Account's page is a ui/Page (data-family-center); the legacy shell's
+   one 832 px column is released for it, so the Page sets its width. */
+.shell.app-shell.family-shell:not(.flow):not(.reading-shell):not(.immersive) {
+  max-width: none;
+  padding-inline: 0;
 }
 .family-heading {
   display: flex;
@@ -37,6 +37,17 @@
   max-width: 720px;
   line-height: 1.6;
 }
+/* The family's second parent, after the learner: the same rows as on the
+   class's Today. */
+.family-second-parent {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-2);
+}
+.family-second-parent h2 {
+  margin: 0;
+  font-size: 20px;
+}
 .family-learners {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
@@ -61,26 +72,26 @@
   align-items: center;
   margin-top: 16px;
 }
-.family-center button {
+:where([data-family-center]) button {
   min-height: 44px;
   padding: 10px 18px;
   white-space: normal;
 }
-.family-center button:focus-visible,
-.family-center input:focus-visible {
+:where([data-family-center]) button:focus-visible,
+:where([data-family-center]) input:focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 3px;
 }
-.family-center button:disabled {
+:where([data-family-center]) button:disabled {
   opacity: 0.55;
   cursor: wait;
 }
-.family-center input {
+:where([data-family-center]) input {
   width: 100%;
   font-size: 16px;
   min-height: 44px;
 }
-.family-center label {
+:where([data-family-center]) label {
   display: block;
   margin: 12px 0 6px;
 }
@@ -97,9 +108,9 @@
 }
 /* Edit name: outlined, the same size and type as its neighbours. */
 .family-actions .secondary {
-  border: 1px solid var(--color-border-strong);
-  background: transparent;
-  color: var(--color-primary);
+  border: 1px solid var(--button-secondary-edge);
+  background: var(--button-secondary);
+  color: var(--button-on-secondary);
   font-size: inherit;
 }
 .family-secondary,
@@ -151,9 +162,6 @@
   background: var(--color-surface-raised);
   box-shadow: 0 20px 80px var(--color-shadow);
 }
-.family-dialog::backdrop {
-  background: var(--color-scrim);
-}
 .family-dialog h2 {
   font-size: 27px;
   line-height: 1.2;
@@ -174,9 +182,6 @@
     flex-direction: column;
     gap: 16px;
   }
-  .family-center {
-    padding: 16px 16px 36px;
-  }
   .family-section {
     padding: 24px 0;
   }
@@ -192,21 +197,17 @@
   }
 }
 
-/* A parent workspace has its own frame; controls never extend the lesson. */
-.shell.family-shell > .family-center {
+/* A parent workspace has its own frame; controls never extend the lesson.
+   The frame is fixed to the viewport (practice.css `.shell.app-shell`), so
+   the page scrolls inside it when a short viewport (phone landscape) cannot
+   hold it all. */
+.shell.family-shell > [data-family-center] {
   flex: 1;
   height: auto;
-}
-/* Its heading is for screen readers and its tabs are the app frame's, so the
-   body is the one row. */
-.family-center {
-  height: 100dvh;
   min-height: 0;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);
-  padding: 20px;
-  gap: 18px;
+  overflow-y: auto;
 }
+
 .family-heading {
   align-items: center;
   gap: 12px;
@@ -241,13 +242,7 @@
   color: var(--color-primary);
   box-shadow: 0 2px 8px var(--color-shadow);
 }
-.family-body {
-  min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 4px 4px 20px;
-  scrollbar-gutter: stable;
-}
+
 .family-section {
   padding: 8px 0;
   border: 0;
@@ -257,45 +252,9 @@
 }
 .family-notice,
 .family-error {
-  margin: 0 0 14px;
-}
-.privacy-choices > p {
-  margin: 0 0 20px;
-}
-.privacy-choices > button {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  text-align: left;
-  gap: 4px 12px;
-  background: var(--color-surface-raised);
-  color: var(--color-on-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
-  padding: 12px 16px;
-  margin-bottom: 8px;
-}
-.privacy-choices strong {
-  font-size: 17px;
-}
-.privacy-choices span {
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--color-muted-text);
-}
-.privacy-choices b {
-  grid-column: 2;
-  grid-row: 1 / 3;
-  align-self: center;
-}
-.privacy-back {
-  margin: 0 0 12px;
+  margin: 0;
 }
 @media (max-width: 600px) {
-  .family-center {
-    padding: 12px;
-    gap: 12px;
-  }
   .family-heading {
     flex-direction: row;
   }
@@ -310,33 +269,11 @@
   }
 }
 @media (max-height: 650px) {
-  .family-center {
-    gap: 8px;
-    padding-top: 8px;
-  }
   .family-heading .eyebrow {
     display: none;
   }
   .family-section h2 {
     margin-bottom: 8px;
-  }
-  .privacy-choices > p {
-    margin-bottom: 12px;
-  }
-  .privacy-choices > button {
-    padding: 10px 12px;
-    margin-bottom: 8px;
-  }
-}
-@media (max-height: 650px) {
-  .privacy-choices > button {
-    min-height: 56px;
-  }
-  .privacy-choices > button span {
-    display: none;
-  }
-  .privacy-choices > button b {
-    grid-row: 1;
   }
 }
 .family-section h2:focus {
@@ -368,18 +305,6 @@
   overflow-wrap: anywhere;
 }
 
-.family-purchase-options {
-  padding: 12px 0 18px;
-  border-bottom: 1px solid var(--color-border);
-}
-.family-purchase-options h2 {
-  margin: 0 0 6px;
-  font-size: 21px;
-}
-.family-purchase-options p {
-  margin: 0 0 12px;
-  font-size: 14px;
-}
 .family-purchase-buttons {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -440,7 +365,7 @@
   flex: none;
   margin: 0;
 }
-.family-center .family-profile-select {
+[data-family-center] .family-profile-select {
   flex: none;
   display: grid;
   gap: 4px;
@@ -561,10 +486,6 @@
   min-height: 0 !important;
 }
 
-/* Three purchase destinations retain readable labels in a bounded workspace. */
-.family-purchase-options {
-  padding-top: 4px;
-}
 .family-purchase-buttons button {
   padding: 10px 12px;
 }
@@ -610,4 +531,62 @@
 }
 .sat-focus-setting p {
   margin-block: 0.5rem;
+}
+/* "Is this you?" for an adult birth year in Add learner. */
+.family-sheet-text {
+  margin: 0 0 var(--space-4);
+  color: var(--color-muted-text);
+  line-height: 1.5;
+}
+.family-sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.family-sheet-actions > * {
+  flex: 1 1 160px;
+}
+/* A child's name, edited in place on their card. */
+.family-name-edit {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: 16px;
+}
+[data-family-center] .family-name-edit label,
+[data-family-center] .family-add-learner label {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+/* A field's reason keeps its line, in the danger ink, in both forms. */
+[data-family-center] .family-name-edit label > span[aria-live],
+[data-family-center] .family-add-learner label > span[aria-live] {
+  min-height: 1.4em;
+  color: var(--color-danger-accent);
+  font-size: var(--text-label);
+  font-weight: 400;
+}
+.family-name-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+/* The basis for a parent's names: one quiet line beside the action. */
+.family-name-basis {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.45;
+}
+
+/* Purchase forms scroll with the document, including short phone screens. */
+.shell.purchase-shell:has(> .annual-purchase),
+.shell.purchase-shell:has(> .funding-center) {
+  height: auto;
+  overflow: visible;
+}
+.shell.purchase-shell > .annual-purchase,
+.shell.purchase-shell > .funding-center {
+  height: auto;
 }

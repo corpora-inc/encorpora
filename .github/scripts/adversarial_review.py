@@ -43,7 +43,10 @@ reading unrelated pre-existing code — and stays blocking.
 
 Only a positive "not a blocking problem" verdict clears a HIGH; a confirmed
 HIGH, an errored confirmation, an unparseable verdict, an off-diff file, an
-unreadable file and over-budget context all still block. Cleared HIGHs are NOT
+unreadable file and over-budget context (of a file that still exists) all still
+block. A file the branch deletes is judged by what remains: the confirmer gets
+every line at head that names it (`git grep`), and a deleted file too large for
+the budget is shown as a size note and a sample. Cleared HIGHs are NOT
 hidden — they are listed in the sticky comment and logged, so an over-eager
 clear is visible. Confirmation costs one call per DISTINCT finding (all three
 lenses reporting one defect share a single call) and nothing on a clean diff.
@@ -67,10 +70,13 @@ Large diffs are CHUNKED, never truncated. The diff is split on `diff --git`
 boundaries into budget-sized chunks, every lens runs over every chunk, and the
 findings are unioned. Coverage is asserted programmatically — the concatenated
 chunks must equal the diff exactly — before a single model call is made.
+The complete first-pass plan must also fit the run's request/input limits.
+Retries and confirmations share those limits; exhaustion fails closed.
 
 Provider-agnostic: prefers Anthropic if ANTHROPIC_API_KEY is set, otherwise uses
-the repo's existing OPENAI_KEY (the same secret pr-agent already uses — no new
-secret to add). Self-contained: stdlib only (urllib), so CI needs no pip install.
+OPENAI_KEY / OPENAI_API_KEY. The workflow supplies the dedicated
+OPENAI_REVIEW_KEY repository secret as OPENAI_KEY. Self-contained: stdlib only
+(urllib), so CI needs no pip install.
 
 Env:
   ANTHROPIC_API_KEY   if set → review via Claude (preferred)
@@ -94,6 +100,7 @@ import random
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 import urllib.error
@@ -146,6 +153,7 @@ ALLOWED_MODELS = {
 # red here. There is no API-enforced non-streaming ceiling — the constraint is
 # the HTTP request timeout, which is why this branch streams (see call_model).
 ANTHROPIC_MAX_TOKENS = 32000
+OPENAI_MAX_TOKENS = 4000
 ANTHROPIC_EFFORT = "high"
 # `fallbacks: "default"` needs this beta. Without it a safety-classifier
 # decline on the security lens (whose prompt is exactly the shape that trips
@@ -188,6 +196,13 @@ RETRY_STATUS = {408, 409, 429, 500, 502, 503, 504, 522, 524, 529}
 # so an overloaded provider produces a legible "budget exhausted" error instead
 # of the runner killing the job, and so retries can never outlive the job.
 REVIEW_BUDGET_S = 20 * 60
+
+# Aggregate bounds, independent of chunk size or worker concurrency. Input is
+# the complete serialized JSON request in bytes, including instructions and
+# schema. Every transport attempt reserves again, because a lost response may
+# still have been billed. These are code-reviewed limits, not repo variables.
+MAX_REVIEW_REQUESTS = 24
+MAX_REVIEW_INPUT_BYTES = 1_000_000
 
 # Severity tokens that block the merge, after normalization. "major" is a
 # mainstream severity word — leaving it out was the last fail-open hole: a
@@ -313,7 +328,21 @@ LENSES = {
         "0.19.2): catalog entries that drop or raise version/platform floors "
         "without a compat route, changed published voiceIds, manifest schema "
         "breaks, or removed pack URLs. Reuse of minAppVersion/maxAppVersion/"
-        "platforms routing is expected; flag only real regressions."
+        "platforms routing is expected; flag only real regressions.\n\n"
+        "SCOPE — grade against THIS system, not any file named manifest:\n"
+        "* A content pack is something an INSTALLED app downloads: the pack "
+        "catalog (`corpan/corpan-app/src/contentPacks/catalog.ts`), a pack's "
+        "own `manifest.json` under `corpan/packs/`, and the published pack "
+        "URLs and voiceIds those name. Back-compat findings apply to these.\n"
+        "* `amp/src/content/films/manifest.json` is NOT a pack catalog. It "
+        "lists which lesson films AMP offers and is built into the AMP web "
+        "application and its server, which deploy together; no installed app "
+        "fetches or caches it as a separate file. A problem type with no entry "
+        "has no film link and shows its written lesson. Adding an entry "
+        "publishes a film and "
+        "removing one withdraws it; both are routine and neither can break an "
+        "installed app or lose user data. Do not report a pack back-compat "
+        "finding for an entry added to or removed from that file."
     ),
 }
 
@@ -478,6 +507,79 @@ class ReviewError(Exception):
     """Anything that makes a green verdict unsafe. Always exits non-zero."""
 
 
+class WorkBudget:
+    """One atomic budget shared by lenses, confirmations and their retries."""
+
+    def __init__(self, max_requests=None, max_input_bytes=None):
+        self.max_requests = MAX_REVIEW_REQUESTS if max_requests is None else max_requests
+        self.max_input_bytes = (
+            MAX_REVIEW_INPUT_BYTES if max_input_bytes is None else max_input_bytes
+        )
+        self.lock = threading.Lock()
+        self.requests = self.input_bytes = 0
+        self.reported_input_tokens = self.reported_output_tokens = 0
+        self.usage_responses = 0
+        self.stopped = None
+
+    def check_plan(self, requests, input_bytes):
+        if requests > self.max_requests or input_bytes > self.max_input_bytes:
+            raise ReviewError(
+                f"review plan exceeds the run budget: {requests} requests / "
+                f"{input_bytes} input bytes planned; limits {self.max_requests} "
+                f"requests / {self.max_input_bytes} input bytes. No provider "
+                "requests were sent. Split the change or propose a reviewed "
+                "budget change; partial review cannot pass."
+            )
+
+    def reserve(self, input_bytes):
+        with self.lock:
+            if self.stopped:
+                raise ReviewError(self.stopped)
+            if (self.requests + 1 > self.max_requests
+                    or self.input_bytes + input_bytes > self.max_input_bytes):
+                self.stopped = "review request/input budget exhausted; unsent work cancelled"
+                raise ReviewError(self.stopped)
+            self.requests += 1
+            self.input_bytes += input_bytes
+
+    def stop(self, reason):
+        with self.lock:
+            self.stopped = self.stopped or reason
+
+    def record_usage(self, usage, provider):
+        if not isinstance(usage, dict):
+            return
+        names = ("prompt_tokens", "completion_tokens") if provider == "openai" else (
+            "input_tokens", "output_tokens"
+        )
+        values = [usage.get(name) for name in names]
+        if any(type(value) is not int or value < 0 for value in values):
+            return
+        # Anthropic reports cache input separately. Count it when supplied.
+        if provider == "anthropic":
+            for name in ("cache_creation_input_tokens", "cache_read_input_tokens"):
+                value = usage.get(name, 0)
+                if type(value) is int and value >= 0:
+                    values[0] += value
+        with self.lock:
+            self.usage_responses += 1
+            self.reported_input_tokens += values[0]
+            self.reported_output_tokens += values[1]
+
+    def audit(self):
+        with self.lock:
+            return {
+                "attempts": self.requests,
+                "max_attempts": self.max_requests,
+                "input_bytes_reserved": self.input_bytes,
+                "max_input_bytes": self.max_input_bytes,
+                "responses_with_usage": self.usage_responses,
+                "reported_input_tokens": self.reported_input_tokens,
+                "reported_output_tokens": self.reported_output_tokens,
+                "stopped": self.stopped,
+            }
+
+
 class TransientError(RuntimeError):
     """A provider-side failure worth retrying that arrives inside a 200 body.
 
@@ -507,6 +609,7 @@ TRANSIENT_STREAM_ERRORS = {
 # ------------------------------------------------------------------- deadline
 
 _DEADLINE = None
+_WORK_BUDGET = None
 
 
 def _time_left():
@@ -934,6 +1037,26 @@ def _json_reader(resp):
     return json.loads(resp.read())
 
 
+def encoded_payload(payload):
+    return json.dumps(payload).encode()
+
+
+def fatal_http_error(status, detail):
+    """Only status/known error codes escape; provider bodies can contain keys."""
+    if status in (401, 403):
+        return f"provider authentication/permission failure (HTTP {status})"
+    try:
+        error = json.loads(detail).get("error", {})
+        if isinstance(error, dict) and (
+            error.get("code") in ("insufficient_quota", "billing_hard_limit_reached")
+            or error.get("type") == "insufficient_quota"
+        ):
+            return f"provider billing quota exhausted (HTTP {status})"
+    except (ValueError, AttributeError):
+        pass
+    return None
+
+
 def _post(url, headers, payload, reader=_json_reader):
     """POST JSON with bounded retries on transient failures.
 
@@ -957,12 +1080,14 @@ def _post(url, headers, payload, reader=_json_reader):
     (JSONDecodeError from the reader) is deterministic: retrying it four times
     just burns the budget that a genuine rate limit needs.
     """
-    body = json.dumps(payload).encode()
+    body = encoded_payload(payload)
     last = None
     for attempt in range(REQUEST_ATTEMPTS):
         budget = _time_left()
         if budget <= 0:
             raise last or RuntimeError("review time budget exhausted before request")
+        if _WORK_BUDGET is not None:
+            _WORK_BUDGET.reserve(len(body))
         try:
             req = urllib.request.Request(url, data=body, method="POST", headers=headers)
             with urllib.request.urlopen(
@@ -971,10 +1096,17 @@ def _post(url, headers, payload, reader=_json_reader):
                 return reader(resp)
         except urllib.error.HTTPError as e:
             try:
-                detail = e.read()[:300]
+                detail = e.read(4096)
             except Exception:  # noqa: BLE001
                 detail = b""
-            last = RuntimeError(f"HTTP {e.code}: {detail!r}")
+            fatal = fatal_http_error(e.code, detail)
+            if fatal:
+                if _WORK_BUDGET is not None:
+                    _WORK_BUDGET.stop(fatal)
+                raise ReviewError(fatal) from None
+            # Never echo the response body: authentication errors can include
+            # credential fragments, and other errors may echo request content.
+            last = RuntimeError(f"provider request failed (HTTP {e.code})")
             if e.code not in RETRY_STATUS:
                 raise last from e
             server_delay = retry_delay_from(getattr(e, "headers", None))
@@ -1003,7 +1135,7 @@ def read_anthropic_stream(resp):
     also the correct reconstruction under `fallbacks`, because a fallback model
     continues the partial text rather than restarting it.
     """
-    text, stop = [], None
+    text, stop, usage = [], None, {}
     for raw in resp:
         line = raw.decode("utf-8", "replace").strip()
         if not line.startswith("data:"):
@@ -1016,21 +1148,63 @@ def read_anthropic_stream(resp):
         except json.JSONDecodeError:
             continue
         etype = event.get("type")
-        if etype == "content_block_delta":
+        if etype == "message_start":
+            initial = (event.get("message") or {}).get("usage")
+            if isinstance(initial, dict):
+                usage.update(initial)
+        elif etype == "content_block_delta":
             delta = event.get("delta") or {}
             if delta.get("type") == "text_delta":
                 text.append(delta.get("text", ""))
         elif etype == "message_delta":
             stop = (event.get("delta") or {}).get("stop_reason") or stop
+            if isinstance(event.get("usage"), dict):
+                usage.update(event["usage"])
         elif etype == "error":
             err = event.get("error") or {}
             kind = str(err.get("type") or "") if isinstance(err, dict) else ""
             exc = TransientError if kind in TRANSIENT_STREAM_ERRORS else RuntimeError
-            raise exc(f"anthropic stream error: {err}")
+            if kind in {"authentication_error", "permission_error"}:
+                reason = "provider authentication/permission failure in stream"
+                if _WORK_BUDGET is not None:
+                    _WORK_BUDGET.stop(reason)
+                raise ReviewError(reason)
+            raise exc("anthropic transient stream error" if exc is TransientError
+                      else "anthropic permanent stream error")
+    if _WORK_BUDGET is not None:
+        _WORK_BUDGET.record_usage(usage, "anthropic")
     return "".join(text), stop
 
 
+def model_payload(provider, model, system, user, schema=FINDINGS_SCHEMA):
+    """The same complete payload is measured during preflight and sent later."""
+    if provider == "anthropic":
+        return {
+            "model": model,
+            "max_tokens": ANTHROPIC_MAX_TOKENS,
+            "stream": True,
+            "thinking": {"type": "adaptive"},
+            "output_config": {
+                "effort": ANTHROPIC_EFFORT,
+                "format": {"type": "json_schema", "schema": schema},
+            },
+            "fallbacks": "default",
+            "system": system,
+            "messages": [{"role": "user", "content": user}],
+        }
+    return {
+        "model": model,
+        "max_tokens": OPENAI_MAX_TOKENS,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ],
+        "response_format": {"type": "json_object"},
+    }
+
+
 def call_model(provider, key, model, system, user, schema=FINDINGS_SCHEMA):
+    payload = model_payload(provider, model, system, user, schema)
     if provider == "anthropic":
         text, stop = _post(
             ANTHROPIC_URL,
@@ -1040,29 +1214,7 @@ def call_model(provider, key, model, system, user, schema=FINDINGS_SCHEMA):
                 "anthropic-beta": ANTHROPIC_BETAS,
                 "content-type": "application/json",
             },
-            {
-                "model": model,
-                "max_tokens": ANTHROPIC_MAX_TOKENS,
-                # See read_anthropic_stream: streaming is what keeps a large
-                # max_tokens inside the request timeout.
-                "stream": True,
-                # Adaptive thinking is the current on-mode; a fixed thinking
-                # budget (budget_tokens) is rejected by current models.
-                "thinking": {"type": "adaptive"},
-                # `format` gives the same guaranteed-JSON contract the OpenAI
-                # branch gets from response_format, but schema-checked.
-                "output_config": {
-                    "effort": ANTHROPIC_EFFORT,
-                    "format": {"type": "json_schema", "schema": schema},
-                },
-                # A safety classifier declining one chunk would otherwise be an
-                # unrecoverable red on a required check. "default" re-runs the
-                # declined request on the recommended fallback model,
-                # server-side, inside the same call.
-                "fallbacks": "default",
-                "system": system,
-                "messages": [{"role": "user", "content": user}],
-            },
+            payload,
             reader=read_anthropic_stream,
         )
         if stop in ("max_tokens", "refusal"):
@@ -1076,15 +1228,10 @@ def call_model(provider, key, model, system, user, schema=FINDINGS_SCHEMA):
     data = _post(
         OPENAI_URL,
         {"authorization": f"Bearer {key}", "content-type": "application/json"},
-        {
-            "model": model,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
-            "response_format": {"type": "json_object"},
-        },
+        payload,
     )
+    if _WORK_BUDGET is not None:
+        _WORK_BUDGET.record_usage(data.get("usage"), "openai")
     choice = (data.get("choices") or [{}])[0]
     if choice.get("finish_reason") == "length":
         raise RuntimeError("openai response truncated (finish_reason=length)")
@@ -1194,18 +1341,25 @@ def _coerce_findings(raw):
     return raw
 
 
-def review_chunk(provider, key, model, name, instruction, chunk, index, total):
-    """Run one lens over one chunk. Returns a list of findings, or None on error."""
-    label = f"{name} lens, chunk {index}/{total}"
-    user = (
+REVIEW_SYSTEM = "You are a rigorous, adversarial code reviewer."
+
+
+def review_prompt(instruction, chunk, index, total):
+    return (
         f"{instruction}\n\n{CHUNK_HINT.format(i=index, n=total)}\n\n"
         f"{SEVERITY_LADDER}\n\n"
         f"Review this unified diff. {SCHEMA_HINT}\n\n"
         f"```diff\n{chunk.prompt()}\n```"
     )
+
+
+def review_chunk(provider, key, model, name, instruction, chunk, index, total):
+    """Run one lens over one chunk. Returns a list of findings, or None on error."""
+    label = f"{name} lens, chunk {index}/{total}"
+    user = review_prompt(instruction, chunk, index, total)
     try:
         raw = call_model(
-            provider, key, model, "You are a rigorous, adversarial code reviewer.", user
+            provider, key, model, REVIEW_SYSTEM, user
         )
     except Exception as e:  # noqa: BLE001
         print(f"::warning::{label} failed: {e}")
@@ -1382,7 +1536,54 @@ def file_at(head, path):
     return None
 
 
-def build_confirm_prompt(finding, lenses, source, diff, deleted=False):
+# A deleted file's dependents are decidable only from the rest of the tree, which the
+# confirmer cannot see. Give it ground truth from git instead of anyone's assertion: every line
+# at head that names the deleted path, its file name or its directory. Bounded.
+REFERENCE_LINES = 60
+DELETED_SAMPLE_CHARS = 20000
+
+
+def references_at_head(head, path):
+    """Lines at `head` that name `path`, its file name or its directory (`git grep -F`).
+
+    Returns (lines, truncated). An error returns a single line saying so, which the
+    confirmer must read as "unknown", never as "nothing refers to it".
+    """
+    name = path.rsplit("/", 1)[-1]
+    parent = path.rsplit("/", 1)[0] + "/" if "/" in path else ""
+    needles = [path] + ([name] if name and name != path else []) + ([parent] if parent else [])
+    args = ["git", "grep", "-n", "-I", "-F"]
+    for needle in needles:
+        args += ["-e", needle]
+    rc, out, err = run(args + [head, "--"])
+    if rc == 1:          # git grep: no match
+        return [], False
+    if rc != 0:
+        return [f"(git grep failed: {err.strip()[:200]}; treat references as UNKNOWN)"], False
+    lines = [l[len(head) + 1:] if l.startswith(head + ":") else l for l in out.splitlines()]
+    return lines[:REFERENCE_LINES], len(lines) > REFERENCE_LINES
+
+
+def deleted_summary(text, diff):
+    """For a deleted file over the confirmation budget: a size note and a sample instead of the
+    whole body, and the diff's header without its body (a deletion's diff is the same text
+    again, each line prefixed with `-`)."""
+    lines = text.count("\n") + (0 if text.endswith("\n") else 1)
+    sample = text[:DELETED_SAMPLE_CHARS]
+    source = (
+        f"(the whole file is deleted: {lines} lines, {len(text)} characters, over the "
+        f"{CONFIRM_MAX_CONTEXT_CHARS}-character confirmation budget; its first "
+        f"{len(sample)} characters follow)\n{sample}"
+    )
+    header = []
+    for line in diff.splitlines():
+        header.append(line)
+        if line.startswith("@@"):
+            break
+    return source, "\n".join(header) + "\n(the rest of this diff removes every line shown above)"
+
+
+def build_confirm_prompt(finding, lenses, source, diff, deleted=False, references=None):
     """The single-finding question put to the second pass.
 
     Carries BOTH halves of the context the first pass lacked: the change this
@@ -1413,14 +1614,24 @@ def build_confirm_prompt(finding, lenses, source, diff, deleted=False):
             "head, so the contents below are its LAST VERSION AT THE BASE. "
             "This overrides any statement above about reading the file at "
             "head. You can see ONLY this file and its deletion, NOT the rest "
-            "of the tree. Answer false only when the finding is purely about "
+            "of the tree, except REFERENCES AT HEAD below: every line at head "
+            "that names this file's path, its file name or its directory, from "
+            "`git grep`. Answer false only when the finding is purely about "
             "the removed code itself and the deletion plainly leaves nothing "
-            "behind that matters. If the finding claims remaining code "
-            "depends on this file, or that its logic moved elsewhere without "
-            "some property (a check, a guard, a compat path), you cannot "
-            "verify that from here: it is undecidable, so answer true. Never "
-            "clear a finding merely because the file is gone.\n\n"
+            "behind that matters. A claim that remaining code depends on this "
+            "file BY NAME is decidable from that list: if no listed line loads, "
+            "imports, lists or builds from this file, nothing remaining names "
+            "it. If a listed line may load it, if the list is marked UNKNOWN or "
+            "truncated, or if the claim is about logic that moved elsewhere "
+            "without some property (a check, a guard, a compat path), or about "
+            "a dependency no name search can show, it is undecidable, so answer "
+            "true. Never clear a finding merely because the file is gone.\n\n"
         )
+        refs, truncated = references if references is not None else ([], False)
+        listing = "\n".join(refs) if refs else "(none: nothing at head names this path, file name or directory)"
+        if truncated:
+            listing += f"\n(truncated after {REFERENCE_LINES} lines)"
+        note += f"REFERENCES AT HEAD:\n```\n{listing}\n```\n\n"
         contents = (
             f"COMPLETE CONTENTS OF `{path}` AT THE BASE (deleted by this "
             f"branch):\n"
@@ -1442,7 +1653,7 @@ def build_confirm_prompt(finding, lenses, source, diff, deleted=False):
     )
 
 
-def _confirm_one(provider, key, model, finding, lenses, source, diff, deleted=False):
+def _confirm_one(provider, key, model, finding, lenses, source, diff, deleted=False, references=None):
     """Second-pass verdict on one finding. Returns (state, reason)."""
     label = f"confirmation of {'/'.join(lenses)} finding in {finding.get('file')}"
     try:
@@ -1451,7 +1662,7 @@ def _confirm_one(provider, key, model, finding, lenses, source, diff, deleted=Fa
             key,
             model,
             CONFIRM_SYSTEM,
-            build_confirm_prompt(finding, lenses, source, diff, deleted),
+            build_confirm_prompt(finding, lenses, source, diff, deleted, references),
             schema=CONFIRM_SCHEMA,
         )
     except Exception as e:  # noqa: BLE001
@@ -1487,8 +1698,11 @@ def confirm_findings(
 
     A path the branch DELETES cannot resolve at head, so it is confirmed
     against the BASE version plus the deletion diff instead (`deleted` is the
-    set of outright-deleted paths). It is not auto-cleared: the model still
-    has to say it is not a real problem. A path that is unreadable at head AND
+    set of outright-deleted paths), with REFERENCES AT HEAD (every line at
+    head naming its path, file name or directory); one too large for the budget
+    is summarized rather than skipped, since what decides a deletion is what
+    remains. It is not auto-cleared: the model still has to say it is not a
+    real problem. A path that is unreadable at head AND
     not a deletion (invented, binary, a rename's old name) still skips.
 
     THREE things must hold before a HIGH is re-asked at all; each failure is a
@@ -1566,7 +1780,17 @@ def confirm_findings(
             )
             continue
         diff = file_diff(rng.spec, at_head.path)
-        if len(at_head.text) + len(diff) > CONFIRM_MAX_CONTEXT_CHARS:
+        source = at_head.text
+        references = None
+        summarized = False
+        if is_deleted:
+            references = references_at_head(rng.head, at_head.path)
+            if len(source) + len(diff) > CONFIRM_MAX_CONTEXT_CHARS:
+                # The body is gone either way; what decides a deletion is what remains.
+                # The summary is bounded (DELETED_SAMPLE_CHARS and the diff header).
+                source, diff = deleted_summary(source, diff)
+                summarized = True
+        if not summarized and len(source) + len(diff) > CONFIRM_MAX_CONTEXT_CHARS:
             _mark(
                 group,
                 CONFIRM_SKIPPED,
@@ -1575,7 +1799,7 @@ def confirm_findings(
             )
             continue
         lenses = list(dict.fromkeys(str(f.get("lens") or "") for f in group))
-        jobs.append((group, lenses, at_head.text, diff, is_deleted))
+        jobs.append((group, lenses, source, diff, is_deleted, references))
 
     # The lens pass has already spent from the same wall clock. Say so rather
     # than letting every remaining call fail one at a time and reporting it as
@@ -1594,7 +1818,7 @@ def confirm_findings(
             results = list(
                 pool.map(
                     lambda job: _confirm_one(
-                        provider, key, model, job[0][0], job[1], job[2], job[3], job[4]
+                        provider, key, model, job[0][0], job[1], job[2], job[3], job[4], job[5]
                     ),
                     jobs,
                 )
@@ -1748,6 +1972,25 @@ def publish(body):
 # ------------------------------------------------------------------------ main
 
 
+def check_review_plan(provider, model, chunks):
+    """Reject an unbounded first pass before any request can reach a provider."""
+    if _WORK_BUDGET is None:
+        raise ReviewError("review work budget is not initialized")
+    requests = len(chunks) * len(LENSES)
+    # Reject fan-out without materializing every serialized request first.
+    _WORK_BUDGET.check_plan(requests, 0)
+    input_bytes = sum(
+        len(encoded_payload(model_payload(
+            provider, model, REVIEW_SYSTEM,
+            review_prompt(instruction, chunk, i + 1, len(chunks)),
+        )))
+        for instruction in LENSES.values()
+        for i, chunk in enumerate(chunks)
+    )
+    _WORK_BUDGET.check_plan(requests, input_bytes)
+    print(f"Review plan: {requests} requests, {input_bytes} serialized input bytes")
+
+
 def review(provider, key, model, chunks, workers):
     """Run every lens over every chunk. Returns (findings, errors, calls)."""
     jobs = [
@@ -1814,10 +2057,7 @@ def build_audit(
     return audit
 
 
-def main():
-    global _DEADLINE
-    _DEADLINE = time.monotonic() + REVIEW_BUDGET_S
-
+def _main():
     provider, key = provider_and_key()
     if not provider:
         print("::error::no review key set (need ANTHROPIC_API_KEY or OPENAI_KEY).")
@@ -1845,6 +2085,7 @@ def main():
                 f"({sum(len(c.text) for c in chunks)} of {len(diff)} chars); "
                 "failing closed."
             )
+        check_review_plan(provider, model, chunks)
     except ReviewError as e:
         print(f"::error::{e}")
         return 1
@@ -1942,6 +2183,19 @@ def main():
         print(f"::error::{len(blocking)} blocking-severity finding(s) block the merge.")
         return 1
     return 0
+
+
+def main():
+    global _DEADLINE, _WORK_BUDGET
+    _DEADLINE = time.monotonic() + REVIEW_BUDGET_S
+    _WORK_BUDGET = WorkBudget()
+    try:
+        return _main()
+    finally:
+        # No credentials, response bodies or prompts. Report partial provider
+        # usage honestly: transport failures may have been billed without a
+        # usable response, so these token totals are not a billing ledger.
+        print("Review usage: " + json.dumps(_WORK_BUDGET.audit(), sort_keys=True))
 
 
 if __name__ == "__main__":

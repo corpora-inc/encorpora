@@ -64,6 +64,14 @@
   background: var(--color-surface);
   overscroll-behavior: contain;
 }
+/* A phone or a small tablet has one scroll, the page's: the grid is as tall
+   as its students and only scrolls sideways (premium UI rule 8). */
+@media (max-width: 768px) {
+  .grid {
+    max-height: none;
+    overflow-y: hidden;
+  }
+}
 .headRow,
 .row {
   display: contents;
@@ -241,12 +249,8 @@ button.cell[aria-disabled="true"] {
   background: var(--color-surface);
   box-shadow: inset 0 1px 0 var(--color-border);
 }
-@media (min-width: 1024px) {
-  .footer {
-    left: var(--width-rail);
-  }
-}
 .footerInner {
+  margin-inline: auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

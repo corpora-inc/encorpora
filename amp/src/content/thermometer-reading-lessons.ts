@@ -91,7 +91,5 @@ export const thermometerReadingFacetMappings: FacetMapping[] = [
     templateId: "read-thermometer",
     facetId: "mass-volume.core",
     extent: "partial",
-    rationale:
-      "Numeric entry for reading a positive Fahrenheit or Celsius temperature from the top of a bar on a gridded scale whose gridlines are worth 5 or 2 degrees, and for the difference between two readings. The bar chart stands in for the liquid column. Does not assess negative temperatures, a drawn bulb-and-tube thermometer, estimating between gridlines, or temperature stories.",
   },
 ];

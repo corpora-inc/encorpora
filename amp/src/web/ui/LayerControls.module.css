@@ -1,0 +1,32 @@
+/* A layer's cross (LayerControls.tsx). */
+button.close:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: -3px;
+}
+button.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-muted-text);
+  cursor: pointer;
+}
+button.close:hover:not(:disabled) {
+  filter: none;
+  background: var(--color-surface-raised-hover, var(--color-surface-hover));
+  color: var(--color-on-surface-raised, var(--color-on-surface));
+}
+.close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}

@@ -1,0 +1,283 @@
+/* `/research`, in the homepage's frame (pitch/Pitch.module.css): the same
+   width, header and footer. The title spans the page; below it the summary
+   and the report, side by side on wide screens on the homepage's split. Each
+   section's heading stays in view while its section scrolls. */
+.main p {
+  margin: 0;
+}
+
+/* The first screen. */
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "title" "lede" "report";
+  gap: var(--space-5);
+  padding-block: clamp(var(--space-5), 6vw, 104px)
+    clamp(var(--space-3), 3vw, 48px);
+}
+.main .title {
+  grid-area: title;
+  margin: 0;
+  color: var(--color-on-surface);
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(44px, 5.4vw + 18px, 92px);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.lede {
+  grid-area: lede;
+  max-width: 34em;
+  color: var(--color-muted-text);
+  font-size: clamp(18px, 0.5vw + 15px, 22px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+@media (min-width: 720px) {
+  .intro {
+    row-gap: clamp(var(--space-5), 3.5vw, 56px);
+  }
+}
+/* Wide: the summary on the copy column, the report beside it. */
+@media (min-width: 1100px) {
+  .intro {
+    grid-template-columns: var(--pitch-split) minmax(0, 1fr);
+    grid-template-areas:
+      "title title"
+      "lede report";
+    column-gap: var(--pitch-gutter);
+    align-items: start;
+  }
+}
+@media (min-width: 1640px) {
+  .main .title {
+    font-size: clamp(92px, 5.6vw, 112px);
+  }
+}
+
+/* The report: its first page beside what it is, then the PDF. */
+.report {
+  grid-area: report;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-areas:
+    "cover about"
+    "action action"
+    "note note";
+  align-items: start;
+  gap: var(--space-4);
+  max-width: 44em;
+}
+@media (min-width: 560px) {
+  .report {
+    grid-template-columns: clamp(140px, 15vw, 184px) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "cover about"
+      "cover action"
+      "cover note";
+    column-gap: var(--space-5);
+    row-gap: var(--space-4);
+  }
+}
+.cover {
+  grid-area: cover;
+  display: block;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    0 2px 4px var(--color-shadow),
+    0 14px 32px -10px var(--color-shadow);
+  overflow: hidden;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cover:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    0 2px 4px var(--color-shadow),
+    0 22px 44px -10px var(--color-shadow);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover {
+    transition: none;
+  }
+  .cover:hover {
+    transform: none;
+  }
+}
+.about {
+  grid-area: about;
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.kicker {
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+.main .reportTitle {
+  margin: 0;
+  color: var(--color-on-surface);
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(20px, 0.9vw + 15px, 28px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.byline,
+.status {
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.5;
+}
+.about a {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.download {
+  grid-area: action;
+  justify-self: start;
+}
+.conflict {
+  grid-area: note;
+  max-width: 36em;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.5;
+}
+
+/* The topics. The comparisons (features/versus) are pages of these too:
+   they use `.main`, `.topic` and `.topicBody` from here, so both change
+   together. */
+.topic {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+.main .topic h2 {
+  margin: 0;
+  color: var(--color-on-surface);
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.topicBody {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 44em;
+  color: var(--color-muted-text);
+  font-size: var(--text-body);
+  line-height: 1.55;
+}
+.topicBody p {
+  color: inherit;
+  text-wrap: pretty;
+}
+/* Words that link; a button keeps its own colors. */
+.topicBody a:not(.join) {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.topicBody a:not(.join):focus-visible,
+.about a:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+/* Wide: the heading in the copy column, held in view while its section
+   scrolls past; the body beside it. */
+@media (min-width: 960px) {
+  .topic {
+    grid-template-columns: var(--pitch-split) minmax(0, 1fr);
+    column-gap: var(--pitch-gutter);
+  }
+  .main .topic h2 {
+    position: sticky;
+    top: var(--space-5);
+    align-self: start;
+    max-width: 12em;
+  }
+}
+
+.components,
+.phases {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.components li {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 2px solid var(--color-primary);
+  /* A link to one component (`/research#review`) lands with air above its
+     rule. The section's sticky heading is in the other column, never over it. */
+  scroll-margin-top: var(--space-5);
+}
+.main .components h3 {
+  margin: 0;
+  color: var(--color-on-surface);
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.evidence {
+  font-style: italic;
+}
+.sources {
+  font-style: normal;
+  font-size: var(--text-label);
+}
+.phases {
+  gap: var(--space-4);
+}
+.phases li {
+  display: grid;
+  gap: var(--space-1);
+}
+.phases strong {
+  color: var(--color-on-surface);
+  font-weight: 700;
+}
+.when {
+  color: var(--color-on-surface);
+  font-size: var(--text-label);
+}
+/* The pilot list, under the phases: the one way to take part. */
+.join {
+  justify-self: start;
+}
+/* The individual list and the school application, side by side where they
+   fit. */
+.joins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.citation {
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-primary);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+  overflow-wrap: anywhere;
+}

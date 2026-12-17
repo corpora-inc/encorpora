@@ -1,11 +1,12 @@
+import { reportError } from "../../../lib/report-error";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
+import { useSheet } from "../../../nav/sheet";
 import { useState } from "react";
-import { AppError } from "../../../lib/AppError";
 import { useLoggedError } from "../../../feedback";
 import { Button } from "../../../ui/Button";
 import { EmptyState } from "../../../ui/EmptyState";
-import { Loading } from "../../../ui/Loading";
+import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { Select } from "../../../ui/Select";
 import { Sheet } from "../../../ui/Sheet";
 import { TextField } from "../../../ui/TextField";
@@ -18,6 +19,7 @@ import { schoolsOptions } from "./org-api";
 import { SchoolTable } from "./OverviewScreen";
 import schoolStyles from "../School.module.css";
 import { z } from "zod";
+import { Form } from "../../../ui/Form";
 
 function AddSchool({
   orgId,
@@ -59,16 +61,17 @@ function AddSchool({
       await navigate({ to: "/$", params: { _splat: orgPath(school.id) } });
     } catch (failure) {
       setError(
-        failure instanceof AppError
-          ? failure.message
-          : "That school didn’t save. Try again.",
+        reportError(failure, {
+          doing: "save that school",
+          fallback: "That school didn’t save. Try again.",
+        }),
       );
       setBusy(false);
     }
   };
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title="Add a school">
-      <form
+      <Form
         className={schoolStyles.sheetForm}
         onSubmit={(event) => {
           event.preventDefault();
@@ -110,7 +113,7 @@ function AddSchool({
         >
           Add school
         </Button>
-      </form>
+      </Form>
     </Sheet>
   );
 }
@@ -118,8 +121,6 @@ function AddSchool({
 /** A district's schools, with how each is using AMP. */
 export function SchoolsScreen() {
   const { org: orgId } = useParams({ strict: false }) as { org: string };
-  const search = useSearch({ strict: false }) as { add?: unknown };
-  const navigate = useNavigate();
   const session = currentSession();
   const org = useQuery(orgOptions(session, orgId)).data;
   const schools = useQuery(schoolsOptions(session, orgId));
@@ -129,15 +130,8 @@ export function SchoolsScreen() {
     0,
   );
   const canAdd = org?.can?.includes("schools.add") === true;
-  const adding = search.add === 1 || search.add === "1";
-  const setAdding = (open: boolean) =>
-    void navigate({
-      to: ".",
-      search: ((previous: Record<string, unknown>) => ({
-        ...previous,
-        add: open ? 1 : undefined,
-      })) as never,
-    });
+  // Adding a school is a sheet over the list (nav/sheet.ts).
+  const { open: adding, onOpenChange: setAdding } = useSheet("add");
   return (
     <OrgFrame orgId={orgId} nav="schools" title="Schools">
       <PageHead
@@ -147,16 +141,9 @@ export function SchoolsScreen() {
             ? `${data.schools.length} ${data.schools.length === 1 ? "school" : "schools"}, ${students.toLocaleString("en-US")} ${students === 1 ? "student" : "students"}`
             : " "
         }
-        action={
-          canAdd ? (
-            <Button variant="primary" onClick={() => setAdding(true)}>
-              Add school
-            </Button>
-          ) : undefined
-        }
       />
       {schools.isPending ? (
-        <Loading />
+        <LoadingScreen overlay />
       ) : !data ? (
         <EmptyState
           title="The schools didn’t load"
@@ -167,7 +154,16 @@ export function SchoolsScreen() {
           }
         />
       ) : data.schools.length ? (
-        <SchoolTable rows={data.schools} />
+        <SchoolTable
+          rows={data.schools}
+          action={
+            canAdd ? (
+              <Button variant="primary" onClick={() => setAdding(true)}>
+                Add school
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
         <EmptyState
           title="No schools yet"
@@ -178,9 +174,7 @@ export function SchoolsScreen() {
               </Button>
             ) : undefined
           }
-        >
-          Each school gets its own classes, staff and overview, rolled up here.
-        </EmptyState>
+        />
       )}
       {canAdd && data && (
         <AddSchool

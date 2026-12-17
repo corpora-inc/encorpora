@@ -1,6 +1,9 @@
+import { withClauseVariants } from "./clause-variants";
+import { digitRatioGap, roundSevenGap } from "./number-gap-eight";
 import { createHash } from "node:crypto";
 import type {
   GeneratedProblem,
+  ProblemVariant,
   SemanticFigure,
   TemplateMetadata,
 } from "./contracts";
@@ -8,7 +11,23 @@ import { formatWhole } from "./comparison-practice";
 import { act, lessonStep, numberLine, scene, step } from "./scene/author";
 import type { Element, Scene } from "./scene/spec";
 import { countContext } from "./story-kit/place-value";
-import { defineAxis, surfaceStream } from "./variation/axes";
+import {
+  chooseAxes,
+  defineAxis,
+  generatingVersion,
+  surfaceStream,
+  versionGatedAxes,
+} from "./variation/axes";
+
+/** An empty ten-frame, so 0 is a count of no objects. Legacy keeps the old draw. */
+export const numeralAxes = {
+  family: defineAxis("family", ["legacy", "empty-frame-zero"] as const, {
+    legacy: "legacy",
+    weights: [5, 1],
+    silentLegacy: true,
+    since: 2,
+  }),
+} as const;
 import { generateWithAxes, omitLegacyVariant } from "./variation/legacy";
 
 /** A window of the hundred chart as a scene: numbered squares, one left
@@ -116,7 +135,7 @@ const definitions = [
     "Round large numbers",
     "large-place-value",
     "3–5",
-    "Round a whole number to the nearest ten, hundred, thousand, ten thousand, or hundred thousand. The usual draw is a five- or six-digit number to the hundred, thousand, or ten thousand.",
+    "Round a whole number to the nearest ten, hundred, thousand, ten thousand, or hundred thousand. The usual draw is a five- or six-digit number to the hundred, thousand, or ten thousand. Another draw rounds a seven-digit number to the ten thousand or hundred thousand.",
   ],
   [
     "multiply-power-of-ten",
@@ -137,7 +156,7 @@ const definitions = [
     "Ten times the place to its right",
     "large-place-value",
     "3–5",
-    "Compare the values of the same digit in two places of a whole number.",
+    "Compare the values of the same digit in two places of a whole number or a decimal, as a factor, a true statement, or every number where one digit is worth 10 times the other.",
   ],
 ] as const;
 export const numberSenseTemplates: readonly TemplateMetadata[] =
@@ -147,11 +166,27 @@ export const numberSenseTemplates: readonly TemplateMetadata[] =
     skillId,
     gradeBand,
     description,
-    version: id === "round-large" || id === "digit-value-ratio" ? 2 : 1,
-    ...(id === "round-large" || id === "digit-value-ratio"
+    version:
+      id === "round-large" || id === "digit-value-ratio"
+        ? 3
+        : id === "number-line-hops" || id === "numeral-for-quantity"
+          ? 2
+          : 1,
+    ...(id === "round-large" ||
+    id === "digit-value-ratio" ||
+    id === "number-line-hops" ||
+    id === "numeral-for-quantity"
       ? { reprintsFrom: 1 }
       : {}),
-    ...(id === "digit-value-ratio" ? { previousSkillId: "powers-of-ten" } : {}),
+    ...(id === "digit-value-ratio"
+      ? {
+          hasNumericVariants: true as const,
+          requiredResponseCapabilities: [
+            "single-choice-v1",
+            "multi-select-v1",
+          ] as const,
+        }
+      : {}),
     ...(sceneTemplates.has(id)
       ? { requiredFigureCapability: "scenes-v1" as const }
       : {}),
@@ -259,8 +294,8 @@ export const digitRatioAxes = {
 } as const;
 type RatioSurface = (typeof digitRatioAxes.surface.values)[number];
 
-/** A multiple of `unit` is already rounded. Nudge it on a new surface only,
- * using the surface stream so the content draw stays put. */
+/** A multiple of `unit` is already rounded. Nudge it using the surface stream
+ * so the content draw stays put. */
 function offMultiple(
   templateId: string,
   seed: string,
@@ -285,8 +320,15 @@ function roundWording(
   unit: number,
   name: string,
   lookPlace: string,
+  /** Keep a bare multiple only for the stored as-drawn sentence and for
+   * versions before 3. A named place at version 3 would otherwise mark a
+   * copied prompt number correct. */
+  keepBareMultiple = true,
 ): { n: number; prompt: string; hint: string } {
-  const value = surface === "bare" ? n : offMultiple(templateId, seed, n, unit);
+  const value =
+    surface === "bare" && keepBareMultiple
+      ? n
+      : offMultiple(templateId, seed, n, unit);
   const shown = formatWhole(value);
   const digit = Math.floor(value / (unit / 10)) % 10;
   const bareHint = `In ${shown}, look at the ${lookPlace} digit, ${digit}: 5 or more rounds up; less rounds down.`;
@@ -329,10 +371,19 @@ function roundWording(
   };
 }
 
-export function generateNumberSenseProblem(
+export function generateNumberSenseProblemLegacy(
   templateId: string,
   seed: string,
 ): GeneratedProblem {
+  const metaForGap = numberSenseTemplates.find((t) => t.id === templateId);
+  if (metaForGap && templateId === "digit-value-ratio") {
+    const gap = digitRatioGap(metaForGap, seed);
+    if (gap) return gap;
+  }
+  if (metaForGap && templateId === "round-large") {
+    const gap = roundSevenGap(metaForGap, seed);
+    if (gap) return gap;
+  }
   if (templateId === "round-large")
     return omitLegacyVariant(
       generateWithAxes(templateId, seed, roundLargeAxes, (values) =>
@@ -363,7 +414,8 @@ function numberSenseProblem(
     answer = "",
     hint = "",
     explanation: string[] = [],
-    figure: SemanticFigure | undefined;
+    figure: SemanticFigure | undefined,
+    variant: ProblemVariant | undefined;
   switch (templateId) {
     case "count-sequence-missing": {
       const byTens = r(0, 1) === 1,
@@ -437,6 +489,25 @@ function numberSenseProblem(
       break;
     }
     case "numeral-for-quantity": {
+      const family = chooseAxes(templateId, seed, numeralAxes).family;
+      if (family === "empty-frame-zero") {
+        figure = { kind: "ten-frame", first: 0, second: 0, capacity: 10 };
+        prompt = "How many counters are in the frame? Write the number.";
+        answer = "0";
+        hint =
+          "Count the counters you see, not the empty squares. An empty place is not a counter.";
+        explanation = [
+          "Count the counters, not the squares.",
+          "There are none. None is zero.",
+          "Write 0. The word for 0 is zero.",
+          "10 would count the cells. 5 would count one row of cells. 1 would count the frame.",
+        ];
+        variant = {
+          id: "empty-frame-zero",
+          axes: { family: "empty-frame-zero" },
+        };
+        break;
+      }
       const n = r(0, 4) === 0 ? [0, 10, 20][r(0, 2)]! : r(1, 20);
       figure = {
         kind: "ten-frame",
@@ -651,6 +722,7 @@ function numberSenseProblem(
           unit,
           name,
           placeName[place - 1]!,
+          (generatingVersion() ?? 3) < 3,
         );
         prompt = worded.prompt;
         answer = String(roundTo(worded.n, unit));
@@ -692,6 +764,7 @@ function numberSenseProblem(
         unit,
         name,
         placeName[place - 1]!,
+        placeAxis === "as-drawn" || (generatingVersion() ?? 3) < 3,
       );
       prompt = worded.prompt;
       answer = String(roundTo(worded.n, unit));
@@ -817,15 +890,28 @@ function numberSenseProblem(
         .update(JSON.stringify([templateId, 1, seed]))
         .digest("hex"),
       templateId,
-      templateVersion: 1,
+      templateVersion:
+        templateId === "numeral-for-quantity" &&
+        !versionGatedAxes().some((axis) => axis.id === "family")
+          ? 2
+          : 1,
       seed,
       prompt,
-      skillId: meta.skillId,
+      skillId:
+        templateId === "digit-value-ratio" && (generatingVersion() ?? 3) < 2
+          ? "powers-of-ten"
+          : meta.skillId,
       response: { kind: "number", label: "Answer" },
       ...(figure ? { figure } : {}),
     },
     answer,
     hint,
     explanation,
+    ...(variant ? { variant } : {}),
   };
 }
+
+export const generateNumberSenseProblem = withClauseVariants(
+  numberSenseTemplates,
+  generateNumberSenseProblemLegacy,
+);

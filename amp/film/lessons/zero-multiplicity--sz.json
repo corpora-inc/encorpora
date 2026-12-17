@@ -1,0 +1,5411 @@
+{
+  "id": "zero-multiplicity--sz",
+  "title": "Zeros and factors of a polynomial",
+  "skill": "polynomial-zeros",
+  "teaches": [
+    "zeros-from-factors",
+    "repeated-zero-rule",
+    "rg-polynomial-zeros-forms",
+    "zeros-of-factored-product",
+    "sat-entry-polynomial-zeros"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -3.3,
+          -10.8,
+          4.4,
+          11.4
+        ],
+        "stretch": true,
+        "points": {
+          "s0": [
+            -2.5,
+            -9.625
+          ],
+          "s1": [
+            -2.25,
+            -4.266
+          ],
+          "s2": [
+            -2,
+            0
+          ],
+          "s3": [
+            -1.75,
+            3.266
+          ],
+          "s4": [
+            -1.5,
+            5.625
+          ],
+          "s5": [
+            -1.25,
+            7.172
+          ],
+          "s6": [
+            -1,
+            8
+          ],
+          "s7": [
+            -0.75,
+            8.203
+          ],
+          "s8": [
+            -0.5,
+            7.875
+          ],
+          "s9": [
+            -0.25,
+            7.109
+          ],
+          "s10": [
+            0,
+            6
+          ],
+          "s11": [
+            0.25,
+            4.641
+          ],
+          "s12": [
+            0.5,
+            3.125
+          ],
+          "s13": [
+            0.75,
+            1.547
+          ],
+          "s14": [
+            1,
+            0
+          ],
+          "s15": [
+            1.25,
+            -1.422
+          ],
+          "s16": [
+            1.5,
+            -2.625
+          ],
+          "s17": [
+            1.75,
+            -3.516
+          ],
+          "s18": [
+            2,
+            -4
+          ],
+          "s19": [
+            2.25,
+            -3.984
+          ],
+          "s20": [
+            2.5,
+            -3.375
+          ],
+          "s21": [
+            2.75,
+            -2.078
+          ],
+          "s22": [
+            3,
+            0
+          ],
+          "s23": [
+            3.25,
+            2.953
+          ],
+          "s24": [
+            3.5,
+            6.875
+          ],
+          "Zm": [
+            -2,
+            0
+          ],
+          "Z1": [
+            1,
+            0
+          ],
+          "Z3": [
+            3,
+            0
+          ],
+          "Xr": [
+            4.05,
+            0
+          ],
+          "N0": [
+            -3,
+            0
+          ],
+          "N1": [
+            -1.72,
+            0
+          ],
+          "N2": [
+            -1,
+            0
+          ],
+          "N3": [
+            0.8,
+            0
+          ],
+          "N4": [
+            2,
+            0
+          ],
+          "N5": [
+            3.2,
+            0
+          ],
+          "N6": [
+            4,
+            0
+          ],
+          "Yt": [
+            0,
+            10.3
+          ],
+          "P": {
+            "on": "g",
+            "x": 0
+          },
+          "Pf": {
+            "foot": "P"
+          }
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "ystep": 2,
+            "yevery": 4,
+            "xrange": [
+              -3,
+              4
+            ],
+            "yrange": [
+              -10,
+              7.4
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "Xr",
+            "dir": "ne",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn0",
+            "label": "-3",
+            "at": "N0",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn1",
+            "label": "-2",
+            "at": "N1",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn2",
+            "label": "-1",
+            "at": "N2",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn3",
+            "label": "1",
+            "at": "N3",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn4",
+            "label": "2",
+            "at": "N4",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn5",
+            "label": "3",
+            "at": "N5",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn6",
+            "label": "4",
+            "at": "N6",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "g",
+            "plot": "(x+2)*(x-1)*(x-3)",
+            "from": -2.5,
+            "to": 3.5
+          },
+          {
+            "id": "c",
+            "curve": [
+              "s0",
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s5",
+              "s6",
+              "s7",
+              "s8",
+              "s9",
+              "s10",
+              "s11",
+              "s12",
+              "s13",
+              "s14",
+              "s15",
+              "s16",
+              "s17",
+              "s18",
+              "s19",
+              "s20",
+              "s21",
+              "s22",
+              "s23",
+              "s24"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "aL",
+            "vector": [
+              "s1",
+              "s0"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "aR",
+            "vector": [
+              "s23",
+              "s24"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "h",
+            "seg": [
+              "Pf",
+              "P"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "dash": true
+          },
+          {
+            "id": "dm",
+            "dot": "Zm",
+            "ink": "blue",
+            "r": 16
+          },
+          {
+            "id": "d1",
+            "dot": "Z1",
+            "ink": "accent",
+            "r": 16
+          },
+          {
+            "id": "d3",
+            "dot": "Z3",
+            "ink": "warm",
+            "r": 16
+          },
+          {
+            "id": "pd",
+            "dot": "P",
+            "ink": "gold",
+            "r": 17
+          },
+          {
+            "id": "pl",
+            "label": "(@x,\\,@y)",
+            "at": "P",
+            "of": "P",
+            "dir": "ne",
+            "size": "m",
+            "ink": "ink",
+            "halo": true
+          },
+          {
+            "id": "name",
+            "label": "y=p(x)",
+            "at": "Yt",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This lesson is about where a curve like this meets the *x* axis, and how. It crosses three times. Could two crossings slide together and meet? What would the curve do there?",
+          "pause": 3,
+          "do": [
+            {
+              "do": "header",
+              "text": "Factors show where a graph meets the axis"
+            },
+            {
+              "do": "draw",
+              "target": "c",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "aL",
+                "aR"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dm",
+                "d1",
+                "d3"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "problem",
+              "text": "Can two crossings meet? What would the curve do there?",
+              "at": "Could"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d3"
+              ],
+              "at": "two",
+              "until": "What"
+            },
+            {
+              "do": "highlight",
+              "target": "c",
+              "at": "curve",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, what is this curve? It is the graph of a polynomial: terms added together, each one a number times a whole-number power of *x*.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "p(x)=x^3{-}2x^2{-}5x{+}6",
+              "id": "exp"
+            },
+            {
+              "do": "highlight",
+              "target": "c",
+              "at": "curve",
+              "until": "polynomial"
+            },
+            {
+              "do": "show",
+              "target": "name",
+              "at": "graph"
+            },
+            {
+              "do": "term",
+              "word": "polynomial",
+              "meaning": "terms added together, each a number times $x^0, x^1, x^2, \\dots$",
+              "at": "terms"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put in an input *x*, and out comes one number, *p* of *x*. The graph shows that output as a height. Put in zero: out comes six, so the point is six units up.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "p(x)=x^3{-}2x^2{-}5x{+}6",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "pd",
+                "h"
+              ],
+              "at": "input"
+            },
+            {
+              "do": "highlight",
+              "target": "pd",
+              "at": "number",
+              "until": "graph"
+            },
+            {
+              "do": "highlight",
+              "target": "h",
+              "at": "height",
+              "until": "Put",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": "pl",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "p(0)=6",
+              "at": "six",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide the input to one. The height shrinks to nothing: the output is zero, and the point sits on the *x* axis.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 1,
+              "at": "slide",
+              "dur": 2.8
+            },
+            {
+              "do": "write",
+              "tex": "p(1)=0",
+              "at": "output",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "ax",
+              "at": "axis"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An input that makes the output zero is called a zero of the polynomial. On the graph, it is where the curve meets that axis.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "zero",
+              "meaning": "an input $x$ that makes $p(x)=0$"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "pd",
+                "h",
+                "pl"
+              ],
+              "at": "graph"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dm",
+                "d1",
+                "d3"
+              ],
+              "at": "meets"
+            },
+            {
+              "do": "text",
+              "text": "On the graph: where the curve meets the $x$-axis.",
+              "at": "graph"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The same polynomial can be written another way: *x* plus two, times *x* minus one, times *x* minus three. The first way is expanded form: terms added. This is factored form: factors multiplied.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "p(x)=x^3{-}2x^2{-}5x{+}6",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "c",
+              "at": "same",
+              "until": "another"
+            },
+            {
+              "do": "write",
+              "tex": "=(x{+}2)(x{-}1)(x{-}3)",
+              "at": "plus"
+            },
+            {
+              "do": "text",
+              "text": "Expanded form: terms added.",
+              "at": "expanded"
+            },
+            {
+              "do": "highlight",
+              "target": "c",
+              "at": "expanded",
+              "until": "factored"
+            },
+            {
+              "do": "text",
+              "text": "Factored form: factors multiplied.",
+              "at": "factored"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Factored form shows why one is a zero. Put one into each factor: three, zero, negative two. Multiply those, and you get zero.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "p(x)=(x{+}2)(x{-}1)(x{-}3)",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "d1",
+              "at": "one",
+              "until": "Put"
+            },
+            {
+              "do": "write",
+              "tex": "p(1)=(1{+}2)(1{-}1)(1{-}3)",
+              "at": "Put",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "p(1)=(3)(0)(-2)=0",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "d1",
+              "at": "Multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A product is zero only when one of its factors is zero. That is called the zero product property.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "term",
+              "word": "Zero Product Property",
+              "meaning": "a product is $0$ only when one of its factors is $0$",
+              "at": "only"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dm",
+                "d1",
+                "d3"
+              ],
+              "at": "called"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So set each factor equal to zero. *x* plus two gives negative two. *x* minus one gives one. And *x* minus three gives three.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Set each factor equal to $0$."
+            },
+            {
+              "do": "write",
+              "tex": "x+2=0\\;\\Rightarrow\\;x=-2",
+              "at": "plus",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "dm",
+              "at": "plus",
+              "until": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "x-1=0\\;\\Rightarrow\\;x=1",
+              "at": "minus",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "d1",
+              "at": "minus",
+              "until": "And"
+            },
+            {
+              "do": "write",
+              "tex": "x-3=0\\;\\Rightarrow\\;x=3",
+              "at": "three",
+              "nth": 1,
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "d3",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch the signs: plus two in the factor, zero at negative two. It works backward too. The zero at three goes with the factor *x* minus three, which is zero at three. So for any number *r*, a zero at *r* means *x* minus *r* is a factor.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dm",
+              "at": "plus",
+              "until": "backward"
+            },
+            {
+              "do": "highlight",
+              "target": "d3",
+              "at": "three",
+              "until": "any"
+            },
+            {
+              "do": "text",
+              "text": "Factor $(x+2)$: zero at $-2$.",
+              "at": "Watch"
+            },
+            {
+              "do": "text",
+              "text": "Zero at $3$: factor $(x-3)$.",
+              "at": "factor",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Zero at $r$: factor $(x-r)$.",
+              "at": "means"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.3,
+          -10.8,
+          4.4,
+          11.4
+        ],
+        "stretch": true,
+        "points": {
+          "s0": [
+            -2.5,
+            -9.625
+          ],
+          "s1": [
+            -2.25,
+            -4.266
+          ],
+          "s2": [
+            -2,
+            0
+          ],
+          "s3": [
+            -1.75,
+            3.266
+          ],
+          "s4": [
+            -1.5,
+            5.625
+          ],
+          "s5": [
+            -1.25,
+            7.172
+          ],
+          "s6": [
+            -1,
+            8
+          ],
+          "s7": [
+            -0.75,
+            8.203
+          ],
+          "s8": [
+            -0.5,
+            7.875
+          ],
+          "s9": [
+            -0.25,
+            7.109
+          ],
+          "s10": [
+            0,
+            6
+          ],
+          "s11": [
+            0.25,
+            4.641
+          ],
+          "s12": [
+            0.5,
+            3.125
+          ],
+          "s13": [
+            0.75,
+            1.547
+          ],
+          "s14": [
+            1,
+            0
+          ],
+          "s15": [
+            1.25,
+            -1.422
+          ],
+          "s16": [
+            1.5,
+            -2.625
+          ],
+          "s17": [
+            1.75,
+            -3.516
+          ],
+          "s18": [
+            2,
+            -4
+          ],
+          "s19": [
+            2.25,
+            -3.984
+          ],
+          "s20": [
+            2.5,
+            -3.375
+          ],
+          "s21": [
+            2.75,
+            -2.078
+          ],
+          "s22": [
+            3,
+            0
+          ],
+          "s23": [
+            3.25,
+            2.953
+          ],
+          "s24": [
+            3.5,
+            6.875
+          ],
+          "Zm": [
+            -2,
+            0
+          ],
+          "Z1": [
+            1,
+            0
+          ],
+          "R": [
+            3,
+            0
+          ],
+          "Tm": [
+            -2,
+            9.5
+          ],
+          "T1": [
+            1,
+            9.5
+          ],
+          "Tr": [
+            3,
+            6.9
+          ],
+          "Fm": [
+            -2,
+            10.4
+          ],
+          "F1": [
+            1,
+            10.4
+          ],
+          "Fr": [
+            3,
+            7.8
+          ],
+          "Xr": [
+            4.05,
+            0
+          ],
+          "N0": [
+            -3,
+            0
+          ],
+          "N1": [
+            -1.72,
+            0
+          ],
+          "N2": [
+            -1,
+            0
+          ],
+          "N3": [
+            0.8,
+            0
+          ],
+          "N4": [
+            2,
+            0
+          ],
+          "N5": [
+            3.2,
+            0
+          ],
+          "N6": [
+            4,
+            0
+          ],
+          "e0": [
+            1,
+            0
+          ],
+          "e1": [
+            1.25,
+            -1.422
+          ],
+          "e2": [
+            1.5,
+            -2.625
+          ],
+          "e3": [
+            1.75,
+            -3.516
+          ],
+          "e4": [
+            2,
+            -4
+          ],
+          "e5": [
+            2.25,
+            -3.984
+          ],
+          "e6": [
+            2.5,
+            -3.375
+          ],
+          "e7": [
+            2.75,
+            -2.078
+          ],
+          "e8": [
+            3,
+            0
+          ],
+          "f1": [
+            1.25,
+            -0.609
+          ],
+          "f2": [
+            1.5,
+            -0.875
+          ],
+          "f3": [
+            1.75,
+            -0.703
+          ],
+          "f4": [
+            2,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "ystep": 2,
+            "yevery": 4,
+            "xrange": [
+              -3,
+              4
+            ],
+            "yrange": [
+              -10,
+              7.4
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "Xr",
+            "dir": "ne",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn0",
+            "label": "-3",
+            "at": "N0",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn1",
+            "label": "-2",
+            "at": "N1",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn2",
+            "label": "-1",
+            "at": "N2",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn3",
+            "label": "1",
+            "at": "N3",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn4",
+            "label": "2",
+            "at": "N4",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn5",
+            "label": "3",
+            "at": "N5",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn6",
+            "label": "4",
+            "at": "N6",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "dip3",
+            "poly": [
+              "e0",
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e5",
+              "e6",
+              "e7",
+              "e8"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1
+          },
+          {
+            "id": "dip2",
+            "poly": [
+              "e0",
+              "f1",
+              "f2",
+              "f3",
+              "f4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1
+          },
+          {
+            "id": "lm",
+            "seg": [
+              "Zm",
+              "Tm"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "l1",
+            "seg": [
+              "Z1",
+              "T1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "lr",
+            "seg": [
+              "R",
+              "Tr"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "c",
+            "curve": [
+              "s0",
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s5",
+              "s6",
+              "s7",
+              "s8",
+              "s9",
+              "s10",
+              "s11",
+              "s12",
+              "s13",
+              "s14",
+              "s15",
+              "s16",
+              "s17",
+              "s18",
+              "s19",
+              "s20",
+              "s21",
+              "s22",
+              "s23",
+              "s24"
+            ],
+            "ink": "ink",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "aL",
+            "vector": [
+              "s1",
+              "s0"
+            ],
+            "ink": "ink",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "aR",
+            "vector": [
+              "s23",
+              "s24"
+            ],
+            "ink": "ink",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "dm",
+            "dot": "Zm",
+            "ink": "blue",
+            "r": 16,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "Z1",
+            "ink": "accent",
+            "r": 16,
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "R",
+            "ink": "warm",
+            "r": 16,
+            "start": true
+          },
+          {
+            "id": "fm",
+            "label": "x+2",
+            "at": "Fm",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "fone",
+            "label": "x-1",
+            "at": "F1",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "fr3",
+            "label": "x-3",
+            "at": "Fr",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true,
+            "flies": true
+          },
+          {
+            "id": "frm",
+            "label": "x-r",
+            "at": "Fr",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "fr2",
+            "label": "x-2",
+            "at": "Fr",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "fr1",
+            "label": "x-1",
+            "at": "Fr",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "fsq",
+            "label": "(x-1)^2",
+            "at": "F1",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to our question. Each factor stands over its own zero. Let's move the zero at three toward one, and keep the other two fixed.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What happens when two zeros meet?"
+            },
+            {
+              "do": "write",
+              "tex": "y=(x+2)(x-1)(x-3)",
+              "id": "pp"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fm",
+                "fone",
+                "fr3"
+              ],
+              "at": "factor",
+              "until": "move"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "fr3"
+              ],
+              "at": "three",
+              "until": "keep"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dm",
+                "d1"
+              ],
+              "at": "other"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First look between the crossings at one and three. There the curve dips below the axis.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "dip3",
+              "at": "dips"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide the third zero to two. Its factor becomes *x* minus two, and the dip gets narrower, and much shallower.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "dip3"
+            },
+            {
+              "do": "hide",
+              "target": "fr3",
+              "at": "Slide",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "frm",
+              "at": "Slide",
+              "dur": 0.2
+            },
+            {
+              "do": "hide",
+              "target": "frm",
+              "at": "dip",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "fr2",
+              "at": "dip",
+              "dur": 0.2
+            },
+            {
+              "do": "write",
+              "tex": "y=(x+2)(x-1)(x-2)",
+              "at": "becomes",
+              "fresh": true
+            },
+            {
+              "do": "move",
+              "at": "Slide",
+              "dur": 3.2,
+              "points": {
+                "s0": [
+                  -2.5,
+                  -7.875
+                ],
+                "s1": [
+                  -2.25,
+                  -3.453
+                ],
+                "s3": [
+                  -1.75,
+                  2.578
+                ],
+                "s4": [
+                  -1.5,
+                  4.375
+                ],
+                "s5": [
+                  -1.25,
+                  5.484
+                ],
+                "s6": [
+                  -1,
+                  6
+                ],
+                "s7": [
+                  -0.75,
+                  6.016
+                ],
+                "s8": [
+                  -0.5,
+                  5.625
+                ],
+                "s9": [
+                  -0.25,
+                  4.922
+                ],
+                "s10": [
+                  0,
+                  4
+                ],
+                "s11": [
+                  0.25,
+                  2.953
+                ],
+                "s12": [
+                  0.5,
+                  1.875
+                ],
+                "s13": [
+                  0.75,
+                  0.859
+                ],
+                "s15": [
+                  1.25,
+                  -0.609
+                ],
+                "s16": [
+                  1.5,
+                  -0.875
+                ],
+                "s17": [
+                  1.75,
+                  -0.703
+                ],
+                "s18": [
+                  2,
+                  0
+                ],
+                "s19": [
+                  2.15,
+                  0.716
+                ],
+                "s20": [
+                  2.3,
+                  1.677
+                ],
+                "s21": [
+                  2.45,
+                  2.904
+                ],
+                "s22": [
+                  2.6,
+                  4.416
+                ],
+                "s23": [
+                  2.75,
+                  6.234
+                ],
+                "s24": [
+                  2.85,
+                  7.627
+                ],
+                "R": [
+                  2,
+                  0
+                ],
+                "Tr": [
+                  2,
+                  6.9
+                ],
+                "Fr": [
+                  2,
+                  7.8
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "dip2",
+              "at": "narrower"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Call the moving zero *r*, so its factor is *x* minus *r*. Before it reaches one, predict: when the two crossings meet, will the curve cross twice, or do something else?",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "dip2"
+            },
+            {
+              "do": "hide",
+              "target": "fr2",
+              "at": "Call",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "frm",
+              "at": "Call",
+              "dur": 0.2
+            },
+            {
+              "do": "write",
+              "tex": "y=(x+2)(x-1)(x-r)",
+              "at": "factor",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d3"
+              ],
+              "at": "meet"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep going, all the way to one, and watch the dip.",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "move",
+              "at": "Keep",
+              "dur": 4,
+              "points": {
+                "s0": [
+                  -2.5,
+                  -6.125
+                ],
+                "s1": [
+                  -2.25,
+                  -2.641
+                ],
+                "s3": [
+                  -1.75,
+                  1.891
+                ],
+                "s4": [
+                  -1.5,
+                  3.125
+                ],
+                "s5": [
+                  -1.25,
+                  3.797
+                ],
+                "s6": [
+                  -1,
+                  4
+                ],
+                "s7": [
+                  -0.75,
+                  3.828
+                ],
+                "s8": [
+                  -0.5,
+                  3.375
+                ],
+                "s9": [
+                  -0.25,
+                  2.734
+                ],
+                "s10": [
+                  0,
+                  2
+                ],
+                "s11": [
+                  0.25,
+                  1.266
+                ],
+                "s12": [
+                  0.5,
+                  0.625
+                ],
+                "s13": [
+                  0.75,
+                  0.172
+                ],
+                "s15": [
+                  1.25,
+                  0.203
+                ],
+                "s16": [
+                  1.5,
+                  0.875
+                ],
+                "s17": [
+                  1.75,
+                  2.109
+                ],
+                "s18": [
+                  2,
+                  4
+                ],
+                "s19": [
+                  2.08,
+                  4.759
+                ],
+                "s20": [
+                  2.16,
+                  5.598
+                ],
+                "s21": [
+                  2.24,
+                  6.519
+                ],
+                "s22": [
+                  2.32,
+                  7.527
+                ],
+                "s23": [
+                  2.4,
+                  8.624
+                ],
+                "s24": [
+                  2.5,
+                  10.125
+                ],
+                "R": [
+                  1,
+                  0
+                ],
+                "Tr": [
+                  1,
+                  6.9
+                ],
+                "Fr": [
+                  1,
+                  7.8
+                ],
+                "T1": [
+                  1,
+                  6.9
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two crossings have met. The dip is gone. The curve comes down, touches the axis at one, and turns back up.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "frm",
+                "d3"
+              ],
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "fr1",
+              "dur": 0.2
+            },
+            {
+              "do": "write",
+              "tex": "y=(x+2)(x-1)(x-1)",
+              "at": "met",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "d1",
+              "at": "met",
+              "until": "comes"
+            },
+            {
+              "do": "highlight",
+              "target": "c",
+              "at": "comes"
+            },
+            {
+              "do": "text",
+              "text": "At $x=1$: touches and turns back.",
+              "at": "touches"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And look at the factors. Both are now *x* minus one. Two copies of one factor, so we write *x* minus one, squared.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "fone",
+                "fr1"
+              ],
+              "at": "Both",
+              "until": "squared"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "fone",
+                "fr1",
+                "lr"
+              ],
+              "at": "squared"
+            },
+            {
+              "do": "show",
+              "target": "fsq",
+              "at": "squared"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T1": [
+                  1,
+                  9.5
+                ]
+              },
+              "at": "squared",
+              "dur": 0.6
+            },
+            {
+              "do": "write",
+              "tex": "y=(x+2)(x-1)^2",
+              "at": "squared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.55,
+          -1.2,
+          2.4,
+          6.2
+        ],
+        "stretch": true,
+        "points": {
+          "Xl": [
+            -0.45,
+            0
+          ],
+          "Xr": [
+            2.3,
+            0
+          ],
+          "O": [
+            0.9,
+            0
+          ],
+          "n0": [
+            0,
+            -0.45
+          ],
+          "n1": [
+            1,
+            -0.45
+          ],
+          "n2": [
+            2,
+            -0.45
+          ],
+          "k0": [
+            0,
+            0
+          ],
+          "k1": [
+            1,
+            0
+          ],
+          "k2": [
+            2,
+            0
+          ],
+          "t0": [
+            0,
+            0.12
+          ],
+          "t1": [
+            1,
+            0.12
+          ],
+          "t2": [
+            2,
+            0.12
+          ],
+          "u0": [
+            0,
+            -0.12
+          ],
+          "u1": [
+            1,
+            -0.12
+          ],
+          "u2": [
+            2,
+            -0.12
+          ],
+          "a1": [
+            -0.22,
+            2.649
+          ],
+          "a2": [
+            -0.3,
+            2.873
+          ],
+          "b1": [
+            2.02,
+            4.182
+          ],
+          "b2": [
+            2.1,
+            4.961
+          ],
+          "A": [
+            0.78,
+            5.7
+          ],
+          "B": [
+            0.78,
+            4.55
+          ],
+          "C": [
+            0.78,
+            3.4
+          ],
+          "Hy": [
+            1.02,
+            1.296
+          ],
+          "M": {
+            "on": "q",
+            "x": 0.4
+          },
+          "Mf": {
+            "foot": "M"
+          },
+          "N": {
+            "on": "line",
+            "x": 0.4
+          },
+          "S": {
+            "on": "sq",
+            "x": 0.4
+          }
+        },
+        "parts": [
+          {
+            "id": "xa",
+            "vector": [
+              "O",
+              "Xr"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "xb",
+            "vector": [
+              "O",
+              "Xl"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "tk0",
+            "seg": [
+              "u0",
+              "t0"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "tk1",
+            "seg": [
+              "u1",
+              "t1"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "tk2",
+            "seg": [
+              "u2",
+              "t2"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "l0",
+            "label": "0",
+            "at": "n0",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "l1",
+            "label": "1",
+            "at": "n1",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "l2",
+            "label": "2",
+            "at": "n2",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "q",
+            "plot": "(x+2)*(x-1)^2",
+            "from": -0.3,
+            "to": 2.1,
+            "ink": "ink",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "qa",
+            "vector": [
+              "a1",
+              "a2"
+            ],
+            "ink": "ink",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "qb",
+            "vector": [
+              "b1",
+              "b2"
+            ],
+            "ink": "ink",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "line",
+            "plot": "x-1"
+          },
+          {
+            "id": "sq",
+            "plot": "(x-1)^2"
+          },
+          {
+            "id": "h",
+            "seg": [
+              "Mf",
+              "M"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "dash": true
+          },
+          {
+            "id": "md",
+            "dot": "M",
+            "ink": "gold",
+            "r": 19
+          },
+          {
+            "id": "copies",
+            "label": "(x-1)(x-1)=(@y)(@y)",
+            "at": "A",
+            "of": "N",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "prod",
+            "label": "(x-1)^2=@y",
+            "at": "B",
+            "of": "S",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "height",
+            "label": "y=@y",
+            "at": "Hy",
+            "of": "M",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "But why turn back instead of crossing? Look near one, with an input a little to the left, at zero point four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Why a squared factor makes the curve turn back"
+            },
+            {
+              "do": "write",
+              "tex": "y=(x+2)(x-1)^2",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "q",
+              "at": "turn",
+              "until": "near"
+            },
+            {
+              "do": "highlight",
+              "target": "l1",
+              "at": "near",
+              "until": "input"
+            },
+            {
+              "do": "show",
+              "target": [
+                "md",
+                "h"
+              ],
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "There, *x* minus one is negative zero point six. But we have two copies of it, and a negative times a negative is positive.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "copies",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "prod",
+              "at": "times"
+            },
+            {
+              "do": "text",
+              "text": "Left of 1: $(-)(-)=+$",
+              "at": "times"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide to one. Both copies shrink to zero together, so the point lands on the axis.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "glide",
+              "point": "M",
+              "x": 1,
+              "at": "Slide",
+              "dur": 2.8
+            },
+            {
+              "do": "glide",
+              "point": "N",
+              "x": 1,
+              "at": "Slide",
+              "dur": 2.8
+            },
+            {
+              "do": "glide",
+              "point": "S",
+              "x": 1,
+              "at": "Slide",
+              "dur": 2.8
+            },
+            {
+              "do": "text",
+              "text": "At 1: $0\\cdot 0=0$",
+              "at": "lands"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide on to the right. Now both copies are positive, and positive times positive is positive again.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "glide",
+              "point": "M",
+              "x": 1.6,
+              "at": "Slide",
+              "dur": 2.8
+            },
+            {
+              "do": "glide",
+              "point": "N",
+              "x": 1.6,
+              "at": "Slide",
+              "dur": 2.8
+            },
+            {
+              "do": "glide",
+              "point": "S",
+              "x": 1.6,
+              "at": "Slide",
+              "dur": 2.8
+            },
+            {
+              "do": "highlight",
+              "target": "md",
+              "at": "copies",
+              "until": "times"
+            },
+            {
+              "do": "text",
+              "text": "Right of 1: $(+)(+)=+$",
+              "at": "times"
+            },
+            {
+              "do": "highlight",
+              "target": "md",
+              "at": "again"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two copies change sign together, so their product is never negative. The other factor, *x* plus two, is positive near one. So near one, the output is positive on both sides, and the curve cannot get below the axis there.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$(x-1)(x-1)$ is never negative."
+            },
+            {
+              "do": "highlight",
+              "target": "md",
+              "at": "product",
+              "until": "other"
+            },
+            {
+              "do": "show",
+              "target": "height",
+              "at": "other"
+            },
+            {
+              "do": "text",
+              "text": "Near 1: $x+2$ is positive.",
+              "at": "other"
+            },
+            {
+              "do": "highlight",
+              "target": "md",
+              "at": "output",
+              "until": "curve"
+            },
+            {
+              "do": "text",
+              "text": "Near 1, positive on both sides: touch, don't cross.",
+              "at": "both"
+            },
+            {
+              "do": "highlight",
+              "target": "q",
+              "at": "curve"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.9,
+          -3.9,
+          9.9,
+          4.9
+        ],
+        "stretch": true,
+        "points": {
+          "La": [
+            -1.65,
+            0
+          ],
+          "Lb": [
+            1.65,
+            0
+          ],
+          "Lo": [
+            0,
+            0
+          ],
+          "Ma": [
+            2.35,
+            0
+          ],
+          "Mb": [
+            5.65,
+            0
+          ],
+          "Mo": [
+            4,
+            0
+          ],
+          "Ra": [
+            6.35,
+            0
+          ],
+          "Rb": [
+            9.65,
+            0
+          ],
+          "Ro": [
+            8,
+            0
+          ],
+          "p1a": [
+            -1.15,
+            -2.07
+          ],
+          "p1b": [
+            -1.3,
+            -2.34
+          ],
+          "p1c": [
+            1.15,
+            2.07
+          ],
+          "p1d": [
+            1.3,
+            2.34
+          ],
+          "p2a": [
+            2.9,
+            1.815
+          ],
+          "p2b": [
+            2.75,
+            2.344
+          ],
+          "p2c": [
+            5.1,
+            1.815
+          ],
+          "p2d": [
+            5.25,
+            2.344
+          ],
+          "p3a": [
+            6.75,
+            -1.953
+          ],
+          "p3b": [
+            6.65,
+            -2.46
+          ],
+          "p3c": [
+            9.25,
+            1.953
+          ],
+          "p3d": [
+            9.35,
+            2.46
+          ],
+          "T1": [
+            0,
+            4
+          ],
+          "T2": [
+            4,
+            4
+          ],
+          "T3": [
+            8,
+            4
+          ],
+          "B1": [
+            0,
+            -3.2
+          ],
+          "B2": [
+            4,
+            -3.2
+          ],
+          "B3": [
+            8,
+            -3.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "x1",
+            "vector": [
+              "Lo",
+              "Lb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "x1b",
+            "vector": [
+              "Lo",
+              "La"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "x2",
+            "vector": [
+              "Mo",
+              "Mb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "x2b",
+            "vector": [
+              "Mo",
+              "Ma"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "x3",
+            "vector": [
+              "Ro",
+              "Rb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "x3b",
+            "vector": [
+              "Ro",
+              "Ra"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "c1",
+            "plot": "1.8*x",
+            "from": -1.3,
+            "to": 1.3,
+            "ink": "ink",
+            "w": 8
+          },
+          {
+            "id": "c1a",
+            "vector": [
+              "p1a",
+              "p1b"
+            ],
+            "ink": "ink",
+            "w": 8
+          },
+          {
+            "id": "c1b",
+            "vector": [
+              "p1c",
+              "p1d"
+            ],
+            "ink": "ink",
+            "w": 8
+          },
+          {
+            "id": "c2",
+            "plot": "1.5*(x-4)^2",
+            "from": 2.75,
+            "to": 5.25,
+            "ink": "ink",
+            "w": 8
+          },
+          {
+            "id": "c2a",
+            "vector": [
+              "p2a",
+              "p2b"
+            ],
+            "ink": "ink",
+            "w": 8
+          },
+          {
+            "id": "c2b",
+            "vector": [
+              "p2c",
+              "p2d"
+            ],
+            "ink": "ink",
+            "w": 8
+          },
+          {
+            "id": "c3",
+            "plot": "(x-8)^3",
+            "from": 6.65,
+            "to": 9.35,
+            "ink": "ink",
+            "w": 8
+          },
+          {
+            "id": "c3a",
+            "vector": [
+              "p3a",
+              "p3b"
+            ],
+            "ink": "ink",
+            "w": 8
+          },
+          {
+            "id": "c3b",
+            "vector": [
+              "p3c",
+              "p3d"
+            ],
+            "ink": "ink",
+            "w": 8
+          },
+          {
+            "id": "d1",
+            "dot": "Lo",
+            "ink": "accent",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "Mo",
+            "ink": "accent",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "Ro",
+            "ink": "accent",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "n1",
+            "label": "\\text{1 copy}",
+            "at": "T1",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "n2",
+            "label": "\\text{2 copies}",
+            "at": "T2",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "n3",
+            "label": "\\text{3 copies}",
+            "at": "T3",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "w1",
+            "label": "\\text{crosses}",
+            "at": "B1",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "w2",
+            "label": "\\text{bounces}",
+            "at": "B2",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "w3",
+            "label": "\\text{crosses}",
+            "at": "B3",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The number of copies of a factor is called the multiplicity of its zero. Here are three curves, each right near a zero.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Count the copies of the factor"
+            },
+            {
+              "do": "term",
+              "word": "multiplicity",
+              "meaning": "how many copies of a zero's factor there are"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One copy, like *x* plus two: it changes sign, so the output changes sign, and the curve crosses.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "n1",
+              "at": "One"
+            },
+            {
+              "do": "draw",
+              "target": "c1",
+              "at": "changes",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "c1a",
+                "c1b"
+              ],
+              "at": "output"
+            },
+            {
+              "do": "show",
+              "target": "w1",
+              "at": "crosses"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two copies change sign together, so the output keeps its sign, and the curve bounces off the axis.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "n2",
+              "at": "Two"
+            },
+            {
+              "do": "draw",
+              "target": "c2",
+              "at": "together",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "c2a",
+                "c2b"
+              ],
+              "at": "keeps"
+            },
+            {
+              "do": "show",
+              "target": "w2",
+              "at": "bounces"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And three copies? Two pair up and keep their sign. The third is left over, and still changes it. So the curve crosses, flattening as it goes through.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "c2",
+              "at": "pair",
+              "until": "third"
+            },
+            {
+              "do": "highlight",
+              "target": "c1",
+              "at": "third",
+              "until": "So"
+            },
+            {
+              "do": "draw",
+              "target": "c3",
+              "at": "left",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "c3a",
+                "c3b"
+              ],
+              "at": "still"
+            },
+            {
+              "do": "show",
+              "target": "w3",
+              "at": "crosses"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The way to remember it: even bounces, odd crosses. Even copies all pair up. Odd always leaves one over.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Even bounces, odd crosses.",
+              "at": "even"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w2"
+              ],
+              "at": "bounces",
+              "until": "odd"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w1",
+                "w3"
+              ],
+              "at": "odd",
+              "until": "copies"
+            },
+            {
+              "do": "text",
+              "text": "Even multiplicity: every copy has a partner.",
+              "at": "pair"
+            },
+            {
+              "do": "text",
+              "text": "Odd multiplicity: one copy is left over.",
+              "at": "leaves"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.5,
+          -11.8,
+          3.6,
+          11.8
+        ],
+        "stretch": true,
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "Xl": [
+            -3.2,
+            0
+          ],
+          "Xr": [
+            3.2,
+            0
+          ],
+          "Yb": [
+            0,
+            -11
+          ],
+          "Yt": [
+            0,
+            11
+          ],
+          "Zm": [
+            -2,
+            0
+          ],
+          "Z1": [
+            1,
+            0
+          ],
+          "Yi": [
+            0,
+            2
+          ],
+          "Yn": [
+            0,
+            -2
+          ],
+          "a1": [
+            -2.58,
+            -7.43
+          ],
+          "a2": [
+            -2.65,
+            -8.66
+          ],
+          "b1": [
+            2.42,
+            8.91
+          ],
+          "b2": [
+            2.5,
+            10.125
+          ],
+          "g1": [
+            -2.39,
+            8.96
+          ],
+          "g2": [
+            -2.45,
+            10.71
+          ],
+          "g3": [
+            2.04,
+            -8.74
+          ],
+          "g4": [
+            2.1,
+            -9.92
+          ],
+          "el1": [
+            -2.7,
+            -6.2
+          ],
+          "el2": [
+            -3.1,
+            -9.8
+          ],
+          "er1": [
+            2.6,
+            6.2
+          ],
+          "er2": [
+            3,
+            9.8
+          ],
+          "n2": [
+            -2.5,
+            -1.5
+          ],
+          "n1": [
+            1,
+            -1.5
+          ],
+          "Lc": [
+            -2.75,
+            2.2
+          ],
+          "Lt": [
+            1,
+            -3.6
+          ],
+          "v1": [
+            -3.1,
+            9.61
+          ],
+          "v2": [
+            -3.15,
+            9.9225
+          ],
+          "v3": [
+            3.1,
+            9.61
+          ],
+          "v4": [
+            3.15,
+            9.9225
+          ],
+          "EV": [
+            -1.7,
+            8.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "xa",
+            "vector": [
+              "O",
+              "Xr"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "xb",
+            "vector": [
+              "O",
+              "Xl"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "ya",
+            "vector": [
+              "O",
+              "Yt"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "yb",
+            "vector": [
+              "O",
+              "Yb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "m2",
+            "label": "-2",
+            "at": "n2",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "m1",
+            "label": "1",
+            "at": "n1",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "big",
+            "plot": "-2*(x+2)*(x-1)^2",
+            "from": -2.45,
+            "to": 2.1,
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "bg1",
+            "vector": [
+              "g1",
+              "g2"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "bg2",
+            "vector": [
+              "g3",
+              "g4"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "ev",
+            "plot": "x^2",
+            "from": -3.1,
+            "to": 3.1,
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "ev1",
+            "vector": [
+              "v1",
+              "v2"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "ev2",
+            "vector": [
+              "v3",
+              "v4"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "evl",
+            "label": "y=x^2",
+            "at": "EV",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "eL",
+            "vector": [
+              "el1",
+              "el2"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "eR",
+            "vector": [
+              "er1",
+              "er2"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "q",
+            "plot": "(x+2)*(x-1)^2",
+            "from": -2.65,
+            "to": 2.5,
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "qa",
+            "vector": [
+              "a1",
+              "a2"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "qb",
+            "vector": [
+              "b1",
+              "b2"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "dm",
+            "dot": "Zm",
+            "ink": "blue",
+            "r": 16
+          },
+          {
+            "id": "d1",
+            "dot": "Z1",
+            "ink": "accent",
+            "r": 16
+          },
+          {
+            "id": "dy",
+            "dot": "Yi",
+            "ink": "gold",
+            "r": 16
+          },
+          {
+            "id": "dn",
+            "dot": "Yn",
+            "ink": "gold",
+            "r": 16
+          },
+          {
+            "id": "cr",
+            "label": "\\text{cross}",
+            "at": "Lc",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "to",
+            "label": "\\text{bounce}",
+            "at": "Lt",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "yl",
+            "label": "(0,2)",
+            "at": "Yi",
+            "dir": "ne",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "ynl",
+            "label": "(0,-2)",
+            "at": "Yn",
+            "dir": "se",
+            "size": "m",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now build that curve again from its factors, with no table of points. Zeros first. At negative two, one copy: it crosses. At one, two copies: it bounces.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Sketch y = (x + 2)(x − 1)²"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "xa",
+                "xb"
+              ],
+              "at": "curve",
+              "until": "Zeros"
+            },
+            {
+              "do": "text",
+              "text": "Zeros first.",
+              "at": "Zeros"
+            },
+            {
+              "do": "show",
+              "target": "dm",
+              "at": "negative"
+            },
+            {
+              "do": "text",
+              "text": "$-2$: one copy, so it crosses.",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "cr",
+              "at": "crosses"
+            },
+            {
+              "do": "show",
+              "target": "d1",
+              "at": "At",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "$1$: two copies, so it bounces.",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "to",
+              "at": "bounces"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next, the vertical axis. Put in zero: two, times negative one squared, which is two.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ya",
+                "yb"
+              ],
+              "at": "vertical",
+              "until": "Put"
+            },
+            {
+              "do": "write",
+              "tex": "y(0)=(2)(-1)^2=2",
+              "at": "Put",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "dy",
+                "yl"
+              ],
+              "at": "which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Last, the far ends. Multiply the leading *x* of every factor, which gives *x* cubed, the highest-power term.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Far ends: multiply the leading $x$'s."
+            },
+            {
+              "do": "write",
+              "tex": "x\\cdot x\\cdot x=x^3",
+              "at": "gives",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "qa",
+                "qb"
+              ],
+              "at": "term"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiplying all the factors out gives *x* cubed minus three *x* plus two. Far out, *x* cubed takes over: at *x* equals ten it is a thousand, while the other terms add to only negative twenty-eight.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(x+2)(x-1)^2=x^3-3x+2",
+              "at": "Multiplying",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "qa",
+                "qb"
+              ],
+              "at": "Far"
+            },
+            {
+              "do": "text",
+              "text": "At $x=10$: $x^3=1000$,",
+              "at": "thousand"
+            },
+            {
+              "do": "text",
+              "text": "but $-3x+2$ is only $-28$.",
+              "at": "only"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the ends behave like *x* cubed: low on the left, high on the right.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "eL",
+              "at": "low"
+            },
+            {
+              "do": "draw",
+              "target": "eR",
+              "at": "high"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now join it all with one smooth curve: through negative two, over the top, bounce at one, and away up.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "eL",
+                "eR"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "q",
+              "at": "join",
+              "dur": 4
+            },
+            {
+              "do": "show",
+              "target": "qa",
+              "at": "join"
+            },
+            {
+              "do": "highlight",
+              "target": "dm",
+              "at": "through",
+              "until": "over"
+            },
+            {
+              "do": "highlight",
+              "target": "d1",
+              "at": "bounce",
+              "until": "away"
+            },
+            {
+              "do": "show",
+              "target": "qb",
+              "at": "away"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That highest power is the degree, here three. The number in front of it is the leading coefficient, here one. An odd degree, like this three, sends the ends opposite ways: one down, one up. An even degree sends them the same way, like *y* equals *x* squared: both up.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "cr",
+                "to"
+              ]
+            },
+            {
+              "do": "header",
+              "text": "What decides the two far ends?"
+            },
+            {
+              "do": "text",
+              "text": "Degree (highest power): $3$"
+            },
+            {
+              "do": "text",
+              "text": "Leading coefficient: $1$",
+              "at": "front"
+            },
+            {
+              "do": "highlight",
+              "target": "qb",
+              "at": "here",
+              "nth": 2,
+              "until": "odd"
+            },
+            {
+              "do": "text",
+              "text": "Odd degree: ends opposite.",
+              "at": "odd"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "qa",
+                "qb"
+              ],
+              "at": "opposite",
+              "until": "even"
+            },
+            {
+              "do": "text",
+              "text": "Even degree: ends alike ($y=x^2$).",
+              "at": "even"
+            },
+            {
+              "do": "draw",
+              "target": "ev",
+              "at": "even",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "ev1",
+                "ev2",
+                "evl"
+              ],
+              "at": "squared"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ev1",
+                "ev2"
+              ],
+              "at": "both"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A positive leading coefficient sends the right end up. Make it negative, by multiplying every output by negative one, and the graph flips over the *x* axis. The right end falls, but the zeros stay put.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Positive leading coefficient: right end up."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ev",
+                "ev1",
+                "ev2",
+                "evl"
+              ]
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dy",
+                "yl"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "text",
+              "text": "Negative leading coefficient: right end down.",
+              "at": "negative"
+            },
+            {
+              "do": "flip",
+              "target": [
+                "q",
+                "qa",
+                "qb"
+              ],
+              "over": [
+                "Xl",
+                "Xr"
+              ],
+              "at": "flips",
+              "dur": 2.4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dm",
+                "d1"
+              ],
+              "at": "zeros"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now read a graph backward: this one is a cubic, a polynomial of degree three. It crosses at negative two, an odd number of copies of *x* plus two. It bounces at one, an even number of copies of *x* minus one. A cubic has room for three in all: one, and two. The right end falls, so put a negative in front.",
+          "pause": 2.85,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Read the factors from the graph"
+            },
+            {
+              "do": "problem",
+              "text": "Which equation could this cubic have?"
+            },
+            {
+              "do": "highlight",
+              "target": "dm",
+              "at": "crosses",
+              "until": "bounces"
+            },
+            {
+              "do": "text",
+              "text": "Crosses at $-2$: $\\;(x+2)$",
+              "at": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "d1",
+              "at": "bounces",
+              "until": "right"
+            },
+            {
+              "do": "text",
+              "text": "Bounces at $1$: $\\;(x-1)^2$",
+              "at": "room"
+            },
+            {
+              "do": "highlight",
+              "target": "qb",
+              "at": "right"
+            },
+            {
+              "do": "text",
+              "text": "Right end falls: a $-$ in front.",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "y=-(x+2)(x-1)^2",
+              "at": "front"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That equation fits, but so would two times it: same zeros, same ends, every point twice as far from the axis. One more point settles it. This graph passes through the point where *x* is zero and *y* is negative two, so the number in front is negative one.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "y=-(x+2)(x-1)^2",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "q",
+              "at": "fits",
+              "until": "two"
+            },
+            {
+              "do": "draw",
+              "target": "big",
+              "at": "two",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dm",
+                "d1"
+              ],
+              "at": "zeros",
+              "until": "ends"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bg1",
+                "bg2"
+              ],
+              "at": "ends"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "twice",
+              "until": "One"
+            },
+            {
+              "do": "text",
+              "text": "$-2(x+2)(x-1)^2$ has the same zeros and ends.",
+              "at": "ends"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dn",
+                "ynl"
+              ],
+              "at": "passes"
+            },
+            {
+              "do": "text",
+              "text": "Check $x=0$: $\\;-(2)(-1)^2=-2$.",
+              "at": "number"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "big",
+                "bg1",
+                "bg2"
+              ],
+              "at": "settles"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.75,
+          -4.4,
+          1.45,
+          5
+        ],
+        "stretch": true,
+        "points": {
+          "O": [
+            0.2,
+            0
+          ],
+          "Xl": [
+            -1.65,
+            0
+          ],
+          "Xr": [
+            1.35,
+            0
+          ],
+          "a1": [
+            -1.12,
+            -2.161
+          ],
+          "a2": [
+            -1.15,
+            -2.821
+          ],
+          "b1": [
+            0.87,
+            2.977
+          ],
+          "b2": [
+            0.9,
+            3.591
+          ],
+          "Zm": [
+            -1,
+            0
+          ],
+          "Z0": [
+            0,
+            0
+          ],
+          "Zf": [
+            0.6667,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "xa",
+            "vector": [
+              "O",
+              "Xr"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "xb",
+            "vector": [
+              "O",
+              "Xl"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "f",
+            "plot": "3*x*(3*x-2)*(x+1)",
+            "from": -1.15,
+            "to": 0.9,
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "fa",
+            "vector": [
+              "a1",
+              "a2"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "fb",
+            "vector": [
+              "b1",
+              "b2"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "dm",
+            "dot": "Zm",
+            "ink": "blue",
+            "r": 17
+          },
+          {
+            "id": "d0",
+            "dot": "Z0",
+            "ink": "accent",
+            "r": 17
+          },
+          {
+            "id": "df",
+            "dot": "Zf",
+            "ink": "warm",
+            "r": 17
+          },
+          {
+            "id": "lm",
+            "label": "-1",
+            "at": "Zm",
+            "dir": "nw",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "l0",
+            "label": "0",
+            "at": "Z0",
+            "dir": "ne",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lf",
+            "label": "\\tfrac{2}{3}",
+            "at": "Zf",
+            "dir": "se",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Zeros need not be whole numbers. Find the zeros of three *x*, times three *x* minus two, times *x* plus one. The three in front is never zero, so it gives none.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=3x(3x-2)(x+1)",
+              "label": "Zeros need not be whole numbers"
+            },
+            {
+              "do": "text",
+              "text": "Find the zeros of $f$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "xa",
+                "xb"
+              ],
+              "at": "Find",
+              "until": "front"
+            },
+            {
+              "do": "text",
+              "text": "Set each factor with $x$ equal to $0$.",
+              "at": "plus"
+            },
+            {
+              "do": "text",
+              "text": "The factor $3$ is never $0$.",
+              "at": "never"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The factor *x* gives a zero: zero itself.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=0",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "d0",
+                "l0"
+              ],
+              "at": "itself"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next, three *x* minus two equals zero. Add two, then divide by three: *x* is two thirds. Not two! Always solve the factor.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3x-2=0",
+              "at": "Next",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "3x=2",
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\tfrac{2}{3}",
+              "at": "divide"
+            },
+            {
+              "do": "show",
+              "target": [
+                "df",
+                "lf"
+              ],
+              "at": "thirds"
+            },
+            {
+              "do": "highlight",
+              "target": "df",
+              "at": "solve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And *x* plus one equals zero gives negative one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=0,\\quad x=\\tfrac{2}{3}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x+1=0\\;\\Rightarrow\\;x=-1",
+              "at": "gives",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "dm",
+                "lm"
+              ],
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *f* has three zeros: negative one, zero, and two thirds. Each factor appears once, so the curve crosses at all three.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dm",
+                "d0",
+                "df"
+              ],
+              "at": "three",
+              "until": "Each"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{zeros: }{-1},\\;0,\\;\\tfrac{2}{3}",
+              "at": "negative"
+            },
+            {
+              "do": "draw",
+              "target": "f",
+              "at": "Each",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "fa",
+                "fb"
+              ],
+              "at": "crosses"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Sometimes the factors are hidden inside a sum, like this one. Where are its zeros?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^3+2x^2-9x-18",
+              "label": "Hidden factors: rewrite a sum as a product"
+            },
+            {
+              "do": "text",
+              "text": "Where are its zeros?",
+              "at": "Where"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A sum does not show its zeros, but a product does. So first, group the terms in pairs.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "A sum hides its zeros; a product shows them.",
+              "at": "sum"
+            },
+            {
+              "do": "write",
+              "tex": "=(x^3+2x^2)+(-9x-18)",
+              "at": "group"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take the minus sign outside the second pair. Minus nine *x* minus eighteen becomes minus the quantity nine *x* plus eighteen: both signs inside flip.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "=(x^3+2x^2)-(9x+18)",
+              "at": "outside"
+            },
+            {
+              "do": "text",
+              "text": "$-9x-18=-(9x+18)$",
+              "at": "becomes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first pair shares *x* squared. The second pair shares nine. And each leaves behind the same thing: *x* plus two.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "first"
+            },
+            {
+              "do": "write",
+              "tex": "=(x^3+2x^2)-(9x+18)",
+              "at": "first",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=x^2(x+2)-(9x+18)",
+              "at": "shares"
+            },
+            {
+              "do": "write",
+              "tex": "=x^2(x+2)-9(x+2)",
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now take out that shared factor once. It multiplies what is left: *x* squared minus nine.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "=x^2(x+2)-9(x+2)",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=(x+2)(x^2-9)",
+              "at": "take"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Not finished: *x* squared minus nine is *x* squared minus three squared. That is a difference of squares, and it always splits into a minus times a plus.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x^2-9=x^2-3^2",
+              "fresh": true
+            },
+            {
+              "do": "term",
+              "word": "difference of squares",
+              "meaning": "$a^2-b^2=(a-b)(a+b)$",
+              "at": "difference"
+            },
+            {
+              "do": "write",
+              "tex": "x^2-9=(x-3)(x+3)",
+              "at": "splits",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now each factor gives a zero: negative two, three, and negative three. Three and negative three both belong, because each squared is nine.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(x+2)(x-3)(x+3)",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{zeros: }{-3},\\;{-2},\\;3",
+              "at": "negative"
+            },
+            {
+              "do": "text",
+              "text": "$3^2=9$ and $(-3)^2=9$.",
+              "at": "because"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.1,
+          -26.5,
+          4.2,
+          22.5
+        ],
+        "stretch": true,
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "Xl": [
+            -3.95,
+            0
+          ],
+          "Xr": [
+            4.05,
+            0
+          ],
+          "a1": [
+            -3.55,
+            -5.584
+          ],
+          "a2": [
+            -3.6,
+            -6.336
+          ],
+          "b1": [
+            3.5,
+            17.875
+          ],
+          "b2": [
+            3.55,
+            19.99
+          ],
+          "Z3m": [
+            -3,
+            0
+          ],
+          "Zm": [
+            -2,
+            0
+          ],
+          "Z3": [
+            3,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "xa",
+            "vector": [
+              "O",
+              "Xr"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "xb",
+            "vector": [
+              "O",
+              "Xl"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "g",
+            "plot": "(x+2)*(x-3)*(x+3)",
+            "from": -3.55,
+            "to": 3.5,
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "ga",
+            "vector": [
+              "a1",
+              "a2"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "gb",
+            "vector": [
+              "b1",
+              "b2"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "dv",
+            "dot": "Z3m",
+            "ink": "violet",
+            "r": 17
+          },
+          {
+            "id": "dm",
+            "dot": "Zm",
+            "ink": "blue",
+            "r": 17
+          },
+          {
+            "id": "d3",
+            "dot": "Z3",
+            "ink": "warm",
+            "r": 17
+          },
+          {
+            "id": "lv",
+            "label": "-3",
+            "at": "Z3m",
+            "dir": "nw",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "lm",
+            "label": "-2",
+            "at": "Zm",
+            "dir": "ne",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "l3",
+            "label": "3",
+            "at": "Z3",
+            "dir": "se",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "On the graph, those are the three places the curve meets the *x* axis: negative three, negative two, and three.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "y=(x+2)(x-3)(x+3)",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "g",
+              "at": "graph",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "ga",
+                "gb"
+              ],
+              "at": "places"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dv",
+                "lv"
+              ],
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "dm",
+                "lm"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d3",
+                "l3"
+              ],
+              "at": "three",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each factor appears once, so the curve crosses at all three.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "text",
+              "text": "One copy each: crosses at $-3$, $-2$ and $3$.",
+              "at": "once"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dv",
+                "dm",
+                "d3"
+              ],
+              "at": "crosses"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.8,
+          -34,
+          3.2,
+          30
+        ],
+        "stretch": true,
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "Xl": [
+            -2.65,
+            0
+          ],
+          "Xr": [
+            3.05,
+            0
+          ],
+          "a1": [
+            -1.92,
+            -25.51
+          ],
+          "a2": [
+            -1.95,
+            -27.8
+          ],
+          "b1": [
+            2.22,
+            20.37
+          ],
+          "b2": [
+            2.25,
+            23.93
+          ],
+          "h1": [
+            -0.65,
+            4.4225
+          ],
+          "h2": [
+            -0.75,
+            4.5625
+          ],
+          "h3": [
+            1.8,
+            7.24
+          ],
+          "h4": [
+            1.9,
+            7.61
+          ],
+          "Zm": [
+            -1,
+            0
+          ],
+          "Z2": [
+            2,
+            0
+          ],
+          "H": [
+            0.45,
+            12.5
+          ],
+          "V": [
+            0,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "xa",
+            "vector": [
+              "O",
+              "Xr"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "xb",
+            "vector": [
+              "O",
+              "Xl"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "sq",
+            "plot": "x^2+4",
+            "from": -0.75,
+            "to": 1.9,
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "s1",
+            "vector": [
+              "h1",
+              "h2"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "s2",
+            "vector": [
+              "h3",
+              "h4"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "sl",
+            "label": "y=x^2+4",
+            "at": "H",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "sv",
+            "seg": [
+              "O",
+              "V"
+            ],
+            "ink": "violet",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "sd",
+            "dot": "V",
+            "ink": "violet",
+            "r": 12
+          },
+          {
+            "id": "s4",
+            "label": "4",
+            "at": "sv",
+            "dir": "e",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "f",
+            "plot": "(x+1)^2*(x-2)*(x^2+4)",
+            "from": -1.95,
+            "to": 2.25,
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "fa",
+            "vector": [
+              "a1",
+              "a2"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "fb",
+            "vector": [
+              "b1",
+              "b2"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "dm",
+            "dot": "Zm",
+            "ink": "accent",
+            "r": 17
+          },
+          {
+            "id": "d2",
+            "dot": "Z2",
+            "ink": "warm",
+            "r": 17
+          },
+          {
+            "id": "lm",
+            "label": "-1",
+            "at": "Zm",
+            "dir": "nw",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "l2",
+            "label": "2",
+            "at": "Z2",
+            "dir": "se",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more kind of question: add the distinct real zeros. Distinct means different, each counted once. Real means a number on the *x* axis.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x+1)^2(x-2)(x^2+4)",
+              "label": "Add the distinct real zeros"
+            },
+            {
+              "do": "text",
+              "text": "Add the different real zeros."
+            },
+            {
+              "do": "text",
+              "text": "Distinct: different, each counted once.",
+              "at": "Distinct",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Real: a number on the $x$-axis.",
+              "at": "Real",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "xa",
+                "xb"
+              ],
+              "at": "axis"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*x* plus one, squared, gives the zero negative one. Two copies, but just one number. *x* minus two gives the zero two.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(x+1)^2:\\;x=-1",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "dm",
+                "lm"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "x-2:\\;x=2",
+              "at": "minus",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "d2",
+                "l2"
+              ],
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And *x* squared plus four? A real number squared is never negative, so this factor is at least four. It is never zero for any real *x*.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "sq",
+              "at": "never",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "s1",
+                "s2",
+                "sl"
+              ],
+              "at": "four",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "sv",
+                "sd",
+                "s4"
+              ],
+              "at": "least"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+4\\ge 4:\\;\\text{never }0",
+              "at": "least",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sv",
+                "s4"
+              ],
+              "at": "real",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the whole curve meets the axis in just two places. It bounces at negative one, and crosses at two.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "sq",
+                "s1",
+                "s2",
+                "sl",
+                "sv",
+                "sd",
+                "s4"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "f",
+              "at": "whole",
+              "dur": 2.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "fa",
+                "fb"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "dm",
+              "at": "bounces",
+              "until": "crosses"
+            },
+            {
+              "do": "highlight",
+              "target": "d2",
+              "at": "crosses"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add the two different zeros: negative one plus two is one. The square changes how the curve meets the axis. It does not count negative one twice.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dm",
+                "d2"
+              ],
+              "at": "different",
+              "until": "square"
+            },
+            {
+              "do": "answer",
+              "tex": "-1+2=1",
+              "at": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "dm",
+              "at": "square"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.3,
+          -10.8,
+          4.4,
+          11.4
+        ],
+        "stretch": true,
+        "points": {
+          "s0": [
+            -2.5,
+            -9.625
+          ],
+          "s1": [
+            -2.25,
+            -4.266
+          ],
+          "s2": [
+            -2,
+            0
+          ],
+          "s3": [
+            -1.75,
+            3.266
+          ],
+          "s4": [
+            -1.5,
+            5.625
+          ],
+          "s5": [
+            -1.25,
+            7.172
+          ],
+          "s6": [
+            -1,
+            8
+          ],
+          "s7": [
+            -0.75,
+            8.203
+          ],
+          "s8": [
+            -0.5,
+            7.875
+          ],
+          "s9": [
+            -0.25,
+            7.109
+          ],
+          "s10": [
+            0,
+            6
+          ],
+          "s11": [
+            0.25,
+            4.641
+          ],
+          "s12": [
+            0.5,
+            3.125
+          ],
+          "s13": [
+            0.75,
+            1.547
+          ],
+          "s14": [
+            1,
+            0
+          ],
+          "s15": [
+            1.25,
+            -1.422
+          ],
+          "s16": [
+            1.5,
+            -2.625
+          ],
+          "s17": [
+            1.75,
+            -3.516
+          ],
+          "s18": [
+            2,
+            -4
+          ],
+          "s19": [
+            2.25,
+            -3.984
+          ],
+          "s20": [
+            2.5,
+            -3.375
+          ],
+          "s21": [
+            2.75,
+            -2.078
+          ],
+          "s22": [
+            3,
+            0
+          ],
+          "s23": [
+            3.25,
+            2.953
+          ],
+          "s24": [
+            3.5,
+            6.875
+          ],
+          "Zm": [
+            -2,
+            0
+          ],
+          "Z1": [
+            1,
+            0
+          ],
+          "R": [
+            3,
+            0
+          ],
+          "Tm": [
+            -2,
+            9.5
+          ],
+          "T1": [
+            1,
+            9.5
+          ],
+          "Tr": [
+            3,
+            6.9
+          ],
+          "Fm": [
+            -2,
+            10.4
+          ],
+          "F1": [
+            1,
+            10.4
+          ],
+          "Fr": [
+            3,
+            7.8
+          ],
+          "Xr": [
+            4.05,
+            0
+          ],
+          "N0": [
+            -3,
+            0
+          ],
+          "N1": [
+            -1.72,
+            0
+          ],
+          "N2": [
+            -1,
+            0
+          ],
+          "N3": [
+            0.8,
+            0
+          ],
+          "N4": [
+            2,
+            0
+          ],
+          "N5": [
+            3.2,
+            0
+          ],
+          "N6": [
+            4,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "ystep": 2,
+            "yevery": 4,
+            "xrange": [
+              -3,
+              4
+            ],
+            "yrange": [
+              -10,
+              7.4
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "Xr",
+            "dir": "ne",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn0",
+            "label": "-3",
+            "at": "N0",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn1",
+            "label": "-2",
+            "at": "N1",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn2",
+            "label": "-1",
+            "at": "N2",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn3",
+            "label": "1",
+            "at": "N3",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn4",
+            "label": "2",
+            "at": "N4",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn5",
+            "label": "3",
+            "at": "N5",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn6",
+            "label": "4",
+            "at": "N6",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "lm",
+            "seg": [
+              "Zm",
+              "Tm"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "l1",
+            "seg": [
+              "Z1",
+              "T1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "lr",
+            "seg": [
+              "R",
+              "Tr"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "c",
+            "curve": [
+              "s0",
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s5",
+              "s6",
+              "s7",
+              "s8",
+              "s9",
+              "s10",
+              "s11",
+              "s12",
+              "s13",
+              "s14",
+              "s15",
+              "s16",
+              "s17",
+              "s18",
+              "s19",
+              "s20",
+              "s21",
+              "s22",
+              "s23",
+              "s24"
+            ],
+            "ink": "ink",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "aL",
+            "vector": [
+              "s1",
+              "s0"
+            ],
+            "ink": "ink",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "aR",
+            "vector": [
+              "s23",
+              "s24"
+            ],
+            "ink": "ink",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "dm",
+            "dot": "Zm",
+            "ink": "blue",
+            "r": 16,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "Z1",
+            "ink": "accent",
+            "r": 16,
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "R",
+            "ink": "warm",
+            "r": 16,
+            "start": true
+          },
+          {
+            "id": "fm",
+            "label": "x+2",
+            "at": "Fm",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "fone",
+            "label": "x-1",
+            "at": "F1",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "fr3",
+            "label": "x-3",
+            "at": "Fr",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true,
+            "flies": true
+          },
+          {
+            "id": "frm",
+            "label": "x-r",
+            "at": "Fr",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "fr2",
+            "label": "x-2",
+            "at": "Fr",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "fr1",
+            "label": "x-1",
+            "at": "Fr",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "fsq",
+            "label": "(x-1)^2",
+            "at": "F1",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So, can two crossings meet? Yes. Watch once more. The two matching factors become a square, and the dip closes into a bounce.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Factors show where a graph meets the axis"
+            },
+            {
+              "do": "move",
+              "at": "two",
+              "dur": 2.2,
+              "points": {
+                "s0": [
+                  -2.5,
+                  -7.875
+                ],
+                "s1": [
+                  -2.25,
+                  -3.453
+                ],
+                "s3": [
+                  -1.75,
+                  2.578
+                ],
+                "s4": [
+                  -1.5,
+                  4.375
+                ],
+                "s5": [
+                  -1.25,
+                  5.484
+                ],
+                "s6": [
+                  -1,
+                  6
+                ],
+                "s7": [
+                  -0.75,
+                  6.016
+                ],
+                "s8": [
+                  -0.5,
+                  5.625
+                ],
+                "s9": [
+                  -0.25,
+                  4.922
+                ],
+                "s10": [
+                  0,
+                  4
+                ],
+                "s11": [
+                  0.25,
+                  2.953
+                ],
+                "s12": [
+                  0.5,
+                  1.875
+                ],
+                "s13": [
+                  0.75,
+                  0.859
+                ],
+                "s15": [
+                  1.25,
+                  -0.609
+                ],
+                "s16": [
+                  1.5,
+                  -0.875
+                ],
+                "s17": [
+                  1.75,
+                  -0.703
+                ],
+                "s18": [
+                  2,
+                  0
+                ],
+                "s19": [
+                  2.15,
+                  0.716
+                ],
+                "s20": [
+                  2.3,
+                  1.677
+                ],
+                "s21": [
+                  2.45,
+                  2.904
+                ],
+                "s22": [
+                  2.6,
+                  4.416
+                ],
+                "s23": [
+                  2.75,
+                  6.234
+                ],
+                "s24": [
+                  2.85,
+                  7.627
+                ],
+                "R": [
+                  2,
+                  0
+                ],
+                "Tr": [
+                  2,
+                  6.9
+                ],
+                "Fr": [
+                  2,
+                  7.8
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "The",
+              "dur": 2.6,
+              "points": {
+                "s0": [
+                  -2.5,
+                  -6.125
+                ],
+                "s1": [
+                  -2.25,
+                  -2.641
+                ],
+                "s3": [
+                  -1.75,
+                  1.891
+                ],
+                "s4": [
+                  -1.5,
+                  3.125
+                ],
+                "s5": [
+                  -1.25,
+                  3.797
+                ],
+                "s6": [
+                  -1,
+                  4
+                ],
+                "s7": [
+                  -0.75,
+                  3.828
+                ],
+                "s8": [
+                  -0.5,
+                  3.375
+                ],
+                "s9": [
+                  -0.25,
+                  2.734
+                ],
+                "s10": [
+                  0,
+                  2
+                ],
+                "s11": [
+                  0.25,
+                  1.266
+                ],
+                "s12": [
+                  0.5,
+                  0.625
+                ],
+                "s13": [
+                  0.75,
+                  0.172
+                ],
+                "s15": [
+                  1.25,
+                  0.203
+                ],
+                "s16": [
+                  1.5,
+                  0.875
+                ],
+                "s17": [
+                  1.75,
+                  2.109
+                ],
+                "s18": [
+                  2,
+                  4
+                ],
+                "s19": [
+                  2.08,
+                  4.759
+                ],
+                "s20": [
+                  2.16,
+                  5.598
+                ],
+                "s21": [
+                  2.24,
+                  6.519
+                ],
+                "s22": [
+                  2.32,
+                  7.527
+                ],
+                "s23": [
+                  2.4,
+                  8.624
+                ],
+                "s24": [
+                  2.5,
+                  10.125
+                ],
+                "R": [
+                  1,
+                  0
+                ],
+                "Tr": [
+                  1,
+                  6.9
+                ],
+                "Fr": [
+                  1,
+                  7.8
+                ],
+                "T1": [
+                  1,
+                  6.9
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "points": {
+                "T1": [
+                  1,
+                  9.5
+                ]
+              },
+              "at": "bounce",
+              "dur": 0.6
+            },
+            {
+              "do": "hide",
+              "target": "fr3",
+              "at": "two",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "frm",
+              "at": "two",
+              "dur": 0.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "fone",
+                "frm",
+                "lr",
+                "d3"
+              ],
+              "at": "dip"
+            },
+            {
+              "do": "show",
+              "target": "fsq",
+              "at": "dip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Write the polynomial as a product first. Then set each factor equal to zero to find where the curve meets the axis. Count its copies to see whether it crosses or turns back.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "text",
+              "text": "Factor first: write it as a product.",
+              "at": "Write",
+              "id": "r0"
+            },
+            {
+              "do": "text",
+              "text": "Then set each factor equal to $0$.",
+              "at": "Then",
+              "id": "r1"
+            },
+            {
+              "do": "text",
+              "text": "Copies: even bounces, odd crosses.",
+              "at": "count",
+              "id": "r2"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dm",
+                "d1"
+              ],
+              "at": "meets",
+              "until": "count"
+            },
+            {
+              "do": "highlight",
+              "target": "d1",
+              "at": "copies"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

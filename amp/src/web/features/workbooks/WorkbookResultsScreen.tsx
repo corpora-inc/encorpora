@@ -1,15 +1,14 @@
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
-import { Link, Navigate, useParams } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useParams, useRouter } from "@tanstack/react-router";
+import { closeTo } from "../../lib/return-to";
+import { Sheet } from "../../ui/Sheet";
+import { useWorkbookPaths } from "./paths";
 import { useState } from "react";
-import type { AuthSession } from "../../auth";
-import { invalidateAccount, sessionOptions } from "../../lib/query";
+import { invalidateAccount } from "../../lib/query";
+import { useSession } from "../../lib/session";
 import { MathText } from "../../MathText";
 import { Button } from "../../ui/Button";
+import { TextField } from "../../ui/TextField";
 import { Toast } from "../../ui/Toast";
 import type {
   WorkbookResultEntry,
@@ -17,36 +16,78 @@ import type {
 } from "../../../workbook/contracts";
 import { saveWorkbookResults, workbookResultsOptions } from "./api";
 import { dateLabel, sectionNames, workbookMessage } from "./model";
-import { WorkbookFrame, type WorkbookLearner } from "./WorkbookFrame";
+import { WorkbookFrame, whose, type WorkbookLearner } from "./WorkbookFrame";
+import { PageHeader } from "../../ui/PageHeader";
 import styles from "./Workbooks.module.css";
 
 type Draft = { answer?: string; mark?: "right" | "not-yet" };
 
 export function WorkbookResultsScreen() {
-  const { data: session } = useSuspenseQuery(sessionOptions);
   const { learnerId, workbookId } = useParams({ strict: false }) as {
     learnerId: string;
     workbookId: string;
   };
-  if (!session) return <Navigate to="/sign-in" replace />;
   return (
-    <WorkbookFrame session={session} learnerId={learnerId}>
-      {(learner) => (
-        <Results session={session} learner={learner} workbookId={workbookId} />
-      )}
+    <WorkbookFrame learnerId={learnerId}>
+      {(learner) => <Results learner={learner} workbookId={workbookId} />}
     </WorkbookFrame>
   );
 }
 
-function Results({
-  session,
+/** A workbook's results, as a sheet over the screen that lists the
+ * learner's workbooks (useWorkbookPaths): a family child's page. Its own
+ * address; ✕, Escape and the browser's Back close it to that screen. */
+export function WorkbookResultsSheet({
   learner,
   workbookId,
 }: {
-  session: AuthSession;
   learner: WorkbookLearner;
   workbookId: string;
 }) {
+  const router = useRouter();
+  const paths = useWorkbookPaths();
+  const session = useSession();
+  const data = useQuery(
+    workbookResultsOptions(session, learner.id, workbookId),
+  ).data;
+  return (
+    <Sheet
+      open
+      tall
+      title={resultsTitle(data)}
+      description={resultsLede(learner)}
+      onOpenChange={(open) => {
+        if (!open) closeTo(router, `/${paths.list(learner.id)}`);
+      }}
+      returnFocus={() => document.querySelector<HTMLElement>("main h1") ?? null}
+    >
+      <Results learner={learner} workbookId={workbookId} header={false} />
+    </Sheet>
+  );
+}
+
+const resultsTitle = (
+  data: { workbook: { number: number; date: string } } | undefined,
+) =>
+  data
+    ? `No. ${data.workbook.number} · ${dateLabel(data.workbook.date)}`
+    : "Workbook results";
+const resultsLede = (learner: WorkbookLearner) =>
+  whose(learner).own
+    ? "Type each answer, or mark it right or not yet."
+    : `Type each of ${learner.name}’s answers, or mark it right or not yet.`;
+
+function Results({
+  learner,
+  workbookId,
+  header = true,
+}: {
+  learner: WorkbookLearner;
+  workbookId: string;
+  /** In a sheet, the sheet's own title says it. */
+  header?: boolean;
+}) {
+  const session = useSession();
   const client = useQueryClient();
   const results = useQuery(
     workbookResultsOptions(session, learner.id, workbookId),
@@ -104,25 +145,12 @@ function Results({
   const open = data?.rows.filter((row) => !row.recorded).length ?? 0;
   return (
     <>
-      <div className={styles.head}>
-        <p className={styles.eyebrow}>{learner.name} · Workbook results</p>
-        <Link
-          to="/learners/$learnerId/workbooks"
-          params={{ learnerId: learner.id }}
-          className={styles.textLink}
-        >
-          Past workbooks
-        </Link>
-      </div>
-      <h1 className={styles.title}>
-        {data
-          ? `No. ${data.workbook.number} · ${dateLabel(data.workbook.date)}`
-          : "Workbook results"}
-      </h1>
-      <p className={styles.lede}>
-        Type {learner.name}'s answer to have it checked, or mark each problem
-        right or not yet. Saved results update progress right away.
-      </p>
+      {header && (
+        <PageHeader
+          title={resultsTitle(data)}
+          subtitle={resultsLede(learner)}
+        />
+      )}
       {results.error ? (
         <p className={styles.message} role="alert">
           {workbookMessage(
@@ -208,6 +236,12 @@ function ResultRowView({
   onChange: (draft: Draft) => void;
 }) {
   const id = `problem-${row.n}`;
+  const locked = disabled || !!row.recorded;
+  const shown: Draft = row.recorded
+    ? row.recorded.response
+      ? { answer: row.recorded.response }
+      : { mark: row.recorded.correct ? "right" : "not-yet" }
+    : draft;
   return (
     <li className={styles.resultRow} aria-labelledby={`${id}-label`}>
       <div className={styles.resultHead}>
@@ -223,73 +257,73 @@ function ResultRowView({
       <p className={styles.prompt}>
         <MathText text={row.prompt} />
       </p>
-      {row.recorded ? (
-        <p
-          className={`${styles.recorded} ${row.recorded.correct ? styles.right : styles.notYet}`}
-        >
-          {row.recorded.correct ? "Right" : "Not yet"}
-          {row.recorded.response
-            ? ` · answer ${row.recorded.response}`
-            : " · marked"}
-        </p>
-      ) : (
-        <div className={styles.resultControls}>
-          {row.entry === "number" && (
-            <label className={styles.answerField}>
-              <span>Answer</span>
-              <input
-                inputMode="text"
-                autoComplete="off"
-                maxLength={40}
-                value={draft.answer ?? ""}
-                disabled={disabled}
-                aria-invalid={!!error}
-                aria-describedby={`${id}-error`}
-                onChange={(event) =>
-                  onChange(
-                    event.target.value ? { answer: event.target.value } : {},
-                  )
-                }
-              />
-            </label>
-          )}
-          {row.entry === "choice" && (
-            <div className={styles.pickField}>
-              <span aria-hidden="true">Answer</span>
-              <Picker
-                label={`Answer to problem ${row.n}`}
-                options={(row.options ?? []).map((o) => ({
-                  value: o.id,
-                  label: o.letter,
-                  title: o.label,
-                }))}
-                value={draft.answer ?? null}
-                disabled={disabled}
-                onChange={(value) => onChange({ answer: value })}
-              />
-            </div>
-          )}
-          <div className={styles.pickField}>
-            <span aria-hidden="true">
-              {row.entry === "mark" ? "Mark" : "Or mark"}
-            </span>
-            <Picker
-              label={`Mark problem ${row.n}`}
-              options={[
-                { value: "right", label: "Right" },
-                { value: "not-yet", label: "Not yet" },
-              ]}
-              value={draft.answer ? null : (draft.mark ?? null)}
-              disabled={disabled}
-              onChange={(value) =>
-                onChange({ mark: value as "right" | "not-yet" })
+      <div className={styles.resultControls}>
+        {row.entry === "number" && (
+          // A typed answer's own error is said under its field.
+          <div className={styles.answerField}>
+            <TextField
+              label="Answer"
+              inputMode="text"
+              autoComplete="off"
+              maxLength={40}
+              value={shown.answer ?? ""}
+              disabled={locked}
+              error={error || undefined}
+              onChange={(event) =>
+                onChange(
+                  event.target.value ? { answer: event.target.value } : {},
+                )
               }
             />
           </div>
+        )}
+        {row.entry === "choice" && (
+          <div className={styles.pickField}>
+            <span aria-hidden="true">Answer</span>
+            <Picker
+              label={`Answer to problem ${row.n}`}
+              options={(row.options ?? []).map((o) => ({
+                value: o.id,
+                label: o.letter,
+                title: o.label,
+              }))}
+              value={shown.answer ?? null}
+              disabled={locked}
+              onChange={(value) => onChange({ answer: value })}
+            />
+          </div>
+        )}
+        <div className={styles.pickField}>
+          <span aria-hidden="true">
+            {row.entry === "mark" ? "Mark" : "Or mark"}
+          </span>
+          <Picker
+            label={`Mark problem ${row.n}`}
+            options={[
+              { value: "right", label: "Right" },
+              { value: "not-yet", label: "Not yet" },
+            ]}
+            value={shown.answer ? null : (shown.mark ?? null)}
+            disabled={locked}
+            onChange={(value) =>
+              onChange({ mark: value as "right" | "not-yet" })
+            }
+          />
         </div>
-      )}
+      </div>
       <p id={`${id}-error`} className={styles.rowError} aria-live="polite">
-        {error}
+        {row.recorded ? (
+          <span
+            className={`${styles.recorded} ${row.recorded.correct ? styles.right : styles.notYet}`}
+          >
+            {row.recorded.correct ? "Right" : "Not yet"}
+            {row.recorded.response
+              ? ` · answer ${row.recorded.response}`
+              : " · marked"}
+          </span>
+        ) : row.entry === "number" ? null : (
+          error
+        )}
       </p>
     </li>
   );

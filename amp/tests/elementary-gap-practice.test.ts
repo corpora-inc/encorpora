@@ -65,6 +65,7 @@ import {
 } from "../src/math/expanded-form-practice";
 import { reasonableMeasure } from "../src/math/reasonable-measure-practice";
 import { dataList } from "../src/math/data-list-practice";
+import { asCurrent } from "./fixtures/recorded-version";
 
 const SEEDS = 400;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -155,7 +156,11 @@ test("generation is deterministic, reaches the engine and every axis value and v
     const reached = new Map<string, Set<string>>();
     const variants = new Set<string>();
     for (const [i, c] of cases(id).entries()) {
-      assert.deepEqual(generateProblem(id, `eg:${i}`), c.problem, id);
+      assert.deepEqual(
+        generateProblem(id, `eg:${i}`),
+        asCurrent(c.problem),
+        id,
+      );
       assert.equal(c.problem.public.templateId, id);
       variants.add(c.problem.variant!.id);
       for (const [axis, v] of Object.entries(c.problem.variant!.axes ?? {}))
@@ -571,13 +576,16 @@ test("measure-meaning-choice: each measure is computed from the listed numbers",
 });
 
 test("variable-in-situation: exactly one choice differs in kind from the other three", () => {
-  const fixedWords =
-    /days in a week|cents in a dollar|hours in a day|minutes in an hour|months in a year|each week|each night|markers the teacher has/;
+  const storyConstant =
+    /^The (?:dollars Ana saves each week|pages Sam reads each night|number of markers the teacher has): (\d+)$/;
+  const fact =
+    /days in a week|cents in a dollar|hours in a day|minutes in an hour|months in a year/;
+  let constants = 0;
   for (const p of prompts("variable-in-situation")) {
     const asksVariable = /can change, so it is a variable/.test(
       p.public.prompt,
     );
-    const isFixed = (s: string) => fixedWords.test(s);
+    const isFixed = (s: string) => storyConstant.test(s) || fact.test(s);
     const target = labels(p).filter((o) =>
       asksVariable ? !isFixed(o.label) : isFixed(o.label),
     );
@@ -586,7 +594,31 @@ test("variable-in-situation: exactly one choice differs in kind from the other t
       [p.answer],
       p.public.prompt,
     );
+    if (asksVariable) continue;
+    // "Stays the same" is about the story: its own quantity, with the
+    // story's number, never a fact such as the hours in a day.
+    constants++;
+    const story = keyed(p).match(storyConstant);
+    assert.ok(story, `${p.public.prompt} keyed ${keyed(p)}`);
+    assert.equal(Number(story[1]), nums(p.public.prompt)[0], p.public.prompt);
   }
+  assert.ok(constants > 0, "Every run asks for a constant");
+});
+test("variable-in-situation: version 1 problems replay as they were saved", () => {
+  // Version 1 keyed a fact on some seeds; saved attempts must still replay
+  // the problem the learner saw.
+  const replayed = Array.from({ length: 64 }, (_, i) =>
+    generateProblem("variable-in-situation", `replay-${i}`, 1),
+  ).filter((p) => /stays the same/.test(p.public.prompt));
+  assert.ok(replayed.every((p) => p.public.templateVersion === 1));
+  assert.ok(
+    replayed.some((p) =>
+      /hours in a day|days in a week|months in a year|minutes in an hour|cents in a dollar/.test(
+        keyed(p),
+      ),
+    ),
+    "Version 1 replay keeps its original draws",
+  );
 });
 test("story-for-subtraction-sentence: the keyed story asks for the unknown the sentence has", () => {
   for (const p of prompts("story-for-subtraction-sentence")) {
@@ -884,6 +916,7 @@ test("benchmark-fraction-estimate: the estimate rounds each fraction to a benchm
                 ? 2
                 : 0;
   for (const p of prompts("benchmark-fraction-estimate")) {
+    if (p.variant?.id === "judge" || p.variant?.id === "left-interval") continue;
     const fr = [...p.public.prompt.matchAll(/\\frac\{(\d+)\}\{(\d+)\}/g)]
       .map((m) => [Number(m[1]), Number(m[2])] as const)
       .filter(([n, d]) => !(n === 1 && d === 2) || false);
@@ -922,6 +955,13 @@ test("fraction-choice-compare: exactly one choice meets the stated comparison", 
   ) => a[0] * b[1] < b[0] * a[1];
   for (const p of prompts("fraction-choice-compare")) {
     const text = p.public.prompt;
+    // Drawn sets, bags, shaded models and improper-fraction tables are checked
+    // in fraction-compare-models.test.ts. This loop is the stated-fraction surface.
+    if (
+      !/Which of these fractions is /.test(text) &&
+      !/Which height is the greatest/.test(text)
+    )
+      continue;
     const choices = labels(p).map((o) => ({
       id: o.id,
       v: texValues(o.label)[0]!,
@@ -1023,6 +1063,38 @@ const numOf = (text: string) =>
   Number(text.replaceAll("{,}", "").replaceAll(",", "").replaceAll("$", ""));
 test("number-between-bounds: only the keyed value lies strictly between the bounds", () => {
   for (const p of prompts("number-between-bounds")) {
+    const digit = p.public.prompt.match(
+      /Its (ones|tens|hundreds|thousands) digit is (?:(greater|less) than )?(\d)\./,
+    );
+    if (digit) {
+      const bounds = p.public.prompt.match(
+        /greater than \$([\d,{}]+)\$ and less than \$([\d,{}]+)\$/,
+      );
+      assert.ok(bounds, p.public.prompt);
+      const lo = numOf(bounds[1]!);
+      const hi = numOf(bounds[2]!);
+      const unit = { ones: 1, tens: 10, hundreds: 100, thousands: 1000 }[
+        digit[1] as "ones"
+      ];
+      const wanted = Number(digit[3]);
+      const ok = labels(p)
+        .filter((o) => {
+          const value = numOf(o.label);
+          const got = Math.floor(value / unit) % 10;
+          return (
+            value > lo &&
+            value < hi &&
+            (digit[2] === "greater"
+              ? got > wanted
+              : digit[2] === "less"
+                ? got < wanted
+                : got === wanted)
+          );
+        })
+        .map((o) => o.id);
+      assert.deepEqual(ok, [p.answer], p.public.prompt);
+      continue;
+    }
     const [lo, hi] = [
       ...p.public.prompt.matchAll(/(\d[\d{},]*)<n<(\d[\d{},]*)/g),
     ].flatMap((m) => [numOf(m[1]!), numOf(m[2]!)]);

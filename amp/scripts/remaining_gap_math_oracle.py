@@ -343,7 +343,25 @@ def check_row_count(hint, rows):
         require(int(m.group(1)) == len(rows), 'Hint miscounts the table rows')
 
 
+def solve_missing_entry(public):
+    prompt = flat(public['prompt'])
+    require(public['response']['kind'] == 'number', 'Missing budget amount is typed')
+    rows = money_rows(public)
+    require(3 <= len(rows) <= 5, 'Three to five listed categories')
+    match = re.search(r'income of (\d+\.\d\d) dollars', prompt)
+    require(match is not None, 'No income')
+    income = cents(match.group(1))
+    require(100000 <= income <= 400000, 'Income is outside 1,000 to 4,000 dollars')
+    total = sum(rows.values())
+    missing = income - total
+    require(missing > 0, 'The missing amount must be positive')
+    require('missing' in prompt, 'The prompt names the missing category')
+    return f'{missing // 100}.{missing % 100:02d}'
+
+
 def solve_budget(public):
+    if public['response']['kind'] == 'number':
+        return solve_missing_entry(public)
     prompt = flat(public['prompt'])
     options = options_of(public)
     rows = money_rows(public)
@@ -423,6 +441,12 @@ def numbers_in(text):
 def review_problem(problem):
     public = problem['public']
     result = solve(public)
+    if public['response']['kind'] == 'number':
+        require(result == problem['answer'], 'Remaining-gap answer key mismatch')
+        require(re.fullmatch(r'\d+\.\d\d', str(result)) is not None, 'Money answer')
+        hint_numbers = numbers_in(problem.get('hint') or '')
+        require(str(result) not in hint_numbers, 'The missing amount is stated in the hint')
+        return result
     require(result == problem['answer'], 'Remaining-gap answer key mismatch')
     options = options_of(public)
     require(len({o['id'] for o in options}) == len(options) == 4, 'Four distinct choice ids expected')

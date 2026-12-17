@@ -1,8 +1,19 @@
-import { useLoggedError } from "./feedback";
+import { requestFetch } from "./lib/request-transport";
+import { AppError } from "./lib/AppError";
+import { reportError } from "./lib/report-error";
+import { TextField } from "./ui/TextField";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { notifyAccountSessionChanged } from "./auth";
-import { accountClient } from "./account-client";
+import {
+  accountClient,
+  passkeyAccountClient,
+  preloadPasskeys,
+} from "./account-client";
+import { buttonClass } from "./ui/Button";
 import "./account-security.css";
+import { DeleteAccountEntry } from "./features/account/DeleteAccountEntry";
+import { LinkCleverButton } from "./features/school/clever/LinkCleverButton";
+import { Form } from "./ui/Form";
 
 type Summary = {
   email: string;
@@ -21,7 +32,7 @@ const names: Record<string, string> = {
   github: "GitHub",
 };
 async function security<T>(path: string, body?: object): Promise<T> {
-  const result = await fetch(`/api/auth/security/${path}`, {
+  const result = await requestFetch(`/api/auth/security/${path}`, {
     ...(body && {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -31,8 +42,13 @@ async function security<T>(path: string, body?: object): Promise<T> {
   });
   const value = await result.json();
   if (!result.ok)
-    throw new Error(
+    throw new AppError(
+      result.status === 401 ? "authentication" : "validation",
       value.message ?? "Your settings could not be saved. Try again.",
+      true,
+      result.headers.get("x-request-id"),
+      null,
+      result.status,
     );
   return value as T;
 }
@@ -41,16 +57,23 @@ function checked<T>(result: {
   error: { message?: string } | null;
 }): NonNullable<T> {
   if (result.error)
-    throw new Error(
+    throw new AppError(
+      "validation",
       result.error.message ?? "Your settings could not be saved. Try again.",
+      true,
     );
   return result.data!;
 }
-export function AccountSecurity() {
+export function AccountSecurity({
+  deleteEntry = true,
+}: {
+  /** Its own "Delete account" row: off where the hub offers it already. */
+  deleteEntry?: boolean;
+} = {}) {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [now, setNow] = useState(performance.now());
   const [freshUntil, setFreshUntil] = useState(0);
-  const [panel, setPanel] = useState("passkeys");
+  const [panel, setPanel] = useState("");
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
@@ -74,7 +97,6 @@ export function AccountSecurity() {
   useEffect(() => {
     if (confirm) confirmRef.current?.scrollIntoView({ block: "nearest" });
   }, [confirm]);
-  useLoggedError(error);
   const feedback = (error || notice) && (
     <div ref={feedbackRef}>
       {error && (
@@ -106,8 +128,12 @@ export function AccountSecurity() {
       .then((data) => {
         if (live) acceptSummary(data);
       })
-      .catch((failure) => {
-        if (live) setError(failure.message);
+      .catch((failure: unknown) => {
+        const message = reportError(failure, {
+          doing: "load the sign-in settings",
+          fallback: "Your sign-in settings didn’t load. Try again.",
+        });
+        if (live) setError(message);
       });
     return () => {
       live = false;
@@ -134,7 +160,12 @@ export function AccountSecurity() {
       await refresh();
     } catch (failure) {
       setNotice("");
-      setError(failure instanceof Error ? failure.message : "Try again.");
+      setError(
+        reportError(failure, {
+          doing: "change the sign-in settings",
+          fallback: "Your settings could not be saved. Try again.",
+        }),
+      );
     } finally {
       setBusy(false);
       setPassword("");
@@ -142,6 +173,7 @@ export function AccountSecurity() {
     }
   }
   function switchPanel(next: string) {
+    if (next === "passkeys") preloadPasskeys();
     setPanel(next);
     setPassword("");
     setNewPassword("");
@@ -158,22 +190,20 @@ export function AccountSecurity() {
     void run(work);
   }
   const passwordField = (
-    <label>
-      Current password
-      <input
-        type="password"
-        autoComplete="current-password"
-        required
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-    </label>
+    <TextField
+      label="Current password"
+      type="password"
+      autoComplete="current-password"
+      required
+      value={password}
+      onChange={(e) => setPassword(e.target.value)}
+    />
   );
+  // Changes need a sign-in in the last few minutes; past that, the one action
+  // that works is signing in again.
+  const stale = !!summary && now >= freshUntil;
   return (
-    <section className="account-security" aria-labelledby="security-title">
-      <h2 id="security-title" tabIndex={-1}>
-        Sign-in &amp; security
-      </h2>
+    <section className="account-security" aria-label="How you sign in">
       {!summary && feedback}
       {!summary && !error ? (
         // The settings' own shape, held while they load, so nothing below
@@ -194,12 +224,19 @@ export function AccountSecurity() {
       ) : (
         <>
           <p className="security-email">{summary.email}</p>
-          <p className="security-fresh">
-            {now >= freshUntil
-              ? "Sign in again to change these settings."
-              : "Changes require a sign-in within the last five minutes."}{" "}
-            <a href="/sign-in?return=security">Sign in again</a>.
-          </p>
+          {stale && (
+            <div className="security-stale">
+              <p className="security-fresh">
+                To change how you sign in, confirm it’s you first.
+              </p>
+              <a
+                className={buttonClass("secondary")}
+                href="/sign-in?return=security"
+              >
+                Sign in again
+              </a>
+            </div>
+          )}
           <div className="security-panels">
             {(
               [
@@ -223,53 +260,62 @@ export function AccountSecurity() {
             ).map(([id, title, status]) => (
               <section className="security-panel" key={id}>
                 <h3>
-                  <button
-                    className="security-panel-toggle"
-                    disabled={busy}
-                    aria-expanded={panel === id}
-                    aria-controls={`security-${id}`}
-                    onClick={() => switchPanel(panel === id ? "" : id)}
-                  >
-                    <span>
-                      {title}
-                      <small>{status}</small>
+                  {stale ? (
+                    // Nothing here can change until they sign in again, so
+                    // each method is its status, not a control.
+                    <span className="security-panel-toggle security-panel-static">
+                      <span>
+                        {title}
+                        <small>{status}</small>
+                      </span>
                     </span>
-                    <span aria-hidden="true">{panel === id ? "−" : "+"}</span>
-                  </button>
+                  ) : (
+                    <button
+                      className="security-panel-toggle"
+                      disabled={busy}
+                      aria-expanded={panel === id}
+                      aria-controls={`security-${id}`}
+                      onClick={() => switchPanel(panel === id ? "" : id)}
+                    >
+                      <span>
+                        {title}
+                        <small>{status}</small>
+                      </span>
+                      <span aria-hidden="true">{panel === id ? "−" : "+"}</span>
+                    </button>
+                  )}
                 </h3>
-                {panel === id && (
+                {!stale && panel === id && (
                   <div className="security-panel-body" id={`security-${id}`}>
                     {id === "passkeys" && (
                       <>
-                        <p>
-                          Use a passkey saved on your device or security key.
-                        </p>
                         {summary.passkeys.map((key) => (
                           <div className="security-method" key={key.id}>
                             {rename === key.id ? (
-                              <form
+                              <Form
                                 onSubmit={(e) =>
                                   submit(e, async () => {
                                     checked(
-                                      await accountClient.passkey.updatePasskey(
-                                        { id: key.id, name: keyName.trim() },
-                                      ),
+                                      await (
+                                        await passkeyAccountClient()
+                                      ).passkey.updatePasskey({
+                                        id: key.id,
+                                        name: keyName.trim(),
+                                      }),
                                     );
                                     setRename("");
                                     setNotice("Passkey name saved.");
                                   })
                                 }
                               >
-                                <label>
-                                  Passkey name
-                                  <input
-                                    autoComplete="off"
-                                    maxLength={80}
-                                    required
-                                    value={keyName}
-                                    onChange={(e) => setKeyName(e.target.value)}
-                                  />
-                                </label>
+                                <TextField
+                                  label="Passkey name"
+                                  autoComplete="off"
+                                  maxLength={80}
+                                  required
+                                  value={keyName}
+                                  onChange={(e) => setKeyName(e.target.value)}
+                                />
                                 <div className="security-actions">
                                   <button disabled={busy || !keyName.trim()}>
                                     Save name
@@ -282,7 +328,7 @@ export function AccountSecurity() {
                                     Cancel
                                   </button>
                                 </div>
-                              </form>
+                              </Form>
                             ) : (
                               <>
                                 <strong>{key.name || "Passkey"}</strong>
@@ -316,12 +362,14 @@ export function AccountSecurity() {
                           </div>
                         ))}
                         {!rename && (
-                          <form
+                          <Form
                             onSubmit={(e) =>
                               submit(e, async () => {
                                 checked(
-                                  await accountClient.passkey.addPasskey({
-                                    name: keyName.trim() || "My passkey",
+                                  await (
+                                    await passkeyAccountClient()
+                                  ).passkey.addPasskey({
+                                    name: keyName.trim() || "Passkey",
                                   }),
                                 );
                                 setKeyName("");
@@ -329,25 +377,23 @@ export function AccountSecurity() {
                               })
                             }
                           >
-                            <label>
-                              Name for this passkey
-                              <input
-                                autoComplete="off"
-                                maxLength={80}
-                                value={keyName}
-                                onChange={(e) => setKeyName(e.target.value)}
-                                placeholder="For example, personal laptop"
-                              />
-                            </label>
+                            <TextField
+                              label="Name for this passkey"
+                              autoComplete="off"
+                              maxLength={80}
+                              value={keyName}
+                              onChange={(e) => setKeyName(e.target.value)}
+                              placeholder="For example, personal laptop"
+                            />
                             <button disabled={busy}>Add passkey</button>
-                          </form>
+                          </Form>
                         )}
                       </>
                     )}
                     {id === "password" &&
                       (summary.passwords ? (
                         summary.hasPassword ? (
-                          <form
+                          <Form
                             onSubmit={(e) =>
                               submit(e, async () => {
                                 checked(
@@ -365,24 +411,22 @@ export function AccountSecurity() {
                             }
                           >
                             {passwordField}
-                            <label>
-                              New password
-                              <input
-                                type="password"
-                                autoComplete="new-password"
-                                required
-                                minLength={10}
-                                maxLength={128}
-                                value={newPassword}
-                                onChange={(e) => setNewPassword(e.target.value)}
-                              />
-                            </label>
+                            <TextField
+                              label="New password"
+                              type="password"
+                              autoComplete="new-password"
+                              required
+                              minLength={10}
+                              maxLength={128}
+                              value={newPassword}
+                              onChange={(e) => setNewPassword(e.target.value)}
+                            />
                             <p>
                               At least 10 characters. Changing it signs out your
                               other sessions.
                             </p>
                             <button disabled={busy}>Change password</button>
-                          </form>
+                          </Form>
                         ) : (
                           <>
                             <p>
@@ -415,9 +459,8 @@ export function AccountSecurity() {
                     {id === "totp" && (
                       <>
                         <p>
-                          An authenticator supplies a six-digit code when you
-                          sign in with a password. Passkeys and linked providers
-                          use their own sign-in checks.
+                          Asks for a six-digit code when you sign in with a
+                          password.
                         </p>
                         {!summary.hasPassword || !summary.passwords ? (
                           <p>
@@ -445,7 +488,7 @@ export function AccountSecurity() {
                                 )}
                               </code>
                             </details>
-                            <form
+                            <Form
                               onSubmit={(e) =>
                                 submit(e, async () => {
                                   checked(
@@ -462,25 +505,26 @@ export function AccountSecurity() {
                                 })
                               }
                             >
-                              <label>
-                                Authenticator code
-                                <input
-                                  inputMode="numeric"
-                                  autoComplete="one-time-code"
-                                  pattern="[0-9]{6}"
-                                  required
-                                  maxLength={6}
-                                  value={code}
-                                  onChange={(e) =>
-                                    setCode(e.target.value.replace(/\D/g, ""))
-                                  }
-                                />
-                              </label>
+                              <TextField
+                                label="Authenticator code"
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                pattern="[0-9]{6}"
+                                messages={{
+                                  pattern: "Enter the 6 digits from the app.",
+                                }}
+                                required
+                                maxLength={6}
+                                value={code}
+                                onChange={(e) =>
+                                  setCode(e.target.value.replace(/\D/g, ""))
+                                }
+                              />
                               <button disabled={busy}>Verify and enable</button>
-                            </form>
+                            </Form>
                           </>
                         ) : (
-                          <form
+                          <Form
                             onSubmit={(e) =>
                               submit(e, async () => {
                                 if (summary.twoFactorEnabled) {
@@ -500,8 +544,10 @@ export function AccountSecurity() {
                                     }),
                                   );
                                   if (!("totpURI" in data) || !data.totpURI)
-                                    throw new Error(
+                                    throw new AppError(
+                                      "unavailable",
                                       "Authenticator setup could not be prepared.",
+                                      true,
                                     );
                                   const qr = await (
                                     await import("qrcode")
@@ -547,7 +593,7 @@ export function AccountSecurity() {
                                 </button>
                               )}
                             </div>
-                          </form>
+                          </Form>
                         )}
                         {feedback}
                         {!!backupCodes.length && (
@@ -633,6 +679,7 @@ export function AccountSecurity() {
                               Link {names[provider] ?? provider}
                             </button>
                           ))}
+                        <LinkCleverButton className="secondary" />
                         {!summary.providers.length && (
                           <p>No external sign-in providers are available.</p>
                         )}
@@ -687,6 +734,7 @@ export function AccountSecurity() {
               </div>
             </div>
           )}
+          {deleteEntry && <DeleteAccountEntry continues />}
         </>
       )}
     </section>

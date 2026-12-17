@@ -25,6 +25,7 @@ import type { Outcome } from "../src/server/repository";
 import {
   createPracticePolicy,
   practiceParameters,
+  GRADE_COVERAGE_PRACTICE_POLICY,
 } from "../src/learning/practice-policy";
 
 const now = Date.parse("2026-10-20T12:00:00Z");
@@ -205,6 +206,8 @@ test("skipping a circle opener leaves the scripted slot and uses skip-aware sele
     now,
     learnerKey: "circle-skip",
     openers,
+    // The scripted slots themselves, at the learner's band: no warm start.
+    policy: GRADE_COVERAGE_PRACTICE_POLICY,
   };
   assert.equal(
     planMixedPractice({ ...options, seed: "before" })[0]!.template.id,
@@ -272,7 +275,8 @@ test("consecutive skips cannot pin a new learner to an opening question", () => 
 });
 
 test("skips advance opening slots even with the recovery window disabled", () => {
-  const parameters = practiceParameters();
+  // The scripted slots themselves, at the learner's band: no warm start.
+  const parameters = practiceParameters(GRADE_COVERAGE_PRACTICE_POLICY);
   parameters.variety.skipEaseProblems = 0;
   const attempts = [answer("linear-equation", 0)];
   const choice = planMixedPractice({

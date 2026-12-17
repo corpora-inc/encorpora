@@ -23,25 +23,44 @@ export const RETENTION = {
    * from their last event. A converted visitor's events leave only monthly
    * aggregate counts with no visitor ID. */
   funnelEventDays: 90,
-  /** Notes on "Report a problem" reports, from when they were sent. */
+  /** Notes on "Report a problem" and "Report this film" reports, from when
+   * they were sent. */
   problemFlagNoteDays: 90,
-  /** "Report a problem" reports, from when they were sent. Deleting a
-   * learner's learning data unlinks their reports and erases the notes. */
+  /** "Report a problem" and "Report this film" reports, from when they were
+   * sent. Deleting a learner's learning data (or an adult's account, for
+   * their film reports) unlinks their reports and erases the notes. */
   problemFlagDays: 365,
   /** Approval links for another family's child that nobody approved, with
-   * the child's first name and parent's address the teacher typed: days after
+   * the parent's address, the child's nickname and any legacy name: days after
    * they expired or the teacher withdrew them. */
   familyApprovalDays: 30,
-  /** Voluntary parent product feedback, from submission. */
-  parentFeedbackDays: 90,
   /** Adult purchase measurement preferences after expiry or withdrawal. */
   advertisingPermissionDays: 90,
   /** Meta browser confirmation context: at most seven days after payment. */
   advertisingContextDays: 7,
   /** Purchase-measurement preparation records, from the payment evidence date. */
   advertisingPaymentDays: 90,
+  /** Individual help events (a lesson, hint, video or worked explanation
+   * opened, a lesson PDF printed), from when they happened. Their day and
+   * week counts stay with the learner's learning records. */
+  helpEventDays: 400,
+  /** How often a learner used AI help each day (`amp_ai_usage`). An adult's
+   * counts stay with their account: they hold the free questions used. */
+  aiUsageDays: 90,
+  /** Explain's replies (`amp_ai_replies`), which name no learner. */
+  aiReplyDays: 90,
+  /** The live class outbox (`amp_class_events`): "this student's row
+   * changed", with no content, from when it was written. Kept a day only for
+   * a session that nobody closed until the next retention run. */
+  classEventHours: 24,
+  /** A student's request to the adult in class (a raised hand, "I forgot my
+   * picture"), from when it was raised. */
+  classSignalDays: 30,
   /** Privacy activity log. */
   privacyAuditDays: 90,
+  /** A visitor's place in the shared demo school (all synthetic) after they
+   * were last there. */
+  idleDemoDays: 30,
 } as const;
 
 /** Each run deletes at most batchSize × maxBatches rows or units per category. */

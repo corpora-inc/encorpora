@@ -1,10 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
-import {
-  classResource,
-  orgResource,
-  studentResource,
-} from "../../../schools/contracts";
+import { classResource, studentResource } from "../../../schools/contracts";
 import {
   inviteViewSchema,
   licenseViewSchema,
@@ -19,92 +15,25 @@ import {
   type RosterRow,
 } from "../../../schools/sources/rows";
 import type { AuthSession } from "../../auth";
-import { AppError } from "../../lib/AppError";
-import { request } from "../../lib/api";
-import {
-  invalidateAccount,
-  queryClient,
-  sessionOptions,
-} from "../../lib/query";
+import { call, keyFor } from "./core-api";
 import {
   applyResultSchema,
   planResultSchema,
 } from "../../../schools/setup-contracts";
 
-/** What a failed school action means, and what to do about it. */
-const messages: Record<string, string> = {
-  not_found:
-    "This isn’t available to your account. Check the link, or open your schools.",
-  agreement_changed:
-    "The agreement was just updated. Read the new version, then accept it.",
-  agreement_required: "Accept the data agreement first, then continue.",
-  setting_locked:
-    "Your district set this and locked it, so it can’t be changed here.",
-  last_admin:
-    "A school needs at least one admin. Invite another admin first, then end this access.",
-  invite_used:
-    "This invitation has already been used. Ask your school’s admin for a new link.",
-  invite_expired:
-    "This invitation has expired. Ask your school’s admin to send it again.",
-  invite_not_found:
-    "This invitation link isn’t valid. Open the link from your email again, or ask your school’s admin for a new one.",
-  invite_already_accepted: "This person has already accepted.",
-  class_staff_must_teach: "Only teachers and aides can be given classes.",
-  mail_unavailable:
-    "The request couldn’t be sent. Email support@corpora.inc and we’ll add the seats.",
-  import_needs_school: "Open one of your schools to import its roster.",
-  invalid_school_request: "Check the details and try again.",
-  school_service_unavailable: "That didn’t save. Try again in a moment.",
-  too_many_requests: "Too many requests just now. Wait a minute and try again.",
-  year_overlaps:
-    "Those dates overlap a year already on the calendar. Choose dates after it.",
-  student_not_found:
-    "That student is no longer here. Refresh the list and try again.",
-  school_not_found: "That school isn’t available to your account.",
-  confirm_mismatch: "Type the school’s name exactly as it’s shown.",
-};
-function explained(error: unknown): unknown {
-  if (error instanceof AppError && error.code && messages[error.code])
-    return new AppError(
-      error.kind,
-      messages[error.code]!,
-      error.retry,
-      error.requestId,
-      error.code,
-      error.status,
-    );
-  return error;
-}
-export const call = <T>(
-  path: string,
-  schema: z.ZodType<T>,
-  session: AuthSession | null,
-  options: { body?: unknown; signal?: AbortSignal } = {},
+/** A school's Google Classroom import, or one class's. */
+const classroomBase = (orgId: string, classId?: string) =>
+  `${classId ? `/classes/${classId}` : `/orgs/${orgId}`}/google-classroom`;
+export const classroomStatusOptions = (
+  session: AuthSession,
+  orgId: string,
+  classId?: string,
 ) =>
-  request(`/school${path}`, schema, {
-    token: session?.token,
-    ...options,
-  }).catch((error) => {
-    throw explained(error);
-  });
-
-export const keyFor = (session: AuthSession, ...rest: unknown[]) =>
-  ["account", session.accountId, "school", ...rest] as const;
-
-export const orgsOptions = (session: AuthSession) =>
   queryOptions({
-    queryKey: keyFor(session, "orgs"),
-    queryFn: ({ signal }) =>
-      call("/orgs", z.object({ orgs: z.array(orgResource) }), session, {
-        signal,
-      }).then((data) => data.orgs),
-  });
-export const classroomStatusOptions = (session: AuthSession, orgId: string) =>
-  queryOptions({
-    queryKey: keyFor(session, "org", orgId, "google-classroom"),
+    queryKey: keyFor(session, "org", orgId, "google-classroom", classId ?? ""),
     queryFn: ({ signal }) =>
       call(
-        `/orgs/${orgId}/google-classroom`,
+        classroomBase(orgId, classId),
         z.object({ enabled: z.boolean(), authorized: z.boolean() }),
         session,
         { signal },
@@ -113,14 +42,14 @@ export const classroomStatusOptions = (session: AuthSession, orgId: string) =>
 export const classroomApi = {
   authorize: (session: AuthSession, orgId: string, classId?: string) =>
     call(
-      `/orgs/${orgId}/google-classroom/authorize`,
+      `${classroomBase(orgId, classId)}/authorize`,
       z.object({ url: z.url() }),
       session,
-      { body: classId ? { classId } : {} },
+      { body: {} },
     ),
-  courses: (session: AuthSession, orgId: string) =>
+  courses: (session: AuthSession, orgId: string, classId?: string) =>
     call(
-      `/orgs/${orgId}/google-classroom/courses`,
+      `${classroomBase(orgId, classId)}/courses`,
       z.object({
         courses: z.array(z.object({ id: z.string(), name: z.string() })),
       }),
@@ -133,7 +62,7 @@ export const classroomApi = {
     classId?: string,
   ) =>
     call(
-      `/orgs/${orgId}/google-classroom/students`,
+      `${classroomBase(orgId, classId)}/students`,
       z.object({
         source: z.string(),
         courseName: z.string(),
@@ -143,37 +72,14 @@ export const classroomApi = {
         inactive: z.number(),
       }),
       session,
-      { body: { courseId, ...(classId ? { classId } : {}) } },
+      { body: { courseId } },
     ),
 };
-export const orgOptions = (session: AuthSession, orgId: string) =>
-  queryOptions({
-    queryKey: keyFor(session, "org", orgId),
-    queryFn: ({ signal }) =>
-      call(`/orgs/${orgId}`, z.object({ org: orgResource }), session, {
-        signal,
-      }).then((data) => data.org),
-  });
 export const setupOptions = (session: AuthSession, orgId: string) =>
   queryOptions({
     queryKey: keyFor(session, "org", orgId, "setup"),
     queryFn: ({ signal }) =>
       call(`/orgs/${orgId}/setup`, setupStateSchema, session, { signal }),
-  });
-export const classesOptions = (
-  session: AuthSession,
-  orgId: string,
-  year?: string,
-) =>
-  queryOptions({
-    queryKey: keyFor(session, "org", orgId, "classes", year ?? "in-use"),
-    queryFn: ({ signal }) =>
-      call(
-        `/orgs/${orgId}/classes?limit=500${year ? `&year=${year}` : ""}`,
-        z.object({ classes: z.array(classResource) }),
-        session,
-        { signal },
-      ).then((data) => data.classes),
   });
 const studentsPage = z.object({
   students: z.array(studentResource),
@@ -227,6 +133,27 @@ export const calendarOptions = (session: AuthSession, orgId: string) =>
         { signal },
       ).then((data) => data.sessions),
   });
+/** The school's grading periods, set once for every class
+ * (schools/grading-default.ts): what they are, whether the school chose
+ * them, and how many classes use their own. */
+const schoolGradingSchema = z.object({
+  kind: z.enum(["year", "semester", "trimester", "quarter", "custom"]),
+  chosen: z.boolean(),
+  classes: z.number().int(),
+  own: z.number().int(),
+});
+export type SchoolGrading = z.infer<typeof schoolGradingSchema>;
+export const schoolGradingOptions = (session: AuthSession, orgId: string) =>
+  queryOptions({
+    queryKey: keyFor(session, "org", orgId, "grading"),
+    queryFn: ({ signal }) =>
+      call(
+        `/orgs/${orgId}/grading`,
+        z.object({ grading: schoolGradingSchema }),
+        session,
+        { signal },
+      ).then((data) => data.grading),
+  });
 export const licenseOptions = (session: AuthSession, orgId: string) =>
   queryOptions({
     queryKey: keyFor(session, "org", orgId, "license"),
@@ -247,11 +174,6 @@ export const signInHelpOptions = (session: AuthSession, orgId: string) =>
       call(`/orgs/${orgId}/sign-in-help`, signInHelp, session, { signal }),
   });
 
-/** A change: everything this account sees of its schools refreshes, so no
- * screen shows the old answer after it. */
-export const refreshSchool = (session: AuthSession) =>
-  invalidateAccount(session.accountId);
-
 const ok = z.unknown();
 export const school = {
   updateSchool: (
@@ -259,6 +181,17 @@ export const school = {
     orgId: string,
     body: { name: string; shape: "class" | "school"; timezone: string },
   ) => call(`/orgs/${orgId}/setup/school`, setupStateSchema, session, { body }),
+  setSchoolGrading: (
+    session: AuthSession,
+    orgId: string,
+    kind: "year" | "semester" | "trimester" | "quarter",
+  ) =>
+    call(
+      `/orgs/${orgId}/grading`,
+      z.object({ grading: schoolGradingSchema }),
+      session,
+      { body: { kind } },
+    ),
   setCalendar: (
     session: AuthSession,
     orgId: string,
@@ -279,7 +212,7 @@ export const school = {
   acceptAgreement: (
     session: AuthSession,
     orgId: string,
-    body: { version: string; signerName: string; signerTitle: string },
+    body: { version: string; signerName: string },
   ) =>
     call(`/orgs/${orgId}/setup/agreement`, setupStateSchema, session, { body }),
   finish: (
@@ -406,6 +339,8 @@ export const school = {
         orgId: z.uuid().nullable(),
         /** The school's admin, still to set it up. */
         setup: z.boolean(),
+        /** A family's second parent: its class. */
+        familyClassId: z.uuid().optional(),
       }),
       session,
       { body },
@@ -420,9 +355,12 @@ export const school = {
     orgId: string,
     source: RosterSource,
     rows: RosterRow[],
+    classId?: string,
   ) =>
     call(
-      `/orgs/${orgId}/roster/plan`,
+      classId
+        ? `/classes/${classId}/roster/plan`
+        : `/orgs/${orgId}/roster/plan`,
       z.object({ results: z.array(planResultSchema) }),
       session,
       { body: { source, rows } },
@@ -433,9 +371,12 @@ export const school = {
     source: RosterSource,
     rows: RosterRow[],
     resolutions: Record<string, "same" | "new">,
+    classId?: string,
   ) =>
     call(
-      `/orgs/${orgId}/roster/apply`,
+      classId
+        ? `/classes/${classId}/roster/apply`
+        : `/orgs/${orgId}/roster/apply`,
       z.object({
         results: z.array(applyResultSchema),
         invited: z.number().int(),
@@ -445,11 +386,14 @@ export const school = {
     ),
 };
 
-/** The session a staff route already made sure of. */
-export const currentSession = () =>
-  queryClient.getQueryData(sessionOptions.queryKey) as AuthSession;
-
-/** Loads what a screen needs before it paints, so it never builds up in front
- * of the person. A failure is left for the screen, which says so in place. */
-export const preload = (options: { queryKey: readonly unknown[] }) =>
-  queryClient.ensureQueryData(options as never).catch(() => undefined);
+// The shell's part, from its own small module (core-api.ts).
+export {
+  call,
+  classesOptions,
+  currentSession,
+  keyFor,
+  orgOptions,
+  orgsOptions,
+  preload,
+  refreshSchool,
+} from "./core-api";

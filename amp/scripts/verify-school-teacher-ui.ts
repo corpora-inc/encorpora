@@ -1,3 +1,5 @@
+import { schoolShellReview } from "./school-shell-review";
+import { CANCELLED_BY_NAVIGATION } from "./lib/cancelled-by-navigation";
 /**
  * The teacher's product in real browsers, against the real API and a real
  * database: a class of 24 provisioned the real way, with real answers through
@@ -13,8 +15,9 @@
  *       [--skip-journeys] [--reuse <schema>] [--keep] [--port 4400]
  */
 import assert from "node:assert/strict";
+import { waitForLayers } from "./layer-probe";
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { PDFDocument } from "pdf-lib";
 import { Pool } from "pg";
 import {
@@ -68,7 +71,7 @@ const sweepWidths = (argument("--widths") ?? "320,390,768,1280")
   .split(",")
   .map(Number);
 const themes = ["light", "dark"] as const;
-const REVIEW = "docs/reviews/school-teacher";
+const REVIEW = process.env.AMP_UI_REVIEW ?? "docs/reviews/school-teacher";
 const ARTIFACTS = "artifacts/school-teacher";
 const webPort = Number(argument("--port") ?? 4400),
   apiPort = webPort + 1,
@@ -76,8 +79,6 @@ const webPort = Number(argument("--port") ?? 4400),
 const TEACHER = "development-household";
 const SHOTS_FOR_REVIEW = new Set([1280, 390]);
 
-/** How WebKit reports a request cut off by leaving the page. */
-const CANCELLED_BY_NAVIGATION = /due to access control checks/;
 const failures: string[] = [];
 function check(label: string, ok: boolean, detail: unknown = "") {
   if (!ok) failures.push(`${label}: ${JSON.stringify(detail)}`);
@@ -106,11 +107,12 @@ await registerAnalyticsRoutes(api, { pool: db, authenticate });
 api.get("/api/v1/auth-config", async () => ({ mode: "development" }));
 await api.listen({ host: "127.0.0.1", port: apiPort });
 const vite = await createServer({
-  cacheDir: "node_modules/.vite-school-teacher",
+  cacheDir: process.env.AMP_VITE_CACHE_DIR ?? "artifacts/vite-school-teacher",
   server: {
     host: "127.0.0.1",
     port: webPort,
     strictPort: true,
+    fs: { allow: [process.cwd(), await realpath("node_modules")] },
     watch: null,
     proxy: { "/api": `http://127.0.0.1:${apiPort}` },
   },
@@ -212,10 +214,6 @@ async function seed(): Promise<Seeded> {
     accountId: TEACHER,
     classId: support.id,
   });
-  await db.query(
-    "UPDATE amp_people SET display_name='Ms. Okafor' WHERE account_id=$1",
-    [TEACHER],
-  );
   const people = new Map<string, Student>();
   for (const person of PEOPLE) {
     const student = await schools.provisionStudent(org.id, {
@@ -349,10 +347,19 @@ async function newContext(
   );
   return context;
 }
-async function open(page: Page, path: string, heading: string | RegExp) {
+async function open(
+  page: Page,
+  path: string,
+  heading: string | RegExp,
+  studentLayer = false,
+) {
   await page.goto(origin + path, { waitUntil: "domcontentloaded" });
-  await page
-    .getByRole("heading", { name: heading, level: 1, includeHidden: true })
+  await (studentLayer ? page.getByRole("dialog") : page)
+    .getByRole("heading", {
+      name: heading,
+      level: studentLayer ? 2 : 1,
+      includeHidden: true,
+    })
     .first()
     .waitFor({ timeout: 30_000 });
   await page.evaluate(() => document.fonts.ready);
@@ -442,51 +449,88 @@ async function journey(browser: Browser, engine: string, width: number) {
     if (!CANCELLED_BY_NAVIGATION.test(error.message))
       failures.push(`${label} page error: ${error.message}`);
   });
-  await open(page, classUrl("today"), /^Good (morning|afternoon|evening)/);
-  const greeting = await page.getByRole("heading", { level: 1 }).textContent();
+  // Titled by the class, never a greeting or the teacher's own name
+  // (docs/design/ia.md).
+  await open(page, classUrl("today"), "Grade 5 Math");
+  const title = await page.getByRole("heading", { level: 1 }).textContent();
   check(
-    `${label} greets by name`,
-    /Ms\. Okafor/.test(greeting ?? ""),
-    greeting,
+    `${label} titled by the class, no name`,
+    title?.trim() === "Grade 5 Math" &&
+      !/Okafor/.test(await page.locator("main").innerText()),
+    title,
   );
 
   // A shared gap, named, with its students and the lesson.
   const gap = page.getByRole("heading", {
-    name: /\d+ students are stuck on fraction addition/,
+    name: /\d+ students keep missing adding and subtracting unlike fractions/i,
   });
   await gap.waitFor();
   const body = await page.locator("main").innerText();
   check(`${label} gap names students`, /Noor|Diego|Lena/.test(body));
+  // Practice is data, never a verdict: no quiet-week item on any day, and
+  // the week's minutes for every student with their distribution.
   check(
-    `${label} a quiet week shows`,
-    /(behind this week’s target|practiced this week)[^]*Marcus/.test(body),
+    `${label} no practice judgement on Today`,
+    !/little practice|behind this week’s target|haven’t practiced this week/i.test(
+      body,
+    ),
   );
+  // A person taps what is on screen: bring it into view and let the page
+  // settle first (a scroll still landing closes any popover, by design).
+  const details = page
+    .getByRole("region", { name: "This week" })
+    .getByRole("button", { name: "Details", exact: true });
+  await details.scrollIntoViewIfNeeded();
+  await settle(page, 300);
+  await details.click();
+  const spread = page.getByRole("dialog", {
+    name: "Active minutes by student, the numbers",
+  });
+  await spread.waitFor();
+  check(
+    `${label} the week's spread states n, median, mean and sd`,
+    /n \d+ · median [\d.]+ · mean [\d.]+ · sd [\d.]+/.test(
+      await spread.innerText(),
+    ),
+  );
+  await page.keyboard.press("Escape");
+  await spread.waitFor({ state: "detached" });
   check(
     `${label} what's going well shows`,
-    /ready for more|good day/i.test(body),
+    /above Grade \d in every strand|practiced today|shown twice on their own this week/i.test(
+      body,
+    ),
   );
   check(
     `${label} no gendered pronouns on Today`,
     !/\b(he|she|his|her|hers|him)\b/i.test(body),
     body.match(/\b(he|she|his|her|hers|him)\b/i)?.[0],
   );
-  const lesson = page
-    .getByRole("button", { name: "Teach this lesson" })
-    .first();
+  const lesson = page.getByRole("link", { name: "Open the lesson" }).first();
   await lesson.click();
   const sheet = page.getByRole("dialog");
   await sheet.waitFor();
-  await page.waitForFunction(() => location.search.includes("lesson="));
+  // A lesson layer over Today, in its layers, never its address.
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector("[data-layer-frame]")
+        ?.getAttribute("data-layers")
+        ?.startsWith("lesson:") === true,
+  );
+  check(
+    `${label} the lesson stays out of the address`,
+    !page.url().includes("open="),
+  );
   await sheet.locator("h2").first().waitFor();
   await settle(page, 400);
   await shot(page, "today-lesson", width, theme);
   await page.keyboard.press("Escape");
   await sheet.waitFor({ state: "detached" });
-  await page.waitForFunction(() => !location.search.includes("lesson="));
 
   // Checking off survives a reload, today.
   const box = page.getByRole("checkbox", {
-    name: /Done: \d+ students are stuck on fraction addition/,
+    name: /Done: \d+ students keep missing adding and subtracting unlike fractions/i,
   });
   await box.check();
   await page.reload();
@@ -496,10 +540,7 @@ async function journey(browser: Browser, engine: string, width: number) {
   await settle(page, 200);
 
   // The gradebook, by its tab: a real route.
-  await page
-    .getByRole("link", { name: "Gradebook", exact: true })
-    .first()
-    .click();
+  await page.getByRole("link", { name: "Grades", exact: true }).first().click();
   await page.getByRole("heading", { name: "Quarter 2 grades" }).waitFor();
   const mode = await page
     .locator("[data-grid-mode]")
@@ -525,7 +566,7 @@ async function journey(browser: Browser, engine: string, width: number) {
     "Growth",
     "Practice",
     "Retention",
-    "Objectives gained",
+    "Skills shown on their own",
   ])
     check(`${label} evidence has ${expected}`, sheetText.includes(expected));
   check(
@@ -536,10 +577,19 @@ async function journey(browser: Browser, engine: string, width: number) {
     `${label} evidence has real math`,
     (await sheet.locator(".katex").count()) >= 0 && /Answered/.test(sheetText),
   );
+  // How the sheet speaks of the student, not a word problem's own people
+  // (a problem's "She buys…" is the problem, shown as it was).
+  const ownWords = await sheet.evaluate((root) => {
+    const copy = root.cloneNode(true) as HTMLElement;
+    copy
+      .querySelectorAll("[data-evidence-problems]")
+      .forEach((n) => n.remove());
+    return copy.innerText || copy.textContent || "";
+  });
   check(
     `${label} no gendered pronouns in evidence`,
-    !/\b(he|she|his|her|hers|him)\b/i.test(sheetText),
-    sheetText.match(/\b(he|she|his|her|hers|him)\b/i)?.[0],
+    !/\b(he|she|his|her|hers|him)\b/i.test(ownWords),
+    ownWords.match(/\b(he|she|his|her|hers|him)\b/i)?.[0],
   );
   await page.keyboard.press("Escape");
   await sheet.waitFor({ state: "detached" });
@@ -638,10 +688,13 @@ async function journey(browser: Browser, engine: string, width: number) {
     "Alder Street School",
     "Quarter 2",
     "Grade 5",
-    "Ms. Okafor",
+    // An adult's name is their own (account profile, else the roster's
+    // given and family names); a school never sets a teacher's display
+    // name, so the fixture no longer forges one.
+    "Grace Okafor",
     "Final grade",
     "Active minutes",
-    "Objectives gained",
+    "Skills earned",
     "Working level",
   ])
     check(`${label} report card has ${expected}`, cardText.includes(expected));
@@ -718,7 +771,8 @@ async function journey(browser: Browser, engine: string, width: number) {
 async function sweep(browser: Browser, engine: string) {
   const amara = people.get("Amara")!.personId;
   const screens = [
-    { id: "today", path: classUrl("today"), heading: /^Good / },
+    // Titled by the class (docs/design/ia.md), never a greeting.
+    { id: "today", path: classUrl("today"), heading: "Grade 5 Math" },
     { id: "map", path: classUrl("map"), heading: "Class map" },
     {
       id: "gradebook",
@@ -750,12 +804,12 @@ async function sweep(browser: Browser, engine: string) {
       path: `${classUrl("report-cards")}?term=${terms.q2}&student=${amara}`,
       heading: "Amara Osei",
     },
-    { id: "settings", path: classUrl("settings"), heading: "Grade 5 Math" },
-    { id: "roster", path: classUrl("roster"), heading: "Roster" },
+    { id: "settings", path: classUrl("settings"), heading: "Settings" },
+    { id: "roster", path: classUrl("roster"), heading: "Students" },
     {
       id: "today-empty",
       path: `/school/${orgId}/classes/${emptyClassId}/today`,
-      heading: /^Good /,
+      heading: "Math Support",
     },
     {
       id: "gradebook-empty",
@@ -789,7 +843,21 @@ async function sweep(browser: Browser, engine: string) {
       });
       for (const screen of screens) {
         const label = `${engine} ${screen.id} ${width}-${theme}`;
-        await open(page, screen.path, screen.heading);
+        await open(page, screen.path, screen.heading, screen.id === "student");
+        if (screen.id === "student") {
+          assert.equal(
+            new URL(page.url()).pathname,
+            `/school/${orgId}/students`,
+          );
+          // The old student address: their layer over Students, in one
+          // hop to the screen's own address.
+          assert.equal(new URL(page.url()).searchParams.get("open"), null);
+          await waitForLayers(page, [`student:${amara}`]);
+        }
+        await schoolShellReview(
+          page,
+          screen.id === "today" ? "class-today" : undefined,
+        );
         await geometry(page, label);
         await stable(page, label);
         await shot(page, screen.id, width, theme, width >= 1024);
@@ -908,7 +976,10 @@ async function printing(browser: Browser) {
   await page.goto(
     `${origin}/school/${orgId}/students/${people.get("Amara")!.personId}`,
   );
-  await page.getByRole("heading", { name: "Amara Osei", level: 1 }).waitFor();
+  await page
+    .getByRole("dialog")
+    .getByRole("heading", { name: "Amara Osei", level: 2 })
+    .waitFor();
   await settle(page, 400);
   const report = await page.pdf({ preferCSSPageSize: true });
   await writeFile(`${ARTIFACTS}/progress-report.pdf`, report);

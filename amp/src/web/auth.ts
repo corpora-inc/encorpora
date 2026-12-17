@@ -6,22 +6,36 @@ import {
   nativeSignOut,
   nativeSessionEvents,
 } from "./native-session";
-import { UserManager, WebStorageStateStore, type User } from "oidc-client-ts";
+import type { User, UserManager } from "oidc-client-ts";
 import { accountClient } from "./account-client";
 import { AppError } from "./lib/AppError";
-import { measureAuth } from "./lib/auth-measurement";
+import { fetchAuthConfig, type AuthConfig } from "./auth-config";
 import {
   clearStudentDevice,
+  handedReturnPath,
   handedStudentDevice,
   studentSession,
 } from "./lib/student-device";
-const authority = import.meta.env.VITE_AMP_AUTHORITY as string | undefined;
-const clientId = import.meta.env.VITE_AMP_CLIENT_ID as string | undefined;
-const manager =
-  !nativeRuntime && authority && clientId
-    ? new UserManager({
-        authority,
-        client_id: clientId,
+// Read where the module loads, so it must also load under Node (print
+// export, rendering and tests import screens that sign requests), where
+// there is no `import.meta.env`. Each `import.meta.env.VITE_…` stays whole,
+// so the build still puts the configured value in its place.
+const authority = (import.meta.env && import.meta.env.VITE_AMP_AUTHORITY) as
+  string | undefined;
+const clientId = (import.meta.env && import.meta.env.VITE_AMP_CLIENT_ID) as
+  string | undefined;
+/** An external sign-in (OIDC) is built into this deployment. Only then is
+ * its client loaded (`oidcManager`): AMP's own accounts never download it,
+ * so it stays out of the app's first code. */
+const oidcConfigured = !nativeRuntime && !!authority && !!clientId;
+let oidc: Promise<UserManager> | null = null;
+/** The OIDC client, loaded once, on first use, in OIDC mode only. */
+function oidcManager(): Promise<UserManager> {
+  oidc ??= import("oidc-client-ts").then(
+    ({ UserManager, WebStorageStateStore }) =>
+      new UserManager({
+        authority: authority!,
+        client_id: clientId!,
         redirect_uri: `${location.origin}/`,
         response_type: "code",
         scope: import.meta.env.VITE_AMP_SCOPES ?? "openid profile",
@@ -30,36 +44,20 @@ const manager =
           : {}),
         userStore: new WebStorageStateStore({ store: sessionStorage }),
         automaticSilentRenew: true,
-      })
-    : null;
+      }),
+  );
+  return oidc;
+}
 const devSignedOut = "amp.dev.signedOut";
 
-/** How this deployment signs parents in, as the API reports it. */
-export type AuthConfig =
-  | {
-      mode: "accounts";
-      passwords: boolean;
-      /** A new parent can create the account with a passkey. */
-      passkeySignup?: boolean;
-      parentFollowup?: boolean;
-      providers: string[];
-    }
-  | { mode: "oidc" | "development" | "native" };
-let config: Promise<AuthConfig> | null = null;
+export type { AuthConfig };
 export function authConfig(): Promise<AuthConfig> {
   // The native app signs in through its own session layer, not this API.
   if (nativeRuntime) return Promise.resolve({ mode: "native" });
-  const fallback: AuthConfig = { mode: manager ? "oidc" : "development" };
-  config ??= measureAuth("configuration", async () => {
-    const response = await fetch("/api/v1/auth-config", {
-      signal: AbortSignal.timeout(10000),
-    });
-    if (response.ok) return response.json() as Promise<AuthConfig>;
-    throw new Error(`auth-config ${response.status}`);
-  });
-  // A failed lookup is not remembered: the next call asks again.
-  return config.catch(() => {
-    config = null;
+  const fallback: AuthConfig = {
+    mode: oidcConfigured ? "oidc" : "development",
+  };
+  return fetchAuthConfig().catch(() => {
     if (import.meta.env.DEV) return fallback;
     throw new AppError(
       "unavailable",
@@ -67,6 +65,20 @@ export function authConfig(): Promise<AuthConfig> {
       true,
     );
   });
+}
+/**
+ * What the session check goes on when the sign-in configuration didn't load
+ * (a blocker, a dropped request, a server hiccup). Whether someone is signed
+ * in doesn't depend on which sign-in methods are offered: an external
+ * sign-in is built in (`oidcConfigured`), and otherwise AMP's own session
+ * endpoint answers for itself (it exists only with AMP's accounts). A school
+ * sign-in in hand is checked as though offered; its endpoint says 404 where
+ * it isn't. Only the sign-in screens need the methods, and they retry them.
+ */
+function sessionConfiguration(): AuthConfig {
+  return oidcConfigured
+    ? { mode: "oidc" }
+    : { mode: "accounts", passwords: false, providers: [], clever: true };
 }
 export interface AuthSession {
   token: string;
@@ -81,27 +93,85 @@ function session(user: User): AuthSession {
     accountId: `${authority}|${user.profile.sub}`,
   };
 }
+/** AMP's own accounts: the session token doubles as the API bearer token. */
+async function accountSession(): Promise<AuthSession | null> {
+  const { data, error } = await accountClient.getSession({
+    fetchOptions: { timeout: 10000 },
+  });
+  if (error) throw new Error(error.message ?? "Sign-in could not be checked");
+  return data
+    ? {
+        token: data.session.token,
+        accountId: `amp|${data.user.id}`,
+        ...(data.user.name?.trim() ? { name: data.user.name.trim() } : {}),
+      }
+    : null;
+}
 export async function accessSession(): Promise<AuthSession | null> {
   if (nativeRuntime) return nativeSession();
+  const completion = new URLSearchParams(location.hash.slice(1)).get(
+    "clever-session",
+  );
   // A student on a device with a parent session stays the student until they
-  // sign out.
+  // sign out or a new, explicitly completed Clever staff login replaces it.
   const student = studentSession();
-  if (student) return student;
-  if ((await authConfig()).mode === "accounts") {
-    // AMP's own accounts: the session token doubles as the API bearer token.
-    const { data, error } = await accountClient.getSession({
-      fetchOptions: { timeout: 10000 },
-    });
-    if (error) throw new Error(error.message ?? "Sign-in could not be checked");
-    return data
-      ? {
-          token: data.session.token,
-          accountId: `amp|${data.user.id}`,
-          ...(data.user.name?.trim() ? { name: data.user.name.trim() } : {}),
+  if (student && !completion) return student;
+  const providerHint = /(?:^|;\s*)amp\.provider=1(?:;|$)/.test(document.cookie);
+  // AMP's own accounts are the deployment's when no external sign-in is
+  // built in. Ask for the session alongside the configuration, not after it:
+  // every first screen waits on both. A school sign-in, completing or hinted,
+  // is checked first below, so it keeps its order.
+  const speculative =
+    !oidcConfigured && !student && !completion && !providerHint
+      ? accountSession()
+      : undefined;
+  // Asked early, used below only for AMP's own accounts; whoever uses it
+  // shows its failure.
+  speculative?.catch((error: unknown) =>
+    console.warn("AMP: the early session check failed", error),
+  );
+  const configuration = await authConfig().catch((error: unknown) => {
+    console.warn(
+      "AMP: the session is checked without the sign-in configuration",
+      error,
+    );
+    return sessionConfiguration();
+  });
+  if (configuration.mode === "accounts") {
+    // Only where a school sign-in exists (its readable hint cookie) or one
+    // is completing: never a round trip and a 401 on every boot.
+    if (configuration.clever && (completion || providerHint)) {
+      const provider = await fetch("/api/v1/provider/session", {
+        credentials: "same-origin",
+        cache: "no-store",
+        signal: AbortSignal.timeout(10000),
+      });
+      if (provider.ok) {
+        const signedIn = (await provider.json()) as AuthSession;
+        if (completion) {
+          history.replaceState({}, "", location.pathname + location.search);
+          if (signedIn.token !== completion) return student ?? null;
+          clearStudentDevice();
+          return signedIn;
         }
-      : null;
+        return student ?? signedIn;
+      }
+      if (completion) {
+        history.replaceState({}, "", location.pathname + location.search);
+        return student ?? null;
+      }
+      if (provider.status === 401) {
+        const failure = (await provider.json()) as { error?: string };
+        // An expired school login must not reveal another adult's old cookie.
+        if (failure.error === "provider_session_expired") return null;
+      } else if (provider.status !== 404) {
+        throw new Error("School sign-in could not be checked");
+      }
+    }
+    if (student) return student;
+    return speculative ?? accountSession();
   }
-  if (import.meta.env.DEV && !manager) {
+  if (import.meta.env.DEV && !oidcConfigured) {
     // Development only: `?signed-out` simulates a visitor without an account
     // for this tab, so the "Try free" path can be exercised locally.
     if (new URLSearchParams(location.search).has("signed-out")) {
@@ -114,7 +184,8 @@ export async function accessSession(): Promise<AuthSession | null> {
       accountId: "development-household",
     };
   }
-  if (!manager) return null;
+  if (!oidcConfigured) return null;
+  const manager = await oidcManager();
   if (new URLSearchParams(location.search).has("code")) {
     await manager.signinRedirectCallback();
     history.replaceState({}, "", location.pathname);
@@ -129,70 +200,105 @@ export async function signIn(intent?: "create") {
     location.assign(intent === "create" ? "/sign-up" : "/sign-in");
     return;
   }
-  if (import.meta.env.DEV && !manager) {
+  if (import.meta.env.DEV && !oidcConfigured) {
     sessionStorage.removeItem(devSignedOut);
     location.reload();
     return;
   }
-  if (!manager)
+  if (!oidcConfigured)
     throw new Error(
       "Account sign-in has not been configured for this deployment.",
     );
-  await manager.signinRedirect();
+  await (await oidcManager()).signinRedirect();
 }
-export async function signOut() {
+/** Signs out, then opens `to` (accounts mode; the other modes go where
+ * their provider sends them). */
+export async function signOut(to = "/") {
   if (nativeRuntime) return nativeSignOut();
   if (studentSession()) {
     // A child on their parent's device hands it back to the parent.
     const handed = handedStudentDevice();
+    const back = handedReturnPath();
     clearStudentDevice();
-    notifyAccountSessionChanged();
-    location.assign(handed ? "/" : "/join");
+    notifyDeviceSessionChanged(undefined, { handoff: handed });
+    location.assign(handed ? back : "/join");
     return;
   }
-  if ((await authConfig()).mode === "accounts") {
+  const configuration = await authConfig();
+  if (configuration.mode === "accounts") {
+    if (configuration.clever) {
+      // Recovery must be available while the replacement /me is pending.
+      const provider = await fetch("/api/v1/provider/sign-out", {
+        method: "POST",
+        credentials: "same-origin",
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!provider.ok && provider.status !== 404)
+        throw new Error("School sign out did not finish");
+    }
     const result = await accountClient.signOut();
     if (result.error)
       throw new Error(result.error.message ?? "Sign out did not finish");
     notifyAccountSessionChanged();
-    location.assign("/");
+    location.assign(to);
     return;
   }
-  if (manager) await manager.signoutRedirect();
+  if (oidcConfigured) await (await oidcManager()).signoutRedirect();
 }
 
+/** How the device's session changed. A family handoff is a parent handing
+ * this device to their child ("Practice with Aug") or taking it back: the
+ * same family on the same device, each account's data still its own, so
+ * nothing on screen need be thrown away (app/providers.tsx). */
+export type SessionChange = { handoff?: boolean };
 const accountSessionListeners = new Set<
-  (session: AuthSession | null) => void
+  (session: AuthSession | null, change: SessionChange) => void
 >();
 
 /** Publish a checked session in this tab before navigation. Cross-tab messages
  * carry no credentials; other tabs check their own session. */
 export function notifyAccountSessionChanged(checked?: AuthSession | null) {
-  if (checked === undefined)
-    window.dispatchEvent(new Event("amp-account-session-changed"));
-  else for (const listener of accountSessionListeners) listener(checked);
+  notifyDeviceSessionChanged(checked);
   broadcastAccountChange();
 }
 
+/** A shared-device handoff changes only this tab, not the parent's account
+ * cookies or any other tab. Publish it once, without echoing a broadcast. */
+export function notifyDeviceSessionChanged(
+  checked?: AuthSession | null,
+  change: SessionChange = {},
+) {
+  if (checked === undefined)
+    window.dispatchEvent(
+      new CustomEvent("amp-account-session-changed", { detail: change }),
+    );
+  else
+    for (const listener of accountSessionListeners) listener(checked, change);
+}
+
 export function onSessionChanged(
-  update: (session: AuthSession | null) => void,
+  update: (session: AuthSession | null, change?: SessionChange) => void,
   error?: (message: string) => void,
 ) {
   if (nativeRuntime) return nativeSessionEvents(update, error);
   let generation = 0;
-  const checked = (session: AuthSession | null) => {
+  const checked = (session: AuthSession | null, change: SessionChange) => {
     generation++;
-    update(session);
+    update(session, change);
   };
   accountSessionListeners.add(checked);
-  if (!manager) {
-    const changed = () => {
+  if (!oidcConfigured) {
+    const changed = (event: Event) => {
       const current = ++generation;
+      // This tab's own handoff says so; another tab's change never is one.
+      const change =
+        event instanceof CustomEvent ? (event.detail as SessionChange) : {};
       void accessSession()
         .then((session) => {
-          if (current === generation) update(session);
+          if (current === generation) update(session, change);
         })
         .catch((failure) => {
+          console.error("AMP: the session wasn’t read after a change", failure);
           if (current === generation) error?.(String(failure));
         });
     };
@@ -205,20 +311,38 @@ export function onSessionChanged(
       window.removeEventListener("amp-account-session-changed", changed);
       try {
         channel?.close();
-      } catch {
-        /* Optional cross-tab transport. */
+      } catch (failure) {
+        console.warn(
+          "AMP: the cross-tab sign-in channel didn’t close",
+          failure,
+        );
       }
     };
   }
+  // OIDC: its client's events, once it has loaded.
   const loaded = (user: User) => update(session(user));
   const unloaded = () => update(null);
-  manager.events.addUserLoaded(loaded);
-  manager.events.addUserUnloaded(unloaded);
-  manager.events.addAccessTokenExpired(unloaded);
+  let active = true;
+  let detach = () => {};
+  oidcManager()
+    .then((manager) => {
+      if (!active) return;
+      manager.events.addUserLoaded(loaded);
+      manager.events.addUserUnloaded(unloaded);
+      manager.events.addAccessTokenExpired(unloaded);
+      detach = () => {
+        manager.events.removeUserLoaded(loaded);
+        manager.events.removeUserUnloaded(unloaded);
+        manager.events.removeAccessTokenExpired(unloaded);
+      };
+    })
+    .catch((failure) => {
+      console.error("The sign-in client didn't load", failure);
+      error?.(String(failure));
+    });
   return () => {
+    active = false;
     accountSessionListeners.delete(checked);
-    manager.events.removeUserLoaded(loaded);
-    manager.events.removeUserUnloaded(unloaded);
-    manager.events.removeAccessTokenExpired(unloaded);
+    detach();
   };
 }

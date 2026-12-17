@@ -1,3 +1,4 @@
+import { arrivalLabels, chosenProgram } from "../../../lib/program-choice";
 import {
   act,
   cleanup,
@@ -12,11 +13,16 @@ import type { AuthSession } from "../../../auth";
 
 const state = vi.hoisted(() => ({
   session: null as AuthSession | null,
+  /** The session check fails (a dropped request, a server hiccup). */
+  sessionFails: false,
   posts: [] as { url: string; body: unknown }[],
   refundPolicy: undefined as string | undefined,
 }));
 vi.mock("../../../auth", () => ({
-  accessSession: vi.fn(async () => state.session),
+  accessSession: vi.fn(async () => {
+    if (state.sessionFails) throw new TypeError("Failed to fetch");
+    return state.session;
+  }),
   authConfig: async () => ({
     mode: "accounts",
     passwords: true,
@@ -29,6 +35,9 @@ vi.mock("../../../auth", () => ({
 }));
 vi.mock("../../../app/LegacyApp", () => ({
   LegacyApp: () => <h1>Signed-in app</h1>,
+}));
+vi.mock("../../home/Launcher", () => ({
+  Launcher: () => <h1>Launcher</h1>,
 }));
 vi.mock("../../auth/SignInScreen", () => ({
   SignInScreen: () => <h1>Sign-up screen</h1>,
@@ -85,6 +94,7 @@ beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
   state.session = null;
+  state.sessionFails = false;
   state.posts = [];
   state.refundPolicy = undefined;
   vi.stubGlobal("matchMedia", (query: string) => ({
@@ -122,18 +132,30 @@ test("a signed-out visitor at / sees the pitch, with ad context kept", async () 
   const { router, analytics } = await open(
     "/?utm_campaign=ar-efa-launch&utm_source=google&utm_medium=cpc&program=ar-efa",
   );
+  // The file's first render imports the whole router and the pitch's lazy
+  // chunk; under a loaded test machine that alone can pass 1 s.
   expect(
-    await screen.findByRole("heading", {
-      name: "See how far your child can go in math.",
-    }),
+    await screen.findByRole(
+      "heading",
+      { name: "AMP + effort = mastery." },
+      { timeout: 10_000 },
+    ),
   ).toBeTruthy();
   expect(analytics.screenOf("/")).toBe("pitch");
   const [buy] = screen.getAllByRole("link", {
     name: "Buy with Arkansas EFA funds",
   });
-  expect(buy!.getAttribute("href")).toBe(
-    "/invoice/arkansas-efa?utm_campaign=ar-efa-launch&utm_source=google&utm_medium=cpc&program=ar-efa",
-  );
+  // The invoice's own address; the program and the ad's campaign are the
+  // tab's arrival (lib/program-choice.ts), not the link's. (The router's
+  // root search still retains them until it reads the same store.)
+  const invoice = new URL(buy!.getAttribute("href")!, location.origin);
+  expect(invoice.pathname).toBe("/invoice/arkansas-efa");
+  expect(chosenProgram()).toBe("ar-efa");
+  expect(arrivalLabels()).toEqual({
+    utm_campaign: "ar-efa-launch",
+    utm_source: "google",
+    utm_medium: "cpc",
+  });
   // An offer that has not stated its refund policy: the price only.
   expect(
     screen.getByText("$599 for the year, paid from your EFA balance."),
@@ -146,19 +168,25 @@ test("a signed-out visitor at / sees the pitch, with ad context kept", async () 
   expect(
     screen.getByRole("heading", { name: "Give it 30 days." }),
   ).toBeTruthy();
-  expect(screen.getByText(/^\*Refunds go back the way you paid/)).toBeTruthy();
+  // A purchase a scholarship program reimbursed is refunded to the program.
+  expect(
+    screen.getByText(/^\*Refunds go back the way you paid/).textContent,
+  ).toContain(
+    "If a scholarship program reimbursed the purchase, the refund goes to that program, not to the card.",
+  );
   // Try it free goes through the free-parent sign-up with its intent.
   await act(async () =>
     fireEvent.click(screen.getAllByRole("button", { name: "Try it free" })[0]!),
   );
   await screen.findByRole("heading", { name: "Sign-up screen" });
+  // Sign-up's plain address: why, the program and the campaign are the
+  // tab's (lib/program-choice.ts), never its query.
   expect(router.state.location.pathname).toBe("/sign-up");
-  expect(router.state.location.search).toMatchObject({
-    return: "free-practice",
-    entry: "pitch-try",
-    program: "ar-efa",
-    utm_campaign: "ar-efa-launch",
-  });
+  expect(router.state.location.searchStr).toBe("");
+  const { signUpIntent } = await import("../../../lib/program-choice");
+  expect(signUpIntent()).toEqual({ entry: "pitch-try", free: true });
+  expect(chosenProgram()).toBe("ar-efa");
+  expect(arrivalLabels()).toMatchObject({ utm_campaign: "ar-efa-launch" });
   analytics.flush(true);
   const events = state.posts
     .filter((post) => post.url === "/api/v1/events")
@@ -205,20 +233,20 @@ test("without a program, Buy is the card plan and continues to checkout after si
   fireEvent.click(screen.getByRole("radio", { name: /Monthly/ }));
   await act(async () => fireEvent.click(buy!));
   await screen.findByRole("heading", { name: "Sign-up screen" });
-  expect(router.state.location.search).toMatchObject({ entry: "pitch-buy" });
-  expect(router.state.location.search).not.toHaveProperty("return");
+  expect(router.state.location.searchStr).toBe("");
+  const { signUpIntent } = await import("../../../lib/program-choice");
+  expect(signUpIntent()).toEqual({ entry: "pitch-buy" });
   const { chosenPlan } = await import("../../../lib/pending-trial");
   expect(chosenPlan()).toBe("month");
 });
 
-test("a signed-in parent at / keeps the app", async () => {
+test("a signed-in parent at / sees the launcher, never a redirect", async () => {
   state.session = { token: "t", accountId: "parent" } as AuthSession;
-  const { analytics } = await open("/");
+  const { analytics, router } = await open("/");
+  expect(await screen.findByRole("heading", { name: "Launcher" })).toBeTruthy();
+  expect(router.state.location.pathname).toBe("/");
   expect(
-    await screen.findByRole("heading", { name: "Signed-in app" }),
-  ).toBeTruthy();
-  expect(
-    screen.queryByText("See how far your child can go in math."),
+    screen.queryByText("AMP + effort = mastery."),
   ).toBeNull();
   expect(analytics.screenOf("/")).toBe("home");
 });
@@ -231,3 +259,76 @@ test("Arizona ESA's Buy never promises a full refund", async () => {
   ).toBeTruthy();
   expect(screen.queryByText(/full refund/)).toBeNull();
 });
+
+// The session check itself failing never blocks the pitch: a browser no
+// account was last signed in on gets the landing page and a working Try it
+// free; one that was keeps the error and its Try again, never the pitch.
+test("an unreadable session at / is the pitch unless an account was known", async () => {
+  state.sessionFails = true;
+  const { router } = await open("/");
+  expect(
+    await screen.findByRole(
+      "heading",
+      { name: "AMP + effort = mastery." },
+      { timeout: 10_000 },
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByText("This screen could not be loaded.")).toBeNull();
+  await act(async () =>
+    fireEvent.click(screen.getAllByRole("button", { name: "Try it free" })[0]!),
+  );
+  await screen.findByRole(
+    "heading",
+    { name: "Sign-up screen" },
+    { timeout: 10_000 },
+  );
+  expect(router.state.location.pathname).toBe("/sign-up");
+}, 30_000);
+
+test("an unreadable session for a known account keeps the error, not the pitch", async () => {
+  state.sessionFails = true;
+  const { noteSignedIn } = await import("../../../lib/session-hint");
+  noteSignedIn(true);
+  await open("/");
+  expect(
+    await screen.findByText(
+      "This screen could not be loaded.",
+      {},
+      { timeout: 10_000 },
+    ),
+  ).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+  expect(
+    screen.queryByText("AMP + effort = mastery."),
+  ).toBeNull();
+}, 30_000);
+
+test("an unreadable session just after a provider's sign-in is never the pitch", async () => {
+  state.sessionFails = true;
+  await open("/?signed-in");
+  expect(
+    await screen.findByText(
+      "This screen could not be loaded.",
+      {},
+      { timeout: 10_000 },
+    ),
+  ).toBeTruthy();
+  expect(
+    screen.queryByText("AMP + effort = mastery."),
+  ).toBeNull();
+}, 30_000);
+
+test("sign-up keeps the error for an account known here when the session can't be read", async () => {
+  state.sessionFails = true;
+  const { noteSignedIn } = await import("../../../lib/session-hint");
+  noteSignedIn(true);
+  await open("/sign-up");
+  expect(
+    await screen.findByText(
+      "This screen could not be loaded.",
+      {},
+      { timeout: 10_000 },
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: "Sign-up screen" })).toBeNull();
+}, 30_000);

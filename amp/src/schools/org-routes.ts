@@ -1,7 +1,9 @@
+import type { LinkedMessage } from "../email/email.js";
+import { readClassPractice } from "./pilot-access.js";
 import { randomUUID } from "node:crypto";
 import { actorPerson, can, rosterScope } from "./authz.js";
 import { activityPeople, readActivity } from "./activity.js";
-import { SchoolError } from "./contracts.js";
+import { SchoolError, schoolActions } from "./contracts.js";
 import { recordEvent } from "./events.js";
 import { fileSlug } from "./exports.js";
 import {
@@ -17,6 +19,9 @@ import {
   requestIntegrationSchema,
 } from "./org-contracts.js";
 import { readOverview, readSchools } from "./org-reads.js";
+import { requestAnySchool } from "./clever/anyschool.js";
+import { alertReRequest } from "./request-alerts.js";
+import { readPractice } from "./practice-views.js";
 import { eraseBatch, readPrivacy, schoolExport } from "./privacy.js";
 import { rolloverOptions, runRollover } from "./rollover.js";
 import type { defineSchoolRoute } from "./routes.js";
@@ -33,19 +38,49 @@ const studentParam = ({ params }: { params: Record<string, string> }) =>
 /** The school and district layer: the overview, schools, the year, campus moves,
  * integrations, the privacy center and the log. Registered with every other
  * school route, so the cross-tenant walk covers them all. */
+/** A school's request to set up an integration, to the Corpora mailbox. */
+export function integrationRequest(input: {
+  name: string;
+  label: string;
+  orgId: string;
+  requester: string | null;
+  origin: string;
+}): LinkedMessage {
+  return {
+    subject: `Integration request: ${input.label} for ${input.name}`,
+    text: [
+      `${input.name} asks to set up ${input.label}.`,
+      `Org: ${input.orgId}`,
+      `From: ${input.requester ?? "unknown"}`,
+    ].join("\n"),
+    url: `${input.origin}/school/${input.orgId}/integrations`,
+    action: "Open integrations",
+  };
+}
+
 export function defineOrgRoutes(define: typeof defineSchoolRoute) {
   define({
     method: "GET",
     url: `${ORG}/overview`,
     action: "overview.read",
     target: orgParam,
-    handler: ({ actor, target, pool }) =>
+    handler: ({ actor, target, pool, services }) =>
       readOverview(
         pool,
         target.orgId,
         actorPerson(actor, target),
         can(actor, "year.rollover", target),
+        services.now?.(),
       ),
+  });
+
+  define({
+    method: "GET",
+    url: `${ORG}/practice`,
+    action: "overview.read",
+    target: orgParam,
+    handler: ({ target, pool, services }) =>
+      readPractice(pool, target.orgId, services.now?.()),
   });
 
   /* Schools. */
@@ -54,7 +89,8 @@ export function defineOrgRoutes(define: typeof defineSchoolRoute) {
     url: `${ORG}/schools`,
     action: "overview.read",
     target: orgParam,
-    handler: ({ target, pool }) => readSchools(pool, target.orgId),
+    handler: ({ target, pool, services }) =>
+      readSchools(pool, target.orgId, services.now?.()),
   });
   define({
     method: "POST",
@@ -109,9 +145,46 @@ export function defineOrgRoutes(define: typeof defineSchoolRoute) {
     action: "classes.read",
     target: ({ params }) =>
       ({ kind: "class", classId: params.class! }) as const,
-    handler: async ({ target, pool }) => ({
-      past: await classIsPast(pool, target.classId),
-    }),
+    // The reader's authority, the gate, the next moment to ask again and
+    // the clock, in one snapshot: they can't disagree (CP-3 r5, r6).
+    snapshot: true,
+    // The class's year, and what binds it to a place: its org, the path
+    // above it, its name, and what this person may do in it (the same `can`
+    // as every route). The shell frames a class only under its own org
+    // (docs/architecture/spaces.md).
+    handler: async ({ actor, target, db }) => {
+      const past = await classIsPast(db, target.classId);
+      const named = await db.query("SELECT name FROM amp_classes WHERE id=$1", [
+        target.classId,
+      ]);
+      const state = await readClassPractice(
+        db,
+        target.classId,
+        actor.accountId,
+      );
+      const gate = state.gate;
+      return {
+        past,
+        // When anything deciding practice can change next, and the
+        // server's own clock: a screen left open asks again then, measured
+        // in server time, never the device's (CP-3 r4).
+        recheckAt: state.recheckAt,
+        serverNow: state.serverNow,
+        // Whether students can practice: the sign-in tools follow it for
+        // every reader of the class, not only those who read its pilot.
+        practice: gate ?? "open",
+        // Why it ended, when it has: the school year, the roster or the
+        // coverage (CP-3 r7). Each has its own next step.
+        practiceEnd: state.end,
+        // What it waits for, while it waits: its students, or (a class
+        // without a pilot or license) its teacher's Start.
+        practiceWait: state.wait,
+        orgId: target.orgId,
+        path: target.path,
+        name: (named.rows[0]?.name as string | undefined) ?? null,
+        can: schoolActions.filter((action) => can(actor, action, target)),
+      };
+    },
   });
   define({
     method: "GET",
@@ -217,13 +290,13 @@ export function defineOrgRoutes(define: typeof defineSchoolRoute) {
       await services
         .mail(
           SEAT_REQUEST_MAILBOX,
-          `Integration request: ${label} for ${name}`,
-          [
-            `${name} asks to set up ${label}.`,
-            `Org: ${target.orgId}`,
-            `From: ${requester ?? "unknown"}`,
-          ].join("\n"),
-          `${services.origin}/school/${target.orgId}/integrations`,
+          integrationRequest({
+            name,
+            label,
+            orgId: target.orgId,
+            requester: requester ?? null,
+            origin: services.origin,
+          }),
         )
         .catch((error) => {
           console.error("[schools] integration request mail not sent", {
@@ -241,6 +314,42 @@ export function defineOrgRoutes(define: typeof defineSchoolRoute) {
           detail: { after: { id, label } },
         }),
       );
+      return readIntegrations(pool, target.orgId, services);
+    },
+  });
+
+  // Clever AnySchool: the school asks; an operator sends Clever's invitation
+  // to the setup email (docs/clever-anyschool.md). The request is the record;
+  // the operator's alerts (request-alerts.ts) only tell them to look.
+  define({
+    method: "POST",
+    url: `${ORG}/integrations/anyschool`,
+    action: "integrations.manage",
+    target: orgParam,
+    bodyLimit: 2048,
+    handler: async ({ request, actor, target, pool, repository, services }) => {
+      if (
+        (await eventsSince(
+          repository,
+          target.orgId,
+          "integration.requested",
+          1,
+        )) >= SEAT_REQUESTS_PER_HOUR
+      )
+        throw new SchoolError(429, "too_many_requests");
+      const asked = await requestAnySchool(
+        repository,
+        {
+          orgId: target.orgId,
+          accountId: actor.accountId,
+          actorPersonId: actorPerson(actor, target),
+        },
+        request.body,
+      );
+      // A new request alerts the operator from the Clever worker's next
+      // pass; asking again while it waits adds one more alert.
+      if (!asked.created && asked.status === "requested")
+        await alertReRequest(pool, asked.id);
       return readIntegrations(pool, target.orgId, services);
     },
   });
@@ -299,7 +408,7 @@ export function defineOrgRoutes(define: typeof defineSchoolRoute) {
     url: `${ORG}/activity`,
     action: "activity.read",
     target: orgParam,
-    handler: async ({ request, target, pool }) => {
+    handler: async ({ request, actor, target, pool }) => {
       const { timezone } = (
         await pool.query("SELECT timezone FROM amp_orgs WHERE id=$1", [
           target.orgId,
@@ -309,6 +418,7 @@ export function defineOrgRoutes(define: typeof defineSchoolRoute) {
         pool,
         { ...target, timezone },
         activityQuerySchema.parse(request.query),
+        actor.accountId,
       );
     },
   });
@@ -319,9 +429,9 @@ export function defineOrgRoutes(define: typeof defineSchoolRoute) {
     action: "activity.read",
     target: orgParam,
     bodyLimit: 512,
-    handler: ({ request, target, pool }) => {
+    handler: ({ request, actor, target, pool }) => {
       const { q } = activityPeopleSchema.parse(request.body);
-      return activityPeople(pool, target, q);
+      return activityPeople(pool, target, q, actor.accountId);
     },
   });
 }

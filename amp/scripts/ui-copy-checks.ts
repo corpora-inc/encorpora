@@ -3,16 +3,20 @@ import type { Page } from "playwright";
 /** Copy checks shared by the pitch and trial verifiers. */
 export const GUARANTEE_LINE = "30‑day money‑back guarantee*";
 
-/** Every guarantee promise in `scope`: its words never split at an ASCII
- * hyphen, and each carries its asterisk. Returns the problems found. */
+/** Every guarantee promise in `scope`: its words (and any "30-day" or
+ * "N-year" compound) never split at an ASCII hyphen, and each carries its
+ * asterisk. Returns the problems found. */
 export async function guaranteeProblems(page: Page, scope: string) {
   return page.evaluate((scope) => {
     const text = [...document.querySelectorAll(scope)]
       .map((node) => node.textContent ?? "")
       .join("\n");
     const problems: string[] = [];
-    for (const split of ["30-day", "money-back"])
-      if (text.includes(split)) problems.push(`breakable hyphen in "${split}"`);
+    // Any "N-day", "N-year" compound, and "money-back": U+2011, never "-".
+    for (const split of new Set(
+      text.match(/\b\d+-(?:day|week|month|year)s?\b|money-back/g) ?? [],
+    ))
+      problems.push(`breakable hyphen in "${split}"`);
     const promises = text.match(/30‑day money‑back guarantee\*?/g) ?? [];
     for (const promise of promises)
       if (!promise.endsWith("*")) problems.push(`no asterisk: "${promise}"`);

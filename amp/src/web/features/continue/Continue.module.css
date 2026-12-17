@@ -1,0 +1,181 @@
+/* "Continue with AMP" and the pause that leads to it. The page (ui/Page.tsx)
+   holds the way back and the heading, then what they did and get beside
+   the plan. */
+.columns {
+  display: grid;
+  gap: var(--space-6);
+  width: 100%;
+}
+.aside {
+  display: grid;
+  gap: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  padding-top: 24px;
+}
+.checkout {
+  display: grid;
+  gap: var(--space-4);
+}
+/* What they did and get comes with the plan above it, never under the
+   plan's loading skeleton: the plans, notice and checkout are taller than
+   any skeleton at some width (the notice is the server's text), so a list
+   painted under it would move down when they arrive. */
+.checkout:has(> [aria-busy="true"]) + .aside {
+  display: none;
+}
+.recap {
+  margin: 0;
+  min-height: 1.45em;
+  color: var(--color-on-surface);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.45;
+  font-variant-numeric: var(--numeric);
+}
+.included {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.included li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  font-size: var(--text-body);
+  line-height: 1.45;
+}
+.included svg {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  fill: none;
+  stroke: var(--color-success-accent);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.panel {
+  display: grid;
+  gap: var(--space-4);
+}
+.text,
+.fine {
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+.fine {
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+}
+/* The checkout action: the phone's one full-width action; its own width
+   from a tablet up. */
+.go {
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .go {
+    justify-self: start;
+    width: auto;
+    min-width: 280px;
+  }
+}
+.skeleton {
+  height: 132px;
+  border-radius: var(--radius-control);
+}
+
+/* The pause: calm, centred in the space the work had, one action. */
+.pause,
+.pauseCompact {
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-3);
+  width: min(100%, 520px);
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-4);
+  text-align: center;
+  color: var(--color-on-surface);
+}
+.pause {
+  min-height: calc(100dvh - var(--shell-bar, 56px) - var(--space-7));
+}
+.pauseCompact {
+  padding-block: var(--space-6);
+}
+.mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-surface-sunken);
+  color: var(--color-primary);
+}
+.mark svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+}
+.fact {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(24px, 5vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.detail {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--color-muted-text);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.action {
+  min-width: 240px;
+  margin-top: var(--space-2);
+}
+@media (max-width: 359px) {
+  .action {
+    min-width: 0;
+    width: 100%;
+  }
+}
+.sheetText {
+  margin: 0 0 var(--space-4);
+  color: var(--color-muted-text);
+  line-height: 1.5;
+}
+
+/* "Add Child 2's name", once access is active. */
+.nameForm {
+  display: grid;
+  gap: var(--space-3);
+}
+.nameActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.nameActions > * {
+  flex: 1 1 160px;
+}
+/* What the adult's own plan covers, said once under the heading. */
+.covers {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.45;
+}

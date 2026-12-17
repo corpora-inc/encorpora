@@ -1,77 +1,38 @@
-import {
-  createRoute,
-  lazyRouteComponent,
-  redirect,
-  type AnyRoute,
-} from "@tanstack/react-router";
-import { meOptions, queryClient, sessionOptions } from "../lib/query";
-import { studentSession } from "../lib/student-device";
-import { nativeRuntime } from "../native-runtime";
+import { createRoute, type AnyRoute } from "@tanstack/react-router";
+import { lazyRouteComponent } from "../lib/lazy-route-component";
 import type { AuthSession } from "../auth";
-import {
-  calendarOptions,
-  classesOptions,
-  licenseOptions,
-  orgOptions,
-  orgsOptions,
-  preload,
-  setupOptions,
-  signInHelpOptions,
-  staffOptions,
-} from "../features/school/api";
-import {
-  integrationsOptions,
-  overviewOptions,
-  privacyOptions,
-  rolloverOptions,
-  schoolsOptions,
-  yearsOptions,
-} from "../features/school/org/org-api";
-import {
-  markSchoolSignup,
-  orgHome,
-  setupSteps,
-  type SetupStep,
-} from "../features/school/paths";
+import { orgOptions, preload } from "../features/school/core-api";
 
-/** Staff screens: signed in, on the web, and not a student's device. A signed-out
- * visitor goes through the usual sign-in and comes straight back here. */
-async function staffSession(location: {
-  pathname: string;
-  searchStr: string;
-}): Promise<AuthSession> {
-  if (nativeRuntime || studentSession())
-    throw redirect({ to: "/", replace: true });
-  const session = await queryClient.ensureQueryData(sessionOptions);
-  if (!session) {
-    markSchoolSignup("1");
-    throw redirect({
-      to: "/sign-in",
-      search: {
-        return: "school",
-        next: `${location.pathname}${location.searchStr}`,
-      } as never,
-      replace: true,
-    });
-  }
-  return session;
-}
-export const staffScreen = async ({
-  location,
-}: {
+/* A screen's own reads come from the school's API chunks, loaded with the
+   screen: the route table, in the app's entry, carries only the shell's
+   (core-api.ts; scripts/check-bundle-budget.ts). */
+const api = () => import("../features/school/api");
+const orgApi = () => import("../features/school/org/org-api");
+const standingApi = () => import("../features/school/standing/standing-api");
+
+/** A guard or loader, from school-guards.ts: loaded when a school address
+ * opens, so the route table in the app's entry carries none of it. */
+const guards = () => import("./school-guards");
+type Guards = Awaited<ReturnType<typeof guards>>;
+const guard =
+  <K extends Exclude<keyof Guards, "familyEquivalent" | "frameData">>(
+    name: K,
+  ) =>
+  (context: unknown) =>
+    guards().then((m) =>
+      (m[name] as (context: never) => unknown)(context as never),
+    );
+const familyEquivalent =
+  (leaf: "roster" | "map" | "settings" | "today") => (context: unknown) =>
+    guards().then((m) => m.familyEquivalent(leaf)(context as never));
+
+/** Staff screens: signed in, on the web, and not a student's device. */
+export const staffScreen = (context: {
   location: { pathname: string; searchStr: string };
-}) => ({ session: await staffSession(location) });
-
+}) => guards().then((m) => m.staffScreen(context));
 /** The frame's data, loaded with the screen so its navigation is whole. */
-export async function frameData(session: AuthSession, orgId: string) {
-  await Promise.all([
-    preload(orgOptions(session, orgId)),
-    preload(classesOptions(session, orgId)),
-    preload(orgsOptions(session)),
-    // The place switcher's list, so the rail is whole on its first paint.
-    preload(meOptions(session)),
-  ]);
-}
+export const frameData = (session: AuthSession, orgId: string) =>
+  guards().then((m) => m.frameData(session, orgId));
 
 export function schoolRoutes(root: AnyRoute) {
   const screen = (
@@ -82,11 +43,17 @@ export function schoolRoutes(root: AnyRoute) {
     path: string,
     component: ReturnType<typeof screen>,
     load?: (session: AuthSession, orgId: string) => unknown[],
+    /** A family org's own page in place of this school-level one. */
+    family: "roster" | "map" | "settings" | "today" = "today",
+    beforeLoad: (context: unknown) => Promise<unknown> = familyEquivalent(
+      family,
+    ),
   ) =>
     createRoute({
       getParentRoute: () => root,
       path: `/school/$org${path}`,
-      beforeLoad: staffScreen,
+      staticData: { space: "school" },
+      beforeLoad,
       loader: async ({ context, params }) => {
         const { session } = context as unknown as { session: AuthSession };
         const orgId = (params as unknown as { org: string }).org;
@@ -97,12 +64,25 @@ export function schoolRoutes(root: AnyRoute) {
       },
       component,
     });
+  const orgPlace = createRoute({
+    getParentRoute: () => root,
+    path: "/school/$org",
+    staticData: { space: "school" },
+  });
+  // Any other address in a school: not found, in the school's frame.
+  const missing = screen(
+    () => import("../features/school/MissingScreen"),
+    "SchoolMissingScreen",
+  );
   const setup = screen(
     () => import("../features/school/SetupScreen"),
     "SetupScreen",
   );
   const org = () => import("../features/school/org");
+  const standing = () => import("../features/school/standing");
   const screens = {
+    standing: screen(standing, "StandingScreen"),
+    classStanding: screen(standing, "ClassStandingScreen"),
     overview: screen(org, "OverviewScreen"),
     schools: screen(org, "SchoolsScreen"),
     rollover: screen(org, "RolloverScreen"),
@@ -117,10 +97,6 @@ export function schoolRoutes(root: AnyRoute) {
       () => import("../features/school/StudentsScreen"),
       "StudentsScreen",
     ),
-    student: screen(
-      () => import("../features/school/classes/StudentScreen"),
-      "StudentScreen",
-    ),
     staff: screen(
       () => import("../features/school/StaffScreen"),
       "StaffScreen",
@@ -133,172 +109,191 @@ export function schoolRoutes(root: AnyRoute) {
       () => import("../features/school/CalendarScreen"),
       "CalendarScreen",
     ),
-    license: screen(
-      () => import("../features/school/LicenseScreen"),
-      "LicenseScreen",
-    ),
     importer: screen(
       () => import("../features/school/ImportScreen"),
       "ImportScreen",
     ),
-    experience: screen(
-      () => import("../features/school/classroom"),
-      "OrgExperienceScreen",
+    settings: screen(
+      () => import("../features/school/SettingsScreen"),
+      "OrgSettingsScreen",
+    ),
+    license: screen(
+      () => import("../features/school/LicenseScreen"),
+      "LicenseScreen",
     ),
   };
   return [
     createRoute({
       getParentRoute: () => root,
       path: "/school",
-      beforeLoad: async ({ location }) => {
-        const session = await staffSession(location);
-        const orgs = await queryClient.fetchQuery(orgsOptions(session));
-        // No school yet: we issue them, so the way in is to talk to us.
-        if (orgs.length === 0)
-          throw redirect({ to: "/schools", replace: true });
-        if (orgs.length === 1)
-          throw redirect({ ...orgHome(orgs[0]!), replace: true } as never);
-      },
+      staticData: { space: "account" },
+      beforeLoad: guard("chooser"),
       component: screen(
         () => import("../features/school/ChooserScreen"),
         "ChooserScreen",
       ),
     }),
-    // Guided setup, for the admin of a school we issued. Their invitation is
-    // how they arrive; without one there's nothing to set up, so a visitor
-    // goes to `/schools`, which says how a school starts.
-    createRoute({
-      getParentRoute: () => root,
-      path: "/school/new",
-      beforeLoad: async ({ location }) => {
-        const search = location.search as unknown as {
-          org?: unknown;
-          step?: unknown;
-        };
-        if (nativeRuntime || studentSession())
-          throw redirect({ to: "/", replace: true });
-        const signedIn = await queryClient.ensureQueryData(sessionOptions);
-        // A setup link from earlier: sign in, then carry on with it.
-        if (!signedIn && typeof search.org !== "string")
-          throw redirect({ to: "/schools", replace: true });
-        const session = await staffSession(location);
-        const orgs = await queryClient.fetchQuery(orgsOptions(session));
-        const requested =
-          typeof search.org === "string"
-            ? orgs.find((org) => org.id === search.org)
-            : orgs.find(
-                (org) => org.setupPending && org.roles.includes("admin"),
-              );
-        if (!requested) throw redirect({ to: "/schools", replace: true });
-        if (!requested.setupPending)
-          throw redirect({ ...orgHome(requested), replace: true } as never);
-        const [state] = await Promise.all([
-          queryClient.fetchQuery(setupOptions(session, requested.id)),
-          preload(meOptions(session)),
-        ]);
-        // The first thing not yet answered; a later step waits for it.
-        const open: SetupStep = !state.calendar
-          ? "calendar"
-          : !state.experience
-            ? "experience"
-            : !state.agreement
-              ? "agreement"
-              : "students";
-        const asked = setupSteps.find((step) => step === search.step);
-        const allowed =
-          asked && setupSteps.indexOf(asked) <= setupSteps.indexOf(open);
-        if (!allowed || search.org !== requested.id)
-          throw redirect({
-            to: "/school/new",
-            search: {
-              org: requested.id,
-              step: allowed ? asked : open,
-            },
-            replace: true,
-          } as never);
-      },
-      component: setup,
-    }),
+    // An older setup address (`/school/new?org=…&step=…`) is an
+    // app/legacy-aliases.ts row.
+    // Guided setup, for the admin of a school we issued: one step an
+    // address (`setup`, `setup/calendar`, … `setup/students/names`), on the
+    // shared stepper.
+    ...[
+      "/school/$org/setup",
+      "/school/$org/setup/$step",
+      "/school/$org/setup/$step/$method",
+    ].map((path) =>
+      createRoute({
+        getParentRoute: () => root,
+        path,
+        staticData: { space: "account" },
+        beforeLoad: guard("setupStep"),
+        component: setup,
+      }),
+    ),
     createRoute({
       getParentRoute: () => root,
       path: "/school/invite",
-      beforeLoad: () => {
-        if (nativeRuntime || studentSession())
-          throw redirect({ to: "/", replace: true });
-      },
+      staticData: { space: "public" },
+      beforeLoad: guard("invite"),
       component: screen(
         () => import("../features/school/InviteScreen"),
         "InviteScreen",
       ),
     }),
+    // A school's own address, /school/<org>: the overview at its index, and
+    // the in-frame not found for any other single unknown segment. The
+    // catch-all is a child, so it never matches the bare address itself.
+    orgPlace.addChildren([
+      createRoute({
+        getParentRoute: () => orgPlace,
+        path: "/",
+        // A head or district reads the overview here. Anyone else goes
+        // straight to their one class, or their classes: no admin weight.
+        beforeLoad: guard("orgIndex"),
+        loader: guard("orgIndexData"),
+        component: screens.overview,
+      }),
+      createRoute({
+        getParentRoute: () => orgPlace,
+        path: "$",
+        beforeLoad: staffScreen,
+        loader: async ({ context, params }) => {
+          const { session } = context as unknown as { session: AuthSession };
+          await frameData(session, (params as unknown as { org: string }).org);
+        },
+        component: missing,
+      }),
+    ]),
+    // Where students stand: the school's curves, then one class's students.
+    orgScreen(
+      "/standing",
+      screens.standing,
+      (session, orgId) => [
+        standingApi().then((m) =>
+          preload(m.orgStandingOptions(session, orgId)),
+        ),
+      ],
+      "map",
+    ),
     createRoute({
       getParentRoute: () => root,
-      path: "/school/$org",
-      // A head or district reads the overview here. A teacher, and a lone
-      // teacher's one-class school, go straight to their classes: no admin weight.
-      beforeLoad: async ({ location, params }) => {
-        const session = await staffSession(location);
-        const orgId = (params as unknown as { org: string }).org;
-        const org = await queryClient
-          .fetchQuery(orgOptions(session, orgId))
-          .catch(() => null);
-        if (!org) throw redirect({ to: "/school", replace: true } as never);
-        if (org.setupPending)
-          throw redirect({ ...orgHome(org), replace: true } as never);
-        const classes = await queryClient
-          .ensureQueryData(classesOptions(session, orgId))
-          .catch(() => []);
-        if (
-          !org.can?.includes("overview.read") ||
-          (org.solo === true && classes.length <= 1)
-        )
-          throw redirect({
-            to: `/school/${orgId}/classes`,
-            replace: true,
-          } as never);
-        return { session };
+      path: "/school/$org/standing/$class",
+      staticData: {
+        space: "school",
+        // A class's drill over the school's curves: it keeps their view.
+        overList: true,
       },
+      beforeLoad: familyEquivalent("map"),
       loader: async ({ context, params }) => {
         const { session } = context as unknown as { session: AuthSession };
-        const orgId = (params as unknown as { org: string }).org;
+        const { org: orgId, class: classId } = params as unknown as {
+          org: string;
+          class: string;
+        };
         await Promise.all([
           frameData(session, orgId),
-          preload(overviewOptions(session, orgId)),
+          standingApi().then((m) =>
+            preload(m.classStandingOptions(session, classId)),
+          ),
         ]);
       },
-      component: screens.overview,
+      component: screens.classStanding,
     }),
     orgScreen("/schools", screens.schools, (session, orgId) => [
-      preload(schoolsOptions(session, orgId)),
+      orgApi().then((m) => preload(m.schoolsOptions(session, orgId))),
     ]),
+    // The new year's steps, each at its own address: `/year` (dates), then
+    // `/year/classes`, `/year/grades` and `/year/review`.
     orgScreen("/year", screens.rollover, (session, orgId) => [
-      preload(rolloverOptions(session, orgId)),
+      orgApi().then((m) => preload(m.rolloverOptions(session, orgId))),
+    ]),
+    orgScreen("/year/$step", screens.rollover, (session, orgId) => [
+      orgApi().then((m) => preload(m.rolloverOptions(session, orgId))),
     ]),
     orgScreen("/integrations", screens.integrations, (session, orgId) => [
-      preload(integrationsOptions(session, orgId)),
+      orgApi().then((m) => preload(m.integrationsOptions(session, orgId))),
     ]),
     orgScreen("/privacy", screens.privacy, (session, orgId) => [
-      preload(privacyOptions(session, orgId)),
+      orgApi().then((m) => preload(m.privacyOptions(session, orgId))),
     ]),
     orgScreen("/activity", screens.activity),
     orgScreen("/classes", screens.classes, (session, orgId) => [
-      preload(yearsOptions(session, orgId)),
+      orgApi().then((m) => preload(m.yearsOptions(session, orgId))),
     ]),
-    orgScreen("/students", screens.students),
-    orgScreen("/students/$student", screens.student),
-    orgScreen("/staff", screens.staff, (session, orgId) => [
-      preload(staffOptions(session, orgId)),
-    ]),
+    orgScreen("/students", screens.students, undefined, "roster"),
+    // The school-level student page from before layers, and one of their
+    // answers on it, are app/legacy-aliases.ts rows.
+    orgScreen(
+      "/staff",
+      screens.staff,
+      (session, orgId) => [
+        api().then((m) => preload(m.staffOptions(session, orgId))),
+      ],
+      "roster",
+    ),
     orgScreen("/sign-in-help", screens.help, (session, orgId) => [
-      preload(signInHelpOptions(session, orgId)),
+      api().then((m) => preload(m.signInHelpOptions(session, orgId))),
     ]),
-    orgScreen("/calendar", screens.calendar, (session, orgId) => [
-      preload(calendarOptions(session, orgId)),
-    ]),
+    orgScreen(
+      "/calendar",
+      screens.calendar,
+      (session, orgId) => [
+        api().then((m) => preload(m.calendarOptions(session, orgId))),
+      ],
+      "settings",
+      // A one-class school's year is its class's Settings.
+      guard("calendar"),
+    ),
+    // Every section before the page paints, so a section never arrives
+    // late and pushes the ones below it (the license, opened by its hash).
+    orgScreen(
+      "/settings",
+      screens.settings,
+      (session, orgId) => [
+        import("../features/school/classroom/api").then(
+          ({ experienceOptions, weeklyTargetOptions }) =>
+            Promise.all([
+              preload(experienceOptions(session, { kind: "org", id: orgId })),
+              // The first section: arriving late, it pushed every one below.
+              preload(weeklyTargetOptions(session, orgId)),
+            ]),
+        ),
+      ],
+      "settings",
+    ),
+    // Only a license this person can read: a teacher's own pilot school has
+    // none to show, and asking would only be refused.
     orgScreen("/license", screens.license, (session, orgId) => [
-      preload(licenseOptions(session, orgId)),
+      preload(orgOptions(session, orgId)).then((org) =>
+        (org as { can?: string[] } | undefined)?.can?.includes("license.read")
+          ? api().then((m) => preload(m.licenseOptions(session, orgId)))
+          : undefined,
+      ),
     ]),
     orgScreen("/import", screens.importer),
-    orgScreen("/experience", screens.experience),
+    orgScreen("/import/$step", screens.importer),
+    // `/school/<org>/experience`, from before Settings, is an
+    // app/legacy-aliases.ts row.
   ];
 }

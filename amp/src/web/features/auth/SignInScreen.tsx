@@ -9,14 +9,23 @@ import {
 import styles from "./Auth.module.css";
 import { FrameBrand, frameCard, PageFrame } from "../../ui/PageFrame";
 import { Button } from "../../ui/Button";
+import { TextField } from "../../ui/TextField";
 import { Toast } from "../../ui/Toast";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { authConfigOptions } from "../../lib/query";
 import { useLoggedError } from "../../feedback";
-import { useEffect, useState, type FormEvent } from "react";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { accountClient } from "../../account-client";
-import { signIn, accessSession, notifyAccountSessionChanged } from "../../auth";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  accountClient,
+  passkeyAccountClient,
+  preloadPasskeys,
+} from "../../account-client";
+import {
+  accessSession,
+  notifyAccountSessionChanged,
+  type AuthSession,
+} from "../../auth";
 import {
   EmailDivider,
   ProviderButtons,
@@ -27,13 +36,63 @@ import {
 import { socialCopyFor, socialErrorMessage } from "./social-copy";
 import { passkeysAvailable, signUpWithPasskey } from "./passkey";
 import {
+  lookUpSignInMethods,
+  methodList,
+  type SignInMethod,
+} from "./sign-in-methods";
+import {
   continuationSearch,
   continuationUrl,
   fundedAttribution,
-  fundedPrograms,
-  isFundedReturn,
 } from "../../lib/funded-entry";
+import { useInvitedEmail } from "../school/invited-email";
 import { useAuthDraft } from "./draft";
+import { authMove } from "../../app/auth-links";
+import {
+  arrivalLabels,
+  chosenProgram,
+  keepSignUpIntent,
+  signUpIntent,
+} from "../../lib/program-choice";
+import { recordPendingIntent, recordSignupIntent } from "./signup-intent";
+import { LoadingScreen } from "../../ui/LoadingScreen";
+import { useBrowserHandoff } from "./OpenInBrowser";
+import { Form } from "../../ui/Form";
+import { FieldError } from "../../ui/field-validation";
+import { CleverLogInButton } from "../school/clever/CleverLogInButton";
+import { VISIT_ANSWERS } from "../../../learning/visit-start";
+import { KeepPitch } from "../try/KeepPitch";
+import { visitPresence } from "../try/visit-store";
+
+/** The sign-up code's length (server/sign-in-methods.ts SIGN_UP_CODE_LENGTH). */
+const SIGN_UP_CODE_DIGITS = 6;
+/** Why a Clever sign-in came back here (school/clever-auth.ts), said so the
+ * person knows what to do next. Clever's button sits right below. */
+const cleverArrivals: Record<string, string> = {
+  clever_sign_in_failed: "Clever sign-in didn’t finish. Try again.",
+  clever_sign_in_busy: "Clever sign-in is busy. Try again in a moment.",
+  clever_sign_in_canceled: "Clever sign-in was canceled.",
+  clever_student_not_rostered:
+    "AMP can’t find your class yet. Ask your teacher.",
+  clever_contact_unsupported:
+    "Clever sign-in is for students and school staff.",
+};
+
+/** The fragment that marks a sign-in handed off from an in-app browser:
+ * Google starts on arrival. A fragment never reaches the server or a log. */
+const GOOGLE_START = "continue-with-google";
+/** A fresh arrival by link, not Back, Forward or a reload. */
+function arrivedByLink() {
+  try {
+    const [entry] = performance.getEntriesByType(
+      "navigation",
+    ) as PerformanceNavigationTiming[];
+    return !entry || entry.type === "navigate";
+  } catch (error) {
+    console.warn("Navigation type unavailable; not starting Google", error);
+    return false;
+  }
+}
 
 type Step =
   "sign-in" | "create" | "forgot" | "reset" | "check-email" | "two-factor";
@@ -57,9 +116,15 @@ const pitchCreate: Partial<
   },
   "pitch-buy": {
     title: "Create your account to buy",
-    detail: "Next, choose annual or monthly and pay securely with Stripe.",
+    detail:
+      "Next, tell us who’s learning, then choose annual or monthly and pay securely with Stripe.",
   },
 };
+
+/** Arriving from a finished visit's result (features/try), account
+ * creation says what the account keeps, in the result's own words
+ * (`KeepPitch`), not the offer to try what was just tried. */
+const keepCreateTitle = "Keep your starting point";
 
 /** Account sign-in with URL-backed steps and account-scoped session refresh. */
 export function SignInScreen() {
@@ -70,18 +135,8 @@ export function SignInScreen() {
   const invalidReset =
     routeLocation.pathname === "/reset-password" &&
     (!resetToken || params.has("error"));
-  useEffect(() => {
-    if (invalidReset)
-      void navigate({
-        to: "/sign-in/$step",
-        params: { step: "forgot" },
-        search: {
-          ...continuationSearch(routeLocation.search),
-          error: "reset_link_invalid",
-        },
-        replace: true,
-      });
-  }, [invalidReset]);
+  // An expired or broken reset link asks for a new one in place, at the
+  // link's own address.
   const step: Step = invalidReset
     ? "forgot"
     : (params.has("reset-password") && resetToken) ||
@@ -95,107 +150,154 @@ export function SignInScreen() {
             )
           ? (routeLocation.pathname.split("/")[2] as Step)
           : "sign-in";
+  // Each step is its own address, carrying the sign-in's continuation
+  // (app/auth-links.ts).
   const setStep = (next: Step | "create-password") => {
-    const search = continuationSearch(routeLocation.search);
-    if (next === "create") void navigate({ to: "/sign-up", search });
-    else if (next === "sign-in") void navigate({ to: "/sign-in", search });
-    else if (next === "create-password")
-      void navigate({
-        to: "/sign-up",
-        search: { ...search, method: "password" },
-      });
-    else if (next === "reset")
-      void navigate({
-        to: "/reset-password",
-        search: { ...search, token: resetToken ?? undefined },
-      });
-    else
-      void navigate({ to: "/sign-in/$step", params: { step: next }, search });
+    const here = routeLocation.search as Record<string, unknown>;
+    void navigate(
+      next === "create"
+        ? authMove("sign-up", here)
+        : next === "create-password"
+          ? authMove("sign-up", here, { method: "password" })
+          : next === "reset"
+            ? authMove("reset", here, { token: resetToken ?? undefined })
+            : authMove(next, here),
+    );
   };
-  const { data: config } = useSuspenseQuery(authConfigOptions);
-  const accounts = config.mode === "accounts";
+  // The sign-in methods: loaded with the route; a failed load is this
+  // screen's own retry, never a dead end (`ConfigRetry`).
+  const configQuery = useQuery(authConfigOptions);
+  const config = configQuery.data ?? null;
+  const accounts = config?.mode === "accounts";
+  // In an in-app browser (Facebook, Instagram, TikTok…), Google refuses to
+  // sign in, so "Continue with Google" opens the same sign-in in the phone's
+  // browser in one tap. Every other method works in place.
+  const handoff = useBrowserHandoff();
+  const inApp = !!handoff.inApp;
   const providers = accounts ? config.providers.filter(isProvider) : [];
-  const passwords = accounts ? config.passwords : true;
+  const passwords = config ? (accounts ? config.passwords : true) : false;
   // Passkey-first sign-up wherever this browser and deployment support it;
   // a password is the secondary choice (`?method=password`).
   const passkeyCreate =
     step === "create" &&
     accounts &&
-    !!config.passkeySignup &&
+    !inApp &&
+    !!config?.passkeySignup &&
     passkeysAvailable();
   const passkeyMethod = passkeyCreate && params.get("method") !== "password";
+  // Sign-in offers a passkey: its client loads with this screen, not at boot.
+  const offersPasskey = step === "sign-in" && !inApp;
+  useEffect(() => {
+    if (offersPasskey) preloadPasskeys();
+  }, [offersPasskey]);
   const copy = socialCopyFor(document.documentElement.lang);
-  const errorProvider = params.get("provider");
+  // A failed sign-in, back from its provider or our server: shown once
+  // (app/third-party-returns.ts `signInReturn` kept it and cleaned the
+  // address). A step's own address (`/sign-in/forgot`) may still name one.
+  const [arrival] = useState(() => useAuthDraft.getState().arrival);
+  const arrivalCode = arrival?.error ?? params.get("error");
+  const errorProvider = arrival ? arrival.provider : params.get("provider");
   const [pending, setPending] = useState<Provider | null>(null);
   const [handoffReady, setHandoffReady] = useState(false);
   const { email, setEmail } = useAuthDraft();
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [backup, setBackup] = useState(false);
+  // A new email-and-password account's address, waiting for the code we
+  // emailed to it: typed here, in this same browser, then signed in.
+  const [codeFor, setCodeFor] = useState<string | null>(null);
+  const [emailCode, setEmailCode] = useState("");
   const [busy, setBusy] = useState(false);
+  // An account without a password, answered in place of the password form
+  // (at the form's height, so nothing moves) with the methods that work.
+  const [methodHint, setMethodHint] = useState<{
+    step: Step;
+    methods: SignInMethod[];
+    externalOnly?: boolean;
+    minHeight?: number;
+  } | null>(null);
+  const hinted = methodHint?.step === step ? methodHint : null;
+  const formRef = useRef<HTMLFormElement>(null);
   const [error, setError] = useState(
-    invalidReset || params.get("error") === "reset_link_invalid"
+    invalidReset || arrivalCode === "reset_link_invalid"
       ? "That password reset link expired or is invalid. Request a new link."
-      : params.get("error") === "link_failed"
-        ? "That login could not be linked. Sign in again, then try linking it from Security."
-        : params.get("error") && isProvider(errorProvider)
-          ? socialErrorMessage(
-              copy,
-              params.get("error")!,
-              providerNames[errorProvider],
-            )
-          : params.get("error")
-            ? "That sign-in did not complete. Try again."
-            : "",
+      : arrivalCode && Object.hasOwn(cleverArrivals, arrivalCode)
+        ? cleverArrivals[arrivalCode]
+        : arrivalCode === "link_failed"
+          ? "That login could not be linked. Sign in again, then try linking it from Security."
+          : arrivalCode && isProvider(errorProvider)
+            ? socialErrorMessage(
+                copy,
+                arrivalCode,
+                providerNames[errorProvider],
+              )
+            : arrivalCode
+              ? "That sign-in did not complete. Try again."
+              : "",
   );
   useLoggedError(error);
+  // A failure that belongs to one field shows in that field's line only
+  // (ui/field-validation.ts FieldError), never also as the toast.
+  const [fieldError, setFieldError] = useState<FieldError | null>(null);
+  useLoggedError(fieldError?.message ?? "");
   // A notice carried from another screen (an email that already has an
   // account) shows once, on arrival.
   const [notice, setNotice] = useState(() => useAuthDraft.getState().notice);
-  useEffect(() => void useAuthDraft.getState().takeNotice(), []);
   useEffect(() => {
-    if (!accounts) {
-      history.replaceState({}, "", "/");
-      void signIn();
-    }
-  }, [accounts]);
-  // A provider's error is shown once; refresh and history do not replay it.
-  useEffect(() => {
-    if (!isProvider(errorProvider)) return;
-    void navigate({
-      to: ".",
-      search: (previous: Record<string, unknown>) => ({
-        ...previous,
-        error: undefined,
-        provider: undefined,
-      }),
-      replace: true,
-    });
+    useAuthDraft.getState().takeNotice();
+    useAuthDraft.getState().takeArrival();
   }, []);
   function go(next: Step | "create-password") {
     setStep(next);
     setError("");
+    setFieldError(null);
     setNotice("");
+    setMethodHint(null);
   }
+  // Where this sign-in continues (the sign-in gate's way back, on the
+  // address) and why this tab signs up (the arrival store: the pitch's Try
+  // it free or Buy, a partner's link; never on the address). A sign-in on
+  // its way somewhere else (a school, an invitation) isn't a pitch sign-up.
   const carry = continuationSearch(routeLocation.search);
-  const freeEntry = carry.return === "free-practice";
-  const pitchEntry = isPitchEntry(carry.entry) ? carry.entry : undefined;
+  useInvitedEmail(carry.return === "school-invite");
+  const intent =
+    carry.return && carry.return !== "free-practice" ? {} : signUpIntent();
+  const entry = carry.entry ?? intent.entry;
+  // The funding program this visitor came through (lib/program-choice.ts),
+  // or the one an older link names.
+  const program = carry.program ?? chosenProgram() ?? undefined;
+  const freeEntry = carry.return === "free-practice" || !!intent.free;
+  const pitchEntry = isPitchEntry(entry) ? entry : undefined;
   // Every pitch path is a parent signup, so it records the same intent.
   const signupEntry = freeEntry || !!pitchEntry;
   const pitchCopy =
     step === "create" && pitchEntry ? pitchCreate[pitchEntry] : undefined;
+  // This browser holds a finished visit, and the new account's first stop
+  // keeps it (`/start/keep`): a sign-up headed somewhere else, or one that
+  // named a workbook or a purchase, says that instead.
+  const [visit] = useState(() => visitPresence());
+  const visitDone = !!visit?.done;
+  const keeping = step === "create" && visitDone && !carry.return && !pitchCopy;
   const buying = pitchEntry === "pitch-buy" && !freeEntry;
   const schoolEntry =
     carry.return === "school" || carry.return === "school-invite";
+  // On the way to something made out to an email (an invitation, an
+  // invoice's Billing), often before its holder has an account: creating
+  // one is offered plainly.
+  const newcomerLikely =
+    carry.return === "school-invite" || carry.return === "billing";
   const parentEntry = signupEntry && step === "create";
+  // Parents sent to sign in from /access get the parent signup layout:
+  // "Continue with Google" in full on its own row.
+  const parentLayout = parentEntry || carry.return === "access";
   const primaryProviders =
-    parentEntry && providers.some((p) => p !== "github")
+    parentLayout && providers.some((p) => p !== "github")
       ? providers.filter((p) => p !== "github")
       : providers;
   const additionalProviders = providers.filter(
     (p) => !primaryProviders.includes(p),
   );
-  const followupEnabled = accounts && config.parentFollowup;
+  const followupEnabled = accounts && !!config?.parentFollowup;
   // A route arrival does not prove these controls rendered. This uses the
   // existing first-party batch and contains no field contents or URL values.
   useEffect(() => {
@@ -238,7 +340,7 @@ export function SignInScreen() {
         if (!active) return;
         if (session) {
           notifyAccountSessionChanged(session);
-          await continueAfterSignIn();
+          await continueAfterSignIn(session);
           return;
         }
         trackAuth("auth_failure", {
@@ -250,7 +352,8 @@ export function SignInScreen() {
         setError(
           `${providerNames[pending]} sign-in didn’t finish here. Try again or choose another option.`,
         );
-      } catch {
+      } catch (failure) {
+        console.warn("A provider sign-in could not be checked", failure);
         if (active)
           setError(
             "Your sign-in could not be checked. Try again or choose another option.",
@@ -284,72 +387,67 @@ export function SignInScreen() {
       document.removeEventListener("visibilitychange", visible);
     };
   }, [pending, handoffReady]);
+  // The parent's sign-up intent, recorded on the way (never waited on for
+  // long, never a reason to stop): ./signup-intent.ts.
   async function prepareFreeSignup() {
     if (!signupEntry || !followupEnabled) return;
-    await measureAuth("prepare", async () => {
-      await Promise.race([
-        entryCapture,
-        new Promise<void>((resolve) => setTimeout(resolve, 1800)),
-      ]);
-      const response = await fetch("/api/v1/parent-followup/intent", {
-        method: "POST",
-        credentials: "same-origin",
-        signal: AbortSignal.timeout(10000),
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          notice: signupNotice,
-          analytics: googleSignupContext(),
-          // Opted in by default; every email carries a one-click unsubscribe.
-          newsletter: true,
-          entry: carry.entry,
-          program: carry.program,
-          campaign: fundedAttribution(carry),
-        }),
-      });
-      if (!response.ok)
-        throw new Error(
-          "We couldn’t prepare your free account. Please try again.",
-        );
-    });
+    await recordSignupIntent(
+      {
+        notice: signupNotice,
+        analytics: googleSignupContext(),
+        // Opted in by default; every email carries a one-click unsubscribe.
+        newsletter: true,
+        entry,
+        program,
+        // The ad's labels, from the continuation or the tab's arrival.
+        campaign: fundedAttribution({ ...arrivalLabels(), ...carry }),
+      },
+      entryCapture,
+    );
   }
   const returnTo = continuationUrl(carry, "/");
-  // A parent who chose Buy continues to the plan's checkout, not a pause.
-  const newUserReturn = continuationUrl(
-    carry,
-    buying ? "/start" : "/account/ready",
-  );
+  // A new account's own destination is its first question: the address a
+  // confirmation link or a provider's sign-up returns to, never `/`.
+  // `/` with its search (a funded program, a campaign): the destination
+  // takes the search along.
+  const [returnPath, returnSearch = ""] = returnTo.split("?");
+  const toRoot = returnPath === "/";
+  const firstRunTo = toRoot
+    ? `/start${returnSearch ? `?${returnSearch}` : ""}`
+    : returnTo;
+  // A successful sign-in with a callback is sent there by the auth client
+  // (a full load, a new entry). Going home, the app opens the account's own
+  // destination itself instead (`continueAfterSignIn`), in one navigation.
+  const signInReturn = toRoot ? {} : { callbackURL: returnTo };
+  // Sign-in and sign-up resume the same account: its place, or the role
+  // question when it has no place yet.
   const done = async () => {
     const session = await measureAuth("session", accessSession);
     if (!session) throw new Error("Sign-in didn’t finish. Please try again.");
     notifyAccountSessionChanged(session);
-    await continueAfterSignIn();
+    await recordPendingIntent();
+    // Signed in: why this tab signed up has been recorded.
+    keepSignUpIntent(null);
+    await continueAfterSignIn(session);
   };
-  async function continueAfterSignIn() {
-    if (schoolEntry || carry.return === "family-approval")
-      await navigate({ href: continuationUrl(carry), replace: true });
-    else if (carry.return === "security")
-      await navigate({
-        to: "/$",
-        params: { _splat: "family/security" },
-        replace: true,
-      });
-    else
-      await navigate({
-        to:
-          carry.return === "free-practice"
-            ? "/try"
-            : carry.return === "access"
-              ? "/access"
-              : isFundedReturn(carry.return)
-                ? fundedPrograms[carry.return].path
-                : step === "create"
-                  ? buying
-                    ? "/start"
-                    : "/account/ready"
-                  : "/",
-        search: carry,
-        replace: true,
-      });
+  async function continueAfterSignIn(session: AuthSession) {
+    // Nothing asked for: straight to the account's place (or its first
+    // question), its final address, never through `/`.
+    const href = toRoot
+      ? await import("../home/destination")
+          .then(({ homeDestination }) => homeDestination(session))
+          .then((place) =>
+            // A new account's first question keeps the search it came with.
+            place === "/start" && returnSearch
+              ? `${place}?${returnSearch}`
+              : place,
+          )
+          .catch((error) => {
+            console.warn("Your place didn’t load; opening home", error);
+            return returnTo;
+          })
+      : returnTo;
+    await navigate({ href, replace: true });
   }
   async function run(
     work: () => Promise<void>,
@@ -357,11 +455,17 @@ export function SignInScreen() {
   ) {
     setBusy(true);
     setError("");
+    setFieldError(null);
     try {
       if (stage) await measureAuth(stage, work);
       else await work();
     } catch (failure) {
+      console.warn("A sign-in step didn’t finish", failure);
       setPending(null);
+      if (failure instanceof FieldError) {
+        setFieldError(failure);
+        return;
+      }
       setError(
         failure instanceof TypeError
           ? "We couldn’t connect. Check your connection and try again."
@@ -373,13 +477,43 @@ export function SignInScreen() {
       setBusy(false);
     }
   }
+  /** A password cannot work for an account that has none: show the methods
+   * that will, in place of the form. False when there is nothing better to
+   * offer than the ordinary path (no answer, a password exists, or no
+   * account; at sign-in, no account is said plainly). */
+  async function offerAccountMethods(address: string) {
+    const methods = await lookUpSignInMethods(address);
+    if (!methods) return false;
+    if (!methods.length) {
+      if (step === "sign-in")
+        throw new Error(
+          "No AMP account uses that email. Check it, or create an account.",
+        );
+      return false;
+    }
+    if (methods.includes("password")) return false;
+    const usable = methods.filter((m) =>
+      m === "passkey"
+        ? !inApp && passkeysAvailable()
+        : m !== "password" && providers.includes(m),
+    );
+    const externalOnly = inApp && !usable.length;
+    if (!usable.length && !externalOnly) return false;
+    setMethodHint({
+      step,
+      methods: externalOnly ? methods : usable,
+      externalOnly,
+      minHeight: formRef.current?.getBoundingClientRect().height,
+    });
+    return true;
+  }
   const fail = (result: {
     error: { message?: string; code?: string; status?: number } | null;
   }) => {
     if (!result.error) return;
     const messages: Record<string, string> = {
       INVALID_EMAIL_OR_PASSWORD:
-        "Check your email and AMP password, or choose the sign-in method you used before.",
+        "Check your email and password, or choose the sign-in method you used before.",
       INVALID_EMAIL:
         "Enter a complete email address, such as name@example.com.",
       USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
@@ -393,6 +527,60 @@ export function SignInScreen() {
             "That request didn’t finish. Try again."),
     );
   };
+  function showCode(address: string) {
+    setEmailCode("");
+    setCodeFor(address);
+    setFieldError(null);
+    setNotice("");
+  }
+  function confirmCode(event: FormEvent) {
+    event.preventDefault();
+    if (busy || pending || !codeFor) return;
+    void run(async () => {
+      // The code endpoint by its path: the email-code client plugin would
+      // add to the first load for this one call (check-bundle-budget).
+      const result = await accountClient.$fetch<{ token: string | null }>(
+        "/email-otp/verify-email",
+        {
+          method: "POST",
+          body: { email: codeFor, otp: emailCode.replace(/\D/g, "") },
+        },
+      );
+      const refused = result.error as
+        (typeof result.error & { code?: string }) | null;
+      if (refused)
+        throw new FieldError(
+          "code",
+          refused.code === "OTP_EXPIRED"
+            ? "That code expired. Send a new code and enter it here."
+            : refused.code === "TOO_MANY_ATTEMPTS"
+              ? "Too many tries with that code. Send a new code and enter it here."
+              : refused.status === 429
+                ? "Too many attempts. Wait a minute, then try again."
+                : "That code doesn’t match. Check the latest email from AMP and try again.",
+        );
+      await done();
+    });
+  }
+  /** A new code: signing in again with the password just typed proves it,
+   * and the server mails a fresh code to an unconfirmed address. */
+  function resendCode() {
+    if (busy || pending || !codeFor) return;
+    void run(async () => {
+      const result = await accountClient.signIn.email({
+        ...signInReturn,
+        email: codeFor,
+        password,
+      });
+      if (result.error?.code === "EMAIL_NOT_VERIFIED") {
+        setEmailCode("");
+        setNotice(`A new code is on its way to ${codeFor}.`);
+        return;
+      }
+      fail(result);
+      await done();
+    });
+  }
   function submit(event: FormEvent) {
     event.preventDefault();
     if (busy || pending) return;
@@ -400,12 +588,18 @@ export function SignInScreen() {
       if (step === "sign-in") {
         await prepareFreeSignup();
         const result = await accountClient.signIn.email({
-          callbackURL: returnTo,
+          ...signInReturn,
           email: email.trim(),
           password,
         });
+        // An unconfirmed account: the sign-in mailed a fresh code.
         if (result.error?.code === "EMAIL_NOT_VERIFIED")
-          return go("check-email");
+          return showCode(email.trim());
+        if (
+          result.error?.code === "INVALID_EMAIL_OR_PASSWORD" &&
+          (await offerAccountMethods(email.trim()))
+        )
+          return;
         fail(result);
         if (
           result.data &&
@@ -415,27 +609,29 @@ export function SignInScreen() {
           return go("two-factor");
         await done();
       } else if (step === "create") {
+        if (await offerAccountMethods(email.trim())) return;
         await prepareFreeSignup();
         const result = await accountClient.signUp.email({
           name: "",
           email: email.trim(),
           password,
-          callbackURL: newUserReturn,
+          callbackURL: firstRunTo,
         });
         fail(result);
-        // Where email must be confirmed first, no session is issued yet. A
-        // mailed school invitation already confirmed this address, so sign in.
+        // Where email must be confirmed first, no session is issued yet: the
+        // code we emailed is typed here. A mailed school invitation already
+        // confirmed this address, so sign in.
         if (result.data?.token) await done();
         else if (result.data?.user.emailVerified) {
           fail(
             await accountClient.signIn.email({
-              callbackURL: returnTo,
+              ...signInReturn,
               email: email.trim(),
               password,
             }),
           );
           await done();
-        } else go("check-email");
+        } else showCode(email.trim());
       } else if (step === "forgot") {
         fail(
           await accountClient.requestPasswordReset({
@@ -477,7 +673,7 @@ export function SignInScreen() {
       await prepareFreeSignup();
       const result = await signUpWithPasskey(
         email.trim(),
-        freeEntry ? { program: carry.program } : undefined,
+        freeEntry ? { program } : undefined,
         startedAt,
       );
       if (result.ok) return done();
@@ -510,8 +706,16 @@ export function SignInScreen() {
           const result = await accountClient.signIn.social({
             provider,
             fetchOptions: { timeout: 15_000 },
-            callbackURL: returnTo,
-            newUserCallbackURL: newUserReturn,
+            // A returning account comes back through `/?signed-in`, the one
+            // handoff that opens its place (its destination isn't known
+            // until the provider says who it is).
+            callbackURL: toRoot
+              ? `/?${new URLSearchParams([
+                  ["signed-in", ""],
+                  ...new URLSearchParams(returnSearch),
+                ])}`
+              : returnTo,
+            newUserCallbackURL: firstRunTo,
             errorCallbackURL: `${step === "create" ? "/sign-up" : "/sign-in"}?${new URLSearchParams(
               {
                 provider,
@@ -532,9 +736,76 @@ export function SignInScreen() {
       );
     }, null);
   };
+  /** The sign-in this screen would start, opened in the real browser, where
+   * it starts Google at once (`googleArrival`). It keeps the continuation. */
+  const googleStart = () => {
+    const start = new URL(
+      step === "create" ? "/sign-up" : "/sign-in",
+      location.origin,
+    );
+    start.search = `${new URLSearchParams(carry as Record<string, string>)}`;
+    start.hash = GOOGLE_START;
+    return start.href;
+  };
+  const choose = (provider: Provider) => {
+    if (busy || pending) return;
+    if (inApp && provider === "google" && handoff.open(googleStart())) return;
+    social(provider);
+  };
+  // Arriving from that handoff starts Google once. Back or a reload to this
+  // address shows the screen instead, so Back from Google never re-enters it.
+  // The fragment and how this page was reached are read once; the methods
+  // can arrive later (a retried configuration), and Google starts then.
+  const [googleHandedOff] = useState(
+    () => location.hash === `#${GOOGLE_START}` && arrivedByLink(),
+  );
+  const googleArrival =
+    googleHandedOff &&
+    !inApp &&
+    providers.includes("google") &&
+    (step === "sign-in" || step === "create");
+  const arrivalStarted = useRef(false);
+  useEffect(() => {
+    // Starts an external sign-in on arrival; the provider's page replaces
+    // this one by the auth client's redirect, never by the router.
+    if (!googleArrival || arrivalStarted.current) return;
+    arrivalStarted.current = true;
+    social("google");
+  }, [googleArrival]);
+  const signInWithPasskey = () =>
+    void run(async () => {
+      await prepareFreeSignup();
+      fail(await (await passkeyAccountClient()).signIn.passkey());
+      await done();
+    });
   const showProviders = step === "sign-in" || step === "create";
+  // The sign-in methods didn't load (a dropped connection, a blocker): a
+  // working screen that says so and tries again, never a dead end.
+  if (!config)
+    return configQuery.isError ? (
+      <ConfigRetry
+        retrying={configQuery.isFetching}
+        retry={() => void configQuery.refetch()}
+      />
+    ) : (
+      <LoadingScreen />
+    );
+  // The funding program this visitor came through, under either offer.
+  const fundingLine = program && (
+    <p className={styles.funding}>
+      Approved{" "}
+      {
+        {
+          "ar-efa": "Arkansas EFA",
+          "az-esa": "Arizona ESA",
+          "nh-efa": "New Hampshire EFA",
+        }[program]
+      }{" "}
+      vendor.
+    </p>
+  );
   return (
-    <PageFrame centered className={styles.authFrame}>
+    <PageFrame className={styles.authFrame}>
       <section
         className={`card welcome account-sign-in ${frameCard} ${styles.frame}`}
       >
@@ -542,10 +813,18 @@ export function SignInScreen() {
         <h2>
           {pitchCopy
             ? pitchCopy.title
-            : parentEntry
-              ? "Try AMP free"
-              : titles[step]}
+            : keeping
+              ? keepCreateTitle
+              : parentEntry
+                ? "Try AMP free"
+                : titles[step]}
         </h2>
+        {keeping && (
+          <div className={styles.pitch}>
+            <KeepPitch right={visit?.right ?? []} />
+            {fundingLine}
+          </div>
+        )}
         {pitchCopy && (
           <div className={styles.pitch} data-pitch-signup={pitchEntry}>
             <p>{pitchCopy.detail}</p>
@@ -560,30 +839,30 @@ export function SignInScreen() {
             </p>
           </div>
         )}
+        {carry.return === "research" && showProviders && (
+          <div className={styles.pitch} data-research-signup>
+            <p>
+              Joining the study continues right after this.
+              {/* Only a new account keeps them: signing in to one with a
+                  place starts clean (features/home/destination.ts). */}
+              {visitDone &&
+                step === "create" &&
+                ` Your ${VISIT_ANSWERS} answers come too.`}
+            </p>
+          </div>
+        )}
         {carry.return === "family-approval" && showProviders && (
           <div className={styles.pitch} data-approval-signup>
             <p>Approving your child’s class continues right after this.</p>
           </div>
         )}
-        {freeEntry && showProviders && !pitchCopy && (
+        {freeEntry && showProviders && !pitchCopy && !keeping && (
           <div className={styles.pitch} data-free-parent-signup>
             <p>
-              Your child moves forward in the free assessment, with adaptive
-              practice and printable workbooks. No credit card, no obligation.
+              Free assessment, adaptive practice, and personalized,
+              one-of-a-kind workbooks. {"No\u00a0credit\u00a0card\u00a0needed."}
             </p>
-            {carry.program && (
-              <p className={styles.funding}>
-                Approved{" "}
-                {
-                  {
-                    "ar-efa": "Arkansas EFA",
-                    "az-esa": "Arizona ESA",
-                    "nh-efa": "New Hampshire EFA",
-                  }[carry.program]
-                }{" "}
-                vendor.
-              </p>
-            )}
+            {fundingLine}
           </div>
         )}
         {step === "sign-in" && providers.length > 0 && (
@@ -603,52 +882,167 @@ export function SignInScreen() {
           takeFocus
           onDismiss={() => setError("")}
         />
+        {/* Students and school staff in a Clever district: always a way in
+            from here, right under any Clever sign-in that didn't finish. */}
+        {accounts && config.clever && step === "sign-in" && (
+          <CleverLogInButton />
+        )}
         {showProviders && (
           <ProviderButtons
             providers={primaryProviders}
-            emphasizeFirst={parentEntry}
+            emphasizeFirst={parentLayout}
             copy={copy}
             busy={busy || !!pending}
             pending={pending}
-            onSelect={social}
+            onSelect={choose}
           />
         )}
-        {step === "sign-in" && (
+        {step === "sign-in" && !inApp && (
           <Button
             type="button"
             variant="secondary"
             disabled={busy || !!pending}
-            onClick={() =>
-              void run(async () => {
-                await prepareFreeSignup();
-                fail(await accountClient.signIn.passkey());
-                await done();
-              })
-            }
+            onClick={signInWithPasskey}
           >
             Sign in with a passkey
           </Button>
         )}
         {showProviders &&
-          providers.length > 0 &&
+          primaryProviders.length > 0 &&
           (passwords || passkeyCreate) && <EmailDivider copy={copy} />}
-        {passkeyMethod ? (
-          <form className="account-form" onSubmit={createWithPasskey}>
-            <div className={styles.emailHeader}>
-              <label htmlFor="signup-passkey-email">Email</label>
-              {passwords && (
-                <button
-                  type="button"
-                  className={styles.inlineLink}
-                  disabled={busy || !!pending}
-                  onClick={() => go("create-password")}
-                >
-                  Use a password instead
-                </button>
-              )}
+        {codeFor && showProviders ? (
+          <Form
+            className="account-form"
+            onSubmit={confirmCode}
+            data-email-code=""
+            aria-label="Confirm your email"
+          >
+            <p className={styles.codeHint}>
+              We sent a {SIGN_UP_CODE_DIGITS}-digit code to{" "}
+              <strong>{codeFor}</strong>. Enter it here to finish. If that email
+              already has an AMP account, we sent it how to sign in instead.
+            </p>
+            <TextField
+              label="Code"
+              required
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              pattern={`[0-9 ]{${SIGN_UP_CODE_DIGITS},${SIGN_UP_CODE_DIGITS + 2}}`}
+              messages={{
+                pattern: `Enter the ${SIGN_UP_CODE_DIGITS} digits from the email.`,
+              }}
+              maxLength={SIGN_UP_CODE_DIGITS + 2}
+              value={emailCode}
+              error={
+                fieldError?.field === "code" ? fieldError.message : undefined
+              }
+              onChange={(e) => {
+                setEmailCode(e.target.value);
+                setFieldError(null);
+              }}
+            />
+            <Button
+              variant="primary"
+              type="submit"
+              disabled={busy || !!pending}
+              aria-busy={busy}
+            >
+              Continue
+            </Button>
+            <div className={styles.codeActions}>
+              <Button
+                type="button"
+                variant="quiet"
+                disabled={busy || !!pending}
+                onClick={resendCode}
+              >
+                Send a new code
+              </Button>
+              <Button
+                type="button"
+                variant="quiet"
+                disabled={busy || !!pending}
+                onClick={() => setCodeFor(null)}
+              >
+                Use a different email
+              </Button>
             </div>
-            <input
-              id="signup-passkey-email"
+          </Form>
+        ) : hinted ? (
+          <div
+            className={styles.methodHint}
+            data-method-hint
+            style={{ minHeight: hinted.minHeight }}
+          >
+            <div className={styles.emailHeader}>
+              <span className={styles.hintEmail}>{email.trim()}</span>
+              <button
+                type="button"
+                className={styles.inlineLink}
+                aria-label="Use a different email"
+                disabled={busy || !!pending}
+                onClick={() => setMethodHint(null)}
+              >
+                Change
+              </button>
+            </div>
+            <p role="status">
+              This email signs in with {methodList(hinted.methods)}.
+              {hinted.externalOnly &&
+                !handoff.available &&
+                " Open this page in your browser to continue."}
+            </p>
+            {hinted.externalOnly && handoff.available && (
+              <Button
+                type="button"
+                variant="primary"
+                onClick={() => handoff.open(location.href)}
+              >
+                {handoff.inApp?.platform === "ios"
+                  ? "Continue in Safari"
+                  : "Continue in your browser"}
+              </Button>
+            )}
+            <ProviderButtons
+              providers={
+                hinted.externalOnly ? [] : hinted.methods.filter(isProvider)
+              }
+              copy={copy}
+              busy={busy || !!pending}
+              pending={pending}
+              onSelect={choose}
+            />
+            {!inApp && hinted.methods.includes("passkey") && (
+              <Button
+                type="button"
+                variant="primary"
+                disabled={busy || !!pending}
+                onClick={signInWithPasskey}
+              >
+                Sign in with a passkey
+              </Button>
+            )}
+          </div>
+        ) : passkeyMethod ? (
+          <Form
+            ref={formRef}
+            className="account-form"
+            onSubmit={createWithPasskey}
+          >
+            <TextField
+              label="Email"
+              action={
+                passwords && (
+                  <button
+                    type="button"
+                    className={styles.inlineLink}
+                    disabled={busy || !!pending}
+                    onClick={() => go("create-password")}
+                  >
+                    Use a password instead
+                  </button>
+                )
+              }
               required
               type="email"
               autoComplete="email"
@@ -666,65 +1060,74 @@ export function SignInScreen() {
               Create account with a passkey
             </Button>
             <small className={styles.hint}>No password to remember.</small>
-          </form>
+          </Form>
         ) : step === "check-email" ? (
-          <div className={styles.emailHelp}>
+          <div className={styles.emailHelp} data-check-email>
             <p>
-              For a new account, check {email} for a confirmation link. Check
-              your spam folder too.
+              {`${email.trim() ? `We sent an email to ${email.trim()}.` : "We sent you an email."} A new address gets a confirmation link; an existing account gets the way to sign in. Check your spam folder too.`}
             </p>
-            <p>
-              If you already have an account, sign in using the method you chose
-              before. Creating it again won’t change your password.
-            </p>
+            <ProviderButtons
+              providers={providers}
+              emphasizeFirst={providers.length > 2}
+              copy={copy}
+              busy={busy || !!pending}
+              pending={pending}
+              onSelect={choose}
+            />
           </div>
         ) : (
           (passwords || !showProviders) && (
-            <form className="account-form" onSubmit={submit}>
+            <Form ref={formRef} className="account-form" onSubmit={submit}>
               {step !== "reset" && step !== "two-factor" && (
-                <label>
-                  Email
-                  <input
-                    required
-                    type="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </label>
+                <TextField
+                  label="Email"
+                  required
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
               )}
               {(step === "sign-in" ||
                 step === "create" ||
                 step === "reset") && (
-                <label>
-                  {step === "reset" ? "New password" : "AMP password"}
-                  <input
-                    required
-                    type="password"
-                    minLength={step === "sign-in" ? 1 : 10}
-                    autoComplete={
-                      step === "sign-in" ? "current-password" : "new-password"
-                    }
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                  {step !== "sign-in" && <small>At least 10 characters.</small>}
-                </label>
+                // The rule describes the field and isn't part of its name,
+                // which stays "Password".
+                <TextField
+                  label={step === "reset" ? "New password" : "Password"}
+                  hint={
+                    step !== "sign-in" ? "At least 10 characters." : undefined
+                  }
+                  required
+                  type="password"
+                  minLength={step === "sign-in" ? 1 : 10}
+                  autoComplete={
+                    step === "sign-in" ? "current-password" : "new-password"
+                  }
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
               )}
               {step === "two-factor" && (
-                <label>
-                  {backup ? "Backup code" : "Code from your authenticator app"}
-                  <input
-                    required
-                    autoComplete="one-time-code"
-                    inputMode={backup ? "text" : "numeric"}
-                    value={code}
-                    onChange={(e) => setCode(e.target.value.trim())}
-                  />
-                </label>
+                <TextField
+                  label={
+                    backup ? "Backup code" : "Code from your authenticator app"
+                  }
+                  required
+                  autoComplete="one-time-code"
+                  inputMode={backup ? "text" : "numeric"}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.trim())}
+                />
               )}
               <Button
-                variant="primary"
+                // A parent's sign-up leads with their provider; email is
+                // the quieter way in beside it.
+                variant={
+                  parentEntry && primaryProviders.length
+                    ? "secondary"
+                    : "primary"
+                }
                 type="submit"
                 disabled={busy || !!pending}
                 aria-busy={busy}
@@ -740,9 +1143,10 @@ export function SignInScreen() {
                   }[step]
                 }
               </Button>
-            </form>
+            </Form>
           )
         )}
+        {handoff.hint}
         <div className="account-links">
           {step === "sign-in" && passwords && (
             <>
@@ -753,14 +1157,31 @@ export function SignInScreen() {
               >
                 Forgot password?
               </button>
+              {!newcomerLikely && (
+                <button
+                  className="text-button"
+                  disabled={busy || !!pending}
+                  onClick={() => go("create")}
+                >
+                  Create an account
+                </button>
+              )}
+            </>
+          )}
+          {step === "sign-in" && passwords && newcomerLikely && (
+            // An invitee (or an invoice's parent) who has no account yet
+            // finds the way in plainly, as the sign-up screen offers the
+            // way back.
+            <p className={`${styles.hint} ${styles.switchAccount}`}>
+              New to AMP?{" "}
               <button
-                className="text-button"
+                className={styles.inlineLink}
                 disabled={busy || !!pending}
                 onClick={() => go("create")}
               >
                 Create an account
               </button>
-            </>
+            </p>
           )}
           {step === "create" && (
             <>
@@ -799,7 +1220,7 @@ export function SignInScreen() {
                 copy={copy}
                 busy={busy || !!pending}
                 pending={pending}
-                onSelect={social}
+                onSelect={choose}
               />
             </details>
           )}
@@ -826,6 +1247,41 @@ export function SignInScreen() {
             <a href="https://corpora.inc/legal/privacy/">Privacy</a>
           </p>
         )}
+      </section>
+    </PageFrame>
+  );
+}
+
+/** The sign-in screen when its methods didn't load: what happened, and one
+ * action that tries again. Same frame as the screen it stands in for. */
+function ConfigRetry({
+  retrying,
+  retry,
+}: {
+  retrying: boolean;
+  retry: () => void;
+}) {
+  return (
+    <PageFrame className={styles.authFrame}>
+      <section
+        className={`card welcome account-sign-in ${frameCard} ${styles.frame}`}
+        data-auth-config-failed=""
+      >
+        <FrameBrand />
+        <h2>Sign-in didn’t load</h2>
+        <p role="alert">
+          We couldn’t reach AMP to show the ways to sign in. Check your
+          connection, then try again.
+        </p>
+        <Button
+          variant="primary"
+          type="button"
+          disabled={retrying}
+          aria-busy={retrying}
+          onClick={retry}
+        >
+          Try again
+        </Button>
       </section>
     </PageFrame>
   );

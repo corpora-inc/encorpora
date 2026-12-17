@@ -1,5 +1,6 @@
+import { withClauseVariants } from "./clause-variants";
 import { createHash } from "node:crypto";
-import { count } from "./agreement";
+import { count, withArticle } from "./agreement";
 import { choiceSurface, type ChoiceOption } from "./chain-kit";
 import {
   generatedProblemSchema,
@@ -21,6 +22,9 @@ import {
 } from "./multi-part-support";
 import { numberLine } from "./scene/author";
 import { serializeSelection } from "./selection-response";
+import { clauseProblem } from "./fraction-clause-variants";
+import { modelEquation } from "./unit-fraction-model-equation";
+import { decompositionGap } from "./number-gap-eight";
 import { denomFits, learnerName } from "./story-kit/fractions";
 
 /** Grade-4 denominators. 16 is the light Florida extra. */
@@ -61,8 +65,14 @@ export const grade4FractionsDecimalsTemplates: readonly TemplateMetadata[] = [
     "fraction-decompositions-select",
     "Choose fraction sums",
     "like-fraction-addition",
-    "Choose every sum of fractions with one denominator that matches a shaded amount, including a sum made only of unit fractions.",
-    { requiredResponseCapability: "multi-select-v1" },
+    "Choose every sum of fractions with one denominator that matches a shaded amount, including a sum made only of unit fractions. Another draw uses three shaded groups on a grid of 20, 24, or 30 squares.",
+    {
+      requiredResponseCapability: "multi-select-v1",
+      // Strict admission: the three-group draw can be a single choice.
+      requiredResponseCapabilities: ["multi-select-v1", "single-choice-v1"],
+      version: 3,
+      reprintsFrom: 1,
+    },
   ),
   meta(
     "mixed-fraction-sum",
@@ -80,8 +90,12 @@ export const grade4FractionsDecimalsTemplates: readonly TemplateMetadata[] = [
     "unit-fraction-multiple-blanks",
     "Unit fraction copies",
     "fraction-times-whole",
-    "Fill both boxes to write a fraction as copies of a unit fraction and a product as copies of that unit fraction.",
-    { requiredResponseCapability: "multi-part-choice-v1" },
+    "Fill both boxes to write a fraction as copies of a unit fraction and a product as copies of that unit fraction. Also complete the product equation a shaded model shows.",
+    {
+      requiredResponseCapability: "multi-part-choice-v1",
+      version: 2,
+      reprintsFrom: 1,
+    },
   ),
   meta(
     "equivalent-fractions-number-line",
@@ -95,7 +109,11 @@ export const grade4FractionsDecimalsTemplates: readonly TemplateMetadata[] = [
     "Compare fractions with symbols",
     "fraction-comparison",
     "Choose greater than, equal to, or less than for each pair of fractions of the same whole.",
-    { requiredResponseCapability: "multi-part-choice-v1" },
+    {
+      requiredResponseCapability: "multi-part-choice-v1",
+      version: 2,
+      reprintsFrom: 1,
+    },
   ),
   meta(
     "compare-decimals-symbol-blanks",
@@ -207,6 +225,10 @@ function fractionParts(label: string): { n: number; d: number }[] {
 /** FR-1. Every keyed sum uses the target denominator. One option is only unit fractions. */
 function decompositions(seed: string): GeneratedProblem {
   const template = byId.get("fraction-decompositions-select")!;
+  const groups = decompositionGap(template, seed);
+  if (groups) return groups;
+  const clause = clauseProblem(template.id, seed, template);
+  if (clause) return clause;
   const r = random(template.id, seed);
   const above = r(0, 4) < 2;
   const denominator = above
@@ -479,6 +501,8 @@ function sumStory(seed: string): GeneratedProblem {
 /** FR-5. Both unit-fraction forms, with the product sometimes written fraction first. */
 function unitMultiple(seed: string): GeneratedProblem {
   const template = byId.get("unit-fraction-multiple-blanks")!;
+  const modeled = modelEquation(template, seed);
+  if (modeled) return modeled;
   const r = random(template.id, seed);
   const denominator = [3, 4, 5, 6, 8, 10, 12][r(0, 6)]!;
   const cap = Math.min(4, denominator - 1);
@@ -690,6 +714,8 @@ function comparisonWords(left: number, right: number): string {
 /** FR-8. Record >, =, or < . An equal pair is about half the seeds. */
 function fractionSymbols(seed: string): GeneratedProblem {
   const template = byId.get("compare-fractions-symbol-blanks")!;
+  const clause = clauseProblem(template.id, seed, template);
+  if (clause) return clause;
   const r = random(template.id, seed);
   const withEqual = r(0, 1) === 0;
   const pairs = withEqual
@@ -765,7 +791,6 @@ type DecimalThing = {
   unit: string;
   verb: string;
   attr: string;
-  article: string;
   min: number;
   max: number;
 };
@@ -776,7 +801,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "centimeters",
     verb: "is",
     attr: "thick",
-    article: "A",
     min: 0.2,
     max: 0.8,
   },
@@ -785,7 +809,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "centimeters",
     verb: "is",
     attr: "thick",
-    article: "A",
     min: 0.1,
     max: 0.6,
   },
@@ -794,7 +817,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "centimeters",
     verb: "is",
     attr: "thick",
-    article: "A",
     min: 0.02,
     max: 0.12,
   },
@@ -803,7 +825,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "centimeters",
     verb: "is",
     attr: "thick",
-    article: "A",
     min: 0.005,
     max: 0.03,
   },
@@ -812,7 +833,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "centimeters",
     verb: "is",
     attr: "thick",
-    article: "A",
     min: 0.12,
     max: 0.2,
   },
@@ -821,7 +841,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "centimeters",
     verb: "is",
     attr: "thick",
-    article: "An",
     min: 0.4,
     max: 1,
   },
@@ -830,7 +849,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "meters",
     verb: "is",
     attr: "long",
-    article: "A",
     min: 0.15,
     max: 0.9,
   },
@@ -839,7 +857,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "meters",
     verb: "is",
     attr: "long",
-    article: "A",
     min: 0.35,
     max: 0.65,
   },
@@ -848,7 +865,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "meters",
     verb: "is",
     attr: "tall",
-    article: "A",
     min: 0.05,
     max: 0.4,
   },
@@ -857,7 +873,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "meters",
     verb: "is",
     attr: "long",
-    article: "A",
     min: 0.12,
     max: 0.22,
   },
@@ -866,7 +881,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "meters",
     verb: "is",
     attr: "long",
-    article: "A",
     min: 0.1,
     max: 0.25,
   },
@@ -875,7 +889,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "liters",
     verb: "holds",
     attr: "",
-    article: "A",
     min: 0.15,
     max: 0.4,
   },
@@ -884,7 +897,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "liters",
     verb: "holds",
     attr: "",
-    article: "A",
     min: 0.3,
     max: 1,
   },
@@ -893,7 +905,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "liters",
     verb: "holds",
     attr: "",
-    article: "A",
     min: 0.2,
     max: 0.5,
   },
@@ -902,7 +913,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "liters",
     verb: "holds",
     attr: "",
-    article: "A",
     min: 0.005,
     max: 0.02,
   },
@@ -911,7 +921,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "seconds",
     verb: "takes",
     attr: "",
-    article: "A",
     min: 0.1,
     max: 0.5,
   },
@@ -920,7 +929,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "meters",
     verb: "is",
     attr: "long",
-    article: "A",
     min: 0.15,
     max: 0.7,
   },
@@ -929,7 +937,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "meters",
     verb: "is",
     attr: "long",
-    article: "A",
     min: 0.01,
     max: 0.2,
   },
@@ -938,7 +945,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "meters",
     verb: "is",
     attr: "long",
-    article: "A",
     min: 0.01,
     max: 0.15,
   },
@@ -947,7 +953,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "meters",
     verb: "is",
     attr: "long",
-    article: "A",
     min: 0.4,
     max: 0.99,
   },
@@ -956,7 +961,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "meters",
     verb: "is",
     attr: "long",
-    article: "A",
     min: 0.45,
     max: 0.99,
   },
@@ -965,7 +969,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "meters",
     verb: "is",
     attr: "long",
-    article: "A",
     min: 0.55,
     max: 0.95,
   },
@@ -974,7 +977,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "liters",
     verb: "contains",
     attr: "",
-    article: "A",
     min: 0.01,
     max: 0.25,
   },
@@ -983,7 +985,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "liters",
     verb: "contains",
     attr: "",
-    article: "A",
     min: 0.01,
     max: 0.3,
   },
@@ -992,7 +993,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "liters",
     verb: "holds",
     attr: "",
-    article: "A",
     min: 0.09,
     max: 0.18,
   },
@@ -1001,7 +1001,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "liters",
     verb: "holds",
     attr: "",
-    article: "A",
     min: 0.1,
     max: 0.18,
   },
@@ -1010,7 +1009,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "liters",
     verb: "holds",
     attr: "",
-    article: "A",
     min: 0.25,
     max: 0.4,
   },
@@ -1019,7 +1017,6 @@ const DECIMAL_THINGS: readonly DecimalThing[] = [
     unit: "liters",
     verb: "holds",
     attr: "",
-    article: "A",
     min: 0.5,
     max: 1,
   },
@@ -1029,7 +1026,7 @@ const decimalValue = (text: string) => Number(text);
 
 function thingSentence(thing: DecimalThing, value: string): string {
   const tail = thing.attr ? ` ${thing.attr}` : "";
-  return `${thing.article} ${thing.name} ${thing.verb} ${value} ${thing.unit}${tail}.`;
+  return `${withArticle(thing.name, true)} ${thing.verb} ${value} ${thing.unit}${tail}.`;
 }
 
 function pairGroups(left: string, right: string): DecimalThing[][] {
@@ -1325,7 +1322,7 @@ const builders: Record<string, (seed: string) => GeneratedProblem> = {
   "decimal-place-value-hundredths": placeValue,
 };
 
-export function grade4FractionsDecimalsGenerate(
+export function grade4FractionsDecimalsGenerateLegacy(
   templateId: string,
   seed: string,
 ): GeneratedProblem {
@@ -1336,3 +1333,8 @@ export function grade4FractionsDecimalsGenerate(
     throw new Error("Seed must contain 1–128 characters");
   return build(seed);
 }
+
+export const grade4FractionsDecimalsGenerate = withClauseVariants(
+  grade4FractionsDecimalsTemplates,
+  grade4FractionsDecimalsGenerateLegacy,
+);

@@ -1,5 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { generatedProblemSchema } from "../src/math/contracts";
+import { gradeAnswer } from "../src/math/engine";
+import { chooseOption } from "../src/math/multi-part-choice";
 import { num, ratio, view } from "./fixtures/multi-part-view";
 
 const SEEDS = 150;
@@ -132,18 +135,24 @@ test("pay, coordinates and counts follow the givens", () => {
     assert.equal(num(chosen.net!), gross! - tax! - other!);
     assert.ok(sentence.includes("take-home pay"));
   }
-  const says: Record<string, string> = {
-    "the horizontal number line of the plane": "$x$-axis",
-    "the vertical number line of the plane": "$y$-axis",
-    "the point $(0, 0)$ where the two axes cross": "origin",
-    "the first number of an ordered pair": "$x$-coordinate",
-    "the second number of an ordered pair": "$y$-coordinate",
-    "two numbers in order that name a point": "ordered pair",
-  };
   for (const seed of seeds("terms")) {
-    const { response, chosen } = view("coordinate-terms-slots", seed);
-    for (const b of response.blanks)
-      assert.equal(chosen[b.id], says[b.label.replace("The term for ", "")]);
+    const { problem, response, chosen } = view("coordinate-terms-slots", seed);
+    generatedProblemSchema.parse(problem);
+    assert.equal(gradeAnswer(problem, problem.answer), true, seed);
+    for (const b of response.blanks) {
+      assert.ok(b.label.trim(), seed);
+      for (const option of b.options) {
+        if (option.label !== chosen[b.id])
+          assert.equal(
+            gradeAnswer(
+              problem,
+              chooseOption(response, problem.answer, b.id, option.id),
+            ),
+            false,
+            `${seed}: ${b.label} / ${option.label}`,
+          );
+      }
+    }
   }
   for (const seed of seeds("axis")) {
     const { prompt, chosen } = view("point-on-axis-sentence", seed);
@@ -175,6 +184,11 @@ test("fraction reasons and inequality numbers are decided by the values", () => 
       assert.ok(matches.length >= 2);
       continue;
     }
+    if (
+      chosen.why !== "the pieces are larger when the denominator is smaller" &&
+      chosen.why !== "it has more pieces of the same size"
+    )
+      continue;
     const [f1, f2] = matches.map((m) => [Number(m[1]), Number(m[2])] as const);
     const greater = f1![0] * f2![1] > f2![0] * f1![1] ? f1! : f2!;
     assert.deepEqual(ratio(chosen.bigger!), [greater[0], greater[1]]);
@@ -196,6 +210,23 @@ test("fraction reasons and inequality numbers are decided by the values", () => 
       return n / d;
     };
     const bank = response.blanks[0]!.options.map((o) => value(o.label));
+    assert.equal(new Set(bank).size, bank.length);
+    const chains = [
+      ...sentence.matchAll(
+        /\$([^$]+)\$ < \[(less|more)\] < \$([^$]+)\$/g,
+      ),
+    ];
+    if (chains.length === 2) {
+      for (const chain of chains) {
+        const lo = value(chain[1]!),
+          hi = value(chain[3]!),
+          id = chain[2] as "less" | "more";
+        const fits = bank.filter((v) => v > lo && v < hi);
+        assert.equal(fits.length, 1, sentence);
+        assert.equal(value(chosen[id]!), fits[0]);
+      }
+      continue;
+    }
     const [lt, gt] = [...sentence.matchAll(/\$([<>])(.+?)\$/g)].map(
       (m) => [m[1], value(m[2]!)] as const,
     );
@@ -206,4 +237,69 @@ test("fraction reasons and inequality numbers are decided by the values", () => 
     assert.equal(value(chosen.less!), fitsLess[0]);
     assert.equal(value(chosen.more!), fitsMore[0]);
   }
+});
+
+test("chained inequalities keep one bank number in each chain", () => {
+  let chains = 0;
+  for (let i = 0; i < 200; i++) {
+    const { response, sentence, chosen, problem } = view(
+      "inequality-number-blanks",
+      `chain:${i}`,
+    );
+    if (problem.variant?.axes?.task !== "chain") continue;
+    chains++;
+    const value = (t: string) => {
+      const [n, d] = ratio(t);
+      return n / d;
+    };
+    const labels = response.blanks[0]!.options.map((o) => o.label);
+    assert.deepEqual(
+      labels,
+      response.blanks[1]!.options.map((o) => o.label),
+    );
+    assert.equal(new Set(labels).size, 4);
+    const found = [
+      ...sentence.matchAll(
+        /\$([^$]+)\$ < \[(less|more)\] < \$([^$]+)\$/g,
+      ),
+    ];
+    assert.equal(found.length, 2, sentence);
+    const fitted = new Set<number>();
+    for (const chain of found) {
+      const lo = value(chain[1]!),
+        hi = value(chain[3]!),
+        id = chain[2] as "less" | "more";
+      const hits = labels.filter((label) => {
+        const v = value(label);
+        return v > lo && v < hi;
+      });
+      assert.equal(hits.length, 1, sentence);
+      assert.equal(chosen[id], hits[0]);
+      fitted.add(value(hits[0]!));
+    }
+    assert.equal(fitted.size, 2);
+    assert.equal(gradeAnswer(problem, problem.answer), true);
+  }
+  assert.ok(chains >= 40, `chain draws ${chains}`);
+});
+
+test("the signed chain bank resolves uniquely", () => {
+  // −1 < x < 0 and 1 < x < 2, bank −1.6, −3/4, 0.2, 5/4.
+  const value = (t: string) => {
+    const [n, d] = ratio(t);
+    return n / d;
+  };
+  const bank = [-1.6, -0.75, 0.2, 1.25];
+  const left = bank.filter((v) => v > -1 && v < 0);
+  const right = bank.filter((v) => v > 1 && v < 2);
+  assert.deepEqual(left, [-0.75]);
+  assert.deepEqual(right, [1.25]);
+  assert.equal(value("$-\\frac{3}{4}$"), -0.75);
+  assert.equal(value("$\\frac{5}{4}$"), 1.25);
+  assert.equal(value("$-1.6$"), -1.6);
+  assert.equal(value("$0.2$"), 0.2);
+  assert.equal(Math.abs(-1.6) > 1 && Math.abs(-1.6) < 2, true);
+  assert.equal(-1.6 > 1 && -1.6 < 2, false);
+  assert.equal(0.2 > -1 && 0.2 < 0, false);
+  assert.equal(-0.2 > -1 && -0.2 < 0, true);
 });

@@ -1,3 +1,4 @@
+import { withClauseVariants } from "./clause-variants";
 import { article } from "./agreement";
 import { createHash } from "node:crypto";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
@@ -445,7 +446,7 @@ function similarCase(r: Random): Case {
     ],
     hint: areaKind
       ? `The sides scale by ${big} ÷ ${small}. Area scales by that factor squared, not by the factor itself.`
-      : `The sides scale by ${big} ÷ ${small}. A perimeter is a sum of sides, so it scales by the same factor.`,
+      : `The sides scale by $${big} ÷ ${small}$. A perimeter is a sum of sides, so it scales by the same factor.`,
     tags: [areaKind ? "area" : "perimeter"],
     label: areaKind ? "Area" : "Perimeter",
   };
@@ -561,7 +562,7 @@ function dilationCase(r: Random): Case {
         `Start at $C$ and take the new step: $${frac(q(c))} ${p - c < 0 ? "−" : "+"} ${frac(mul(k, q(Math.abs(p - c))))} = ${frac(answer)}$.`,
         `The $${name}$-coordinate of $P'$ is ${frac(answer)}.`,
       ],
-      hint: `Measure the step from the center $C$ to $P$, not from the origin. Multiply that step by ${frac(k)}, then add it to $C$.`,
+      hint: `Measure the step from the center $C${pt(C)}$ to $P${pt(P)}$, not from the origin. Multiply that step by ${frac(k)}, then add it to $C$.`,
       tags: ["center", `axis-${name}`],
       figure: graph({ x: [-ext, ext], y: [-ext, ext], tick: 2 })
         .id("g")
@@ -593,7 +594,7 @@ function dilationCase(r: Random): Case {
         `Multiplying the top and bottom of a fraction by ${frac(k)} leaves its value unchanged. So rise ÷ run stays ${frac(m)}.`,
         `The image line is parallel to ℓ, and its slope is ${frac(m)}.`,
       ],
-      hint: `Under a dilation by ${frac(k)}, both the rise and the run of any step along ℓ are multiplied by ${frac(k)}. What happens to their ratio?`,
+      hint: `Line ℓ has slope ${frac(m)}. Under a dilation by ${frac(k)}, both the rise and the run of any step along ℓ are multiplied by ${frac(k)}. What happens to their ratio?`,
       tags: ["slope"],
       label: "Slope",
     };
@@ -1072,7 +1073,12 @@ export function similarityTrigCase(
     caseKey: `${c.prompt}${JSON.stringify(c.figure ?? null)}`,
   };
 }
-export const generateSimilarityTrigProblem = (
+export const generateSimilarityTrigProblemLegacy = (
   id: string,
   seed: string,
 ): GeneratedProblem => similarityTrigCase(id, seed).problem;
+
+export const generateSimilarityTrigProblem = withClauseVariants(
+  similarityTrigTemplates,
+  generateSimilarityTrigProblemLegacy,
+);

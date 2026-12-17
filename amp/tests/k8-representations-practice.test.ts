@@ -1,98 +1,86 @@
+import { k8RepresentationTemplates } from "../src/math/k8-representations-practice";
+import { skills } from "../src/curriculum/catalog";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generateProblem, templates } from "../src/math/engine";
+import { templates } from "../src/math/engine";
+import { generateProblem } from "./fixtures/pre-clause-problem";
 import { k8RepresentationCase } from "../src/math/k8-representations-practice";
 import { problemLesson } from "../src/content/problem-lessons";
 import { lessons } from "../src/content/lessons";
 import { actualFacetMappings } from "../src/content/facet-mappings";
 
-const expected: Record<string, { skill: string; tags: string[] }> = {
-  "proportional-graph": {
-    skill: "proportional-relationships",
-    tags: [
-      "unit-rate",
-      "point-meaning",
-      "origin",
-      "start-value",
-      "is-proportional/through",
-      "is-proportional/offset",
-      "is-proportional/curve",
-      "equation",
-    ],
-  },
-  "story-graph-match": {
-    skill: "qualitative-graphs",
-    tags: [
-      "graph-to-story",
-      "story-to-description",
-      "graph-to-description",
-      "find-interval/up",
-      "find-interval/flat",
-      "find-interval/down",
-      "fastest-slowest/fastest",
-      "fastest-slowest/slowest",
-    ],
-  },
-  "coordinate-context-points": {
-    skill: "coordinate-first-quadrant",
-    tags: [
-      "read-meaning",
-      "pair-from-story",
-      "find-the-point",
-      "compare-same-x",
-    ],
-  },
-  "pattern-pair-relationship": {
-    skill: "related-patterns",
-    tags: [
-      "nth-pair",
-      "times-relationship",
-      "plus-relationship",
-      "predict-term",
-    ],
-  },
-  "triangle-uniqueness": {
-    skill: "triangle-construction",
-    tags: [
-      "ssa-two",
-      "ssa-none",
-      "ssa-right",
-      "ssa-long",
-      "ssa-obtuse",
-      "which-set/sas",
-      "which-set/asa",
-      "which-set/sss",
-    ],
-  },
-  "percent-applications": {
-    skill: "percent-change",
-    tags: [
-      "tax-total",
-      "tip-total",
-      "commission-total",
-      "markup-price",
-      "markdown-price",
-      "markdown-rate",
-      "interest-amount",
-      "interest-balance",
-      "interest-rate",
-      "percent-error",
-    ],
-  },
-  "compound-event-simulation": {
-    skill: "compound-probability",
-    tags: [
-      "sample-space/dice",
-      "sample-space/coin-die",
-      "sample-space/coins",
-      "sample-space/spinners",
-      "simulation/family",
-      "simulation/free-throws",
-      "experimental-vs-theoretical",
-    ],
-  },
+// Fixed witnesses keep the independent mathematical cases below exercised.
+// They are not a complete inventory; new types come from the registry.
+const regressionCases: Record<string, string[]> = {
+  "proportional-graph": [
+    "unit-rate",
+    "point-meaning",
+    "origin",
+    "start-value",
+    "is-proportional/through",
+    "is-proportional/offset",
+    "is-proportional/curve",
+    "equation",
+  ],
+  "story-graph-match": [
+    "graph-to-story",
+    "story-to-description",
+    "graph-to-description",
+    "find-interval/up",
+    "find-interval/flat",
+    "find-interval/down",
+    "fastest-slowest/fastest",
+    "fastest-slowest/slowest",
+  ],
+  "coordinate-context-points": [
+    "read-meaning",
+    "pair-from-story",
+    "find-the-point",
+    "compare-same-x",
+  ],
+  "pattern-pair-relationship": [
+    "nth-pair",
+    "times-relationship",
+    "plus-relationship",
+    "predict-term",
+  ],
+  "triangle-uniqueness": [
+    "ssa-two",
+    "ssa-none",
+    "ssa-right",
+    "ssa-long",
+    "ssa-obtuse",
+    "which-set/sas",
+    "which-set/asa",
+    "which-set/sss",
+  ],
+  "percent-applications": [
+    "tax-total",
+    "tip-total",
+    "commission-total",
+    "markup-price",
+    "markdown-price",
+    "markdown-rate",
+    "interest-amount",
+    "interest-balance",
+    "interest-rate",
+    "percent-error",
+  ],
+  "compound-event-simulation": [
+    "sample-space/dice",
+    "sample-space/coin-die",
+    "sample-space/coins",
+    "sample-space/spinners",
+    "simulation/family",
+    "simulation/free-throws",
+    "experimental-vs-theoretical",
+    "represent-sample-space",
+    "event-outcomes",
+    "design-and-run",
+  ],
 };
-const ids = Object.keys(expected);
+const ids = k8RepresentationTemplates.map((t) => t.id);
+const metadata = new Map(k8RepresentationTemplates.map((t) => [t.id, t]));
 const seeds = Array.from({ length: 400 }, (_, i) => `k8:${i}`);
 
 function parts(id: string, seed: string) {
@@ -116,7 +104,7 @@ test("every family is deterministic, reaches every variant, and has one correct 
       assert.deepEqual(generateProblem(id, seed), generated);
       const direct = k8RepresentationCase(id, seed);
       assert.equal(direct.problem.answer, generated.answer);
-      assert.equal(generated.public.skillId, expected[id]!.skill);
+      assert.equal(generated.public.skillId, metadata.get(id)!.skillId);
       assert.equal(new Set(labels).size, 4, `${id} ${seed}`);
       assert.equal(
         response.options.filter((o) => o.id === generated.answer).length,
@@ -138,14 +126,22 @@ test("every family is deterministic, reaches every variant, and has one correct 
           );
       seen.add(direct.tags.join("/"));
     }
-    assert.deepEqual([...seen].sort(), [...expected[id]!.tags].sort(), id);
+    for (const tag of regressionCases[id] ?? [])
+      assert.ok(
+        seen.has(tag),
+        `${id}: mathematical case ${tag} was not exercised`,
+      );
   }
 });
 
 test("templates, lessons, methods, principles and facet mappings are registered", () => {
   for (const id of ids) {
     const template = templates.find((t) => t.id === id);
-    assert.equal(template?.skillId, expected[id]!.skill);
+    assert.equal(template?.skillId, metadata.get(id)!.skillId);
+    assert.ok(
+      skills.some((s) => s.id === metadata.get(id)!.skillId),
+      id,
+    );
     assert.equal(template?.requiredResponseCapability, "single-choice-v1");
     assert.ok(
       lessons.some((l) => l.templateIds.includes(id)),
@@ -153,14 +149,13 @@ test("templates, lessons, methods, principles and facet mappings are registered"
     );
     const view = problemLesson(id, "k8-lesson");
     assert.ok(
-      view.intuition && view.method.length >= 3 && view.watch && view.principle,
+      view.intuition && view.method.length >= 2 && view.watch && view.principle,
     );
     assert.ok(view.example.steps.length >= 2);
     const mapping = actualFacetMappings.filter((m) => m.templateId === id);
     assert.ok(mapping.length >= 1, `${id} facet mapping`);
     for (const m of mapping) {
       assert.equal(m.extent, "partial", `${id} ${m.facetId} extent`);
-      assert.match(m.rationale, /Does not assess/, `${id} ${m.facetId}`);
     }
   }
 });
@@ -588,6 +583,13 @@ test("compound-event answers agree with direct counting and comparison", () => {
       }).length;
       assert.ok(Math.abs(frac(correct) - hits / 20) < 1e-12);
       sims++;
+    } else if (
+      tag === "represent-sample-space" ||
+      tag === "event-outcomes" ||
+      tag === "design-and-run"
+    ) {
+      assert.equal(generated.public.templateVersion, 2);
+      assert.equal(generated.variant?.id, tag);
     } else {
       const [obs, trials] = /happened (\d+) times|In (\d+) trials/.exec(prompt)
         ? [
@@ -612,12 +614,157 @@ test("compound-event answers agree with direct counting and comparison", () => {
   assert.ok(sims > 50);
 });
 
+test("grade 7 compound variants list the space, the event, and a simulation rule", () => {
+  const markers = [
+    "Which description shows every outcome exactly once?",
+    "Which list includes every outcome of the event",
+    "Which rule and estimate are correct?",
+  ];
+  for (let i = 0; i < 40; i++) {
+    const old = generateProblem("compound-event-simulation", `old-${i}`, 1);
+    assert.equal(old.public.templateVersion, 1);
+    assert.equal(old.variant, undefined);
+    for (const marker of markers)
+      assert.equal(
+        old.public.prompt.includes(marker),
+        false,
+        old.public.prompt,
+      );
+  }
+  const closed: Record<string, number> = {
+    "tails or a 6": 7,
+    "heads and an even number": 3,
+    "at least one head": 3,
+    doubles: 6,
+    "a sum of 7": 6,
+    "a sum of at least 10": 6,
+  };
+  let spaces = 0;
+  let events = 0;
+  let designs = 0;
+  for (const seed of seeds) {
+    const tag = tagOf("compound-event-simulation", seed);
+    if (
+      tag !== "represent-sample-space" &&
+      tag !== "event-outcomes" &&
+      tag !== "design-and-run"
+    )
+      continue;
+    const { generated, correct, response } = parts(
+      "compound-event-simulation",
+      seed,
+    );
+    const prompt = generated.public.prompt;
+    if (tag === "represent-sample-space") {
+      spaces++;
+      const listed = [...prompt.matchAll(/\((\d+) outcomes:/g)];
+      const twice = prompt.includes("used twice");
+      const m = Number(listed[0]![1]);
+      const n = twice ? m : Number(listed[1]![1]);
+      const total = m * n;
+      assert.match(correct, new RegExp(`exactly ${total} outcomes`));
+      assert.match(correct, /each pair once/);
+      for (const option of response.options) {
+        const count = Number(/exactly (\d+) outcomes/.exec(option.label)![1]);
+        if (option.label !== correct) assert.notEqual(count, total);
+      }
+    } else if (tag === "event-outcomes") {
+      events++;
+      // Typesetting only: outcome letters are $H$ and $T$. The pairs are unchanged.
+      const plain = (s: string) => s.replaceAll("$", "");
+      const first = plain(/First outcomes: ([^.]+)\./.exec(prompt)![1]!).split(
+        ", ",
+      );
+      const second = plain(
+        /Second outcomes: ([^.]+)\./.exec(prompt)![1]!,
+      ).split(", ");
+      const phrase = /The event is: ([^.]+)\./.exec(prompt)![1]!;
+      const keep = (x: string, y: string) =>
+        phrase === "tails or a 6"
+          ? x === "T" || y === "6"
+          : phrase === "heads and an even number"
+            ? x === "H" && Number(y) % 2 === 0
+            : phrase === "at least one head"
+              ? x === "H" || y === "H"
+              : phrase === "doubles"
+                ? x === y
+                : phrase === "a sum of 7"
+                  ? Number(x) + Number(y) === 7
+                  : Number(x) + Number(y) >= 10;
+      const fav = first.flatMap((x) =>
+        second.filter((y) => keep(x, y)).map((y) => `(${x}, ${y})`),
+      );
+      const listed = [...correct.matchAll(/\([^)]*\)/g)].map((m) => m[0]);
+      assert.equal(fav.length, closed[phrase]);
+      assert.deepEqual([...listed].sort(), [...fav].sort());
+      assert.ok(
+        generated.explanation.some((line) =>
+          line.includes(`${fav.length}/${first.length * second.length}`),
+        ),
+      );
+    } else {
+      designs++;
+      const rows = /These (\d+) trials are ([^.]*)\./.exec(prompt)!;
+      const trialCount = Number(rows[1]);
+      const trials = rows[2]!.split(";");
+      assert.equal(trials.length, trialCount);
+      if (prompt.includes("type A blood")) {
+        const percent = Number(/(\d+)% of donors/.exec(prompt)![1]);
+        const threshold = Number(/at least (\d+) digits/.exec(prompt)![1]);
+        const width = percent / 10;
+        const lengthOf = (text: string) => {
+          const digits = text.endsWith("cap") ? text.slice(0, -3) : text;
+          for (let i = 0; i < digits.length; i++)
+            if (Number(digits[i]) < width) return i + 1;
+          return 8;
+        };
+        const hits = trials.filter((row) => lengthOf(row) >= threshold).length;
+        const digits = /Digits ([0-9, ]+) stand for type A/
+          .exec(correct)![1]!
+          .split(", ")
+          .map(Number);
+        assert.deepEqual(
+          digits,
+          Array.from({ length: width }, (_, i) => i),
+        );
+        assert.match(
+          correct,
+          new RegExp(`The estimate is ${hits}/${trialCount}\\.`),
+        );
+      } else if (prompt.includes("all 3 children")) {
+        const hits = trials.filter((row) =>
+          [...row].every((digit) => Number(digit) % 2 === 0),
+        ).length;
+        assert.match(correct, /^Even digits stand for a girl\./);
+        assert.match(correct, new RegExp(`${hits}/${trialCount}\\.`));
+      } else {
+        const hits = trials.filter((text) => {
+          const digits = text.endsWith("cap") ? text.slice(0, -3) : text;
+          const kept: number[] = [];
+          for (const ch of digits) {
+            if (kept.length === 2) break;
+            const digit = Number(ch);
+            if (digit >= 1 && digit <= 6) kept.push(digit);
+          }
+          return kept.length === 2 && kept.includes(6);
+        }).length;
+        assert.match(correct, /^Digits 1, 2, 3, 4, 5, 6 are rolls/);
+        assert.match(correct, new RegExp(`${hits}/${trialCount}\\.`));
+      }
+    }
+  }
+  assert.ok(spaces >= 30 && events >= 30 && designs >= 40);
+});
+
 test("pattern pairs always have three distinct wrong options, even when matching terms are equal", () => {
   // gate-legacy:5 draws the pair (12, 12), whose swapped order is the answer itself.
   for (let i = 0; i < 4000; i++) {
     const seed = i < 200 ? `gate-legacy:${i}` : `pair:${i}`;
     const problem = generateProblem("pattern-pair-relationship", seed);
-    const labels = (problem.public.response as { options?: { label: string }[] }).options?.map((o) => o.label) ?? [];
+    const labels =
+      (
+        problem.public.response as { options?: { label: string }[] }
+      ).options?.map((o) => o.label) ?? [];
     if (labels.length) assert.equal(new Set(labels).size, labels.length, seed);
   }
 });

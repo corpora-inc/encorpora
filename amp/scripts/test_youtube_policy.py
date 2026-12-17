@@ -42,13 +42,16 @@ class ReleasePolicyTests(unittest.TestCase):
                 self.assertEqual(worker.exitcode, 0)
             self.assertEqual((Path(directory) / "uploads.log").read_text().splitlines(), ["one-upload"])
 
-    def test_24_hour_target_uses_next_local_slot(self):
-        self.assertEqual(release_time(self.uploaded, self.now, []), timestamp("2026-10-31T20:00:00Z"))
+    def test_ready_video_takes_the_next_local_slot(self):
+        # No self-imposed private hold: a ready video releases in the next slot.
+        self.assertEqual(release_time(self.uploaded, self.now, []), timestamp("2026-10-31T00:00:00Z"))
 
-    def test_immediate_or_early_publication_rejected(self):
-        for hours in (0, 1, 11):
-            with self.assertRaises(ValueError):
-                release_time(self.uploaded, self.now, [], requested=(self.now + timedelta(hours=hours)).isoformat())
+    def test_only_past_or_present_requests_are_rejected(self):
+        with self.assertRaises(ValueError):
+            release_time(self.uploaded, self.now, [], requested=self.now.isoformat())
+        for hours in (1, 11):
+            requested = self.now + timedelta(hours=hours)
+            self.assertEqual(release_time(self.uploaded, self.now, [], requested=requested.isoformat()), requested)
 
     def test_rolling_window_and_four_hour_spacing(self):
         candidate = self.now + timedelta(hours=24)
@@ -76,7 +79,8 @@ class ReleasePolicyTests(unittest.TestCase):
         self.assertFalse(allowed_slot(candidate, self.uploaded, self.now, events, ['same-concept']))
 
     def test_dst_keeps_the_named_local_hour(self):
-        uploaded = timestamp("2026-10-31T16:00:00Z")
+        # 10:30 EST on the day DST ends: the next slot is 12:00 EST (17:00Z).
+        uploaded = timestamp("2026-11-01T15:30:00Z")
         self.assertEqual(release_time(uploaded, uploaded, []), timestamp("2026-11-01T17:00:00Z"))
 
     def test_delayed_livestream_counts_its_actual_start(self):
@@ -98,9 +102,30 @@ class ReleasePolicyTests(unittest.TestCase):
             validate_review(plan, receipt, current, self.now)
 
     def test_grade_is_not_an_audience_classification(self):
-        plan = {'policyVersion': POLICY_VERSION, 'contentType': 'explanation', 'audience': {'classification': 'fifth-grade', 'rationale': 'Grade level'}, 'aiDisclosure': {'required': False, 'rationale': 'Diagram'}, 'pinnedComment': 'https://amp.corpora.inc', 'relatedVideoIds': []}
+        plan = {'policyVersion': POLICY_VERSION, 'contentType': 'explanation', 'audience': {'classification': 'fifth-grade', 'rationale': 'Grade level'}, 'aiDisclosure': {'required': False, 'rationale': 'Diagram'}, 'pinnedComment': 'Which step first?', 'relatedVideoIds': []}
         with self.assertRaisesRegex(ValueError, 'audience rationale'):
             validate_plan(plan)
+
+    def good_plan(self, **extra):
+        return {'policyVersion': POLICY_VERSION, 'contentType': 'explanation', 'audience': {'classification': 'general', 'rationale': 'Parents'}, 'aiDisclosure': {'required': False, 'rationale': 'Diagram'}, 'pinnedComment': 'Which step would you check first?', 'relatedVideoIds': [], **extra}
+
+    def test_short_pinned_comment_rejects_any_url(self):
+        for comment in ('Try it free: https://amp.corpora.inc', 'Try it at amp.corpora.inc', 'see www.example.org'):
+            with self.assertRaisesRegex(ValueError, 'no URL'):
+                validate_plan(self.good_plan(format='short', pinnedComment=comment))
+            with self.assertRaisesRegex(ValueError, 'no URL'):
+                validate_plan(self.good_plan(pinnedComment=comment))  # unmarked defaults to short
+
+    def test_short_topical_question_is_accepted_and_long_may_link(self):
+        validate_plan(self.good_plan())
+        validate_plan(self.good_plan(format='long', pinnedComment='Try it free: https://amp.corpora.inc'))
+        validate_plan(self.good_plan(format='long'))
+
+    def test_empty_comment_and_unknown_format_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'pinned comment'):
+            validate_plan(self.good_plan(pinnedComment=' '))
+        with self.assertRaisesRegex(ValueError, 'format'):
+            validate_plan(self.good_plan(format='reel'))
 
 
 if __name__ == '__main__':

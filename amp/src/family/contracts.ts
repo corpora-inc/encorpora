@@ -1,5 +1,7 @@
 import type { PurchaseMeasurement } from "../advertising/permission-contracts.js";
 import { RETENTION } from "../privacy/retention-periods.js";
+import type { FreeAllowance } from "../learning/free-allowance.js";
+import type { AdultStart } from "../learning/starting-point.js";
 export interface FamilyLearner {
   id: string;
   name: string;
@@ -11,12 +13,31 @@ export interface FamilyLearner {
     status: string;
     startsAt: string;
     endsAt: string;
+    /** Study access (docs/research-join.md): it has no term, so no date
+     * is shown for it. */
+    study?: true;
   }[];
   stripeLinked: boolean;
   /** Server-clock capability; absent on older/native providers. Authorization is still enforced on each request. */
   canPractice?: boolean;
+  /** Permission to collect learning data, independently of the allowance. */
+  learningAllowed?: boolean;
+  /** Actual current grant coverage, separate from the free allowance. */
+  hasAccess?: boolean;
+  namePending?: boolean;
+  /** Goes by their number ("Child 2"): no nickname has been chosen. */
+  defaultName?: true;
+  /** Nothing yet in their name (no problem shown, no purchase): a parent's
+   * setup can still take them back out. */
+  removable?: true;
+  freeAllowance?: FreeAllowance;
   /** The account holder's own learner (docs/families.md), not a child. */
   adult?: true;
+  /** The adult's own learner: where their practice starts. */
+  start?: AdultStart | null;
+  /** One of the adult's practice profiles (docs/families.md): marked adult as
+   * well, never a child and never the adult's own learner. */
+  simulation?: true;
 }
 export interface FamilySummary {
   purchaseMeasurement?: PurchaseMeasurement;

@@ -1,10 +1,16 @@
+import {
+  workbookFilename,
+  attachmentFilename,
+} from "../../../workbook/filename";
 import { queryOptions } from "@tanstack/react-query";
 import type { AuthSession } from "../../auth";
 import { request } from "../../lib/api";
+import { qk } from "../../lib/keys";
 import { AppError } from "../../lib/AppError";
+import { jsonOrNull } from "../../lib/report-error";
 import {
   workbookAreasSchema,
-  type WorkbookChoicesInput,
+  type WorkbookDraft,
   workbookResultsSchema,
   type WorkbookResultEntry,
   workbookHistorySchema,
@@ -17,9 +23,28 @@ export type WorkbookMinutes = 30 | 45 | 60;
 export const workbookPath = (learnerId: string) =>
   `/learners/${encodeURIComponent(learnerId)}/workbooks`;
 
-/** Under the account key, so every account invalidation refreshes it. */
-export const workbooksKey = (session: AuthSession, learnerId: string) =>
-  ["account", session.accountId, "workbooks", learnerId] as const;
+/* Keys sit under the account (`qk.account(id, "workbooks", learner, …)`),
+ * so every account invalidation refreshes them. */
+
+/** A history read that is only slow waits, as the skeleton: a failure the
+ * server or network may recover from is asked again quietly, and only a
+ * read still failing after that, or one that has not answered in this long,
+ * is said (calmly) in the list's place. */
+export const HISTORY_PATIENCE_MS = 15_000;
+const HISTORY_RETRIES = 2;
+export const historyTooSlow = () =>
+  new AppError(
+    "unavailable",
+    "Your workbooks are taking longer than usual. Try again in a moment.",
+    true,
+    null,
+    "history_slow",
+  );
+export const historyRetry = (failures: number, error: Error) =>
+  failures < HISTORY_RETRIES &&
+  error instanceof AppError &&
+  error.retry &&
+  error.code !== "history_slow";
 
 export const workbookHistoryOptions = (
   session: AuthSession,
@@ -27,19 +52,43 @@ export const workbookHistoryOptions = (
   date?: string,
 ) =>
   queryOptions({
-    queryKey: [...workbooksKey(session, learnerId), "history", date ?? null],
-    queryFn: ({ signal }) =>
-      request(
-        `${workbookPath(learnerId)}${date ? `?date=${date}` : ""}`,
-        workbookHistorySchema,
-        { token: session.token, signal },
-      ),
+    queryKey: qk.account(
+      session.accountId,
+      "workbooks",
+      learnerId,
+      "history",
+      date ?? null,
+    ),
+    queryFn: async ({ signal }) => {
+      const patience = AbortSignal.timeout(HISTORY_PATIENCE_MS);
+      try {
+        return await request(
+          `${workbookPath(learnerId)}${date ? `?date=${date}` : ""}`,
+          workbookHistorySchema,
+          { token: session.token, signal: AbortSignal.any([signal, patience]) },
+        );
+      } catch (error) {
+        if (!signal.aborted && patience.aborted) {
+          const slow = historyTooSlow();
+          slow.log();
+          throw slow;
+        }
+        throw error;
+      }
+    },
+    retry: historyRetry,
+    retryDelay: (failures) => 800 * 2 ** failures,
   });
+
+/** Whether any stored workbook still has results to enter from paper. A
+ * server that does not say counts every workbook as waiting. */
+export const awaitingResults = (workbooks: readonly WorkbookSummary[]) =>
+  workbooks.some((workbook) => (workbook.entered ?? 0) < workbook.problems);
 
 /** The areas a parent can choose for this learner. */
 export const workbookAreasOptions = (session: AuthSession, learnerId: string) =>
   queryOptions({
-    queryKey: [...workbooksKey(session, learnerId), "areas"],
+    queryKey: qk.account(session.accountId, "workbooks", learnerId, "areas"),
     queryFn: ({ signal }) =>
       request(`${workbookPath(learnerId)}/areas`, workbookAreasSchema, {
         token: session.token,
@@ -48,42 +97,35 @@ export const workbookAreasOptions = (session: AuthSession, learnerId: string) =>
     staleTime: 5 * 60_000,
   });
 
-/** Same date, number and length return the stored workbook, so this is safe
- * to repeat: it reads the workbook, making it the first time (with the
- * choices given; a stored workbook keeps its own). */
-export const workbookOptions = (
+/** Preparing or changing a draft never issues a workbook or spends allowance. */
+export const workbookPreviewOptions = (
   session: AuthSession,
   learnerId: string,
-  input: {
-    date: string;
-    number: number;
-    minutes: WorkbookMinutes;
-    paper: WorkbookPaper;
-    choices: WorkbookChoicesInput;
-  },
+  input: WorkbookDraft,
 ) =>
   queryOptions({
-    queryKey: [...workbooksKey(session, learnerId), "workbook", input],
+    queryKey: qk.account(
+      session.accountId,
+      "workbooks",
+      learnerId,
+      "preview",
+      input,
+    ),
     queryFn: ({ signal }) =>
-      request(workbookPath(learnerId), workbookSummarySchema, {
+      request(`${workbookPath(learnerId)}/preview`, workbookSummarySchema, {
         token: session.token,
         signal,
         body: input,
       }),
   });
 
-/** The next workbook for the date ("Roll another"), with these choices. */
-export function anotherWorkbook(
+/** Download and Enter results issue the chosen draft once, including retries. */
+export function issueWorkbook(
   session: AuthSession,
   learnerId: string,
-  input: {
-    date: string;
-    minutes: WorkbookMinutes;
-    paper: WorkbookPaper;
-    choices: WorkbookChoicesInput;
-  },
+  input: WorkbookDraft,
 ) {
-  return request(workbookPath(learnerId), workbookSummarySchema, {
+  return request(`${workbookPath(learnerId)}/issue`, workbookSummarySchema, {
     token: session.token,
     body: input,
   });
@@ -108,24 +150,6 @@ export function downloadWorkbook(
   );
 }
 
-/** The same download for a free assessment's own workbook, with its trial
- * token (and the owner's sign-in cookie, as every trial request). */
-export function downloadTrialWorkbook(
-  trialToken: string,
-  learnerId: string,
-  workbook: Pick<WorkbookSummary, "id" | "date" | "number">,
-  paper: WorkbookPaper,
-  pdf: boolean,
-) {
-  return downloadWorkbookFile(
-    `Trial ${trialToken}`,
-    learnerId,
-    workbook,
-    paper,
-    pdf,
-  );
-}
-
 async function downloadWorkbookFile(
   authorization: string,
   learnerId: string,
@@ -139,7 +163,8 @@ async function downloadWorkbookFile(
       return await fetch(`${base}/${path}`, {
         headers: { Authorization: authorization },
       });
-    } catch {
+    } catch (cause) {
+      console.warn("Workbook download didn't connect", cause);
       const error = new AppError(
         "network",
         "The workbook didn't download. Check your connection and try again.",
@@ -162,7 +187,8 @@ async function downloadWorkbookFile(
     kind = "html";
   }
   if (!response.ok) {
-    const data: unknown = await response.json().catch(() => null);
+    // The error page may not be JSON; its status still says what failed.
+    const data = await jsonOrNull(response);
     const message =
       data && typeof data === "object" && "error" in data
         ? String(data.error)
@@ -186,7 +212,10 @@ async function downloadWorkbookFile(
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `amp-workbook-${workbook.date}-${workbook.number}.${kind}`;
+  link.download = attachmentFilename(
+    response.headers.get("content-disposition"),
+    workbookFilename(workbook, undefined, kind),
+  );
   document.body.append(link);
   link.click();
   link.remove();
@@ -199,7 +228,13 @@ export const workbookResultsOptions = (
   workbookId: string,
 ) =>
   queryOptions({
-    queryKey: [...workbooksKey(session, learnerId), "results", workbookId],
+    queryKey: qk.account(
+      session.accountId,
+      "workbooks",
+      learnerId,
+      "results",
+      workbookId,
+    ),
     queryFn: ({ signal }) =>
       request(
         `${workbookPath(learnerId)}/${encodeURIComponent(workbookId)}/results`,

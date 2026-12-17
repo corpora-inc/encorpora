@@ -1,3 +1,12 @@
+import { bedrockClient } from "../ai/client.js";
+import { aiConfiguration } from "../ai/config.js";
+import { explainService } from "../ai/explain/service.js";
+import { insightService } from "../ai/insights/service.js";
+import { userSchema } from "../schools/clever/model.js";
+import { registerSchoolAdoptionRoutes } from "../schools/adoption-routes.js";
+import { pageOrigins } from "../schools/request-origin.js";
+import { CleverClient } from "../schools/clever/client.js";
+import { SchoolError } from "../schools/contracts.js";
 import { serverPoolOptions } from "./database.js";
 import {
   registerDatabaseHealth,
@@ -32,8 +41,13 @@ import {
   registerClassWalletPayByRoutes,
 } from "../funding-purchase/classwallet-payby.js";
 import { registerFamilyRoutes } from "../family/routes.js";
-import { randomBytes } from "node:crypto";
+import { registerDeleteAccountRoutes } from "../account/delete-account-routes.js";
+import { linkSecretConfiguration } from "./link-secret.js";
+import { startDemoWarmer } from "../schools/demo/shared.js";
+import { shippedTermsProblem } from "../schools/demo/snapshot.js";
 import { registerSchoolRoutes } from "../schools/routes.js";
+import { registerCleverOnboarding } from "../schools/clever-onboarding.js";
+import { schoolClock } from "../schools/clock.js";
 import { schoolOidcProviders } from "../schools/oidc.js";
 import { stripeConfig, stripeNamespace } from "../billing/stripe/config.js";
 import {
@@ -41,6 +55,7 @@ import {
   registerUnavailableBilling,
 } from "../billing/stripe/routes.js";
 import { buildApp } from "./app";
+import { registerSearch } from "./search";
 import { workbookRendererFromEnv } from "../workbook/pdf.js";
 import { developmentAuth, oidcAuth, refuseStudentTokens } from "./auth";
 import {
@@ -51,6 +66,16 @@ import {
 } from "./accounts";
 import { PostgresRepository } from "./repository";
 import { freeProblemsSetting } from "./trials";
+import { cleverAuthOptions, cleverConfiguration } from "./clever.js";
+import { lmsConnectEnabled } from "../schools/clever/lms-config.js";
+import { withProviderSessions } from "../identity/provider-principals.js";
+import { registerCleverAuthRoutes } from "../schools/clever-auth.js";
+import { resolveCleverPerson } from "../schools/clever/identity.js";
+import { registerResearchPilotRoutes } from "../research/pilot-routes.js";
+import { registerResearchJoinRoutes } from "../research/join-routes.js";
+import { registerVisitRoutes } from "./visit/routes.js";
+import { visitKeys } from "./visit/seal.js";
+import { registerSchoolApplicationRoutes } from "../research/school-application-routes.js";
 /** Comma-separated CIDRs, e.g. Google's load-balancer ranges plus the
  * ingress address. Anything else is a configuration error. */
 function trustedProxies(value: string | undefined) {
@@ -79,6 +104,18 @@ if (!development && process.env.AMP_HOSTED_PILOT_READY !== "true")
   throw new Error(
     "Hosted pilot requires configured consent, privacy, support and identity flows; see deployment documentation",
   );
+const accountsConfig =
+  authMode === "accounts" ? accountsConfiguration(process.env) : undefined;
+const cleverConfig = cleverConfiguration(process.env, accountsConfig);
+/** LMS Connect is off until enabled; it needs Clever and API v3.1. */
+const lmsConnect = lmsConnectEnabled(process.env);
+if (lmsConnect && !cleverConfig)
+  throw new Error("AMP_CLEVER_LMS_CONNECT requires the Clever variables");
+const linkSecret = linkSecretConfiguration(process.env);
+if (accountsConfig) {
+  accountsConfig.clever = !!cleverConfig;
+  accountsConfig.cleverDistrictSignupUrl = cleverConfig?.districtSignupUrl;
+}
 const repository = new PostgresRepository(required("AMP_DATABASE_URL"), {
   pool: serverPoolOptions,
   development,
@@ -87,24 +124,33 @@ const repository = new PostgresRepository(required("AMP_DATABASE_URL"), {
 // AMP's own parent accounts (email, passkeys, Google, Apple, Microsoft,
 // GitHub), stored in AMP's database.
 const followupConfig = followupConfiguration(process.env);
-const accounts =
-  authMode === "accounts"
-    ? await createAccounts(repository.pool, accountsConfiguration(process.env))
-    : null;
+const accounts = accountsConfig
+  ? await createAccounts(repository.pool, accountsConfig)
+  : null;
+const baseIdentity = development
+  ? developmentAuth()
+  : accounts
+    ? accountsAuth(accounts)
+    : oidcAuth({
+        issuer: required("AMP_OIDC_ISSUER"),
+        audience: required("AMP_OIDC_AUDIENCE"),
+        jwksUrl: required("AMP_OIDC_JWKS_URL"),
+        accessTokenProfile:
+          process.env.AMP_OIDC_TOKEN_PROFILE === "token-use-access"
+            ? "token-use-access"
+            : "rfc9068",
+      });
+const cleverPerson = (claims: {
+  environment: "sandbox" | "production";
+  districtId: string;
+  userId: string;
+}) => resolveCleverPerson(repository.pool, claims);
 const authenticateIdentity = refuseStudentTokens(
-  development
-    ? developmentAuth()
-    : accounts
-      ? accountsAuth(accounts)
-      : oidcAuth({
-          issuer: required("AMP_OIDC_ISSUER"),
-          audience: required("AMP_OIDC_AUDIENCE"),
-          jwksUrl: required("AMP_OIDC_JWKS_URL"),
-          accessTokenProfile:
-            process.env.AMP_OIDC_TOKEN_PROFILE === "token-use-access"
-              ? "token-use-access"
-              : "rfc9068",
-        }),
+  cleverConfig
+    ? withProviderSessions(repository.pool, baseIdentity, {
+        resolvePerson: cleverPerson,
+      })
+    : baseIdentity,
 );
 const authenticate = withAdvertisingPrivacySignals(
   repository.pool,
@@ -114,8 +160,17 @@ const workbookRenderer = await workbookRendererFromEnv(
   process.env,
   development,
 );
+// AI help is off until its settings are there (docs/ai-help.md).
+const aiConfig = aiConfiguration();
+const ai = aiConfig && {
+  pool: repository.pool,
+  client: bedrockClient(aiConfig),
+  config: aiConfig,
+};
+const explain = ai ? explainService({ ...ai, repository }) : undefined;
 const app = buildApp({
   repository,
+  explain,
   authenticate,
   development,
   logger: true,
@@ -127,12 +182,27 @@ if (!development && !process.env.AMP_RENDER_URL)
   app.log.warn(
     "AMP_RENDER_URL is not set: workbook PDF downloads answer 503 until the render service is configured",
   );
+// Answering before an account: keys derived from the link secret (or
+// `AMP_VISIT_KEYS`); with neither, visits answer "unavailable" and the pitch
+// keeps its sign-up.
+await registerVisitRoutes(app, {
+  keys: visitKeys(process.env, linkSecret),
+  repository,
+  pool: repository.pool,
+  authenticate,
+  development,
+});
 if (accounts) await registerAccountRoutes(app, accounts, authenticate);
 // Without AMP accounts, the browser uses the development or OIDC flow.
 else
   app.get("/api/v1/auth-config", async () => ({
     mode: development ? "development" : "oidc",
   }));
+if (accounts && cleverConfig)
+  await registerCleverAuthRoutes(
+    app,
+    cleverAuthOptions(repository.pool, accounts, cleverConfig, authenticate),
+  );
 await registerAdvertisingPermissionRoutes(app, {
   pool: repository.pool,
   authenticate,
@@ -155,13 +225,13 @@ await registerAccessGiftRoutes(app, {
   authenticate,
   development,
 });
-// Without AMP accounts there's no mail, and a restart only means sending an
-// invitation or an approval link again.
-const linkSecret = accounts?.config.secret ?? randomBytes(32).toString("hex");
-await registerFamilyRoutes(app, {
+const families = await registerFamilyRoutes(app, {
+  billingConfig,
+  insights: ai ? insightService(ai) : undefined,
   pool: repository.pool,
   authenticate,
   development,
+  renderer: workbookRenderer,
   billingNamespace: billingConfig ? stripeNamespace(billingConfig) : null,
   approvals: {
     secret: linkSecret,
@@ -169,12 +239,26 @@ await registerFamilyRoutes(app, {
     ...(accounts ? { mail: accounts.send } : {}),
   },
 });
+await registerDeleteAccountRoutes(app, {
+  pool: repository.pool,
+  authenticate,
+  accounts: accounts ?? undefined,
+  ...(cleverConfig ? { resolveCleverPerson: cleverPerson } : {}),
+});
+const schoolNow = schoolClock(process.env);
+/** The school guards accept every origin sign-in trusts. */
+const schoolPageOrigins = accounts ? pageOrigins(accounts.config) : undefined;
 await registerSchoolRoutes(app, {
   pool: repository.pool,
   authenticate,
   services: {
+    ...(schoolNow ? { now: schoolNow } : {}),
+    ...(cleverConfig && lmsConnect
+      ? { lms: { environment: cleverConfig.environment } }
+      : {}),
     secret: linkSecret,
     origin: accounts?.config.baseURL ?? "",
+    origins: schoolPageOrigins,
     learning: repository,
     renderer: workbookRenderer,
     ...(accounts ? { mail: accounts.send } : {}),
@@ -203,6 +287,61 @@ await registerSchoolRoutes(app, {
         }
       : {}),
   },
+});
+await registerResearchPilotRoutes(app, {
+  pool: repository.pool,
+  origins: schoolPageOrigins ?? [],
+  origin: accounts?.config.baseURL ?? "",
+  ...(accounts ? { mail: accounts.send } : {}),
+});
+await registerResearchJoinRoutes(app, {
+  pool: repository.pool,
+  families,
+  authenticate,
+  origin: accounts?.config.baseURL ?? "",
+  ...(accounts ? { mail: accounts.send } : {}),
+});
+await registerSchoolApplicationRoutes(app, {
+  pool: repository.pool,
+  origins: schoolPageOrigins ?? [],
+  origin: accounts?.config.baseURL ?? "",
+  authenticate,
+  ...(accounts ? { mail: accounts.send } : {}),
+});
+await registerCleverOnboarding(app, {
+  pool: repository.pool,
+  authenticate,
+  config: cleverConfig,
+  worker: false,
+  maintenance: true,
+  origin: accounts?.config.baseURL,
+  origins: schoolPageOrigins,
+});
+await registerSchoolAdoptionRoutes(app, {
+  pool: repository.pool,
+  authenticate,
+  origin: accounts?.config.baseURL,
+  origins: schoolPageOrigins,
+  secret: linkSecret,
+  ...(cleverConfig
+    ? {
+        cleverUser: async (connectionId: string, userId: string) => {
+          const connection = (
+            await repository.pool.query(
+              "SELECT district_id FROM amp_clever_connections WHERE id=$1 AND environment=$2 AND status='active'",
+              [connectionId, cleverConfig.environment],
+            )
+          ).rows[0];
+          if (!connection) throw new SchoolError(404, "not_found");
+          const client = new CleverClient(cleverConfig);
+          return client.get(
+            `/users/${userId}`,
+            await client.districtToken(connection.district_id),
+            userSchema,
+          );
+        },
+      }
+    : {}),
 });
 const fundingOffers = await loadFundingOffers(
   process.env.AMP_FUNDING_OFFERS_FILE,
@@ -266,6 +405,8 @@ await registerAcquisitionRoutes(app, {
   pool: repository.pool,
   origin: campaignOrigin(process.env.AMP_CAMPAIGN_SITE_ORIGIN),
 });
+// Lesson search: lexical plus nearest neighbours, loading in the background.
+registerSearch(app);
 app.addHook("onClose", () => repository.close());
 for (const signal of ["SIGINT", "SIGTERM"])
   process.once(signal, () => {
@@ -277,3 +418,21 @@ app.addHook("onClose", async () => stopWatching());
 // Warm before listening: readiness passes only once the first parent is fast.
 await warmServer(app, repository.pool);
 await app.listen({ host, port: Number(process.env.AMP_PORT ?? 4311) });
+// The demo's terms ship in the image; a pod never simulates one
+// (src/schools/demo/snapshot.ts). Missing terms are a build bug: say so now.
+const demoTermsProblem = shippedTermsProblem();
+if (demoTermsProblem)
+  app.log.error(
+    { problem: demoTermsProblem },
+    "demo terms are missing from this image; demos answer demo_preparing",
+  );
+// Each demo zone's shared school is written ahead of its day from those
+// terms, so a visitor never waits for it (src/schools/demo/shared.ts): a
+// bulk write once a night per zone. Outside production it is off unless
+// AMP_DEMO_WARM=on; there the first demo request writes it.
+const demoWarm = process.env.AMP_DEMO_WARM;
+if (
+  demoWarm === "on" ||
+  (process.env.NODE_ENV === "production" && demoWarm !== "off")
+)
+  startDemoWarmer(repository.pool, app.log, repository);

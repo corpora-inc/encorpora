@@ -1,12 +1,6 @@
-/* The adult's own record reads in the teacher's record styles
-   (school/classes/Teacher.module.css); this adds only what is theirs. */
-.paused {
-  max-width: 64ch;
-  margin: 0;
-  color: var(--color-muted-text);
-  font-size: var(--text-body);
-  line-height: 1.5;
-}
+/* The adult's own place (`/me`): one column, centred in the viewport at
+   every width. The level is the page; time and work follow under it as they
+   grow. */
 .page {
   box-sizing: border-box;
   width: min(100%, var(--width-content-wide));
@@ -17,6 +11,203 @@
 }
 @media (min-width: 768px) {
   .page {
+    padding-top: var(--space-6);
     padding-inline: max(var(--space-5), env(safe-area-inset-left));
   }
+}
+.stack {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 760px;
+  margin-inline: auto;
+}
+/* Measured: the level takes the whole content width, so its grades have
+   room; the record follows under it. */
+.stack[data-wide] {
+  max-width: var(--width-content-wide);
+}
+@media (max-width: 599.98px) {
+  .stack {
+    gap: var(--space-5);
+  }
+}
+/* The title with its two quiet tools, then one quiet line under it: this
+   week (opening their time) and the free problems left. */
+.head {
+  display: grid;
+  /* A bare header's global flex rules leave a grid track unstretched. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.titleRow h1 {
+  margin: 0;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+  margin: 0;
+}
+.weekLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-small);
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.weekLabel {
+  color: var(--color-on-surface);
+  font-weight: 650;
+}
+.weekLink svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.weekLink:hover,
+.weekLink:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: -3px;
+}
+.free {
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Day 0's action: prominent, its natural width. */
+.start {
+  min-height: 56px;
+  padding-inline: var(--space-6);
+  font-size: var(--text-heading-3);
+}
+.start svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.weekLine {
+  margin: 0;
+  font-size: var(--text-dense);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cmd+P prints the page as a report: ink on white, the level view and the
+   record, none of the app's chrome or actions. */
+@media print {
+  :global(body:has([data-own-page])) {
+    background: var(--color-print-paper);
+    color: var(--color-print-ink);
+  }
+  :global(body:has([data-own-page]) [data-app-bar]),
+  :global(body:has([data-own-page]) [data-app-frame] > header),
+  :global(body:has([data-own-page]) footer) {
+    display: none !important;
+  }
+  .page {
+    width: 100%;
+    padding: 0;
+  }
+  .stack {
+    max-width: none;
+  }
+  /* The tools and the quiet line are for the screen; a row that opens
+     something prints as the row, without its chevron. */
+  .titleTools,
+  .meta,
+  .stack button {
+    display: none;
+  }
+  .stack a[href] > svg {
+    display: none;
+  }
+  .stack section {
+    break-inside: avoid;
+  }
+}
+
+/* Beside the title: practicing at a level and the printed report, one pair
+   of quiet actions: on one line where they fit, each on its own where they
+   don't (it may shrink to the row, so it wraps rather than overflow). */
+.titleTools {
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-end: calc(-1 * var(--space-3));
+}
+
+/* `/me/time`'s way back to the level. */
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  justify-self: start;
+  min-height: 44px;
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-small);
+  color: var(--color-primary);
+  font-size: var(--text-label);
+  font-weight: 650;
+  text-decoration: none;
+}
+.backLink svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.backLink:hover {
+  background: var(--color-surface-hover);
+}
+.backLink:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: -3px;
+}
+
+/* On a phone the tools wrap under the title: their text lines up with it. */
+@media (max-width: 599.98px) {
+  .titleTools {
+    margin-inline: calc(-1 * var(--space-3));
+  }
+}
+/* Your own practice on a settings hub (OwnPractice). */
+.own {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+.ownTitle {
+  margin: 0;
+  font-size: var(--text-heading-3);
+}
+.ownLine {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-table);
 }

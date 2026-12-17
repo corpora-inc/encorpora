@@ -11,6 +11,7 @@ from fractions import Fraction as Q
 
 from function_toolkit_math_oracle import python_source
 from rational_expression_math_oracle import add, multiply, trim, roots
+import right_triangle_test_oracle
 
 SUPPORTED = frozenset({
     'sample-mean-estimate', 'probability-missing-count', 'standard-deviation-compare', 'sample-size-margin', 'compound-unit-conversion',
@@ -151,7 +152,12 @@ def table_rows(public):
 
 
 def solve(public):
+    import exponential_period_rate_oracle as period_rate
+    if period_rate.handles(public):
+        return period_rate.solve(public)
     kind = public['templateId']; require(kind in SUPPORTED, 'Unknown SAT family')
+    if right_triangle_test_oracle.recognizes(public):
+        return right_triangle_test_oracle.solve(public)
     p = plain(public['prompt'])
     if kind == 'sample-mean-estimate':
         m=match(r'A simple random sample of (\d+) plants from a population of (\d+) plants has mean height '+N+r' centimeters',p)
@@ -240,6 +246,43 @@ def solve(public):
         m = match(r'edges measure '+N+r' cm and '+N+r' cm',p); a,b = Q(m[1]),Q(m[2])
         volume = Q(match(r'has volume '+N+r' cubic centimeters',p)[1]); require(0<a<b,'Increasing corresponding lengths required')
         return str(volume*(b/a)**3)
+    if kind == 'nonlinear-formula-isolate' and 'Which expression equals' in p:
+        envs = [{'u': Q(2), 'v': Q(3), 'w': Q(5), 'x': Q(4), 'y': Q(9), 'n': Q(1), 't': Q(2)},
+                {'u': Q(3), 'v': Q(5), 'w': Q(2), 'x': Q(9), 'y': Q(4), 'n': Q(1), 't': Q(3)},
+                {'u': Q(4), 'v': Q(7), 'w': Q(3), 'x': Q(16), 'y': Q(25), 'n': Q(1), 't': Q(4)}]
+        def at(expr, env):
+            return number_expr(expr, env)
+        asked = match(r'Which expression equals ([a-z])\b', p)[1]
+        if asked == 'v':
+            inside = re.search(r'u=(\d+)\\sqrt\{\\frac\{v\}\{w\}\}', p)
+            outside = re.search(r'u=\\frac\{(\d+)\\sqrt\{v\}\}\{w\}', p)
+            coef_in = re.search(r'u=\\frac\{\\sqrt\{(\d+)v\}\}\{w\}', p)
+            if inside:
+                c = Q(inside[1])
+                target = lambda env: env['w'] * env['u']**2 / c**2
+            elif outside:
+                c = Q(outside[1])
+                target = lambda env: env['u']**2 * env['w']**2 / c**2
+            else:
+                require(coef_in, 'Unrecognized radical formula')
+                c = Q(coef_in[1])
+                target = lambda env: env['u']**2 * env['w']**2 / c
+        elif asked == 'w':
+            found = match(r'\\frac\{(\d+)([xy])\}\{(\d+)([xy])\}=(\d+)\\sqrt\{w\+(\d+)\}', p)
+            num, top, den, bot, coef, added = int(found[1]), found[2], int(found[3]), found[4], int(found[5]), int(found[6])
+            require(num == den * coef and top != bot, 'Shifted radical coefficients')
+            target = lambda env: (env[top] / env[bot])**2 - added
+        else:
+            require(asked == 'n', 'Unexpected isolated letter')
+            found = re.search(r'\\frac\{(\d+)\}\{n\}=\\frac\{(\d+)\}\{t\}([+-])\\frac\{\2\}\{w\}', p)
+            if found:
+                whole, part, sign = Q(found[1]), Q(found[2]), found[3]
+            else:
+                # C/n - A/t = -A/w means C/n = A/t - A/w; C/n - A/t = A/w is a sum.
+                found = match(r'\\frac\{(\d+)\}\{n\}-\\frac\{(\d+)\}\{t\}=(-?)\\frac\{\2\}\{w\}', p)
+                whole, part, sign = Q(found[1]), Q(found[2]), '-' if found[3] else '+'
+            target = lambda env: (whole / part) * env['t'] * env['w'] / ((env['w'] + env['t']) if sign == '+' else (env['w'] - env['t']))
+        return only(public, lambda s: tuple(at(s, env) for env in envs), tuple(target(env) for env in envs))
     if kind == 'nonlinear-formula-isolate':
         # Positive assignments are deliberately varied, including nonunit height/mass.
         envs = [{'a':Q(12),'v':Q(54),'h':Q(3),'e':Q(18),'m':Q(4),'p':math.pi},
@@ -317,11 +360,43 @@ def solve(public):
                 require(m2 is not None,'Unrecognized radical choice')
                 return Q(int(m2[2] or 1),int(m2[1] or 2))
             return only(public,radical,exponent)
-        m = match(r'equivalent to (1/)?\\sqrt\[(\d+)\]\{x\^\{(\d+)\}\}',p)
-        exponent = Q(int(m[3]),int(m[2]))*(-1 if m[1] else 1)
+        m = match(r'equivalent to (1/)?\\sqrt(?:\[(\d+)\])?\{x(?:\^\{(\d+)\})?\}',p)
+        exponent = Q(int(m[3] or 1), int(m[2] or 2))*(-1 if m[1] else 1)
         def power(s): return Q(match(r'^x\^\{(-?\d+(?:/\d+)?)\}$',s)[1])
         return only(public,power,exponent)
     if kind == 'rational-expression-operation':
+        if 'State every excluded value' in p:
+            body = match(r'equals (.+) for all allowed inputs', p)[1]
+            left, right = body.split('\\div')
+            target = rational_expr('(' + left + ')/(' + right + ')')
+            def piece_roots(expr, numerator):
+                num, den = rational_expr(expr)
+                return roots(num if numerator else den)
+            excluded = piece_roots(left, False) | piece_roots(right, False) | piece_roots(right, True)
+            def divide_choice(label):
+                found = re.fullmatch(r'(.+), excluded \\{([^{}]+)\\}', label.strip())
+                require(found is not None, 'Choice must state an exclusion set')
+                values = frozenset(Q(part.strip()) for part in found[2].split(',') if part.strip())
+                return rational_expr(found[1]), values
+            return only(public, divide_choice, (target, frozenset(excluded)), same=lambda a, b: equal_rational(a[0], b[0]) and a[1] == b[1])
+        if 'Which number equals' in p:
+            expression = match(r'Which number equals (.+)\?', p)[1]
+            return only(public, rational_expr, rational_expr(expression), same=equal_rational)
+        if 'Which statement is true' in p:
+            def closure_claim(label):
+                if 'not the zero expression' in label:
+                    return 'closure'
+                if 'for every' in label:
+                    return 'always-divide'
+                if 'not a fraction' in label:
+                    return 'polynomial'
+                if 'only when' in label:
+                    return 'same-denominator'
+                raise ValueError('Unknown closure statement')
+            return only(public, closure_claim, 'closure', same=lambda a, b: a == b)
+        if 'Retain the restrictions' not in p:
+            expression = match(r'equals (.+) for all allowed', p)[1].replace('\\div', '/')
+            return only(public, rational_expr, rational_expr(expression), same=equal_rational)
         expression = match(r'equals (.+) for all allowed inputs\?',p)[1]
         excluded = match(r'x\\ne-(\d+)',p)
         require(r'x\ne0' in p,'Original restrictions must be stated')
@@ -389,6 +464,9 @@ def solve(public):
 
 
 def review_problem(problem):
+    import exponential_period_rate_oracle as period_rate
+    if period_rate.handles(problem['public']):
+        return period_rate.review_problem(problem)
     public = problem['public']; actual = solve(public)
     if public['templateId'] in NUMERIC:
         require(public['response']['kind'] in ('number','fraction'),'Expected numeric response')

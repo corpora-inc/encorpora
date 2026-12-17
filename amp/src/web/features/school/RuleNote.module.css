@@ -1,0 +1,12 @@
+/* The rule behind a flag: a quiet button; the rule opens over the page. */
+.rule {
+  margin-inline-start: calc(var(--space-2) * -1);
+}
+.text {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--color-on-surface);
+  font-size: var(--text-table-small);
+  line-height: 1.45;
+  text-wrap: pretty;
+}

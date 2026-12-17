@@ -196,10 +196,10 @@ export const staar2024Grade5 = defineLedger(
       standards: ["TEKS.5.1.4.A"],
       archetypeIds: ["number.prime-composite"],
       demand: "Count the composite numbers in a list of five numbers",
-      status: "partial",
+      status: "covered",
       templateIds: ["prime-composite-sort"],
       limitations:
-        "prime-composite-sort picks one prime or composite among four numbers; counting composite numbers in a list is not practiced.",
+        "prime-composite-sort counts how many of five numbers from 2 to 100 are composite, including a prime square on some draws and a short run of five numbers on others.",
     },
     {
       item: { number: "14", page: "rationale PDF p.14" },
@@ -282,10 +282,10 @@ export const staar2024Grade5 = defineLedger(
       archetypeIds: ["number.decimal-model-operation"],
       demand:
         "Choose the hundredths model that shows one dollar twenty divided by four",
-      status: "partial",
-      templateIds: ["decimal-grid-read", "multidigit-decimal-quotient"],
+      status: "covered",
+      templateIds: ["decimal-grid-operation-choice"],
       limitations:
-        "decimal-grid-read names one shaded decimal and multidigit-decimal-quotient divides by entry; matching a model to a division equation is not practiced.",
+        "decimal-grid-operation-choice (figure-choice-v1) chooses the hundredths model of a dividend from 1.10 to 2.00 split into 4 or 5 outlined equal groups, among groups the size of the divisor, a dividend with the whole dropped, and a dividend rounded down to tenths or with its tenths read as hundredths.",
     },
     {
       item: { number: "21", page: "rationale PDF p.22" },
@@ -379,10 +379,10 @@ export const staar2024Grade5 = defineLedger(
       archetypeIds: ["fractions.multiply-whole"],
       demand:
         "Drag numbers to complete the equation that multiplies a fraction by two for a shaded model",
-      status: "partial",
-      templateIds: ["fraction-model"],
+      status: "covered",
+      templateIds: ["unit-fraction-multiple-blanks"],
       limitations:
-        "STAAR interaction: drag and drop, 2 points. fraction-model names a shaded part; writing and solving the product equation for a model by drag and drop has no family.",
+        "unit-fraction-multiple-blanks draws 2 to 6 matching rectangles, each with 4, 5, 6 or 8 equal parts and more than one shaded, and a whole rectangle marked 1. The denominator is printed. Three number cards complete the numerator, the number of rectangles and the product numerator. Dragging a card into a box is that multi-part choice.",
     },
     {
       item: { number: "29", page: "rationale PDF p.30" },
@@ -456,10 +456,10 @@ export const staar2024Grade5 = defineLedger(
       archetypeIds: ["number.decimal-model-operation"],
       demand:
         "Choose the hundredths model that shows seven tenths times seven tenths",
-      status: "partial",
-      templateIds: ["decimal-grid-read", "decimal-multiplication"],
+      status: "covered",
+      templateIds: ["decimal-grid-operation-choice"],
       limitations:
-        "decimal-grid-read names one shaded decimal and decimal-multiplication multiplies by entry; matching a model to a product equation is not practiced.",
+        "decimal-grid-operation-choice (figure-choice-v1) chooses the hundredths overlap of two tenths factors from 1 to 9, among the columns and rows added together, the product read as tenths, and one factor alone.",
     },
   ],
 );

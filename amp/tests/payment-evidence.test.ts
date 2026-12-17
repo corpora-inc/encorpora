@@ -222,3 +222,29 @@ test("payer name comes only from the finalized invoice snapshot", () => {
       assert.equal(result.observation.invoiceCustomerName, undefined);
   }
 });
+
+test("the invoice number comes only from the finalized invoice", () => {
+  const paid = normalizeFinancialEvidence(
+    invoice({ number: "SYNTH-0001" }),
+    "ch_fixture",
+    [],
+  );
+  assert.equal(paid.kind, "verified");
+  if (paid.kind === "verified")
+    assert.equal(paid.observation.invoiceNumber, "SYNTH-0001");
+  for (const change of [
+    { status: "draft", number: "SYNTH-0002" },
+    { number: null },
+    { number: "SYNTH\n0003" },
+    { number: "x".repeat(65) },
+  ]) {
+    const result = normalizeFinancialEvidence(
+      invoice(change),
+      "ch_fixture",
+      [],
+    );
+    assert.equal(result.kind, "verified");
+    if (result.kind === "verified")
+      assert.equal(result.observation.invoiceNumber, undefined);
+  }
+});

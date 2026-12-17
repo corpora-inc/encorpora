@@ -1,0 +1,4005 @@
+{
+  "id": "multiply-multidigit--sm",
+  "title": "The standard multiplication algorithm",
+  "skill": "multidigit-products",
+  "teaches": [
+    "standard-algorithm-rows",
+    "find-the-error"
+  ],
+  "cast": {
+    "teacher": {},
+    "learner": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "onesA": [
+            1,
+            7.8
+          ],
+          "onesB": [
+            11,
+            7.8
+          ],
+          "onesC": [
+            11,
+            9.2
+          ],
+          "onesD": [
+            1,
+            9.2
+          ],
+          "tensA": [
+            1,
+            3.8
+          ],
+          "tensB": [
+            11,
+            3.8
+          ],
+          "tensC": [
+            11,
+            7.8
+          ],
+          "tensD": [
+            1,
+            7.8
+          ],
+          "cutAA": [
+            9.67,
+            3.8
+          ],
+          "cutAB": [
+            9.67,
+            9.2
+          ],
+          "cutBA": [
+            10.83,
+            3.8
+          ],
+          "cutBB": [
+            10.83,
+            9.2
+          ],
+          "areaSevenP": [
+            6,
+            8.5
+          ],
+          "areaTwentyP": [
+            6,
+            5.8
+          ],
+          "topP": [
+            8,
+            9
+          ],
+          "bottomP": [
+            7.6,
+            7.7
+          ],
+          "ruleTopA": [
+            4,
+            6.9
+          ],
+          "ruleTopB": [
+            10.5,
+            6.9
+          ],
+          "ruleSumA": [
+            4,
+            2.65
+          ],
+          "ruleSumB": [
+            10.5,
+            2.65
+          ],
+          "plusP": [
+            3.3,
+            3.7
+          ],
+          "sumP": [
+            8,
+            1.9
+          ],
+          "rowOneP": [
+            2,
+            5.4
+          ],
+          "rowTenP": [
+            2,
+            3.7
+          ],
+          "areaSeven0P": [
+            4.2,
+            8.5
+          ],
+          "areaSeven1P": [
+            5.4,
+            8.5
+          ],
+          "areaSeven2P": [
+            6.6,
+            8.5
+          ],
+          "areaSeven3P": [
+            7.8,
+            8.5
+          ],
+          "areaTwenty0P": [
+            4.2,
+            5.8
+          ],
+          "areaTwenty1P": [
+            5.4,
+            5.8
+          ],
+          "areaTwenty2P": [
+            6.6,
+            5.8
+          ],
+          "areaTwenty3P": [
+            7.8,
+            5.8
+          ],
+          "top0P": [
+            6.699999999999999,
+            9
+          ],
+          "top1P": [
+            8.1,
+            9
+          ],
+          "top2P": [
+            9.5,
+            9
+          ],
+          "bottom0P": [
+            8.1,
+            7.7
+          ],
+          "bottom1P": [
+            9.5,
+            7.7
+          ],
+          "sum0P": [
+            5.3,
+            1.9
+          ],
+          "sum1P": [
+            6.699999999999999,
+            1.9
+          ],
+          "sum2P": [
+            8.1,
+            1.9
+          ],
+          "sum3P": [
+            9.5,
+            1.9
+          ],
+          "timesP": [
+            5.3,
+            7.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "ones",
+            "poly": [
+              "onesA",
+              "onesB",
+              "onesC",
+              "onesD"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tens",
+            "poly": [
+              "tensA",
+              "tensB",
+              "tensC",
+              "tensD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "cutA",
+            "seg": [
+              "cutAA",
+              "cutAB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "cutB",
+            "seg": [
+              "cutBA",
+              "cutBB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "width",
+            "dim": [
+              "onesD",
+              "onesC"
+            ],
+            "tex": "346",
+            "side": "n",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "seven",
+            "dim": [
+              "onesA",
+              "onesD"
+            ],
+            "tex": "7",
+            "side": "w",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "twenty",
+            "dim": [
+              "tensA",
+              "tensD"
+            ],
+            "tex": "20",
+            "side": "w",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "ruleTop",
+            "seg": [
+              "ruleTopA",
+              "ruleTopB"
+            ],
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "ruleSum",
+            "seg": [
+              "ruleSumA",
+              "ruleSumB"
+            ],
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "plus",
+            "label": "+",
+            "at": "plusP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "rowOne",
+            "label": "\\times 7",
+            "at": "rowOneP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "rowTen",
+            "label": "\\times 20",
+            "at": "rowTenP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "areaSeven0",
+            "label": "2",
+            "at": "areaSeven0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "flies": true,
+            "group": "areaSeven"
+          },
+          {
+            "id": "areaSeven1",
+            "label": "4",
+            "at": "areaSeven1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "flies": true,
+            "group": "areaSeven"
+          },
+          {
+            "id": "areaSeven2",
+            "label": "2",
+            "at": "areaSeven2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "flies": true,
+            "group": "areaSeven"
+          },
+          {
+            "id": "areaSeven3",
+            "label": "2",
+            "at": "areaSeven3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "flies": true,
+            "group": "areaSeven"
+          },
+          {
+            "id": "areaTwenty0",
+            "label": "6",
+            "at": "areaTwenty0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "flies": true,
+            "group": "areaTwenty"
+          },
+          {
+            "id": "areaTwenty1",
+            "label": "9",
+            "at": "areaTwenty1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "flies": true,
+            "group": "areaTwenty"
+          },
+          {
+            "id": "areaTwenty2",
+            "label": "2",
+            "at": "areaTwenty2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "flies": true,
+            "group": "areaTwenty"
+          },
+          {
+            "id": "areaTwenty3",
+            "label": "0",
+            "at": "areaTwenty3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "flies": true,
+            "group": "areaTwenty"
+          },
+          {
+            "id": "top0",
+            "label": "3",
+            "at": "top0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "top",
+            "flies": true
+          },
+          {
+            "id": "top1",
+            "label": "4",
+            "at": "top1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "top",
+            "flies": true
+          },
+          {
+            "id": "top2",
+            "label": "6",
+            "at": "top2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "top",
+            "flies": true
+          },
+          {
+            "id": "bottom0",
+            "label": "2",
+            "at": "bottom0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "bottom",
+            "flies": true
+          },
+          {
+            "id": "bottom1",
+            "label": "7",
+            "at": "bottom1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "bottom",
+            "flies": true
+          },
+          {
+            "id": "sum0",
+            "label": "9",
+            "at": "sum0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "sum",
+            "flies": true
+          },
+          {
+            "id": "sum1",
+            "label": "3",
+            "at": "sum1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "sum",
+            "flies": true
+          },
+          {
+            "id": "sum2",
+            "label": "4",
+            "at": "sum2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "sum",
+            "flies": true
+          },
+          {
+            "id": "sum3",
+            "label": "2",
+            "at": "sum3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "sum",
+            "flies": true
+          },
+          {
+            "id": "times",
+            "label": "\\times",
+            "at": "timesP",
+            "dir": "c",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Find three hundred forty-six times twenty-seven. This rectangle shows the multiplication.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "header",
+              "text": "Two strips, two rows"
+            },
+            {
+              "do": "problem",
+              "text": "Find $346\\times27$."
+            },
+            {
+              "do": "text",
+              "text": "Area model (not to scale).",
+              "tone": "muted"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ones",
+                "tens"
+              ],
+              "at": "rectangle"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "I know this picture! Six little areas: seven times six, forty, and three hundred. Then twenty times six, forty, and three hundred.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear",
+              "at": "seven"
+            },
+            {
+              "do": "text",
+              "text": "$7\\times6$, $7\\times40$, $7\\times300$",
+              "at": "seven"
+            },
+            {
+              "do": "text",
+              "text": "$20\\times6$, $20\\times40$, $20\\times300$",
+              "at": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ones",
+                "tens",
+                "cutA",
+                "cutB"
+              ],
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep the length together instead. Twenty-seven is seven plus twenty. We only need two strips.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "cutA",
+                "cutB"
+              ],
+              "at": "together"
+            },
+            {
+              "do": "write",
+              "tex": "27=7+20",
+              "at": "Twenty-seven"
+            },
+            {
+              "do": "highlight",
+              "target": "ones",
+              "at": "seven",
+              "until": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": "tens",
+              "at": "twenty",
+              "until": "We"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The seven-high strip has area three hundred forty-six times seven: two thousand, four hundred twenty-two.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ones",
+                "seven"
+              ],
+              "at": "seven-high"
+            },
+            {
+              "do": "show",
+              "target": "areaSeven",
+              "at": "two"
+            },
+            {
+              "do": "clear",
+              "at": "seven-high"
+            },
+            {
+              "do": "write",
+              "tex": "7\\times6=42",
+              "fresh": true,
+              "at": "seven-high"
+            },
+            {
+              "do": "write",
+              "tex": "7\\times40=280",
+              "fresh": true,
+              "at": "area"
+            },
+            {
+              "do": "write",
+              "tex": "7\\times300=2{,}100",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "Sum: $346\\times7=2{,}422$",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The twenty-high strip has area three hundred forty-six times twenty: six thousand, nine hundred twenty.",
+          "pause": 0.56,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "tens",
+                "twenty"
+              ],
+              "at": "twenty-high"
+            },
+            {
+              "do": "show",
+              "target": "areaTwenty",
+              "at": "six"
+            },
+            {
+              "do": "clear",
+              "at": "twenty-high"
+            },
+            {
+              "do": "write",
+              "tex": "20\\times6=120",
+              "fresh": true,
+              "at": "twenty-high"
+            },
+            {
+              "do": "write",
+              "tex": "20\\times40=800",
+              "fresh": true,
+              "at": "area"
+            },
+            {
+              "do": "write",
+              "tex": "20\\times300=6{,}000",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "Sum: $346\\times20=6{,}920$",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These are partial products: the answers for the two parts. Separate the strips, and watch them become the written rows.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The same multiplication, written small"
+            },
+            {
+              "do": "term",
+              "word": "Partial products",
+              "meaning": "Multiply by each part, then add."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "width",
+                "seven",
+                "twenty"
+              ],
+              "at": "Separate"
+            },
+            {
+              "do": "move",
+              "points": {
+                "tensA": [
+                  1,
+                  0.3
+                ],
+                "tensB": [
+                  11,
+                  0.3
+                ],
+                "tensC": [
+                  11,
+                  4.3
+                ],
+                "tensD": [
+                  1,
+                  4.3
+                ],
+                "areaTwenty0P": [
+                  4.2,
+                  2.3
+                ],
+                "areaTwenty1P": [
+                  5.4,
+                  2.3
+                ],
+                "areaTwenty2P": [
+                  6.6,
+                  2.3
+                ],
+                "areaTwenty3P": [
+                  7.8,
+                  2.3
+                ]
+              },
+              "at": "Separate",
+              "dur": 1.3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The seven strip slides into the first row.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "onesA": [
+                  4.15,
+                  4.85
+                ],
+                "onesB": [
+                  10.65,
+                  4.85
+                ],
+                "onesC": [
+                  10.65,
+                  5.95
+                ],
+                "onesD": [
+                  4.15,
+                  5.95
+                ],
+                "areaSeven0P": [
+                  5.3,
+                  5.4
+                ],
+                "areaSeven1P": [
+                  6.699999999999999,
+                  5.4
+                ],
+                "areaSeven2P": [
+                  8.1,
+                  5.4
+                ],
+                "areaSeven3P": [
+                  9.5,
+                  5.4
+                ]
+              },
+              "at": "slides",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "rowOne",
+              "at": "first"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The twenty strip settles into the second row. Its area stays six thousand, nine hundred twenty.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "areaTwenty",
+              "at": "area"
+            },
+            {
+              "do": "move",
+              "points": {
+                "tensA": [
+                  4.15,
+                  3.15
+                ],
+                "tensB": [
+                  10.65,
+                  3.15
+                ],
+                "tensC": [
+                  10.65,
+                  4.25
+                ],
+                "tensD": [
+                  4.15,
+                  4.25
+                ],
+                "areaTwenty0P": [
+                  5.3,
+                  3.7
+                ],
+                "areaTwenty1P": [
+                  6.699999999999999,
+                  3.7
+                ],
+                "areaTwenty2P": [
+                  8.1,
+                  3.7
+                ],
+                "areaTwenty3P": [
+                  9.5,
+                  3.7
+                ]
+              },
+              "at": "settles",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "top",
+                "bottom",
+                "ruleTop",
+                "rowTen",
+                "times"
+              ],
+              "at": "second"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "So the rows record the two areas, even when we flatten the picture!",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "areaSeven",
+                "areaTwenty"
+              ],
+              "at": "areas"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Yes. Add them to get the whole rectangle: nine thousand, three hundred forty-two. This is the standard multiplication algorithm.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "plus",
+                "ruleSum"
+              ],
+              "at": "Add"
+            },
+            {
+              "do": "show",
+              "target": "sum",
+              "at": "nine"
+            },
+            {
+              "do": "answer",
+              "tex": "346\\times27=9{,}342",
+              "at": "nine"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rowOne",
+                "rowTen"
+              ],
+              "at": "Add"
+            },
+            {
+              "do": "highlight",
+              "target": "sum",
+              "at": "standard"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep your eye on this zero. The second row multiplies by twenty.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "areaTwenty3",
+              "at": "zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          10
+        ],
+        "points": {
+          "trueStripA": [
+            0.8,
+            3.1
+          ],
+          "trueStripB": [
+            5.1,
+            3.1
+          ],
+          "trueStripC": [
+            5.1,
+            7.1
+          ],
+          "trueStripD": [
+            0.8,
+            7.1
+          ],
+          "tinyStripA": [
+            6.8,
+            3.1
+          ],
+          "tinyStripB": [
+            11.1,
+            3.1
+          ],
+          "tinyStripC": [
+            11.1,
+            3.5
+          ],
+          "tinyStripD": [
+            6.8,
+            3.5
+          ],
+          "missingA": [
+            6.8,
+            3.5
+          ],
+          "missingB": [
+            11.1,
+            3.5
+          ],
+          "missingC": [
+            11.1,
+            7.1
+          ],
+          "missingD": [
+            6.8,
+            7.1
+          ],
+          "trueAreaP": [
+            2.95,
+            5.1
+          ],
+          "tinyAreaP": [
+            8.95,
+            2.1
+          ],
+          "comparisonP": [
+            8.95,
+            9.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "trueStrip",
+            "poly": [
+              "trueStripA",
+              "trueStripB",
+              "trueStripC",
+              "trueStripD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tinyStrip",
+            "poly": [
+              "tinyStripA",
+              "tinyStripB",
+              "tinyStripC",
+              "tinyStripD"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "missing",
+            "poly": [
+              "missingA",
+              "missingB",
+              "missingC",
+              "missingD"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "h20",
+            "dim": [
+              "trueStripA",
+              "trueStripD"
+            ],
+            "tex": "20",
+            "side": "w",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "h2",
+            "dim": [
+              "tinyStripB",
+              "tinyStripC"
+            ],
+            "tex": "2",
+            "side": "e",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "w20",
+            "dim": [
+              "trueStripD",
+              "trueStripC"
+            ],
+            "tex": "346",
+            "side": "n",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "w2",
+            "dim": [
+              "missingD",
+              "missingC"
+            ],
+            "tex": "346",
+            "side": "n",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "trueArea",
+            "label": "6{,}920",
+            "at": "trueAreaP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tinyArea",
+            "label": "692",
+            "at": "tinyAreaP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "comparison",
+            "label": "\\text{Only one tenth}",
+            "at": "comparisonP",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Champ, what if the second row were just six hundred ninety-two?",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What does the zero mean?"
+            },
+            {
+              "do": "write",
+              "tex": "346\\times2=692",
+              "id": "smallProduct"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Tens row: }692",
+              "id": "wrongRow"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "That multiplies by two. But we need twenty.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tinyStrip",
+              "at": "two",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": "trueStrip",
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Exactly. Keep the same width. Two is only one tenth of twenty. Look how much of the strip is missing.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "missing",
+                "comparison"
+              ],
+              "at": "tenth"
+            },
+            {
+              "do": "highlight",
+              "target": "missing",
+              "at": "missing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The arithmetic for times two is right. Calling it the tens row is the error.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "smallProduct",
+              "at": "right",
+              "until": "Calling"
+            },
+            {
+              "do": "strike",
+              "target": "wrongRow",
+              "at": "error"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six hundred ninety-two tens means six thousand, nine hundred twenty. The zero holds the ones place.",
+          "pause": 1.27,
+          "do": [
+            {
+              "do": "write",
+              "tex": "692\\times10=6{,}920",
+              "at": "means"
+            },
+            {
+              "do": "answer",
+              "tex": "346\\times20=6{,}920",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "trueStrip",
+              "at": "tens",
+              "until": "The"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Adding the wrong rows correctly would still give the wrong product. Check what each row means before checking the sum.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Check the rows before the sum"
+            },
+            {
+              "do": "write",
+              "tex": "2{,}422+692=3{,}114"
+            },
+            {
+              "do": "text",
+              "text": "Correct addition. Wrong tens row.",
+              "at": "still"
+            },
+            {
+              "do": "highlight",
+              "target": "tinyStrip",
+              "at": "wrong",
+              "until": "Check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          11,
+          10
+        ],
+        "points": {
+          "place0P": [
+            2.4,
+            9
+          ],
+          "place1P": [
+            4.3,
+            9
+          ],
+          "place2P": [
+            6.2,
+            9
+          ],
+          "place3P": [
+            8.1,
+            9
+          ],
+          "digit0P": [
+            4.3,
+            6.8
+          ],
+          "digit1P": [
+            6.2,
+            6.8
+          ],
+          "digit2P": [
+            8.1,
+            6.8
+          ],
+          "multP": [
+            8.1,
+            5.4
+          ],
+          "timesP": [
+            2.4,
+            5.4
+          ],
+          "ruleA": [
+            1.5,
+            4.6
+          ],
+          "ruleB": [
+            9.1,
+            4.6
+          ],
+          "out6P": [
+            8.1,
+            3.6
+          ],
+          "carry3P": [
+            6.2,
+            3.6
+          ],
+          "out8P": [
+            6.2,
+            3.6
+          ],
+          "carry4P": [
+            4.3,
+            3.6
+          ],
+          "out7P": [
+            4.3,
+            3.6
+          ],
+          "out6kP": [
+            2.4,
+            3.6
+          ],
+          "multiplyP": [
+            5.25,
+            1.9
+          ],
+          "thenP": [
+            5.25,
+            0.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "place0",
+            "label": "1{,}000",
+            "at": "place0P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "place1",
+            "label": "100",
+            "at": "place1P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "place2",
+            "label": "10",
+            "at": "place2P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "place3",
+            "label": "1",
+            "at": "place3P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "digit0",
+            "label": "7",
+            "at": "digit0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "digit1",
+            "label": "5",
+            "at": "digit1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "digit2",
+            "label": "4",
+            "at": "digit2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "mult",
+            "label": "9",
+            "at": "multP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "times",
+            "label": "\\times",
+            "at": "timesP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "rule",
+            "seg": [
+              "ruleA",
+              "ruleB"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "out6",
+            "label": "6",
+            "at": "out6P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "carry3",
+            "label": "3",
+            "at": "carry3P",
+            "dir": "c",
+            "size": "s",
+            "ink": "gold",
+            "flies": true
+          },
+          {
+            "id": "out8",
+            "label": "8",
+            "at": "out8P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "carry4",
+            "label": "4",
+            "at": "carry4P",
+            "dir": "c",
+            "size": "s",
+            "ink": "gold",
+            "flies": true
+          },
+          {
+            "id": "out7",
+            "label": "7",
+            "at": "out7P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "out6k",
+            "label": "6",
+            "at": "out6kP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "multiply",
+            "label": "\\times9",
+            "at": "multiplyP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "then",
+            "label": "\\text{then add the carry}",
+            "at": "thenP",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "How do we build a row? Let's multiply seven hundred fifty-four by nine, starting at the right.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Inside a row: multiply, then add"
+            },
+            {
+              "do": "problem",
+              "text": "$754\\times9$"
+            },
+            {
+              "do": "highlight",
+              "target": "digit2",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four times nine is thirty-six. Write six ones. The other thirty is three tens.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "4\\times9=36",
+              "at": "thirty-six"
+            },
+            {
+              "do": "show",
+              "target": "out6",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "carry3",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Carry those three tens to the tens column.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "carry3P": [
+                  6.2,
+                  7.9
+                ]
+              },
+              "at": "Carry",
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "36=3\\text{ tens}+6\\text{ ones}",
+              "at": "tens"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Do I add the three to the five first, then multiply by nine?",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear",
+              "at": "first"
+            },
+            {
+              "do": "write",
+              "tex": "(5+3)\\times9=72",
+              "at": "first",
+              "id": "carryMistake"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "digit1",
+                "carry3"
+              ],
+              "at": "add",
+              "until": "then"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That would multiply the carried three tens by nine again. They already came from multiplying the ones.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "strike",
+              "target": "carryMistake",
+              "at": "again"
+            },
+            {
+              "do": "highlight",
+              "target": "carry3",
+              "at": "already"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply five tens by nine first: forty-five tens. Then add the three tens we carried. Forty-eight tens.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "5\\times9=45",
+              "at": "forty-five"
+            },
+            {
+              "do": "show",
+              "target": "multiply",
+              "at": "first"
+            },
+            {
+              "do": "write",
+              "tex": "45+3=48",
+              "at": "Forty-eight"
+            },
+            {
+              "do": "show",
+              "target": "then",
+              "at": "Then"
+            },
+            {
+              "do": "highlight",
+              "target": "carry3",
+              "at": "carried",
+              "until": "Forty-eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Write eight tens. Forty-eight tens is four hundreds and eight tens, so carry four hundreds.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "carry3"
+            },
+            {
+              "do": "move",
+              "points": {
+                "carry4P": [
+                  4.3,
+                  7.9
+                ]
+              },
+              "at": "carry",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "out8",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "carry4",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven times nine is sixty-three. Add the carried four: sixty-seven hundreds.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "7\\times9=63",
+              "at": "sixty-three"
+            },
+            {
+              "do": "write",
+              "tex": "63+4=67",
+              "at": "sixty-seven"
+            },
+            {
+              "do": "highlight",
+              "target": "carry4",
+              "at": "Add",
+              "until": "sixty-seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Write all of sixty-seven in the remaining places. Six thousand, seven hundred eighty-six.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "hide",
+              "target": "carry4"
+            },
+            {
+              "do": "show",
+              "target": [
+                "out6k",
+                "out7"
+              ],
+              "at": "Write"
+            },
+            {
+              "do": "answer",
+              "tex": "754\\times9=6{,}786",
+              "at": "Six"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Multiply first. Then add the carry. The carry has already been multiplied.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "multiply",
+              "at": "Multiply",
+              "until": "Then"
+            },
+            {
+              "do": "highlight",
+              "target": "then",
+              "at": "Then",
+              "until": "The"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "n0P": [
+            9.4,
+            8.9
+          ],
+          "n1P": [
+            7.8,
+            8.9
+          ],
+          "n2P": [
+            6.2,
+            8.9
+          ],
+          "m0P": [
+            9.4,
+            7.4
+          ],
+          "m1P": [
+            7.8,
+            7.4
+          ],
+          "timesP": [
+            3,
+            7.4
+          ],
+          "ruleTopA": [
+            2.3,
+            6.6
+          ],
+          "ruleTopB": [
+            10.2,
+            6.6
+          ],
+          "a0P": [
+            9.4,
+            5.5
+          ],
+          "a1P": [
+            7.8,
+            5.5
+          ],
+          "a2P": [
+            6.2,
+            5.5
+          ],
+          "a3P": [
+            4.6,
+            5.5
+          ],
+          "b0P": [
+            9.4,
+            3.8
+          ],
+          "b1P": [
+            7.8,
+            3.8
+          ],
+          "b2P": [
+            6.2,
+            3.8
+          ],
+          "b3P": [
+            4.6,
+            3.8
+          ],
+          "b4P": [
+            3,
+            3.8
+          ],
+          "s0P": [
+            9.4,
+            1.6
+          ],
+          "s1P": [
+            7.8,
+            1.6
+          ],
+          "s2P": [
+            6.2,
+            1.6
+          ],
+          "s3P": [
+            4.6,
+            1.6
+          ],
+          "s4P": [
+            3,
+            1.6
+          ],
+          "plusP": [
+            1.4,
+            3.8
+          ],
+          "ruleSumA": [
+            2.3,
+            2.7
+          ],
+          "ruleSumB": [
+            10.2,
+            2.7
+          ],
+          "oneNameP": [
+            1.1,
+            5.5
+          ],
+          "tenNameP": [
+            1.1,
+            3.8
+          ],
+          "c1P": [
+            7.8,
+            10
+          ],
+          "c3P": [
+            6.2,
+            10
+          ],
+          "c12P": [
+            7.8,
+            10
+          ],
+          "c2P": [
+            6.2,
+            10
+          ]
+        },
+        "parts": [
+          {
+            "id": "n0",
+            "label": "2",
+            "at": "n0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "n1",
+            "label": "4",
+            "at": "n1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "8",
+            "at": "n2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "m0",
+            "label": "9",
+            "at": "m0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "m1",
+            "label": "6",
+            "at": "m1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "times",
+            "label": "\\times",
+            "at": "timesP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ruleTop",
+            "seg": [
+              "ruleTopA",
+              "ruleTopB"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "a0",
+            "label": "8",
+            "at": "a0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "a1",
+            "label": "7",
+            "at": "a1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "a2",
+            "label": "5",
+            "at": "a2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "a3",
+            "label": "7",
+            "at": "a3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "b0",
+            "label": "0",
+            "at": "b0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "b1",
+            "label": "2",
+            "at": "b1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "b2",
+            "label": "5",
+            "at": "b2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "b3",
+            "label": "0",
+            "at": "b3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "b4",
+            "label": "5",
+            "at": "b4P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "s0",
+            "label": "8",
+            "at": "s0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "s1",
+            "label": "9",
+            "at": "s1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "s2",
+            "label": "0",
+            "at": "s2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "s3",
+            "label": "8",
+            "at": "s3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "s4",
+            "label": "5",
+            "at": "s4P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "plus",
+            "label": "+",
+            "at": "plusP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "ruleSum",
+            "seg": [
+              "ruleSumA",
+              "ruleSumB"
+            ],
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "oneName",
+            "label": "\\times 9",
+            "at": "oneNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "tenName",
+            "label": "\\times 60",
+            "at": "tenNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "c1",
+            "label": "1",
+            "at": "c1P",
+            "dir": "c",
+            "size": "s",
+            "ink": "gold"
+          },
+          {
+            "id": "c3",
+            "label": "3",
+            "at": "c3P",
+            "dir": "c",
+            "size": "s",
+            "ink": "gold"
+          },
+          {
+            "id": "c12",
+            "label": "1",
+            "at": "c12P",
+            "dir": "c",
+            "size": "s",
+            "ink": "gold"
+          },
+          {
+            "id": "c2",
+            "label": "2",
+            "at": "c2P",
+            "dir": "c",
+            "size": "s",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Let's put both rows together: eight hundred forty-two times sixty-nine.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Build the ones row, tens row, and sum"
+            },
+            {
+              "do": "problem",
+              "text": "$842\\times69$"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m0",
+                "m1"
+              ],
+              "at": "sixty-nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start with nine. Two times nine is eighteen: write eight, carry one.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "oneName",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "2\\times9=18",
+              "at": "eighteen"
+            },
+            {
+              "do": "show",
+              "target": "a0",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "c1",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four times nine, plus one, is thirty-seven: write seven, carry three.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "c1",
+              "at": "thirty-seven"
+            },
+            {
+              "do": "write",
+              "tex": "4\\times9+1=37",
+              "at": "thirty-seven"
+            },
+            {
+              "do": "show",
+              "target": "a1",
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": "c3",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight times nine, plus three, is seventy-five. The ones row is seven thousand, five hundred seventy-eight.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "c3",
+              "at": "seventy-five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a2",
+                "a3"
+              ],
+              "at": "seventy-five"
+            },
+            {
+              "do": "write",
+              "tex": "8\\times9+3=75",
+              "at": "seventy-five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a0",
+                "a1",
+                "a2",
+                "a3"
+              ],
+              "at": "ones"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start a fresh row with fresh carries. Six tens means sixty, so put a zero in the ones place.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "tenName",
+              "at": "sixty"
+            },
+            {
+              "do": "show",
+              "target": "b0",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "m1",
+              "at": "Six",
+              "until": "so"
+            },
+            {
+              "do": "clear",
+              "at": "Six"
+            },
+            {
+              "do": "text",
+              "text": "$6$ tens $=60$",
+              "at": "Six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two times six is twelve. Write two in the tens place, carry one.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2\\times6=12",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "b1",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "c12",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four times six, plus one, is twenty-five. Write five, carry two.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "c12",
+              "at": "twenty-five"
+            },
+            {
+              "do": "write",
+              "tex": "4\\times6+1=25",
+              "at": "twenty-five"
+            },
+            {
+              "do": "show",
+              "target": "b2",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "c2",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight times six, plus two, is fifty. The full tens row is fifty thousand, five hundred twenty.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "c2",
+              "at": "fifty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b3",
+                "b4"
+              ],
+              "at": "fifty"
+            },
+            {
+              "do": "write",
+              "tex": "8\\times6+2=50",
+              "at": "fifty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b0",
+                "b1",
+                "b2",
+                "b3",
+                "b4"
+              ],
+              "at": "full"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add with matching places lined up. The two rows give fifty-eight thousand, ninety-eight.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": [
+                "plus",
+                "ruleSum"
+              ],
+              "at": "Add"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s0",
+                "s1",
+                "s2",
+                "s3",
+                "s4"
+              ],
+              "at": "fifty-eight"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "oneName",
+                "tenName"
+              ],
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "7{,}578+50{,}520",
+              "at": "matching"
+            },
+            {
+              "do": "answer",
+              "tex": "58{,}098",
+              "at": "fifty-eight"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "For the three boxes, I enter the ones row, the full tens row, and their sum.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "a0",
+                "a1",
+                "a2",
+                "a3"
+              ],
+              "at": "ones",
+              "until": "full"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b0",
+                "b1",
+                "b2",
+                "b3",
+                "b4"
+              ],
+              "at": "tens",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s0",
+                "s1",
+                "s2",
+                "s3",
+                "s4"
+              ],
+              "at": "sum"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "n0P": [
+            9.4,
+            8.9
+          ],
+          "n1P": [
+            7.8,
+            8.9
+          ],
+          "n2P": [
+            6.2,
+            8.9
+          ],
+          "m0P": [
+            9.4,
+            7.4
+          ],
+          "m1P": [
+            7.8,
+            7.4
+          ],
+          "timesP": [
+            3,
+            7.4
+          ],
+          "ruleTopA": [
+            2.3,
+            6.6
+          ],
+          "ruleTopB": [
+            10.2,
+            6.6
+          ],
+          "a0P": [
+            9.4,
+            5.5
+          ],
+          "b0P": [
+            9.4,
+            3.8
+          ],
+          "b1P": [
+            7.8,
+            3.8
+          ],
+          "b2P": [
+            6.2,
+            3.8
+          ],
+          "b3P": [
+            4.6,
+            3.8
+          ],
+          "s0P": [
+            9.4,
+            1.6
+          ],
+          "s1P": [
+            7.8,
+            1.6
+          ],
+          "s2P": [
+            6.2,
+            1.6
+          ],
+          "s3P": [
+            4.6,
+            1.6
+          ],
+          "plusP": [
+            1.4,
+            3.8
+          ],
+          "ruleSumA": [
+            2.3,
+            2.7
+          ],
+          "ruleSumB": [
+            10.2,
+            2.7
+          ],
+          "oneNameP": [
+            1.1,
+            5.5
+          ],
+          "tenNameP": [
+            1.1,
+            3.8
+          ],
+          "c2P": [
+            7.8,
+            10
+          ]
+        },
+        "parts": [
+          {
+            "id": "n0",
+            "label": "8",
+            "at": "n0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "n1",
+            "label": "0",
+            "at": "n1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "n2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "m0",
+            "label": "0",
+            "at": "m0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "m1",
+            "label": "3",
+            "at": "m1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "times",
+            "label": "\\times",
+            "at": "timesP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ruleTop",
+            "seg": [
+              "ruleTopA",
+              "ruleTopB"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "a0",
+            "label": "0",
+            "at": "a0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "b0",
+            "label": "0",
+            "at": "b0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "b1",
+            "label": "4",
+            "at": "b1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "b2",
+            "label": "2",
+            "at": "b2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "b3",
+            "label": "6",
+            "at": "b3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "s0",
+            "label": "0",
+            "at": "s0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "s1",
+            "label": "4",
+            "at": "s1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "s2",
+            "label": "2",
+            "at": "s2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "s3",
+            "label": "6",
+            "at": "s3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "plus",
+            "label": "+",
+            "at": "plusP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "ruleSum",
+            "seg": [
+              "ruleSumA",
+              "ruleSumB"
+            ],
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "oneName",
+            "label": "\\times 0",
+            "at": "oneNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "tenName",
+            "label": "\\times 30",
+            "at": "tenNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "c2",
+            "label": "2",
+            "at": "c2P",
+            "dir": "c",
+            "size": "s",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A zero inside the number needs its own place: two hundred eight times thirty.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A zero keeps its place"
+            },
+            {
+              "do": "problem",
+              "text": "$208\\times30$"
+            },
+            {
+              "do": "highlight",
+              "target": "n1",
+              "at": "zero",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n0",
+                "n1",
+                "n2"
+              ],
+              "at": "two",
+              "until": "times"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The ones digit of thirty is zero, so the ones row is zero. The tens row multiplies by thirty. Start with its zero placeholder.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "b0",
+              "at": "placeholder"
+            },
+            {
+              "do": "write",
+              "tex": "208\\times0=0",
+              "at": "zero",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "m1",
+              "at": "thirty",
+              "nth": 2,
+              "until": "Start"
+            },
+            {
+              "do": "show",
+              "target": "a0",
+              "at": "zero",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "m0",
+              "at": "zero",
+              "until": "so"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight times three is twenty-four. Write four in the tens place, carry two.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "8\\times3=24",
+              "at": "twenty-four"
+            },
+            {
+              "do": "show",
+              "target": "b1",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "c2",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero times three is zero. But we must add the carried two. That makes two, written in the hundreds place.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "c2",
+              "at": "add",
+              "until": "That"
+            },
+            {
+              "do": "show",
+              "target": "b2",
+              "at": "written"
+            },
+            {
+              "do": "hide",
+              "target": "c2",
+              "at": "written"
+            },
+            {
+              "do": "write",
+              "tex": "0\\times3+2=2",
+              "at": "makes"
+            },
+            {
+              "do": "highlight",
+              "target": "n1",
+              "at": "Zero",
+              "until": "But"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two times three is six. Six in the thousands place. The full tens row is six thousand, two hundred forty.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "b3",
+              "at": "Six"
+            },
+            {
+              "do": "write",
+              "tex": "2\\times3=6",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b0",
+                "b1",
+                "b2",
+                "b3"
+              ],
+              "at": "full"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The zero ones row adds nothing. Two hundred eight times thirty equals six thousand, two hundred forty.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "plus",
+                "ruleSum"
+              ],
+              "at": "adds"
+            },
+            {
+              "do": "clear",
+              "at": "equals"
+            },
+            {
+              "do": "answer",
+              "tex": "208\\times30=6{,}240",
+              "at": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": "a0",
+              "at": "nothing",
+              "until": "Two"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "oneName",
+                "tenName"
+              ],
+              "at": "adds"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s0",
+                "s1",
+                "s2",
+                "s3"
+              ],
+              "at": "equals"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "n0P": [
+            9.4,
+            8.9
+          ],
+          "n1P": [
+            7.8,
+            8.9
+          ],
+          "n2P": [
+            6.2,
+            8.9
+          ],
+          "m0P": [
+            9.4,
+            7.4
+          ],
+          "m1P": [
+            7.8,
+            7.4
+          ],
+          "timesP": [
+            3,
+            7.4
+          ],
+          "ruleTopA": [
+            2.3,
+            6.6
+          ],
+          "ruleTopB": [
+            10.2,
+            6.6
+          ],
+          "a0P": [
+            9.4,
+            5.5
+          ],
+          "a1P": [
+            7.8,
+            5.5
+          ],
+          "a2P": [
+            6.2,
+            5.5
+          ],
+          "b0P": [
+            9.4,
+            3.8
+          ],
+          "b1P": [
+            7.8,
+            3.8
+          ],
+          "b2P": [
+            6.2,
+            3.8
+          ],
+          "b3P": [
+            4.6,
+            3.8
+          ],
+          "s0P": [
+            9.4,
+            1.6
+          ],
+          "s1P": [
+            7.8,
+            1.6
+          ],
+          "s2P": [
+            6.2,
+            1.6
+          ],
+          "s3P": [
+            4.6,
+            1.6
+          ],
+          "plusP": [
+            1.4,
+            3.8
+          ],
+          "ruleSumA": [
+            2.3,
+            2.7
+          ],
+          "ruleSumB": [
+            10.2,
+            2.7
+          ],
+          "oneNameP": [
+            1.1,
+            5.5
+          ],
+          "tenNameP": [
+            1.1,
+            3.8
+          ],
+          "c2P": [
+            7.8,
+            10
+          ]
+        },
+        "parts": [
+          {
+            "id": "n0",
+            "label": "7",
+            "at": "n0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "n1",
+            "label": "8",
+            "at": "n1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "n2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "m0",
+            "label": "3",
+            "at": "m0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "m1",
+            "label": "1",
+            "at": "m1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "times",
+            "label": "\\times",
+            "at": "timesP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ruleTop",
+            "seg": [
+              "ruleTopA",
+              "ruleTopB"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "a0",
+            "label": "1",
+            "at": "a0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "a1",
+            "label": "6",
+            "at": "a1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "a2",
+            "label": "8",
+            "at": "a2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "b0",
+            "label": "0",
+            "at": "b0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "b1",
+            "label": "7",
+            "at": "b1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "b2",
+            "label": "8",
+            "at": "b2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "b3",
+            "label": "2",
+            "at": "b3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "s0",
+            "label": "1",
+            "at": "s0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "s1",
+            "label": "3",
+            "at": "s1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "s2",
+            "label": "7",
+            "at": "s2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "s3",
+            "label": "3",
+            "at": "s3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "plus",
+            "label": "+",
+            "at": "plusP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "ruleSum",
+            "seg": [
+              "ruleSumA",
+              "ruleSumB"
+            ],
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "oneName",
+            "label": "\\times 3",
+            "at": "oneNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "tenName",
+            "label": "\\times 10",
+            "at": "tenNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "c2",
+            "label": "2",
+            "at": "c2P",
+            "dir": "c",
+            "size": "s",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Your turn, Champ. Two hundred eighty-seven times thirteen. What are the two rows?",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "You lead: two rows and a check"
+            },
+            {
+              "do": "problem",
+              "text": "$287\\times13$"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Thirteen is three plus ten. I start with times three.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "13=3+10"
+            },
+            {
+              "do": "show",
+              "target": "oneName",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Seven times three is twenty-one: write one, carry two. Eight times three, plus two, is twenty-six: write six, carry two.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "7\\times3=21",
+              "at": "twenty-one"
+            },
+            {
+              "do": "write",
+              "tex": "8\\times3+2=26",
+              "at": "twenty-six"
+            },
+            {
+              "do": "move",
+              "points": {
+                "c2P": [
+                  6.2,
+                  10
+                ]
+              },
+              "at": "carry",
+              "nth": 2,
+              "dur": 0.7
+            },
+            {
+              "do": "show",
+              "target": "a0",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "c2",
+              "at": "carry"
+            },
+            {
+              "do": "show",
+              "target": "a1",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Two times three, plus two, is eight. My ones row is eight hundred sixty-one.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "c2",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "a2",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "2\\times3+2=8",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "For the tens row, I multiply by ten. Two thousand, eight hundred seventy. The zero holds the ones place.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "b0",
+                "b1",
+                "b2",
+                "b3",
+                "tenName"
+              ],
+              "at": "thousand"
+            },
+            {
+              "do": "clear",
+              "at": "ten"
+            },
+            {
+              "do": "write",
+              "tex": "287\\times10=2{,}870",
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "b0",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Add the two rows. Three thousand, seven hundred thirty-one.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "plus",
+                "ruleSum"
+              ],
+              "at": "Add"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s0",
+                "s1",
+                "s2",
+                "s3"
+              ],
+              "at": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "861+2{,}870=3{,}731",
+              "at": "Three"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "oneName",
+                "tenName"
+              ],
+              "at": "Add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Estimate: round two hundred eighty-seven up to three hundred. Three hundred times thirteen is three thousand, nine hundred.",
+          "pause": 0.9,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Estimate to check the size"
+            },
+            {
+              "do": "write",
+              "tex": "287<300",
+              "at": "round",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "300\\times13",
+              "at": "times",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "300\\times13=3{,}900",
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Three thousand, seven hundred thirty-one is a little less than three thousand, nine hundred. Just as expected.",
+          "pause": 0.55,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "287<300",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "3{,}731<3{,}900",
+              "at": "less"
+            },
+            {
+              "do": "text",
+              "text": "$287<300$: a smaller product.",
+              "at": "Just"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          10
+        ],
+        "points": {
+          "oneStripA": [
+            0.8,
+            6.1
+          ],
+          "oneStripB": [
+            5.3,
+            6.1
+          ],
+          "oneStripC": [
+            5.3,
+            7.5
+          ],
+          "oneStripD": [
+            0.8,
+            7.5
+          ],
+          "tenStripA": [
+            0.8,
+            2.1
+          ],
+          "tenStripB": [
+            5.3,
+            2.1
+          ],
+          "tenStripC": [
+            5.3,
+            6.1
+          ],
+          "tenStripD": [
+            0.8,
+            6.1
+          ],
+          "l7P": [
+            0.2,
+            6.8
+          ],
+          "l20P": [
+            0.2,
+            4.1
+          ],
+          "wP": [
+            3.05,
+            8.2
+          ],
+          "aP": [
+            3.05,
+            6.8
+          ],
+          "bP": [
+            3.05,
+            4.1
+          ],
+          "nP": [
+            9.3,
+            8.2
+          ],
+          "mP": [
+            8.95,
+            7
+          ],
+          "rA": [
+            7,
+            6.3
+          ],
+          "rB": [
+            11.3,
+            6.3
+          ],
+          "raP": [
+            9.3,
+            5.5
+          ],
+          "rbP": [
+            9.3,
+            4.1
+          ],
+          "plusP": [
+            6.9,
+            4.1
+          ],
+          "r2A": [
+            7,
+            3.2
+          ],
+          "r2B": [
+            11.3,
+            3.2
+          ],
+          "totalP": [
+            9.3,
+            2.2
+          ],
+          "n0P": [
+            9.0,
+            8.2
+          ],
+          "n1P": [
+            9.85,
+            8.2
+          ],
+          "n2P": [
+            10.7,
+            8.2
+          ],
+          "m0P": [
+            9.85,
+            7
+          ],
+          "m1P": [
+            10.7,
+            7
+          ],
+          "ra0P": [
+            8.149999999999999,
+            5.5
+          ],
+          "ra1P": [
+            9.0,
+            5.5
+          ],
+          "ra2P": [
+            9.85,
+            5.5
+          ],
+          "ra3P": [
+            10.7,
+            5.5
+          ],
+          "rb0P": [
+            8.149999999999999,
+            4.1
+          ],
+          "rb1P": [
+            9.0,
+            4.1
+          ],
+          "rb2P": [
+            9.85,
+            4.1
+          ],
+          "rb3P": [
+            10.7,
+            4.1
+          ],
+          "total0P": [
+            8.149999999999999,
+            2.2
+          ],
+          "total1P": [
+            9.0,
+            2.2
+          ],
+          "total2P": [
+            9.85,
+            2.2
+          ],
+          "total3P": [
+            10.7,
+            2.2
+          ],
+          "timesP": [
+            7.7,
+            7
+          ]
+        },
+        "parts": [
+          {
+            "id": "oneStrip",
+            "poly": [
+              "oneStripA",
+              "oneStripB",
+              "oneStripC",
+              "oneStripD"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tenStrip",
+            "poly": [
+              "tenStripA",
+              "tenStripB",
+              "tenStripC",
+              "tenStripD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "l7",
+            "label": "7",
+            "at": "l7P",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "l20",
+            "label": "20",
+            "at": "l20P",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "w",
+            "label": "346",
+            "at": "wP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "a",
+            "label": "2{,}422",
+            "at": "aP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "b",
+            "label": "6{,}920",
+            "at": "bP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "r",
+            "seg": [
+              "rA",
+              "rB"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "plus",
+            "label": "+",
+            "at": "plusP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "r2",
+            "seg": [
+              "r2A",
+              "r2B"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "n0",
+            "label": "3",
+            "at": "n0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true,
+            "group": "n"
+          },
+          {
+            "id": "n1",
+            "label": "4",
+            "at": "n1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true,
+            "group": "n"
+          },
+          {
+            "id": "n2",
+            "label": "6",
+            "at": "n2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true,
+            "group": "n"
+          },
+          {
+            "id": "m0",
+            "label": "2",
+            "at": "m0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true,
+            "group": "m"
+          },
+          {
+            "id": "m1",
+            "label": "7",
+            "at": "m1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true,
+            "group": "m"
+          },
+          {
+            "id": "ra0",
+            "label": "2",
+            "at": "ra0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true,
+            "group": "ra"
+          },
+          {
+            "id": "ra1",
+            "label": "4",
+            "at": "ra1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true,
+            "group": "ra"
+          },
+          {
+            "id": "ra2",
+            "label": "2",
+            "at": "ra2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true,
+            "group": "ra"
+          },
+          {
+            "id": "ra3",
+            "label": "2",
+            "at": "ra3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true,
+            "group": "ra"
+          },
+          {
+            "id": "rb0",
+            "label": "6",
+            "at": "rb0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true,
+            "group": "rb"
+          },
+          {
+            "id": "rb1",
+            "label": "9",
+            "at": "rb1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true,
+            "group": "rb"
+          },
+          {
+            "id": "rb2",
+            "label": "2",
+            "at": "rb2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true,
+            "group": "rb"
+          },
+          {
+            "id": "rb3",
+            "label": "0",
+            "at": "rb3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true,
+            "group": "rb"
+          },
+          {
+            "id": "total0",
+            "label": "9",
+            "at": "total0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true,
+            "group": "total"
+          },
+          {
+            "id": "total1",
+            "label": "3",
+            "at": "total1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true,
+            "group": "total"
+          },
+          {
+            "id": "total2",
+            "label": "4",
+            "at": "total2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true,
+            "group": "total"
+          },
+          {
+            "id": "total3",
+            "label": "2",
+            "at": "total3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true,
+            "group": "total"
+          },
+          {
+            "id": "times",
+            "label": "\\times",
+            "at": "timesP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The rectangle and the algorithm tell the same story. Each row measures one strip; adding the rows gives the whole area.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Two strips. Two partial products."
+            },
+            {
+              "do": "write",
+              "tex": "27=7+20",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "oneStrip",
+                "ra"
+              ],
+              "at": "one",
+              "until": "adding"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "oneStrip",
+                "tenStrip",
+                "ra",
+                "rb"
+              ],
+              "at": "adding",
+              "until": "whole"
+            },
+            {
+              "do": "answer",
+              "tex": "346\\times27=9{,}342",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "And inside each row, multiply the digit, then add the carry.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "text",
+              "text": "Multiply first. Then add the carry."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A row for the ones, a row for the tens, and the tens row always ends in zero.",
+          "pause": 1.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "oneStrip",
+                "ra"
+              ],
+              "at": "ones",
+              "until": "tens"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tenStrip",
+                "rb"
+              ],
+              "at": "tens",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "rb3",
+              "at": "zero"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

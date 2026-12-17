@@ -11,6 +11,9 @@ import {
   visitorKey,
   setAnalyticsSession,
   captureAnalyticsTracker,
+  trackClientError,
+  countExternalRuntimeError,
+  initializeAnalyticsContext,
 } from "../analytics";
 import { eventBatchSchema } from "../../../analytics/events";
 
@@ -59,12 +62,41 @@ test("buffers events and sends one valid acknowledged batch", async () => {
   ]);
 });
 
+test("a browser our checks drive is sent as automated even with navigator.webdriver false", async () => {
+  track("try_click");
+  flush();
+  // jsdom's navigator is not driven: a visitor's.
+  expect((await sentBatches())[0].traffic).toBe("external");
+  resetAnalyticsForTests();
+  beacon.mockClear();
+  // As scripts/lib/driven-browser.ts sets it before any page runs.
+  localStorage.setItem("amp.analytics.traffic", "automated");
+  track("try_click");
+  flush();
+  expect((await sentBatches())[0].traffic).toBe("automated");
+});
+
 test("does not send a stored trial credential with diagnostics", async () => {
   localStorage.setItem("amp.trial", "a".repeat(43));
   track("map_view");
   flush();
   const [batch] = await sentBatches();
   expect(batch.trial).toBeUndefined();
+});
+
+test("accepts the one-product journey events and drops a bad starter answer", async () => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  track("starter_choice", { answer: "parent" });
+  track("allowance_pause_view", { for: "adult" });
+  track("continue_click");
+  track("starter_choice", { answer: "friend" } as never);
+  flush();
+  const [batch] = await sentBatches();
+  expect(batch.events.map((e) => [e.event, e.props])).toEqual([
+    ["starter_choice", { answer: "parent" }],
+    ["allowance_pause_view", { for: "adult" }],
+    ["continue_click", {}],
+  ]);
 });
 
 test("drops invalid props instead of throwing into the UI", () => {
@@ -87,6 +119,84 @@ test("uses acknowledged keepalive delivery", async () => {
     "/api/v1/events",
     expect.objectContaining({ keepalive: true, method: "POST" }),
   );
+});
+
+test("a webview that refuses keepalive still receives every batch", async () => {
+  const fetchMock = vi.fn((_url: string, init: RequestInit) => {
+    if (init.keepalive) throw new TypeError("keepalive is not supported");
+    return Promise.resolve(new Response(null, { status: 202 }));
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  track("plan_view");
+  expect(() => flush()).not.toThrow();
+  await settle();
+  track("try_click");
+  expect(() => flush(true)).not.toThrow();
+  await settle();
+  const sent = fetchMock.mock.calls
+    .filter(([, init]) => !init.keepalive)
+    .flatMap(
+      ([, init]) =>
+        eventBatchSchema.parse(JSON.parse(init.body as string)).events,
+    )
+    .map((e) => e.event);
+  expect(sent).toEqual(["plan_view", "try_click"]);
+});
+
+test("records the first three of each error, tagged with the browser", async () => {
+  vi.stubGlobal("navigator", {
+    ...navigator,
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 355.0.0.29.82",
+  });
+  const error = {
+    kind: "error",
+    source: "app",
+    asset: "index-ABCdef12.js",
+    line: 1,
+    column: 2,
+    screen: "pitch",
+  } as const;
+  for (let i = 0; i < 42; i++) trackClientError(error);
+  trackClientError({ ...error, column: 3 });
+  trackClientError({ kind: "error", source: "external", screen: "pitch" });
+  flush();
+  const errors = (await sentBatches())
+    .flatMap((b) => b.events)
+    .filter((e) => e.event === "client_error")
+    .map((e) => e.props as Record<string, unknown>);
+  expect(errors.map((e) => [e.source, e.column])).toEqual([
+    ["app", 2],
+    ["app", 2],
+    ["app", 2],
+    ["app", 3],
+    ["external", undefined],
+  ]);
+  expect(new Set(errors.map((e) => e.browser))).toEqual(
+    new Set(["inapp-instagram"]),
+  );
+  // A new page load starts counting again.
+  resetAnalyticsForTests();
+  trackClientError(error);
+  flush();
+  expect((await sentBatches()).at(-1)!.events.map((e) => e.event)).toEqual([
+    "client_error",
+  ]);
+});
+
+test("the landing names the browser; the first-touch context shared with corpora.inc does not", async () => {
+  vi.stubGlobal("navigator", {
+    ...navigator,
+    userAgent:
+      "Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0 Mobile Safari/537.36 trill_370404 BytedanceWebview/d8a21c6",
+  });
+  expect(landingProps().browser).toBe("inapp-tiktok");
+  initializeAnalyticsContext();
+  track("landing_view", landingProps());
+  flush();
+  const [batch] = await sentBatches();
+  expect(batch.context).not.toHaveProperty("browser");
+  expect(batch.events[0].props).toMatchObject({ browser: "inapp-tiktok" });
 });
 
 test("sends a full batch without waiting", () => {
@@ -123,16 +233,42 @@ test("reduces the landing context to categories", () => {
   expect(referrerCategory("https://t.co/abc", "amp.example")).toBe("social");
 });
 
+test.each([
+  "programs-search",
+  "free-search",
+  "research-search",
+  "parents-video",
+  "parents-social",
+  "world-search",
+  "growth-pmax",
+])("an ad's arrival keeps its %s campaign for the scorecard", (campaign) => {
+  // The app's own entry (home, /pathways) keeps any well-formed label; the
+  // scorecard files the browser under `ad:<campaign>`.
+  expect(
+    landingProps(
+      {
+        search: `?utm_campaign=${campaign}&utm_source=google&utm_medium=cpc`,
+        hostname: "amp.corpora.inc",
+      },
+      "https://www.google.com/",
+    ),
+  ).toMatchObject({
+    utmCampaign: campaign,
+    utmSource: "google",
+    utmMedium: "cpc",
+  });
+});
+
 test("privacy opt-out suppresses session storage and payment attribution headers", () => {
-  Object.defineProperty(navigator, "doNotTrack", {
-    value: "1",
+  Object.defineProperty(navigator, "globalPrivacyControl", {
+    value: true,
     configurable: true,
   });
   trackSessionStart();
   expect(analyticsVisitorHeaders()).toEqual({});
   expect(localStorage.getItem(visitorKey)).toBeNull();
   expect(beacon).not.toHaveBeenCalled();
-  Object.defineProperty(navigator, "doNotTrack", {
+  Object.defineProperty(navigator, "globalPrivacyControl", {
     value: undefined,
     configurable: true,
   });
@@ -209,4 +345,16 @@ test("unload dispatches new events even while a prior request is pending", async
   ).toBe(true);
   complete(new Response(null, { status: 202 }));
   await settle();
+});
+
+test("injected runtime noise is aggregated separately and flushed on unload", async () => {
+  for (let i = 0; i < 60; i++) countExternalRuntimeError();
+  flush(true);
+  const events = (await sentBatches()).flatMap((b) => b.events);
+  expect(events.filter((e) => e.event === "client_error")).toEqual([]);
+  expect(
+    events
+      .filter((e) => e.event === "external_runtime_error")
+      .map((e) => e.props),
+  ).toEqual([expect.objectContaining({ count: 60 })]);
 });

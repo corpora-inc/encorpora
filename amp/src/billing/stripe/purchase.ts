@@ -1,4 +1,5 @@
-import { learningConsentActive } from "../../server/account-access.js";
+import { accessGrantsFor, grantReserved } from "../../account/adult-access.js";
+import { purchaseConsentSatisfied } from "../../server/account-access.js";
 import { createHash } from "node:crypto";
 import {
   BillingError,
@@ -86,22 +87,18 @@ async function learnerPurchaseStatus(
   async function snapshot() {
     return repository.transaction(accountId, async (client) => {
       const learner = await client.query(
-        "SELECT deleted_at FROM amp_learners WHERE id=$1 AND account_id=$2",
+        // A practice profile is never a purchase's learner (docs/families.md).
+        "SELECT deleted_at FROM amp_learners l WHERE id=$1 AND account_id=$2 AND NOT COALESCE((to_jsonb(l)->>'simulation')::boolean,false)",
         [learnerId, accountId],
       );
       if (!learner.rowCount) throw new BillingError("learner_not_found", 404);
-      const grants = await client.query(
-        "SELECT starts_at,ends_at FROM amp_grants WHERE learner_id=$1 AND status='active' AND ends_at>now() ORDER BY starts_at LIMIT 1",
-        [learnerId],
-      );
+      const access = await accessGrantsFor(client, [learnerId]);
+      const grant = access.grants.find((g) => grantReserved(g, access.now));
       const checkout = await client.query(
         "SELECT id,session_id,subscription_id,created_at,billing_interval,price_tier FROM amp_stripe_checkouts WHERE namespace=$1 AND (learner_id=$2 OR to_jsonb(amp_stripe_checkouts)->>'assigned_learner_id'=$2) AND account_id=$3 AND NOT closed LIMIT 1",
         [repository.namespace, learnerId, accountId],
       );
-      const consent = await client.query(
-        "SELECT 1 FROM amp_parent_consents WHERE account_id=$1 AND policy_version=$2 AND withdrawn_at IS NULL",
-        [accountId, repository.config.consentPolicyVersion],
-      );
+
       // The price this learner's checkout sells: its own while one is open,
       // else the one a new checkout would sell (the same for both plans).
       const tier: PriceTier =
@@ -115,12 +112,11 @@ async function learnerPurchaseStatus(
         ));
       return {
         deleted: !!learner.rows[0].deleted_at,
-        grant: grants.rows[0],
+        grant,
         checkout: checkout.rows[0],
         tier,
-        consent:
-          !!consent.rowCount &&
-          (await learningConsentActive(client, accountId)),
+        // A learner is bought for on the basis they already learn on.
+        consent: await purchaseConsentSatisfied(client, accountId, learnerId),
       };
     });
   }

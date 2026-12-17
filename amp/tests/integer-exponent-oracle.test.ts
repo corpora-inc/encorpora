@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { generateProblem } from "../src/math/engine.js";
+import { generateBeforeClauses as generateProblem } from "./helpers/before-clause-variants";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const families = [

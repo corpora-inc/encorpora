@@ -29,6 +29,11 @@ import {
   type OpenerSlots,
 } from "../learning/placement";
 import type { PracticeSkip } from "../learning/skip";
+import {
+  coverageArea,
+  gradeCoverage,
+  type Coverage,
+} from "../learning/coverage";
 
 export type PracticeReason =
   "review" | "revisit" | "prerequisite" | "frontier" | "explore";
@@ -134,6 +139,13 @@ export function planMixedPractice(options: {
   /** Templates printed in today's workbooks (workbook/results.ts): held
    * back so the app does not repeat the paper, unless nothing else is left. */
   reservedTemplateIds?: ReadonlySet<string>;
+  /** The pool is someone's own choice (a skill held, a course of study such
+   * as SAT practice): coverage of the grade does not hold it back. */
+  chosen?: boolean;
+  /** Everything this client can be sent, when `templates` is a narrower pool
+   * (one area after a skip): coverage sets its bar by what can be asked.
+   * Absent, `templates`. */
+  catalog?: readonly TemplateMetadata[];
 }): PracticeChoice[] {
   const { skills, evidence, seed } = options;
   const reserved = options.reservedTemplateIds;
@@ -187,24 +199,98 @@ export function planMixedPractice(options: {
       Math.max(strandCeiling.get(strand) ?? grade, grade),
     );
   }
+  // A learner who starts from their grade climbs by coverage: practice stays
+  // at the grade until its skills are broadly earned, then reaches one grade
+  // further at a time (learning/coverage.ts). It only lowers the ceiling the
+  // answers allow. A guessed start keeps the faster climb.
+  const coverage = options.chosen
+    ? null
+    : workingCoverage({
+        frontier,
+        skills,
+        askable: new Set(
+          (options.catalog ?? options.templates).map(
+            (template) => template.skillId,
+          ),
+        ),
+        evidence,
+        policy,
+      });
   let purpose: "working" | "foundation" | "probe" = "working";
+  // A warm start (`policy.warmup`): the learner's first answers aim below
+  // the estimate, so they open on work they very likely know, then climb.
+  const { warmup } = policy;
+  const answeredSoFar = frontier.overall.answered;
+  let warm = false;
+  // After a miss in the warm-up, the next warm problem comes from clearly
+  // lower: at least `missStep` below the easiest problem missed so far.
+  const warmCap = (() => {
+    if (answeredSoFar <= 0 || answeredSoFar >= warmup.answers) return Infinity;
+    const gradeOf = new Map(
+      (options.catalog ?? options.templates).map((template) => [
+        template.id,
+        templateGrade(template, nodes),
+      ]),
+    );
+    const missed = attempts
+      .slice(-answeredSoFar)
+      .filter((attempt) => !attempt.correct || attempt.assisted)
+      .map((attempt) => gradeOf.get(attempt.templateId))
+      .filter((grade): grade is number => grade !== undefined);
+    return missed.length ? Math.min(...missed) - warmup.missStep : Infinity;
+  })();
+  const warmLevel = (estimate: { level: number; sd: number }) =>
+    Math.min(
+      estimate.level +
+        warmup.levelOffset +
+        warmup.uncertaintyWeight * estimate.sd,
+      warmCap,
+    );
+  // An area with no answers of its own starts from the learner's foundation
+  // (`Frontier.confirmation`), the start before anything is shown.
+  const foundationOf = (strand: string) =>
+    frontier.confirmation?.[strand]?.foundationLevel ??
+    frontier.foundationLevel ??
+    frontier.expected;
   const targetOf = (strand: string) => {
     const estimate = strandEstimate(frontier, strand);
-    let level =
-      estimate.level +
-      policy.target.levelOffset +
-      policy.target.uncertaintyWeight * estimate.sd;
+    let level = warm
+      ? warmLevel(estimate)
+      : estimate.level +
+        policy.target.levelOffset +
+        policy.target.uncertaintyWeight * estimate.sd;
     if (frontier.confirmation) {
       const confirmed = frontier.confirmation[strand];
       const working = Math.min(
         level,
         confirmed?.level ?? frontier.unconfirmedCeiling ?? frontier.expected,
+        coverage?.ceiling ?? Infinity,
       );
+      // A probe reaches past the ceiling toward the estimate. While still
+      // climbing it asks where the learner may be, at the upper edge of the
+      // likely range.
       level =
         purpose === "probe"
-          ? Math.min(level, working + policy.challenge.probeRise)
+          ? Math.min(
+              frontier.climbing
+                ? Math.max(
+                    level,
+                    estimate.level +
+                      policy.challenge.probeUncertainty * estimate.sd,
+                  )
+                : level,
+              // Under coverage a stretch never reaches further than it
+              // would without.
+              working +
+                (coverage
+                  ? Math.min(
+                      policy.coverage.probeRise,
+                      policy.challenge.probeRise,
+                    )
+                  : policy.challenge.probeRise),
+            )
           : purpose === "foundation" && !confirmed?.foundationConfirmed
-            ? Math.min(working, confirmed?.foundationLevel ?? frontier.expected)
+            ? Math.min(working, foundationOf(strand))
             : working;
     }
     if (!policy.target.clampToAvailable) return level;
@@ -339,11 +425,17 @@ export function planMixedPractice(options: {
       lastSkip >= 0 && history.length - lastSkip <= variety.skipEaseProblems;
     const ease = recoveringFromSkip ? variety.skipEase : 0;
     const position = openingPosition + slot;
-    purpose =
-      position % policy.challenge.foundationEvery === 0
+    warm = answeredSoFar + slot < warmup.answers;
+    // While still climbing, every other problem probes and foundation checks
+    // wait: a wrong start costs a few problems. Once placed, a foundation
+    // check and a probe each take one problem in four.
+    const { foundationEvery, probeEvery, climbProbeEvery } = policy.challenge;
+    const probeCadence = frontier.climbing ? climbProbeEvery : probeEvery;
+    purpose = warm
+      ? "working"
+      : !frontier.climbing && position % foundationEvery === 0
         ? "foundation"
-        : position % policy.challenge.probeEvery ===
-              Math.floor(policy.challenge.probeEvery / 2) &&
+        : position % probeCadence === Math.floor(probeCadence / 2) &&
             latest?.correct &&
             !latest.assisted &&
             !recoveringFromSkip
@@ -355,7 +447,13 @@ export function planMixedPractice(options: {
       recoveringFromSkip
         ? []
         : openerCandidates({
-            expectedGrade: frontier.expected,
+            // A warm start opens on the scripted items of its lower band.
+            expectedGrade: warm
+              ? Math.min(
+                  frontier.expected,
+                  warmLevel(frontier.adaptive ?? frontier.overall),
+                )
+              : frontier.expected,
             position: openingPosition + slot,
             learnerKey: options.learnerKey ?? seed,
             slots: policy.placement.scriptedOpeners ? options.openers : [],
@@ -370,6 +468,7 @@ export function planMixedPractice(options: {
               gradeOfTemplate.get(template.id)!,
               targetOf(strandOf(template.skillId)),
             )) &&
+          (!warm || gradeOfTemplate.get(template.id)! <= warmCap) &&
           !attemptedTemplates.has(template.id) &&
           (!variety.excludeSkipped || !skippedTemplates.has(template.id)) &&
           !chosen.some((entry) => entry.template.id === template.id),
@@ -533,14 +632,28 @@ export function planMixedPractice(options: {
       );
     }
     if (!ceilinged.length) break;
+    // After a warm-up miss nothing at or near the missed grade returns
+    // within the warm-up: only work at least `missStep` below it, else the
+    // easiest there is.
+    if (warm && Number.isFinite(warmCap)) {
+      const below = ceilinged.filter(
+        (entry) => gradeOfTemplate.get(entry.template.id)! <= warmCap,
+      );
+      const easiest = Math.min(
+        ...candidates.map((entry) => gradeOfTemplate.get(entry.template.id)!),
+      );
+      ceilinged = below.length
+        ? below
+        : candidates.filter(
+            (entry) => gradeOfTemplate.get(entry.template.id)! <= easiest,
+          );
+    }
     if (purpose === "foundation" && frontier.confirmation) {
       const foundations = ceilinged.filter(
         (entry) =>
           !frontier.confirmation![entry.strand]?.foundationConfirmed &&
           gradeOfTemplate.get(entry.template.id)! <=
-            (frontier.confirmation![entry.strand]?.foundationLevel ??
-              frontier.expected) +
-              policy.challenge.workingReach,
+            foundationOf(entry.strand) + policy.challenge.workingReach,
       );
       // Reserve the purpose before support ranking; a due advanced review in
       // a confirmed strand cannot starve unconfirmed foundations elsewhere.
@@ -590,6 +703,41 @@ export function planMixedPractice(options: {
   return chosen;
 }
 
+/** The coverage ceiling for a learner who starts from their grade
+ * (`Frontier.gradeStart`), from the same per-skill evidence the planner
+ * reads; null for a guessed start or a policy without coverage. */
+export function workingCoverage(options: {
+  frontier: Frontier;
+  /** The whole catalog, whatever pool is being planned from. */
+  skills: readonly Pick<SkillNode, "id" | "strand" | "gradeBand">[];
+  /** The skills this learner's client can be sent; absent, all of them. */
+  askable?: ReadonlySet<string>;
+  evidence: readonly { skillId: string; independentCorrect?: number }[];
+  policy?: PracticePolicy;
+}): Coverage | null {
+  const policy = options.policy ?? DEFAULT_PRACTICE_POLICY;
+  const { frontier } = options;
+  if (
+    !policy.coverage.enabled ||
+    !frontier.gradeStart ||
+    !frontier.confirmation
+  )
+    return null;
+  return gradeCoverage({
+    start: frontier.expected,
+    skills: options.skills
+      .filter((skill) => skill.gradeBand !== undefined)
+      .map((skill) => ({
+        id: skill.id,
+        grade: gradeNumber[skill.gradeBand!],
+        area: coverageArea(skill),
+      })),
+    askable: options.askable,
+    evidence: options.evidence,
+    rules: policy.coverage,
+  });
+}
+
 export function templateGrade(
   template: TemplateMetadata,
   nodes: ReadonlyMap<string, { gradeBand?: GradeBand }>,
@@ -599,6 +747,25 @@ export function templateGrade(
   if (!Number.isFinite(offset) || Math.abs(offset) > 1)
     throw new Error("Invalid template difficulty offset");
   return (band ? gradeNumber[band] : coarse[template.gradeBand]) + offset;
+}
+/** How hard a skill is on the engine's own scale: the mean grade of its
+ * problem types as the frontier reads them (`templateGrade`: the skill's
+ * grade plus each type's editorial difficulty offset), or its grade with no
+ * problem type yet. Orders a grade's skills (curriculum/areas.ts
+ * `easiestFirst`); never a level or a learner estimate. */
+export function skillDifficulty(
+  skillId: string,
+  templates: readonly TemplateMetadata[],
+  nodes: ReadonlyMap<string, { gradeBand?: GradeBand }>,
+): number | undefined {
+  const own = templates.filter((template) => template.skillId === skillId);
+  if (own.length)
+    return (
+      own.reduce((sum, template) => sum + templateGrade(template, nodes), 0) /
+      own.length
+    );
+  const band = nodes.get(skillId)?.gradeBand;
+  return band === undefined ? undefined : gradeNumber[band];
 }
 const coarse: Record<TemplateMetadata["gradeBand"], number> = {
   "K–2": 1,

@@ -24,5 +24,4 @@ export const radicalFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: `rational-exponents.${suffix}`,
   extent: "partial",
-  rationale: `${scope} Four canonical exact choices assess recognition of equivalent expressions; estimation and elimination can also distinguish choices. Written production, variable domains, higher roots, rational powers and binomial denominators require separate assessment.`,
 }));

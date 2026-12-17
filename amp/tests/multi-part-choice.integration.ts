@@ -6,10 +6,10 @@ import { assertTestDatabaseTarget } from "../scripts/test-database-preflight";
 import { migrate } from "../scripts/migrate";
 import { buildApp } from "../src/server/app";
 import { PostgresRepository } from "../src/server/repository";
-import { generateProblem } from "../src/math/engine";
 import { chooseOption, multiPartMarks } from "../src/math/multi-part-choice";
 import type { PublicProblem } from "../src/math/contracts";
 import { answerText } from "../src/math/selection-response";
+import { storedProblem } from "./helpers/served-problem";
 
 const url = process.env.AMP_TEST_DATABASE_URL;
 assertTestDatabaseTarget(url);
@@ -45,15 +45,10 @@ test(
     try {
       await admin.query(`CREATE SCHEMA ${schema}`);
       await migrate(scoped.href);
-      const created = await app.inject({
-        method: "POST",
-        url: "/api/v1/trials",
-        payload: { birthYear: 2012 },
-      });
-      assert.equal(created.statusCode, 201, created.body);
-      const learnerId = created.json().learnerId as string;
+      const created = await repository.createTrial(2012);
+      const learnerId = created.learnerId;
       const base = `/api/v1/learners/${learnerId}`;
-      const headers = { authorization: `Trial ${created.json().token}` };
+      const headers = { authorization: `Trial ${created.token}` };
       const count = async (table: string) =>
         Number(
           (
@@ -111,7 +106,7 @@ test(
         for (const secret of ["answer", "explanation", "choiceFeedback"])
           assert.equal(secret in p, false, secret);
         assert.equal(p.response.kind, "multi-part-choice");
-        const secret = generateProblem(p.templateId, p.seed);
+        const secret = await storedProblem(repository.pool, p.id);
         assert.equal(JSON.stringify(r.json()).includes(secret.answer), false);
         return p;
       };
@@ -130,7 +125,7 @@ test(
       // An inline sentence: one wrong blank is graded wrong, not rejected,
       // and the attempt records which blanks were right.
       const sentence = await serve("inline-linear-features");
-      const sentenceKey = generateProblem(sentence.templateId, sentence.seed);
+      const sentenceKey = await storedProblem(repository.pool, sentence.id);
       if (sentence.response.kind !== "multi-part-choice")
         throw new Error("Expected a multi-part choice");
       const marks = multiPartMarks(
@@ -222,7 +217,7 @@ test(
         "label-expression-parts",
       ]) {
         const p = await serve(templateId);
-        const key = generateProblem(p.templateId, p.seed);
+        const key = await storedProblem(repository.pool, p.id);
         const right = await send({
           problemId: p.id,
           requestId: randomUUID(),
@@ -269,7 +264,7 @@ test(
         payload: { problemId: pending.id },
       });
       assert.equal(lesson.statusCode, 200, lesson.body);
-      const own = generateProblem(pending.templateId, pending.seed);
+      const own = await storedProblem(repository.pool, pending.id);
       assert.notEqual(
         lesson.json().lesson.example.answer,
         answerText(pending.response, own.answer),

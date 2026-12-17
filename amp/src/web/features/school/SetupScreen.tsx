@@ -1,5 +1,7 @@
+import { reportError } from "../../lib/report-error";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, Navigate, useNavigate, useSearch } from "@tanstack/react-router";
+import { Authorization } from "./pilots/Authorization";
+import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
   AGREEMENT_VERSION,
@@ -19,8 +21,9 @@ import type {
   ExperiencePreset,
   SetupState,
 } from "../../../schools/setup-contracts";
-import { AppError } from "../../lib/AppError";
 import { Button } from "../../ui/Button";
+import { FlowSteps } from "../../ui/FlowSteps";
+import { Page } from "../../ui/Page";
 import { DatePicker } from "../../ui/DatePicker";
 import { Segmented } from "../../ui/Segmented";
 import { Select } from "../../ui/Select";
@@ -28,20 +31,22 @@ import { Sheet } from "../../ui/Sheet";
 import { TextArea, TextField } from "../../ui/TextField";
 import { Toast } from "../../ui/Toast";
 import { useLoggedError } from "../../feedback";
-import { meOptions } from "../../lib/query";
-import { PlaceSwitcher, placeEntries } from "../navigation/PlaceSwitcher";
-import {
-  currentSession,
-  orgsOptions,
-  refreshSchool,
-  school,
-  setupOptions,
-} from "./api";
+import { currentSession, refreshSchool, school, setupOptions } from "./api";
 import { GradePicker } from "./parts";
-import { classPath, orgPath, setupSteps, type SetupStep } from "./paths";
-import { Brand } from "./SchoolFrame";
+import {
+  classPath,
+  orgPath,
+  setupPath,
+  setupSteps,
+  type SetupStep,
+} from "./paths";
 import { YearRibbon } from "./YearRibbon";
+// The dense page's element resets (lists, paragraphs, headings) arrive with
+// the wizard, never later from another screen's chunk, which moved every
+// step's content as they landed.
+import "./SchoolFrame.module.css";
 import styles from "./Setup.module.css";
+import { Form } from "../../ui/Form";
 
 const stepNames: Record<SetupStep, string> = {
   school: "School",
@@ -84,13 +89,6 @@ export const COMMON_ZONES = [
   ["America/Anchorage", "Alaska"],
   ["Pacific/Honolulu", "Hawaii"],
 ] as const;
-const message = (error: unknown, fallback: string) =>
-  error instanceof AppError
-    ? error.message
-    : error instanceof Error
-      ? error.message
-      : fallback;
-
 function useErrorState() {
   const [error, setError] = useState("");
   useLoggedError(error);
@@ -107,161 +105,37 @@ const stepAsks: Record<SetupStep, string> = {
   students: "Import or type a roster",
 };
 
-/** The left of the page writes itself as the questions are answered, so it is
- * always clear what's been decided, and each line is a way back to change it. */
-function Ledger({
-  state,
-  current,
-  orgId,
-}: {
-  state: SetupState | null;
-  current: SetupStep;
-  orgId: string;
-}) {
-  const answers: Record<SetupStep, string | undefined> = {
-    school: state?.org.name,
-    calendar: state?.calendar
-      ? `${formatDay(state.calendar.startsOn, false)} to ${formatDay(state.calendar.endsOn)}${state.calendar.division ? `, ${divisionLabels[state.calendar.division].plural.toLowerCase()}` : ""}`
-      : undefined,
-    experience: experienceTitle(state?.experience ?? null),
-    agreement: state?.agreement
-      ? `Accepted by ${state.agreement.signerName}`
-      : undefined,
-    students: undefined,
-  };
-  const reachable = (step: SetupStep) =>
-    !!state &&
-    (step === current ||
-      !!answers[step] ||
-      setupSteps.indexOf(step) === setupSteps.findIndex((s) => !answers[s]));
-  return (
-    <ol className={styles.ledger}>
-      {setupSteps.map((step, index) => {
-        const done = !!answers[step] && step !== current;
-        const answer = answers[step];
-        const inner = (
-          <>
-            <span className={styles.ledgerMark} aria-hidden="true">
-              {done ? (
-                <svg viewBox="0 0 16 16">
-                  <path d="m3.5 8.5 3 3 6-7" />
-                </svg>
-              ) : (
-                index + 1
-              )}
-            </span>
-            <span className={styles.ledgerText}>
-              <span className={styles.ledgerName}>{stepNames[step]}</span>
-              <span
-                className={styles.ledgerAnswer}
-                data-answered={answer ? "" : undefined}
-                title={answer}
-              >
-                {answer ?? stepAsks[step]}
-              </span>
-            </span>
-          </>
-        );
-        return (
-          <li
-            key={step}
-            data-state={step === current ? "current" : done ? "done" : "next"}
-          >
-            {reachable(step) && step !== current ? (
-              <Link
-                to="/$"
-                params={{ _splat: "school/new" }}
-                search={{ org: orgId, step } as never}
-                className={styles.ledgerRow}
-              >
-                {inner}
-              </Link>
-            ) : (
-              <span
-                className={styles.ledgerRow}
-                aria-current={step === current ? "step" : undefined}
-              >
-                {inner}
-              </span>
-            )}
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
+const SETUP_FLOW = setupSteps.map((id) => ({ id, label: stepNames[id] }));
 
+/** One step of guided setup: where it stands on the shared stepper (its done
+ * steps link to their own addresses; there is no in-page Back), the step's
+ * question, and what comes next at the same bottom edge on every step. The
+ * app's bar above it holds the menu and the place switcher. */
 function Frame({
   step,
-  state,
   orgId,
   children,
   footer,
 }: {
   step: SetupStep;
-  state: SetupState | null;
+  state?: SetupState | null;
   orgId: string;
   children: ReactNode;
   footer: ReactNode;
 }) {
-  const index = setupSteps.indexOf(step);
-  const me = useQuery(meOptions(currentSession())).data;
-  // A half-finished setup never keeps someone from their other places.
-  const switcher =
-    me?.signedIn && placeEntries(me).length > 1 ? (
-      <PlaceSwitcher
-        me={me}
-        current={`school:${orgId}`}
-        label={state?.org.name}
+  return (
+    <Page className={styles.page} data-dense>
+      <FlowSteps
+        steps={SETUP_FLOW}
+        current={setupSteps.indexOf(step)}
+        href={(id) => `/${setupPath(orgId, id as SetupStep)}`}
+        label="Setup"
       />
-    ) : null;
-  return (
-    <div className={styles.frame} data-dense>
-      <aside className={styles.rail}>
-        <Brand />
-        {switcher && <div className={styles.places}>{switcher}</div>}
-        <Ledger state={state} current={step} orgId={orgId} />
-      </aside>
-      <header className={styles.bar}>
-        <Brand />
-        <span className={styles.barStep}>
-          Step {index + 1} of {setupSteps.length}
-        </span>
-        <span
-          className={styles.barMeter}
-          role="progressbar"
-          aria-label="Setup"
-          aria-valuemin={0}
-          aria-valuemax={setupSteps.length}
-          aria-valuenow={index + 1}
-          aria-valuetext={`Step ${index + 1} of ${setupSteps.length}, ${stepNames[step]}`}
-        >
-          {setupSteps.map((entry, position) => (
-            <span key={entry} data-filled={position <= index || undefined} />
-          ))}
-        </span>
-        {switcher && <div className={styles.barPlaces}>{switcher}</div>}
-      </header>
-      <main className={styles.main}>
-        <div className={styles.question}>{children}</div>
-      </main>
-      <footer className={styles.footer}>
+      <div className={styles.question}>{children}</div>
+      <div className={styles.footer}>
         <div className={styles.footerInner}>{footer}</div>
-      </footer>
-    </div>
-  );
-}
-
-function BackButton({ orgId, to }: { orgId: string; to: SetupStep }) {
-  return (
-    <Link
-      to="/$"
-      params={{ _splat: "school/new" }}
-      search={{ org: orgId, step: to } as never}
-      className={styles.back}
-    >
-      Back
-    </Link>
+      </div>
+    </Page>
   );
 }
 
@@ -297,12 +171,15 @@ function SchoolStep({ state, orgId }: { state: SetupState; orgId: string }) {
       client.setQueryData(setupOptions(session, orgId).queryKey, saved);
       await refreshSchool(session);
       await navigate({
-        to: "/$",
-        params: { _splat: "school/new" },
-        search: { org: orgId, step: "calendar" } as never,
+        to: `/${setupPath(orgId, "calendar")}` as never,
       });
     } catch (failure) {
-      setError(message(failure, "That didn’t save. Try again."));
+      setError(
+        reportError(failure, {
+          doing: "save the school's setup",
+          fallback: "That didn’t save. Try again.",
+        }),
+      );
       setBusy(false);
     }
   };
@@ -327,7 +204,7 @@ function SchoolStep({ state, orgId }: { state: SetupState; orgId: string }) {
       }
     >
       <h1>Where will you use AMP?</h1>
-      <form
+      <Form
         className={styles.form}
         onSubmit={(event) => {
           event.preventDefault();
@@ -355,7 +232,7 @@ function SchoolStep({ state, orgId }: { state: SetupState; orgId: string }) {
             options={[
               {
                 value: "class",
-                label: "Just my class",
+                label: "One class",
                 detail: "One teacher and one class.",
               },
               {
@@ -380,7 +257,7 @@ function SchoolStep({ state, orgId }: { state: SetupState; orgId: string }) {
             ))}
           </Select>
         </div>
-      </form>
+      </Form>
       <Toast message={error} onDismiss={() => setError("")} />
     </Frame>
   );
@@ -398,8 +275,8 @@ function CalendarStep({ state, orgId }: { state: SetupState; orgId: string }) {
   const [endsOn, setEndsOn] = useState(
     state.calendar?.endsOn ?? suggested.endsOn,
   );
-  const [division, setDivision] = useState<DivisionKind>(
-    state.calendar?.division ?? "semester",
+  const [division, setDivision] = useState<DivisionKind | null>(
+    state.calendar ? state.calendar.division : "semester",
   );
   const [busy, setBusy] = useState<"save" | "later" | null>(null);
   const [error, setError] = useErrorState();
@@ -421,12 +298,15 @@ function CalendarStep({ state, orgId }: { state: SetupState; orgId: string }) {
         queryKey: setupOptions(session, orgId).queryKey,
       });
       await navigate({
-        to: "/$",
-        params: { _splat: "school/new" },
-        search: { org: orgId, step: "experience" } as never,
+        to: `/${setupPath(orgId, "experience")}` as never,
       });
     } catch (failure) {
-      setError(message(failure, "That didn’t save. Try again."));
+      setError(
+        reportError(failure, {
+          doing: "save the school calendar",
+          fallback: "That didn’t save. Try again.",
+        }),
+      );
       setBusy(null);
     }
   };
@@ -437,7 +317,6 @@ function CalendarStep({ state, orgId }: { state: SetupState; orgId: string }) {
       orgId={orgId}
       footer={
         <>
-          <BackButton orgId={orgId} to="school" />
           <div className={styles.footerRight}>
             <Button
               variant="quiet"
@@ -487,12 +366,17 @@ function CalendarStep({ state, orgId }: { state: SetupState; orgId: string }) {
         <Segmented
           label="How is it divided?"
           compact
-          value={division}
-          onChange={setDivision}
-          options={divisionKinds.map((kind) => ({
-            value: kind,
-            label: divisionLabels[kind].plural,
-          }))}
+          value={division ?? "none"}
+          onChange={(value) =>
+            setDivision(value === "none" ? null : (value as DivisionKind))
+          }
+          options={[
+            { value: "none", label: "None" },
+            ...divisionKinds.map((kind) => ({
+              value: kind,
+              label: divisionLabels[kind].plural,
+            })),
+          ]}
         />
       </div>
       <YearRibbon startsOn={startsOn} endsOn={endsOn} division={division} />
@@ -542,12 +426,15 @@ function ExperienceStep({
       const saved = await school.setExperience(session, orgId, value);
       client.setQueryData(setupOptions(session, orgId).queryKey, saved);
       await navigate({
-        to: "/$",
-        params: { _splat: "school/new" },
-        search: { org: orgId, step: "agreement" } as never,
+        to: `/${setupPath(orgId, "agreement")}` as never,
       });
     } catch (failure) {
-      setError(message(failure, "That didn’t save. Try again."));
+      setError(
+        reportError(failure, {
+          doing: "save the student experience",
+          fallback: "That didn’t save. Try again.",
+        }),
+      );
       setBusy(false);
     }
   };
@@ -558,7 +445,6 @@ function ExperienceStep({
       orgId={orgId}
       footer={
         <>
-          <BackButton orgId={orgId} to="calendar" />
           <Button
             variant="primary"
             className={styles.next}
@@ -572,9 +458,7 @@ function ExperienceStep({
       }
     >
       <h1>What should students see?</h1>
-      <p className={styles.lede}>
-        Practice is the same either way. Any class can change this later.
-      </p>
+      <p className={styles.lede}>Any class can change this later.</p>
       <div
         className={styles.cards}
         role="radiogroup"
@@ -644,36 +528,34 @@ function AgreementStep({ state, orgId }: { state: SetupState; orgId: string }) {
   const navigate = useNavigate();
   const accepted = state.agreement;
   const [name, setName] = useState(accepted?.signerName ?? "");
-  const [title, setTitle] = useState(accepted?.signerTitle ?? "");
-  const [reading, setReading] = useState(false);
+  const [authorized, setAuthorized] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [errors, setErrors] = useState<{ name?: string; title?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string }>({});
   const [error, setError] = useErrorState();
   const next = () =>
     navigate({
-      to: "/$",
-      params: { _splat: "school/new" },
-      search: { org: orgId, step: "students" } as never,
+      to: `/${setupPath(orgId, "students")}` as never,
     });
   const accept = async () => {
-    const missing = {
-      ...(name.trim() ? {} : { name: "Enter your name." }),
-      ...(title.trim() ? {} : { title: "Enter your title." }),
-    };
+    const missing = name.trim() ? {} : { name: "Enter your name." };
     setErrors(missing);
-    if (missing.name || missing.title) return;
+    if (missing.name) return;
     setBusy(true);
     setError("");
     try {
       const saved = await school.acceptAgreement(session, orgId, {
         version: AGREEMENT_VERSION,
         signerName: name.trim(),
-        signerTitle: title.trim(),
       });
       client.setQueryData(setupOptions(session, orgId).queryKey, saved);
       await next();
     } catch (failure) {
-      setError(message(failure, "That didn’t save. Try again."));
+      setError(
+        reportError(failure, {
+          doing: "accept the student data agreement",
+          fallback: "That didn’t save. Try again.",
+        }),
+      );
       setBusy(false);
     }
   };
@@ -684,7 +566,6 @@ function AgreementStep({ state, orgId }: { state: SetupState; orgId: string }) {
       orgId={orgId}
       footer={
         <>
-          <BackButton orgId={orgId} to="experience" />
           {accepted ? (
             <Button
               variant="primary"
@@ -698,7 +579,7 @@ function AgreementStep({ state, orgId }: { state: SetupState; orgId: string }) {
               variant="primary"
               className={styles.next}
               aria-busy={busy}
-              disabled={busy}
+              disabled={busy || !authorized}
               onClick={() => void accept()}
             >
               Accept
@@ -720,59 +601,29 @@ function AgreementStep({ state, orgId }: { state: SetupState; orgId: string }) {
           </li>
         ))}
       </ul>
-      <Button
-        variant="secondary"
-        className={styles.readAgreement}
-        onClick={() => setReading(true)}
+      {/* The one agreement control, as a teacher's class setup has it
+          (pilots/Authorization): who signs, the tick, the text a tap away. */}
+      <Form
+        className={styles.signer}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!accepted && authorized) void accept();
+        }}
       >
-        Read the agreement
-      </Button>
-      {accepted ? (
-        <p className={styles.accepted}>
-          Accepted by {accepted.signerName}, {accepted.signerTitle}, on{" "}
-          {formatDay(accepted.acceptedAt.slice(0, 10))}.
-        </p>
-      ) : (
-        <form
-          className={styles.signer}
-          onSubmit={(event) => {
-            event.preventDefault();
-            void accept();
+        <Authorization
+          scope="school"
+          acceptedAt={accepted?.acceptedAt}
+          name={name}
+          authorized={!!accepted || authorized}
+          onName={(value) => {
+            setName(value);
+            setErrors((prior) => ({ ...prior, name: undefined }));
           }}
-        >
-          <TextField
-            label="Your name"
-            autoComplete="name"
-            value={name}
-            maxLength={100}
-            error={errors.name}
-            onChange={(event) => {
-              setName(event.target.value);
-              setErrors((prior) => ({ ...prior, name: undefined }));
-            }}
-          />
-          <TextField
-            label="Your title"
-            autoComplete="organization-title"
-            placeholder="Head of School"
-            value={title}
-            maxLength={100}
-            error={errors.title}
-            onChange={(event) => {
-              setTitle(event.target.value);
-              setErrors((prior) => ({ ...prior, title: undefined }));
-            }}
-          />
-        </form>
-      )}
-      <Sheet
-        open={reading}
-        onOpenChange={setReading}
-        title={agreementTitle}
-        description={`For ${state.org.name}`}
-      >
-        <AgreementText />
-      </Sheet>
+          onAuthorized={setAuthorized}
+          errors={errors}
+          disabled={busy || !!accepted}
+        />
+      </Form>
       <Toast message={error} onDismiss={() => setError("")} />
     </Frame>
   );
@@ -807,7 +658,7 @@ function StudentsStep({
   const navigate = useNavigate();
   const solo = state.org.solo;
   const [className, setClassName] = useState(
-    state.firstClass?.name ?? (solo ? "My class" : ""),
+    state.firstClass?.name ?? (solo ? "Math class" : ""),
   );
   const [names, setNames] = useState("");
   const [grade, setGrade] = useState<number | null>(null);
@@ -832,12 +683,23 @@ function StudentsStep({
         replace: true,
       });
     } catch (failure) {
-      setError(message(failure, "That didn’t save. Try again."));
+      setError(
+        reportError(failure, {
+          doing: "finish school setup",
+          fallback: "That didn’t save. Try again.",
+        }),
+      );
       setBusy(null);
     }
   };
   const classHome = (classId: string | null) =>
     classId ? classPath(orgId, classId) : orgPath(orgId, "classes");
+  const finishForImport = () =>
+    void finish(
+      "import",
+      solo ? { className: className.trim() || "Math class" } : {},
+      () => orgPath(orgId, "import"),
+    );
   if (method === "names") {
     const submit = () => {
       if (!className.trim()) {
@@ -861,7 +723,16 @@ function StudentsStep({
         orgId={orgId}
         footer={
           <>
-            <BackButton orgId={orgId} to="students" />
+            {/* The other way to bring students: an alternative, never a
+                way Back (the stepper and the browser go back). */}
+            <Button
+              variant="quiet"
+              aria-busy={busy === "import"}
+              disabled={!!busy}
+              onClick={finishForImport}
+            >
+              Import a roster instead
+            </Button>
             <Button
               variant="primary"
               className={styles.next}
@@ -908,25 +779,14 @@ function StudentsStep({
       </Frame>
     );
   }
-  const finishForImport = () =>
-    void finish(
-      "import",
-      solo ? { className: className.trim() || "My class" } : {},
-      () => orgPath(orgId, "import"),
-    );
   const skip = () =>
     void finish(
       "skip",
-      { className: className.trim() || "My class" },
+      { className: className.trim() || "Math class" },
       classHome,
     );
   return (
-    <Frame
-      step="students"
-      state={state}
-      orgId={orgId}
-      footer={<BackButton orgId={orgId} to="agreement" />}
-    >
+    <Frame step="students" state={state} orgId={orgId} footer={null}>
       <h1>Add your students</h1>
       <p className={styles.lede}>{seatsLine(state.license)}</p>
       <ul className={styles.routes}>
@@ -947,9 +807,7 @@ function StudentsStep({
         </li>
         <li>
           <Link
-            to="/$"
-            params={{ _splat: "school/new" }}
-            search={{ org: orgId, step: "students", by: "names" } as never}
+            to={`/${setupPath(orgId, "students", "names")}` as never}
             className={styles.route}
           >
             <span className={styles.routeTitle}>Type their names</span>
@@ -981,26 +839,21 @@ function StudentsStep({
 }
 
 /** Guided setup: one question a screen, each its own URL. Every answer is saved
- * as it's given, so Back, reload and coming back tomorrow all land here. */
+ * as it's given, so the browser's Back, a reload and coming back tomorrow all
+ * land here. */
 export function SetupScreen() {
-  const search = useSearch({ strict: false }) as {
-    org?: unknown;
-    step?: unknown;
-    by?: unknown;
+  const params = useParams({ strict: false }) as {
+    org: string;
+    step?: string;
+    method?: string;
   };
   const session = currentSession();
-  const orgs = useQuery(orgsOptions(session)).data ?? [];
-  const known = orgs.find((org) => org.id === search.org);
-  const orgId = known?.id ?? null;
-  const setup = useQuery({
-    ...setupOptions(session, orgId ?? "none"),
-    enabled: !!orgId,
-  });
-  const state = orgId ? (setup.data ?? null) : null;
+  // The route already checked the org and the step (app/school-guards.ts).
+  const orgId = params.org;
+  const setup = useQuery(setupOptions(session, orgId));
+  const state = setup.data ?? null;
   const step: SetupStep =
-    setupSteps.find((entry) => entry === search.step) ?? "school";
-  // Only a school we issued has setup; the route sends anyone else on.
-  if (!orgId) return <Navigate to="/schools" replace />;
+    setupSteps.find((entry) => entry === params.step) ?? "school";
   if (!state)
     return (
       <Frame
@@ -1047,7 +900,7 @@ export function SetupScreen() {
           key={orgId}
           state={state}
           orgId={orgId}
-          method={search.by === "names" ? "names" : null}
+          method={params.method === "names" ? "names" : null}
         />
       );
   }

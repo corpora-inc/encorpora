@@ -1,0 +1,655 @@
+/* Today (docs/design/ia.md, and the /schools product shot): the title, the
+   class code, a family's children on a line each, the feed of what to do and
+   why, then the week in a line. Rows on the page, never cards; tokens only. */
+.today {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-6);
+}
+
+/* The title (a class's name over the date, or a family's date), with the
+   class code beside it from 960 px: the code's row (Copy link, Full screen,
+   the QR) and the name both whole, never the name broken a word a line. */
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: end;
+}
+.head h1 {
+  line-height: 1.1;
+}
+.title p {
+  margin-top: var(--space-1);
+  color: var(--color-muted-text);
+}
+/* A line held for what may appear in it (the pilot's days left). */
+.heldLine {
+  visibility: hidden;
+}
+@container (min-width: 960px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+/* Section headings: serif, 12 px above their rows. */
+.sectionTitle {
+  margin: 0 0 var(--space-3);
+}
+
+/* One value over what it counts. */
+.fact {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.factValue {
+  font-size: var(--text-heading-3);
+  font-weight: 600;
+  font-variant-numeric: var(--numeric);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.factLabel {
+  color: var(--color-muted-text);
+  font-size: var(--text-table-small);
+  line-height: 1.3;
+  font-variant-numeric: var(--numeric);
+}
+
+/* The class code: label, code and Copy link on one line, then how. */
+.signIn {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.codeLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.codeLabel {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-family: inherit;
+  font-size: var(--text-table);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.code {
+  color: var(--color-on-surface);
+  font-size: var(--text-heading-2);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.signIn button.copy {
+  place-items: center;
+  min-height: 34px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-small);
+  font-size: var(--text-table);
+}
+/* Small to look at, 44 px to touch. */
+.signIn button.copy::after,
+.inlineLink::after {
+  content: "";
+  position: absolute;
+  inset: -6px -4px;
+}
+.note {
+  color: var(--color-muted-text);
+  font-size: var(--text-table);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.inlineLink {
+  position: relative;
+  color: var(--color-primary);
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+/* Hover tints, never underlines. */
+.inlineLink {
+  margin-inline: -4px;
+  padding: 2px 4px;
+  border-radius: var(--radius-small);
+}
+.inlineLink:hover {
+  background: var(--color-surface-hover);
+}
+@container (min-width: 960px) {
+  .head .signIn {
+    justify-items: end;
+    text-align: end;
+  }
+  .head .codeLine {
+    justify-content: flex-end;
+  }
+}
+
+/* The week, in one line of figures; three to a row on a phone. */
+.week {
+  display: grid;
+  gap: var(--space-2);
+}
+/* The strip's label is a label, as in the product shot. */
+.week .sectionTitle {
+  margin: 0 0 var(--space-1);
+  color: var(--color-muted-text);
+  font-family: inherit;
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.weekFacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
+}
+/* Four figures: two by two on a phone. */
+.weekFacts:has(> div:nth-child(4)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.weekFacts > div {
+  display: grid;
+  align-content: start;
+  gap: 1px;
+  min-width: 0;
+}
+.weekFacts dt {
+  order: 2;
+  color: var(--color-muted-text);
+  font-size: var(--text-table);
+  line-height: 1.3;
+}
+.weekFacts dd {
+  order: 1;
+  margin: 0;
+  font-size: var(--text-figure);
+  font-weight: 600;
+  font-variant-numeric: var(--numeric);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+@container (min-width: 720px) {
+  .weekFacts,
+  .weekFacts:has(> div:nth-child(4)) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-7);
+  }
+  .weekFacts dt {
+    white-space: nowrap;
+  }
+}
+
+/* A quiet, dismissible line. */
+.hint {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-sunken);
+  color: var(--color-on-surface-sunken);
+  font-size: var(--text-table);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.dismiss {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-muted-text);
+  cursor: pointer;
+}
+.dismiss:hover:not(:disabled) {
+  filter: none;
+  color: var(--color-on-surface);
+}
+.dismiss svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+/* Children: one line each (name, the week, last practiced, the action). On a
+   phone the action goes beside the name. Fixed tracks keep columns aligned. */
+.children {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "name action"
+    "facts facts";
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-height: 48px;
+  padding-block: var(--space-3);
+  box-shadow: inset 0 1px 0 var(--color-border);
+}
+.child:last-child {
+  box-shadow:
+    inset 0 1px 0 var(--color-border),
+    inset 0 -1px 0 var(--color-border);
+}
+.name {
+  grid-area: name;
+  min-width: 0;
+  font-size: var(--text-heading-3);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.facts {
+  grid-area: facts;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.factWide {
+  grid-column: span 2;
+  min-width: 0;
+}
+.childAction {
+  grid-area: action;
+  justify-self: end;
+}
+@container (min-width: 720px) {
+  .child {
+    grid-template-columns: minmax(96px, 1fr) minmax(280px, 2fr) 14rem;
+    grid-template-areas: "name facts action";
+    gap: var(--space-5);
+  }
+}
+
+/* A compact action: "Let Sam practice here", "Continue with AMP". */
+.practiceHere {
+  position: relative;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-table);
+  white-space: nowrap;
+}
+.practiceHere svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+/* The feed: a check (or a dismiss), the title in the serif with its reason
+   under it, and the actions at the end of the line. */
+.todos {
+  container-type: inline-size;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.todo {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: var(--space-3);
+  row-gap: var(--space-3);
+  padding-block: var(--space-5);
+}
+/* A state (practice has ended), not a task: no box column, its words on
+   the page's own edge like the title above. */
+.todo[data-status] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.todo[data-status] .todoCheck {
+  display: none;
+}
+.todo[data-status] .todoActions {
+  grid-column: 1;
+}
+/* Wide enough: its action at the end of its line, as every item's is. */
+@container (min-width: 720px) {
+  .todo[data-status] {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .todo[data-status] .todoActions {
+    grid-column: 2;
+  }
+}
+.todo + .todo {
+  box-shadow: inset 0 1px 0 var(--color-border);
+}
+.todoCheck {
+  display: grid;
+  justify-items: start;
+  margin-top: -6px;
+  margin-inline-start: -10px;
+}
+.todoCheck .dismiss {
+  margin-inline-start: -2px;
+}
+.todoBody {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.todoTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading-2);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.todo[data-done] .todoTitle {
+  color: var(--color-subtle-text);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.todoDetail {
+  max-width: 64ch;
+  color: var(--color-muted-text);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.todoLinks {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+  margin: 0;
+  font-size: var(--text-table-small);
+}
+.todoLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-primary);
+  font-weight: 600;
+  text-underline-offset: 2px;
+}
+.todoPeople {
+  display: flex;
+  align-items: center;
+  margin-top: var(--space-2);
+}
+.morePeople {
+  margin-inline-start: var(--space-2);
+  color: var(--color-muted-text);
+  font-size: var(--text-table-small);
+  font-variant-numeric: var(--numeric);
+}
+.todoActions {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.todoActions > * {
+  white-space: nowrap;
+}
+@container (min-width: 720px) {
+  .todo {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: start;
+  }
+  .todoActions {
+    grid-column: 3;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    margin-inline-start: var(--space-5);
+  }
+}
+.spread {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+.spreadTitle {
+  font-size: var(--text-table-small);
+  font-weight: 600;
+  color: var(--color-on-surface);
+}
+.spreadStrip {
+  display: grid;
+  grid-template-columns: repeat(var(--spread-columns), minmax(0, 1fr));
+  gap: 2px;
+  max-width: calc(var(--spread-columns) * 32px);
+}
+
+/* The practice slot (PracticeSlot): one grid cell holding a hidden copy of
+   the code row on the widest code, with the slot's state over it. Every
+   state takes the code row's shape: one row of controls from 560 px, and on
+   a phone two rows (what it is; its action) in the same 92 px. */
+.codeSlot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.codeSlotHold,
+.codeSlotShown {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.codeSlotHold {
+  visibility: hidden;
+}
+.slotLine {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  /* Exactly the code row's one line: never a fraction taller. */
+  height: var(--target-size);
+}
+.slotInfo {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  text-align: end;
+}
+.slotTitle {
+  margin: 0;
+  font-size: var(--text-heading-3);
+  line-height: 1.2;
+}
+.slotDetail {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-table);
+  line-height: 1.3;
+}
+.slotAction {
+  display: flex;
+  flex: none;
+}
+/* While the server is asked: the code row's shape, quiet. */
+.slotPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-height: var(--target-size);
+}
+.slotPlaceholder span {
+  display: block;
+  width: 9rem;
+  height: var(--target-size);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-sunken);
+}
+.slotPlaceholder span:first-child {
+  width: 7rem;
+  height: 20px;
+  border-radius: var(--radius-small);
+}
+@media (max-width: 559px) {
+  .slotLine {
+    display: grid;
+    grid-template-rows: minmax(var(--target-size), 1fr) var(--target-size);
+    align-items: center;
+    justify-content: stretch;
+    row-gap: var(--space-1);
+    height: 100%;
+    min-height: 0;
+  }
+  .slotInfo {
+    text-align: start;
+  }
+  .slotAction > * {
+    flex: 1;
+  }
+  /* No action: the two lines, larger, in the middle of the slot. */
+  .slotText {
+    grid-template-rows: 1fr;
+    align-content: center;
+  }
+  .slotText .slotTitle {
+    font-size: 24px;
+    line-height: 1.2;
+  }
+  .slotText .slotDetail {
+    font-size: var(--text-body);
+  }
+  .slotPlaceholder {
+    display: grid;
+    grid-template-rows: minmax(var(--target-size), 1fr) var(--target-size);
+    align-items: center;
+    justify-content: stretch;
+    row-gap: var(--space-1);
+    height: 100%;
+  }
+  .slotPlaceholder span {
+    width: 100%;
+  }
+}
+
+/* While a session runs, a phone's code is one short row (LiveCode), in the
+   place of the code's two rows and the slot's hidden height-holder: the
+   Live bar, the totals and the first rows reach the first screen. From 560
+   px the header is as it is at rest. */
+.liveCode {
+  display: none;
+}
+@media (max-width: 559px) {
+  .codeSlot[data-live-slot] .codeSlotHold,
+  .codeSlot[data-live-slot="open"] .codeSlotShown > :not(.liveCode) {
+    display: none;
+  }
+  .codeSlot[data-live-slot] .liveCode {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--target-size);
+  }
+  .liveCodeLabel {
+    color: var(--color-muted-text);
+    font-size: var(--text-table);
+    font-weight: 600;
+  }
+  .liveCodeValue {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .liveCode .liveCopy {
+    flex: none;
+    min-height: var(--target-size);
+    padding-inline: var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-primary);
+    font: inherit;
+    font-size: var(--text-label);
+    font-weight: 650;
+  }
+  .liveBoard {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--target-size);
+    height: var(--target-size);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    color: var(--color-primary);
+  }
+  .liveBoard svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+/* The same phone, live: the pilot's held line and the gaps give the roster
+   their room, so the Live bar, the totals, the requests and four students
+   reach the first screen (390 x 844). */
+@media (max-width: 559px) {
+  .today[data-live] {
+    gap: var(--space-3);
+  }
+  .today[data-live] .head {
+    gap: var(--space-1);
+  }
+  /* Always, note or none: one arriving late would push the roster down. */
+  .today[data-live] .title p[data-pilot-left] {
+    display: none;
+  }
+}
+
+/* While the code is still being read, the same one short row, quiet. */
+@media (max-width: 559px) {
+  .codeSlot[data-live-slot] .slotPlaceholder {
+    display: flex;
+    align-items: center;
+    height: var(--target-size);
+    min-height: 0;
+  }
+  .codeSlot[data-live-slot] .slotPlaceholder span {
+    display: none;
+  }
+  .codeSlot[data-live-slot] .slotPlaceholder span:first-child {
+    display: block;
+    width: 60%;
+    height: 20px;
+  }
+}
+
+/* Both the quiet read and the code: exactly one target high, so the code
+   arriving moves nothing. */
+@media (max-width: 559px) {
+  .codeSlot[data-live-slot] .liveCode,
+  .codeSlot[data-live-slot] .slotPlaceholder {
+    box-sizing: border-box;
+    height: var(--target-size);
+    min-height: 0;
+  }
+}

@@ -1,9 +1,11 @@
 import { useCurriculumDetails } from "../curriculum/CurriculumDetails";
 import { useQuery } from "@tanstack/react-query";
+import { qk } from "../../lib/keys";
 import { useRef, useState } from "react";
 import type { Outcome } from "../../../server/repository";
 import type { ProgressSnapshot } from "../../../server/progress";
 import { FocusDialog } from "../../PracticeWorkspace";
+import { FindingLevel } from "../level/LevelDots";
 import { bandLabel } from "../pathways/model";
 import {
   answerPathways,
@@ -12,6 +14,8 @@ import {
 } from "./answer-pathways";
 import { answerProgressSchema } from "./answer-progress";
 import styles from "./AnswerFeedback.module.css";
+import { useEvidenceMoments } from "./celebration/Celebration";
+import { usePoints } from "./points";
 
 export function AnswerFeedback({
   outcome,
@@ -21,6 +25,8 @@ export function AnswerFeedback({
   loadProgress,
   choose,
   busy,
+  finding,
+  warmUp,
 }: {
   outcome: Outcome;
   skills: readonly AnswerSkill[];
@@ -30,13 +36,18 @@ export function AnswerFeedback({
   loadProgress: () => Promise<ProgressSnapshot>;
   choose?: (templateId: string, skillId?: string) => void;
   busy: boolean;
+  /** The learner's answers with this one, while they count toward the
+   * first result (features/level/first-result.ts). */
+  finding?: number;
+  /** A visit's: its first answers are a warm-up (`FindingLevel`). */
+  warmUp?: boolean;
 }) {
   const { shown, scope } = useCurriculumDetails();
   const [reveal, setReveal] = useState<string | null>(null);
   const details = shown || reveal === scope;
   const paths = answerPathways(outcome.skillId, skills, templates);
   const progress = useQuery({
-    queryKey: [...identity, "answer-feedback", outcome.id],
+    queryKey: qk.answerFeedback(identity, outcome.id),
     queryFn: async ({ signal }) => {
       const progress = await loadProgress();
       signal.throwIfAborted();
@@ -50,6 +61,10 @@ export function AnswerFeedback({
   const evidence = progress.data?.skills.find(
     (s) => s.skillId === outcome.skillId,
   );
+  // The learner's points with this answer counted (null: not known here).
+  const points = usePoints(outcome);
+  // Colorful's Strong and Earned moments, as the skill's record arrives.
+  useEvidenceMoments(outcome, evidence);
   const [direction, setDirection] = useState<"buildsOn" | "leadsTo" | null>(
     null,
   );
@@ -60,7 +75,11 @@ export function AnswerFeedback({
       <div className={styles.skillLine}>
         <strong>{paths.skill.title}</strong>
         {outcome.correct && !outcome.assisted && !outcome.skipped && (
-          <span className={styles.xp}>+1 XP</span>
+          <span className={styles.xp} data-points={points ?? undefined}>
+            {points == null
+              ? "+1 point"
+              : `+1 · ${points.toLocaleString("en-US")} ${points === 1 ? "point" : "points"}`}
+          </span>
         )}
       </div>
       {outcome.correct && !outcome.skipped && (
@@ -68,6 +87,7 @@ export function AnswerFeedback({
           className={styles.strength}
           aria-live="polite"
           aria-busy={progress.isPending}
+          data-strength=""
         >
           {progress.isError ? (
             <span>
@@ -105,23 +125,36 @@ export function AnswerFeedback({
               </span>
             </>
           ) : progress.isPending ? (
-            // The loaded layout, empty: bars and two lines keep their places,
-            // so the strength arriving moves nothing.
+            // The loaded layout, wordless: the bars and the two lines' boxes
+            // hold their places and shine, so the strength arriving moves
+            // nothing and no status is read out.
             <>
               <span className={styles.recent} aria-hidden="true">
                 {Array.from({ length: 5 }, (_, i) => (
                   <i key={i} data-state="empty" />
                 ))}
               </span>
-              <span>
-                <strong>Skill strength</strong>
-                <small>Updating…</small>
+              <span
+                className={`${styles.pending} amp-skeleton`}
+                aria-hidden="true"
+                data-strength-pending=""
+              >
+                <span />
+                <span />
+                <span />
               </span>
             </>
           ) : (
             <span>Skill practiced</span>
           )}
         </div>
+      )}
+      {finding !== undefined && (
+        <FindingLevel
+          answered={finding}
+          missed={!outcome.correct || !!outcome.assisted}
+          warmUp={warmUp}
+        />
       )}
       {choose &&
         (paths.buildsOn.length > 0 ||
@@ -174,8 +207,7 @@ export function AnswerFeedback({
           )}
           {details && (
             <p className={styles.intro}>
-              Grades describe each skill’s curriculum placement, not your
-              estimated level.
+              Grades place each skill in the curriculum. They aren’t your level.
             </p>
           )}
           <ul className={styles.choices}>

@@ -10,10 +10,15 @@ import {
   lineText,
   nodeText,
   parseLine,
+  polyCoefficient,
   polyConstant,
+  polyDegree,
+  polyVariables,
   productFactors,
+  q,
   qEq,
   qInv,
+  qIsZero,
   qMul,
   qParse,
   qText,
@@ -35,6 +40,7 @@ import {
   type Relation,
   type RelationOp,
 } from "./expression.js";
+import { ungroupThousands } from "./thousands.js";
 
 /** The structured-work protocol (`structured-work-v1`).
  *
@@ -120,7 +126,69 @@ export interface StructuredWorkResponse {
   /** Build only: rows[0] is the shape of every row; the learner adds rows,
    * from one up to `max`. */
   open?: { max: number };
+  /** Steps of fixed rows only: where each entry sits on the page, in place
+   * of a list of rows. Display only; the transport and grading are the
+   * rows'. */
+  diagram?: WorkDiagram;
 }
+
+/* ----------------------------------------------------------- diagrams */
+
+/** A learner field of a fixed response: [row index, field index]. */
+export type WorkRef = [number, number];
+/** One piece of a written line: words or mathematics (typeset as in a
+ * prompt), an entry typed there, or another entry echoed as typed. */
+export type WorkToken =
+  { text: string } | { field: WorkRef } | { echo: WorkRef };
+/** An entry placed on a figure, with the word that names it there. */
+export interface WorkPlacement {
+  field: WorkRef;
+  caption?: string;
+}
+/** One part of a side of an area model: a printed length, or an entry
+ * (`field`) written along that side. `size` is its drawn share; the model
+ * is not to scale, so a small part still holds its entry. */
+export interface WorkAreaPart {
+  size: number;
+  given?: string;
+  field?: WorkRef;
+  caption?: string;
+}
+/** How a fixed build is laid out (display only, never grading data).
+ *
+ * `area`: a rectangle split into regions, parts `across` the top and
+ * `down` the left side, an entry in each region (`regions[j][i]` is the
+ * region of down part j and across part i), and lines under it. A place
+ * that does not fit is not drawn: its entries are `zeros`, which the page
+ * fills with 0 for the learner, so the transport keeps every field.
+ *
+ * `lines`: the work as written lines, each entry where it belongs
+ * ("3 × 5 = [ ]").
+ *
+ * `columns`: a written column method. The numbers are written one digit
+ * per column with their points aligned, the sign before the last; under
+ * the rule each column holds an entry or a printed character (the point);
+ * above the top line, an entry only where regrouping changes a column. */
+export type WorkDiagram =
+  | {
+      kind: "area";
+      across: WorkAreaPart[];
+      down: WorkAreaPart[];
+      regions: (WorkPlacement | null)[][];
+      lines?: WorkToken[][];
+      zeros?: WorkRef[];
+    }
+  | { kind: "lines"; lines: WorkToken[][] }
+  | {
+      kind: "columns";
+      operation: "+" | "−";
+      /** Top first; one cell per column: a digit, "." or "" (blank). */
+      lines: string[][];
+      answer: WorkColumnCell[];
+      marks: ({ field: WorkRef } | null)[];
+    };
+/** A column under the rule: a printed character ("." or "") or an entry. */
+export type WorkColumnCell = { given: string } | { field: WorkRef };
 
 /* ------------------------------------------------------------ schema */
 
@@ -187,6 +255,186 @@ const rowSchema = z
     fields: z.array(fieldSchema).min(1).max(2),
   })
   .strict();
+const refSchema = z.tuple([
+  z
+    .number()
+    .int()
+    .min(0)
+    .max(MAX_WORK_ROWS - 1),
+  z.number().int().min(0).max(1),
+]);
+const caption = z.string().trim().min(1).max(24);
+const tokenSchema = z.union([
+  z.object({ text: z.string().trim().min(1).max(60) }).strict(),
+  z.object({ field: refSchema }).strict(),
+  z.object({ echo: refSchema }).strict(),
+]);
+const lineSchema = z.array(tokenSchema).min(1).max(12);
+const columnChar = z.string().regex(/^[0-9.]?$/);
+const partSchema = z
+  .object({
+    size: z.number().int().min(1).max(1000),
+    given: z.string().trim().min(1).max(12).optional(),
+    field: refSchema.optional(),
+    caption: caption.optional(),
+  })
+  .strict()
+  .refine(
+    (p) => (p.given === undefined) !== (p.field === undefined),
+    "A side part is printed or entered",
+  );
+const diagramSchema = z.discriminatedUnion("kind", [
+  z
+    .object({
+      kind: z.literal("area"),
+      across: z.array(partSchema).min(1).max(4),
+      down: z.array(partSchema).min(1).max(4),
+      regions: z.array(
+        z.array(
+          z
+            .object({ field: refSchema, caption: caption.optional() })
+            .strict()
+            .nullable(),
+        ),
+      ),
+      lines: z.array(lineSchema).min(1).max(3).optional(),
+      zeros: z.array(refSchema).min(1).max(4).optional(),
+    })
+    .strict()
+    .refine(
+      (d) =>
+        d.regions.length === d.down.length &&
+        d.regions.every((row) => row.length === d.across.length),
+      "One region per pair of side parts",
+    ),
+  z
+    .object({
+      kind: z.literal("lines"),
+      lines: z.array(lineSchema).min(1).max(MAX_WORK_ROWS),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("columns"),
+      operation: z.enum(["+", "−"]),
+      lines: z.array(z.array(columnChar).min(2).max(8)).min(2).max(3),
+      answer: z
+        .array(
+          z.union([
+            z.object({ given: columnChar }).strict(),
+            z.object({ field: refSchema }).strict(),
+          ]),
+        )
+        .min(2)
+        .max(8),
+      marks: z
+        .array(z.object({ field: refSchema }).strict().nullable())
+        .min(2)
+        .max(8),
+    })
+    .strict()
+    .refine(
+      (d) =>
+        d.lines.every((l) => l.length === d.answer.length) &&
+        d.marks.length === d.answer.length,
+      "One cell per column on every line",
+    ),
+]);
+/** Every entry a diagram places, in page order (sides, regions, lines). */
+export function diagramFields(d: WorkDiagram): WorkRef[] {
+  const out: WorkRef[] = [];
+  const line = (tokens: WorkToken[]) => {
+    for (const t of tokens) if ("field" in t) out.push(t.field);
+  };
+  if (d.kind === "lines") d.lines.forEach(line);
+  else if (d.kind === "columns") {
+    for (const m of d.marks) if (m) out.push(m.field);
+    for (const c of d.answer) if ("field" in c) out.push(c.field);
+  } else {
+    for (const p of [...d.across, ...d.down]) if (p.field) out.push(p.field);
+    for (const row of d.regions) for (const c of row) if (c) out.push(c.field);
+    d.lines?.forEach(line);
+  }
+  return out;
+}
+/** The entries the page fills with 0 for the learner: places not drawn. */
+export const diagramZeros = (r: StructuredWorkResponse): WorkRef[] =>
+  r.diagram?.kind === "area" ? (r.diagram.zeros ?? []) : [];
+const isZeroOf = (r: StructuredWorkResponse) => {
+  const zeros = diagramZeros(r);
+  return (i: number, j: number) => zeros.some(([a, b]) => a === i && b === j);
+};
+/** A draft with the undrawn places' entries filled with 0. */
+export function withDiagramZeros(
+  r: StructuredWorkResponse,
+  rows: WorkDraft,
+): WorkDraft {
+  const zero = isZeroOf(r);
+  return rows.map((row, i) => row.map((v, j) => (zero(i, j) ? "0" : v)));
+}
+/** After grading: each entry a diagram places, right or not, keyed
+ * "row:field". A diagram's work is graded field by field (gradingFits), so
+ * its answer key is the one right value of each entry, and a right width
+ * beside a wrong area is marked right. Null without a diagram. */
+export function diagramMarks(
+  r: StructuredWorkResponse,
+  response: string,
+  answer: string,
+): Map<string, boolean> | null {
+  if (!r.diagram) return null;
+  const mine = parseWorkDraft(response),
+    key = parseWorkDraft(answer);
+  if (!mine || !key) return null;
+  const at = (rows: WorkDraft | string[], [i, j]: WorkRef) => {
+    const row = rows[i];
+    return Array.isArray(row) ? qParse(row[j] ?? "") : null;
+  };
+  const out = new Map<string, boolean>();
+  for (const ref of diagramFields(r.diagram)) {
+    const a = at(mine, ref),
+      b = at(key, ref);
+    out.set(`${ref[0]}:${ref[1]}`, !!a && !!b && qEq(a, b));
+  }
+  return out;
+}
+/** The first rule a diagram breaks for its response, or null: every learner
+ * field is placed exactly once (or is an undrawn 0), an echo names a
+ * learner field, and only fixed lists of steps have a diagram. */
+function diagramProblem(r: StructuredWorkResponse): string | null {
+  const d = r.diagram;
+  if (!d) return null;
+  if (r.layout !== "steps" || r.mode === "order" || r.open)
+    return "Only fixed steps have a diagram";
+  const learner = (ref: WorkRef) => {
+    const f = r.rows[ref[0]]?.fields[ref[1]];
+    return !!f && f.given === undefined && f.kind !== "choice";
+  };
+  const zeros = diagramZeros(r);
+  const placed = [...diagramFields(d), ...zeros];
+  if (!placed.every(learner)) return "A diagram places an unknown field";
+  if (zeros.some(([i, j]) => r.rows[i]!.fields[j]!.kind !== "number"))
+    return "An undrawn place is a number";
+  if (
+    d.kind === "columns" &&
+    !diagramFields(d).every(([i, j]) => r.rows[i]!.fields[j]!.kind === "number")
+  )
+    return "A column entry is a number";
+  const keys = placed.map(([i, j]) => `${i}:${j}`);
+  if (new Set(keys).size !== keys.length)
+    return "A diagram places a field twice";
+  const total = r.rows.reduce(
+    (s, row) => s + row.fields.filter((f) => f.given === undefined).length,
+    0,
+  );
+  if (keys.length !== total) return "A diagram leaves a field out";
+  const lines =
+    d.kind === "lines" ? d.lines : d.kind === "area" ? (d.lines ?? []) : [];
+  for (const line of lines)
+    for (const t of line)
+      if ("echo" in t && !learner(t.echo))
+        return "A diagram echoes an unknown field";
+  return null;
+}
 export const structuredWorkResponseSchema = z
   .object({
     kind: z.literal("structured-work"),
@@ -201,6 +449,7 @@ export const structuredWorkResponseSchema = z
       .object({ max: z.number().int().min(2).max(MAX_WORK_ROWS) })
       .strict()
       .optional(),
+    diagram: diagramSchema.optional(),
   })
   .strict()
   .superRefine((r, ctx) => {
@@ -283,7 +532,7 @@ export function structuralProblem(r: StructuredWorkResponse): string | null {
   if (r.open && r.rows.length !== 1) return "An open list has one row shape";
   if (responseBudget(r) > MAX_WORK_RESPONSE_LENGTH)
     return "The longest response would not fit";
-  return null;
+  return diagramProblem(r);
 }
 
 /* ------------------------------------------------------------ drafts */
@@ -379,7 +628,10 @@ export function checkEntry(
         ok: false,
         error: "Write one number without spaces; use a fraction such as 45/2",
       };
-    const value = text.replace(/[−–]/g, "-").replace(/\s+/g, "");
+    const value = ungroupThousands(text.replace(/[−–]/g, "-")).replace(
+      /\s+/g,
+      "",
+    );
     return qParse(value)
       ? { ok: true, value }
       : {
@@ -399,11 +651,13 @@ export function workProgress(
 ): { done: number; total: number } {
   if (r.mode === "order") return { done: r.rows.length, total: r.rows.length };
   const rows = draftRows(r, raw);
+  // An undrawn place's 0 is the page's, not the learner's.
+  const zero = isZeroOf(r);
   let done = 0,
     total = 0;
   rows.forEach((row, i) =>
     rowShape(r, i).fields.forEach((f, j) => {
-      if (f.given !== undefined) return;
+      if (f.given !== undefined || zero(i, j)) return;
       total++;
       if (checkEntry(r, f, row[j] ?? "").ok) done++;
     }),
@@ -512,7 +766,72 @@ export type WorkGrading =
       mode: "proof";
       goal: string;
       claims: Record<string, Record<string, string[][]>>;
+    }
+  /** Two rows of two whole-number parts. Each row sums to `whole`. The two
+   * rows are different as unordered pairs. Zero is allowed (0 + whole). */
+  | { mode: "bond-pairs"; whole: number }
+  /** Three expression rows that complete px + q = ____. Each row is a class:
+   * same x-count and a different constant, the same expression, or a different
+   * x-count. Any equivalent linear polynomial is accepted. */
+  | {
+      mode: "linear-classes";
+      p: number;
+      q: number;
+      classes: ["none", "infinite", "one"];
+    }
+  /** Three whole-number rows. `same-perimeter`: length, width, area, with
+   * length + width fixed and the given rectangle rejected. `same-area`:
+   * length, width, perimeter, with the product fixed. `l-cut`: two rectangle
+   * areas in either order, then their sum; either listed pair is accepted. */
+  | {
+      mode: "rectangle-work";
+      task: "same-perimeter" | "same-area" | "l-cut";
+      /** Half the perimeter, the shared area, or the L's area. */
+      target: number;
+      /** The given rectangle's sides, or the L's outer width and height. */
+      given: [number, number];
+      /** l-cut: unordered piece-area pairs that tile the figure. */
+      pairs?: [number, number][];
+      /** l-cut: the bounding box, named when it is entered as the total. */
+      box?: number;
     };
+
+export type LinearClass = "none" | "infinite" | "one";
+
+/** ax + b in x, or null when the text is not a linear polynomial in x. */
+export function linearInX(text: string): { a: Q; b: Q } | null {
+  const parsed = parseLine(text, { variables: ["x"] });
+  if (!parsed.ok || parsed.line.parts.length !== 1 || parsed.line.parts[0]!.op)
+    return null;
+  let value: RF;
+  try {
+    value = evaluate(parsed.line.parts[0]!.left);
+  } catch {
+    return null;
+  }
+  const den = polyConstant(value.den);
+  if (!den || qIsZero(den)) return null;
+  if (polyDegree(value.num) > 1) return null;
+  if ([...polyVariables(value.num)].some((v) => v !== "x")) return null;
+  const coef = (powers: Record<string, number>) =>
+    qMul(polyCoefficient(value.num, powers), qInv(den));
+  return { a: coef({ x: 1 }), b: coef({}) };
+}
+
+/** Class of px + q = (the entered right side): none, infinitely many, or one. */
+export function classifyLinearRight(
+  p: number,
+  constant: number,
+  text: string,
+): LinearClass | null {
+  const got = linearInX(text);
+  if (!got) return null;
+  const sameCount = qEq(got.a, q(p));
+  const sameConstant = qEq(got.b, q(constant));
+  if (sameCount && sameConstant) return "infinite";
+  if (sameCount) return "none";
+  return "one";
+}
 
 export interface WorkMarks {
   correct: boolean;
@@ -557,7 +876,38 @@ export function markStructuredWork(
   );
   if (grading.mode === "fields") return markFields(r, grading, rows);
   if (grading.mode === "proof") return markProof(r, grading, rows);
+  if (grading.mode === "bond-pairs") return markBondPairs(r, grading, rows);
+  if (grading.mode === "linear-classes")
+    return markLinearClasses(r, grading, rows);
+  if (grading.mode === "rectangle-work") return markRectangle(grading, rows);
   return markDerivation(r, grading, rows, learner);
+}
+/** Two different splits of one whole. Order inside a row does not matter. */
+function markBondPairs(
+  r: StructuredWorkResponse,
+  grading: Extract<WorkGrading, { mode: "bond-pairs" }>,
+  rows: ValueRow[],
+): WorkMarks {
+  const whole = grading.whole;
+  const pairs = rows.map((row) => {
+    const [a, b] = row.values.map((v) => qParse(v));
+    if (!a || !b || a.d !== 1n || b.d !== 1n) return null;
+    const x = Number(a.n),
+      y = Number(b.n);
+    if (x < 0 || y < 0 || x + y !== whole) return null;
+    return x <= y ? `${x}+${y}` : `${y}+${x}`;
+  });
+  const marks = pairs.map((key, i) => key !== null && key !== pairs[1 - i]);
+  // A repeated unordered pair fails both rows: neither split is "another way".
+  if (pairs[0] && pairs[0] === pairs[1]) marks[0] = marks[1] = false;
+  const notes = marks.flatMap((ok, i) =>
+    ok
+      ? []
+      : [
+          `${noun(r)} ${i + 1}: the two parts must make ${whole}, and the second split must be a different pair.`,
+        ],
+  );
+  return { correct: marks.every(Boolean), rows: marks, notes };
 }
 export function gradeStructuredWork(
   r: StructuredWorkResponse,
@@ -585,14 +935,97 @@ function markFields(
       return fieldMatches(f, rule, row.values[j]!);
     }),
   );
+  // An open list names its item with its one row label ("Pair") and is
+  // complete only with every expected row: a row past the key has no rule
+  // (marked wrong), and a short list is wrong without saying how short.
+  const item = r.open ? (r.rows[0]!.label ?? noun(r)) : null;
   const notes = marks.flatMap((ok, i) =>
     ok
       ? []
       : [
-          `${noun(r)} ${i + 1}: check ${rows[i]!.shape.label ? `“${lowerFirst(rows[i]!.shape.label!)}”` : "this value"}.`,
+          item
+            ? `${item} ${i + 1}: check this ${item.toLowerCase()}.`
+            : `${noun(r)} ${i + 1}: check ${rows[i]!.shape.label ? `“${lowerFirst(rows[i]!.shape.label!)}”` : "this value"}.`,
+        ],
+  );
+  const missing = !!item && rows.length < grading.fields.length;
+  if (missing) notes.push(`Some ${item!.toLowerCase()}s are missing.`);
+  return { correct: !missing && marks.every(Boolean), rows: marks, notes };
+}
+
+function markLinearClasses(
+  r: StructuredWorkResponse,
+  grading: Extract<WorkGrading, { mode: "linear-classes" }>,
+  rows: ValueRow[],
+): WorkMarks {
+  const marks = rows.map((row, i) => {
+    const text = row.values[0] ?? "";
+    return (
+      classifyLinearRight(grading.p, grading.q, text) === grading.classes[i]
+    );
+  });
+  const notes = marks.flatMap((ok, i) =>
+    ok
+      ? []
+      : [
+          `${noun(r)} ${i + 1}: compare the number of $x$ with the left side, then the plain number.`,
         ],
   );
   return { correct: marks.every(Boolean), rows: marks, notes };
+}
+
+const whole = (text: string): number | null => {
+  const q = qParse(text);
+  if (!q || q.d !== 1n) return null;
+  const n = Number(q.n);
+  return Number.isSafeInteger(n) ? n : null;
+};
+const samePair = (a: number, b: number, c: number, d: number) =>
+  (a === c && b === d) || (a === d && b === c);
+function markRectangle(
+  grading: Extract<WorkGrading, { mode: "rectangle-work" }>,
+  rows: ValueRow[],
+): WorkMarks {
+  const [x, y, z] = rows.map((row) => whole(row.values[0] ?? ""));
+  const fail = (note: string, which: number[]): WorkMarks => ({
+    correct: false,
+    rows: rows.map((_, i) => !which.includes(i)),
+    notes: [note],
+  });
+  if (x == null || y == null || z == null)
+    return fail(
+      "Enter whole numbers.",
+      [x, y, z].flatMap((v, i) => (v == null ? [i] : [])),
+    );
+  if (grading.task === "same-perimeter") {
+    if (x + y !== grading.target)
+      return fail(`l + w must be ${grading.target}, half the trip`, [0, 1]);
+    if (samePair(x, y, grading.given[0], grading.given[1]))
+      return fail("that is the same rectangle turned", [0, 1]);
+    if (z !== x * y) return fail("area is rows × columns", [2]);
+    return { correct: true, rows: [true, true, true], notes: [] };
+  }
+  if (grading.task === "same-area") {
+    if (x * y !== grading.target)
+      return fail(`length × width must be ${grading.target}`, [0, 1]);
+    if (samePair(x, y, grading.given[0], grading.given[1]))
+      return fail("that is the same rectangle turned", [0, 1]);
+    if (z !== 2 * (x + y))
+      return fail("perimeter is twice the length plus the width", [2]);
+    return { correct: true, rows: [true, true, true], notes: [] };
+  }
+  const pairs = grading.pairs ?? [];
+  const matched = pairs.some((p) => samePair(x, y, p[0], p[1]));
+  if (grading.box != null && z === grading.box)
+    return fail(
+      "That total is the box around the figure: overall length × overall height.",
+      [2],
+    );
+  if (!matched)
+    return fail("Those pieces are not two rectangles of this figure.", [0, 1]);
+  if (z !== x + y)
+    return fail("The total must equal the sum of the two pieces.", [2]);
+  return { correct: true, rows: [true, true, true], notes: [] };
 }
 const lowerFirst = (s: string) =>
   /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
@@ -1186,10 +1619,21 @@ export function rowText(
     parts[j] = powerTex(a, base, n);
     parts[j + 1] = "";
   });
+  // A number whose unit is a joining sign (a factor pair's "×") reads as
+  // one expression with the next number: "$1$ × $40$", not "$1$ × — $40$".
+  shape.fields.forEach((f, j) => {
+    if (f.kind !== "number" || !JOINING_SIGN.test(f.unit ?? "")) return;
+    if (!parts[j] || !parts[j + 1] || parts[j] === "—") return;
+    parts[j] = `${parts[j]} ${parts[j + 1]}`;
+    parts[j + 1] = "";
+  });
   if (r.layout === "proof") return `${parts[0]} (${parts[1]})`;
   const body = parts.filter(Boolean).join(" — ");
-  return shape.label ? `${shape.label}: ${body}` : body;
+  // An open list's label names its item, not each row.
+  return shape.label && !r.open ? `${shape.label}: ${body}` : body;
 }
+/** A unit that joins two numbers rather than naming a measure. */
+const JOINING_SIGN = /^[×÷+−=]$/;
 /** The rows of a response (or the answer key) in order, as readable text. */
 export function structuredWorkRows(
   r: StructuredWorkResponse,
@@ -1370,6 +1814,12 @@ export const workGradingSchema: z.ZodType<WorkGrading> = z.union([
     .strict(),
   z
     .object({
+      mode: z.literal("bond-pairs"),
+      whole: z.number().int().min(2).max(20),
+    })
+    .strict(),
+  z
+    .object({
       mode: z.literal("proof"),
       goal: z.string().regex(OPTION_ID),
       claims: z.record(
@@ -1384,6 +1834,41 @@ export const workGradingSchema: z.ZodType<WorkGrading> = z.union([
       ),
     })
     .strict(),
+  z
+    .object({
+      mode: z.literal("linear-classes"),
+      p: z.number().int().min(-9).max(9),
+      q: z.number().int().min(-12).max(12),
+      classes: z.tuple([
+        z.literal("none"),
+        z.literal("infinite"),
+        z.literal("one"),
+      ]),
+    })
+    .strict()
+    .refine((g) => g.p !== 0, "The left side needs an x"),
+  z
+    .object({
+      mode: z.literal("rectangle-work"),
+      task: z.enum(["same-perimeter", "same-area", "l-cut"]),
+      target: z.number().int().min(1).max(10000),
+      given: z.tuple([
+        z.number().int().min(0).max(1000),
+        z.number().int().min(0).max(1000),
+      ]),
+      pairs: z
+        .array(
+          z.tuple([
+            z.number().int().min(1).max(10000),
+            z.number().int().min(1).max(10000),
+          ]),
+        )
+        .min(1)
+        .max(4)
+        .optional(),
+      box: z.number().int().min(1).max(10000).optional(),
+    })
+    .strict(),
 ]);
 /** The grading rule fits the response: fixed fields cover every learner
  * field, a derivation's rows are [line, reason], a proof's goal and claims
@@ -1393,17 +1878,47 @@ export function gradingFits(
   g: WorkGrading,
 ): boolean {
   const shapes = r.open ? [r.rows[0]!] : r.rows;
+  // A diagram marks each entry against the key: only fixed fields have one.
+  if (r.diagram && g.mode !== "fields") return false;
   if (g.mode === "fields")
+    return r.open
+      ? // An open list: one expected row per key row, each of the one shape,
+        // with no given values (every row is the learner's).
+        r.layout === "steps" &&
+          r.mode === "build" &&
+          g.fields.length >= 1 &&
+          g.fields.length <= r.open.max &&
+          g.fields.every(
+            (rule) =>
+              rule.length === r.rows[0]!.fields.length &&
+              r.rows[0]!.fields.every(
+                (f, j) =>
+                  f.given === undefined &&
+                  !!rule[j] &&
+                  rule[j]!.kind === f.kind,
+              ),
+          )
+      : r.layout === "steps" &&
+          g.fields.length === r.rows.length &&
+          r.rows.every((row, i) =>
+            row.fields.every((f, j) => {
+              const rule = g.fields[i]?.[j];
+              if (f.given !== undefined)
+                return rule === null || rule === undefined;
+              return !!rule && rule.kind === f.kind;
+            }),
+          );
+  if (g.mode === "linear-classes")
     return (
       !r.open &&
       r.layout === "steps" &&
-      g.fields.length === r.rows.length &&
-      r.rows.every((row, i) =>
-        row.fields.every((f, j) => {
-          const rule = g.fields[i]?.[j];
-          if (f.given !== undefined) return rule === null || rule === undefined;
-          return !!rule && rule.kind === f.kind;
-        }),
+      r.rows.length === g.classes.length &&
+      r.rows.every(
+        (row) =>
+          row.fields.length === 1 &&
+          row.fields[0]!.kind === "expression" &&
+          row.fields[0]!.given === undefined &&
+          !row.fields[0]!.relations,
       )
     );
   if (g.mode === "derivation")
@@ -1417,6 +1932,32 @@ export function gradingFits(
           row.fields[0]!.kind === "expression" &&
           row.fields[1]!.kind === "choice",
       )
+    );
+  if (g.mode === "bond-pairs")
+    return (
+      r.layout === "steps" &&
+      !r.open &&
+      r.rows.length === 2 &&
+      r.rows.every(
+        (row) =>
+          row.fields.length === 2 &&
+          row.fields.every((f) => f.kind === "number" && f.given === undefined),
+      )
+    );
+  if (g.mode === "rectangle-work")
+    return (
+      !r.open &&
+      r.layout === "steps" &&
+      r.mode === "build" &&
+      r.banks.length === 0 &&
+      r.rows.length === 3 &&
+      r.rows.every(
+        (row) =>
+          row.fields.length === 1 &&
+          row.fields[0]!.kind === "number" &&
+          row.fields[0]!.given === undefined,
+      ) &&
+      (g.task !== "l-cut" || ((g.pairs?.length ?? 0) >= 1 && g.box != null))
     );
   const statements = r.banks.find((b) => b.id === r.rows[0]!.fields[0]!.bank);
   const reasons = r.banks.find((b) => b.id === r.rows[0]!.fields[1]!.bank);

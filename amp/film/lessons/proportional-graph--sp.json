@@ -1,0 +1,3844 @@
+{
+  "id": "proportional-graph--sp",
+  "title": "One multiplier, every pair",
+  "skill": "proportional-relationships",
+  "teaches": [
+    "unit-price",
+    "proportional-rule-choice",
+    "graph-of-proportional-rate"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1,
+          -1.8,
+          11,
+          10
+        ],
+        "points": {
+          "aw1": [
+            2,
+            5.4
+          ],
+          "aw2": [
+            7,
+            5.4
+          ],
+          "ac": [
+            4.4,
+            5.4
+          ],
+          "as": [
+            3.7,
+            7.2
+          ],
+          "ah": [
+            6.1,
+            7.4
+          ],
+          "aht": [
+            6.4,
+            8
+          ],
+          "ahb": [
+            7.1,
+            8
+          ],
+          "ast": [
+            3.3,
+            7.5
+          ],
+          "ase": [
+            4.2,
+            7.5
+          ],
+          "alabel": [
+            4.5,
+            8.7
+          ],
+          "bw1": [
+            2,
+            -0.3
+          ],
+          "bw2": [
+            7,
+            -0.3
+          ],
+          "bc": [
+            4.4,
+            -0.3
+          ],
+          "bs": [
+            3.7,
+            1.5
+          ],
+          "bh": [
+            6.1,
+            1.7
+          ],
+          "bht": [
+            6.4,
+            2.3
+          ],
+          "bhb": [
+            7.1,
+            2.3
+          ],
+          "bst": [
+            3.3,
+            1.8
+          ],
+          "bse": [
+            4.2,
+            1.8
+          ],
+          "blabel": [
+            4.5,
+            2.95
+          ]
+        },
+        "parts": [
+          {
+            "id": "awheel1",
+            "circle": "aw1",
+            "r": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "awheel2",
+            "circle": "aw2",
+            "r": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "aframe0",
+            "seg": [
+              "aw1",
+              "as"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "aframe1",
+            "seg": [
+              "as",
+              "ac"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "aframe2",
+            "seg": [
+              "ac",
+              "aw1"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "aframe3",
+            "seg": [
+              "as",
+              "ah"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "aframe4",
+            "seg": [
+              "ah",
+              "ac"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "aframe5",
+            "seg": [
+              "ah",
+              "aw2"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "aframe6",
+            "seg": [
+              "ah",
+              "aht"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "aframe7",
+            "seg": [
+              "aht",
+              "ahb"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "aframe8",
+            "seg": [
+              "ast",
+              "ase"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "bwheel1",
+            "circle": "bw1",
+            "r": 1,
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "bwheel2",
+            "circle": "bw2",
+            "r": 1,
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "bframe0",
+            "seg": [
+              "bw1",
+              "bs"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "bframe1",
+            "seg": [
+              "bs",
+              "bc"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "bframe2",
+            "seg": [
+              "bc",
+              "bw1"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "bframe3",
+            "seg": [
+              "bs",
+              "bh"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "bframe4",
+            "seg": [
+              "bh",
+              "bc"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "bframe5",
+            "seg": [
+              "bh",
+              "bw2"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "bframe6",
+            "seg": [
+              "bh",
+              "bht"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "bframe7",
+            "seg": [
+              "bht",
+              "bhb"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "bframe8",
+            "seg": [
+              "bst",
+              "bse"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "priceA",
+            "label": "\\$3\\text{ per hour}",
+            "at": "alabel",
+            "ink": "blue",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "priceB",
+            "label": "\\$3\\text{ per hour}+\\$2\\text{ unlock}",
+            "at": "blabel",
+            "ink": "warm",
+            "start": false,
+            "dir": "c",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two rental bikes charge three dollars per hour, for the exact time you ride.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Two rental bikes"
+            },
+            {
+              "do": "highlight",
+              "target": "priceA",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The orange bike also charges two dollars to unlock it.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "show",
+              "target": "priceB",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "If you ride twice as long, will you pay twice as much? For both bikes?",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Double the hours. Does the cost double?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -0.5,
+          8,
+          8
+        ],
+        "points": {
+          "T": [
+            0.6,
+            7.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "T",
+            "corner": "Hours $x$",
+            "head": [
+              "Dollars $y$"
+            ],
+            "rows": [
+              {
+                "label": "0",
+                "cells": [
+                  "0"
+                ]
+              },
+              {
+                "label": "1",
+                "cells": [
+                  "3"
+                ]
+              },
+              {
+                "label": "2",
+                "cells": [
+                  "6"
+                ]
+              },
+              {
+                "label": "4",
+                "cells": [
+                  "12"
+                ]
+              }
+            ],
+            "cell": [
+              3,
+              1.35
+            ],
+            "labelW": 3,
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Start with the blue bike, which has no unlock fee. One hour costs three dollars. Two hours, six. Four hours, twelve.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The blue bike: no fee"
+            },
+            {
+              "do": "show",
+              "target": "t.row.0"
+            },
+            {
+              "do": "show",
+              "target": "t.row.1"
+            },
+            {
+              "do": "show",
+              "target": "t.row.2",
+              "at": "One"
+            },
+            {
+              "do": "show",
+              "target": "t.row.3",
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "t.row.4",
+              "at": "Four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let *x* mean hours and *y* mean dollars. Every cost is three times the hours: *y* equals three *x*.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "write",
+              "tex": "y=3x",
+              "at": "Every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is a proportional relationship: one quantity is always the same number times the other.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "term",
+              "word": "Proportional",
+              "meaning": "One quantity is always the same number times the other."
+            },
+            {
+              "do": "highlight",
+              "target": "t"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three dollars for one hour is the unit rate, the amount for one. We call the fixed multiplier *k*, the constant of proportionality. Here *k* is three.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "unit"
+            },
+            {
+              "do": "text",
+              "text": "Unit rate: 3 dollars for 1 hour.",
+              "at": "unit"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "one"
+            },
+            {
+              "do": "text",
+              "text": "Constant of proportionality $k$: the fixed multiplier.",
+              "at": "constant"
+            },
+            {
+              "do": "write",
+              "tex": "k=3",
+              "at": "Here"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.7,
+          -3.2,
+          5.3,
+          14
+        ],
+        "stretch": true,
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "X": [
+            2.4,
+            -2.35
+          ],
+          "Y": [
+            0.6,
+            13
+          ],
+          "F": [
+            2,
+            0
+          ],
+          "P": [
+            2,
+            6
+          ],
+          "G": [
+            4,
+            0
+          ],
+          "Q": [
+            4,
+            12
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 3,
+            "yevery": 3,
+            "xrange": [
+              0,
+              4.7
+            ],
+            "yrange": [
+              0,
+              12
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xl",
+            "label": "x\\text{ (hours)}",
+            "at": "X",
+            "ink": "muted",
+            "start": false,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "yl",
+            "label": "y\\text{ (dollars)}",
+            "at": "Y",
+            "ink": "muted",
+            "start": false,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "ink": "ink",
+            "start": true,
+            "r": 6
+          },
+          {
+            "id": "ah",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "start": false,
+            "w": 5
+          },
+          {
+            "id": "av",
+            "seg": [
+              "F",
+              "P"
+            ],
+            "ink": "blue",
+            "start": false,
+            "w": 5
+          },
+          {
+            "id": "ap",
+            "dot": "P",
+            "ink": "blue",
+            "start": false,
+            "r": 7
+          },
+          {
+            "id": "bh",
+            "seg": [
+              "O",
+              "G"
+            ],
+            "ink": "blue",
+            "start": false,
+            "w": 3
+          },
+          {
+            "id": "bv",
+            "seg": [
+              "G",
+              "Q"
+            ],
+            "ink": "blue",
+            "start": false,
+            "w": 3
+          },
+          {
+            "id": "bp",
+            "dot": "Q",
+            "ink": "blue",
+            "start": false,
+            "r": 5
+          },
+          {
+            "id": "al",
+            "label": "(@x,@y)",
+            "at": "P",
+            "ink": "blue",
+            "start": false,
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "bl",
+            "label": "(@x,@y)",
+            "at": "Q",
+            "ink": "blue",
+            "start": false,
+            "dir": "nw",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Put those pairs on two number lines, called axes. Hours go across; dollars go up.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A point tells a whole story"
+            },
+            {
+              "do": "show",
+              "target": "xl",
+              "at": "Hours"
+            },
+            {
+              "do": "show",
+              "target": "yl",
+              "at": "dollars"
+            },
+            {
+              "do": "write",
+              "tex": "(x,y)=(\\text{hours},\\text{dollars})"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Their meeting point is the origin, zero, zero. From there, go two across and six up.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "origin",
+              "at": "origin"
+            },
+            {
+              "do": "draw",
+              "target": "ah",
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": "av",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ap",
+                "al"
+              ],
+              "at": "up"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The point two, six means that two hours cost six dollars. Six is the total for two hours.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(2,6):\\ 2\\text{ hours},\\ \\$6",
+              "at": "point"
+            },
+            {
+              "do": "highlight",
+              "target": "ap",
+              "at": "total"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four across and twelve up gives the four-hour ride.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "draw",
+              "target": "bh",
+              "at": "Four"
+            },
+            {
+              "do": "draw",
+              "target": "bv",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bp",
+                "bl"
+              ],
+              "at": "gives"
+            },
+            {
+              "do": "write",
+              "tex": "(4,12):\\ 4\\text{ hours},\\ \\$12"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide each pair by its hours. Two, six divided by two is one, three. Four, twelve divided by four is one, three.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "al",
+                "bl"
+              ],
+              "at": "Divide"
+            },
+            {
+              "do": "clear",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "(2,6)\\div2=(1,3)",
+              "at": "six"
+            },
+            {
+              "do": "move",
+              "points": {
+                "F": [
+                  1,
+                  0
+                ],
+                "P": [
+                  1,
+                  3
+                ]
+              },
+              "at": "six",
+              "dur": 2.2
+            },
+            {
+              "do": "write",
+              "tex": "(4,12)\\div4=(1,3)",
+              "at": "twelve"
+            },
+            {
+              "do": "move",
+              "points": {
+                "G": [
+                  1,
+                  0
+                ],
+                "Q": [
+                  1,
+                  3
+                ]
+              },
+              "at": "twelve",
+              "dur": 2.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both pairs shrink to the same point. One hour costs three dollars: the unit rate.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "al",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ap",
+                "bp"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "answer",
+              "tex": "(1,3)",
+              "at": "One"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.7,
+          -3.2,
+          5.3,
+          14
+        ],
+        "stretch": true,
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "X": [
+            2.4,
+            -2.35
+          ],
+          "Y": [
+            0.6,
+            13
+          ],
+          "P": {
+            "on": "rate",
+            "x": 1
+          },
+          "F": {
+            "foot": "P"
+          },
+          "U": [
+            1,
+            3
+          ],
+          "RE": [
+            4.6,
+            13.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 3,
+            "yevery": 3,
+            "xrange": [
+              0,
+              4.7
+            ],
+            "yrange": [
+              0,
+              12
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xl",
+            "label": "x\\text{ (hours)}",
+            "at": "X",
+            "ink": "muted",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "yl",
+            "label": "y\\text{ (dollars)}",
+            "at": "Y",
+            "ink": "muted",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "ink": "ink",
+            "start": true,
+            "r": 6
+          },
+          {
+            "id": "rate",
+            "plot": "3*x",
+            "from": 0,
+            "to": 4,
+            "upto": "P",
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "across",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 4
+          },
+          {
+            "id": "up",
+            "seg": [
+              "F",
+              "P"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 4
+          },
+          {
+            "id": "p",
+            "dot": "P",
+            "ink": "blue",
+            "start": true,
+            "r": 6
+          },
+          {
+            "id": "read",
+            "label": "(@x,@y)",
+            "at": "P",
+            "ink": "blue",
+            "start": true,
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "unit",
+            "dot": "U",
+            "ink": "gold",
+            "start": false,
+            "r": 6
+          },
+          {
+            "id": "unitlabel",
+            "label": "(1,3)",
+            "at": "U",
+            "ink": "gold",
+            "start": false,
+            "dir": "se",
+            "size": "m"
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "O",
+              "RE"
+            ],
+            "ink": "blue",
+            "w": 3
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now scale one, three up. Across and up grow by the same factor, so the point slides along a straight line.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Scaling makes a straight graph"
+            },
+            {
+              "do": "write",
+              "tex": "y=3x"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 4,
+              "at": "grow",
+              "dur": 4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bike charges for exact time, so the points between whole hours belong too.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 1.5,
+              "at": "between",
+              "dur": 2.5
+            },
+            {
+              "do": "write",
+              "tex": "x=1.5\\quad y=4.5"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Shrink all the way to zero hours: zero dollars. The line starts at the origin.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 0,
+              "at": "Shrink",
+              "dur": 3
+            },
+            {
+              "do": "text",
+              "text": "At zero hours: zero dollars.",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One hour costs three dollars.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 1,
+              "at": "One",
+              "dur": 2
+            },
+            {
+              "do": "write",
+              "tex": "1\\text{ hour}\\longleftrightarrow\\$3",
+              "at": "One"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So a proportional graph is a straight line through the origin, and it passes through one, three: one hour and its unit rate.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "ray",
+              "at": "straight",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": "read",
+              "at": "straight"
+            },
+            {
+              "do": "show",
+              "target": [
+                "unit",
+                "unitlabel"
+              ],
+              "at": "passes"
+            },
+            {
+              "do": "text",
+              "text": "Proportional: a straight line through $(0,0)$.",
+              "at": "straight"
+            },
+            {
+              "do": "highlight",
+              "target": "origin",
+              "at": "origin"
+            },
+            {
+              "do": "highlight",
+              "target": "unit",
+              "at": "unit"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In general, *y* equals *k* times *x*. To find *k*, divide *y* by *x* at any point but the origin.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "y=kx",
+              "at": "general"
+            },
+            {
+              "do": "write",
+              "tex": "k=\\frac{y}{x}",
+              "at": "divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six dollars divided by two hours is three dollars per hour.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{6\\text{ dollars}}{2\\text{ hours}}=3\\text{ dollars/hour}",
+              "at": "Six"
+            },
+            {
+              "do": "highlight",
+              "target": "unit",
+              "at": "three"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.7,
+          -3.7,
+          5.3,
+          17
+        ],
+        "stretch": true,
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "X": [
+            2.4,
+            -2.95
+          ],
+          "Y": [
+            0.6,
+            16
+          ],
+          "F": [
+            2,
+            0
+          ],
+          "P": [
+            2,
+            6
+          ],
+          "G": [
+            4,
+            0
+          ],
+          "Q": [
+            4,
+            12
+          ],
+          "Z": [
+            0,
+            0
+          ],
+          "R": [
+            4.7,
+            14.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "vector": [
+              "Z",
+              "R"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 4
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 3,
+            "yevery": 3,
+            "xrange": [
+              0,
+              4.7
+            ],
+            "yrange": [
+              0,
+              15
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xl",
+            "label": "x\\text{ (hours)}",
+            "at": "X",
+            "ink": "muted",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "yl",
+            "label": "y\\text{ (dollars)}",
+            "at": "Y",
+            "ink": "muted",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "ink": "ink",
+            "start": true,
+            "r": 6
+          },
+          {
+            "id": "ah",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "warm",
+            "start": false,
+            "w": 5
+          },
+          {
+            "id": "av",
+            "seg": [
+              "F",
+              "P"
+            ],
+            "ink": "warm",
+            "start": false,
+            "w": 5
+          },
+          {
+            "id": "ap",
+            "dot": "P",
+            "ink": "warm",
+            "start": false,
+            "r": 7
+          },
+          {
+            "id": "bh",
+            "seg": [
+              "O",
+              "G"
+            ],
+            "ink": "gold",
+            "start": false,
+            "w": 3
+          },
+          {
+            "id": "bv",
+            "seg": [
+              "G",
+              "Q"
+            ],
+            "ink": "gold",
+            "start": false,
+            "w": 3
+          },
+          {
+            "id": "bp",
+            "dot": "Q",
+            "ink": "gold",
+            "start": false,
+            "r": 5
+          },
+          {
+            "id": "al",
+            "label": "(@x,@y)",
+            "at": "P",
+            "ink": "warm",
+            "start": false,
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "bl",
+            "label": "(@x,@y)",
+            "at": "Q",
+            "ink": "gold",
+            "start": false,
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "startpoint",
+            "dot": "Z",
+            "ink": "warm",
+            "start": true,
+            "r": 6
+          },
+          {
+            "id": "startlabel",
+            "label": "(@x,@y)",
+            "at": "Z",
+            "ink": "warm",
+            "start": false,
+            "dir": "e",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the orange bike. Its two-dollar unlock fee raises every cost by two, even the cost before riding.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The orange bike: a two-dollar fee"
+            },
+            {
+              "do": "write",
+              "tex": "y=3x+2",
+              "at": "fee"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Z": [
+                  0,
+                  2
+                ],
+                "R": [
+                  4.7,
+                  16.1
+                ],
+                "P": [
+                  2,
+                  8
+                ],
+                "Q": [
+                  4,
+                  14
+                ]
+              },
+              "at": "raises",
+              "dur": 2.8
+            },
+            {
+              "do": "show",
+              "target": "startlabel",
+              "at": "before"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero hours already costs two dollars. That point is the fee, not the hourly rate.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "startpoint",
+              "at": "Zero"
+            },
+            {
+              "do": "write",
+              "tex": "(0,2):\\ \\$2\\text{ before riding}",
+              "at": "fee"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two hours cost six dollars of riding plus the two-dollar fee: eight dollars.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "ah",
+                "av",
+                "ap",
+                "al"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "clear",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "2\\text{ hours: }6+2=8",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What do four hours cost? Twice the time, so twice eight, sixteen?",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "4\\text{ hours: }2\\times8=16",
+              "id": "slip",
+              "at": "sixteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No. Four hours of riding cost twelve, and the fee is paid only once: twelve plus two, fourteen.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "strike",
+              "target": "slip",
+              "at": "No"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bh",
+                "bv",
+                "bp",
+                "bl"
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "4\\text{ hours: }12+2=14",
+              "fresh": true,
+              "at": "fourteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The riding charge doubled, six to twelve, but the fee did not. The cost does not double.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "14\\ne2\\times8",
+              "at": "cost"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Scale both rides to one hour. Eight divided by two is four. Fourteen divided by four is three and a half.",
+          "pause": 1.19,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "al",
+                "bl",
+                "line",
+                "startlabel",
+                "startpoint"
+              ],
+              "at": "Scale"
+            },
+            {
+              "do": "move",
+              "points": {
+                "F": [
+                  1,
+                  0
+                ],
+                "P": [
+                  1,
+                  4
+                ]
+              },
+              "at": "Eight",
+              "dur": 2
+            },
+            {
+              "do": "clear",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "(2,8)\\div2=(1,4)",
+              "at": "four"
+            },
+            {
+              "do": "move",
+              "points": {
+                "G": [
+                  1,
+                  0
+                ],
+                "Q": [
+                  1,
+                  3.5
+                ]
+              },
+              "at": "Fourteen",
+              "dur": 2
+            },
+            {
+              "do": "write",
+              "tex": "(4,14)\\div4=(1,3.5)",
+              "at": "half"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.35,
+          -1.7,
+          2.6,
+          5.4
+        ],
+        "stretch": true,
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "F": [
+            1,
+            0
+          ],
+          "P": [
+            1,
+            4
+          ],
+          "Q": [
+            1,
+            3.5
+          ],
+          "X": [
+            1.1,
+            -1.05
+          ],
+          "Y": [
+            0.55,
+            5
+          ],
+          "Z0": [
+            0,
+            2
+          ],
+          "B3": [
+            1.45,
+            4.35
+          ],
+          "O2": [
+            0.85,
+            4.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 1,
+            "xrange": [
+              0,
+              2
+            ],
+            "yrange": [
+              0,
+              4.6
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "base",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 5
+          },
+          {
+            "id": "blue",
+            "seg": [
+              "F",
+              "P"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 6
+          },
+          {
+            "id": "orange",
+            "seg": [
+              "F",
+              "Q"
+            ],
+            "ink": "gold",
+            "start": false,
+            "w": 3
+          },
+          {
+            "id": "p",
+            "dot": "P",
+            "ink": "warm",
+            "start": true,
+            "r": 8
+          },
+          {
+            "id": "q",
+            "dot": "Q",
+            "ink": "gold",
+            "start": true,
+            "r": 8
+          },
+          {
+            "id": "pl",
+            "label": "(1,4)",
+            "at": "P",
+            "ink": "warm",
+            "start": true,
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "ql",
+            "label": "(1,3.5)",
+            "at": "Q",
+            "ink": "gold",
+            "start": true,
+            "dir": "se",
+            "size": "m"
+          },
+          {
+            "id": "xl",
+            "label": "\\text{hours}",
+            "at": "X",
+            "ink": "muted",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "yl",
+            "label": "\\text{dollars}",
+            "at": "Y",
+            "ink": "muted",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "z0",
+            "dot": "Z0",
+            "ink": "warm",
+            "r": 6
+          },
+          {
+            "id": "z0l",
+            "label": "(0,2)",
+            "at": "Z0",
+            "ink": "warm",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "bline",
+            "seg": [
+              "O",
+              "B3"
+            ],
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "oline",
+            "seg": [
+              "Z0",
+              "O2"
+            ],
+            "ink": "warm",
+            "w": 4
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Per hour, the two-hour ride costs four dollars and the four-hour ride three fifty. That is not one fixed multiplier.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Cost per hour for each ride"
+            },
+            {
+              "do": "highlight",
+              "target": "p",
+              "at": "dollars"
+            },
+            {
+              "do": "highlight",
+              "target": "q",
+              "at": "fifty"
+            },
+            {
+              "do": "write",
+              "tex": "4\\ne3.5",
+              "at": "not"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two-dollar fee is spread over the hours: one dollar per hour on the short ride, fifty cents on the long one.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3+\\tfrac22=4",
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "3+\\tfrac24=3.5",
+              "at": "fifty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So only the blue bike is proportional. The orange line is straight, but it misses the origin: it starts at zero, two.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A proportional line starts at the origin",
+              "at": "blue"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "base",
+                "blue",
+                "p",
+                "q",
+                "pl",
+                "ql"
+              ],
+              "at": "blue"
+            },
+            {
+              "do": "draw",
+              "target": "bline",
+              "at": "blue",
+              "dur": 1.4
+            },
+            {
+              "do": "answer",
+              "tex": "y=3x\\text{ is proportional}",
+              "at": "blue"
+            },
+            {
+              "do": "text",
+              "text": "Blue bike: double the hours, double the cost.",
+              "at": "proportional"
+            },
+            {
+              "do": "draw",
+              "target": "oline",
+              "at": "orange",
+              "dur": 1.4
+            },
+            {
+              "do": "text",
+              "text": "$y=3x+2$ is not: it starts at $(0,2)$.",
+              "at": "misses"
+            },
+            {
+              "do": "show",
+              "target": [
+                "z0",
+                "z0l"
+              ],
+              "at": "starts"
+            },
+            {
+              "do": "highlight",
+              "target": "z0",
+              "at": "zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0.6,
+          8,
+          8
+        ],
+        "points": {
+          "T": [
+            0.6,
+            7.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "T",
+            "corner": "Notebooks",
+            "head": [
+              "Dollars"
+            ],
+            "rows": [
+              {
+                "label": "5",
+                "cells": [
+                  "20"
+                ]
+              },
+              {
+                "label": "1",
+                "cells": [
+                  "4"
+                ]
+              },
+              {
+                "label": "6",
+                "cells": [
+                  "24"
+                ]
+              }
+            ],
+            "cell": [
+              3,
+              1.35
+            ],
+            "labelW": 3,
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The same idea finds a price. Five identical notebooks cost twenty dollars. What would six cost?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The price for one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.row.0",
+                "t.row.1"
+              ]
+            },
+            {
+              "do": "problem",
+              "text": "5 identical notebooks cost 20 dollars. At the same unit price, how many dollars do 6 notebooks cost?",
+              "at": "What"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "Five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Scale to one: twenty divided by five is four dollars each, the unit price. Then six times four is twenty-four dollars.",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.row.2",
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "20\\div5=4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "t.row.3",
+              "at": "six"
+            },
+            {
+              "do": "answer",
+              "tex": "6\\times4=24\\text{ dollars}",
+              "at": "twenty-four"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.5,
+          -1.8,
+          9,
+          7
+        ],
+        "points": {
+          "t0a": [
+            0,
+            5.2
+          ],
+          "t0b": [
+            2,
+            5.2
+          ],
+          "t0c": [
+            2,
+            3.8
+          ],
+          "t0d": [
+            0,
+            3.8
+          ],
+          "d0a": [
+            0,
+            1.8
+          ],
+          "d0b": [
+            2,
+            1.8
+          ],
+          "d0c": [
+            2,
+            0.4
+          ],
+          "d0d": [
+            0,
+            0.4
+          ],
+          "tl0": [
+            1,
+            4.5
+          ],
+          "dl0": [
+            1,
+            1.1
+          ],
+          "t1a": [
+            2,
+            5.2
+          ],
+          "t1b": [
+            4,
+            5.2
+          ],
+          "t1c": [
+            4,
+            3.8
+          ],
+          "t1d": [
+            2,
+            3.8
+          ],
+          "d1a": [
+            2,
+            1.8
+          ],
+          "d1b": [
+            4,
+            1.8
+          ],
+          "d1c": [
+            4,
+            0.4
+          ],
+          "d1d": [
+            2,
+            0.4
+          ],
+          "tl1": [
+            3,
+            4.5
+          ],
+          "dl1": [
+            3,
+            1.1
+          ],
+          "t2a": [
+            4,
+            5.2
+          ],
+          "t2b": [
+            6,
+            5.2
+          ],
+          "t2c": [
+            6,
+            3.8
+          ],
+          "t2d": [
+            4,
+            3.8
+          ],
+          "d2a": [
+            4,
+            1.8
+          ],
+          "d2b": [
+            6,
+            1.8
+          ],
+          "d2c": [
+            6,
+            0.4
+          ],
+          "d2d": [
+            4,
+            0.4
+          ],
+          "tl2": [
+            5,
+            4.5
+          ],
+          "dl2": [
+            5,
+            1.1
+          ],
+          "t3a": [
+            6,
+            5.2
+          ],
+          "t3b": [
+            8,
+            5.2
+          ],
+          "t3c": [
+            8,
+            3.8
+          ],
+          "t3d": [
+            6,
+            3.8
+          ],
+          "d3a": [
+            6,
+            1.8
+          ],
+          "d3b": [
+            8,
+            1.8
+          ],
+          "d3c": [
+            8,
+            0.4
+          ],
+          "d3d": [
+            6,
+            0.4
+          ],
+          "tl3": [
+            7,
+            4.5
+          ],
+          "dl3": [
+            7,
+            1.1
+          ],
+          "H": [
+            4,
+            6.2
+          ],
+          "M": [
+            4,
+            2.8
+          ],
+          "TH": [
+            4,
+            6.2
+          ],
+          "TM": [
+            4,
+            2.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "t0",
+            "poly": [
+              "t0a",
+              "t0b",
+              "t0c",
+              "t0d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "d0",
+            "poly": [
+              "d0a",
+              "d0b",
+              "d0c",
+              "d0d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tn0",
+            "label": "\\frac14",
+            "at": "tl0",
+            "ink": "blue",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "dn0",
+            "label": "\\frac12",
+            "at": "dl0",
+            "ink": "accent",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "t1",
+            "poly": [
+              "t1a",
+              "t1b",
+              "t1c",
+              "t1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": false
+          },
+          {
+            "id": "d1",
+            "poly": [
+              "d1a",
+              "d1b",
+              "d1c",
+              "d1d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "start": false
+          },
+          {
+            "id": "tn1",
+            "label": "\\frac14",
+            "at": "tl1",
+            "ink": "blue",
+            "start": false,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "dn1",
+            "label": "\\frac12",
+            "at": "dl1",
+            "ink": "accent",
+            "start": false,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "t2",
+            "poly": [
+              "t2a",
+              "t2b",
+              "t2c",
+              "t2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": false
+          },
+          {
+            "id": "d2",
+            "poly": [
+              "d2a",
+              "d2b",
+              "d2c",
+              "d2d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "start": false
+          },
+          {
+            "id": "tn2",
+            "label": "\\frac14",
+            "at": "tl2",
+            "ink": "blue",
+            "start": false,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "dn2",
+            "label": "\\frac12",
+            "at": "dl2",
+            "ink": "accent",
+            "start": false,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "t3",
+            "poly": [
+              "t3a",
+              "t3b",
+              "t3c",
+              "t3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": false
+          },
+          {
+            "id": "d3",
+            "poly": [
+              "d3a",
+              "d3b",
+              "d3c",
+              "d3d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "start": false
+          },
+          {
+            "id": "tn3",
+            "label": "\\frac14",
+            "at": "tl3",
+            "ink": "blue",
+            "start": false,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "dn3",
+            "label": "\\frac12",
+            "at": "dl3",
+            "ink": "accent",
+            "start": false,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "h",
+            "label": "\\text{Hours}",
+            "at": "H",
+            "ink": "blue",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "m",
+            "label": "\\text{Miles}",
+            "at": "M",
+            "ink": "accent",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "one",
+            "label": "1\\text{ hour}",
+            "at": "TH",
+            "ink": "blue",
+            "start": false,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "two",
+            "label": "2\\text{ miles}",
+            "at": "TM",
+            "ink": "accent",
+            "start": false,
+            "dir": "c",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A walker travels half a mile every quarter hour at a steady pace. What is the distance for one hour?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A fractional rate"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac12\\text{ mile in }\\tfrac14\\text{ hour}"
+            },
+            {
+              "do": "highlight",
+              "target": "d0",
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": "t0",
+              "at": "quarter"
+            },
+            {
+              "do": "text",
+              "text": "Find miles in 1 hour.",
+              "at": "What"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Copy both amounts four times. Four quarter hours make one hour; four half miles make two miles.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "t1",
+                "d1",
+                "tn1",
+                "dn1"
+              ],
+              "at": "Copy"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t2",
+                "d2",
+                "tn2",
+                "dn2"
+              ],
+              "at": "both"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t3",
+                "d3",
+                "tn3",
+                "dn3"
+              ],
+              "at": "amounts"
+            },
+            {
+              "do": "show",
+              "target": "one",
+              "at": "hour"
+            },
+            {
+              "do": "show",
+              "target": "two",
+              "at": "miles"
+            },
+            {
+              "do": "hide",
+              "target": "h",
+              "at": "hour"
+            },
+            {
+              "do": "hide",
+              "target": "m",
+              "at": "miles"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Miles divided by hours gives miles per hour: one half divided by one quarter.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac12\\div\\frac14",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The easy way: dividing by a fraction is multiplying by its reciprocal, the fraction flipped. One quarter flips to four.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "tn0",
+                "tn1",
+                "tn2",
+                "tn3"
+              ],
+              "at": "fraction"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac12\\times4",
+              "at": "flips"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One half times four is two miles per hour, just as the four copies show. Hours across and miles up: *y* equals two *x*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "=2\\text{ miles per hour}",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "one",
+                "two"
+              ],
+              "at": "copies"
+            },
+            {
+              "do": "write",
+              "tex": "y=2x",
+              "fresh": true,
+              "at": "equals"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          -2.1,
+          3.8,
+          7.2
+        ],
+        "stretch": true,
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "U": [
+            1,
+            2
+          ],
+          "F": [
+            1,
+            0
+          ],
+          "X": [
+            1.7,
+            -1.4
+          ],
+          "Y": [
+            0.4,
+            6.9
+          ],
+          "Bad": [
+            0,
+            2
+          ],
+          "Low": [
+            1,
+            0.5
+          ],
+          "V": [
+            1,
+            2
+          ],
+          "RE": [
+            3,
+            6
+          ],
+          "FE": [
+            2.2,
+            6.4
+          ],
+          "SE": [
+            3.1,
+            1.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 2,
+            "yevery": 2,
+            "xrange": [
+              0,
+              3.2
+            ],
+            "yrange": [
+              0,
+              6.5
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "xl",
+            "label": "\\text{hours}",
+            "at": "X",
+            "ink": "muted",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "yl",
+            "label": "\\text{miles}",
+            "at": "Y",
+            "ink": "muted",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "right",
+            "vector": [
+              "O",
+              "RE"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "fee",
+            "vector": [
+              "Bad",
+              "FE"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "slow",
+            "vector": [
+              "O",
+              "SE"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "zero",
+            "dot": "O",
+            "ink": "ink",
+            "start": true,
+            "r": 6
+          },
+          {
+            "id": "unit",
+            "dot": "U",
+            "ink": "accent",
+            "start": false,
+            "r": 6
+          },
+          {
+            "id": "ul",
+            "label": "(1,2)",
+            "at": "U",
+            "ink": "accent",
+            "start": false,
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "bad",
+            "dot": "Bad",
+            "ink": "warm",
+            "start": true,
+            "r": 6
+          },
+          {
+            "id": "low",
+            "dot": "Low",
+            "ink": "violet",
+            "start": false,
+            "r": 9
+          },
+          {
+            "id": "across",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "accent",
+            "start": false,
+            "w": 3
+          },
+          {
+            "id": "up",
+            "seg": [
+              "F",
+              "U"
+            ],
+            "ink": "accent",
+            "start": false,
+            "w": 3
+          },
+          {
+            "id": "traveler",
+            "dot": "V",
+            "ink": "accent",
+            "r": 9
+          },
+          {
+            "id": "feeX",
+            "vector": [
+              "Bad",
+              "FE"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "slowX",
+            "vector": [
+              "O",
+              "SE"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Which graph shows the walker? First check the start. The orange line already has two miles at zero hours: it misses the origin.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Choose the graph"
+            },
+            {
+              "do": "write",
+              "tex": "y=2x"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fee",
+                "bad"
+              ],
+              "at": "orange"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Remove it. The violet line starts at the origin, but at one hour it reaches only half a mile.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "fee",
+                "bad"
+              ],
+              "at": "Remove"
+            },
+            {
+              "do": "show",
+              "target": "feeX",
+              "at": "Remove"
+            },
+            {
+              "do": "highlight",
+              "target": "slow",
+              "at": "violet"
+            },
+            {
+              "do": "show",
+              "target": "low",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "(1,\\tfrac12)\\text{: too low}",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read the scale: the vertical numbers count by twos. At one hour the walker has gone two miles, the first labeled height.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "slow",
+                "low"
+              ],
+              "at": "Read"
+            },
+            {
+              "do": "show",
+              "target": "slowX",
+              "at": "Read"
+            },
+            {
+              "do": "draw",
+              "target": "across",
+              "at": "one"
+            },
+            {
+              "do": "draw",
+              "target": "up",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "unit",
+                "ul"
+              ],
+              "at": "miles"
+            },
+            {
+              "do": "write",
+              "tex": "(1,2)",
+              "at": "first"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So choose the line from the origin through one, two. Two hours then gives four miles. Read the numbers on both axes, not just how steep the line looks.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "origin"
+            },
+            {
+              "do": "highlight",
+              "target": "unit",
+              "at": "through"
+            },
+            {
+              "do": "show",
+              "target": "traveler",
+              "at": "Two"
+            },
+            {
+              "do": "move",
+              "points": {
+                "V": [
+                  2,
+                  4
+                ]
+              },
+              "at": "Two",
+              "dur": 2
+            },
+            {
+              "do": "write",
+              "tex": "(2,4)",
+              "at": "four"
+            },
+            {
+              "do": "text",
+              "text": "Read the numbers on both axes.",
+              "at": "Read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.6,
+          -5.7,
+          3.7,
+          5.7
+        ],
+        "stretch": true,
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A0": [
+            0,
+            3
+          ],
+          "A1": [
+            -0.9,
+            4.8
+          ],
+          "A2": [
+            3.4,
+            -3.8
+          ],
+          "B0": [
+            0,
+            -3
+          ],
+          "B1": [
+            -0.9,
+            -4.8
+          ],
+          "B2": [
+            3.4,
+            3.8
+          ],
+          "C1": [
+            -2.4,
+            4.8
+          ],
+          "C2": [
+            2.4,
+            -4.8
+          ],
+          "X": [
+            3.5,
+            0.6
+          ],
+          "Y": [
+            0.45,
+            5.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 2,
+            "xrange": [
+              -2.4,
+              3.4
+            ],
+            "yrange": [
+              -5.2,
+              5.2
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xl",
+            "label": "x",
+            "at": "X",
+            "ink": "muted",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "yl",
+            "label": "y",
+            "at": "Y",
+            "ink": "muted",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "la1",
+            "vector": [
+              "A0",
+              "A1"
+            ],
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "la2",
+            "vector": [
+              "A0",
+              "A2"
+            ],
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "lb1",
+            "vector": [
+              "B0",
+              "B1"
+            ],
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "lb2",
+            "vector": [
+              "B0",
+              "B2"
+            ],
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "lc1",
+            "vector": [
+              "O",
+              "C1"
+            ],
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "lc2",
+            "vector": [
+              "O",
+              "C2"
+            ],
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "zero",
+            "dot": "O",
+            "ink": "ink",
+            "start": true,
+            "r": 6
+          },
+          {
+            "id": "za",
+            "dot": "A0",
+            "ink": "warm",
+            "r": 6
+          },
+          {
+            "id": "zal",
+            "label": "(0,3)",
+            "at": "A0",
+            "ink": "warm",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "zb",
+            "dot": "B0",
+            "ink": "violet",
+            "r": 6
+          },
+          {
+            "id": "zbl",
+            "label": "(0,-3)",
+            "at": "B0",
+            "ink": "violet",
+            "dir": "w",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Which of these rules is proportional?",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Which rule is proportional?",
+              "choices": [
+                "$y=-2x+3$",
+                "$y=2x-3$",
+                "$y=-2x$"
+              ]
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try *x* equals zero: a proportional rule must give *y* equals zero. The first rule gives three, so its line crosses the *y* axis at zero, three.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "zero"
+            },
+            {
+              "do": "text",
+              "text": "Needed, but not enough: a proportional rule gives $y=0$ at $x=0$.",
+              "at": "must"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "la1",
+                "la2"
+              ],
+              "at": "line"
+            },
+            {
+              "do": "show",
+              "target": [
+                "za",
+                "zal"
+              ],
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The second rule gives negative three, so its line crosses the *y* axis at zero, negative three.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "lb1",
+                "lb2"
+              ],
+              "at": "crosses"
+            },
+            {
+              "do": "show",
+              "target": [
+                "zb",
+                "zbl"
+              ],
+              "at": "negative",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The third rule: negative two times zero is zero, so its line passes through the origin. It falls as *x* grows, because its multiplier is negative.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "lc1",
+                "lc2"
+              ],
+              "at": "passes"
+            },
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "origin",
+              "until": "falls"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lc1",
+                "lc2"
+              ],
+              "at": "falls"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *y* equals negative two *x* is proportional: *y* is always the same number times *x*. A negative multiplier is fine; adding or subtracting a number is not.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "y=-2x",
+              "at": "proportional"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lc1",
+                "lc2"
+              ],
+              "at": "multiplier"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "la1",
+                "la2",
+                "lb1",
+                "lb2"
+              ],
+              "at": "adding"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.5,
+          -0.9,
+          3.1,
+          6.0
+        ],
+        "stretch": true,
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P": [
+            1,
+            1
+          ],
+          "F": [
+            1,
+            0
+          ],
+          "Q": [
+            2,
+            4
+          ],
+          "G": [
+            2,
+            0
+          ],
+          "X": [
+            2.6,
+            -0.6
+          ],
+          "Y": [
+            0.3,
+            5.3
+          ],
+          "H": [
+            1,
+            2
+          ],
+          "E": [
+            2.35,
+            4.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 1,
+            "xrange": [
+              0,
+              2.7
+            ],
+            "yrange": [
+              0,
+              5
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "square",
+            "plot": "x^2",
+            "from": 0,
+            "to": 2.2,
+            "ink": "violet",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "zero",
+            "dot": "O",
+            "ink": "ink",
+            "start": true,
+            "r": 6
+          },
+          {
+            "id": "ah",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "start": false,
+            "w": 5
+          },
+          {
+            "id": "av",
+            "seg": [
+              "F",
+              "P"
+            ],
+            "ink": "blue",
+            "start": false,
+            "w": 5
+          },
+          {
+            "id": "ap",
+            "dot": "P",
+            "ink": "blue",
+            "start": false,
+            "r": 6
+          },
+          {
+            "id": "bh",
+            "seg": [
+              "O",
+              "G"
+            ],
+            "ink": "warm",
+            "start": false,
+            "w": 3
+          },
+          {
+            "id": "bv",
+            "seg": [
+              "G",
+              "Q"
+            ],
+            "ink": "warm",
+            "start": false,
+            "w": 3
+          },
+          {
+            "id": "bp",
+            "dot": "Q",
+            "ink": "warm",
+            "start": false,
+            "r": 6
+          },
+          {
+            "id": "al",
+            "label": "(@x,@y)",
+            "at": "P",
+            "ink": "blue",
+            "start": false,
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "bl",
+            "label": "(@x,@y)",
+            "at": "Q",
+            "ink": "warm",
+            "start": false,
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "xl",
+            "label": "x",
+            "at": "X",
+            "ink": "muted",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "yl",
+            "label": "y",
+            "at": "Y",
+            "ink": "muted",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "chord",
+            "seg": [
+              "O",
+              "E"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "hl",
+            "label": "(1,2)",
+            "at": "H",
+            "ink": "warm",
+            "dir": "nw",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Passing through the origin is not enough. *y* equals *x* squared means *x* times *x*. It gives one, one and two, four.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=x^2=x\\times x",
+              "label": "Through the origin"
+            },
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "origin"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ah",
+                "av",
+                "ap",
+                "al"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bh",
+                "bv",
+                "bp",
+                "bl"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Scale two, four down to one: divide both numbers by two. It lands at one, two, above one, one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "bl",
+              "at": "Scale"
+            },
+            {
+              "do": "draw",
+              "target": "chord",
+              "at": "divide",
+              "dur": 2.5
+            },
+            {
+              "do": "move",
+              "points": {
+                "G": [
+                  1,
+                  0
+                ],
+                "Q": [
+                  1,
+                  2
+                ]
+              },
+              "at": "divide",
+              "dur": 2.5
+            },
+            {
+              "do": "show",
+              "target": "hl",
+              "at": "lands"
+            },
+            {
+              "do": "write",
+              "tex": "(2,4)\\div2=(1,2)",
+              "at": "lands"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*y* divided by *x* is one for the first pair and two for the second. There is no fixed multiplier, and the graph bends, so it is not proportional.",
+          "pause": 1.61,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac11=1\\qquad\\frac42=2",
+              "fresh": true,
+              "at": "divided"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ap",
+                "bp"
+              ],
+              "at": "first"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Not proportional}",
+              "at": "proportional"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.7,
+          -3.2,
+          5.3,
+          14
+        ],
+        "stretch": true,
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "X": [
+            2.4,
+            -2.35
+          ],
+          "Y": [
+            0.6,
+            13
+          ],
+          "F": [
+            2,
+            0
+          ],
+          "P": [
+            2,
+            6
+          ],
+          "G": [
+            4,
+            0
+          ],
+          "Q": [
+            4,
+            12
+          ],
+          "RE": [
+            4.6,
+            13.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 3,
+            "yevery": 3,
+            "xrange": [
+              0,
+              4.7
+            ],
+            "yrange": [
+              0,
+              12
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "rate",
+            "vector": [
+              "O",
+              "RE"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "xl",
+            "label": "x\\text{ (hours)}",
+            "at": "X",
+            "ink": "muted",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "yl",
+            "label": "y\\text{ (dollars)}",
+            "at": "Y",
+            "ink": "muted",
+            "start": true,
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "ink": "ink",
+            "start": true,
+            "r": 6
+          },
+          {
+            "id": "ah",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 5
+          },
+          {
+            "id": "av",
+            "seg": [
+              "F",
+              "P"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 5
+          },
+          {
+            "id": "ap",
+            "dot": "P",
+            "ink": "blue",
+            "start": true,
+            "r": 7
+          },
+          {
+            "id": "bh",
+            "seg": [
+              "O",
+              "G"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "bv",
+            "seg": [
+              "G",
+              "Q"
+            ],
+            "ink": "blue",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "bp",
+            "dot": "Q",
+            "ink": "blue",
+            "start": true,
+            "r": 5
+          },
+          {
+            "id": "al",
+            "label": "(@x,@y)",
+            "at": "P",
+            "ink": "blue",
+            "start": false,
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "bl",
+            "label": "(@x,@y)",
+            "at": "Q",
+            "ink": "blue",
+            "start": false,
+            "dir": "nw",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to the blue bike. Every pair, two, six and four, twelve, scales down to one, three.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "One multiplier, every pair"
+            },
+            {
+              "do": "show",
+              "target": [
+                "al",
+                "bl"
+              ]
+            },
+            {
+              "do": "hide",
+              "target": [
+                "al",
+                "bl"
+              ],
+              "at": "scales"
+            },
+            {
+              "do": "move",
+              "points": {
+                "F": [
+                  1,
+                  0
+                ],
+                "P": [
+                  1,
+                  3
+                ],
+                "G": [
+                  1,
+                  0
+                ],
+                "Q": [
+                  1,
+                  3
+                ]
+              },
+              "at": "scales",
+              "dur": 1.8
+            },
+            {
+              "do": "text",
+              "text": "Every pair scales down to $(1,3)$.",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In a table, *y* divided by *x* is the same number *k* for every pair.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "show",
+              "target": "al",
+              "at": "table"
+            },
+            {
+              "do": "text",
+              "text": "Table: $\\frac{y}{x}=k$ for every pair.",
+              "at": "table"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ap",
+                "bp"
+              ],
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In an equation, *y* equals *k* times *x*: *x* times one number, with nothing added.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "text",
+              "text": "Equation: $y=kx$, nothing added.",
+              "at": "equation"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On a graph, a straight line through the origin and one, *k*. Here *k* is three dollars per hour.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "text",
+              "text": "Graph: a straight line through $(0,0)$ and $(1,k)$.",
+              "at": "graph"
+            },
+            {
+              "do": "highlight",
+              "target": "origin",
+              "at": "origin"
+            },
+            {
+              "do": "highlight",
+              "target": "ap",
+              "at": "Here"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

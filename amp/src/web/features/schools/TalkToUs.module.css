@@ -27,21 +27,20 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-.trap {
-  position: absolute;
-  left: -10000px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
+/* In a narrow sheet a field shrinks with its column instead of spilling
+   into the field beside it. */
+.pair > *,
+.pair :global(input) {
+  min-width: 0;
 }
 .send {
   display: grid;
   gap: var(--space-2);
   justify-items: start;
 }
+/* Send is the page's primary button at its usual size, as every other. */
 .send button {
   min-width: 160px;
-  min-height: 56px;
 }
 .failure {
   min-height: 1.4em;

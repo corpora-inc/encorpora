@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { Navigate, useParams, useRouter } from "@tanstack/react-router";
+import { useParams, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
+  formatJoinCode,
   normalizeJoinCode,
   schoolPictures,
   type SchoolPicture,
@@ -18,10 +19,12 @@ import {
   useFinishSignIn,
   type JoinError,
 } from "./api";
-import { BackLink, JoinProblem } from "./ClassScreen";
+import { JoinProblem } from "./ClassScreen";
 import { JoinFrame } from "./JoinFrame";
+import { useForgotPicture } from "./forgot";
 import { Picture, pictureNames } from "./pictures";
 import styles from "./Join.module.css";
+import { logAhead } from "../../../lib/ahead";
 
 const PICKS = 3;
 type Stop = { message: string; until: number | null };
@@ -35,13 +38,17 @@ export function PicturesScreen() {
   const router = useRouter();
   const finish = useFinishSignIn();
   const [stop, setStop] = useState<Stop | null>(null);
+  const forgot = useForgotPicture(code, params.person);
   const roster = useQuery({
     ...joinRosterOptions(code),
-    // While stopped, a teacher's reset shows up here without a reload.
-    refetchInterval: stop ? 5000 : false,
+    // While stopped or waiting on the adult, a reset shows up here without
+    // a reload.
+    refetchInterval: stop || forgot.waiting ? 5000 : false,
   });
   const student = roster.data?.students.find((s) => s.id === params.person);
   const firstTime = student ? !student.picturesSet : false;
+  // The adult of this place, in its own word.
+  const adult = roster.data?.class.kind === "family" ? "parent" : "teacher";
   const [picks, setPicks] = useState<SchoolPicture[]>([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -53,7 +60,7 @@ export function PicturesScreen() {
   useEffect(() => {
     void router
       .preloadRoute({ to: "/$", params: { _splat: "practice" } })
-      .catch((error) => console.warn("Practice did not preload", error));
+      .catch((error) => logAhead("Practice did not preload", error));
   }, [router]);
   // A stop ends by itself at the time the server gave.
   useEffect(() => {
@@ -71,6 +78,7 @@ export function PicturesScreen() {
       setStop(null);
       setPicks([]);
       setMessage("");
+      forgot.done();
     }
     wasFirstTime.current = firstTime;
   }, [firstTime]);
@@ -88,8 +96,11 @@ export function PicturesScreen() {
           set: firstTime,
         }),
       );
+      forgot.done();
     } catch (error) {
       const failure = error as JoinError;
+      // The screen says what happened; the log keeps which failure it was.
+      console.warn("Picture sign-in failed", failure.code ?? failure.message);
       setBusy(false);
       if (
         failure.code === "pictures_not_set" ||
@@ -117,7 +128,14 @@ export function PicturesScreen() {
         setShake((count) => count + 1);
         setPicks([]);
         setStop({
-          message: failure.message,
+          // The title keeps two lines' room, and these fit it on the
+          // narrowest phone, so a pause moves nothing (the route's own
+          // sentence, written for any place, ran to a third line and
+          // pushed the pictures down).
+          message:
+            failure.code === "student_locked"
+              ? `Ask your ${adult} to reset your pictures.`
+              : `Sign-in is paused. Ask your ${adult}.`,
           until: Date.now() + (failure.retryAfter ?? 60) * 1000,
         });
         return;
@@ -135,7 +153,7 @@ export function PicturesScreen() {
     }
   }
   function pick(picture: SchoolPicture) {
-    if (busy || stop) return;
+    if (busy || stop || (forgot.waiting && !firstTime)) return;
     clearTimeout(clearing.current);
     if (message) setMessage("");
     setCanRetry(false);
@@ -155,25 +173,28 @@ export function PicturesScreen() {
   if (roster.isError && !roster.data)
     return <JoinProblem message={roster.error.message} />;
   if (!roster.data) return <LoadingScreen />;
-  if (!student) return <Navigate to="/join/$code" params={{ code }} replace />;
+  // A name that isn't on the list (removed, or an old link): the class's
+  // names, one tap away, never a hop that Back comes back to.
+  if (!student)
+    return (
+      <JoinProblem
+        message="That name isn’t on this class’s list."
+        code={formatJoinCode(code)}
+      />
+    );
   const confirming = firstTime && picks.length === PICKS && !busy && !stop;
-  const title = stop
-    ? stop.message
-    : confirming
-      ? "Remember these 3"
-      : firstTime
-        ? "Pick 3 pictures you’ll remember"
-        : "Pick your 3 pictures";
+  const waiting = forgot.waiting && !firstTime;
+  const title = waiting
+    ? `Your ${adult} has been asked.`
+    : stop
+      ? stop.message
+      : confirming
+        ? "Remember these 3"
+        : firstTime
+          ? "Pick 3 pictures you’ll remember"
+          : "Pick your 3 pictures";
   return (
-    <JoinFrame
-      lead={
-        <BackLink
-          to="/join/$code"
-          params={{ code }}
-          label="Back to the names"
-        />
-      }
-    >
+    <JoinFrame step="pictures" code={formatJoinCode(code)} width="wide">
       <div className={styles.pictures}>
         <div className={styles.prompt}>
           <p className={styles.who}>
@@ -182,7 +203,7 @@ export function PicturesScreen() {
           </p>
           <h1
             className={styles.title}
-            data-stopped={stop ? true : undefined}
+            data-stopped={stop && !waiting ? true : undefined}
             aria-live="polite"
           >
             {title}
@@ -206,6 +227,14 @@ export function PicturesScreen() {
           <div className={styles.message} aria-live="polite">
             {busy ? (
               <Loading inline />
+            ) : waiting ? (
+              <span className={styles.problem}>
+                This screen moves on by itself.
+              </span>
+            ) : forgot.failed ? (
+              <span className={styles.problem} role="alert">
+                Your {adult} wasn’t asked. Try again.
+              </span>
             ) : (
               message && (
                 <span className={styles.problem} role="alert">
@@ -214,11 +243,29 @@ export function PicturesScreen() {
               )
             )}
           </div>
+          <div className={styles.forgot}>
+            {!firstTime && (
+              <Button
+                variant="quiet"
+                className={styles.forgotButton}
+                disabled={busy || forgot.asking}
+                onClick={waiting ? forgot.giveUp : forgot.ask}
+              >
+                {waiting
+                  ? "Pick your pictures"
+                  : forgot.failed
+                    ? "Ask again"
+                    : "Forgot your pictures?"}
+              </Button>
+            )}
+          </div>
         </div>
         <div className={styles.pad}>
           <div
             className={styles.grid}
-            data-resting={confirming || canRetry || !!stop || busy || undefined}
+            data-resting={
+              confirming || canRetry || !!stop || waiting || busy || undefined
+            }
             inert={confirming || canRetry || undefined}
           >
             {schoolPictures.map((picture) => (
@@ -228,7 +275,7 @@ export function PicturesScreen() {
                 className={styles.pictureButton}
                 aria-label={pictureNames[picture]}
                 aria-pressed={picks.includes(picture)}
-                disabled={!!stop || busy || confirming}
+                disabled={!!stop || busy || confirming || waiting}
                 onClick={() => pick(picture)}
               >
                 <Picture name={picture} />

@@ -9,6 +9,7 @@ import {
   pitchProgramId,
   publicAppPageTitle,
   publicAppPageTitles,
+  selfTitledPath,
   type HomeScreen,
   type PitchProgramId,
 } from "./page-titles";
@@ -17,10 +18,10 @@ import {
 export const GA_MEASUREMENT_ID = "G-TGEK0ZGHMD";
 const disabledKey = `ga-disable-${GA_MEASUREMENT_ID}`;
 const clickKeys = ["gclid", "gbraid", "wbraid"];
-const publicMarketingPaths = new Set(Object.keys(marketingPageTitles));
 const publicAppPaths = new Set(Object.keys(publicAppPageTitles));
 
-/** A finite public route list. Private routes, fragments and arbitrary parameters
+/** A finite public route list, and the comparisons by their one path shape
+ * (`/versus`, `/versus/<slug>`). Private routes, fragments and arbitrary parameters
  * never become GA page locations. Learning activity stays in first-party reports.
  * `/` is public only while it shows the signed-out pitch; the signed-in home
  * is a learning screen.
@@ -28,15 +29,19 @@ const publicAppPaths = new Set(Object.keys(publicAppPageTitles));
 export function googlePage(
   input: string,
   home: HomeScreen = "pitch",
+  sitePages: Readonly<Record<string, string>> = marketingPageTitles,
 ): string | undefined {
   const url = new URL(input);
   if (url.protocol !== "https:") return;
   const path = url.pathname.replace(/\/$/, "") || "/";
   let safePath: string | undefined;
-  if (url.hostname === "corpora.inc" && publicMarketingPaths.has(path))
+  if (url.hostname === "corpora.inc" && Object.hasOwn(sitePages, path))
     safePath = path;
   if (url.hostname === "amp.corpora.inc") {
-    if (publicAppPaths.has(path) && (path !== "/" || home === "pitch"))
+    if (
+      (publicAppPaths.has(path) && (path !== "/" || home === "pitch")) ||
+      selfTitledPath.test(path)
+    )
       safePath = path;
   }
   if (!safePath) return;
@@ -65,15 +70,20 @@ export function googlePage(
 
 /** The page title GA receives: the same fixed table the app's document title
  * uses, so GA groups the pitch, its funded-program variants and each sign-up
- * intent separately. Never a document title, form value or account label. */
+ * intent separately. Never a form value or account label. A page that titles
+ * itself (a comparison, `selfTitledPath`) has the title its screen gives,
+ * `own`, which is its document title; until its screen gives one, none. */
 export function googlePageTitle(
   input: string,
   home: HomeScreen = "pitch",
+  sitePages: Readonly<Record<string, string>> = marketingPageTitles,
+  own?: string,
 ): string | undefined {
-  const page = googlePage(input, home);
+  const page = googlePage(input, home, sitePages);
   if (!page) return;
-  if (new URL(page).hostname === "corpora.inc")
-    return marketingPageTitles[new URL(page).pathname];
+  const { hostname, pathname } = new URL(page);
+  if (hostname === "corpora.inc") return sitePages[pathname];
+  if (selfTitledPath.test(pathname)) return own;
   const url = new URL(input);
   return publicAppPageTitle(url.pathname + url.search, home);
 }
@@ -122,6 +132,8 @@ const buyPlaces = {
 const forwarded: Readonly<Record<string, Forward>> = {
   try_click: same("try_click"),
   workbook_click: same("workbook_click"),
+  workbook_download: same("file_download"),
+  video_complete: same("video_complete"),
   buy_click: ({ path, from }, program) => {
     // Where Buy was pressed: the pitch, or the free trial's toolbar or an
     // invitation. Still a click, never a checkout or a purchase.
@@ -197,11 +209,24 @@ type AnalyticsWindow = Window &
 export function createGoogleAnalytics(
   options: {
     home?: () => HomeScreen;
+    /** Fixed public routes compiled by the static-site build; never DOM or URL input. */
+    sitePages?: Readonly<Record<string, string>>;
     /** A school student's device: nothing is collected, and a document that
      * started as a parent's stays disabled afterwards. */
     blocked?: () => boolean;
+    /** The tab's arrival labels the address no longer carries (its
+     * `program`, why it signs up: `entry`, `return`), read for the page's
+     * title and program only, never added to `page_location`. */
+    arrival?: () => Readonly<Record<string, string>>;
   } = {},
 ) {
+  /** This address, as titles and the program read it: with the arrival. */
+  const labelled = (href: string) => {
+    const url = new URL(href);
+    for (const [key, value] of Object.entries(options.arrival?.() ?? {}))
+      if (!url.searchParams.has(key)) url.searchParams.set(key, value);
+    return url.href;
+  };
   const w = window as AnalyticsWindow;
   let loaded = false;
   let retired = false;
@@ -209,20 +234,27 @@ export function createGoogleAnalytics(
   let previousTitle: string | undefined;
   let signup: GaSignupContext | undefined;
   const identity = browserIdentity();
+  // Minimum compliance: no US law requires honoring Do Not Track, so it no
+  // longer disables measurement. Global Privacy Control is a legally binding
+  // opt-out of "sharing" for cross-context advertising (Cal. Civ. Code
+  // 1798.135(e); Colorado 4 CCR 904-3 Rule 5), so it denies ad consent and
+  // keeps the GA client ID out of ad conversions, but first-party analytics
+  // is not a sale or share and keeps running.
   const permitted = () =>
-    !options.blocked?.() &&
-    navigator.doNotTrack !== "1" &&
-    !(navigator as Navigator & { globalPrivacyControl?: boolean })
-      .globalPrivacyControl &&
-    !navigator.webdriver &&
-    !identity.internal();
+    !options.blocked?.() && !navigator.webdriver && !identity.internal();
+  const adOptOut = () =>
+    (navigator as Navigator & { globalPrivacyControl?: boolean })
+      .globalPrivacyControl === true;
   function command(..._args: unknown[]) {
     (w.dataLayer ??= []).push(arguments);
   }
-  function navigate() {
+  /** Measure this page. `ownTitle`: from a page that titles itself. */
+  function navigate(ownTitle?: string) {
     try {
       const home = options.home?.() ?? "pitch";
-      const page = permitted() ? googlePage(location.href, home) : undefined;
+      const page = permitted()
+        ? googlePage(location.href, home, options.sitePages)
+        : undefined;
       // ga-disable stops hits but does not reset Google's engagement clock.
       // Once learning starts, keep this document disabled so a later parent
       // screen cannot export time spent learning. A fresh document can resume.
@@ -233,7 +265,20 @@ export function createGoogleAnalytics(
         previous = "";
         return;
       }
-      const title = googlePageTitle(location.href, home);
+      const title = googlePageTitle(
+        labelled(location.href),
+        home,
+        options.sitePages,
+        ownTitle,
+      );
+      // A page that titles itself is measured when its screen says its
+      // title, once: not on arrival, before the screen has it. An untitled
+      // stop in between (a comparison that doesn't exist) forgets the last
+      // title, so coming back to the page before it is a new view.
+      if (!title) {
+        if (!sameGoogleVisit(previous, page)) previousTitle = undefined;
+        return;
+      }
       if (sameGoogleVisit(previous, page) && title === previousTitle) return;
       const referrer = previous || safeReferrer(document.referrer);
       const pageParams = {
@@ -241,17 +286,25 @@ export function createGoogleAnalytics(
         page_referrer: referrer,
         page_title: title,
       };
-      const program = googleProgram(location.href);
+      const program = googleProgram(labelled(location.href));
       if (!loaded) {
         loaded = true;
+        // Google's EU user consent policy requires default-deny only for the
+        // EEA, UK and Switzerland (listed below). Everywhere else ad storage
+        // and ad user data are granted unless the browser sends GPC.
+        // Remarketing (ad_personalization) stays off: we don't use it.
+        const ads = adOptOut() ? "denied" : "granted";
         command("consent", "default", {
           analytics_storage: "granted",
-          ad_storage: "denied",
-          ad_user_data: "denied",
+          ad_storage: ads,
+          ad_user_data: ads,
           ad_personalization: "denied",
         });
         command("consent", "default", {
           analytics_storage: "denied",
+          ad_storage: "denied",
+          ad_user_data: "denied",
+          ad_personalization: "denied",
           region: [
             "AT",
             "BE",
@@ -333,8 +386,9 @@ export function createGoogleAnalytics(
           },
         );
       });
-    } catch {
-      /* Analytics must never interrupt navigation or checkout. */
+    } catch (error) {
+      // Analytics must never interrupt navigation or checkout.
+      console.warn("Google Analytics: the page wasn’t measured", error);
     }
   }
   /** Forward one first-party action with its validated props. */
@@ -343,7 +397,7 @@ export function createGoogleAnalytics(
       if (!Object.hasOwn(forwarded, action)) return;
       navigate();
       if (!loaded || w[disabledKey] || !previous) return;
-      const mapped = googleEvent(action, props, location.href);
+      const mapped = googleEvent(action, props, labelled(location.href));
       if (!mapped) return;
       command("event", mapped.name, {
         ...mapped.params,
@@ -351,8 +405,9 @@ export function createGoogleAnalytics(
         page_location: previous,
         page_title: previousTitle,
       });
-    } catch {
-      /* Measurement is optional. */
+    } catch (error) {
+      // Measurement is optional.
+      console.warn("Google Analytics: an event wasn’t sent", action, error);
     }
   }
   function signupContext(): GaSignupContext | undefined {
@@ -362,7 +417,12 @@ export function createGoogleAnalytics(
         !loaded ||
         retired ||
         !permitted() ||
-        !googlePage(location.href, options.home?.() ?? "pitch")
+        adOptOut() ||
+        !googlePage(
+          location.href,
+          options.home?.() ?? "pitch",
+          options.sitePages,
+        )
       )
         return;
       // Cookieless consent-mode pings cannot become server-side signup events.
@@ -376,7 +436,9 @@ export function createGoogleAnalytics(
       )
         return;
       return { ...signup };
-    } catch {
+    } catch (error) {
+      // Sign-up never waits on analytics: no context, no error.
+      console.warn("Google Analytics: no sign-up context", error);
       return;
     }
   }

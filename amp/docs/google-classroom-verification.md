@@ -12,7 +12,7 @@ AMP lets a school's staff import one Google Classroom course as a class roster. 
 
 ## Scopes (all read-only, all sensitive)
 
-Requested only when a signed-in school admin chooses **Import from Google Classroom**, as incremental consent. Sign-in itself still asks for `openid email profile` and nothing else.
+Requested only when a signed-in school admin, or a class's own teacher, chooses **Import from Google Classroom**, as incremental consent. Sign-in itself still asks for `openid email profile` and nothing else.
 
 | Scope                                                        | Why AMP needs it                                                                                                                                                                                                                                                                                                       |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -33,11 +33,11 @@ AMP does not request coursework, grades, announcements, guardians or Drive scope
 
 Record one continuous screen capture (about 3 minutes) on the stage environment with a throwaway Google Workspace for Education account that teaches a course with three synthetic students (for example Ana, Noor and Lena Fixture). Show the browser address bar throughout.
 
-1. Open https://amp-stage.corpora.inc, sign in as a school admin, and open a class's **Roster** screen. Point out the OAuth client's project name (it must match the consent screen).
+1. Open https://amp-stage.corpora.inc, sign in as a class's teacher, open the class's **Students** screen and choose **Add students**. Point out the OAuth client's project name (it must match the consent screen).
 2. Click **Import from Google Classroom**. Pause on Google's consent screen so every scope description is legible, and show the URL contains `client_id` and all three `scope` values. Click **Allow**.
-3. Back in AMP, click **Choose a course**. This shows `classroom.courses.readonly` in use: the course list appears. Pick the course.
+3. Back in AMP on the same screen, click **Choose a course**. This shows `classroom.courses.readonly` in use: the course list appears. Pick the course.
 4. Click **Preview changes**. This shows `classroom.rosters.readonly` (the students) and `classroom.profile.emails` (their names and addresses, which the dry run reads) in use. Show that nothing has been saved yet.
-5. Click **Apply changes** and open the class's roster to show the students now exist. Show that the school's Google sign-in setting lets these students sign in with the same address.
+5. Click **Apply changes**. The class's Students screen opens with the new students. Show that the school's Google sign-in setting lets these students sign in with the same address.
 6. Show that running the import again reports "Your roster already matches", and that Classroom itself is unchanged.
 7. Say aloud that the access is read-only, kept for minutes, and deleted after the students are read.
 

@@ -13,7 +13,12 @@ import { secureChromium } from "../browser-security.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium as rawChromium, webkit, type Page } from "playwright";
-import { shellScenarios, startShellFixture } from "./app-shell-fixture";
+import {
+  handOver,
+  shellScenarios,
+  startShellFixture,
+} from "./app-shell-fixture";
+import { todayTitle } from "./today-title";
 
 const argument = (name: string) => {
   const index = process.argv.indexOf(`--${name}`);
@@ -65,7 +70,7 @@ const sample = (page: Page) =>
             ),
         )
         .map((node) => node.textContent!.trim()),
-      overview: !!document.querySelector(".go-button"),
+      overview: !!document.querySelector(".frontier-map"),
     };
   });
 
@@ -95,7 +100,9 @@ async function watch(page: Page, act: () => unknown, limit = 15_000) {
     if (current) seen.push({ ...current, open });
     if (open > 0) quiet = 0;
     else if (!quiet) quiet = Date.now();
-    else if (Date.now() - quiet > 900) break;
+    // Settled: the network quiet and the screen's content in (a slow
+    // runner can pause between requests while a file loads).
+    else if (Date.now() - quiet > 900 && (current?.text ?? 0) > 40) break;
     await page.waitForTimeout(50);
   }
   page.off("request", started);
@@ -129,13 +136,25 @@ const shot = async (page: Page, name: string) => {
 const routes = [
   ...shellScenarios(fixture)
     .filter((scenario) => scenario.state !== "guest")
-    .map(({ id, path, state }) => ({ id, path, state })),
-  { id: "paid-practice", path: "/practice", state: "paid" as const },
-  { id: "trial-practice", path: "/try/practice", state: "trial" as const },
+    .map(({ id, path, state, child }) => ({ id, path, state, child })),
+  // A child's practice is their own session (handed over from Today).
+  {
+    id: "paid-practice",
+    path: "/practice",
+    state: "paid" as const,
+    child: fixture.paid.jordan.id,
+  },
+  {
+    id: "starter-practice",
+    path: "/practice",
+    state: "starter" as const,
+    child: fixture.starter.learnerId,
+  },
 ];
 for (const route of routes) {
   const context = await fixture.context(browser, route.state, { viewport });
   const page = await context.newPage();
+  if (route.child) await handOver(page, fixture.origin, route.child);
   await slow(page);
   const seen = await watch(page, () =>
     page.goto(`${fixture.origin}${route.path}`),
@@ -189,7 +208,8 @@ async function pressed(page: Page, name: RegExp, id: string) {
   await shot(page, id);
 }
 
-// Sign in, the overview's Go, then Skip, each on a slow connection.
+// Sign in, hand the device to a child from the family's Today, then Skip on
+// a slow connection.
 {
   const context = await browser.newContext({ viewport });
   await context.addInitScript("globalThis.__name ??= (f) => f;");
@@ -197,17 +217,27 @@ async function pressed(page: Page, name: RegExp, id: string) {
   await page.goto(`${fixture.origin}/sign-in`);
   await page.getByLabel("Email").fill(fixture.paid.email);
   await page
-    .getByLabel("AMP password")
+    .getByLabel("Password", { exact: true })
     .fill("synthetic long fixture passphrase");
   await slow(page);
   await pressed(page, /^Sign in$/, "sign-in-button");
   const signingIn = await watch(page, () => undefined);
   alive("sign-in", signingIn);
-  await page.locator(".go-button:not([disabled])").waitFor({ timeout: 30_000 });
-  await pressed(page, /^(Go|Continue)$/, "go-button");
+  // A parent signs in to their family's Today (docs/architecture/spaces.md).
+  await page.waitForURL((url) => /^\/family\/[^/]+$/.test(url.pathname));
+  await todayTitle(page);
+  // A child's practice is their own session: "Let Jordan practice here".
+  await page
+    .locator(`[data-practice-here="${fixture.paid.jordan.id}"]`)
+    .first()
+    .click();
   await page
     .getByRole("button", { name: /^Skip/ })
     .waitFor({ timeout: 30_000 });
+  check(
+    /^\/practice\/[^/]+/.test(new URL(page.url()).pathname),
+    "Practice opens the practice route",
+  );
   await page.waitForTimeout(SLOW * 3);
   await pressed(page, /^Skip/, "skip-button");
   await context.close();
@@ -215,10 +245,11 @@ async function pressed(page: Page, name: RegExp, id: string) {
 
 // While a problem loads, and over a frame: what a parent actually sees.
 if (shots) {
-  const context = await fixture.context(browser, "trial", { viewport });
+  const context = await fixture.context(browser, "starter", { viewport });
   const page = await context.newPage();
+  await handOver(page, fixture.origin, fixture.starter.learnerId);
   await slow(page);
-  void page.goto(`${fixture.origin}/try/practice`).catch(() => undefined);
+  void page.goto(`${fixture.origin}/practice`).catch(() => undefined);
   await page.locator(".app-loading-overlay").waitFor({ timeout: 25_000 });
   await page.waitForTimeout(200);
   await shot(page, "first-problem");

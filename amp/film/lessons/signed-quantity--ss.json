@@ -1,0 +1,6333 @@
+{
+  "id": "signed-quantity--ss",
+  "title": "Positive and negative numbers",
+  "skill": "signed-numbers",
+  "teaches": [
+    "opposite-on-line",
+    "number-set-venn",
+    "staar-number-sets",
+    "check-register-balance"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -7.6,
+          -7.6,
+          7.6,
+          7.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "waterP0": [
+            -7,
+            -7
+          ],
+          "waterP1": [
+            7,
+            -7
+          ],
+          "waterP2": [
+            7,
+            0
+          ],
+          "waterP3": [
+            -7,
+            0
+          ],
+          "sl": [
+            -7,
+            0
+          ],
+          "sr": [
+            7,
+            0
+          ],
+          "seaP": [
+            -4,
+            0.7
+          ],
+          "lo": [
+            0,
+            -6.55
+          ],
+          "up": [
+            0,
+            6.55
+          ],
+          "tl0": [
+            -0.18,
+            -6
+          ],
+          "tr0": [
+            0.18,
+            -6
+          ],
+          "tl1": [
+            -0.18,
+            -5
+          ],
+          "tr1": [
+            0.18,
+            -5
+          ],
+          "tl2": [
+            -0.18,
+            -4
+          ],
+          "tr2": [
+            0.18,
+            -4
+          ],
+          "tl3": [
+            -0.18,
+            -3
+          ],
+          "tr3": [
+            0.18,
+            -3
+          ],
+          "tl4": [
+            -0.18,
+            -2
+          ],
+          "tr4": [
+            0.18,
+            -2
+          ],
+          "tl5": [
+            -0.18,
+            -1
+          ],
+          "tr5": [
+            0.18,
+            -1
+          ],
+          "tl6": [
+            -0.18,
+            0
+          ],
+          "tr6": [
+            0.18,
+            0
+          ],
+          "tl7": [
+            -0.18,
+            1
+          ],
+          "tr7": [
+            0.18,
+            1
+          ],
+          "tl8": [
+            -0.18,
+            2
+          ],
+          "tr8": [
+            0.18,
+            2
+          ],
+          "tl9": [
+            -0.18,
+            3
+          ],
+          "tr9": [
+            0.18,
+            3
+          ],
+          "tl10": [
+            -0.18,
+            4
+          ],
+          "tr10": [
+            0.18,
+            4
+          ],
+          "tl11": [
+            -0.18,
+            5
+          ],
+          "tr11": [
+            0.18,
+            5
+          ],
+          "tl12": [
+            -0.18,
+            6
+          ],
+          "tr12": [
+            0.18,
+            6
+          ],
+          "zeroP": [
+            1.4,
+            0
+          ],
+          "plusP": [
+            1.5,
+            6
+          ],
+          "minusP": [
+            1.5,
+            -6
+          ],
+          "birdP0": [
+            -4.5,
+            6.3
+          ],
+          "birdP1": [
+            -3.9,
+            6.65
+          ],
+          "birdP2": [
+            -3.3,
+            6
+          ],
+          "birdP3": [
+            -2.7,
+            6.65
+          ],
+          "birdP4": [
+            -2.1,
+            6.3
+          ],
+          "birdheadP": [
+            -3.3,
+            6.05
+          ],
+          "birdDistP": [
+            -3.5,
+            4.6
+          ],
+          "headP": [
+            -2.5,
+            -5.65
+          ],
+          "neck": [
+            -2.8,
+            -5.8
+          ],
+          "hip": [
+            -3.7,
+            -6.1
+          ],
+          "tankA": [
+            -3,
+            -5.45
+          ],
+          "tankB": [
+            -3.7,
+            -5.7
+          ],
+          "knee": [
+            -4.2,
+            -5.85
+          ],
+          "finP": [
+            -4.7,
+            -6.2
+          ],
+          "hand": [
+            -2.4,
+            -6.2
+          ],
+          "diverDistP": [
+            -3.5,
+            -4.4
+          ],
+          "rodEnd": [
+            0,
+            6
+          ],
+          "ra1": [
+            -0.2,
+            1
+          ],
+          "rb1": [
+            0.2,
+            1
+          ],
+          "ra2": [
+            -0.2,
+            2
+          ],
+          "rb2": [
+            0.2,
+            2
+          ],
+          "ra3": [
+            -0.2,
+            3
+          ],
+          "rb3": [
+            0.2,
+            3
+          ],
+          "ra4": [
+            -0.2,
+            4
+          ],
+          "rb4": [
+            0.2,
+            4
+          ],
+          "ra5": [
+            -0.2,
+            5
+          ],
+          "rb5": [
+            0.2,
+            5
+          ],
+          "upA": [
+            0,
+            6.45
+          ],
+          "upB": [
+            0,
+            7.35
+          ],
+          "loA": [
+            0,
+            -6.45
+          ],
+          "loB": [
+            0,
+            -7.35
+          ],
+          "hplusP": [
+            6,
+            1
+          ],
+          "hminusP": [
+            -6,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "water",
+            "poly": [
+              "waterP0",
+              "waterP1",
+              "waterP2",
+              "waterP3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 0.5,
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "surface",
+            "seg": [
+              "sl",
+              "sr"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "sea",
+            "label": "\\text{sea level}",
+            "at": "seaP",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "blue",
+            "group": "ocean"
+          },
+          {
+            "id": "scale",
+            "seg": [
+              "lo",
+              "up"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "scaleG"
+          },
+          {
+            "id": "scaleUp",
+            "vector": [
+              "upA",
+              "upB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "scaleG"
+          },
+          {
+            "id": "scaleLo",
+            "vector": [
+              "loA",
+              "loB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "scaleG"
+          },
+          {
+            "id": "tick0",
+            "seg": [
+              "tl0",
+              "tr0"
+            ],
+            "ink": "muted",
+            "group": "scaleG"
+          },
+          {
+            "id": "tick1",
+            "seg": [
+              "tl1",
+              "tr1"
+            ],
+            "ink": "muted",
+            "group": "scaleG"
+          },
+          {
+            "id": "tick2",
+            "seg": [
+              "tl2",
+              "tr2"
+            ],
+            "ink": "muted",
+            "group": "scaleG"
+          },
+          {
+            "id": "tick3",
+            "seg": [
+              "tl3",
+              "tr3"
+            ],
+            "ink": "muted",
+            "group": "scaleG"
+          },
+          {
+            "id": "tick4",
+            "seg": [
+              "tl4",
+              "tr4"
+            ],
+            "ink": "muted",
+            "group": "scaleG"
+          },
+          {
+            "id": "tick5",
+            "seg": [
+              "tl5",
+              "tr5"
+            ],
+            "ink": "muted",
+            "group": "scaleG"
+          },
+          {
+            "id": "tick6",
+            "seg": [
+              "tl6",
+              "tr6"
+            ],
+            "ink": "muted",
+            "group": "scaleG"
+          },
+          {
+            "id": "tick7",
+            "seg": [
+              "tl7",
+              "tr7"
+            ],
+            "ink": "muted",
+            "group": "scaleG"
+          },
+          {
+            "id": "tick8",
+            "seg": [
+              "tl8",
+              "tr8"
+            ],
+            "ink": "muted",
+            "group": "scaleG"
+          },
+          {
+            "id": "tick9",
+            "seg": [
+              "tl9",
+              "tr9"
+            ],
+            "ink": "muted",
+            "group": "scaleG"
+          },
+          {
+            "id": "tick10",
+            "seg": [
+              "tl10",
+              "tr10"
+            ],
+            "ink": "muted",
+            "group": "scaleG"
+          },
+          {
+            "id": "tick11",
+            "seg": [
+              "tl11",
+              "tr11"
+            ],
+            "ink": "muted",
+            "group": "scaleG"
+          },
+          {
+            "id": "tick12",
+            "seg": [
+              "tl12",
+              "tr12"
+            ],
+            "ink": "muted",
+            "group": "scaleG"
+          },
+          {
+            "id": "zero",
+            "label": "0",
+            "at": "zeroP",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "plus",
+            "label": "+6",
+            "at": "plusP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "minus",
+            "label": "-6",
+            "at": "minusP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "bird",
+            "curve": [
+              "birdP0",
+              "birdP1",
+              "birdP2",
+              "birdP3",
+              "birdP4"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "birdhead",
+            "dot": "birdheadP",
+            "r": 4,
+            "ink": "ink",
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "birdDist",
+            "label": "6\\text{ m from sea level}",
+            "at": "birdDistP",
+            "dir": "c",
+            "size": "s",
+            "start": true,
+            "group": "distanceLabels"
+          },
+          {
+            "id": "head",
+            "dot": "headP",
+            "r": 9,
+            "ink": "ink",
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "body",
+            "seg": [
+              "neck",
+              "hip"
+            ],
+            "w": 8,
+            "ink": "ink",
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "tank",
+            "seg": [
+              "tankA",
+              "tankB"
+            ],
+            "w": 7,
+            "ink": "gold",
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "leg",
+            "seg": [
+              "hip",
+              "knee"
+            ],
+            "w": 5,
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "fin",
+            "seg": [
+              "knee",
+              "finP"
+            ],
+            "w": 7,
+            "ink": "accent",
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "arm",
+            "seg": [
+              "neck",
+              "hand"
+            ],
+            "w": 4,
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "diverDist",
+            "label": "6\\text{ m from sea level}",
+            "at": "diverDistP",
+            "dir": "c",
+            "size": "s",
+            "start": true,
+            "group": "distanceLabels"
+          },
+          {
+            "id": "fSeg",
+            "seg": [
+              "O",
+              "rodEnd"
+            ],
+            "w": 7,
+            "ink": "accent",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTick1",
+            "seg": [
+              "ra1",
+              "rb1"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTick2",
+            "seg": [
+              "ra2",
+              "rb2"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTick3",
+            "seg": [
+              "ra3",
+              "rb3"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTick4",
+            "seg": [
+              "ra4",
+              "rb4"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTick5",
+            "seg": [
+              "ra5",
+              "rb5"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "fixedG"
+          },
+          {
+            "id": "fBase",
+            "dot": "O",
+            "r": 7,
+            "ink": "accent",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTip",
+            "dot": "rodEnd",
+            "r": 7,
+            "ink": "accent",
+            "group": "fixedG"
+          },
+          {
+            "id": "rSeg",
+            "seg": [
+              "O",
+              "rodEnd"
+            ],
+            "w": 7,
+            "ink": "gold",
+            "group": "rodG"
+          },
+          {
+            "id": "rTick1",
+            "seg": [
+              "ra1",
+              "rb1"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "rodG"
+          },
+          {
+            "id": "rTick2",
+            "seg": [
+              "ra2",
+              "rb2"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "rodG"
+          },
+          {
+            "id": "rTick3",
+            "seg": [
+              "ra3",
+              "rb3"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "rodG"
+          },
+          {
+            "id": "rTick4",
+            "seg": [
+              "ra4",
+              "rb4"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "rodG"
+          },
+          {
+            "id": "rTick5",
+            "seg": [
+              "ra5",
+              "rb5"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "rodG"
+          },
+          {
+            "id": "rBase",
+            "dot": "O",
+            "r": 7,
+            "ink": "gold",
+            "group": "rodG"
+          },
+          {
+            "id": "rTip",
+            "dot": "rodEnd",
+            "r": 7,
+            "ink": "gold",
+            "group": "rodG"
+          },
+          {
+            "id": "hplus",
+            "label": "+6",
+            "at": "hplusP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "hminus",
+            "label": "-6",
+            "at": "hminusP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A bird is six meters above sea level. A diver is six meters below it. Both are six meters from sea level.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Six meters… which way?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bird",
+                "birdhead"
+              ],
+              "at": "bird",
+              "until": "diver"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "head",
+                "body",
+                "tank",
+                "leg",
+                "fin",
+                "arm"
+              ],
+              "at": "diver",
+              "until": "Both"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "If someone only says six meters from sea level, where should you look? Up, or down?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "The distance is 6 m. What is missing?"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Choose sea level as zero. Mark equal intervals, each one meter. Six meters above zero is positive six. Six meters below zero is negative six.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "scaleG",
+              "at": "Mark"
+            },
+            {
+              "do": "show",
+              "target": "zero",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "plus",
+              "at": "positive"
+            },
+            {
+              "do": "show",
+              "target": "minus",
+              "at": "negative"
+            },
+            {
+              "do": "hide",
+              "target": "distanceLabels",
+              "at": "Choose"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What is missing is the direction, and the sign gives it. Six without a sign means positive six. Zero itself is neither positive nor negative.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "text",
+              "text": "Missing: the direction. The sign gives it.",
+              "at": "direction"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plus",
+                "minus"
+              ],
+              "at": "sign",
+              "until": "Six"
+            },
+            {
+              "do": "write",
+              "tex": "6=+6",
+              "at": "Six"
+            },
+            {
+              "do": "text",
+              "text": "$0$ is neither positive nor negative.",
+              "at": "Zero"
+            },
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "Zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here, the minus sign names a position below zero. It is not asking us to subtract six from another number.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "position"
+            },
+            {
+              "do": "highlight",
+              "target": "minus",
+              "at": "minus"
+            },
+            {
+              "do": "text",
+              "text": "$-6$: six meters below sea level.",
+              "at": "position"
+            },
+            {
+              "do": "text",
+              "text": "A position, not a subtraction.",
+              "at": "subtract",
+              "tone": "muted"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.6,
+          -7.6,
+          7.6,
+          7.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "waterP0": [
+            -7,
+            -7
+          ],
+          "waterP1": [
+            7,
+            -7
+          ],
+          "waterP2": [
+            7,
+            0
+          ],
+          "waterP3": [
+            -7,
+            0
+          ],
+          "sl": [
+            -7,
+            0
+          ],
+          "sr": [
+            7,
+            0
+          ],
+          "seaP": [
+            -4,
+            0.7
+          ],
+          "lo": [
+            0,
+            -6.55
+          ],
+          "up": [
+            0,
+            6.55
+          ],
+          "tl0": [
+            -0.18,
+            -6
+          ],
+          "tr0": [
+            0.18,
+            -6
+          ],
+          "tl1": [
+            -0.18,
+            -5
+          ],
+          "tr1": [
+            0.18,
+            -5
+          ],
+          "tl2": [
+            -0.18,
+            -4
+          ],
+          "tr2": [
+            0.18,
+            -4
+          ],
+          "tl3": [
+            -0.18,
+            -3
+          ],
+          "tr3": [
+            0.18,
+            -3
+          ],
+          "tl4": [
+            -0.18,
+            -2
+          ],
+          "tr4": [
+            0.18,
+            -2
+          ],
+          "tl5": [
+            -0.18,
+            -1
+          ],
+          "tr5": [
+            0.18,
+            -1
+          ],
+          "tl6": [
+            -0.18,
+            0
+          ],
+          "tr6": [
+            0.18,
+            0
+          ],
+          "tl7": [
+            -0.18,
+            1
+          ],
+          "tr7": [
+            0.18,
+            1
+          ],
+          "tl8": [
+            -0.18,
+            2
+          ],
+          "tr8": [
+            0.18,
+            2
+          ],
+          "tl9": [
+            -0.18,
+            3
+          ],
+          "tr9": [
+            0.18,
+            3
+          ],
+          "tl10": [
+            -0.18,
+            4
+          ],
+          "tr10": [
+            0.18,
+            4
+          ],
+          "tl11": [
+            -0.18,
+            5
+          ],
+          "tr11": [
+            0.18,
+            5
+          ],
+          "tl12": [
+            -0.18,
+            6
+          ],
+          "tr12": [
+            0.18,
+            6
+          ],
+          "zeroP": [
+            1.4,
+            0
+          ],
+          "plusP": [
+            1.5,
+            6
+          ],
+          "minusP": [
+            1.5,
+            -6
+          ],
+          "birdP0": [
+            -4.5,
+            6.3
+          ],
+          "birdP1": [
+            -3.9,
+            6.65
+          ],
+          "birdP2": [
+            -3.3,
+            6
+          ],
+          "birdP3": [
+            -2.7,
+            6.65
+          ],
+          "birdP4": [
+            -2.1,
+            6.3
+          ],
+          "birdheadP": [
+            -3.3,
+            6.05
+          ],
+          "birdDistP": [
+            -3.5,
+            4.6
+          ],
+          "headP": [
+            -2.5,
+            -5.65
+          ],
+          "neck": [
+            -2.8,
+            -5.8
+          ],
+          "hip": [
+            -3.7,
+            -6.1
+          ],
+          "tankA": [
+            -3,
+            -5.45
+          ],
+          "tankB": [
+            -3.7,
+            -5.7
+          ],
+          "knee": [
+            -4.2,
+            -5.85
+          ],
+          "finP": [
+            -4.7,
+            -6.2
+          ],
+          "hand": [
+            -2.4,
+            -6.2
+          ],
+          "diverDistP": [
+            -3.5,
+            -4.4
+          ],
+          "rodEnd": [
+            0,
+            6
+          ],
+          "ra1": [
+            -0.2,
+            1
+          ],
+          "rb1": [
+            0.2,
+            1
+          ],
+          "ra2": [
+            -0.2,
+            2
+          ],
+          "rb2": [
+            0.2,
+            2
+          ],
+          "ra3": [
+            -0.2,
+            3
+          ],
+          "rb3": [
+            0.2,
+            3
+          ],
+          "ra4": [
+            -0.2,
+            4
+          ],
+          "rb4": [
+            0.2,
+            4
+          ],
+          "ra5": [
+            -0.2,
+            5
+          ],
+          "rb5": [
+            0.2,
+            5
+          ],
+          "hplusP": [
+            6,
+            1
+          ],
+          "hminusP": [
+            -6,
+            1
+          ],
+          "upA": [
+            0,
+            6.45
+          ],
+          "upB": [
+            0,
+            7.35
+          ],
+          "loA": [
+            0,
+            -6.45
+          ],
+          "loB": [
+            0,
+            -7.35
+          ]
+        },
+        "parts": [
+          {
+            "id": "water",
+            "poly": [
+              "waterP0",
+              "waterP1",
+              "waterP2",
+              "waterP3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 0.5,
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "surface",
+            "seg": [
+              "sl",
+              "sr"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "sea",
+            "label": "\\text{sea level}",
+            "at": "seaP",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "blue",
+            "group": "ocean"
+          },
+          {
+            "id": "scale",
+            "seg": [
+              "lo",
+              "up"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "scaleUp",
+            "vector": [
+              "upA",
+              "upB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "scaleLo",
+            "vector": [
+              "loA",
+              "loB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick0",
+            "seg": [
+              "tl0",
+              "tr0"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick1",
+            "seg": [
+              "tl1",
+              "tr1"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick2",
+            "seg": [
+              "tl2",
+              "tr2"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick3",
+            "seg": [
+              "tl3",
+              "tr3"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick4",
+            "seg": [
+              "tl4",
+              "tr4"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick5",
+            "seg": [
+              "tl5",
+              "tr5"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick6",
+            "seg": [
+              "tl6",
+              "tr6"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick7",
+            "seg": [
+              "tl7",
+              "tr7"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick8",
+            "seg": [
+              "tl8",
+              "tr8"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick9",
+            "seg": [
+              "tl9",
+              "tr9"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick10",
+            "seg": [
+              "tl10",
+              "tr10"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick11",
+            "seg": [
+              "tl11",
+              "tr11"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick12",
+            "seg": [
+              "tl12",
+              "tr12"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "zero",
+            "label": "0",
+            "at": "zeroP",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "plus",
+            "label": "+6",
+            "at": "plusP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "minus",
+            "label": "-6",
+            "at": "minusP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "bird",
+            "curve": [
+              "birdP0",
+              "birdP1",
+              "birdP2",
+              "birdP3",
+              "birdP4"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "birdhead",
+            "dot": "birdheadP",
+            "r": 4,
+            "ink": "ink",
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "birdDist",
+            "label": "6\\text{ m from sea level}",
+            "at": "birdDistP",
+            "dir": "c",
+            "size": "s",
+            "start": false,
+            "group": "distanceLabels"
+          },
+          {
+            "id": "head",
+            "dot": "headP",
+            "r": 9,
+            "ink": "ink",
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "body",
+            "seg": [
+              "neck",
+              "hip"
+            ],
+            "w": 8,
+            "ink": "ink",
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "tank",
+            "seg": [
+              "tankA",
+              "tankB"
+            ],
+            "w": 7,
+            "ink": "gold",
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "leg",
+            "seg": [
+              "hip",
+              "knee"
+            ],
+            "w": 5,
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "fin",
+            "seg": [
+              "knee",
+              "finP"
+            ],
+            "w": 7,
+            "ink": "accent",
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "arm",
+            "seg": [
+              "neck",
+              "hand"
+            ],
+            "w": 4,
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "diverDist",
+            "label": "6\\text{ m from sea level}",
+            "at": "diverDistP",
+            "dir": "c",
+            "size": "s",
+            "start": false,
+            "group": "distanceLabels"
+          },
+          {
+            "id": "fSeg",
+            "seg": [
+              "O",
+              "rodEnd"
+            ],
+            "w": 7,
+            "ink": "accent",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTick1",
+            "seg": [
+              "ra1",
+              "rb1"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTick2",
+            "seg": [
+              "ra2",
+              "rb2"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTick3",
+            "seg": [
+              "ra3",
+              "rb3"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTick4",
+            "seg": [
+              "ra4",
+              "rb4"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTick5",
+            "seg": [
+              "ra5",
+              "rb5"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "fixedG"
+          },
+          {
+            "id": "fBase",
+            "dot": "O",
+            "r": 7,
+            "ink": "accent",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTip",
+            "dot": "rodEnd",
+            "r": 7,
+            "ink": "accent",
+            "group": "fixedG"
+          },
+          {
+            "id": "rSeg",
+            "seg": [
+              "O",
+              "rodEnd"
+            ],
+            "w": 7,
+            "ink": "gold",
+            "group": "rodG"
+          },
+          {
+            "id": "rTick1",
+            "seg": [
+              "ra1",
+              "rb1"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "rodG"
+          },
+          {
+            "id": "rTick2",
+            "seg": [
+              "ra2",
+              "rb2"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "rodG"
+          },
+          {
+            "id": "rTick3",
+            "seg": [
+              "ra3",
+              "rb3"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "rodG"
+          },
+          {
+            "id": "rTick4",
+            "seg": [
+              "ra4",
+              "rb4"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "rodG"
+          },
+          {
+            "id": "rTick5",
+            "seg": [
+              "ra5",
+              "rb5"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "rodG"
+          },
+          {
+            "id": "rBase",
+            "dot": "O",
+            "r": 7,
+            "ink": "gold",
+            "group": "rodG"
+          },
+          {
+            "id": "rTip",
+            "dot": "rodEnd",
+            "r": 7,
+            "ink": "gold",
+            "group": "rodG"
+          },
+          {
+            "id": "hplus",
+            "label": "+6",
+            "at": "hplusP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "hminus",
+            "label": "-6",
+            "at": "hminusP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Measure from zero to the bird. This segment is six meters long, with a mark for each meter.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Same distance. Opposite direction."
+            },
+            {
+              "do": "draw",
+              "target": "fixedG",
+              "at": "Measure"
+            },
+            {
+              "do": "text",
+              "text": "$+6$: six meters above $0$.",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Make a copy, keep one end pinned at zero, and turn the copy halfway around. Its length stays exactly the same.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "rodG",
+              "at": "copy"
+            },
+            {
+              "do": "turn",
+              "target": "rodG",
+              "about": "O",
+              "deg": 180,
+              "at": "turn",
+              "dur": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It lands at negative six, beside the diver. Every meter above has a matching meter below.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "minus",
+              "at": "negative",
+              "until": "Every"
+            },
+            {
+              "do": "text",
+              "text": "$-6$: six meters below $0$.",
+              "at": "lands"
+            },
+            {
+              "do": "highlight",
+              "target": "fixedG",
+              "at": "above",
+              "until": "below"
+            },
+            {
+              "do": "highlight",
+              "target": "rodG",
+              "at": "below"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two numbers the same distance from zero, on opposite sides, are called opposites. Positive six and negative six are opposites.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Opposites: the same distance from $0$, on opposite sides.",
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fixedG",
+                "rodG"
+              ],
+              "at": "distance",
+              "until": "Positive"
+            },
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "zero",
+              "until": "opposite"
+            },
+            {
+              "do": "text",
+              "text": "$+6$ and $-6$ are opposites.",
+              "at": "Positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now lay the scale on its side. Above becomes right, and below becomes left. Each distance from zero stays the same.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ocean",
+                "plus",
+                "minus"
+              ],
+              "at": "lay"
+            },
+            {
+              "do": "turn",
+              "target": [
+                "scaleG",
+                "rodG",
+                "fixedG"
+              ],
+              "about": "O",
+              "deg": -90,
+              "at": "lay",
+              "dur": 2.5
+            },
+            {
+              "do": "move",
+              "points": {
+                "zeroP": [
+                  0,
+                  -0.8
+                ]
+              },
+              "at": "lay",
+              "dur": 2.5
+            },
+            {
+              "do": "show",
+              "target": "hplus",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "hminus",
+              "at": "left"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fixedG",
+                "rodG"
+              ],
+              "at": "distance"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.8,
+          -2.4,
+          7.8,
+          3.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "arL0": [
+            -6.6,
+            0
+          ],
+          "arL1": [
+            -7.25,
+            0
+          ],
+          "arR0": [
+            6.6,
+            0
+          ],
+          "arR1": [
+            7.25,
+            0
+          ],
+          "E": [
+            -6,
+            0
+          ],
+          "leftP": [
+            -3.5,
+            2.2
+          ],
+          "rightP": [
+            3.5,
+            2.2
+          ],
+          "pP": [
+            -6,
+            1.1
+          ],
+          "qP": [
+            6,
+            1.1
+          ],
+          "unitEnd": [
+            1,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              -6.5,
+              6.5
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "arL",
+            "vector": [
+              "arL0",
+              "arL1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "arR",
+            "vector": [
+              "arR0",
+              "arR1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "rod",
+            "seg": [
+              "O",
+              "E"
+            ],
+            "ink": "gold",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "base",
+            "dot": "O",
+            "r": 7,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "tip",
+            "dot": "E",
+            "r": 7,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "left",
+            "label": "\\text{negative}",
+            "at": "leftP",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "right",
+            "label": "\\text{positive}",
+            "at": "rightP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "p",
+            "label": "-6",
+            "at": "pP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "q",
+            "label": "+6",
+            "at": "qP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "unit",
+            "seg": [
+              "O",
+              "unitEnd"
+            ],
+            "w": 7,
+            "ink": "gold",
+            "group": "unitG"
+          },
+          {
+            "id": "unitA",
+            "dot": "O",
+            "r": 6,
+            "ink": "gold",
+            "group": "unitG"
+          },
+          {
+            "id": "unitB",
+            "dot": "unitEnd",
+            "r": 6,
+            "ink": "gold",
+            "group": "unitG"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Positive numbers are right of zero, negative numbers left. Each interval is one, so six intervals left of zero is negative six.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Opposite: same distance, other side"
+            },
+            {
+              "do": "highlight",
+              "target": "right",
+              "at": "Positive",
+              "until": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "left",
+              "at": "negative",
+              "until": "Each"
+            },
+            {
+              "do": "show",
+              "target": "unitG",
+              "at": "interval"
+            },
+            {
+              "do": "hide",
+              "target": "unitG",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "rod",
+              "at": "six",
+              "until": "negative",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "p",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Six units left of $0$: $-6$.",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What is the opposite of negative six?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "text",
+              "text": "The opposite of $-6$ is…",
+              "at": "What"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn it halfway around zero. It lands at positive six.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "turn",
+              "target": [
+                "rod",
+                "tip"
+              ],
+              "about": "O",
+              "deg": 180,
+              "at": "Turn",
+              "dur": 2.6
+            },
+            {
+              "do": "hide",
+              "target": "p",
+              "at": "Turn"
+            },
+            {
+              "do": "show",
+              "target": "q",
+              "at": "positive"
+            },
+            {
+              "do": "answer",
+              "tex": "6",
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In symbols, the minus sign outside the parentheses means the opposite of. The negative six inside is where we start.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "-(-6)=6",
+              "fresh": true,
+              "at": "symbols"
+            },
+            {
+              "do": "text",
+              "text": "Outside minus: “the opposite of”.",
+              "at": "outside"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn again, and it returns to negative six. Taking the opposite twice brings you back to the starting number.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "turn",
+              "target": [
+                "rod",
+                "tip"
+              ],
+              "about": "O",
+              "deg": 180,
+              "at": "Turn",
+              "dur": 2.6
+            },
+            {
+              "do": "hide",
+              "target": "q",
+              "at": "Turn"
+            },
+            {
+              "do": "show",
+              "target": "p",
+              "at": "returns"
+            },
+            {
+              "do": "clear",
+              "at": "Taking"
+            },
+            {
+              "do": "write",
+              "tex": "-6\\to6\\to-6",
+              "at": "Taking"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the easy way to write an opposite is to change the sign. The opposite of six is negative six, and the opposite of negative six is six.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "The easy way: change the sign.",
+              "at": "easy"
+            },
+            {
+              "do": "write",
+              "tex": "6\\to-6",
+              "fresh": true,
+              "at": "opposite",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "-6\\to6",
+              "fresh": true,
+              "at": "opposite",
+              "nth": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          -2.2,
+          4.4,
+          3.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "arL0": [
+            -3.5,
+            0
+          ],
+          "arL1": [
+            -4.15,
+            0
+          ],
+          "arR0": [
+            3.5,
+            0
+          ],
+          "arR1": [
+            4.15,
+            0
+          ],
+          "originP": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -3.4,
+              3.4
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "arL",
+            "vector": [
+              "arL0",
+              "arL1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "arR",
+            "vector": [
+              "arR0",
+              "arR1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "origin",
+            "dot": "originP",
+            "r": 8,
+            "ink": "gold",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Zero is zero units from zero, so there is no segment to turn.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Zero stays put"
+            },
+            {
+              "do": "highlight",
+              "target": "origin",
+              "at": "Zero"
+            },
+            {
+              "do": "text",
+              "text": "Distance from 0 to 0: 0 units.",
+              "at": "units"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A half turn leaves this point exactly where it started. Zero is its own opposite: zero stays zero.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "turn",
+              "target": "origin",
+              "about": "O",
+              "deg": 180,
+              "at": "turn"
+            },
+            {
+              "do": "write",
+              "tex": "-0=0",
+              "at": "own"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          -2.2,
+          4.4,
+          3.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "arL0": [
+            -3.5,
+            0
+          ],
+          "arL1": [
+            -4.15,
+            0
+          ],
+          "arR0": [
+            3.5,
+            0
+          ],
+          "arR1": [
+            4.15,
+            0
+          ],
+          "negP": [
+            -2.5,
+            0
+          ],
+          "posP": [
+            2.5,
+            0
+          ],
+          "nlP": [
+            -2.5,
+            0.85
+          ],
+          "plP": [
+            2.5,
+            0.85
+          ],
+          "E": [
+            -2.5,
+            0
+          ],
+          "halfTick0a": [
+            -2.5,
+            -0.12
+          ],
+          "halfTick0b": [
+            -2.5,
+            0.12
+          ],
+          "halfTick2a": [
+            -1.5,
+            -0.12
+          ],
+          "halfTick2b": [
+            -1.5,
+            0.12
+          ],
+          "halfTick4a": [
+            -0.5,
+            -0.12
+          ],
+          "halfTick4b": [
+            -0.5,
+            0.12
+          ],
+          "halfTick6a": [
+            0.5,
+            -0.12
+          ],
+          "halfTick6b": [
+            0.5,
+            0.12
+          ],
+          "halfTick8a": [
+            1.5,
+            -0.12
+          ],
+          "halfTick8b": [
+            1.5,
+            0.12
+          ],
+          "halfTick10a": [
+            2.5,
+            -0.12
+          ],
+          "halfTick10b": [
+            2.5,
+            0.12
+          ],
+          "halfEnd": [
+            0.5,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -3.4,
+              3.4
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "arL",
+            "vector": [
+              "arL0",
+              "arL1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "arR",
+            "vector": [
+              "arR0",
+              "arR1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "nl",
+            "label": "-2.5",
+            "at": "nlP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "pl",
+            "label": "+2.5",
+            "at": "plP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "rod",
+            "seg": [
+              "O",
+              "E"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "halfTick0",
+            "seg": [
+              "halfTick0a",
+              "halfTick0b"
+            ],
+            "ink": "muted",
+            "group": "halves",
+            "w": 2
+          },
+          {
+            "id": "halfTick2",
+            "seg": [
+              "halfTick2a",
+              "halfTick2b"
+            ],
+            "ink": "muted",
+            "group": "halves",
+            "w": 2
+          },
+          {
+            "id": "halfTick4",
+            "seg": [
+              "halfTick4a",
+              "halfTick4b"
+            ],
+            "ink": "muted",
+            "group": "halves",
+            "w": 2
+          },
+          {
+            "id": "halfTick6",
+            "seg": [
+              "halfTick6a",
+              "halfTick6b"
+            ],
+            "ink": "muted",
+            "group": "halves",
+            "w": 2
+          },
+          {
+            "id": "halfTick8",
+            "seg": [
+              "halfTick8a",
+              "halfTick8b"
+            ],
+            "ink": "muted",
+            "group": "halves",
+            "w": 2
+          },
+          {
+            "id": "halfTick10",
+            "seg": [
+              "halfTick10a",
+              "halfTick10b"
+            ],
+            "ink": "muted",
+            "group": "halves",
+            "w": 2
+          },
+          {
+            "id": "neg",
+            "dot": "negP",
+            "r": 9,
+            "ink": "warm"
+          },
+          {
+            "id": "pos",
+            "dot": "posP",
+            "r": 9,
+            "ink": "accent"
+          },
+          {
+            "id": "rodBase",
+            "dot": "O",
+            "r": 8,
+            "ink": "gold"
+          },
+          {
+            "id": "halfI",
+            "seg": [
+              "O",
+              "halfEnd"
+            ],
+            "w": 7,
+            "ink": "gold",
+            "group": "halfG"
+          },
+          {
+            "id": "halfA",
+            "dot": "O",
+            "r": 6,
+            "ink": "gold",
+            "group": "halfG"
+          },
+          {
+            "id": "halfB",
+            "dot": "halfEnd",
+            "r": 6,
+            "ink": "gold",
+            "group": "halfG"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The number line also has numbers between the whole-unit ticks. Split each unit into two equal parts. Each small interval is one half.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Between the ticks"
+            },
+            {
+              "do": "draw",
+              "target": "halves",
+              "at": "Split"
+            },
+            {
+              "do": "show",
+              "target": "halfG",
+              "at": "Each",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Each small interval is $0.5$.",
+              "at": "Each",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative two point five is halfway between negative three and negative two. It is two and a half units left of zero.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "halfG"
+            },
+            {
+              "do": "show",
+              "target": [
+                "neg",
+                "nl"
+              ],
+              "at": "halfway"
+            },
+            {
+              "do": "write",
+              "tex": "-3<-2.5<-2",
+              "at": "halfway"
+            },
+            {
+              "do": "draw",
+              "target": "rod",
+              "at": "two",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": "rodBase",
+              "at": "two",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn that segment halfway around zero. It lands at positive two point five, its opposite.",
+          "pause": 1.03,
+          "do": [
+            {
+              "do": "turn",
+              "target": "rod",
+              "about": "O",
+              "deg": 180,
+              "at": "Turn",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "pos",
+                "pl"
+              ],
+              "at": "positive"
+            },
+            {
+              "do": "write",
+              "tex": "-(-2.5)=2.5",
+              "fresh": true,
+              "at": "opposite"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3,
+          -9.3,
+          6,
+          8
+        ],
+        "points": {
+          "caseP0": [
+            -1,
+            -8.2
+          ],
+          "caseP1": [
+            0.6000000000000001,
+            -8.2
+          ],
+          "caseP2": [
+            0.6000000000000001,
+            7.2
+          ],
+          "caseP3": [
+            -1,
+            7.2
+          ],
+          "bulbC": [
+            -0.2,
+            -8.2
+          ],
+          "liquidP0": [
+            -0.45,
+            -8.2
+          ],
+          "liquidP1": [
+            0.04999999999999999,
+            -8.2
+          ],
+          "liquidP2": [
+            0.04999999999999999,
+            6.000000000000001
+          ],
+          "liquidP3": [
+            -0.45,
+            6.000000000000001
+          ],
+          "ta0": [
+            0.9,
+            -6
+          ],
+          "tb0": [
+            1.5,
+            -6
+          ],
+          "v0P": [
+            2.4,
+            -6
+          ],
+          "ta1": [
+            0.9,
+            -5
+          ],
+          "tb1": [
+            1.25,
+            -5
+          ],
+          "ta2": [
+            0.9,
+            -4
+          ],
+          "tb2": [
+            1.5,
+            -4
+          ],
+          "v2P": [
+            2.4,
+            -4
+          ],
+          "ta3": [
+            0.9,
+            -3
+          ],
+          "tb3": [
+            1.25,
+            -3
+          ],
+          "ta4": [
+            0.9,
+            -2
+          ],
+          "tb4": [
+            1.5,
+            -2
+          ],
+          "v4P": [
+            2.4,
+            -2
+          ],
+          "ta5": [
+            0.9,
+            -1
+          ],
+          "tb5": [
+            1.25,
+            -1
+          ],
+          "ta6": [
+            0.9,
+            0
+          ],
+          "tb6": [
+            1.5,
+            0
+          ],
+          "v6P": [
+            2.4,
+            0
+          ],
+          "ta7": [
+            0.9,
+            1
+          ],
+          "tb7": [
+            1.25,
+            1
+          ],
+          "ta8": [
+            0.9,
+            2
+          ],
+          "tb8": [
+            1.5,
+            2
+          ],
+          "v8P": [
+            2.4,
+            2
+          ],
+          "ta9": [
+            0.9,
+            3
+          ],
+          "tb9": [
+            1.25,
+            3
+          ],
+          "ta10": [
+            0.9,
+            4
+          ],
+          "tb10": [
+            1.5,
+            4
+          ],
+          "v10P": [
+            2.4,
+            4
+          ],
+          "ta11": [
+            0.9,
+            5
+          ],
+          "tb11": [
+            1.25,
+            5
+          ],
+          "ta12": [
+            0.9,
+            6
+          ],
+          "tb12": [
+            1.5,
+            6
+          ],
+          "v12P": [
+            2.4,
+            6
+          ],
+          "za": [
+            -0.9,
+            0
+          ],
+          "zb": [
+            1.6,
+            0
+          ],
+          "celsiusP": [
+            2.4,
+            7
+          ]
+        },
+        "parts": [
+          {
+            "id": "case",
+            "poly": [
+              "caseP0",
+              "caseP1",
+              "caseP2",
+              "caseP3"
+            ],
+            "ink": "muted",
+            "fill": "paper",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "bulb",
+            "circle": "bulbC",
+            "r": 0.7,
+            "ink": "warm",
+            "fill": "warm-fill",
+            "start": true
+          },
+          {
+            "id": "liquid",
+            "poly": [
+              "liquidP0",
+              "liquidP1",
+              "liquidP2",
+              "liquidP3"
+            ],
+            "ink": "warm",
+            "fill": "warm-fill",
+            "start": true
+          },
+          {
+            "id": "t0",
+            "seg": [
+              "ta0",
+              "tb0"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "v0",
+            "label": "-6",
+            "at": "v0P",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "t1",
+            "seg": [
+              "ta1",
+              "tb1"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "t2",
+            "seg": [
+              "ta2",
+              "tb2"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "v2",
+            "label": "-4",
+            "at": "v2P",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "t3",
+            "seg": [
+              "ta3",
+              "tb3"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "t4",
+            "seg": [
+              "ta4",
+              "tb4"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "v4",
+            "label": "-2",
+            "at": "v4P",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "t5",
+            "seg": [
+              "ta5",
+              "tb5"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "t6",
+            "seg": [
+              "ta6",
+              "tb6"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "v6",
+            "label": "0",
+            "at": "v6P",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "t7",
+            "seg": [
+              "ta7",
+              "tb7"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "t8",
+            "seg": [
+              "ta8",
+              "tb8"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "v8",
+            "label": "+2",
+            "at": "v8P",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "t9",
+            "seg": [
+              "ta9",
+              "tb9"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "t10",
+            "seg": [
+              "ta10",
+              "tb10"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "v10",
+            "label": "+4",
+            "at": "v10P",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "t11",
+            "seg": [
+              "ta11",
+              "tb11"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "t12",
+            "seg": [
+              "ta12",
+              "tb12"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "v12",
+            "label": "+6",
+            "at": "v12P",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "zeroLine",
+            "seg": [
+              "za",
+              "zb"
+            ],
+            "ink": "blue",
+            "dash": true
+          },
+          {
+            "id": "celsius",
+            "label": "{}^\\circ\\mathrm C",
+            "at": "celsiusP",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "On a Celsius thermometer, zero has a different meaning: water's freezing point. It does not mean there is no temperature.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What does zero mean here?"
+            },
+            {
+              "do": "show",
+              "target": "zeroLine",
+              "at": "zero"
+            },
+            {
+              "do": "text",
+              "text": "$0^\\circ\\mathrm C$: water’s freezing point.",
+              "at": "freezing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The liquid starts at positive six degrees. As it cools, it falls to zero, then below zero.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "v12",
+              "at": "six",
+              "until": "As"
+            },
+            {
+              "do": "move",
+              "points": {
+                "liquidP2": [
+                  0.05,
+                  0
+                ],
+                "liquidP3": [
+                  -0.45,
+                  0
+                ]
+              },
+              "at": "falls",
+              "dur": 1.1
+            },
+            {
+              "do": "move",
+              "points": {
+                "liquidP2": [
+                  0.05,
+                  -6
+                ],
+                "liquidP3": [
+                  -0.45,
+                  -6
+                ]
+              },
+              "at": "below",
+              "dur": 1.1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each labeled step is two degrees. What does the thermometer read now?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "v2",
+                "v4"
+              ],
+              "at": "two",
+              "until": "What"
+            },
+            {
+              "do": "text",
+              "text": "What is the reading?",
+              "at": "What"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative six degrees Celsius: six degrees below the freezing point of water.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "-6^\\circ\\mathrm C",
+              "fresh": true,
+              "at": "Negative"
+            },
+            {
+              "do": "highlight",
+              "target": "v0",
+              "at": "Negative",
+              "until": "freezing"
+            },
+            {
+              "do": "text",
+              "text": "Six degrees below freezing.",
+              "at": "below"
+            },
+            {
+              "do": "highlight",
+              "target": "zeroLine",
+              "at": "freezing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.6,
+          -2.4,
+          7.6,
+          3.6
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "arL0": [
+            -6.6,
+            0
+          ],
+          "arL1": [
+            -7.25,
+            0
+          ],
+          "arR0": [
+            6.6,
+            0
+          ],
+          "arR1": [
+            7.25,
+            0
+          ],
+          "d0P": [
+            -6,
+            0
+          ],
+          "d1P": [
+            -5,
+            0
+          ],
+          "d2P": [
+            -4,
+            0
+          ],
+          "d3P": [
+            -3,
+            0
+          ],
+          "d4P": [
+            -2,
+            0
+          ],
+          "d5P": [
+            -1,
+            0
+          ],
+          "d6P": [
+            0,
+            0
+          ],
+          "d7P": [
+            1,
+            0
+          ],
+          "d8P": [
+            2,
+            0
+          ],
+          "d9P": [
+            3,
+            0
+          ],
+          "d10P": [
+            4,
+            0
+          ],
+          "d11P": [
+            5,
+            0
+          ],
+          "d12P": [
+            6,
+            0
+          ],
+          "halfP": [
+            -2.5,
+            0
+          ],
+          "halfLP": [
+            -2.5,
+            1.0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              -6.5,
+              6.5
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "arL",
+            "vector": [
+              "arL0",
+              "arL1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "arR",
+            "vector": [
+              "arR0",
+              "arR1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "d0",
+            "dot": "d0P",
+            "r": 9,
+            "ink": "warm"
+          },
+          {
+            "id": "d1",
+            "dot": "d1P",
+            "r": 9,
+            "ink": "warm"
+          },
+          {
+            "id": "d2",
+            "dot": "d2P",
+            "r": 9,
+            "ink": "warm"
+          },
+          {
+            "id": "d3",
+            "dot": "d3P",
+            "r": 9,
+            "ink": "warm"
+          },
+          {
+            "id": "d4",
+            "dot": "d4P",
+            "r": 9,
+            "ink": "warm"
+          },
+          {
+            "id": "d5",
+            "dot": "d5P",
+            "r": 9,
+            "ink": "warm"
+          },
+          {
+            "id": "d6",
+            "dot": "d6P",
+            "r": 9,
+            "ink": "gold"
+          },
+          {
+            "id": "d7",
+            "dot": "d7P",
+            "r": 9,
+            "ink": "accent"
+          },
+          {
+            "id": "d8",
+            "dot": "d8P",
+            "r": 9,
+            "ink": "accent"
+          },
+          {
+            "id": "d9",
+            "dot": "d9P",
+            "r": 9,
+            "ink": "accent"
+          },
+          {
+            "id": "d10",
+            "dot": "d10P",
+            "r": 9,
+            "ink": "accent"
+          },
+          {
+            "id": "d11",
+            "dot": "d11P",
+            "r": 9,
+            "ink": "accent"
+          },
+          {
+            "id": "d12",
+            "dot": "d12P",
+            "r": 9,
+            "ink": "accent"
+          },
+          {
+            "id": "half",
+            "dot": "halfP",
+            "r": 12,
+            "ink": "violet"
+          },
+          {
+            "id": "halfL",
+            "label": "-2.5",
+            "at": "halfLP",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Numbers are sorted into sets: collections with names. Natural numbers are the counting numbers: one, two, three, and so on.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Number sets on one line"
+            },
+            {
+              "do": "text",
+              "text": "Natural: $1, 2, 3, \\ldots$",
+              "at": "Natural"
+            },
+            {
+              "do": "show",
+              "target": "d7",
+              "at": "one",
+              "dur": 0.4
+            },
+            {
+              "do": "show",
+              "target": "d8",
+              "at": "two",
+              "dur": 0.4
+            },
+            {
+              "do": "show",
+              "target": "d9",
+              "at": "three",
+              "dur": 0.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "d10",
+                "d11",
+                "d12"
+              ],
+              "at": "so",
+              "dur": 0.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Whole numbers are the natural numbers and zero. The whole numbers have the hole: zero.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "Whole: $0, 1, 2, 3, \\ldots$",
+              "at": "Whole"
+            },
+            {
+              "do": "show",
+              "target": "d6",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Integers are the whole numbers and their opposites, the negatives. Every whole-unit tick is an integer.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Integers: $\\ldots, -2, -1, 0, 1, 2, \\ldots$",
+              "at": "Integers"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5"
+              ],
+              "at": "negatives"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A rational number can be written as a fraction of two integers, with a denominator that is not zero.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "Rational: can be written as a fraction of integers, denominator not $0$.",
+              "at": "rational"
+            },
+            {
+              "do": "show",
+              "target": [
+                "half",
+                "halfL"
+              ],
+              "at": "fraction"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative two point five is five halves left of zero, so it is negative five over two. Even negative six is rational: it is negative six over one.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear",
+              "at": "so"
+            },
+            {
+              "do": "write",
+              "tex": "-2.5=\\frac{-5}{2}",
+              "at": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "half",
+              "at": "five",
+              "until": "Even"
+            },
+            {
+              "do": "write",
+              "tex": "-6=\\frac{-6}{1}",
+              "fresh": true,
+              "at": "over",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "d0",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Decimals that end or repeat are rational too: one third is zero point three repeating. Every point marked on this line is rational.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "rational"
+            },
+            {
+              "do": "text",
+              "text": "Ending or repeating decimals are rational.",
+              "at": "rational"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac13=0.333\\ldots",
+              "fresh": true,
+              "at": "third"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "d7",
+                "d8",
+                "d9",
+                "d10",
+                "d11",
+                "d12",
+                "half"
+              ],
+              "at": "Every"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6,
+          -6,
+          6,
+          6
+        ],
+        "points": {
+          "rationalC": [
+            0,
+            0
+          ],
+          "integerC": [
+            -1.0,
+            -0.4
+          ],
+          "wholeC": [
+            -1.6,
+            -0.8
+          ],
+          "naturalC": [
+            -2.2,
+            -1.2
+          ],
+          "rationalNameP": [
+            -0.5,
+            4.78
+          ],
+          "integerNameP": [
+            -1.0,
+            3.02
+          ],
+          "wholeNameP": [
+            -1.6,
+            1.3
+          ],
+          "naturalNameP": [
+            -2.2,
+            -0.6
+          ],
+          "sixP": [
+            -2.2,
+            -1.95
+          ],
+          "zeroP": [
+            0.43,
+            -1.2
+          ],
+          "negP": [
+            2.34,
+            -0.8
+          ],
+          "fracP": [
+            4.45,
+            -0.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "rational",
+            "circle": "rationalC",
+            "r": 5.7,
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "rationalName",
+            "label": "\\text{Rational}",
+            "at": "rationalNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "integer",
+            "circle": "integerC",
+            "r": 4.3,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "integerName",
+            "label": "\\text{Integers}",
+            "at": "integerNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "whole",
+            "circle": "wholeC",
+            "r": 3.0,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "wholeName",
+            "label": "\\text{Whole}",
+            "at": "wholeNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "natural",
+            "circle": "naturalC",
+            "r": 1.7,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "naturalName",
+            "label": "\\text{Natural}",
+            "at": "naturalNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "six",
+            "label": "6",
+            "at": "sixP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "zero",
+            "label": "0",
+            "at": "zeroP",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "neg",
+            "label": "-6",
+            "at": "negP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "frac",
+            "label": "-2.5",
+            "at": "fracP",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Draw a loop around each set, with smaller sets inside larger ones.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Sets inside sets"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "rational",
+                "rationalName"
+              ],
+              "at": "Draw"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "integer",
+                "integerName"
+              ],
+              "at": "each"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "whole",
+                "wholeName"
+              ],
+              "at": "smaller"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "natural",
+                "naturalName"
+              ],
+              "at": "inside"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six is a natural number, so it is also inside the whole numbers, the integers, and the rational numbers.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "six",
+              "at": "Six"
+            },
+            {
+              "do": "highlight",
+              "target": "natural",
+              "at": "natural",
+              "until": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": "whole",
+              "at": "whole",
+              "until": "integers"
+            },
+            {
+              "do": "highlight",
+              "target": "integer",
+              "at": "integers",
+              "until": "rational"
+            },
+            {
+              "do": "highlight",
+              "target": "rational",
+              "at": "rational"
+            },
+            {
+              "do": "text",
+              "text": "$6$: natural, so in all four sets.",
+              "at": "natural"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero is inside the whole-number loop, but outside the natural loop. The innermost loop that holds zero is the whole numbers.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "zero",
+              "at": "Zero"
+            },
+            {
+              "do": "highlight",
+              "target": "whole",
+              "at": "inside",
+              "until": "outside"
+            },
+            {
+              "do": "highlight",
+              "target": "natural",
+              "at": "outside",
+              "until": "innermost"
+            },
+            {
+              "do": "text",
+              "text": "$0$: whole, but not natural.",
+              "at": "innermost"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative six is inside the integer loop, but outside the whole loop. Its innermost loop is the integers.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "neg",
+              "at": "Negative"
+            },
+            {
+              "do": "highlight",
+              "target": "integer",
+              "at": "inside",
+              "until": "outside"
+            },
+            {
+              "do": "highlight",
+              "target": "whole",
+              "at": "outside",
+              "until": "innermost"
+            },
+            {
+              "do": "text",
+              "text": "$-6$: an integer, but not whole.",
+              "at": "innermost"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative two point five is rational, but not an integer: inside the rational loop, outside the integer loop.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "show",
+              "target": "frac",
+              "at": "Negative"
+            },
+            {
+              "do": "highlight",
+              "target": "rational",
+              "at": "inside",
+              "until": "outside"
+            },
+            {
+              "do": "highlight",
+              "target": "integer",
+              "at": "outside"
+            },
+            {
+              "do": "text",
+              "text": "$-2.5$: rational, but not an integer.",
+              "at": "rational"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.8,
+          -2.4,
+          7.8,
+          3.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "arL0": [
+            -6.6,
+            0
+          ],
+          "arL1": [
+            -7.25,
+            0
+          ],
+          "arR0": [
+            6.6,
+            0
+          ],
+          "arR1": [
+            7.25,
+            0
+          ],
+          "sixP": [
+            6,
+            0
+          ],
+          "sixLP": [
+            6,
+            1.3
+          ],
+          "fractionLP": [
+            6,
+            1.7
+          ],
+          "negativeP": [
+            -6,
+            0
+          ],
+          "negativeLP": [
+            -6,
+            1.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              -6.5,
+              6.5
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "arL",
+            "vector": [
+              "arL0",
+              "arL1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "arR",
+            "vector": [
+              "arR0",
+              "arR1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "six",
+            "dot": "sixP",
+            "r": 7,
+            "ink": "accent"
+          },
+          {
+            "id": "sixL",
+            "label": "6",
+            "at": "sixLP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "fractionL",
+            "label": "\\frac{24}{4}",
+            "at": "fractionLP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "negative",
+            "dot": "negativeP",
+            "r": 7,
+            "ink": "warm"
+          },
+          {
+            "id": "negativeL",
+            "label": "-\\frac{24}{4}",
+            "at": "negativeLP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A fraction bar means division: twenty-four over four is twenty-four divided by four.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find the value first"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{24}{4}=24\\div4",
+              "at": "fraction"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is six, the same point on the line. So twenty-four over four is a natural number, just like six.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "=6",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "six",
+                "fractionL"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "six",
+              "at": "point"
+            },
+            {
+              "do": "text",
+              "text": "$\\frac{24}{4}$ is a natural number.",
+              "at": "natural"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The opposite of twenty-four over four is negative six: an integer, but not a whole number.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "negative",
+                "negativeL"
+              ],
+              "at": "opposite"
+            },
+            {
+              "do": "clear",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "-\\frac{24}{4}=-6",
+              "at": "six"
+            },
+            {
+              "do": "text",
+              "text": "An integer, but not whole.",
+              "at": "integer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6,
+          -6,
+          6,
+          6
+        ],
+        "points": {
+          "rationalC": [
+            0,
+            0
+          ],
+          "integerC": [
+            -1.0,
+            -0.4
+          ],
+          "wholeC": [
+            -1.6,
+            -0.8
+          ],
+          "naturalC": [
+            -2.2,
+            -1.2
+          ],
+          "rationalNameP": [
+            -0.5,
+            4.78
+          ],
+          "integerNameP": [
+            -1.0,
+            3.02
+          ],
+          "wholeNameP": [
+            -1.6,
+            1.3
+          ],
+          "naturalNameP": [
+            -2.2,
+            -0.6
+          ],
+          "sixP": [
+            -2.2,
+            -1.95
+          ],
+          "zeroP": [
+            0.43,
+            -1.2
+          ],
+          "negP": [
+            2.34,
+            -0.8
+          ],
+          "fracP": [
+            4.45,
+            -0.4
+          ],
+          "cardP": [
+            1.86,
+            1.15
+          ]
+        },
+        "parts": [
+          {
+            "id": "rational",
+            "circle": "rationalC",
+            "r": 5.7,
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "rationalName",
+            "label": "\\text{Rational}",
+            "at": "rationalNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "integer",
+            "circle": "integerC",
+            "r": 4.3,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "integerName",
+            "label": "\\text{Integers}",
+            "at": "integerNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "whole",
+            "circle": "wholeC",
+            "r": 3.0,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "wholeName",
+            "label": "\\text{Whole}",
+            "at": "wholeNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "natural",
+            "circle": "naturalC",
+            "r": 1.7,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "naturalName",
+            "label": "\\text{Natural}",
+            "at": "naturalNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "six",
+            "label": "6",
+            "at": "sixP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "zero",
+            "label": "0",
+            "at": "zeroP",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "neg",
+            "label": "-6",
+            "at": "negP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "frac",
+            "label": "-2.5",
+            "at": "fracP",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "card",
+            "label": "9\\div2",
+            "at": "cardP",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true,
+            "flies": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Someone put nine divided by two in the integer loop, outside the whole numbers. Is that right?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Fix a placement"
+            },
+            {
+              "do": "highlight",
+              "target": "card",
+              "at": "nine",
+              "until": "Is"
+            },
+            {
+              "do": "text",
+              "text": "Is $9\\div2$ an integer?",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine divided by two is four point five, halfway between four and five. It is not an integer.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "9\\div2=4.5",
+              "at": "four"
+            },
+            {
+              "do": "text",
+              "text": "$4.5$ is not an integer.",
+              "at": "not"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But nine divided by two is nine over two, a fraction of two integers, so it is rational.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "9\\div2=\\frac{9}{2}",
+              "fresh": true,
+              "at": "over"
+            },
+            {
+              "do": "highlight",
+              "target": "rational",
+              "at": "rational"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Move it into the rational loop, outside the integer loop.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "cardP": [
+                  4.35,
+                  -0.45
+                ]
+              },
+              "at": "Move",
+              "dur": 2
+            },
+            {
+              "do": "text",
+              "text": "Rational, but not an integer.",
+              "at": "outside"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.7,
+          -10.2,
+          11.5,
+          0.6
+        ],
+        "points": {
+          "T": [
+            0,
+            0
+          ],
+          "ar1": [
+            10.3,
+            -2.07
+          ],
+          "br1": [
+            10.3,
+            -3.13
+          ],
+          "ar2": [
+            10.3,
+            -3.37
+          ],
+          "br2": [
+            10.3,
+            -4.43
+          ],
+          "ar3": [
+            10.3,
+            -4.67
+          ],
+          "br3": [
+            10.3,
+            -5.73
+          ],
+          "qP": {
+            "anchor": [
+              "register",
+              "cell:3,1"
+            ]
+          },
+          "nlA": [
+            0.35,
+            -8.9
+          ],
+          "nlB": [
+            10.65,
+            -8.9
+          ],
+          "nlL0": [
+            0.35,
+            -8.9
+          ],
+          "nlL1": [
+            -0.25,
+            -8.9
+          ],
+          "nlR0": [
+            10.65,
+            -8.9
+          ],
+          "nlR1": [
+            11.25,
+            -8.9
+          ],
+          "B": [
+            6.325,
+            -8.9
+          ],
+          "tkm10a": [
+            0.5,
+            -9.06
+          ],
+          "tkm10b": [
+            0.5,
+            -8.74
+          ],
+          "tk0a": [
+            1.5,
+            -9.06
+          ],
+          "tk0b": [
+            1.5,
+            -8.74
+          ],
+          "tk10a": [
+            2.5,
+            -9.06
+          ],
+          "tk10b": [
+            2.5,
+            -8.74
+          ],
+          "tk20a": [
+            3.5,
+            -9.06
+          ],
+          "tk20b": [
+            3.5,
+            -8.74
+          ],
+          "tk30a": [
+            4.5,
+            -9.06
+          ],
+          "tk30b": [
+            4.5,
+            -8.74
+          ],
+          "tk40a": [
+            5.5,
+            -9.06
+          ],
+          "tk40b": [
+            5.5,
+            -8.74
+          ],
+          "tk50a": [
+            6.5,
+            -9.06
+          ],
+          "tk50b": [
+            6.5,
+            -8.74
+          ],
+          "tk60a": [
+            7.5,
+            -9.06
+          ],
+          "tk60b": [
+            7.5,
+            -8.74
+          ],
+          "tk70a": [
+            8.5,
+            -9.06
+          ],
+          "tk70b": [
+            8.5,
+            -8.74
+          ],
+          "tk80a": [
+            9.5,
+            -9.06
+          ],
+          "tk80b": [
+            9.5,
+            -8.74
+          ],
+          "tk90a": [
+            10.5,
+            -9.06
+          ],
+          "tk90b": [
+            10.5,
+            -8.74
+          ],
+          "lb0": [
+            1.5,
+            -9.65
+          ],
+          "lb20": [
+            3.5,
+            -9.65
+          ],
+          "lb40": [
+            5.5,
+            -9.65
+          ],
+          "lb60": [
+            7.5,
+            -9.65
+          ],
+          "lb80": [
+            9.5,
+            -9.65
+          ],
+          "unitP": [
+            10.450000000000001,
+            -9.65
+          ],
+          "depA": [
+            6.325,
+            -8.25
+          ],
+          "depB": [
+            9.475,
+            -8.25
+          ],
+          "chkA": [
+            9.475,
+            -8.25
+          ],
+          "chkB": [
+            2.725,
+            -8.25
+          ],
+          "tr1A": [
+            2.725,
+            -8.25
+          ],
+          "tr1B": [
+            1.5,
+            -8.25
+          ],
+          "tr2A": [
+            1.5,
+            -8.25
+          ],
+          "tr2B": [
+            0.725,
+            -8.25
+          ],
+          "negLP": [
+            0.975,
+            -8.1
+          ],
+          "lbm10": [
+            0.3,
+            -9.65
+          ]
+        },
+        "parts": [
+          {
+            "id": "register",
+            "table": true,
+            "at": "T",
+            "head": [
+              "Change ($)",
+              "Balance ($)"
+            ],
+            "corner": "Entry",
+            "cell": [
+              3.6,
+              1.3
+            ],
+            "labelW": 2.6,
+            "size": "l",
+            "rows": [
+              {
+                "label": "Start",
+                "cells": [
+                  "—",
+                  "48.25"
+                ]
+              },
+              {
+                "label": "Deposit",
+                "cells": [
+                  "+31.50",
+                  "79.75"
+                ]
+              },
+              {
+                "label": "Check",
+                "cells": [
+                  "−67.50",
+                  "12.25"
+                ]
+              },
+              {
+                "label": "Transfer",
+                "cells": [
+                  "−20.00",
+                  "−7.75"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q",
+            "label": "?",
+            "at": "qP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "carry1",
+            "vector": [
+              "ar1",
+              "br1"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "carry2",
+            "vector": [
+              "ar2",
+              "br2"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "carry3",
+            "vector": [
+              "ar3",
+              "br3"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "nl",
+            "seg": [
+              "nlA",
+              "nlB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "line"
+          },
+          {
+            "id": "nlL",
+            "vector": [
+              "nlL0",
+              "nlL1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "line"
+          },
+          {
+            "id": "nlR",
+            "vector": [
+              "nlR0",
+              "nlR1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "line"
+          },
+          {
+            "id": "tkm10",
+            "seg": [
+              "tkm10a",
+              "tkm10b"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "line"
+          },
+          {
+            "id": "tk0",
+            "seg": [
+              "tk0a",
+              "tk0b"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "line"
+          },
+          {
+            "id": "tk10",
+            "seg": [
+              "tk10a",
+              "tk10b"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "line"
+          },
+          {
+            "id": "tk20",
+            "seg": [
+              "tk20a",
+              "tk20b"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "line"
+          },
+          {
+            "id": "tk30",
+            "seg": [
+              "tk30a",
+              "tk30b"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "line"
+          },
+          {
+            "id": "tk40",
+            "seg": [
+              "tk40a",
+              "tk40b"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "line"
+          },
+          {
+            "id": "tk50",
+            "seg": [
+              "tk50a",
+              "tk50b"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "line"
+          },
+          {
+            "id": "tk60",
+            "seg": [
+              "tk60a",
+              "tk60b"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "line"
+          },
+          {
+            "id": "tk70",
+            "seg": [
+              "tk70a",
+              "tk70b"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "line"
+          },
+          {
+            "id": "tk80",
+            "seg": [
+              "tk80a",
+              "tk80b"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "line"
+          },
+          {
+            "id": "tk90",
+            "seg": [
+              "tk90a",
+              "tk90b"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "line"
+          },
+          {
+            "id": "lb0",
+            "label": "0",
+            "at": "lb0",
+            "dir": "c",
+            "size": "m",
+            "group": "line"
+          },
+          {
+            "id": "lbm10",
+            "label": "-10",
+            "at": "lbm10",
+            "dir": "c",
+            "size": "m",
+            "group": "line"
+          },
+          {
+            "id": "lb20",
+            "label": "20",
+            "at": "lb20",
+            "dir": "c",
+            "size": "m",
+            "group": "line"
+          },
+          {
+            "id": "lb40",
+            "label": "40",
+            "at": "lb40",
+            "dir": "c",
+            "size": "m",
+            "group": "line"
+          },
+          {
+            "id": "lb60",
+            "label": "60",
+            "at": "lb60",
+            "dir": "c",
+            "size": "m",
+            "group": "line"
+          },
+          {
+            "id": "lb80",
+            "label": "80",
+            "at": "lb80",
+            "dir": "c",
+            "size": "m",
+            "group": "line"
+          },
+          {
+            "id": "dep",
+            "vector": [
+              "depA",
+              "depB"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "chk",
+            "vector": [
+              "chkA",
+              "chkB"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "tr1",
+            "seg": [
+              "tr1A",
+              "tr1B"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "tr2",
+            "vector": [
+              "tr2A",
+              "tr2B"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "bal",
+            "dot": "B",
+            "r": 12,
+            "ink": "gold"
+          },
+          {
+            "id": "negL",
+            "label": "-7.75",
+            "at": "negLP",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A check register lists the money going into and out of an account, and the balance after each entry: the money in the account.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A balance, row by row"
+            },
+            {
+              "do": "show",
+              "target": [
+                "register.row.0",
+                "register.row.1"
+              ]
+            },
+            {
+              "do": "text",
+              "text": "Balance: money in the account.",
+              "at": "balance"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A check is a written payment. It takes money out of the account.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Check: a written payment, money out.",
+              "at": "written"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On a number line of dollars, zero means nothing available and nothing owed. A negative balance is money owed.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "line",
+              "at": "number"
+            },
+            {
+              "do": "highlight",
+              "target": "lb0",
+              "at": "zero",
+              "until": "negative"
+            },
+            {
+              "do": "text",
+              "text": "$0$: nothing available or owed.",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "bal",
+              "at": "negative"
+            },
+            {
+              "do": "text",
+              "text": "Negative balance: money owed.",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start with forty-eight dollars and twenty-five cents, and deposit thirty-one dollars and fifty cents. Money in raises the balance, so add.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "register.cell.1.2",
+                "bal"
+              ],
+              "at": "Start",
+              "until": "Deposit"
+            },
+            {
+              "do": "show",
+              "target": "register.row.2",
+              "at": "Deposit"
+            },
+            {
+              "do": "hide",
+              "target": "register.cell.2.2",
+              "at": "Deposit"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Line up the decimal points, and add each place from the right: hundredths, tenths, ones, tens.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "register.cell.1.2",
+                "register.cell.2.1"
+              ],
+              "at": "Line",
+              "until": "hundredths"
+            },
+            {
+              "do": "clear",
+              "at": "hundredths"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{array}{r}48.25\\\\ +\\,31.50\\\\ \\hline 79.75\\end{array}",
+              "fresh": true,
+              "at": "hundredths"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The new balance is seventy-nine dollars and seventy-five cents.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "register.cell.2.2",
+              "at": "seventy-nine"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  9.475,
+                  -8.9
+                ]
+              },
+              "at": "seventy-nine",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "carry1",
+              "at": "seventy-nine"
+            },
+            {
+              "do": "draw",
+              "target": "dep",
+              "at": "seventy-nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The check amount is missing, but the balance after it is twelve dollars and twenty-five cents.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "dep"
+            },
+            {
+              "do": "show",
+              "target": "register.row.3",
+              "at": "check"
+            },
+            {
+              "do": "hide",
+              "target": "register.cell.3.1",
+              "at": "check"
+            },
+            {
+              "do": "show",
+              "target": "q",
+              "at": "missing"
+            },
+            {
+              "do": "draw",
+              "target": "carry2",
+              "at": "after"
+            },
+            {
+              "do": "highlight",
+              "target": "register.cell.3.2",
+              "at": "twelve"
+            },
+            {
+              "do": "draw",
+              "target": "chk",
+              "at": "twelve"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  2.725,
+                  -8.9
+                ]
+              },
+              "at": "twelve",
+              "dur": 1.4
+            },
+            {
+              "do": "clear",
+              "at": "balance"
+            },
+            {
+              "do": "text",
+              "text": "Before: $\\text{\\textdollar}79.75$. After: $\\text{\\textdollar}12.25$.",
+              "at": "balance"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The balance went down, so money went out. Subtract the smaller balance from the larger one, with the decimal points lined up.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "chk",
+              "at": "down",
+              "until": "Subtract"
+            },
+            {
+              "do": "highlight",
+              "target": "register.cell.3.2",
+              "at": "smaller",
+              "until": "larger"
+            },
+            {
+              "do": "highlight",
+              "target": "register.cell.2.2",
+              "at": "larger"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{array}{r}79.75\\\\ -\\,12.25\\\\ \\hline 67.50\\end{array}",
+              "fresh": true,
+              "at": "lined"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The check is for sixty-seven dollars and fifty cents. It lowered the balance, so in the change column it is negative.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "chk",
+              "at": "lowered",
+              "until": "change"
+            },
+            {
+              "do": "hide",
+              "target": "q",
+              "at": "negative",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "register.cell.3.1",
+              "at": "negative",
+              "dur": 0.1
+            },
+            {
+              "do": "highlight",
+              "target": "register.cell.3.1",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next, transfer out twenty dollars: more than the twelve dollars and twenty-five cents left.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "chk",
+              "at": "Next"
+            },
+            {
+              "do": "show",
+              "target": "register.row.4",
+              "at": "transfer"
+            },
+            {
+              "do": "hide",
+              "target": "register.cell.4.2",
+              "at": "transfer"
+            },
+            {
+              "do": "draw",
+              "target": "carry3",
+              "at": "transfer"
+            },
+            {
+              "do": "clear",
+              "at": "more"
+            },
+            {
+              "do": "text",
+              "text": "Out: $\\text{\\textdollar}20.00$. Left: $\\text{\\textdollar}12.25$.",
+              "at": "more"
+            },
+            {
+              "do": "highlight",
+              "target": "register.cell.3.2",
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first twelve dollars and twenty-five cents brings the balance to zero.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "tr1",
+              "at": "first"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  1.5,
+                  -8.9
+                ]
+              },
+              "at": "zero",
+              "dur": 1.0
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How much more goes out? Subtract twelve dollars and twenty-five cents from twenty dollars, with the decimal points lined up.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "register.cell.3.2",
+              "at": "twelve",
+              "until": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": "register.cell.4.1",
+              "at": "twenty",
+              "until": "lined"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{array}{r}20.00\\\\ -\\,12.25\\\\ \\hline 7.75\\end{array}",
+              "fresh": true,
+              "at": "lined"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So seven dollars and seventy-five cents more goes out, and that money is owed.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "tr2",
+              "at": "owed"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  0.725,
+                  -8.9
+                ]
+              },
+              "at": "owed",
+              "dur": 1.0
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The balance is negative seven dollars and seventy-five cents: money owed.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "register.cell.4.2",
+              "at": "negative"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "tr1",
+                "tr2"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "negL",
+              "at": "negative"
+            },
+            {
+              "do": "answer",
+              "tex": "-7.75",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "register.cell.4.2",
+                "bal"
+              ],
+              "at": "owed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.6,
+          -7.6,
+          7.6,
+          7.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "waterP0": [
+            -7,
+            -7
+          ],
+          "waterP1": [
+            7,
+            -7
+          ],
+          "waterP2": [
+            7,
+            0
+          ],
+          "waterP3": [
+            -7,
+            0
+          ],
+          "sl": [
+            -7,
+            0
+          ],
+          "sr": [
+            7,
+            0
+          ],
+          "seaP": [
+            -4,
+            0.7
+          ],
+          "lo": [
+            0,
+            -6.55
+          ],
+          "up": [
+            0,
+            6.55
+          ],
+          "tl0": [
+            -0.18,
+            -6
+          ],
+          "tr0": [
+            0.18,
+            -6
+          ],
+          "tl1": [
+            -0.18,
+            -5
+          ],
+          "tr1": [
+            0.18,
+            -5
+          ],
+          "tl2": [
+            -0.18,
+            -4
+          ],
+          "tr2": [
+            0.18,
+            -4
+          ],
+          "tl3": [
+            -0.18,
+            -3
+          ],
+          "tr3": [
+            0.18,
+            -3
+          ],
+          "tl4": [
+            -0.18,
+            -2
+          ],
+          "tr4": [
+            0.18,
+            -2
+          ],
+          "tl5": [
+            -0.18,
+            -1
+          ],
+          "tr5": [
+            0.18,
+            -1
+          ],
+          "tl6": [
+            -0.18,
+            0
+          ],
+          "tr6": [
+            0.18,
+            0
+          ],
+          "tl7": [
+            -0.18,
+            1
+          ],
+          "tr7": [
+            0.18,
+            1
+          ],
+          "tl8": [
+            -0.18,
+            2
+          ],
+          "tr8": [
+            0.18,
+            2
+          ],
+          "tl9": [
+            -0.18,
+            3
+          ],
+          "tr9": [
+            0.18,
+            3
+          ],
+          "tl10": [
+            -0.18,
+            4
+          ],
+          "tr10": [
+            0.18,
+            4
+          ],
+          "tl11": [
+            -0.18,
+            5
+          ],
+          "tr11": [
+            0.18,
+            5
+          ],
+          "tl12": [
+            -0.18,
+            6
+          ],
+          "tr12": [
+            0.18,
+            6
+          ],
+          "zeroP": [
+            1.4,
+            0
+          ],
+          "plusP": [
+            1.5,
+            6
+          ],
+          "minusP": [
+            1.5,
+            -6
+          ],
+          "birdP0": [
+            -4.5,
+            6.3
+          ],
+          "birdP1": [
+            -3.9,
+            6.65
+          ],
+          "birdP2": [
+            -3.3,
+            6
+          ],
+          "birdP3": [
+            -2.7,
+            6.65
+          ],
+          "birdP4": [
+            -2.1,
+            6.3
+          ],
+          "birdheadP": [
+            -3.3,
+            6.05
+          ],
+          "birdDistP": [
+            -3.5,
+            4.6
+          ],
+          "headP": [
+            -2.5,
+            -5.65
+          ],
+          "neck": [
+            -2.8,
+            -5.8
+          ],
+          "hip": [
+            -3.7,
+            -6.1
+          ],
+          "tankA": [
+            -3,
+            -5.45
+          ],
+          "tankB": [
+            -3.7,
+            -5.7
+          ],
+          "knee": [
+            -4.2,
+            -5.85
+          ],
+          "finP": [
+            -4.7,
+            -6.2
+          ],
+          "hand": [
+            -2.4,
+            -6.2
+          ],
+          "diverDistP": [
+            -3.5,
+            -4.4
+          ],
+          "rodEnd": [
+            0,
+            6
+          ],
+          "ra1": [
+            -0.2,
+            1
+          ],
+          "rb1": [
+            0.2,
+            1
+          ],
+          "ra2": [
+            -0.2,
+            2
+          ],
+          "rb2": [
+            0.2,
+            2
+          ],
+          "ra3": [
+            -0.2,
+            3
+          ],
+          "rb3": [
+            0.2,
+            3
+          ],
+          "ra4": [
+            -0.2,
+            4
+          ],
+          "rb4": [
+            0.2,
+            4
+          ],
+          "ra5": [
+            -0.2,
+            5
+          ],
+          "rb5": [
+            0.2,
+            5
+          ],
+          "hplusP": [
+            6,
+            1
+          ],
+          "hminusP": [
+            -6,
+            1
+          ],
+          "upA": [
+            0,
+            6.45
+          ],
+          "upB": [
+            0,
+            7.35
+          ],
+          "loA": [
+            0,
+            -6.45
+          ],
+          "loB": [
+            0,
+            -7.35
+          ]
+        },
+        "parts": [
+          {
+            "id": "water",
+            "poly": [
+              "waterP0",
+              "waterP1",
+              "waterP2",
+              "waterP3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 0.5,
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "surface",
+            "seg": [
+              "sl",
+              "sr"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "sea",
+            "label": "\\text{sea level}",
+            "at": "seaP",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "blue",
+            "group": "ocean"
+          },
+          {
+            "id": "scale",
+            "seg": [
+              "lo",
+              "up"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "scaleUp",
+            "vector": [
+              "upA",
+              "upB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "scaleLo",
+            "vector": [
+              "loA",
+              "loB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick0",
+            "seg": [
+              "tl0",
+              "tr0"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick1",
+            "seg": [
+              "tl1",
+              "tr1"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick2",
+            "seg": [
+              "tl2",
+              "tr2"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick3",
+            "seg": [
+              "tl3",
+              "tr3"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick4",
+            "seg": [
+              "tl4",
+              "tr4"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick5",
+            "seg": [
+              "tl5",
+              "tr5"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick6",
+            "seg": [
+              "tl6",
+              "tr6"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick7",
+            "seg": [
+              "tl7",
+              "tr7"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick8",
+            "seg": [
+              "tl8",
+              "tr8"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick9",
+            "seg": [
+              "tl9",
+              "tr9"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick10",
+            "seg": [
+              "tl10",
+              "tr10"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick11",
+            "seg": [
+              "tl11",
+              "tr11"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "tick12",
+            "seg": [
+              "tl12",
+              "tr12"
+            ],
+            "ink": "muted",
+            "group": "scaleG",
+            "start": true
+          },
+          {
+            "id": "zero",
+            "label": "0",
+            "at": "zeroP",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "plus",
+            "label": "+6",
+            "at": "plusP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "minus",
+            "label": "-6",
+            "at": "minusP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "bird",
+            "curve": [
+              "birdP0",
+              "birdP1",
+              "birdP2",
+              "birdP3",
+              "birdP4"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "birdhead",
+            "dot": "birdheadP",
+            "r": 4,
+            "ink": "ink",
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "birdDist",
+            "label": "6\\text{ m from sea level}",
+            "at": "birdDistP",
+            "dir": "c",
+            "size": "s",
+            "start": false,
+            "group": "distanceLabels"
+          },
+          {
+            "id": "head",
+            "dot": "headP",
+            "r": 9,
+            "ink": "ink",
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "body",
+            "seg": [
+              "neck",
+              "hip"
+            ],
+            "w": 8,
+            "ink": "ink",
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "tank",
+            "seg": [
+              "tankA",
+              "tankB"
+            ],
+            "w": 7,
+            "ink": "gold",
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "leg",
+            "seg": [
+              "hip",
+              "knee"
+            ],
+            "w": 5,
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "fin",
+            "seg": [
+              "knee",
+              "finP"
+            ],
+            "w": 7,
+            "ink": "accent",
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "arm",
+            "seg": [
+              "neck",
+              "hand"
+            ],
+            "w": 4,
+            "start": true,
+            "group": "ocean"
+          },
+          {
+            "id": "diverDist",
+            "label": "6\\text{ m from sea level}",
+            "at": "diverDistP",
+            "dir": "c",
+            "size": "s",
+            "start": false,
+            "group": "distanceLabels"
+          },
+          {
+            "id": "fSeg",
+            "seg": [
+              "O",
+              "rodEnd"
+            ],
+            "w": 7,
+            "ink": "accent",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTick1",
+            "seg": [
+              "ra1",
+              "rb1"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTick2",
+            "seg": [
+              "ra2",
+              "rb2"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTick3",
+            "seg": [
+              "ra3",
+              "rb3"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTick4",
+            "seg": [
+              "ra4",
+              "rb4"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTick5",
+            "seg": [
+              "ra5",
+              "rb5"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "fixedG"
+          },
+          {
+            "id": "fBase",
+            "dot": "O",
+            "r": 7,
+            "ink": "accent",
+            "group": "fixedG"
+          },
+          {
+            "id": "fTip",
+            "dot": "rodEnd",
+            "r": 7,
+            "ink": "accent",
+            "group": "fixedG"
+          },
+          {
+            "id": "rSeg",
+            "seg": [
+              "O",
+              "rodEnd"
+            ],
+            "w": 7,
+            "ink": "gold",
+            "group": "rodG"
+          },
+          {
+            "id": "rTick1",
+            "seg": [
+              "ra1",
+              "rb1"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "rodG"
+          },
+          {
+            "id": "rTick2",
+            "seg": [
+              "ra2",
+              "rb2"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "rodG"
+          },
+          {
+            "id": "rTick3",
+            "seg": [
+              "ra3",
+              "rb3"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "rodG"
+          },
+          {
+            "id": "rTick4",
+            "seg": [
+              "ra4",
+              "rb4"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "rodG"
+          },
+          {
+            "id": "rTick5",
+            "seg": [
+              "ra5",
+              "rb5"
+            ],
+            "w": 2,
+            "ink": "paper",
+            "group": "rodG"
+          },
+          {
+            "id": "rBase",
+            "dot": "O",
+            "r": 7,
+            "ink": "gold",
+            "group": "rodG"
+          },
+          {
+            "id": "rTip",
+            "dot": "rodEnd",
+            "r": 7,
+            "ink": "gold",
+            "group": "rodG"
+          },
+          {
+            "id": "hplus",
+            "label": "+6",
+            "at": "hplusP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "hminus",
+            "label": "-6",
+            "at": "hminusP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Six meters tells the distance. The sign tells which side of sea level.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Distance and direction"
+            },
+            {
+              "do": "draw",
+              "target": "fixedG",
+              "at": "Six"
+            },
+            {
+              "do": "text",
+              "text": "$+6$: above sea level. $-6$: below.",
+              "at": "sign"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plus",
+                "minus"
+              ],
+              "at": "sign"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In every story, first find what zero means: sea level, freezing, or an empty account. Then choose which way is positive.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "zero",
+              "until": "Then"
+            },
+            {
+              "do": "text",
+              "text": "Find what $0$ means.",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "plus",
+              "at": "positive"
+            },
+            {
+              "do": "text",
+              "text": "Choose which way is positive.",
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Opposites are the same distance from zero, on opposite sides. To write one, change the sign. Zero stays zero.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "rodG",
+              "at": "Opposites"
+            },
+            {
+              "do": "turn",
+              "target": "rodG",
+              "about": "O",
+              "deg": 180,
+              "at": "same",
+              "dur": 2.6
+            },
+            {
+              "do": "write",
+              "tex": "+6\\quad\\longleftrightarrow\\quad-6",
+              "at": "sides"
+            },
+            {
+              "do": "text",
+              "text": "Opposite: change the sign.",
+              "at": "change"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

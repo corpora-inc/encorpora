@@ -1,322 +1,320 @@
+import { sheetState } from "../../../nav/sheet";
+import { spaceWords } from "../../spaces/words";
+import { standing } from "../../../lib/AppError";
+import { ScreenTitle } from "../../../ui/ScreenTitle";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
-import type {
-  ClassTabId,
-  TodayTodo,
-} from "../../../../schools/teacher-contracts";
-import { AvatarStack } from "../../../ui/Avatar";
+import type { TodayResponse } from "../../../../schools/teacher-contracts";
 import { Button, buttonClass } from "../../../ui/Button";
-import { CheckboxControl } from "../../../ui/Checkbox";
 import { EmptyState } from "../../../ui/EmptyState";
-import { Loading } from "../../../ui/Loading";
-import { Sheet } from "../../../ui/Sheet";
-import { StatRow, StatTile } from "../../../ui/StatTile";
-import { LessonBoundary } from "../../pathways/LessonRecovery";
-import { useStaffSession } from "./api";
+import { meOptions } from "../../../lib/query";
+import { currentSession, orgOptions } from "../api";
+import { classYearOptions } from "../org/org-api";
+import { presenceOptions, useStaffSession } from "./api";
 import { ClassFrame } from "./ClassFrame";
 import { ClassMap, MapKey } from "./ClassMap";
-import { FamilyPanel } from "./FamilyPanel";
+import { useSchoolNavigation } from "../../navigation/school-navigation";
 import { mapOptions, todayOptions } from "./teacher-api";
-import {
-  classUrl,
-  fullDay,
-  LoadFailed,
-  number,
-  studentUrl,
-  useClassSearch,
-} from "./teacher-shared";
+import { classUrl, fullDay, LoadFailed } from "./teacher-shared";
+import { ClassCockpit, type CockpitWords } from "./today/ClassCockpit";
+import { FamilyNotice } from "./today/FamilyNotice";
+import { Feed } from "./today/Feed";
+import { PracticeSlot } from "./today/PracticeSlot";
+import { todoEntries, useChecks } from "./today/todo-entries";
+import { useCockpitShown } from "./today/use-cockpit-shown";
+import { WeekFacts } from "./today/WeekFacts";
+import todayStyles from "./today/Today.module.css";
+import { pilotLeft } from "../pilots/presentation";
 import styles from "./Teacher.module.css";
+import {
+  accessFeedEntry,
+  useEndedStep,
+  AccessSheets,
+  useClassAccess,
+} from "../pilots/ClassAccess";
+import { SchoolAsk } from "../../ask/AskCard";
 
-const SkillLesson = lazy(() => import("../../pathways/SkillLesson"));
-/** On Today the map is a glance; its own tab shows every strand. */
-const TODAY_STRANDS = 5;
-/** A class's week reads in the thousands; a smaller count says nothing. */
-const PROBLEMS_WORTH_STATING = 1000;
+const COCKPIT_WORDS: CockpitWords = {
+  start: "Start class",
+  nameHeader: "Student",
+  roster: "Students in this session",
+};
 
-/** A check is for today, on this device: the list is back tomorrow if it's
- * still true. */
-function readChecks(key: string): ReadonlySet<string> {
-  if (!key) return new Set();
-  try {
-    return new Set(JSON.parse(localStorage.getItem(key) ?? "[]"));
-  } catch (error) {
-    console.warn("Today’s checks couldn’t be read on this device", error);
-    return new Set();
-  }
-}
-function useChecks(classId: string, today: string | undefined) {
-  const key = today ? `amp.school.done.${classId}.${today}` : "";
-  const [state, setState] = useState(() => ({ key, done: readChecks(key) }));
-  // Read as the day arrives, so the first paint with it is already right.
-  const done = state.key === key ? state.done : readChecks(key);
-  if (state.key !== key) setState({ key, done });
-  useEffect(() => {
-    if (!key) return;
-    try {
-      for (const stored of Object.keys(localStorage))
-        if (stored.startsWith(`amp.school.done.${classId}.`) && stored !== key)
-          localStorage.removeItem(stored);
-    } catch (error) {
-      console.warn("Earlier checks couldn’t be cleared on this device", error);
-    }
-  }, [classId, key]);
-  const set = (id: string, on: boolean) => {
-    const next = new Set(done);
-    if (on) next.add(id);
-    else next.delete(id);
-    setState({ key, done: next });
-    try {
-      localStorage.setItem(key, JSON.stringify([...next]));
-    } catch (error) {
-      console.warn("Today’s checks couldn’t be saved on this device", error);
-    }
-  };
-  return [done, set] as const;
-}
-
-function TodoAction({
-  todo,
-  org,
-  classId,
-  primary,
-  onLesson,
+/** A class's Today (the /schools product shot): a feed of what to do and
+ * why, then the week in a line. No map: Map is its own tab. */
+function ClassToday({
+  data,
+  place,
+  headed,
+  cockpit,
 }: {
-  todo: TodayTodo;
-  org: string;
-  classId: string;
-  primary: boolean;
-  onLesson: (templateId: string) => void;
+  data: TodayResponse;
+  place: { org: string; class: string };
+  /** The header's practice slot says where practice stands (PracticeSlot):
+   * starting, waiting, ended and "couldn't check" live there, not here. */
+  headed: boolean;
+  /** The session control is on the page above: it is how class starts, so
+   * the feed doesn't say "Start class" again. */
+  cockpit: boolean;
 }) {
-  const { action } = todo;
-  const look = primary ? "primary" : "secondary";
-  if (action.kind === "lesson")
-    return (
-      <Button variant={look} onClick={() => onLesson(action.templateId)}>
-        {action.label}
-      </Button>
-    );
-  const target =
-    action.kind === "skill"
-      ? { to: `pathways/${action.skillId}`, search: {} }
-      : action.kind === "student"
-        ? {
-            to: studentUrl(org, action.personId),
-            search: { class: classId },
-          }
-        : {
-            to: classUrl(org, classId, action.tab as ClassTabId | "start"),
-            search: action.tab === "settings" ? { add: 1 } : {},
-          };
+  const [done, setDone] = useChecks(place.class, data.today);
+  const { start: canStart } = useSchoolNavigation({
+    kind: "class",
+    org: place.org,
+    classId: place.class,
+    active: "today",
+    leaf: "today",
+    board: false,
+  });
+  const access = useClassAccess(place);
+  // The board and cards wait for practice, and end with it.
+  const closed = access.closed;
+  // What this person may do in this class, as the server says (a viewer
+  // or an aide reads the class; adding students and printing cards are
+  // its teacher's and its school's).
+  const can = new Set(
+    standing(
+      useQuery({
+        ...classYearOptions(currentSession(), place.class),
+        refetchOnMount: false,
+      }),
+    )?.can ?? [],
+  );
+  const adds = can.has("class.import") || can.has("students.add");
+  const ended = useEndedStep(place);
+  const entry = accessFeedEntry(
+    access.view,
+    place,
+    access.pilot,
+    access.requests,
+    ended,
+  );
+  // Practice running, but not for everyone, or ending soon: said in the
+  // feed beside the code. The rest is the header slot's.
+  const practice =
+    headed &&
+    (access.closed || !["ending", "partial"].includes(access.view.kind))
+      ? null
+      : entry;
+  const entries = todoEntries({
+    // Anything that opens the board ("Start class", students who haven't
+    // started) waits for practice: the board would only say it's closed.
+    todos: data.todos.filter(
+      (todo) =>
+        (adds || todo.id !== "add-students") &&
+        !(cockpit && todo.id === "start-class") &&
+        ((canStart && !closed) ||
+          (todo.id !== "start-class" &&
+            !("tab" in todo.action && todo.action.tab === "start"))),
+    ),
+    place,
+    canPrint: data.canPrint,
+    people: true,
+    // Practice access leads when it needs doing; then the class's own items.
+    lead: !practice,
+    importStudents: true,
+  });
+  if (practice) entries.unshift(practice);
+  // Couldn't check where practice stands: said calmly, with Try again,
+  // never a dead closed state.
+  if (access.unavailable && !headed)
+    entries.unshift({
+      id: "practice-unknown",
+      title: "Couldn’t check practice",
+      detail: "",
+      mark: "status",
+      actions: (
+        <Button variant="secondary" onClick={access.retry}>
+          Try again
+        </Button>
+      ),
+    });
+  // Before anyone has started, the next step after the board: cards for
+  // the students who sign in on a device of their own.
+  const starting = data.todos.some((todo) => todo.id === "start-class");
+  if (starting && can.has("signin.manage") && !closed)
+    entries.push({
+      id: "cards",
+      title: `Print sign-in cards for ${data.students.length === 1 ? "your student" : `your ${data.students.length} students`}`,
+      detail:
+        "A card signs a student in with one scan, on a shared device or their own.",
+      mark: "check",
+      actions: (
+        <Link
+          to="/school/$org/classes/$class/cards"
+          params={place}
+          search={{}}
+          className={buttonClass("secondary")}
+        >
+          Print cards
+        </Link>
+      ),
+    });
   return (
-    <Link
-      to="/$"
-      params={{ _splat: target.to }}
-      search={target.search as never}
-      className={buttonClass(look)}
-    >
-      {action.label}
-    </Link>
+    <>
+      <Feed
+        label="What needs you today"
+        entries={entries}
+        done={done}
+        onDone={setDone}
+      />
+      <WeekFacts
+        week={data.week}
+        words={spaceWords("classroom")}
+        target={data.weeklyTargetMinutes}
+        students={data.students}
+      />
+    </>
   );
 }
 
-/** A first-run step is done by doing it, so there's nothing to check off. */
-const isFirstStep = (todo: TodayTodo) =>
-  todo.id === "add-students" || todo.id === "start-class";
-const AVATARS_SHOWN = 8;
-
-function Todo({
-  todo,
-  done,
-  onDone,
-  children,
-}: {
-  todo: TodayTodo;
-  done: boolean;
-  onDone: (on: boolean) => void;
-  children: ReactNode;
-}) {
-  const names = todo.students.map((student) => student.name);
-  const hidden = names.length - AVATARS_SHOWN;
-  const plain = isFirstStep(todo);
-  return (
-    <li
-      className={styles.todo}
-      data-done={done || undefined}
-      data-plain={plain || undefined}
-    >
-      {!plain && (
-        <span className={styles.todoCheck}>
-          <CheckboxControl
-            aria-label={`Done: ${todo.title}`}
-            checked={done}
-            onChange={(event) => onDone(event.target.checked)}
-          />
-        </span>
-      )}
-      <div className={styles.todoBody}>
-        <h2 className={styles.todoTitle}>{todo.title}</h2>
-        <p className={styles.todoDetail}>{todo.detail}</p>
-        {names.length > 0 && (
-          <div className={styles.todoPeople}>
-            <AvatarStack
-              names={names.slice(0, AVATARS_SHOWN)}
-              label={names.join(", ")}
-            />
-            {hidden > 0 && <span className={styles.moreFaces}>+{hidden}</span>}
-          </div>
-        )}
-      </div>
-      <div className={styles.todoActions}>{children}</div>
-    </li>
-  );
-}
-
-/** Today for one class: who needs the teacher and what to do about it, what's
- * going well, the week in a line, then the whole class on one map. */
+/** Today for one class, about today (docs/design/ia.md): its name and the
+ * date, the class code, the feed, the week. A family's own Today is
+ * features/family/Today.tsx. Who else teaches or belongs lives on People. */
 export function TodayScreen() {
   const place = useParams({ from: "/school/$org/classes/$class/today" });
   const session = useStaffSession();
+  const account = currentSession();
+  const org = useQuery({
+    ...orgOptions(account, place.org),
+    refetchOnMount: false,
+  });
+  // A family-kind class reached at its class address is a tutoring group: a
+  // parent's own family class opens at /family, so this is the classroom
+  // composition, the whole group, in a classroom's words.
   const today = useQuery(todayOptions(session, place));
-  const map = useQuery(mapOptions(session, place));
-  const [search, set] = useClassSearch();
-  const [done, setDone] = useChecks(place.class, today.data?.today);
-  const lesson =
-    typeof search.lesson === "string" ? search.lesson.slice(0, 100) : undefined;
-  const lessonTodo = today.data?.todos.find(
-    (todo) =>
-      todo.action.kind === "lesson" && todo.action.templateId === lesson,
-  );
+  // The class's sign-in standing, for the header's practice slot.
+  const presence = useQuery(presenceOptions(session, place));
+  const me = useQuery(meOptions(account)).data;
+  const signedIn = me?.signedIn ? me : undefined;
+  const holder = signedIn?.familyClass?.classId === place.class;
   const data = today.data;
-  const week = data?.week;
+  const access = useClassAccess(place);
+  const pilotNote = pilotLeft(access.view);
+  // The header's practice slot (PracticeSlot): the Start action, the code,
+  // Request seats, one height in every state, so practice opening during
+  // this visit moves nothing (CP-3 r6).
+  const can = new Set(
+    standing(
+      useQuery({
+        ...classYearOptions(account, place.class),
+        refetchOnMount: false,
+      }),
+    )?.can ?? [],
+  );
+  const signInRead = can.has("signin.read");
+  const headed = !!data && data.students.length > 0 && signInRead;
+  // The live session (#2465): where students can practice (or a demo), for
+  // anyone who may watch one. A session already running always shows.
+  const { start: canStart } = useSchoolNavigation({
+    kind: "class",
+    org: place.org,
+    classId: place.class,
+    active: "today",
+    leaf: "today",
+    board: false,
+  });
+  const cockpit = headed && can.has("session.read");
+  // While the cockpit shows a session, a phone's header gives its code one
+  // short row so the roster starts on the first screen.
+  const live = useCockpitShown(place, cockpit);
+  // A class's code has its own place (PracticeSlot), loading or failing
+  // there without holding the page.
+  const loading = access.pending || org.isPending || today.isPending;
   return (
     <ClassFrame
       org={place.org}
       classId={place.class}
       className={data?.class.name}
-      loading={today.isPending || map.isPending}
+      loading={loading}
       tab="today"
     >
-      {!data || !week || !map.data ? (
-        <LoadFailed
-          what="Today"
-          onRetry={() => {
-            void today.refetch();
-            void map.refetch();
-          }}
-        />
+      {!data ? (
+        <LoadFailed what="Today" onRetry={() => void today.refetch()} />
       ) : (
-        <div className={styles.page}>
-          <div className={styles.greeting}>
-            <h1>
-              Good {data.partOfDay}
-              {data.teacherName ? `, ${data.teacherName}` : ""}.
-            </h1>
-            <p>{fullDay(data.today)}</p>
-          </div>
-          <FamilyPanel classId={place.class} />
-          <ul className={styles.todos} aria-label="What needs you today">
-            {data.todos.map((todo, index) => (
-              <Todo
-                key={todo.id}
-                todo={todo}
-                done={done.has(todo.id)}
-                onDone={(on) => setDone(todo.id, on)}
+        <div className={todayStyles.today} data-live={live || undefined}>
+          <header className={todayStyles.head}>
+            {/* The title is the class's name: never a greeting or the
+                viewer's own name. */}
+            <div className={todayStyles.title}>
+              <h1 data-today-title="">{data.class.name}</h1>
+              <p>{fullDay(data.today)}</p>
+              {/* Days left in the pilot or its grace. Its line is always
+                  held, so a pilot starting, its grace or the paywall never
+                  moves the header (premium rule 1). */}
+              <p
+                data-pilot-left=""
+                aria-hidden={pilotNote ? undefined : true}
+                className={pilotNote ? undefined : todayStyles.heldLine}
               >
-                <TodoAction
-                  todo={todo}
-                  org={place.org}
-                  classId={place.class}
-                  primary={index === 0}
-                  onLesson={(templateId) => set({ lesson: templateId })}
-                />
-                {todo.groupSheet && data.canPrint && (
-                  <Link
-                    to="/school/$org/classes/$class/workbooks"
-                    params={place}
-                    search={{
-                      students: todo.students
-                        .map((student) => student.id)
-                        .join(","),
-                      skill: todo.groupSheet.skillId,
-                    }}
-                    className={buttonClass("secondary")}
-                  >
-                    {todo.groupSheet.label}
-                  </Link>
-                )}
-              </Todo>
-            ))}
-          </ul>
-          {week.students > 0 && (
-            <section className={styles.week} aria-labelledby="school-week">
-              <h2 id="school-week" className={styles.weekTitle}>
-                This week
-              </h2>
-              <StatRow>
-                <StatTile value={number(week.minutes)} label="active minutes" />
-                {week.problems >= PROBLEMS_WORTH_STATING ? (
-                  <StatTile value={number(week.problems)} label="problems" />
-                ) : (
-                  <StatTile
-                    value={number(week.skills)}
-                    label="skills practiced"
-                  />
-                )}
-                <StatTile
-                  value={`${week.working} of ${week.students}`}
-                  label="students working"
-                />
-              </StatRow>
-            </section>
+                {pilotNote ?? "\u00a0"}
+              </p>
+            </div>
+            {/* The code waits for a roster, and for practice. A family's
+                children mostly practice on the parent's device: their code
+                is an option under the children, not the page's lead. */}
+            {headed && (
+              <PracticeSlot
+                place={place}
+                words={spaceWords("classroom")}
+                // The board, projected, is opened from the code: the bar's
+                // Start class starts the session (#2465).
+                board
+                manage={presence.data?.canManage ?? false}
+                locked={!!presence.data?.class.joinLockedUntil}
+                live={live}
+              />
+            )}
+          </header>
+          {signedIn && holder && <FamilyNotice me={signedIn} />}
+          {cockpit && (
+            <ClassCockpit
+              place={place}
+              available={canStart}
+              words={COCKPIT_WORDS}
+              can={{
+                resolve: can.has("signal.resolve"),
+                resetPictures: can.has("signin.manage"),
+              }}
+              // Staff see levels, as on the map and in grades; the class's
+              // "levels" setting is what its students see.
+              showGradeNumbers
+            />
           )}
-          {map.data.students.length > 0 && (
-            <section aria-labelledby="school-map">
-              <div className={styles.mapHead}>
-                <h2 id="school-map">Class map</h2>
-                <MapKey data={map.data} />
-              </div>
-              <ClassMap data={map.data} limitStrands={TODAY_STRANDS} />
-            </section>
-          )}
+          <ClassToday
+            data={data}
+            place={place}
+            headed={headed}
+            cockpit={cockpit && canStart}
+          />
+          {/* Its teacher, in a pilot, is asked to bring AMP to the school
+              (features/ask); never in a demo. */}
+          {access.teaches &&
+            ["active", "ending", "ended"].includes(access.view.kind) && (
+              <SchoolAsk demo={!!org.data?.demo} />
+            )}
+          <AccessSheets place={place} />
         </div>
       )}
-      <Sheet
-        tall
-        open={!!lesson}
-        onOpenChange={(open) => {
-          if (!open) set({ lesson: undefined });
-        }}
-        title={lessonTodo?.title ?? "Lesson"}
-        description={
-          lessonTodo
-            ? lessonTodo.students.map((student) => student.name).join(", ")
-            : undefined
-        }
-      >
-        {lesson && (
-          <LessonBoundary
-            key={lesson}
-            onBack={() => set({ lesson: undefined })}
-          >
-            <Suspense fallback={<Loading>Loading lesson…</Loading>}>
-              <SkillLesson
-                templateId={lesson}
-                onBack={() => set({ lesson: undefined })}
-              />
-            </Suspense>
-          </LessonBoundary>
-        )}
-      </Sheet>
     </ClassFrame>
   );
 }
 
 /** The class map alone, with every strand. */
 export function MapScreen() {
-  const place = useParams({ from: "/school/$org/classes/$class/map" });
+  const params = useParams({ strict: false }) as {
+    org: string;
+    class: string;
+  };
+  const place = { org: params.org, class: params.class };
   const session = useStaffSession();
   const map = useQuery(mapOptions(session, place));
+  // A family-kind class reached at its class address is a tutoring group: a
+  // parent's own family class opens at /family, so this is the classroom
+  // composition, the whole group, in a classroom's words.
+  const words = spaceWords("classroom");
+  // Start class is the bar's (a live session, #2465): the map has none of
+  // its own.
   return (
     <ClassFrame
       org={place.org}
@@ -329,16 +327,22 @@ export function MapScreen() {
         <LoadFailed what="The class map" onRetry={() => void map.refetch()} />
       ) : map.data.students.length === 0 ? (
         <div className={styles.page}>
-          <h1>Class map</h1>
+          <ScreenTitle>Class map</ScreenTitle>
           <EmptyMap org={place.org} classId={place.class} />
         </div>
       ) : (
         <div>
           <div className={styles.mapHead}>
-            <h1>Class map</h1>
-            <MapKey data={map.data} />
+            <ScreenTitle>Class map</ScreenTitle>
+            <MapKey data={map.data} words={words} />
           </div>
-          <ClassMap data={map.data} />
+          <ClassMap
+            data={map.data}
+            words={words}
+            crossCutting
+            // Ranges in grade words, as everywhere else ("Gr 7–Geom").
+            plain
+          />
         </div>
       )}
     </ClassFrame>
@@ -346,21 +350,37 @@ export function MapScreen() {
 }
 
 function EmptyMap({ org, classId }: { org: string; classId: string }) {
+  // Only someone who may add them is offered it. A family's map keeps the
+  // way it has (P2 moves the family's own).
+  const family =
+    useQuery({
+      ...orgOptions(currentSession(), org),
+      refetchOnMount: false,
+    }).data?.kind === "family";
+  const can =
+    standing(
+      useQuery({
+        ...classYearOptions(currentSession(), classId),
+        refetchOnMount: false,
+      }),
+    )?.can ?? [];
+  const adds =
+    family || can.includes("class.import") || can.includes("students.add");
   return (
     <EmptyState
       title="No students in this class yet"
       action={
-        <Link
-          to="/$"
-          params={{ _splat: classUrl(org, classId, "settings") }}
-          search={{ add: 1 } as never}
-          className={buttonClass("primary")}
-        >
-          Add students
-        </Link>
+        adds && (
+          <Link
+            to="/$"
+            params={{ _splat: classUrl(org, classId, "settings") }}
+            state={sheetState("add") as never}
+            className={buttonClass("primary")}
+          >
+            Add students
+          </Link>
+        )
       }
-    >
-      Each student gets a row here, placed by the work they do.
-    </EmptyState>
+    />
   );
 }

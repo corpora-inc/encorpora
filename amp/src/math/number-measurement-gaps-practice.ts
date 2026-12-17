@@ -1,11 +1,22 @@
+import { createHash } from "node:crypto";
 import type { SemanticFigure, TemplateMetadata } from "./contracts";
 import {
   assemble,
   random,
+  shuffle,
   type Draft,
   type Random,
 } from "./distribution-practice";
+import type { Element, PathOp } from "./scene/spec";
+import { numberLine, scene } from "./scene/author";
 import {
+  axisRecord,
+  chooseAxes,
+  defineAxis,
+  generatingVersion,
+} from "./variation/axes";
+import {
+  forcingLegacySurfaces,
   isSweepId,
   recordedSweepVariant,
   sweepChoose,
@@ -28,14 +39,15 @@ const OPENERS: Record<string, string[]> = {
 export const numberMeasurementGapTemplates: readonly TemplateMetadata[] = [
   {
     id: "signed-context-order",
-    version: 1,
+    version: 3,
+    reprintsFrom: 1,
     title: "Order and absolute value in context",
     skillId: "absolute-value",
     gradeBand: "6–8",
     difficultyOffset: 0.15,
     requiredResponseCapability: "single-choice-v1",
     description:
-      "Use absolute value as a size (debt, distance from sea level), order signed fractions and decimals, and choose the correct statement of order for temperatures.",
+      "Use absolute value as a size (debt, distance from sea level), order signed fractions and decimals, choose the correct statement of order for temperatures, evaluate an absolute value, and choose the point on a number line with the greatest or least absolute value.",
   },
   {
     id: "equivalent-expressions-check",
@@ -50,14 +62,15 @@ export const numberMeasurementGapTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "area-tiling-distributive",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Area by splitting a rectangle",
     skillId: "rectangle-area",
     gradeBand: "3–5",
     difficultyOffset: 0.25,
     requiredResponseCapability: "single-choice-v1",
     description:
-      "Split a tiled rectangle into two parts to show a × (b + c) = a × b + a × c, and find the area of an L-shaped figure by splitting it into two rectangles.",
+      "Split a tiled rectangle into two parts to show a × (b + c) = a × b + a × c, find the area of an L-shaped figure by splitting it into two rectangles, and choose the number sentence for a partly tiled rectangle.",
   },
   {
     id: "estimate-reasonableness",
@@ -127,6 +140,173 @@ function lin(m: number, k: number): string {
 }
 const tex = (s: string) => `$${s}$`;
 
+/** Absolute-value tasks added in version 3. `context` is every earlier surface. */
+const signedAbsAxes = {
+  task: defineAxis("task", ["context", "evaluate", "line-points"] as const, {
+    silentLegacy: true,
+    since: 3,
+    needs: { "line-points": "scenes-v1" },
+  }),
+} as const;
+
+const pointNames = ["P", "Q", "R", "S"] as const;
+
+function absoluteEvaluate(r: Random): Built {
+  const negative = r(0, 1) === 1;
+  let body: string;
+  let slip: string;
+  let slipNote: string;
+  const form = r(0, 2);
+  if (form === 0) {
+    // A zero in the tenths place, as in |4.08|: the slip drops the zero.
+    const whole = r(1, 9);
+    const digit = r(1, 9);
+    body = `${whole}.0${digit}`;
+    slip = `${whole}.${digit}`;
+    slipNote = `${tex(slip)} drops the zero, so it is a different number.`;
+  } else if (form === 1) {
+    // Two decimal places, as in |6.28|: the slip moves the decimal point.
+    const whole = r(1, 9);
+    const tenths = r(1, 9);
+    const hundredths = r(1, 9);
+    body = `${whole}.${tenths}${hundredths}`;
+    slip = `${whole}${tenths}.${hundredths}`;
+    slipNote = `${tex(slip)} moves the decimal point, so it is 10 times as great.`;
+  } else {
+    const den = pick(r, [2, 3, 4, 5, 8] as const);
+    const tops = Array.from({ length: den - 1 }, (_, i) => i + 1).filter(
+      (top) => gcd(top, den) === 1,
+    );
+    const top = pick(r, tops);
+    const whole = r(1, 5);
+    body = `${whole}\\frac{${top}}{${den}}`;
+    slip = String(whole);
+    slipNote = `${tex(slip)} keeps only the whole number and drops the fraction.`;
+  }
+  const shown = `${negative ? "-" : ""}${body}`;
+  const answer = body;
+  const keeps = negative ? shown : `-${body}`;
+  const signNote = negative
+    ? `${tex(shown)} is negative, so leaving the sign on keeps a negative number. Absolute value is a distance, so it is positive.`
+    : `${tex(keeps)} is the opposite. Absolute value does not make a positive number negative.`;
+  return {
+    variant: "evaluate",
+    prompt: `What is ${tex(`|${shown}|`)}?`,
+    answer: "",
+    hint: `The bars in ${tex(`|${shown}|`)} ask for the distance from 0 to the number inside them. A distance is never negative, and every digit inside the bars stays.`,
+    explanation: [
+      "Absolute value is distance from 0, so it is never negative.",
+      `${tex(`|${shown}|`)} = ${tex(answer)}.`,
+      signNote,
+      slipNote,
+      `${tex("0")} is the distance of 0 from itself, not the distance of this number.`,
+    ],
+    choices: choicesFrom(r, tex(answer), [
+      { label: tex(keeps), feedback: signNote },
+      { label: tex(slip), feedback: slipNote },
+      {
+        label: tex("0"),
+        feedback:
+          "0 is its own distance from 0. This number is not 0, so its absolute value is not 0.",
+      },
+    ]),
+  };
+}
+
+function absoluteLine(r: Random): Built {
+  const quarters = r(0, 1) === 1;
+  const den = quarters ? 4 : 2;
+  // Tick counts for a half-grid, doubled when the line is in quarters.
+  const shapes = [
+    [5, 4, 1, 3, 1],
+    [6, 3, 1, 2, -1],
+    [7, 4, 1, 3, 1],
+    [8, 5, 2, 3, -1],
+    [4, 2, 1, 3, 1],
+  ] as const;
+  const shape = shapes[r(0, shapes.length - 1)]!;
+  // In quarters a point may sit on an odd quarter. Shapes differ by at least
+  // one half, so taking a quarter off keeps every distance distinct and in order.
+  const [answerMag, greatestMag, closestMag, remainingMag, remainingSign] =
+    shape.map((n, i) =>
+      i === 4 ? n : quarters ? 2 * n - r(0, 1) : n,
+    ) as [
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
+  const closestSign = r(0, 1) === 0 ? -1 : 1;
+  const ticks = [
+    -answerMag,
+    greatestMag,
+    closestSign * closestMag,
+    remainingSign * remainingMag,
+  ];
+  if (new Set(ticks).size !== 4) throw new Error("Need three distinct points");
+  const value = (tick: number) => tick / den;
+  const abs = (tick: number) => Math.abs(tick);
+  const farthest = ticks.reduce((a, b) => (abs(a) > abs(b) ? a : b));
+  const nearest = ticks.reduce((a, b) => (abs(a) < abs(b) ? a : b));
+  const greatest = Math.max(...ticks);
+  if (farthest === greatest || nearest === farthest)
+    throw new Error("Need three distinct points");
+  // Letters in any order along the line: the farthest point is always
+  // negative, so left-to-right letters would make it P every time.
+  const names = shuffle(r, [...pointNames]);
+  const ordered = [...ticks].sort((a, b) => a - b);
+  const points = ordered.map((tick, i) => ({
+    name: names[i]!,
+    tick,
+    value: value(tick),
+  }));
+  const askGreatest = r(0, 1) === 1;
+  const target = askGreatest ? farthest : nearest;
+  const correct = points.find((p) => p.tick === target)!;
+  const word = askGreatest ? "greatest" : "least";
+  const line = numberLine({ min: -4, max: 4, denominator: den });
+  for (const point of points) line.mark(point.value, { label: point.name });
+  const why = (point: (typeof points)[number]) => {
+    if (point.tick === farthest)
+      return `${tex(point.name)} is farthest from 0. That is the greatest absolute value, not the least.`;
+    if (point.tick === nearest)
+      return `${tex(point.name)} is closest to 0, so its absolute value is the least, not the greatest.`;
+    if (point.tick === greatest)
+      return `${tex(point.name)} is the greatest number, the point farthest to the right. Absolute value is distance from 0, not order on the line.`;
+    return `${tex(point.name)} is neither farthest from 0 nor closest to it.`;
+  };
+  return {
+    variant: "line-points",
+    prompt: `Which point has the ${word} absolute value?`,
+    answer: "",
+    figure: {
+      kind: "scene",
+      scene: line.scene({
+        width: 360,
+        title: "Points on a number line",
+        note: `Each whole is split into ${den} equal steps.`,
+      }),
+    },
+    hint: `Absolute value is the distance from 0. Count the steps from 0 to each of ${pointNames.map(tex).join(", ")}. Direction does not matter.`,
+    explanation: [
+      "Absolute value is distance from 0, so the side of 0 does not matter.",
+      ...[...points].sort((a, b) => a.name.localeCompare(b.name)).map(
+        (p) =>
+          `${tex(p.name)} is ${Math.abs(p.tick)} step${Math.abs(p.tick) === 1 ? "" : "s"} from 0.`,
+      ),
+      `${tex(correct.name)} has the ${word} of those distances.`,
+    ],
+    choices: choicesFrom(
+      r,
+      `Point ${tex(correct.name)}`,
+      points
+        .filter((p) => p.name !== correct.name)
+        .map((p) => ({ label: `Point ${tex(p.name)}`, feedback: why(p) })),
+    ),
+  };
+}
+
 /* ---------------------------------------------------------------------- */
 /* signed-context-order                                                    */
 /* ---------------------------------------------------------------------- */
@@ -142,7 +322,12 @@ const hundredths = (h: number, asFraction: boolean): string => {
   return `${sign}${(a / 100).toFixed(2).replace(/0$/, "").replace(/\.$/, "")}`;
 };
 
-function signedContextOrder(r: Random): Built {
+function signedContextOrder(
+  r: Random,
+  axes?: Record<string, string>,
+): Built {
+  if (axes?.task === "evaluate") return absoluteEvaluate(r);
+  if (axes?.task === "line-points") return absoluteLine(r);
   const variant = ["debt", "sea-level", "order-list", "temperature"][r(0, 3)]!;
   if (variant === "debt") {
     const names = pick(r, [
@@ -1559,6 +1744,141 @@ function fractionOfSet(r: Random): Built {
 
 /* ---------------------------------------------------------------------- */
 
+/** Family draw for a clause variant. Not the content stream. */
+function clauseStream(templateId: string, seed: string): Random {
+  let counter = 0;
+  return (lo, hi) => {
+    const span = hi - lo + 1;
+    const limit = Math.floor(0x100000000 / span) * span;
+    let n: number;
+    do
+      n = createHash("sha256")
+        .update(JSON.stringify([templateId, "clause-family", seed, counter++]))
+        .digest()
+        .readUInt32BE(0);
+    while (n >= limit);
+    return lo + (n % span);
+  };
+}
+const squareOps = (x: number, y: number): PathOp[] => [
+  ["M", x, y],
+  ["L", x + 1, y],
+  ["L", x + 1, y + 1],
+  ["L", x, y + 1],
+  ["Z"],
+];
+/** Partly tiled rectangle: k rows filled, the rest of the a × b rectangle blank. */
+function partialTileFigure(a: number, b: number, k: number): SemanticFigure {
+  const lines: PathOp[] = [];
+  for (let c = 0; c <= b; c++) lines.push(["M", c, 0], ["L", c, a]);
+  for (let row = 0; row <= a; row++) lines.push(["M", 0, row], ["L", b, row]);
+  const filled: PathOp[] = [];
+  for (let row = a - k; row < a; row++)
+    for (let c = 0; c < b; c++) filled.push(...squareOps(c, row));
+  const elements: Element[] = [
+    {
+      type: "path",
+      id: "tiled",
+      d: filled,
+      fill: "gold-fill",
+      stroke: "grid",
+      width: 1,
+    },
+    {
+      type: "path",
+      id: "grid",
+      d: lines,
+      fill: "none",
+      stroke: "grid",
+      width: 1,
+    },
+    {
+      type: "path",
+      id: "outline",
+      d: [
+        ["M", 0, 0],
+        ["L", b, 0],
+        ["L", b, a],
+        ["L", 0, a],
+        ["Z"],
+      ],
+      fill: "none",
+      stroke: "ink",
+      width: 2.5,
+    },
+    {
+      type: "text",
+      id: "rowLabel",
+      at: [-0.2, a / 2],
+      text: `${a} rows`,
+      align: [1, 0],
+      size: "sm",
+    },
+    {
+      type: "text",
+      id: "colLabel",
+      at: [b / 2, -0.25],
+      text: `${b} in a row`,
+      align: [0, 1],
+      size: "sm",
+    },
+  ];
+  return {
+    kind: "scene",
+    scene: scene(...elements).build({
+      width: 360,
+      maxHeight: 320,
+      note: `Tiled rows: ${k} of ${a}. Squares in a row: ${b}.`,
+    }),
+  };
+}
+/** Single-choice sibling of tile-then-multiply. Draws from `r`, which is the
+ * clause stream, never the legacy content stream. */
+function tileSentence(r: Random): Built {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const a = r(3, 9);
+    let b = r(3, 10);
+    if (b === a) b = b === 10 ? 3 : b + 1;
+    if (a === b) continue;
+    const k = r(1, a - 1);
+    const product = a * b;
+    const tiled = k * b;
+    const sum = a + b;
+    const around = 2 * sum;
+    const values = [product, tiled, sum, around];
+    if (new Set(values).size !== 4) continue;
+    const correct = `${a} × ${b} = ${product}`;
+    return {
+      variant: "tile-sentence",
+      figure: partialTileFigure(a, b, k),
+      prompt: `A rectangle has ${a} rows of ${b} unit squares. ${k} ${k === 1 ? "row is" : "rows are"} already tiled, and the rest are blank. Which number sentence tells how many unit squares cover the whole rectangle?`,
+      answer: "",
+      hint: `A full row has the same number of squares whether or not it is drawn yet. Use every row of the rectangle, not only the ${k} ${k === 1 ? "row" : "rows"} already tiled, and multiply rather than add the sides.`,
+      explanation: [
+        `Each row holds ${b} unit squares, and the whole rectangle has ${a} rows, not only the ${k} already tiled.`,
+        `${k} × ${b} = ${tiled} counts only the tiled rows.`,
+        `${a} × ${b} = ${product} counts every row. ${a} + ${b} = ${sum} adds the sides, and ${a} + ${b} + ${a} + ${b} = ${around} is the perimeter.`,
+      ],
+      choices: choicesFrom(r, correct, [
+        {
+          label: `${k} × ${b} = ${tiled}`,
+          feedback: `That counts only the ${k} tiled ${k === 1 ? "row" : "rows"}. The blank rows are part of the rectangle too.`,
+        },
+        {
+          label: `${a} + ${b} = ${sum}`,
+          feedback: "Adding the sides does not count the squares. Each of the rows holds several squares.",
+        },
+        {
+          label: `${a} + ${b} + ${a} + ${b} = ${around}`,
+          feedback:
+            "That is the distance around the rectangle, the perimeter. Area counts the squares inside.",
+        },
+      ]),
+    };
+  }
+  throw new Error("Need three distinct wrong choices");
+}
+
 const builders: Record<
   string,
   (r: Random, axes?: Record<string, string>) => Built
@@ -1573,11 +1893,17 @@ const builders: Record<
 export const numberMeasurementGapTemplateIds = Object.keys(builders);
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-function leaks(draft: Draft): boolean {
+function leaks(draft: Draft & { variant?: string }): boolean {
   const text = `${draft.prompt}\n${draft.hint}`;
   const correct = draft.choices
     ? draft.choices.find((c) => c.correct)!.label
     : draft.answer;
+  // |4.08| shows the same digits as its value. The hint names the given
+  // inside its bars, as the prompt does, and must not state it outside them.
+  if (draft.variant === "evaluate") {
+    const bare = correct.replaceAll("$", "");
+    return draft.hint.replace(/\|[^|]*\|/g, "").includes(bare);
+  }
   if (/^-?[\d,.]+$/.test(correct))
     return new RegExp(`(?<![\\d.,])${escape(correct)}(?![\\d]|[.,]\\d)`).test(
       text,
@@ -1596,10 +1922,34 @@ export function numberMeasurementGapCase(templateId: string, seed: string) {
   const axes = isSweepId(templateId)
     ? sweepChoose(templateId, seed)
     : undefined;
+  // Version 3 adds absolute-value tasks on their own stream. A direct call,
+  // and versions 1 and 2, stay on the surfaces stored before that.
+  const signedVersion = generatingVersion();
+  const signedAxes =
+    templateId === "signed-context-order" &&
+    signedVersion != null &&
+    signedVersion >= 3
+      ? chooseAxes(templateId, seed, signedAbsAxes)
+      : undefined;
+  // Clause families sit on their own stream. Version 1 never draws from it,
+  // so the legacy content stream stays byte-for-byte.
+  const tilingSince = 2;
+  const tilingVersion = generatingVersion();
+  const tilingNew =
+    templateId === "area-tiling-distributive" &&
+    !forcingLegacySurfaces() &&
+    (tilingVersion == null || tilingVersion >= tilingSince);
+  const clause = tilingNew ? clauseStream(templateId, seed) : null;
+  const tilingFamily =
+    clause && clause(0, 1) === 1 ? "tile-sentence" : "legacy";
   for (let attempt = 0; attempt < 60; attempt++) {
     let draft: Built;
+    const rng = tilingFamily === "tile-sentence" && clause ? clause : r;
     try {
-      draft = build(r, axes);
+      draft =
+        tilingFamily === "tile-sentence"
+          ? tileSentence(rng)
+          : build(r, { ...axes, ...signedAxes });
     } catch (error) {
       // Too few distinct wrong choices for these numbers: draw again.
       if (error instanceof Error && error.message.startsWith("Need three"))
@@ -1607,16 +1957,24 @@ export function numberMeasurementGapCase(templateId: string, seed: string) {
       throw error;
     }
     if (leaks(draft)) continue;
-    const problem = assemble(meta, seed, r, {
+    const problem = assemble(meta, seed, rng, {
       ...draft,
       explanation: [...(OPENERS[meta.id] ?? []), ...draft.explanation],
     });
+    if (tilingNew)
+      problem.public.templateVersion = tilingVersion ?? tilingSince;
+    if (draft.variant === "tile-sentence")
+      problem.variant = { id: "tile-sentence" };
+    const task =
+      signedAxes?.task && signedAxes.task !== "context"
+        ? { id: signedAxes.task, axes: axisRecord({ task: signedAxes.task }) }
+        : undefined;
     const variant = axes
       ? templateId === "estimate-reasonableness"
         ? (recordedSweepVariant(templateId, draft.variant, axes) ??
           sweepVariant(draft.variant, axes))
         : sweepVariant(draft.variant, axes)
-      : undefined;
+      : task;
     return {
       variant: draft.variant,
       problem: variant ? { ...problem, variant } : problem,

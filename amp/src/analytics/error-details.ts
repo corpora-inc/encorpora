@@ -39,6 +39,14 @@ export const errorDetailsSchema = z.strictObject({
   reactCode: z.number().int().min(1).max(9999).optional(),
 });
 
+/** A same-origin URL that names a script: a build asset, a worker, or a
+ * development module. Anything else is a page; AMP serves no inline script
+ * (scripts/build-home-document.ts refuses one, the content policy blocks one),
+ * so a frame in the page itself is code a browser or in-app webview ran. */
+export function isScriptPath(pathname: string): boolean {
+  return /\.(?:[cm]?js|jsx|tsx?)$/.test(pathname) || pathname.startsWith("/@");
+}
+
 /** Read only a public build asset and coordinates. Everything else in a stack
  * stays in the browser. Bounds also limit work on malformed host objects. */
 function appFrame(error: unknown, origin: string) {
@@ -84,9 +92,12 @@ export function errorDetails(
     const message =
       typeof (error as Error)?.message === "string"
         ? (error as Error).message
-        : "";
+        : typeof error === "string"
+          ? error
+          : "";
     result.category =
-      /Loading chunk|dynamically imported module|Importing a module script failed|Unable to preload CSS/i.test(
+      result.exception === "ChunkLoadError" ||
+      /Loading (?:CSS )?chunk|dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS|Failed to (?:fetch|load) module script/i.test(
         message,
       )
         ? "chunk"
@@ -106,12 +117,24 @@ export function errorDetails(
                     : "runtime";
     const reactCode = message.match(/^Minified React error #([1-9]\d{0,3});/);
     if (reactCode) result.reactCode = Number(reactCode[1]);
-    source ??= origin ? appFrame(error, origin) : undefined;
+    source = (origin ? appFrame(error, origin) : undefined) ?? source;
     if (source) {
-      result.source = source.filename ? "unknown" : "inline";
+      // No script URL and no error object: the browser withheld a cross-origin
+      // script's details ("Script error."). No URL with an error: code the
+      // browser or app ran itself; AMP's policy allows no inline script or eval.
+      result.source = source.filename
+        ? "unknown"
+        : error == null
+          ? "external"
+          : "inline";
       if (source.filename && origin) {
         const url = new URL(source.filename);
-        result.source = url.origin === origin ? "app" : "external";
+        result.source =
+          url.origin !== origin
+            ? "external"
+            : isScriptPath(url.pathname)
+              ? "app"
+              : "inline";
         const asset = url.pathname.match(
           /^\/assets\/([A-Za-z0-9_-]{1,80}-[A-Za-z0-9_-]{8,32}\.js)$/,
         )?.[1];

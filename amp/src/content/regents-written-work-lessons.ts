@@ -274,35 +274,25 @@ export const regentsWrittenWorkFacetMappings: FacetMapping[] = [
     templateId: "recursion-term-steps",
     facetId: "arithmetic-sequences.core",
     extent: "partial",
-    rationale:
-      "Written work: each term from a_2 to a_3 or a_4 found by applying a nonlinear recursive rule (squaring plus a constant, doubling the square minus a constant, or doubling plus a constant) to the term before, each an exact step. First terms 2 to 9. Does not assess explicit rules, other recursive rules, or finding a term far down the sequence.",
   },
   {
     templateId: "remainder-steps",
     facetId: "polynomial-division.core",
     extent: "partial",
-    rationale:
-      "Written work: the zero of a divisor x - r or x + r with r up to 3, the value of the higher-power terms and of the lower-power terms of a cubic at that value, and the remainder, each an exact step. Does not assess long or synthetic division, a quotient, a divisor that is not monic, or the factor theorem as a conclusion.",
   },
   {
     templateId: "addition-rule-steps",
     facetId: "probability-addition.core",
     extent: "partial",
-    rationale:
-      "Written work for percents of a group: the sum of two percents, the percent in either group after subtracting the overlap and, when asked, the percent in neither, each an exact step. Does not assess probabilities written as fractions, mutually exclusive events, or conditional probability.",
   },
   {
     templateId: "average-rate-steps",
     facetId: "average-rate-change.core",
     extent: "partial",
-    rationale:
-      "Written work: from a table of five values at equal year steps of 5 or 10, the change in the quantity, the change in years and the average rate rounded to an integer, for the whole table or an inner pair of years. Does not assess a graph, a function rule, interpreting the rate in words or comparing rates on two intervals.",
   },
   {
     templateId: "budget-items-steps",
     facetId: "linear-inequalities.core",
     extent: "partial",
-    rationale:
-      "Written work: the typed inequality for a fixed amount plus a price per item against a budget (at most) or a goal (at least), graded as the same relation with the fixed amount first, the money left or still needed and the greatest or least whole number of items. Does not assess equivalent forms of the inequality, graphing the solutions or several constraints.",
   },
 ];

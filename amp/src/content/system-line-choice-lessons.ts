@@ -263,21 +263,15 @@ export const systemLineChoiceFacetMappings: FacetMapping[] = [
     templateId: "system-second-equation",
     facetId: "linear-systems.core",
     extent: "partial",
-    rationale:
-      "Choose the second equation that gives a system with a stated equation no solution, infinitely many solutions, exactly one solution or at least one solution, from proportional coefficients and constants. Does not assess solving for the solution, graphing the lines or writing equations in context.",
   },
   {
     templateId: "parallel-line-intercept",
     facetId: "slope-proofs.core",
     extent: "partial",
-    rationale:
-      "Choose the slope-intercept equation of a line parallel to a given line, in standard or slope-intercept form, through a stated x- or y-intercept or through the y-intercept of another line. Does not assess proving the parallel criterion, perpendicular lines or constructions.",
   },
   {
     templateId: "table-standard-form",
     facetId: "linear-equation-modeling.core",
     extent: "partial",
-    rationale:
-      "Choose the standard-form equation of a line from a table with unevenly spaced or fractional inputs, or the rule of that function shifted vertically. Does not assess tables with symbolic inputs, writing the equation without choices or interpreting the table in a context.",
   },
 ];

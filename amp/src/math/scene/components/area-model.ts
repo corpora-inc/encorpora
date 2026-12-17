@@ -2,6 +2,8 @@ import { z } from "zod";
 import { base, fill, label, num as zNum, small } from "../base";
 import { registerComponent, type Prim } from "../layout";
 import type { FillRole, Point } from "../spec";
+import { count } from "../../agreement";
+import { textClearsBox } from "../type";
 import { num, spoken } from "./format";
 
 /** A rectangle partitioned by place value or by terms: an area model. */
@@ -155,6 +157,12 @@ registerComponent("areaModel", {
         y -= h;
         for (const [i, w] of across.entries()) {
           const text = num(c.across[i]! * c.down[j]!);
+          // A part too narrow for the margin still shows its product, small:
+          // the walkthrough points at it.
+          const size =
+            (["md", "sm"] as const).find((sz) =>
+              textClearsBox(text, "math", sz, w * s, h * s, true),
+            ) ?? "sm";
           prims.push({
             type: "text",
             id: `product.${i}.${j}`,
@@ -162,7 +170,7 @@ registerComponent("areaModel", {
             text,
             derived: c.products !== "shown",
             bold: true,
-            size: w * s < 44 ? "sm" : "md",
+            size,
           });
           x += w;
         }
@@ -174,7 +182,7 @@ registerComponent("areaModel", {
     const A = c.acrossLabels?.join(" + ") ?? c.across.map(num).join(" + "),
       D = c.downLabels?.join(" + ") ?? c.down.map(num).join(" + ");
     const out = [
-      `An area model: a rectangle ${A} across and ${D} down, split into ${c.across.length * c.down.length} regions${areaScale(c) === "schematic" ? " (not to scale)" : ""}.`,
+      `An area model: a rectangle ${A} across and ${D} down, split into ${count(c.across.length * c.down.length, "region")}${areaScale(c) === "schematic" ? " (not to scale)" : ""}.`,
     ];
     if (
       (c.products ?? "derived") === "shown" ||

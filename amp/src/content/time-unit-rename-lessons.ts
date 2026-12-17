@@ -85,7 +85,5 @@ export const timeUnitRenameFacetMappings: FacetMapping[] = [
     templateId: "rename-time-units",
     facetId: "unit-conversion.core",
     extent: "partial",
-    rationale:
-      "Numeric entry for whole-number renaming between hours and minutes, minutes and seconds, days and hours, weeks and days, and years and months, and for hours plus minutes as minutes. Does not assess customary or metric length, weight and capacity conversions, fractional amounts of an hour, or elapsed time between clock times.",
   },
 ];

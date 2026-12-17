@@ -1,34 +1,28 @@
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { Link, Navigate, useSearch } from "@tanstack/react-router";
-import { meOptions, sessionOptions } from "../../lib/query";
-import { continuationSearch } from "../../lib/funded-entry";
-import { chosenPlan } from "../../lib/pending-trial";
+import { useQuery } from "@tanstack/react-query";
+import { Link, useLocation } from "@tanstack/react-router";
+import { signInTarget } from "../../app/sign-in-gate";
+import { meOptions } from "../../lib/query";
+import { useSession } from "../../lib/session";
 import { PageFrame, FrameBrand, frameCard } from "../../ui/PageFrame";
 import { Button, buttonClass } from "../../ui/Button";
 import styles from "./Account.module.css";
 
-/** A successful account creation has an explicit, useful landing screen. */
+/** A successful account creation has an explicit, useful landing screen.
+ * Its route signs in first and sends a waiting gift to /access in its one
+ * hop (app/router.tsx, `accountReady`), so here there is always a session. */
 export function AccountReady() {
-  const { data: session } = useSuspenseQuery(sessionOptions);
-  const rawSearch = useSearch({ strict: false });
-  const carry = continuationSearch(rawSearch);
-  const me = useQuery({
-    ...meOptions(session ?? { accountId: "", token: "" }),
-    enabled: !!session,
-  });
-  if (!session) return <Navigate to="/sign-in" search={carry} replace />;
+  const session = useSession();
+  const location = useLocation();
+  const me = useQuery(meOptions(session));
   const account =
     me.data?.signedIn && me.data.account.id === session.accountId
       ? me.data
       : null;
-  if (account?.availableAccessGrant || carry.return === "access")
-    return <Navigate to="/access" replace />;
   const active = account?.learners.some(
     (learner) => learner.entitlement.active,
   );
-  const setup = !!account && (account.next !== "try" || !!chosenPlan());
   return (
-    <PageFrame centered>
+    <PageFrame>
       <section
         data-account-ready
         className={`${frameCard} ${styles.ready}`}
@@ -52,8 +46,9 @@ export function AccountReady() {
             {me.data?.signedIn === false ? (
               <Link
                 className={buttonClass("primary")}
-                to="/sign-in"
-                search={carry}
+                // The sign-in gate's address: back here, with what this
+                // sign-up carried.
+                {...signInTarget(location)}
               >
                 Sign in again
               </Link>
@@ -68,16 +63,8 @@ export function AccountReady() {
             <p>
               {active
                 ? "Your learner profile and learning access are ready."
-                : setup
-                  ? "Continue your learner setup. Your sign-in is saved."
-                  : "Your sign-in is saved. You can continue the free assessment without paying."}
+                : "Your sign-in is saved. One question, and you’re practicing."}
             </p>
-            {!active && !setup && (
-              <p>
-                Assessment progress stays on this device until you save it to a
-                learner profile.
-              </p>
-            )}
             <div className={styles.actions}>
               {active ? (
                 <Link
@@ -87,21 +74,14 @@ export function AccountReady() {
                 >
                   Continue learning →
                 </Link>
-              ) : setup ? (
-                <Link
-                  className={buttonClass("primary")}
-                  to="/start"
-                  search={carry}
-                >
-                  Continue setup →
-                </Link>
               ) : (
                 <Link
+                  // The arrival's program and campaign are the tab's
+                  // (lib/program-choice.ts); the first run reads them.
                   className={buttonClass("primary")}
-                  to="/try"
-                  search={carry}
+                  to="/start"
                 >
-                  Continue free assessment →
+                  Continue →
                 </Link>
               )}
               {!active && (
@@ -112,7 +92,7 @@ export function AccountReady() {
               <Link
                 className={buttonClass("quiet")}
                 to="/$"
-                params={{ _splat: "family/security" }}
+                params={{ _splat: "account/security" }}
               >
                 Account settings
               </Link>

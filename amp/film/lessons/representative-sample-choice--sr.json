@@ -1,0 +1,6459 @@
+{
+  "id": "representative-sample-choice--sr",
+  "title": "Who you ask decides what a sample can tell you",
+  "skill": "sampling",
+  "teaches": [
+    "sample-proportion-estimate",
+    "sample-estimates-plot"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -5.3,
+          28.8,
+          22.4
+        ],
+        "points": {
+          "S": [
+            0,
+            20
+          ],
+          "P": [
+            23,
+            20
+          ],
+          "P1": [
+            23,
+            20
+          ],
+          "P2": [
+            28,
+            20
+          ],
+          "P3": [
+            28,
+            16
+          ],
+          "P4": [
+            23,
+            16
+          ],
+          "A1": [
+            23,
+            20
+          ],
+          "A2": [
+            28,
+            20
+          ],
+          "A3": [
+            28,
+            17
+          ],
+          "A4": [
+            26,
+            17
+          ],
+          "A5": [
+            26,
+            16
+          ],
+          "A6": [
+            23,
+            16
+          ],
+          "B1": [
+            26,
+            17
+          ],
+          "B2": [
+            28,
+            17
+          ],
+          "B3": [
+            28,
+            16
+          ],
+          "B4": [
+            26,
+            16
+          ],
+          "CB1": [
+            0,
+            17
+          ],
+          "CB2": [
+            20,
+            17
+          ],
+          "CB3": [
+            20,
+            20
+          ],
+          "CB4": [
+            0,
+            20
+          ],
+          "LY": [
+            2.25,
+            -4.3
+          ],
+          "LN": [
+            6.55,
+            -4.3
+          ],
+          "LU": [
+            10.25,
+            -4.3
+          ],
+          "popP": [
+            10,
+            -1.9
+          ],
+          "clubP": [
+            9,
+            21.5
+          ],
+          "smpP": [
+            25.5,
+            21.5
+          ],
+          "estP": [
+            25.5,
+            13.4
+          ],
+          "estNP": [
+            25.5,
+            10.9
+          ],
+          "Y1": [
+            23.12,
+            19.88
+          ],
+          "Y2": [
+            27.88,
+            19.88
+          ],
+          "Y3": [
+            27.88,
+            17.12
+          ],
+          "Y4": [
+            25.88,
+            17.12
+          ],
+          "Y5": [
+            25.88,
+            16.12
+          ],
+          "Y6": [
+            23.12,
+            16.12
+          ],
+          "O1": [
+            23.5,
+            19.5
+          ],
+          "OR1": [
+            0,
+            17
+          ],
+          "OR2": [
+            20,
+            17
+          ],
+          "OR3": [
+            20,
+            0
+          ],
+          "OR4": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "seats",
+            "grid": [
+              20,
+              20
+            ],
+            "at": "S"
+          },
+          {
+            "id": "blk",
+            "grid": [
+              4,
+              5
+            ],
+            "at": "S",
+            "size": [
+              5,
+              4
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "pan",
+            "grid": [
+              5,
+              4
+            ],
+            "at": "P"
+          },
+          {
+            "id": "panBox",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "kg1",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g1"
+          },
+          {
+            "id": "kb1",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g1"
+          },
+          {
+            "id": "o1",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g1"
+          },
+          {
+            "id": "kg2",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g2"
+          },
+          {
+            "id": "kb2",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g2"
+          },
+          {
+            "id": "o2",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g2"
+          },
+          {
+            "id": "kg3",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g3"
+          },
+          {
+            "id": "kb3",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g3"
+          },
+          {
+            "id": "o3",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g3"
+          },
+          {
+            "id": "kg4",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g4"
+          },
+          {
+            "id": "kb4",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g4"
+          },
+          {
+            "id": "o4",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g4"
+          },
+          {
+            "id": "kg5",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g5"
+          },
+          {
+            "id": "kb5",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g5"
+          },
+          {
+            "id": "o5",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g5"
+          },
+          {
+            "id": "kg6",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g6"
+          },
+          {
+            "id": "kb6",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g6"
+          },
+          {
+            "id": "o6",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g6"
+          },
+          {
+            "id": "kg7",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g7"
+          },
+          {
+            "id": "kb7",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g7"
+          },
+          {
+            "id": "o7",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g7"
+          },
+          {
+            "id": "kg8",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g8"
+          },
+          {
+            "id": "kb8",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g8"
+          },
+          {
+            "id": "o8",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g8"
+          },
+          {
+            "id": "kg9",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g9"
+          },
+          {
+            "id": "kb9",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g9"
+          },
+          {
+            "id": "o9",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g9"
+          },
+          {
+            "id": "kg10",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g10"
+          },
+          {
+            "id": "kb10",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g10"
+          },
+          {
+            "id": "o10",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g10"
+          },
+          {
+            "id": "kg11",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g11"
+          },
+          {
+            "id": "kb11",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g11"
+          },
+          {
+            "id": "o11",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g11"
+          },
+          {
+            "id": "kg12",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g12"
+          },
+          {
+            "id": "kb12",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g12"
+          },
+          {
+            "id": "o12",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g12"
+          },
+          {
+            "id": "kg13",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g13"
+          },
+          {
+            "id": "kb13",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g13"
+          },
+          {
+            "id": "o13",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g13"
+          },
+          {
+            "id": "kg14",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g14"
+          },
+          {
+            "id": "kb14",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g14"
+          },
+          {
+            "id": "o14",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g14"
+          },
+          {
+            "id": "kg15",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g15"
+          },
+          {
+            "id": "kb15",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g15"
+          },
+          {
+            "id": "o15",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g15"
+          },
+          {
+            "id": "kg16",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g16"
+          },
+          {
+            "id": "kb16",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g16"
+          },
+          {
+            "id": "o16",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g16"
+          },
+          {
+            "id": "kg17",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g17"
+          },
+          {
+            "id": "kb17",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g17"
+          },
+          {
+            "id": "o17",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g17"
+          },
+          {
+            "id": "kg18",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g18"
+          },
+          {
+            "id": "kb18",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g18"
+          },
+          {
+            "id": "o18",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g18"
+          },
+          {
+            "id": "kg19",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g19"
+          },
+          {
+            "id": "kb19",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g19"
+          },
+          {
+            "id": "o19",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g19"
+          },
+          {
+            "id": "kg20",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g20"
+          },
+          {
+            "id": "kb20",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "group": "g20"
+          },
+          {
+            "id": "o20",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "violet",
+            "w": 2.5,
+            "group": "g20"
+          },
+          {
+            "id": "ma",
+            "counters": "seats",
+            "n": 100,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "mb",
+            "counters": "seats",
+            "n": 100,
+            "from": 101,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "mc",
+            "counters": "seats",
+            "n": 100,
+            "from": 201,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "md",
+            "counters": "seats",
+            "n": 100,
+            "from": 301,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "clubBox",
+            "poly": [
+              "CB1",
+              "CB2",
+              "CB3",
+              "CB4"
+            ],
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "cl",
+            "counters": "seats",
+            "n": 60,
+            "ink": "violet"
+          },
+          {
+            "id": "ky",
+            "counters": "seats",
+            "n": 18,
+            "from": 21,
+            "ink": "gold"
+          },
+          {
+            "id": "kn",
+            "counters": "seats",
+            "n": 2,
+            "from": 39,
+            "ink": "blue"
+          },
+          {
+            "id": "ck",
+            "counters": "seats",
+            "n": 20,
+            "from": 21,
+            "ink": "violet"
+          },
+          {
+            "id": "cy",
+            "counters": "pan",
+            "n": 18,
+            "ink": "gold"
+          },
+          {
+            "id": "cn",
+            "counters": "pan",
+            "n": 2,
+            "from": 19,
+            "ink": "blue"
+          },
+          {
+            "id": "ly",
+            "dot": "LY",
+            "ink": "gold"
+          },
+          {
+            "id": "lyL",
+            "far": 0.4,
+            "label": "\\text{yes}",
+            "at": "LY",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "ln",
+            "dot": "LN",
+            "ink": "blue"
+          },
+          {
+            "id": "lnL",
+            "far": 0.4,
+            "label": "\\text{no}",
+            "at": "LN",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "lu",
+            "dot": "LU",
+            "ink": "muted"
+          },
+          {
+            "id": "luL",
+            "far": 0.4,
+            "label": "\\text{not asked}",
+            "at": "LU",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "popL",
+            "label": "\\text{population: all 400 students}",
+            "at": "popP",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "clubL",
+            "label": "\\text{music club: 60 members}",
+            "at": "clubP",
+            "dir": "c",
+            "ink": "violet",
+            "size": "m"
+          },
+          {
+            "id": "smpL",
+            "label": "\\text{sample: 20 asked}",
+            "at": "smpP",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "estL",
+            "label": "\\text{estimate}",
+            "at": "estP",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "estN",
+            "label": "360",
+            "at": "estNP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "gold"
+          },
+          {
+            "id": "yesRing",
+            "poly": [
+              "Y1",
+              "Y2",
+              "Y3",
+              "Y4",
+              "Y5",
+              "Y6"
+            ],
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "oneRing",
+            "circle": "O1",
+            "r": 0.45,
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "outRing",
+            "poly": [
+              "OR1",
+              "OR2",
+              "OR3",
+              "OR4"
+            ],
+            "ink": "gold",
+            "w": 3
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Does almost everyone at your school play an instrument?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "header",
+              "text": "Does almost everyone at the school play an instrument?"
+            },
+            {
+              "do": "text",
+              "text": "A school of 400 students. Each dot is one student."
+            },
+            {
+              "do": "highlight",
+              "target": "blk",
+              "at": "everyone"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Picture a school of four hundred students. Each dot is one student.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "blk",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "ma1",
+              "at": "dot"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We want to learn about all four hundred. That whole group is called the population.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "blk",
+              "at": "all",
+              "until": "That"
+            },
+            {
+              "do": "text",
+              "text": "Population: the whole group, all 400 students.",
+              "at": "population"
+            },
+            {
+              "do": "show",
+              "target": "popL",
+              "at": "population"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Asking four hundred people takes a long time. So we go to the music club, which has sixty members.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "blk",
+              "at": "long"
+            },
+            {
+              "do": "show",
+              "target": "clubBox",
+              "at": "music"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cl",
+                "clubL"
+              ],
+              "at": "sixty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We ask twenty of them. The students we actually ask are called the sample.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "ck",
+                "panBox",
+                "smpL"
+              ],
+              "at": "twenty"
+            },
+            {
+              "do": "move",
+              "at": "twenty",
+              "points": {
+                "ck1": {
+                  "cell": [
+                    "pan",
+                    1
+                  ]
+                },
+                "ck2": {
+                  "cell": [
+                    "pan",
+                    2
+                  ]
+                },
+                "ck3": {
+                  "cell": [
+                    "pan",
+                    3
+                  ]
+                },
+                "ck4": {
+                  "cell": [
+                    "pan",
+                    4
+                  ]
+                },
+                "ck5": {
+                  "cell": [
+                    "pan",
+                    5
+                  ]
+                },
+                "ck6": {
+                  "cell": [
+                    "pan",
+                    6
+                  ]
+                },
+                "ck7": {
+                  "cell": [
+                    "pan",
+                    7
+                  ]
+                },
+                "ck8": {
+                  "cell": [
+                    "pan",
+                    8
+                  ]
+                },
+                "ck9": {
+                  "cell": [
+                    "pan",
+                    9
+                  ]
+                },
+                "ck10": {
+                  "cell": [
+                    "pan",
+                    10
+                  ]
+                },
+                "ck11": {
+                  "cell": [
+                    "pan",
+                    11
+                  ]
+                },
+                "ck12": {
+                  "cell": [
+                    "pan",
+                    12
+                  ]
+                },
+                "ck13": {
+                  "cell": [
+                    "pan",
+                    13
+                  ]
+                },
+                "ck14": {
+                  "cell": [
+                    "pan",
+                    14
+                  ]
+                },
+                "ck15": {
+                  "cell": [
+                    "pan",
+                    15
+                  ]
+                },
+                "ck16": {
+                  "cell": [
+                    "pan",
+                    16
+                  ]
+                },
+                "ck17": {
+                  "cell": [
+                    "pan",
+                    17
+                  ]
+                },
+                "ck18": {
+                  "cell": [
+                    "pan",
+                    18
+                  ]
+                },
+                "ck19": {
+                  "cell": [
+                    "pan",
+                    19
+                  ]
+                },
+                "ck20": {
+                  "cell": [
+                    "pan",
+                    20
+                  ]
+                }
+              }
+            },
+            {
+              "do": "text",
+              "text": "Sample: the 20 students we ask.",
+              "at": "sample"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Our sample is these twenty club members. We ask each one: do you play an instrument?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ck",
+              "at": "these",
+              "until": "We"
+            },
+            {
+              "do": "highlight",
+              "target": "panBox",
+              "at": "instrument"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eighteen say yes. Two say no.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "ck",
+              "at": "Eighteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cy",
+                "ky"
+              ],
+              "at": "Eighteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ly",
+                "lyL"
+              ],
+              "at": "yes"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{18}{20}",
+              "note": "\\text{said yes}",
+              "at": "Eighteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cn",
+                "kn"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ln",
+                "lnL"
+              ],
+              "at": "no"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eighteen out of twenty: in this sample, almost everyone plays.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "yesRing",
+              "at": "Eighteen"
+            },
+            {
+              "do": "highlight",
+              "target": "yesRing",
+              "at": "Eighteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Everyone else's answers are hidden from us.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "yesRing"
+            },
+            {
+              "do": "hide",
+              "target": "cl",
+              "at": "Everyone"
+            },
+            {
+              "do": "highlight",
+              "target": "blk",
+              "at": "Everyone"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lu",
+                "luL"
+              ],
+              "at": "hidden"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But can twenty answers tell us about all four hundred students?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "blk",
+              "at": "all"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only if the sample is representative.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "term",
+              "word": "representative",
+              "meaning": "Looks like the whole population in the thing being studied.",
+              "at": "representative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A representative sample looks like the whole population in the thing we are studying. Here, that thing is playing an instrument.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "blk",
+              "at": "whole",
+              "until": "Here"
+            },
+            {
+              "do": "show",
+              "target": "yesRing",
+              "at": "playing"
+            },
+            {
+              "do": "highlight",
+              "target": "yesRing",
+              "at": "playing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To test it, turn the twenty answers into a little portrait: orange for yes, blue for no.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "yesRing"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Portrait: 18 orange, 2 blue."
+            },
+            {
+              "do": "show",
+              "target": [
+                "g1",
+                "g2",
+                "g3",
+                "g4",
+                "g5",
+                "g6",
+                "g7",
+                "g8",
+                "g9",
+                "g10",
+                "g11",
+                "g12",
+                "g13",
+                "g14",
+                "g15",
+                "g16",
+                "g17",
+                "g18",
+                "g19",
+                "g20"
+              ],
+              "at": "portrait"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four hundred divided by twenty is twenty, so each answer has to stand for twenty students.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "400 \\div 20 = 20",
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": "oneRing",
+              "at": "each"
+            },
+            {
+              "do": "highlight",
+              "target": "oneRing",
+              "at": "each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So we make twenty copies of the portrait, one for each block of twenty students.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "hide",
+              "target": "oneRing"
+            },
+            {
+              "do": "highlight",
+              "target": "o1",
+              "at": "copies"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ky",
+                "kn"
+              ],
+              "at": "block"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "g1",
+                "g2",
+                "g3",
+                "g4",
+                "g5",
+                "g6",
+                "g7",
+                "g8",
+                "g9",
+                "g10",
+                "g11",
+                "g12",
+                "g13",
+                "g14",
+                "g15",
+                "g16",
+                "g17",
+                "g18",
+                "g19",
+                "g20"
+              ],
+              "by": [
+                -23,
+                0
+              ],
+              "at": "block"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay one copy on every block: across the top, and then down the whole school.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "slide",
+              "target": [
+                "g2",
+                "g6",
+                "g10",
+                "g14",
+                "g18"
+              ],
+              "by": [
+                5,
+                0
+              ],
+              "at": "across"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "g3",
+                "g7",
+                "g11",
+                "g15",
+                "g19"
+              ],
+              "by": [
+                10,
+                0
+              ],
+              "at": "across"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "g4",
+                "g8",
+                "g12",
+                "g16",
+                "g20"
+              ],
+              "by": [
+                15,
+                0
+              ],
+              "at": "across"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "g5",
+                "g6",
+                "g7",
+                "g8"
+              ],
+              "by": [
+                0,
+                -4
+              ],
+              "at": "down"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "g9",
+                "g10",
+                "g11",
+                "g12"
+              ],
+              "by": [
+                0,
+                -8
+              ],
+              "at": "down"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "g13",
+                "g14",
+                "g15",
+                "g16"
+              ],
+              "by": [
+                0,
+                -12
+              ],
+              "at": "down"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "g17",
+                "g18",
+                "g19",
+                "g20"
+              ],
+              "by": [
+                0,
+                -16
+              ],
+              "at": "down"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the whole school is painted with the club's pattern.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "o1",
+                "o2",
+                "o3",
+                "o4",
+                "o5",
+                "o6",
+                "o7",
+                "o8",
+                "o9",
+                "o10",
+                "o11",
+                "o12",
+                "o13",
+                "o14",
+                "o15",
+                "o16",
+                "o17",
+                "o18",
+                "o19",
+                "o20"
+              ],
+              "at": "painted"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty copies of eighteen yes answers make three hundred sixty.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "18 \\times 20 = 360",
+              "fresh": true,
+              "at": "Twenty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "estL",
+                "estN"
+              ],
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the same as eighteen twentieths of four hundred.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{18}{20} \\times 400 = 360",
+              "id": "w360",
+              "at": "eighteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every step of this arithmetic is correct.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "The arithmetic is correct.",
+              "at": "correct"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But every copy is the music club's answers. The students outside the club never had a voice.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "o1",
+                "o2",
+                "o3",
+                "o4",
+                "o5",
+                "o6",
+                "o7",
+                "o8",
+                "o9",
+                "o10",
+                "o11",
+                "o12",
+                "o13",
+                "o14",
+                "o15",
+                "o16",
+                "o17",
+                "o18",
+                "o19",
+                "o20"
+              ],
+              "at": "every",
+              "until": "students"
+            },
+            {
+              "do": "highlight",
+              "target": "outRing",
+              "at": "outside"
+            },
+            {
+              "do": "show",
+              "target": "outRing",
+              "at": "outside"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take the copies away. The other three hundred eighty students' answers are still unknown.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "outRing"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "g1",
+                "g2",
+                "g3",
+                "g4",
+                "g5",
+                "g6",
+                "g7",
+                "g8",
+                "g9",
+                "g10",
+                "g11",
+                "g12",
+                "g13",
+                "g14",
+                "g15",
+                "g16",
+                "g17",
+                "g18",
+                "g19",
+                "g20"
+              ],
+              "at": "Take"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "estL",
+                "estN"
+              ],
+              "at": "Take"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ky",
+                "kn"
+              ],
+              "at": "Take"
+            },
+            {
+              "do": "highlight",
+              "target": "blk",
+              "at": "unknown"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Music club members are far more likely to play an instrument than other students.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": "cl",
+              "at": "Music"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "clubBox",
+                "clubL"
+              ],
+              "at": "Music"
+            },
+            {
+              "do": "text",
+              "text": "Club members are more likely to play.",
+              "at": "likely"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So asking only the club favors one group, whose answers differ from everyone else's.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "clubBox",
+              "at": "favors",
+              "until": "whose"
+            },
+            {
+              "do": "show",
+              "target": "outRing",
+              "at": "everyone"
+            },
+            {
+              "do": "highlight",
+              "target": "outRing",
+              "at": "everyone"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A way of choosing like that is called biased.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "hide",
+              "target": "outRing"
+            },
+            {
+              "do": "clear",
+              "at": "way"
+            },
+            {
+              "do": "term",
+              "word": "biased sample",
+              "meaning": "Chosen in a way that favors some group, so it may not look like the whole population.",
+              "at": "way"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -5.3,
+          28.8,
+          22.4
+        ],
+        "points": {
+          "S": [
+            0,
+            20
+          ],
+          "P": [
+            23,
+            20
+          ],
+          "P1": [
+            23,
+            20
+          ],
+          "P2": [
+            28,
+            20
+          ],
+          "P3": [
+            28,
+            16
+          ],
+          "P4": [
+            23,
+            16
+          ],
+          "A1": [
+            23,
+            20
+          ],
+          "A2": [
+            28,
+            20
+          ],
+          "A3": [
+            28,
+            18
+          ],
+          "A4": [
+            24,
+            18
+          ],
+          "A5": [
+            24,
+            17
+          ],
+          "A6": [
+            23,
+            17
+          ],
+          "B1": [
+            24,
+            18
+          ],
+          "B2": [
+            28,
+            18
+          ],
+          "B3": [
+            28,
+            16
+          ],
+          "B4": [
+            23,
+            16
+          ],
+          "B5": [
+            23,
+            17
+          ],
+          "B6": [
+            24,
+            17
+          ],
+          "LY": [
+            2.25,
+            -4.3
+          ],
+          "LN": [
+            6.55,
+            -4.3
+          ],
+          "LU": [
+            10.25,
+            -4.3
+          ],
+          "popP": [
+            10,
+            -1.9
+          ],
+          "smpP": [
+            25.5,
+            21.5
+          ],
+          "estP": [
+            25.5,
+            13.4
+          ],
+          "estNP": [
+            25.5,
+            10.9
+          ],
+          "Y1": [
+            23.12,
+            19.88
+          ],
+          "Y2": [
+            27.88,
+            19.88
+          ],
+          "Y3": [
+            27.88,
+            18.12
+          ],
+          "Y4": [
+            23.88,
+            18.12
+          ],
+          "Y5": [
+            23.88,
+            17.12
+          ],
+          "Y6": [
+            23.12,
+            17.12
+          ],
+          "O1": [
+            23.5,
+            19.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "seats",
+            "grid": [
+              20,
+              20
+            ],
+            "at": "S"
+          },
+          {
+            "id": "blk",
+            "grid": [
+              4,
+              5
+            ],
+            "at": "S",
+            "size": [
+              5,
+              4
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "pan",
+            "grid": [
+              5,
+              4
+            ],
+            "at": "P"
+          },
+          {
+            "id": "panBox",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "kg1",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g1"
+          },
+          {
+            "id": "kb1",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g1"
+          },
+          {
+            "id": "o1",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g1"
+          },
+          {
+            "id": "kg2",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g2"
+          },
+          {
+            "id": "kb2",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g2"
+          },
+          {
+            "id": "o2",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g2"
+          },
+          {
+            "id": "kg3",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g3"
+          },
+          {
+            "id": "kb3",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g3"
+          },
+          {
+            "id": "o3",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g3"
+          },
+          {
+            "id": "kg4",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g4"
+          },
+          {
+            "id": "kb4",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g4"
+          },
+          {
+            "id": "o4",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g4"
+          },
+          {
+            "id": "kg5",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g5"
+          },
+          {
+            "id": "kb5",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g5"
+          },
+          {
+            "id": "o5",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g5"
+          },
+          {
+            "id": "kg6",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g6"
+          },
+          {
+            "id": "kb6",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g6"
+          },
+          {
+            "id": "o6",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g6"
+          },
+          {
+            "id": "kg7",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g7"
+          },
+          {
+            "id": "kb7",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g7"
+          },
+          {
+            "id": "o7",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g7"
+          },
+          {
+            "id": "kg8",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g8"
+          },
+          {
+            "id": "kb8",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g8"
+          },
+          {
+            "id": "o8",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g8"
+          },
+          {
+            "id": "kg9",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g9"
+          },
+          {
+            "id": "kb9",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g9"
+          },
+          {
+            "id": "o9",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g9"
+          },
+          {
+            "id": "kg10",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g10"
+          },
+          {
+            "id": "kb10",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g10"
+          },
+          {
+            "id": "o10",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g10"
+          },
+          {
+            "id": "kg11",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g11"
+          },
+          {
+            "id": "kb11",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g11"
+          },
+          {
+            "id": "o11",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g11"
+          },
+          {
+            "id": "kg12",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g12"
+          },
+          {
+            "id": "kb12",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g12"
+          },
+          {
+            "id": "o12",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g12"
+          },
+          {
+            "id": "kg13",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g13"
+          },
+          {
+            "id": "kb13",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g13"
+          },
+          {
+            "id": "o13",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g13"
+          },
+          {
+            "id": "kg14",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g14"
+          },
+          {
+            "id": "kb14",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g14"
+          },
+          {
+            "id": "o14",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g14"
+          },
+          {
+            "id": "kg15",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g15"
+          },
+          {
+            "id": "kb15",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g15"
+          },
+          {
+            "id": "o15",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g15"
+          },
+          {
+            "id": "kg16",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g16"
+          },
+          {
+            "id": "kb16",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g16"
+          },
+          {
+            "id": "o16",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g16"
+          },
+          {
+            "id": "kg17",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g17"
+          },
+          {
+            "id": "kb17",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g17"
+          },
+          {
+            "id": "o17",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g17"
+          },
+          {
+            "id": "kg18",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g18"
+          },
+          {
+            "id": "kb18",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g18"
+          },
+          {
+            "id": "o18",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g18"
+          },
+          {
+            "id": "kg19",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g19"
+          },
+          {
+            "id": "kb19",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g19"
+          },
+          {
+            "id": "o19",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g19"
+          },
+          {
+            "id": "kg20",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "group": "g20"
+          },
+          {
+            "id": "kb20",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4",
+              "B5",
+              "B6"
+            ],
+            "fill": "blue-fill",
+            "group": "g20"
+          },
+          {
+            "id": "o20",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "group": "g20"
+          },
+          {
+            "id": "ma",
+            "counters": "seats",
+            "n": 100,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "mb",
+            "counters": "seats",
+            "n": 100,
+            "from": 101,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "mc",
+            "counters": "seats",
+            "n": 100,
+            "from": 201,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "md",
+            "counters": "seats",
+            "n": 100,
+            "from": 301,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "qa",
+            "counters": "seats",
+            "n": 1,
+            "from": 7,
+            "ink": "accent"
+          },
+          {
+            "id": "qb",
+            "counters": "seats",
+            "n": 1,
+            "from": 34,
+            "ink": "accent"
+          },
+          {
+            "id": "qc",
+            "counters": "seats",
+            "n": 1,
+            "from": 52,
+            "ink": "accent"
+          },
+          {
+            "id": "qd",
+            "counters": "seats",
+            "n": 1,
+            "from": 78,
+            "ink": "accent"
+          },
+          {
+            "id": "qe",
+            "counters": "seats",
+            "n": 1,
+            "from": 95,
+            "ink": "accent"
+          },
+          {
+            "id": "qf",
+            "counters": "seats",
+            "n": 1,
+            "from": 113,
+            "ink": "accent"
+          },
+          {
+            "id": "qg",
+            "counters": "seats",
+            "n": 1,
+            "from": 141,
+            "ink": "accent"
+          },
+          {
+            "id": "qh",
+            "counters": "seats",
+            "n": 1,
+            "from": 166,
+            "ink": "accent"
+          },
+          {
+            "id": "qi",
+            "counters": "seats",
+            "n": 1,
+            "from": 179,
+            "ink": "accent"
+          },
+          {
+            "id": "qj",
+            "counters": "seats",
+            "n": 1,
+            "from": 204,
+            "ink": "accent"
+          },
+          {
+            "id": "qk",
+            "counters": "seats",
+            "n": 1,
+            "from": 222,
+            "ink": "accent"
+          },
+          {
+            "id": "ql",
+            "counters": "seats",
+            "n": 1,
+            "from": 248,
+            "ink": "accent"
+          },
+          {
+            "id": "qm",
+            "counters": "seats",
+            "n": 1,
+            "from": 263,
+            "ink": "accent"
+          },
+          {
+            "id": "qn",
+            "counters": "seats",
+            "n": 1,
+            "from": 287,
+            "ink": "accent"
+          },
+          {
+            "id": "qo",
+            "counters": "seats",
+            "n": 1,
+            "from": 301,
+            "ink": "accent"
+          },
+          {
+            "id": "qp",
+            "counters": "seats",
+            "n": 1,
+            "from": 325,
+            "ink": "accent"
+          },
+          {
+            "id": "qq",
+            "counters": "seats",
+            "n": 1,
+            "from": 342,
+            "ink": "accent"
+          },
+          {
+            "id": "qr",
+            "counters": "seats",
+            "n": 1,
+            "from": 358,
+            "ink": "accent"
+          },
+          {
+            "id": "qs",
+            "counters": "seats",
+            "n": 1,
+            "from": 377,
+            "ink": "accent"
+          },
+          {
+            "id": "qt",
+            "counters": "seats",
+            "n": 1,
+            "from": 396,
+            "ink": "accent"
+          },
+          {
+            "id": "rga",
+            "circle": "qa1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgb",
+            "circle": "qb1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgc",
+            "circle": "qc1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgd",
+            "circle": "qd1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rge",
+            "circle": "qe1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgf",
+            "circle": "qf1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgg",
+            "circle": "qg1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgh",
+            "circle": "qh1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgi",
+            "circle": "qi1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgj",
+            "circle": "qj1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgk",
+            "circle": "qk1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgl",
+            "circle": "ql1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgm",
+            "circle": "qm1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgn",
+            "circle": "qn1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgo",
+            "circle": "qo1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgp",
+            "circle": "qp1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgq",
+            "circle": "qq1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgr",
+            "circle": "qr1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgs",
+            "circle": "qs1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "rgt",
+            "circle": "qt1",
+            "r": 0.62,
+            "ink": "ink",
+            "w": 3.5,
+            "group": "rings"
+          },
+          {
+            "id": "ry",
+            "counters": "pan",
+            "n": 11,
+            "ink": "gold"
+          },
+          {
+            "id": "rn",
+            "counters": "pan",
+            "n": 9,
+            "from": 12,
+            "ink": "blue"
+          },
+          {
+            "id": "ly",
+            "dot": "LY",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "lyL",
+            "far": 0.4,
+            "label": "\\text{yes}",
+            "at": "LY",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ln",
+            "dot": "LN",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lnL",
+            "far": 0.4,
+            "label": "\\text{no}",
+            "at": "LN",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lu",
+            "dot": "LU",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "luL",
+            "far": 0.4,
+            "label": "\\text{not asked}",
+            "at": "LU",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "popL",
+            "label": "\\text{population: all 400 students}",
+            "at": "popP",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "smpL",
+            "label": "\\text{sample: 20 drawn}",
+            "at": "smpP",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "estL",
+            "label": "\\text{estimate}",
+            "at": "estP",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "estN",
+            "label": "220",
+            "at": "estNP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "gold"
+          },
+          {
+            "id": "yesRing",
+            "poly": [
+              "Y1",
+              "Y2",
+              "Y3",
+              "Y4",
+              "Y5",
+              "Y6"
+            ],
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "oneRing",
+            "circle": "O1",
+            "r": 0.45,
+            "ink": "gold",
+            "w": 3
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a fair way to choose.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Draw 20 names from the whole school"
+            },
+            {
+              "do": "text",
+              "text": "Every name goes into the hat."
+            },
+            {
+              "do": "highlight",
+              "target": "blk",
+              "at": "fair"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put every student's name into a shuffled draw, like names in a hat.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ma",
+                "mb",
+                "mc",
+                "md"
+              ],
+              "at": "every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each of the four hundred names has the same chance to be picked. That is a random sample.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "text",
+              "text": "Random sample: every student has the same chance to be picked.",
+              "at": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": "blk",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw twenty different names from the complete roster.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "qa",
+                "qh",
+                "qm",
+                "qs",
+                "qe"
+              ],
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "qc",
+                "qj",
+                "qp",
+                "qg",
+                "qr"
+              ],
+              "at": "different"
+            },
+            {
+              "do": "show",
+              "target": [
+                "qb",
+                "qk",
+                "qn",
+                "qt",
+                "qf"
+              ],
+              "at": "complete"
+            },
+            {
+              "do": "show",
+              "target": [
+                "qd",
+                "qi",
+                "ql",
+                "qo",
+                "qq"
+              ],
+              "at": "roster"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look where they come from: every part of the school.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "panBox",
+                "smpL"
+              ],
+              "at": "Look"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "qa",
+                "qb",
+                "qc",
+                "qd",
+                "qe",
+                "qf",
+                "qg",
+                "qh",
+                "qi",
+                "qj",
+                "qk",
+                "ql",
+                "qm",
+                "qn",
+                "qo",
+                "qp",
+                "qq",
+                "qr",
+                "qs",
+                "qt"
+              ],
+              "at": "every"
+            },
+            {
+              "do": "show",
+              "target": "rings",
+              "at": "Look"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Their answers are still hidden. Will these twenty answer the way the club did?",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "panBox",
+              "at": "Will"
+            },
+            {
+              "do": "hide",
+              "target": "rings",
+              "at": "Their"
+            },
+            {
+              "do": "move",
+              "at": "Their",
+              "points": {
+                "qa1": {
+                  "cell": [
+                    "pan",
+                    1
+                  ]
+                },
+                "qb1": {
+                  "cell": [
+                    "pan",
+                    2
+                  ]
+                },
+                "qc1": {
+                  "cell": [
+                    "pan",
+                    3
+                  ]
+                },
+                "qd1": {
+                  "cell": [
+                    "pan",
+                    4
+                  ]
+                },
+                "qe1": {
+                  "cell": [
+                    "pan",
+                    5
+                  ]
+                },
+                "qf1": {
+                  "cell": [
+                    "pan",
+                    6
+                  ]
+                },
+                "qg1": {
+                  "cell": [
+                    "pan",
+                    7
+                  ]
+                },
+                "qh1": {
+                  "cell": [
+                    "pan",
+                    8
+                  ]
+                },
+                "qi1": {
+                  "cell": [
+                    "pan",
+                    9
+                  ]
+                },
+                "qj1": {
+                  "cell": [
+                    "pan",
+                    10
+                  ]
+                },
+                "qk1": {
+                  "cell": [
+                    "pan",
+                    11
+                  ]
+                },
+                "ql1": {
+                  "cell": [
+                    "pan",
+                    12
+                  ]
+                },
+                "qm1": {
+                  "cell": [
+                    "pan",
+                    13
+                  ]
+                },
+                "qn1": {
+                  "cell": [
+                    "pan",
+                    14
+                  ]
+                },
+                "qo1": {
+                  "cell": [
+                    "pan",
+                    15
+                  ]
+                },
+                "qp1": {
+                  "cell": [
+                    "pan",
+                    16
+                  ]
+                },
+                "qq1": {
+                  "cell": [
+                    "pan",
+                    17
+                  ]
+                },
+                "qr1": {
+                  "cell": [
+                    "pan",
+                    18
+                  ]
+                },
+                "qs1": {
+                  "cell": [
+                    "pan",
+                    19
+                  ]
+                },
+                "qt1": {
+                  "cell": [
+                    "pan",
+                    20
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now we ask. Eleven say yes. Nine say no.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "qa",
+                "qb",
+                "qc",
+                "qd",
+                "qe",
+                "qf",
+                "qg",
+                "qh",
+                "qi",
+                "qj",
+                "qk",
+                "ql",
+                "qm",
+                "qn",
+                "qo",
+                "qp",
+                "qq",
+                "qr",
+                "qs",
+                "qt"
+              ],
+              "at": "Eleven"
+            },
+            {
+              "do": "show",
+              "target": "ry",
+              "at": "Eleven"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{11}{20}",
+              "note": "\\text{said yes}",
+              "at": "Eleven"
+            },
+            {
+              "do": "show",
+              "target": "rn",
+              "at": "Nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eleven yes answers this time, not eighteen.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "yesRing",
+              "at": "Eleven"
+            },
+            {
+              "do": "highlight",
+              "target": "yesRing",
+              "at": "Eleven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Build its portrait, and expand it exactly the same way: into the school, across the top, and then down.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "yesRing"
+            },
+            {
+              "do": "show",
+              "target": [
+                "g1",
+                "g2",
+                "g3",
+                "g4",
+                "g5",
+                "g6",
+                "g7",
+                "g8",
+                "g9",
+                "g10",
+                "g11",
+                "g12",
+                "g13",
+                "g14",
+                "g15",
+                "g16",
+                "g17",
+                "g18",
+                "g19",
+                "g20"
+              ],
+              "at": "portrait"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "g1",
+                "g2",
+                "g3",
+                "g4",
+                "g5",
+                "g6",
+                "g7",
+                "g8",
+                "g9",
+                "g10",
+                "g11",
+                "g12",
+                "g13",
+                "g14",
+                "g15",
+                "g16",
+                "g17",
+                "g18",
+                "g19",
+                "g20"
+              ],
+              "by": [
+                -23,
+                0
+              ],
+              "at": "into"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "g2",
+                "g6",
+                "g10",
+                "g14",
+                "g18"
+              ],
+              "by": [
+                5,
+                0
+              ],
+              "at": "across"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "g3",
+                "g7",
+                "g11",
+                "g15",
+                "g19"
+              ],
+              "by": [
+                10,
+                0
+              ],
+              "at": "across"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "g4",
+                "g8",
+                "g12",
+                "g16",
+                "g20"
+              ],
+              "by": [
+                15,
+                0
+              ],
+              "at": "across"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "g5",
+                "g6",
+                "g7",
+                "g8"
+              ],
+              "by": [
+                0,
+                -4
+              ],
+              "at": "down"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "g9",
+                "g10",
+                "g11",
+                "g12"
+              ],
+              "by": [
+                0,
+                -8
+              ],
+              "at": "down"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "g13",
+                "g14",
+                "g15",
+                "g16"
+              ],
+              "by": [
+                0,
+                -12
+              ],
+              "at": "down"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "g17",
+                "g18",
+                "g19",
+                "g20"
+              ],
+              "by": [
+                0,
+                -16
+              ],
+              "at": "down"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty copies of eleven yes answers make two hundred twenty, because again each answer stands for twenty students.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "11 \\times 20 = 220",
+              "fresh": true,
+              "at": "Twenty"
+            },
+            {
+              "do": "show",
+              "target": "oneRing",
+              "at": "each"
+            },
+            {
+              "do": "highlight",
+              "target": "oneRing",
+              "at": "each"
+            },
+            {
+              "do": "show",
+              "target": [
+                "estL",
+                "estN"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is eleven twentieths of four hundred.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "oneRing"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{11}{20} \\times 400 = 220",
+              "id": "w220",
+              "at": "eleven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So about two hundred twenty of the four hundred students play an instrument.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{about } 220",
+              "id": "a220",
+              "at": "about"
+            },
+            {
+              "do": "highlight",
+              "target": "estN",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Listen to the word about. Eleven out of twenty is a fact: we counted it.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "estL",
+                "estN"
+              ],
+              "at": "about",
+              "until": "Eleven"
+            },
+            {
+              "do": "show",
+              "target": "yesRing",
+              "at": "Eleven"
+            },
+            {
+              "do": "highlight",
+              "target": "yesRing",
+              "at": "Eleven"
+            },
+            {
+              "do": "text",
+              "text": "11 of 20: counted. About 220: estimated.",
+              "at": "fact"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take the copies away. We still don't know the other students' answers.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "yesRing"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "g1",
+                "g2",
+                "g3",
+                "g4",
+                "g5",
+                "g6",
+                "g7",
+                "g8",
+                "g9",
+                "g10",
+                "g11",
+                "g12",
+                "g13",
+                "g14",
+                "g15",
+                "g16",
+                "g17",
+                "g18",
+                "g19",
+                "g20"
+              ],
+              "at": "Take"
+            },
+            {
+              "do": "highlight",
+              "target": "blk",
+              "at": "other"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But this time every student had the same chance to be asked.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "This time, every student had the same chance to be asked.",
+              "at": "But"
+            },
+            {
+              "do": "highlight",
+              "target": "blk",
+              "at": "every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No group is favored, so club members and everyone else tend to turn up in about the same shares as in the whole school.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "No group is favored: each group tends to turn up in about its share.",
+              "at": "favored"
+            },
+            {
+              "do": "highlight",
+              "target": "panBox",
+              "at": "turn",
+              "until": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": "blk",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is why a random sample tends to be representative.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "So a random sample tends to be representative.",
+              "at": "why"
+            },
+            {
+              "do": "highlight",
+              "target": "panBox",
+              "at": "representative"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2,
+          -10.6,
+          22,
+          11.4
+        ],
+        "points": {
+          "CB": [
+            0,
+            8.4
+          ],
+          "RB": [
+            0,
+            -2.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "cbar",
+            "bar": "CB",
+            "w": 20,
+            "h": 2.2,
+            "whole": 400,
+            "title": "\\text{Music club sample}",
+            "unit": "Students",
+            "divisions": 2,
+            "ink": "gold",
+            "start": true,
+            "marks": [
+              {
+                "id": "c",
+                "value": 0.9,
+                "bottom": "360"
+              }
+            ]
+          },
+          {
+            "id": "rbar",
+            "bar": "RB",
+            "w": 20,
+            "h": 2.2,
+            "whole": 400,
+            "title": "\\text{Random sample}",
+            "unit": "Students",
+            "divisions": 2,
+            "ink": "gold",
+            "start": true,
+            "marks": [
+              {
+                "id": "r",
+                "value": 0.55,
+                "bottom": "220"
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to the question, with both estimates. Each bar is all four hundred students, cut in half.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Does almost everyone at the school play an instrument?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cbar.amounts",
+                "rbar.amounts"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cbar.whole",
+                "rbar.whole"
+              ],
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The music club sample says three hundred sixty: nine out of every ten. Almost everyone.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "shade",
+              "target": "cbar",
+              "to": 0.9,
+              "at": "three",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "cbar.mark.c.amount",
+              "at": "sixty"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{club: }\\tfrac{18}{20}\\times 400 = 360",
+              "id": "c360",
+              "fresh": true,
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The random sample says about two hundred twenty: just past the half.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "shade",
+              "target": "rbar",
+              "to": 0.55,
+              "at": "two",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "rbar.mark.r.amount",
+              "at": "twenty"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{random: }\\tfrac{11}{20}\\times 400 = 220",
+              "id": "r220",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "rbar.part",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only the random sample gave every student the same chance. So the answer is about two hundred twenty of four hundred: a little over half, not almost everyone.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rbar.part",
+              "at": "Only"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{about } 220 \\text{ of } 400",
+              "id": "ans",
+              "at": "about"
+            },
+            {
+              "do": "text",
+              "text": "A little over half: not almost everyone.",
+              "id": "half",
+              "at": "little"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Who we ask decides what the calculation can tell us.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "cbar.part",
+                "rbar.part"
+              ],
+              "at": "Who"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -2.4,
+          20.8,
+          22.4
+        ],
+        "points": {
+          "S": [
+            0,
+            20
+          ],
+          "CB1": [
+            0,
+            17
+          ],
+          "CB2": [
+            20,
+            17
+          ],
+          "CB3": [
+            20,
+            20
+          ],
+          "CB4": [
+            0,
+            20
+          ],
+          "X1": [
+            0,
+            0
+          ],
+          "X2": [
+            20,
+            0
+          ],
+          "X3": [
+            20,
+            17
+          ],
+          "X4": [
+            0,
+            17
+          ],
+          "R1": [
+            0,
+            0
+          ],
+          "R2": [
+            20,
+            0
+          ],
+          "R3": [
+            20,
+            20
+          ],
+          "R4": [
+            0,
+            20
+          ],
+          "clubP": [
+            10,
+            21.1
+          ],
+          "popP": [
+            10,
+            -1.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "seats",
+            "grid": [
+              20,
+              20
+            ],
+            "at": "S"
+          },
+          {
+            "id": "blk",
+            "grid": [
+              4,
+              5
+            ],
+            "at": "S",
+            "size": [
+              5,
+              4
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "ma",
+            "counters": "seats",
+            "n": 100,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "mb",
+            "counters": "seats",
+            "n": 100,
+            "from": 101,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "mc",
+            "counters": "seats",
+            "n": 100,
+            "from": 201,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "md",
+            "counters": "seats",
+            "n": 100,
+            "from": 301,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "va",
+            "counters": "seats",
+            "n": 1,
+            "from": 15,
+            "ink": "violet"
+          },
+          {
+            "id": "vb",
+            "counters": "seats",
+            "n": 1,
+            "from": 48,
+            "ink": "violet"
+          },
+          {
+            "id": "vc",
+            "counters": "seats",
+            "n": 1,
+            "from": 90,
+            "ink": "violet"
+          },
+          {
+            "id": "vd",
+            "counters": "seats",
+            "n": 1,
+            "from": 127,
+            "ink": "violet"
+          },
+          {
+            "id": "ve",
+            "counters": "seats",
+            "n": 1,
+            "from": 150,
+            "ink": "violet"
+          },
+          {
+            "id": "vf",
+            "counters": "seats",
+            "n": 1,
+            "from": 199,
+            "ink": "violet"
+          },
+          {
+            "id": "vg",
+            "counters": "seats",
+            "n": 1,
+            "from": 233,
+            "ink": "violet"
+          },
+          {
+            "id": "vh",
+            "counters": "seats",
+            "n": 1,
+            "from": 270,
+            "ink": "violet"
+          },
+          {
+            "id": "vi",
+            "counters": "seats",
+            "n": 1,
+            "from": 309,
+            "ink": "violet"
+          },
+          {
+            "id": "vj",
+            "counters": "seats",
+            "n": 1,
+            "from": 331,
+            "ink": "violet"
+          },
+          {
+            "id": "vk",
+            "counters": "seats",
+            "n": 1,
+            "from": 366,
+            "ink": "violet"
+          },
+          {
+            "id": "vl",
+            "counters": "seats",
+            "n": 1,
+            "from": 389,
+            "ink": "violet"
+          },
+          {
+            "id": "fr",
+            "counters": "seats",
+            "n": 6,
+            "from": 205,
+            "ink": "violet"
+          },
+          {
+            "id": "rc",
+            "poly": [
+              "CB1",
+              "CB2",
+              "CB3",
+              "CB4"
+            ],
+            "fill": "violet-fill",
+            "sheer": true,
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "rx",
+            "poly": [
+              "X1",
+              "X2",
+              "X3",
+              "X4"
+            ],
+            "fill": "paper",
+            "sheer": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "rr",
+            "poly": [
+              "R1",
+              "R2",
+              "R3",
+              "R4"
+            ],
+            "fill": "accent-fill",
+            "sheer": true,
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "rcL",
+            "label": "\\text{music club: the only ones who can be chosen}",
+            "at": "clubP",
+            "dir": "c",
+            "ink": "violet",
+            "size": "m"
+          },
+          {
+            "id": "rxL",
+            "label": "\\text{340 students who can never be chosen}",
+            "at": "popP",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "rrL",
+            "label": "\\text{every name in the hat: the same chance}",
+            "at": "popP",
+            "dir": "c",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "vL",
+            "label": "\\text{students who chose to reply online}",
+            "at": "popP",
+            "dir": "c",
+            "ink": "violet",
+            "size": "m"
+          },
+          {
+            "id": "frL",
+            "label": "\\text{one group of friends}",
+            "at": "popP",
+            "dir": "c",
+            "ink": "violet",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Could we fix the club sample by asking more club members, even all sixty?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Who could be chosen?"
+            },
+            {
+              "do": "text",
+              "text": "Music club: only members can be chosen",
+              "id": "m1"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rc",
+                "rcL"
+              ],
+              "at": "club"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No. More club answers are still club answers.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rc",
+              "at": "still"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other three hundred forty students can never be chosen. A bigger sample from the club cannot repair that.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "rx",
+                "rxL"
+              ],
+              "at": "other"
+            },
+            {
+              "do": "highlight",
+              "target": "rx",
+              "at": "never"
+            },
+            {
+              "do": "highlight",
+              "target": "rc",
+              "at": "bigger"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Other easy ways have the same problem. An online music survey hears mostly from students who care about music, because they choose to reply.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "rc",
+                "rcL",
+                "rx",
+                "rxL"
+              ],
+              "at": "Other"
+            },
+            {
+              "do": "text",
+              "text": "Online survey: only those who reply",
+              "id": "m2",
+              "at": "online"
+            },
+            {
+              "do": "show",
+              "target": [
+                "va",
+                "vb",
+                "vc",
+                "vd",
+                "ve",
+                "vf",
+                "vg",
+                "vh",
+                "vi",
+                "vj",
+                "vk",
+                "vl",
+                "vL"
+              ],
+              "at": "reply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Asking your friends hears only from your friends, and friends often share hobbies.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "va",
+                "vb",
+                "vc",
+                "vd",
+                "ve",
+                "vf",
+                "vg",
+                "vh",
+                "vi",
+                "vj",
+                "vk",
+                "vl",
+                "vL"
+              ],
+              "at": "Asking"
+            },
+            {
+              "do": "text",
+              "text": "Friends: only your friends",
+              "id": "m3",
+              "at": "friends"
+            },
+            {
+              "do": "show",
+              "target": [
+                "fr",
+                "frL"
+              ],
+              "at": "friends"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A complete roster, shuffled, is different.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "fr",
+                "frL"
+              ],
+              "at": "complete"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rr",
+                "rrL"
+              ],
+              "at": "complete"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every name is in the hat, the hat holds the whole school, and every name has the same chance.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Full roster: every name in the hat, the same chance",
+              "id": "m5",
+              "at": "Every"
+            },
+            {
+              "do": "highlight",
+              "target": "rr",
+              "at": "whole",
+              "until": "every",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "rrL",
+              "at": "same"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2,
+          -9.2,
+          22,
+          10.6
+        ],
+        "points": {
+          "SB": [
+            0,
+            8.4
+          ],
+          "PB": [
+            0,
+            -1.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "sb",
+            "bar": "SB",
+            "w": 20,
+            "h": 1.6,
+            "whole": 50,
+            "title": "\\text{Random sample: 50 bulbs}",
+            "unit": "Bulbs",
+            "divisions": 50,
+            "ink": "blue",
+            "start": true,
+            "marks": [
+              {
+                "id": "two",
+                "value": 0.04,
+                "bottom": "2"
+              }
+            ]
+          },
+          {
+            "id": "pb",
+            "bar": "PB",
+            "w": 20,
+            "h": 1.6,
+            "whole": 2500,
+            "title": "\\text{All 2{,}500 bulbs made today}",
+            "unit": "Bulbs",
+            "divisions": 50,
+            "ink": "blue",
+            "start": true,
+            "marks": [
+              {
+                "id": "hund",
+                "value": 0.04,
+                "bottom": "100"
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The same idea works for objects, not just people.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A random sample of 50 of the 2,500 bulbs made today has 2 defective bulbs. About how many of all 2,500 bulbs are defective?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sb.amounts",
+                "pb.amounts"
+              ],
+              "at": "objects"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A random sample of fifty of the two thousand five hundred bulbs made today has two defective bulbs. About how many of all two thousand five hundred bulbs are defective?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sb.whole",
+              "at": "fifty",
+              "until": "thousand"
+            },
+            {
+              "do": "highlight",
+              "target": "pb.whole",
+              "at": "thousand",
+              "until": "has"
+            },
+            {
+              "do": "highlight",
+              "target": "sb.whole",
+              "at": "defective",
+              "until": "About"
+            },
+            {
+              "do": "highlight",
+              "target": "pb.whole",
+              "at": "all"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "All the bulbs made today are the population. The fifty we test, chosen at random from all of them, are the sample.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "pb.whole",
+                "pb.title"
+              ],
+              "at": "bulbs",
+              "until": "The",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "Population: all 2,500 bulbs. Sample: the 50 tested.",
+              "at": "population"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sb.whole",
+                "sb.title"
+              ],
+              "at": "fifty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two are defective.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "shade",
+              "target": "sb",
+              "to": 0.04,
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "sb.mark.two",
+              "at": "Two"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{2}{50}",
+              "at": "Two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A random sample tends to look like the population, so we expect about the same fraction of all the bulbs to be defective.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "pb.title",
+              "at": "look",
+              "until": "so"
+            },
+            {
+              "do": "shade",
+              "target": "pb",
+              "to": 0.04,
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each tested bulb stands for fifty bulbs, because two thousand five hundred divided by fifty is fifty.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": "sb.unit",
+              "at": "Each"
+            },
+            {
+              "do": "hide",
+              "target": "sb.unit",
+              "at": "because"
+            },
+            {
+              "do": "write",
+              "tex": "2500 \\div 50 = 50",
+              "at": "because"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the two defective bulbs stand for two times fifty, which is one hundred. That is two fiftieths of two thousand five hundred: about one hundred defective bulbs.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sb.part",
+              "at": "defective",
+              "until": "That"
+            },
+            {
+              "do": "write",
+              "tex": "2 \\times 50 = 100",
+              "fresh": true,
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{2}{50} \\times 2500 = 100",
+              "fresh": true,
+              "at": "fiftieths"
+            },
+            {
+              "do": "show",
+              "target": "pb.mark.hund",
+              "at": "about"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{about } 100",
+              "id": "a100",
+              "at": "about"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          6.2,
+          -5.4,
+          17.8,
+          5.9
+        ],
+        "points": {
+          "s1": [
+            11,
+            0.8
+          ],
+          "s2": [
+            11,
+            1.6
+          ],
+          "s3": [
+            14,
+            0.8
+          ],
+          "s4": [
+            10,
+            0.8
+          ],
+          "s5": [
+            15,
+            0.8
+          ],
+          "s6": [
+            9,
+            0.8
+          ],
+          "s7": [
+            15,
+            1.6
+          ],
+          "s8": [
+            11,
+            2.4
+          ],
+          "s9": [
+            9,
+            1.6
+          ],
+          "s10": [
+            9,
+            2.4
+          ],
+          "K": [
+            9.75,
+            5
+          ],
+          "K1": [
+            9.75,
+            5
+          ],
+          "K2": [
+            12.25,
+            5
+          ],
+          "K3": [
+            12.25,
+            3
+          ],
+          "K4": [
+            9.75,
+            3
+          ],
+          "cardP": [
+            11,
+            5.45
+          ],
+          "CY1": [
+            9.81,
+            4.94
+          ],
+          "CY2": [
+            12.19,
+            4.94
+          ],
+          "CY3": [
+            12.19,
+            4.06
+          ],
+          "CY4": [
+            10.19,
+            4.06
+          ],
+          "CY5": [
+            10.19,
+            3.56
+          ],
+          "CY6": [
+            9.81,
+            3.56
+          ],
+          "M0": [
+            11.4,
+            0
+          ],
+          "M1": [
+            11.4,
+            4.2
+          ],
+          "MLp": [
+            11.6,
+            3.3
+          ],
+          "AT": [
+            12,
+            -1.3
+          ],
+          "E0": [
+            6.7,
+            -2.3
+          ],
+          "E1": [
+            17.3,
+            -2.3
+          ],
+          "E9": [
+            9,
+            -2.3
+          ],
+          "EM": [
+            11.4,
+            -2.3
+          ],
+          "E15": [
+            15,
+            -2.3
+          ],
+          "ET": [
+            12,
+            -4.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              7,
+              17
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axT",
+            "label": "\\text{yes answers in a sample of 20}",
+            "at": "AT",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "cardg",
+            "grid": [
+              5,
+              4
+            ],
+            "at": "K",
+            "size": 0.5
+          },
+          {
+            "id": "cbox",
+            "poly": [
+              "K1",
+              "K2",
+              "K3",
+              "K4"
+            ],
+            "fill": "paper",
+            "ink": "accent",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "cy",
+            "counters": "cardg",
+            "n": 11,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "cn",
+            "counters": "cardg",
+            "n": 9,
+            "from": 12,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "yesRing",
+            "poly": [
+              "CY1",
+              "CY2",
+              "CY3",
+              "CY4",
+              "CY5",
+              "CY6"
+            ],
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "cardL",
+            "label": "\\text{sample 1: 11 of 20}",
+            "at": "cardP",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "s1",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d2",
+            "dot": "s2",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d3",
+            "dot": "s3",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d4",
+            "dot": "s4",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d5",
+            "dot": "s5",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d6",
+            "dot": "s6",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d7",
+            "dot": "s7",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d8",
+            "dot": "s8",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d9",
+            "dot": "s9",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d10",
+            "dot": "s10",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "mline",
+            "seg": [
+              "M0",
+              "M1"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "mL",
+            "label": "\\text{mean } 11.4",
+            "at": "MLp",
+            "dir": "e",
+            "ink": "gold",
+            "size": "m"
+          },
+          {
+            "id": "eline",
+            "seg": [
+              "E0",
+              "E1"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "e9",
+            "dot": "E9",
+            "ink": "ink",
+            "r": 7
+          },
+          {
+            "id": "e9L",
+            "label": "180",
+            "at": "E9",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "eM",
+            "dot": "EM",
+            "ink": "gold",
+            "r": 7
+          },
+          {
+            "id": "eML",
+            "label": "228",
+            "at": "EM",
+            "dir": "s",
+            "ink": "gold",
+            "size": "m"
+          },
+          {
+            "id": "e15",
+            "dot": "E15",
+            "ink": "ink",
+            "r": 7
+          },
+          {
+            "id": "e15L",
+            "label": "300",
+            "at": "E15",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "eT",
+            "label": "\\text{estimate for the school, in students}",
+            "at": "ET",
+            "dir": "c",
+            "size": "s"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One random sample gave eleven yes answers.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Ten random samples of 20 students"
+            },
+            {
+              "do": "text",
+              "text": "Sample 1: 11 of 20 said yes."
+            },
+            {
+              "do": "show",
+              "target": "yesRing",
+              "at": "eleven"
+            },
+            {
+              "do": "highlight",
+              "target": "yesRing",
+              "at": "eleven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "If we drew again, would we get eleven again?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "yesRing"
+            },
+            {
+              "do": "highlight",
+              "target": "cardL",
+              "at": "again"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put every name back in the hat, shuffle, and draw twenty new names.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "text",
+              "text": "Put every name back before each draw.",
+              "at": "back"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Do this ten times. The same student can turn up in more than one sample.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "text",
+              "text": "A student may be in several samples.",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each whole sample becomes one dot, placed above its number of yes answers.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cbox",
+              "at": "whole",
+              "until": "placed"
+            },
+            {
+              "do": "highlight",
+              "target": "axT",
+              "at": "number"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Our first sample had eleven yes answers, so it folds into one dot above eleven.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "cardL",
+              "at": "folds"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "cy",
+                "cn",
+                "cbox"
+              ],
+              "by": [
+                0,
+                -3.2
+              ],
+              "at": "folds"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "cy",
+                "cn",
+                "cbox"
+              ],
+              "at": "above"
+            },
+            {
+              "do": "show",
+              "target": "d1",
+              "at": "eleven",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other nine samples gave eleven, fourteen, ten, fifteen, nine, fifteen, eleven, nine, and nine.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "d2",
+              "at": "eleven"
+            },
+            {
+              "do": "show",
+              "target": "d3",
+              "at": "fourteen"
+            },
+            {
+              "do": "show",
+              "target": "d4",
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "d5",
+              "at": "fifteen"
+            },
+            {
+              "do": "show",
+              "target": "d6",
+              "at": "nine",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "d7",
+              "at": "fifteen",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "d8",
+              "at": "eleven",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "d9",
+              "at": "nine",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": "d10",
+              "at": "nine",
+              "nth": 4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Careful: each dot is a whole sample of twenty students, not one student.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "d7",
+                "d8",
+                "d9",
+                "d10"
+              ],
+              "at": "dot"
+            },
+            {
+              "do": "watch",
+              "text": "Each dot is one whole sample, not one student.",
+              "at": "dot"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Random samples of the same size vary. That is ordinary sampling variation, not bias.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d5",
+                "d7",
+                "d6",
+                "d9",
+                "d10"
+              ],
+              "at": "vary"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How far apart are their estimates for the school? Each yes answer stands for twenty students, because four hundred divided by twenty is twenty.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "eline",
+              "at": "estimates"
+            },
+            {
+              "do": "show",
+              "target": "eT",
+              "at": "school"
+            },
+            {
+              "do": "clear",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "400 \\div 20 = 20",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The lowest count, nine, gives an estimate of one hundred eighty students.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d6",
+                "d9",
+                "d10"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": [
+                "e9",
+                "e9L"
+              ],
+              "at": "eighty"
+            },
+            {
+              "do": "write",
+              "tex": "9 \\times 20 = 180",
+              "at": "estimate"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The highest count, fifteen, gives three hundred students.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d5",
+                "d7"
+              ],
+              "at": "fifteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "e15",
+                "e15L"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "15 \\times 20 = 300",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In our ten samples, the estimates ran from one hundred eighty to three hundred students. Another sample could land even outside that.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "e9",
+                "e9L",
+                "e15",
+                "e15L",
+                "eline"
+              ],
+              "at": "ran",
+              "until": "Another"
+            },
+            {
+              "do": "text",
+              "text": "Our ten samples: 180 to 300 students.",
+              "at": "ran"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e9",
+                "e15"
+              ],
+              "at": "outside"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To combine the ten samples, find the mean: add up the counts, then divide by how many samples there are.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Mean: add them all up, then divide by how many."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "d7",
+                "d8",
+                "d9",
+                "d10"
+              ],
+              "at": "add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add the stacks. Three nines and a ten make thirty seven. Three elevens and a fourteen make forty seven. Two fifteens make thirty.",
+          "pause": 1.52,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d6",
+                "d9",
+                "d10",
+                "d4"
+              ],
+              "at": "nines",
+              "until": "Three",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "9+9+9+10 = 37",
+              "at": "thirty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2",
+                "d8",
+                "d3"
+              ],
+              "at": "elevens",
+              "until": "Two"
+            },
+            {
+              "do": "write",
+              "tex": "11+11+11+14 = 47",
+              "at": "forty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d5",
+                "d7"
+              ],
+              "at": "fifteens"
+            },
+            {
+              "do": "write",
+              "tex": "15+15 = 30",
+              "at": "thirty",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Together, one hundred fourteen. One hundred fourteen divided by ten is eleven point four.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "37 + 47 + 30 = 114",
+              "fresh": true,
+              "at": "Together"
+            },
+            {
+              "do": "write",
+              "tex": "114 \\div 10 = 11.4",
+              "at": "divided"
+            },
+            {
+              "do": "draw",
+              "target": "mline",
+              "at": "point"
+            },
+            {
+              "do": "show",
+              "target": "mL",
+              "at": "point"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No sample can have eleven point four yes answers, but a mean can land between whole numbers.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "mL",
+              "at": "mean"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eleven point four out of twenty, times four hundred, is two hundred twenty eight.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{11.4}{20} \\times 400 = 228",
+              "fresh": true,
+              "at": "Eleven"
+            },
+            {
+              "do": "show",
+              "target": [
+                "eM",
+                "eML"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "About two hundred twenty eight students play: again a little over half.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{about } 228",
+              "id": "a228",
+              "at": "About"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "eM",
+                "eML"
+              ],
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The mean of many random samples usually moves around less than a single sample does.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "text",
+              "text": "A mean of many samples usually varies less than one sample.",
+              "at": "mean"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mline",
+                "mL"
+              ],
+              "at": "mean",
+              "until": "single"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d5",
+                "d6",
+                "d7",
+                "d9",
+                "d10"
+              ],
+              "at": "single"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But averaging cannot fix a biased way of choosing. Ten samples from the music club would still describe only the music club.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "It cannot fix bias.",
+              "at": "cannot"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "d7",
+                "d8",
+                "d9",
+                "d10"
+              ],
+              "at": "Ten"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          126,
+          -6,
+          214,
+          33
+        ],
+        "points": {
+          "AP": [
+            148,
+            32.5
+          ],
+          "w1": [
+            140,
+            3
+          ],
+          "w2": [
+            160,
+            3
+          ],
+          "w3": [
+            150,
+            3
+          ],
+          "w4": [
+            170,
+            3
+          ],
+          "w5": [
+            180,
+            3
+          ],
+          "M0": [
+            160,
+            0
+          ],
+          "M1": [
+            160,
+            7
+          ],
+          "N0": [
+            190,
+            0
+          ],
+          "N1": [
+            190,
+            7
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "step": 5,
+            "every": 10,
+            "xrange": [
+              130,
+              210
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "ap",
+            "things": "apple",
+            "n": 5,
+            "at": "AP",
+            "size": 7
+          },
+          {
+            "id": "big",
+            "things": "apple",
+            "n": 5,
+            "at": "AP",
+            "size": 10
+          },
+          {
+            "id": "w1d",
+            "dot": "w1",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "w2d",
+            "dot": "w2",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "w3d",
+            "dot": "w3",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "w4d",
+            "dot": "w4",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "w5d",
+            "dot": "w5",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "mline",
+            "seg": [
+              "M0",
+              "M1"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "mL",
+            "label": "\\text{mean } 160",
+            "at": "M1",
+            "dir": "nw",
+            "far": 0.6,
+            "ink": "gold",
+            "size": "m"
+          },
+          {
+            "id": "nline",
+            "seg": [
+              "N0",
+              "N1"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "nL",
+            "label": "\\text{biggest only: } 190",
+            "at": "N1",
+            "dir": "n",
+            "far": 0.6,
+            "ink": "warm",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Sometimes the unknown is an average, not a count.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Estimate the mean apple weight in the orchard"
+            },
+            {
+              "do": "text",
+              "text": "Unknown: the mean weight, in grams."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A farmer picks five apples at random from trees across the whole orchard.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "arrive",
+              "target": "ap",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The apples weigh one hundred forty, one hundred sixty, one hundred fifty, one hundred seventy, and one hundred eighty grams.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "140,\\,160,\\,150,\\,170,\\,180",
+              "at": "weigh"
+            },
+            {
+              "do": "show",
+              "target": "w1d",
+              "at": "forty"
+            },
+            {
+              "do": "show",
+              "target": "w2d",
+              "at": "sixty"
+            },
+            {
+              "do": "show",
+              "target": "w3d",
+              "at": "fifty"
+            },
+            {
+              "do": "show",
+              "target": "w4d",
+              "at": "seventy"
+            },
+            {
+              "do": "show",
+              "target": "w5d",
+              "at": "eighty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add them: the first three make four hundred fifty, and all five make eight hundred grams.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "140+160+150 = 450",
+              "at": "fifty"
+            },
+            {
+              "do": "write",
+              "tex": "450+170+180 = 800",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide by five apples: one hundred sixty grams.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "800 \\div 5 = 160",
+              "at": "Divide"
+            },
+            {
+              "do": "draw",
+              "target": "mline",
+              "at": "sixty"
+            },
+            {
+              "do": "show",
+              "target": "mL",
+              "at": "sixty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So we estimate the mean weight of all the orchard's apples is about one hundred sixty grams.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "mline",
+              "at": "estimate"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{about } 160 \\text{ g}",
+              "id": "a160",
+              "at": "about"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But suppose she weighed only the biggest apples she could find.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Biggest apples only:"
+            },
+            {
+              "do": "hide",
+              "target": "ap",
+              "at": "biggest"
+            },
+            {
+              "do": "arrive",
+              "target": "big",
+              "at": "biggest"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These apples weigh one hundred eighty, one hundred eighty five, one hundred ninety, one hundred ninety five, and two hundred grams.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "180,\\,185,\\,190,\\,195,\\,200",
+              "at": "weigh"
+            },
+            {
+              "do": "move",
+              "points": {
+                "w4": [
+                  180,
+                  3
+                ]
+              },
+              "at": "eighty"
+            },
+            {
+              "do": "move",
+              "points": {
+                "w1": [
+                  185,
+                  3
+                ]
+              },
+              "at": "five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "w3": [
+                  190,
+                  3
+                ]
+              },
+              "at": "ninety"
+            },
+            {
+              "do": "move",
+              "points": {
+                "w2": [
+                  195,
+                  3
+                ]
+              },
+              "at": "five",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "w5": [
+                  200,
+                  3
+                ]
+              },
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first three make five hundred fifty five, and all five make nine hundred fifty grams. Divide by five: one hundred ninety grams. Too high.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "180+185+190 = 555",
+              "fresh": true,
+              "at": "fifty"
+            },
+            {
+              "do": "write",
+              "tex": "555+195+200 = 950",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "950 \\div 5 = 190",
+              "at": "Divide"
+            },
+            {
+              "do": "draw",
+              "target": "nline",
+              "at": "ninety"
+            },
+            {
+              "do": "show",
+              "target": "nL",
+              "at": "ninety"
+            },
+            {
+              "do": "text",
+              "text": "Biased: the mean is pushed up to 190 g.",
+              "at": "Too"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Choose from the whole group you want to understand: every name in the hat.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "overview",
+              "of": "ans"
+            },
+            {
+              "do": "recap",
+              "text": "Choose from everyone: every name in the hat.",
+              "marks": [
+                "r220"
+              ],
+              "at": "every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Use a random sample to estimate: the same fraction, of the whole population.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "recap",
+              "text": "Random sample: estimate the same fraction of the population.",
+              "marks": [
+                "r220"
+              ],
+              "at": "estimate"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Asking only the music club stays biased, however many you ask.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "recap",
+              "text": "More answers never fix a biased choice.",
+              "marks": [
+                "c360"
+              ],
+              "at": "biased"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Does almost everyone play? A random sample says: a little over half.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "recap",
+              "text": "Random sample: about 220 of 400.",
+              "marks": [
+                "ans",
+                "half"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

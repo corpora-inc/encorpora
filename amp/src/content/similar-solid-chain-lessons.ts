@@ -95,7 +95,5 @@ export const similarSolidChainFacetMappings: FacetMapping[] = [
     templateId: "similar-solid-scale-chain",
     facetId: "dilation-properties.lengths-centers-invariants",
     extent: "partial",
-    rationale:
-      "Numeric entry for two similar rectangular prisms with whole-number scale ratios 2:3, 3:4, 2:5, 3:5, 4:5 and 3:7, from surface areas to the other volume or the total volume, and from volumes to the other surface area. Does not assess non-integer volumes, non-prism solids, deriving similarity, or radical length scales.",
   },
 ];

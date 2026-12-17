@@ -34,5 +34,4 @@ export const factsFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: facetId!,
   extent: "partial",
-  rationale: `${scope} Untimed numeric answers show accuracy, not fluency or recall over time; oral strategies and learner-made models require separate assessment.`,
 }));

@@ -1,6 +1,8 @@
 import { createHash, createHmac, randomUUID } from "node:crypto";
+import { recordCheckin } from "../learning/checkins.js";
 import type { Pool, PoolClient } from "pg";
 import { SchoolError } from "./contracts.js";
+import { levelAndRange } from "../learning/level-check.js";
 import { levels, perDay } from "./evidence.js";
 import { recordEvent } from "./events.js";
 import { csvCell } from "./exports.js";
@@ -210,6 +212,7 @@ const shift = (iso: string, days: number) =>
 export async function parentView(
   pool: Pool,
   token: string,
+  log: Parameters<typeof recordCheckin>[1],
 ): Promise<ParentView> {
   if (!SHARE_TOKEN.test(token)) throw ended();
   const person = (
@@ -291,17 +294,19 @@ export async function parentView(
   const course = contexts
     .map((context) => courseBand(context.courseBands))
     .find(Boolean);
+  // Holding the school's parent link: a parent reading the record.
+  await recordCheckin(pool, log, person.learnerId, "parent", "view");
   return {
     student: { name: person.name, first: person.first },
     schoolName: school.name,
     classes: contexts.map((context) => context.name),
     level: level
       ? {
-          overall: { level: level.overall.level, sd: level.overall.sd },
+          overall: levelAndRange(level.overall),
           strands: Object.fromEntries(
-            Object.entries(level.strands).map(([id, { level: at, sd }]) => [
+            Object.entries(level.strands).map(([id, estimate]) => [
               id,
-              { level: at, sd },
+              levelAndRange(estimate),
             ]),
           ),
         }

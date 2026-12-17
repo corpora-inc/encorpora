@@ -1,11 +1,30 @@
+import { isStudyAccessEnd } from "../access-grants/contracts.js";
 import {
   purchaseMeasurementView,
   revokeAdvertisingPermission,
 } from "../advertising/permission.js";
-import { refreshAdultAccess } from "../account/adult-access.js";
-import { ensureFamilyClass, practiceHere } from "./family-class.js";
+import { accessGrantsFor, grantInForce } from "../account/adult-access.js";
+import { profilesCovered } from "../account/practice-profiles.js";
+import {
+  ensureFamilyClass,
+  practiceHere,
+  syncFamilyGrade,
+} from "./family-class.js";
 import { cancelPendingConsent } from "../parent-consent/lifecycle.js";
-import { learningConsentActive } from "../server/account-access.js";
+import {
+  learningConsentActive,
+  namingConsentActive,
+} from "../server/account-access.js";
+import { freeAllowance } from "../learning/free-allowance.js";
+import { adultStartOrDefault } from "../learning/starting-point.js";
+import {
+  goesByNumber,
+  numberedName,
+  PARENT_ENTRY,
+} from "../learning/nickname.js";
+import { allocateLabel } from "../server/learner-label.js";
+import { pastCoppaAge } from "../privacy/coppa-age.js";
+import { removableChildren } from "./setup-child.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import {
@@ -49,6 +68,22 @@ export class FamilyRepository {
       client.release();
     }
   }
+  /** A consistent snapshot without mutation locks or write permission. */
+  async read<T>(action: (client: PoolClient) => Promise<T>): Promise<T> {
+    const client = await this.pool.connect();
+    try {
+      await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+      await client.query("SET LOCAL statement_timeout='30s'");
+      const result = await action(client);
+      await client.query("COMMIT");
+      return result;
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
   async audit(
     client: PoolClient,
     accountId: string,
@@ -71,23 +106,7 @@ export class FamilyRepository {
     ).rows[0].relation;
   }
   async summary(accountId: string): Promise<FamilySummary> {
-    return this.transaction(accountId, async (client) => {
-      // Families are classes: children who were here before that get their
-      // family's class on the parent's next visit, under this account lock.
-      await ensureFamilyClass(client, this.pool, accountId, {
-        converting: true,
-      });
-      // The adult's own learner keeps its free access current with what
-      // qualifies it, so every read below sees the refreshed grant. Read
-      // through the row, so a database before 0093 has none.
-      const adult = (
-        await client.query<{ id: string }>(
-          `SELECT l.id FROM amp_learners l WHERE l.account_id=$1 AND l.deleted_at IS NULL
-           AND to_jsonb(l)->'adult'='true'::jsonb`,
-          [accountId],
-        )
-      ).rows[0];
-      if (adult) await refreshAdultAccess(client, accountId, adult.id);
+    return this.read(async (client) => {
       const consent = (
         await client.query(
           "SELECT policy_version,recorded_at,withdrawn_at FROM amp_parent_consents WHERE account_id=$1",
@@ -96,16 +115,26 @@ export class FamilyRepository {
       ).rows[0];
       const learners = (
         await client.query(
-          "SELECT l.id,l.name,l.birth_year,l.sat_math_focus,l.deleted_at,EXISTS(SELECT 1 FROM amp_grants g WHERE g.learner_id=l.id AND g.status='active' AND g.starts_at<=now() AND g.ends_at>now()) AS has_access,COALESCE(to_jsonb(l)->'adult'='true'::jsonb,false) AS adult FROM amp_learners l WHERE l.account_id=$1 ORDER BY l.created_at,l.id",
+          "SELECT l.id,l.name,l.birth_year,l.starting_band,l.sat_math_focus,l.deleted_at,l.name_pending,l.identity_scope,l.label_number,l.free_online_used,l.free_workbooks_used,COALESCE(to_jsonb(l)->'adult'='true'::jsonb,false) AS adult,COALESCE((to_jsonb(l)->>'simulation')::boolean,false) AS simulation FROM amp_learners l WHERE l.account_id=$1 AND NOT (COALESCE((to_jsonb(l)->>'simulation')::boolean,false) AND l.deleted_at IS NOT NULL) ORDER BY l.created_at,l.id",
           [accountId],
         )
       ).rows;
-      const grants = (
-        await client.query(
-          "SELECT g.* FROM amp_grants g JOIN amp_learners l ON l.id=g.learner_id WHERE l.account_id=$1 ORDER BY g.starts_at,g.id",
-          [accountId],
-        )
-      ).rows;
+      const access = await accessGrantsFor(
+        client,
+        learners.map((row) => row.id),
+      );
+      const grants = access.grants;
+      for (const row of learners)
+        row.has_access = grants.some(
+          (g) => g.learner_id === row.id && grantInForce(g, access.now),
+        );
+      if (learners.some((row) => row.simulation)) {
+        const covered = await profilesCovered(client, accountId);
+        for (const row of learners)
+          if (row.simulation) row.has_access = covered;
+      }
+      // Children a setup can still take back out (nothing yet in their name).
+      const removable = await removableChildren(client, accountId);
       const linked = (await this.stripeTable(client))
         ? (
             await client.query(
@@ -133,18 +162,45 @@ export class FamilyRepository {
         client,
         accountId,
         this.development,
+        undefined,
+        false,
       );
+      const permitted = new Set<string>();
+      for (const row of learners) {
+        if (
+          !row.deleted_at &&
+          (row.adult ||
+            effectiveConsent ||
+            pastCoppaAge(row.birth_year) ||
+            (row.name_pending &&
+              (await learningConsentActive(
+                client,
+                accountId,
+                this.development,
+                row.id,
+                false,
+              ))))
+        )
+          permitted.add(row.id);
+      }
       return {
-        purchaseMeasurement: await purchaseMeasurementView(client, accountId),
+        purchaseMeasurement: await purchaseMeasurementView(
+          client,
+          accountId,
+          "google",
+          false,
+        ),
         metaPurchaseMeasurement: await purchaseMeasurementView(
           client,
           accountId,
           "meta",
+          false,
         ),
         openaiPurchaseMeasurement: await purchaseMeasurementView(
           client,
           accountId,
           "openai",
+          false,
         ),
         consent: {
           status: consent
@@ -164,16 +220,32 @@ export class FamilyRepository {
           id: row.id,
           name: row.name,
           birthYear: row.birth_year ?? null,
+          namePending: row.name_pending,
+          ...(goesByNumber(row) ? { defaultName: true as const } : {}),
+          ...(removable.has(row.id) ? { removable: true as const } : {}),
+          freeAllowance: freeAllowance(
+            row.free_online_used,
+            row.free_workbooks_used,
+          ),
+          hasAccess: row.has_access,
+          learningAllowed: permitted.has(row.id),
           satMathFocus: row.sat_math_focus,
           deletedAt: iso(row.deleted_at),
           stripeLinked: linked.includes(row.id),
-          // An adult learns on the account's own terms; a child needs the
-          // account's consent.
+          // An adult, or a learner 13 or older, learns on the account's own
+          // terms; a child under 13 on the restricted basis or consent.
           canPractice:
             !row.deleted_at &&
-            (row.adult || effectiveConsent) &&
-            (this.development || row.has_access),
+            permitted.has(row.id) &&
+            (this.development || row.has_access || row.free_online_used < 100),
           ...(row.adult ? { adult: true as const } : {}),
+          // Where the adult's own practice starts: theirs to correct.
+          ...(row.adult && !row.simulation
+            ? {
+                start: adultStartOrDefault(row.starting_band),
+              }
+            : {}),
+          ...(row.simulation ? { simulation: true as const } : {}),
           access: grants
             .filter((g) => g.learner_id === row.id)
             .map((g) => ({
@@ -181,6 +253,8 @@ export class FamilyRepository {
               status: g.status,
               startsAt: iso(g.starts_at)!,
               endsAt: iso(g.ends_at)!,
+              // No term to show (docs/research-join.md).
+              ...(isStudyAccessEnd(g.ends_at) ? { study: true as const } : {}),
             })),
         })),
         retained: retentionNotice,
@@ -189,7 +263,11 @@ export class FamilyRepository {
   }
   /** "Let Maya practice here": a shared-mode student session for one child,
    * when that child can practice now. */
-  async practiceHere(accountId: string, learnerId: string) {
+  async practiceHere(
+    accountId: string,
+    learnerId: string,
+    startedBy = accountId,
+  ) {
     return this.transaction(accountId, async (client) => {
       const canPractice =
         (await learningConsentActive(
@@ -201,27 +279,135 @@ export class FamilyRepository {
         (this.development ||
           !!(
             await client.query(
-              "SELECT 1 FROM amp_grants WHERE learner_id=$1 AND status='active' AND starts_at<=now() AND ends_at>now()",
-              [learnerId],
+              `SELECT 1 FROM amp_learners l WHERE l.id=$1 AND l.account_id=$2 AND l.deleted_at IS NULL AND NOT l.adult
+               AND (l.free_online_used<100 OR EXISTS(SELECT 1 FROM amp_grants g WHERE g.learner_id=l.id
+                 AND g.status='active' AND g.starts_at<=now() AND g.ends_at>now()))`,
+              [learnerId, accountId],
             )
           ).rowCount);
-      return practiceHere(client, this.pool, accountId, learnerId, canPractice);
+      return practiceHere(
+        client,
+        this.pool,
+        accountId,
+        learnerId,
+        canPractice,
+        startedBy,
+      );
     });
   }
   async rename(
     accountId: string,
     learnerId: string,
-    name: string,
+    /** Absent: back to their number ("Child 2"). */
+    name: string | undefined,
   ): Promise<void> {
     await this.transaction(accountId, async (client) => {
-      // A parent may correct a name after withdrawal without resuming collection.
+      const learner = (
+        await client.query<{
+          name_pending: boolean;
+          adult: boolean;
+          identity_scope: string | null;
+          label_number: number | null;
+        }>(
+          "SELECT name_pending,adult,identity_scope,label_number FROM amp_learners WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL FOR UPDATE",
+          [learnerId, accountId],
+        )
+      ).rows[0];
+      if (!learner) throw new FamilyError(404, "learner_not_found");
+      // The parent names their own child, with or without verified consent
+      // (docs/parent-consent.md#childrens-names); the basis is recorded.
+      // Blank returns a child to their number in the family ("Child 2").
+      let label: { number: number; scope: string; name: string } | null = null;
+      if (name === undefined) {
+        if (learner.adult) throw new FamilyError(400, "name_required");
+        label =
+          learner.label_number !== null &&
+          learner.identity_scope === `family:${accountId}`
+            ? {
+                number: learner.label_number,
+                scope: learner.identity_scope,
+                name: numberedName(
+                  learner.identity_scope,
+                  learner.label_number,
+                ),
+              }
+            : await allocateLabel(client, `family:${accountId}`);
+      }
+      // A name entered with verified consent leaves the restricted basis, as
+      // it always has. A parent may correct a name after withdrawal without
+      // resuming collection.
+      const consented =
+        learner.name_pending &&
+        (await namingConsentActive(
+          client,
+          accountId,
+          this.development,
+          learnerId,
+        ));
       const result = await client.query(
-        "UPDATE amp_learners SET name=$3 WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL RETURNING id",
-        [learnerId, accountId, name],
+        `UPDATE amp_learners SET name=$3,
+           name_pending=name_pending AND NOT $4::boolean,
+           label_number=COALESCE($5,label_number),identity_scope=COALESCE($6,identity_scope),
+           name_basis=$7,name_basis_version=$8,name_basis_at=CASE WHEN $7::text IS NULL THEN NULL ELSE now() END
+         WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL RETURNING id`,
+        [
+          learnerId,
+          accountId,
+          name ?? label!.name,
+          consented && name !== undefined,
+          label?.number ?? null,
+          label?.scope ?? null,
+          name === undefined ? null : PARENT_ENTRY.method,
+          name === undefined ? null : PARENT_ENTRY.version,
+        ],
       );
       if (!result.rowCount) throw new FamilyError(404, "learner_not_found");
-      // The class roster follows by trigger (migration 0098).
+      // Names follow by trigger (0098); maintain the family's year and roster
+      // on this explicit parent write as well.
+      await ensureFamilyClass(client, this.pool, accountId, {
+        converting: true,
+      });
       await this.audit(client, accountId, "learner.renamed", learnerId, 1);
+    });
+  }
+  /**
+   * Corrects a child's birth year (docs/families.md). The year sets where
+   * practice starts (`initialLevel`) and the grade every family class shows
+   * for them, so the roster follows here. Their answers, evidence and
+   * workbooks are untouched: the level is read again from the same answers
+   * with the new start. An adult's own learner has no birth year.
+   */
+  async setBirthYear(
+    accountId: string,
+    learnerId: string,
+    birthYear: number,
+  ): Promise<{ birthYear: number }> {
+    return this.transaction(accountId, async (client) => {
+      const learner = (
+        await client.query<{ adult: boolean; birth_year: number | null }>(
+          "SELECT adult,birth_year FROM amp_learners WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL FOR UPDATE",
+          [learnerId, accountId],
+        )
+      ).rows[0];
+      if (!learner) throw new FamilyError(404, "learner_not_found");
+      if (learner.adult) throw new FamilyError(409, "adult_has_no_birth_year");
+      await ensureFamilyClass(client, this.pool, accountId, {
+        converting: true,
+      });
+      if (learner.birth_year === birthYear) return { birthYear };
+      await client.query("UPDATE amp_learners SET birth_year=$2 WHERE id=$1", [
+        learnerId,
+        birthYear,
+      ]);
+      await syncFamilyGrade(client, learnerId);
+      await this.audit(
+        client,
+        accountId,
+        "learner.birth-year-changed",
+        learnerId,
+        1,
+      );
+      return { birthYear };
     });
   }
   private async withdrawInside(
@@ -275,6 +461,21 @@ export class FamilyRepository {
         [accountId],
       );
     }
+    // Activation milestones are account-linked measurement with no learner
+    // in them: the whole family's learning data takes them; one learner's
+    // leaves the account's first run as it was.
+    if (
+      !learnerId &&
+      (
+        await client.query(
+          "SELECT to_regclass('amp_activation_milestones') AS relation",
+        )
+      ).rows[0]?.relation
+    )
+      await client.query(
+        "DELETE FROM amp_activation_milestones WHERE account_id=$1",
+        [accountId],
+      );
     if (!learnerId && (await this.ownedTrialsAvailable(client)))
       await client.query(
         `DELETE FROM amp_learners l USING amp_trials t
@@ -290,12 +491,48 @@ export class FamilyRepository {
     ).rows;
     if (learnerId && !rows.length)
       throw new FamilyError(404, "learner_not_found");
+    if (
+      (await client.query("SELECT to_regclass('amp_ai_usage') AS relation"))
+        .rows[0]?.relation
+    )
+      await client.query("DELETE FROM amp_ai_usage WHERE owner=ANY($1)", [
+        rows.map((row) => row.id),
+      ]);
     await revokeAdvertisingPermission(client, accountId);
     const invoiceIntents = !!(
       await client.query(
         "SELECT to_regclass('amp_funding_invoice_intents') AS relation",
       )
     ).rows[0]?.relation;
+    if (
+      invoiceIntents &&
+      (
+        await client.query(
+          "SELECT to_regclass('amp_funding_invoice_outbox') AS relation",
+        )
+      ).rows[0]?.relation
+    ) {
+      await client.query(
+        `DELETE FROM amp_funding_invoice_outbox o USING amp_funding_invoice_intents i
+         WHERE o.invoice_id=i.id AND (
+           (i.claimed_account_id=$1 AND ($2::text IS NULL OR EXISTS (
+             SELECT 1 FROM amp_funding_requests r WHERE r.id=i.claimed_request_id AND r.learner_id=$2)))
+           OR ($2::text IS NULL AND i.claimed_account_id IS NULL AND EXISTS (
+             SELECT 1 FROM amp_auth_users u WHERE 'amp|' || u.id=$1 AND u."emailVerified" AND lower(trim(u.email))=i.parent_email)))`,
+        [accountId, learnerId ?? null],
+      );
+      // Remove the reservation before cascading learner/grant deletions. Its
+      // trigger revokes access even when a payment receipt retains the invoice.
+      await client.query(
+        `DELETE FROM amp_access_gifts g USING amp_funding_invoice_intents i
+         WHERE g.funding_invoice_id=i.id AND (
+           (i.claimed_account_id=$1 AND ($2::text IS NULL OR EXISTS (
+             SELECT 1 FROM amp_funding_requests r WHERE r.id=i.claimed_request_id AND r.learner_id=$2)))
+           OR ($2::text IS NULL AND i.claimed_account_id IS NULL AND EXISTS (
+             SELECT 1 FROM amp_auth_users u WHERE 'amp|' || u.id=$1 AND u."emailVerified" AND lower(trim(u.email))=i.parent_email)))`,
+        [accountId, learnerId ?? null],
+      );
+    }
     if (!learnerId && invoiceIntents)
       await client.query(
         `DELETE FROM amp_funding_invoice_intents i WHERE i.received_payment_at IS NULL AND (i.claimed_account_id=$1 OR (i.claimed_account_id IS NULL AND EXISTS (SELECT 1 FROM amp_auth_users u WHERE 'amp|' || u.id=$1 AND u."emailVerified" AND lower(trim(u.email))=i.parent_email)))`,
@@ -323,12 +560,50 @@ export class FamilyRepository {
     const flags = !!(
       await client.query("SELECT to_regclass('amp_problem_flags') AS relation")
     ).rows[0]?.relation;
+    const filmFlags = !!(
+      await client.query("SELECT to_regclass('amp_film_flags') AS relation")
+    ).rows[0]?.relation;
     const workbooks = !!(
       await client.query("SELECT to_regclass('amp_workbooks') AS relation")
     ).rows[0]?.relation;
+    // Unnamed-learner columns (migration 0101). Fixtures that build an older
+    // schema delete learners too.
+    const unnamedColumns = !!(
+      await client.query(
+        "SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='amp_learners' AND column_name='name_pending'",
+      )
+    ).rowCount;
+    // Number labels and the name's basis (migration 0109).
+    const labelColumns = !!(
+      await client.query(
+        "SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='amp_learners' AND column_name='label_number'",
+      )
+    ).rowCount;
     const roster = !!(
       await client.query("SELECT to_regclass('amp_people') AS relation")
     ).rows[0]?.relation;
+    // Help events and their day rollup (migration 0111).
+    const help = !!(
+      await client.query("SELECT to_regclass('amp_help_events') AS relation")
+    ).rows[0]?.relation;
+    // Practice rollups by day and week. A deleted learner's go by cascade; a
+    // retained billing reference keeps none of them either.
+    const rollups: string[] = [];
+    for (const table of [
+      "amp_active_days",
+      "amp_adult_activity",
+      "amp_adult_checkins",
+      "amp_class_session_students",
+      "amp_learner_activity",
+      "amp_learner_weeks",
+      "amp_level_days",
+      "amp_skill_days",
+    ])
+      if (
+        (await client.query("SELECT to_regclass($1) AS relation", [table]))
+          .rows[0]?.relation
+      )
+        rollups.push(table);
     let retained = 0,
       linked =
         !learnerId && stripe
@@ -349,7 +624,9 @@ export class FamilyRepository {
         : { rowCount: 0 };
       const financial = await client.query(
         `SELECT 1 FROM amp_grants WHERE learner_id=$1 AND channel<>'pilot'
-          UNION ALL SELECT 1 FROM amp_commerce_orders WHERE learner_id=$1 LIMIT 1`,
+          UNION ALL SELECT 1 FROM amp_commerce_orders WHERE learner_id=$1
+          ${invoiceIntents ? "UNION ALL SELECT 1 FROM amp_funding_invoice_intents i JOIN amp_funding_requests r ON r.id=i.claimed_request_id WHERE r.learner_id=$1 AND i.received_payment_at IS NOT NULL" : ""}
+          LIMIT 1`,
         [row.id],
       );
       const assigned = purchases
@@ -409,10 +686,29 @@ export class FamilyRepository {
       await client.query("DELETE FROM amp_instances WHERE learner_id=$1", [
         row.id,
       ]);
+      // Help names the problems and lessons opened; a retained tombstone
+      // keeps none of it.
+      if (help) {
+        await client.query("DELETE FROM amp_help_events WHERE learner_id=$1", [
+          row.id,
+        ]);
+        await client.query("DELETE FROM amp_help_days WHERE learner_id=$1", [
+          row.id,
+        ]);
+      }
+      for (const table of rollups)
+        await client.query(`DELETE FROM ${table} WHERE learner_id=$1`, [
+          row.id,
+        ]);
       // Reports outlive the learner only as notes-free reports on content.
       if (flags)
         await client.query(
           "UPDATE amp_problem_flags SET learner_id=NULL,note=NULL WHERE learner_id=$1",
+          [row.id],
+        );
+      if (filmFlags)
+        await client.query(
+          "UPDATE amp_film_flags SET learner_id=NULL,note=NULL WHERE learner_id=$1",
           [row.id],
         );
       if (preserve) {
@@ -424,7 +720,7 @@ export class FamilyRepository {
             [row.id],
           );
         await client.query(
-          "UPDATE amp_learners SET name='Deleted learner',birth_year=NULL,starting_band=NULL,starting_policy=NULL,starting_excluded_strands=NULL,deleted_at=COALESCE(deleted_at,now()),created_at=CASE WHEN deleted_at IS NULL THEN now() ELSE created_at END WHERE id=$1",
+          `UPDATE amp_learners SET name='Deleted learner',${unnamedColumns ? "name_pending=false,picture_identity=NULL,picture_number=NULL,identity_scope=NULL," : ""}${labelColumns ? "label_number=NULL,name_basis=NULL,name_basis_version=NULL,name_basis_at=NULL," : ""}birth_year=NULL,starting_band=NULL,starting_policy=NULL,starting_excluded_strands=NULL,deleted_at=COALESCE(deleted_at,now()),created_at=CASE WHEN deleted_at IS NULL THEN now() ELSE created_at END WHERE id=$1`,
           [row.id],
         );
         retained++;
@@ -519,7 +815,7 @@ export class FamilyRepository {
         ],
         [
           "license",
-          "SELECT to_jsonb(g) AS value FROM amp_grants g JOIN amp_learners l ON l.id=g.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY g.id",
+          "SELECT l.id AS learner_id FROM amp_learners l WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY l.id",
         ],
         [
           "order",
@@ -534,6 +830,26 @@ export class FamilyRepository {
           "SELECT to_jsonb(p) - 'account_id' AS value FROM amp_privacy_events p WHERE account_id=$1 ORDER BY occurred_at,id",
         ],
       ];
+      if (
+        (
+          await client.query(
+            "SELECT to_regclass('amp_account_profiles') AS relation",
+          )
+        ).rows[0]?.relation
+      ) {
+        datasets.push([
+          "account-profile",
+          "SELECT to_jsonb(p) - 'account_id' AS value FROM amp_account_profiles p WHERE account_id=$1",
+        ]);
+        datasets.push([
+          "funded-program",
+          "SELECT jsonb_build_object('program',program,'source',source,'updatedAt',updated_at) AS value FROM amp_account_programs WHERE account_id=$1",
+        ]);
+        datasets.push([
+          "family-identity",
+          "SELECT jsonb_build_object('familyId',id,'displayName',display_name) AS value FROM amp_family_spaces WHERE account_id=$1",
+        ]);
+      }
       if (
         (
           await client.query(
@@ -554,6 +870,47 @@ export class FamilyRepository {
             `SELECT to_jsonb(p) AS value FROM ${table} p JOIN amp_learners l ON l.id=p.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY ${order}`,
           ]);
       }
+      if (
+        (
+          await client.query(
+            "SELECT to_regclass('amp_help_events') AS relation",
+          )
+        ).rows[0]?.relation
+      )
+        datasets.push(
+          [
+            "help-event",
+            "SELECT jsonb_build_object('learnerId',h.learner_id,'at',h.at,'day',h.day,'kind',h.kind,'source',h.source,'skillId',h.skill_id,'ref',h.ref,'problemId',h.problem_id,'step',h.step) AS value FROM amp_help_events h JOIN amp_learners l ON l.id=h.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY h.learner_id,h.at",
+          ],
+          [
+            "help-day",
+            "SELECT jsonb_build_object('learnerId',h.learner_id,'day',h.day,'kind',h.kind,'skillId',h.skill_id,'opened',h.opened) AS value FROM amp_help_days h JOIN amp_learners l ON l.id=h.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY h.learner_id,h.day,h.kind,h.skill_id",
+          ],
+        );
+      // When a parent or a teacher checked in on a child (migration 0145).
+      if (
+        (
+          await client.query(
+            "SELECT to_regclass('amp_adult_checkins') AS relation",
+          )
+        ).rows[0]?.relation
+      )
+        datasets.push([
+          "adult-checkin",
+          "SELECT jsonb_build_object('learnerId',c.learner_id,'at',c.at,'role',c.role,'kind',c.kind) AS value FROM amp_adult_checkins c JOIN amp_learners l ON l.id=c.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY c.learner_id,c.at",
+        ]);
+      // A child's rows in their class's stopped live sessions (migration 0149).
+      if (
+        (
+          await client.query(
+            "SELECT to_regclass('amp_class_session_students') AS relation",
+          )
+        ).rows[0]?.relation
+      )
+        datasets.push([
+          "class-session",
+          "SELECT jsonb_build_object('learnerId',x.learner_id,'sessionId',x.session_id,'startedAt',s.started_at,'endedAt',s.ended_at,'problems',x.problems,'correct',x.correct,'independent',x.independent,'assisted',x.assisted,'hints',x.hints,'lessons',x.lessons,'examples',x.examples,'videos',x.videos,'skills',x.skills,'skillId',x.skill_id,'level',x.level,'firstSeenAt',x.first_seen_at,'firstAnswerAt',x.first_answer_at,'lastAnswerAt',x.last_answer_at,'status',x.status) AS value FROM amp_class_session_students x JOIN amp_class_sessions s ON s.id=x.session_id JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,s.started_at,x.session_id",
+        ]);
       if (
         (await client.query("SELECT to_regclass('amp_workbooks') AS relation"))
           .rows[0]?.relation
@@ -583,6 +940,25 @@ export class FamilyRepository {
             " ORDER BY issued_at,id",
         ]);
       }
+      // The study (migration 0177): the application and every data-sharing
+      // choice, with the words' version and its times.
+      if (
+        (
+          await client.query(
+            "SELECT to_regclass('amp_research_consents') AS relation",
+          )
+        ).rows[0]?.relation
+      )
+        datasets.push(
+          [
+            "research-application",
+            "SELECT jsonb_build_object('study',study,'role',role,'learners',learners,'bands',bands,'setting',setting,'place',place,'tests',tests,'source',source,'createdAt',created_at,'updatedAt',updated_at) AS value FROM amp_research_applications WHERE account_id=$1 ORDER BY study",
+          ],
+          [
+            "research-sharing",
+            "SELECT jsonb_build_object('study',study,'version',version,'role',role,'agreedAt',consented_at,'stoppedAt',withdrawn_at) AS value FROM amp_research_consents WHERE account_id=$1 ORDER BY consented_at,id",
+          ],
+        );
       if (
         (
           await client.query(
@@ -645,6 +1021,17 @@ export class FamilyRepository {
           ],
         );
       }
+      if (
+        (
+          await client.query(
+            "SELECT to_regclass('amp_google_milestone_exports') AS relation",
+          )
+        ).rows[0]?.relation
+      )
+        datasets.push([
+          "milestone-ad-measurement",
+          "SELECT jsonb_build_object('provider','google','milestone',milestone,'occurredAt',payload->>'occurredAt','attempts',attempts,'processing',processing,'stoppedReason',stopped_reason) AS value FROM amp_google_milestone_exports WHERE 'amp|'||user_id=$1 ORDER BY created_at,id",
+        ]);
       if (
         (
           await client.query(
@@ -770,6 +1157,14 @@ export class FamilyRepository {
           "SELECT to_jsonb(f) AS value FROM amp_problem_flags f JOIN amp_learners l ON l.id=f.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY f.created_at,f.id",
         ]);
       if (
+        (await client.query("SELECT to_regclass('amp_film_flags') AS relation"))
+          .rows[0]?.relation
+      )
+        datasets.push([
+          "film-report",
+          "SELECT to_jsonb(f) AS value FROM amp_film_flags f WHERE f.account_id=$1 OR f.learner_id IN (SELECT l.id FROM amp_learners l WHERE l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY f.created_at,f.id",
+        ]);
+      if (
         (
           await client.query(
             "SELECT to_regclass('amp_funding_invoice_intents') AS relation",
@@ -833,7 +1228,7 @@ export class FamilyRepository {
       ) {
         datasets.push([
           "payment-record",
-          "SELECT jsonb_build_object('id',id,'learnerReference',learner_id,'baseline',baseline,'status',status,'observedAt',observed_at) AS value FROM amp_payment_records WHERE account_id=$1 ORDER BY observed_at,id",
+          "SELECT jsonb_build_object('id',id,'learnerReference',learner_id,'studentName',student_name,'studentNameRecordedAt',student_name_recorded_at,'baseline',baseline,'status',status,'observedAt',observed_at) AS value FROM amp_payment_records WHERE account_id=$1 ORDER BY observed_at,id",
         ]);
         datasets.push([
           "payment-reconciliation-hold",
@@ -854,6 +1249,17 @@ export class FamilyRepository {
         datasets.push([
           "journey-event",
           "SELECT jsonb_build_object('event',event,'props',props,'clientAt',client_at,'receivedAt',received_at) AS value FROM amp_visitor_journeys WHERE account_id=$1 ORDER BY client_at,event_id",
+        ]);
+      if (
+        (
+          await client.query(
+            "SELECT to_regclass('amp_activation_milestones') AS relation",
+          )
+        ).rows[0]?.relation
+      )
+        datasets.push([
+          "activation-milestone",
+          "SELECT jsonb_build_object('step',step,'persona',persona,'firstAt',first_at) AS value FROM amp_activation_milestones WHERE account_id=$1 ORDER BY first_at,step",
         ]);
       if (
         (
@@ -912,7 +1318,16 @@ export class FamilyRepository {
             await client.query("FETCH FORWARD 100 FROM export_rows")
           ).rows;
           if (!rows.length) break;
-          for (const row of rows) {
+          const values =
+            type === "license"
+              ? (
+                  await accessGrantsFor(
+                    client,
+                    rows.map((row) => row.learner_id),
+                  )
+                ).grants.map((value) => ({ value }))
+              : rows;
+          for (const row of values) {
             if (signal?.aborted) throw new Error("Export canceled");
             yield JSON.stringify({ type, data: row.value }) + "\n";
           }

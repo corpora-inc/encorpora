@@ -146,6 +146,18 @@ nav button {
     radial-gradient(farthest-side at 50% 100%, var(--color-shadow), transparent)
       bottom / 100% 14px no-repeat scroll;
 }
+/* While a stacked feedback sheet is up, the stage has scrolled its problem
+   clear of the sheet, through the empty room above a centred problem and
+   never past the prompt's first line (PracticeWorkspace marks it): no shade
+   claims more above. */
+.practice-surface:has(> .feedback > .feedback-body)
+  > .problem-stage[data-problem-clear] {
+  background:
+    linear-gradient(transparent, var(--stage-paper) 60%) bottom / 100% 28px
+      no-repeat local,
+    radial-gradient(farthest-side at 50% 100%, var(--color-shadow), transparent)
+      bottom / 100% 14px no-repeat scroll;
+}
 /* Auto margins centre a problem that fits and fall to zero when it does not;
    the content then shrinks to the stage, its figure yields height, and what
    still overflows runs downward into the stage's scroll range. Centring with
@@ -161,6 +173,14 @@ nav button {
   padding: 20px 6px;
   flex: 0 1 auto;
   min-height: 0;
+}
+/* On a phone, a problem with a figure sits at the top of the stage rather
+   than in its middle, so the feedback sheet that rises from the foot never
+   covers the figure its explanation talks about. */
+@media (max-width: 599px) {
+  .problem-stage:has(.figure, .scene-figure, figure) > .problem-content {
+    margin: 0 auto auto;
+  }
 }
 /* A narrow ruler needs its numbered ticks at readable size. Keep room for
    the scrollbar without reserving an extra gutter on the opposite edge. */
@@ -196,6 +216,20 @@ nav button {
   box-sizing: border-box;
   padding-inline-end: 2px;
 }
+/* An array (a derivation's lines, cases, a matrix) cannot wrap between its
+   columns. One wider than the stage scrolls sideways in place rather than
+   pushing the whole problem past the screen's edge. */
+.problem-content .question > .math:has(.mtable) {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+  /* Room for glyphs that reach past their box (a radical's sign), without
+     moving the line. */
+  padding-block: 0.25em;
+  margin-block: -0.25em;
+}
 /* This prompt introduces a separate table after its question. Keep the table
    centered on its own row instead of appending it to the last prose line. */
 .problem-content[data-template="quadratic-from-data"]
@@ -203,6 +237,22 @@ nav button {
   > .math:has(.mtable) {
   display: block;
   margin-top: var(--space-2);
+}
+/* A two-line system is a display, not a word in the sentence. On a phone the
+   following line otherwise sits beside the brace. Same own-row rule as a
+   table that follows its question, for the prompt, its review summary and
+   the lesson's example. */
+.problem-content[data-template="scaled-elimination"]
+  :is(.question, .answer-prompt-summary)
+  > .math:has(.mtable),
+.lesson-example[data-template="scaled-elimination"]
+  .lesson-example-prompt
+  > .math:has(.mtable) {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  margin-block: var(--space-2);
 }
 /* Cases and matrices cannot wrap between their columns. Keep their prompts
    readable inside the narrow phone stage, including its scrollbar gutters. */
@@ -233,6 +283,11 @@ nav button {
   max-height: min(250px, var(--figure-cap-height, 250px));
   width: 100%;
   margin: 18px auto 0;
+}
+.problem-content .figure[data-kind="base-ten-pair"] {
+  height: auto;
+  max-height: var(--figure-cap-height, none);
+  min-height: 0;
 }
 .answer-dock {
   flex: none;
@@ -275,6 +330,16 @@ nav button {
   font-size: 20px;
   padding: 10px 14px;
   height: 52px;
+}
+/* The shell's boxed field style (app-shell.css `.shell input`) outranks the
+   answer fields' own rules: an answer keeps the plain-paper fill, never the
+   surface tint (theme.css, structured-work.css). */
+.shell
+  :is(.workspace-answer-row input, .answer-row input, input.work-input):not(
+    [type="checkbox"]
+  ):not([type="radio"]) {
+  background: var(--color-answer);
+  color: var(--color-on-answer);
 }
 .workspace-answer-row input[readonly] {
   background: var(--color-answer);
@@ -326,40 +391,9 @@ nav button {
 .math-keypad .zero-key {
   grid-column: span 2;
 }
-.practice-celebration {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-.practice-celebration span {
-  display: grid;
-  place-items: center;
-  width: 86px;
-  height: 86px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--color-surface-raised) 95%, transparent);
-  color: var(--color-success-accent);
-  border: 2px solid var(--color-border);
-  font-size: 44px;
-  box-shadow: 0 0 0 12px var(--color-shadow);
-  animation: answer-bloom 1.1s ease-out both;
-}
-@keyframes answer-bloom {
-  0% {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-  18%,
-  65% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.05);
-  }
+.math-keypad .clear-key {
+  font-size: 16px;
+  padding-inline: 4px;
 }
 /* One inset for a panel's title and its content, so the title and the first
    line of text share an edge. Full-screen on a tablet, it centres a 42rem
@@ -380,14 +414,14 @@ nav button {
   display: flex;
   flex-direction: column;
 }
+/* Its color is the one scrim's (ui/scrim.css). */
 .practice-dialog::backdrop {
-  background: var(--color-scrim);
-  backdrop-filter: blur(3px);
+  --scrim-blur: 3px;
 }
 /* The problem stays legible behind its hint. */
 .practice-dialog.hint-dialog::backdrop {
-  background: color-mix(in srgb, var(--color-scrim) 55%, transparent);
-  backdrop-filter: none;
+  --scrim-strength: 55%;
+  --scrim-blur: 0px;
 }
 .dialog-heading {
   display: flex;
@@ -435,10 +469,6 @@ nav button {
   margin-top: 24px;
 }
 @media (max-width: 650px) {
-  /* Phone practice drops the card: the stage sits on the screen surface. */
-  .shell.immersive .problem-stage {
-    --stage-paper: var(--color-surface);
-  }
   nav {
     gap: 4px;
   }
@@ -589,16 +619,15 @@ nav button {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .practice-celebration span {
-    animation: none;
-    box-shadow: none;
-  }
   .math-keypad button:active {
     transform: none;
   }
 }
 
-.app-shell > main:not(.practice-workspace):where(:not(.progress-workspace)) {
+.app-shell
+  > main:not(.practice-workspace):not([data-page]):where(
+    :not(.progress-workspace)
+  ) {
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -672,7 +701,10 @@ nav button {
   .app-shell .account-menu-trigger {
     font-size: 12px;
   }
-  .app-shell > main:not(.practice-workspace):where(:not(.progress-workspace)) {
+  .app-shell
+    > main:not(.practice-workspace):not([data-page]):where(
+      :not(.progress-workspace)
+    ) {
     padding-top: 18px;
   }
 }
@@ -693,18 +725,40 @@ nav button {
 }
 .reader-downloads {
   margin: 12px 0 24px;
-  border-block: 1px solid var(--color-border);
 }
-.reader-downloads h3 {
-  margin: 14px 0;
+.reader-downloads .download-menu {
+  display: inline-block;
+  position: relative;
+}
+.reader-downloads .download-menu summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: transparent;
   color: var(--color-primary);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
 }
-.reader-downloads .downloads {
-  margin: 0 0 16px;
+.reader-downloads .download-menu summary::-webkit-details-marker {
+  display: none;
 }
-.reader-downloads .downloads button {
-  flex: 1 1 180px;
-  min-height: 44px;
+.reader-downloads .download-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.reader-downloads .download-options button {
+  flex: none;
+  width: auto;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 14px;
 }
 @media print {
   .reader-downloads {
@@ -748,43 +802,87 @@ nav button {
 /* A choice is a complete mathematical statement. Its radio control keeps native
    arrow-key behavior; the letter is an aid to scanning, never the answer value. */
 .choice-form fieldset {
+  position: relative;
   border: 0;
   padding: 0;
   margin: 0;
   min-width: 0;
 }
+/* The instruction, and the option count's reserved place at its end. */
 .choice-form legend {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 0;
   font-size: 13px;
+  line-height: 20px;
   color: var(--color-muted-text);
   margin-bottom: 8px;
 }
+.choice-legend-text {
+  min-width: 0;
+}
+.choice-total {
+  flex: none;
+  font-weight: 600;
+  white-space: nowrap;
+  visibility: hidden;
+}
+.choice-total[data-shown] {
+  visibility: visible;
+}
+/* One column of options, or two across when every option fits half the
+   width on one line (ChoiceList measures them): an even grid, never a
+   ragged mix. Rows keep their content height while the list scrolls. */
 .choice-options {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
   align-content: start;
   gap: 8px;
 }
-.multi-select-form .choice-options {
-  /* Full statements read in one column, including in the narrow tablet dock. */
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  /* The scrollport may shrink, but its text rows must keep their content height. */
-  grid-auto-rows: max-content;
-  align-content: start;
+/* Until the list has measured its columns (ChoiceList), its options hold
+   their place unseen: they appear once, in their own layout. */
+.choice-options:not([data-columns]) > .choice-option {
+  visibility: hidden;
+}
+.choice-options[data-columns="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* Short figure-letter options, a row of them or two (ChoiceList `across`). */
+.choice-options[data-columns="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.choice-options[data-columns="4"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.choice-options[data-columns="5"] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.choice-options[data-columns="6"] {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+/* While measuring, each option takes its one-line width. */
+.choice-options[data-measure] > .choice-option {
+  justify-self: start;
+  width: max-content;
+  max-width: none;
+}
+.choice-options[data-measure] .choice-content {
+  white-space: nowrap;
 }
 .answer-dock .choice-option {
   position: relative;
   display: flex;
-  /* Intrinsic width decides whether two complete answers fit. Long answers
-     take a full row; short ones share equal halves, even in a narrow dock. */
-  flex: 1 1 max-content;
-  min-width: calc(50% - 4px);
-  max-width: 100%;
+  min-width: 0;
   align-items: center;
   gap: 10px;
-  min-height: 54px;
+  /* Sized to the content: one line of text in a 48 px row. */
+  min-height: 48px;
   margin: 0;
-  padding: 10px;
+  padding: 8px 12px;
   border: 1px solid var(--color-border-strong);
   border-radius: 12px;
   background: var(--color-surface-raised);
@@ -812,6 +910,13 @@ nav button {
   border-color: var(--color-primary);
   box-shadow: inset 0 0 0 1px var(--color-primary);
   background: var(--color-secondary);
+}
+/* A selection's one marker is its checkbox: drawn at its 24 px size, since
+   the whole row is the target. */
+.choice-option .amp-checkbox-control {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
 }
 .choice-letter {
   flex: none;
@@ -847,15 +952,20 @@ nav button {
   min-height: 48px;
   margin-top: 10px;
 }
-/* Fit, then scroll (#1218): the choice dock never runs off the screen. Long
-   statement choices on a short phone (375×667) made it taller than the
-   surface. It takes at most 62% of the practice surface; past that the
-   options scroll inside it, while the legend, Check and the tools stay put
-   and the problem stage above keeps its own scroll. */
+/* Fit, then scroll (#1218): the choice dock never runs off the screen. The
+   dock shows every option whenever it can: the problem stage yields its
+   height first, down to its own minimum (it scrolls its prompt and figure),
+   and only then do the options scroll inside the dock, while the legend,
+   Check and the tools stay put. */
+.practice-surface:has(> .answer-dock .choice-form) > .problem-stage {
+  flex-shrink: 1000;
+  /* The problem keeps what it needs (PracticeWorkspace measures it), and a
+     long prompt keeps a readable share of a short phone. */
+  min-height: max(180px, min(var(--stage-need, 36%), 36%, 300px));
+}
 .answer-dock:has(.choice-form) {
   display: flex;
   flex-direction: column;
-  max-height: 62%;
   min-height: 0;
 }
 .answer-dock:has(.choice-form) > * {
@@ -881,6 +991,31 @@ nav button {
   padding: 3px;
   margin: -3px;
 }
+/* Options past an edge: that edge fades and a shadow falls under the list,
+   so the first view never hides that there are more. */
+.choice-options[data-more-below] {
+  mask-image: var(--scroll-fade-down);
+}
+.choice-options[data-more-above] {
+  mask-image: var(--scroll-fade-up);
+}
+.choice-options[data-more-above][data-more-below] {
+  mask-image: var(--scroll-fade-both);
+}
+.choice-form fieldset:has(> .choice-options[data-more-below])::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 10px;
+  pointer-events: none;
+  background: radial-gradient(
+    farthest-side at 50% 0,
+    var(--color-shadow),
+    transparent
+  );
+}
 .choice-model .figure {
   width: 100%;
   height: 120px;
@@ -893,10 +1028,10 @@ nav button {
     flex: 0 1 auto;
   }
   .answer-dock .choice-option {
-    gap: 6px;
-    padding: 8px;
+    gap: 8px;
+    padding: 6px 10px;
     font-size: 15px;
-    min-height: 52px;
+    min-height: 46px;
   }
   .choice-letter {
     width: 22px;
@@ -1086,6 +1221,98 @@ nav button {
   min-height: max(130px, var(--scene-legible-height, 0px));
 }
 
+/* A figure whose lettered parts are the options (PracticeWorkspace) is laid
+   out to the height the page leaves it: it never shrinks past its own
+   layout and never scrolls, so every part it names shows whole. */
+.problem-content .letter-figure {
+  flex: none;
+  margin-top: 14px;
+}
+.problem-content .letter-figure .scene-figure {
+  display: block;
+  min-height: 0;
+  margin: 0 auto;
+}
+/* In the answer sheet (LetterSheet) the figure comes first, fitted, and the
+   options straight after it; only they scroll, if all cannot show. */
+.multi-select-entry-dialog .letter-sheet-figure {
+  flex: none;
+  margin: 0 0 8px;
+}
+.letter-sheet-figure .scene-figure {
+  display: block;
+  min-height: 0;
+  margin: 0 auto;
+}
+/* The options take the rest of the sheet and scroll in their own list,
+   with its fading edge (above), when not all can show. Where the figure
+   follows them, the two scroll together. */
+.multi-select-entry-dialog .letter-sheet-options {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.multi-select-entry-dialog .letter-sheet-options[data-arrange="after"] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.multi-select-entry-dialog
+  .letter-sheet-options[data-arrange="after"]
+  :is(fieldset, .choice-options) {
+  flex: none;
+  overflow: visible;
+}
+/* The sheet's title already names the task ("Choose 2 prisms"); its legend
+   is for screen readers only, and the height goes to the options. */
+.letter-sheet-options .choice-legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.letter-sheet-options > .letter-sheet-figure {
+  margin: 12px 0 0;
+}
+/* The sheet holds its height whatever the figure is fitted to, so fitting
+   it never moves the room it was fitted to. */
+.choice-entry-dialog:has(.letter-sheet-options) {
+  height: calc(100dvh - 16px);
+}
+@media (max-width: 650px) and (max-height: 780px) {
+  .choice-entry-dialog:has(.letter-sheet-options) {
+    height: 100dvh;
+  }
+}
+/* A phone on its side: the figure on the left, the options, count and Check
+   in a column on the right. */
+.multi-select-entry-dialog
+  .multi-select-form:has(> .letter-sheet-figure[data-arrange="beside"]) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  column-gap: 16px;
+}
+.multi-select-form > .letter-sheet-figure[data-arrange="beside"] {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  align-self: center;
+  margin: 0;
+}
+.multi-select-form:has(> .letter-sheet-figure[data-arrange="beside"])
+  > :not(.letter-sheet-figure) {
+  grid-column: 2;
+}
+.multi-select-form:has(> .letter-sheet-figure[data-arrange="beside"])
+  .choice-options {
+  row-gap: 6px;
+}
+
 /* Keep labeled measurement models readable above the desktop answer dock. */
 @media (min-width: 1000px) and (min-height: 621px) {
   .problem-content:has(.measurement-figure) {
@@ -1136,4 +1363,13 @@ nav button {
   .practice-dialog {
     --dialog-inset: max(var(--space-5), calc((100% - 42rem) / 2));
   }
+}
+
+/* A problem whose figure is fitted to the room it is left (figure-letter
+   choices, PracticeWorkspace) needs no share of the screen held for it: the
+   prompt and the fitted figure are its height, and the options keep theirs. */
+.practice-surface:has(> .answer-dock .choice-form)
+  > .problem-stage[data-letter-fit],
+.problem-stage[data-letter-fit] {
+  min-height: 0;
 }

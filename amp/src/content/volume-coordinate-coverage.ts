@@ -12,6 +12,4 @@ export const volumeCoordinateFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: facetId!,
   extent: "partial",
-  rationale:
-    "Items use bounded whole-number givens shown in an exact figure. Unit conversions, fractional edges, graph interpretation in context and constructed responses require separate assessment.",
 }));

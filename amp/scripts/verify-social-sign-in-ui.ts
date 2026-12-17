@@ -1,3 +1,4 @@
+import { writeLearner } from "./lib/learner-seed";
 import { secureChromium } from "../browser-security.mjs";
 import { registerParentFollowupRoutes } from "../src/parent-followup/routes.js";
 import assert from "node:assert/strict";
@@ -21,8 +22,12 @@ import {
   registerAccountRoutes,
 } from "../src/server/accounts";
 import { registerFamilyRoutes } from "../src/family/routes.js";
+import { registerSchoolRoutes } from "../src/schools/routes.js";
+import { openMenu } from "./ui-controls";
 import { migrate } from "./migrate";
 import { fill, socialCopyFor } from "../src/web/features/auth/social-copy";
+import { todayTitle } from "./today-title";
+import { openHome } from "./launcher";
 
 /** Provider sign-in in the browser: the brand button stack on sign-in and
  * "Create your account" at phone, small-phone and desktop sizes in
@@ -33,7 +38,8 @@ const url = process.env.AMP_TEST_DATABASE_URL;
 if (!url)
   throw new Error("AMP_TEST_DATABASE_URL is required for browser verification");
 await migrate(url);
-const origin = "http://localhost:4366";
+const port = Number(process.env.AMP_SOCIAL_UI_PORT ?? 4366);
+const origin = `http://localhost:${port}`;
 const repository = new PostgresRepository(url, { development: true });
 const accounts = await createAccounts(repository.pool, {
   baseURL: origin,
@@ -59,7 +65,6 @@ const accounts = await createAccounts(repository.pool, {
   },
 });
 const authenticate = accountsAuth(accounts);
-// Use account-owned trials, as hosted deployments do.
 async function startAccountsServer() {
   const server = buildApp({ repository, authenticate, development: false });
   await registerAccountRoutes(server, accounts);
@@ -74,7 +79,12 @@ async function startAccountsServer() {
     authenticate,
     development: true,
   });
-  await server.listen({ host: "127.0.0.1", port: 4367 });
+  await registerSchoolRoutes(server, {
+    pool: repository.pool,
+    authenticate,
+    services: { secret: accounts.config.secret, origin },
+  });
+  await server.listen({ host: "127.0.0.1", port: port + 1 });
   return server;
 }
 let app = await startAccountsServer();
@@ -84,9 +94,9 @@ const vite = await createServer({
   logLevel: "error",
   server: {
     host: "127.0.0.1",
-    port: 4366,
+    port,
     strictPort: true,
-    proxy: { "/api": { target: "http://127.0.0.1:4367" } },
+    proxy: { "/api": { target: `http://127.0.0.1:${port + 1}` } },
   },
 });
 await vite.listen();
@@ -277,6 +287,24 @@ async function checkScreen(
   await context.close();
 }
 
+/** An older sign-up link's one hop: the clean `/sign-up`, and why the tab
+ * signs up (and its program) kept for it (lib/program-choice.ts). */
+async function keptArrival(
+  page: Page,
+  intent: { entry?: string; free?: boolean },
+  program?: string,
+) {
+  await page.locator('[data-provider="google"]').waitFor();
+  assert.equal(new URL(page.url()).pathname, "/sign-up", "one hop to sign-up");
+  assert.equal(new URL(page.url()).search, "", "the older link is cleaned");
+  const kept = await page.evaluate(() => ({
+    intent: JSON.parse(sessionStorage.getItem("amp.sign-up-entry") ?? "null"),
+    program: sessionStorage.getItem("amp.program-choice"),
+  }));
+  assert.deepEqual(kept.intent, intent, "the tab keeps why it signs up");
+  if (program) assert.equal(kept.program, program, "the tab keeps the program");
+}
+
 const browser = await chromium.launch({ headless: true });
 try {
   for (const path of ["/sign-up", "/sign-in"] as const)
@@ -290,8 +318,11 @@ try {
         colorScheme: theme,
       });
       const page = await context.newPage();
+      // An older free-practice link (a deliberate legacy input): one hop to
+      // the clean address, the tab keeping the trial and the program.
       await page.goto(`${origin}/sign-up?return=free-practice&program=az-esa`);
       await page.getByRole("heading", { name: "Try AMP free" }).waitFor();
+      await keptArrival(page, { free: true }, "az-esa");
       // Opt-in is a single quiet line, never a checkbox to decide on.
       assert.equal(await page.getByRole("checkbox").count(), 0);
       assert.match(
@@ -350,7 +381,7 @@ try {
         .getByLabel("Email", { exact: true })
         .fill("parent@example.com");
       await password.click();
-      await page.getByLabel(/^AMP password/).waitFor();
+      await page.getByLabel(/^Password/).waitFor();
       assert.equal(
         await page.getByLabel("Email", { exact: true }).inputValue(),
         "parent@example.com",
@@ -423,24 +454,21 @@ try {
     });
   });
 
-  let releaseBookkeeping!: () => void;
-  const bookkeeping = new Promise<void>(
-    (resolve) => (releaseBookkeeping = resolve),
-  );
-  await page.route("**/api/v1/parent-followup/complete", async (route) => {
-    await bookkeeping;
-    await route.continue();
-  });
+  // A new parent from a free-practice link answers "What brings you to AMP?"
+  // first, keeping the program.
   await page.goto(`${origin}/sign-up?return=free-practice&program=az-esa`);
+  await keptArrival(page, { free: true }, "az-esa");
   await page.getByRole("button", { name: "Continue with Google" }).click();
-  await page.waitForURL(
-    /\/try\?return=free-practice&program=az-esa|\/try\?program=az-esa&return=free-practice/,
+  // The program is the tab's, never carried on the address.
+  await page.waitForURL((url) => url.pathname === "/start");
+  assert.equal(
+    await page.evaluate(() => sessionStorage.getItem("amp.program-choice")),
+    "az-esa",
+    "the tab keeps the program across the provider",
   );
   await page
-    .getByRole("heading", { name: "See how AMP adapts" })
+    .getByRole("heading", { name: "What brings you to AMP?" })
     .waitFor({ timeout: 3000 });
-  releaseBookkeeping();
-  await page.unroute("**/api/v1/parent-followup/complete");
   const lead = (
     await repository.pool.query(
       "SELECT p.* FROM amp_parent_followups p JOIN amp_auth_users u ON u.id=p.user_id WHERE u.email=$1",
@@ -458,7 +486,8 @@ try {
         [lead.user_id],
       )
     ).rows[0].n,
-    2,
+    0,
+    "signup queues no mail; the follow-up job's planner does",
   );
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
   await page.waitForTimeout(50);
@@ -473,6 +502,37 @@ try {
     ),
     "social signup must not be counted as a password attempt",
   );
+  // Once this Google account has a family, either entry button resumes it.
+  const googleSession = await (
+    await page.request.get(`${origin}/api/auth/get-session`)
+  ).json();
+  const family = await page.request.post(`${origin}/api/v1/start`, {
+    headers: {
+      origin,
+      authorization: `Bearer ${googleSession.session.token as string}`,
+    },
+    data: { as: "parent", children: [{ birthYear: 2015 }] },
+  });
+  assert.equal(family.status(), 200);
+  for (const entry of [
+    "/sign-in",
+    "/sign-up?entry=pitch-try&return=free-practice",
+  ]) {
+    await page.request.post(`${origin}/api/auth/sign-out`, {
+      headers: { origin },
+    });
+    await context.clearCookies();
+    await page.goto(`${origin}${entry}`);
+    if (entry.includes("?"))
+      await keptArrival(page, { entry: "pitch-try", free: true });
+    await page.getByRole("button", { name: "Continue with Google" }).click();
+    await page.waitForURL((url) => /^\/family\/[^/]+$/.test(url.pathname));
+    await page
+      .getByRole("button", { name: /^Practice with / })
+      .first()
+      .waitFor();
+    assert.equal(await page.locator("[data-starter]").count(), 0);
+  }
   await page.request.post(`${origin}/api/auth/sign-out`, {
     headers: { origin },
   });
@@ -480,7 +540,10 @@ try {
   parentEmail = `standard-parent-${Date.now()}@example.com`;
 
   // A cancelled provider screen returns to the same screen with a message
-  // that overlays the page; the buttons do not move.
+  // that overlays the page; the buttons do not move. A standard sign-up:
+  // this tab no longer carries the Try it free intent kept above (a
+  // provider's sign-in leaves it in the tab, lib/program-choice.ts).
+  await page.evaluate(() => sessionStorage.removeItem("amp.sign-up-entry"));
   await page.goto(`${origin}/sign-up`);
   const before = await measureStack(page, "before cancel");
   await page.getByRole("button", { name: "Continue with GitHub" }).click();
@@ -533,7 +596,7 @@ try {
   // Both a stalled redirect and a restored page must release the controls.
   await page.getByRole("button", { name: "Use a password instead" }).click();
   await page.getByLabel("Email", { exact: true }).fill("pending@example.com");
-  await page.getByLabel(/^AMP password/).fill("synthetic-password-123");
+  await page.getByLabel(/^Password/).fill("synthetic-password-123");
   let conflictingSubmissions = 0;
   await page.route("**/api/auth/sign-up/email", (route) => {
     conflictingSubmissions++;
@@ -590,7 +653,7 @@ try {
   await page.unroute("**/api/auth/sign-in/social");
 
   // A provider can complete in another tab before this form is restored.
-  // Recovered identity B must discard trial/account state cached for A.
+  // Recovered identity B must discard account state cached for A.
   await page.goto(`${origin}/sign-up?return=free-practice`);
   await page.locator('[data-provider="google"]').waitFor();
   await page.evaluate(async () => {
@@ -600,7 +663,6 @@ try {
       accountId: "amp|previous-account",
       token: "previous-token",
     });
-    queryClient.setQueryData(["trial", "session"], { token: "previous-trial" });
     queryClient.setQueryData(["account", "amp|previous-account", "me"], {
       privateFixture: true,
     });
@@ -629,25 +691,19 @@ try {
     ),
   );
   await page
-    .getByRole("heading", { name: "See how AMP adapts" })
+    .getByRole("heading", { name: "What brings you to AMP?" })
     .waitFor({ timeout: 3000 });
   assert.equal(
     await page.evaluate(async () => {
       const queryModule = "/src/web/lib/query.ts";
       const { queryClient } = await import(queryModule);
       return (
-        JSON.stringify(
-          queryClient
-            .getQueryCache()
-            .getAll()
-            .map((q: { state: unknown }) => q.state),
-        ).includes("previous-trial") ||
         queryClient.getQueryData(["account", "amp|previous-account", "me"]) !==
-          undefined
+        undefined
       );
     }),
     false,
-    "recovery clears another account's cached trial and family data",
+    "recovery clears another account's cached family data",
   );
   await page.unroute("**/api/auth/sign-in/social");
   await page.request.post(`${origin}/api/auth/sign-out`, {
@@ -675,14 +731,23 @@ try {
       }),
     }),
   );
+  // This account has a password, so a wrong one gets the general message.
+  await page.route("**/api/auth/sign-in-methods", (route) =>
+    route.fulfill({ json: { methods: ["password"] } }),
+  );
+  // From /access the stack uses the parent layout (Google in full first).
+  const stackTops = () =>
+    page
+      .locator("button[data-provider]")
+      .evaluateAll((all) => all.map((b) => b.getBoundingClientRect().y));
   for (const theme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: theme });
     for (const size of sizes.filter((s) => s.width !== 384)) {
       await page.setViewportSize(size);
       await page
-        .getByLabel("AMP password", { exact: true })
+        .getByLabel("Password", { exact: true })
         .fill("not-an-AMP-password");
-      const positions = await measureStack(page, "before failed password");
+      const positions = await stackTops();
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       const feedback = page.getByRole("alert");
       await feedback.waitFor();
@@ -701,8 +766,8 @@ try {
         "feedback is visible in the viewport",
       );
       assert.deepEqual(
-        (await measureStack(page, "after failed password")).map((b) => b.y + 0),
-        positions.map((b) => b.y),
+        await stackTops(),
+        positions,
         "failed request does not reflow controls",
       );
       assert.equal(
@@ -719,15 +784,16 @@ try {
     }
   }
   await page.unroute("**/api/auth/sign-in/email");
+  await page.unroute("**/api/auth/sign-in-methods");
   await page.setViewportSize(sizes[2]);
   await page.goto(`${origin}/sign-up`);
 
-  // A new account sees explicit success before continuing learner setup.
+  // A new account goes straight to "What brings you to AMP?".
   await page.getByRole("button", { name: "Continue with Google" }).click();
-  await page.getByRole("heading", { name: "Your account is ready" }).waitFor();
-  await page.getByRole("link", { name: "Continue setup" }).click();
-  await page.getByLabel("Learner name").waitFor();
-  assert.match(new URL(page.url()).pathname, /^\/start/);
+  await page.waitForURL(`${origin}/start`);
+  await page
+    .getByRole("heading", { name: "What brings you to AMP?" })
+    .waitFor();
   const me = await page.evaluate(async () => {
     const session = await fetch("/api/auth/get-session").then((r) => r.json());
     return session?.user?.email;
@@ -757,25 +823,53 @@ try {
     "INSERT INTO amp_grants(id,learner_id,channel,external_order_id,status,starts_at,ends_at) VALUES($1,$2,'pilot',$1,'active',now()-interval '1 hour',now()+interval '1 year')",
     [randomUUID(), learnerId],
   );
-  await page.goto(`${origin}/`);
+  async function familyHome(tab: Page) {
+    // The family's Today, at its own address (docs/architecture/spaces.md).
+    await tab.waitForURL((url) => /^\/family\/[^/]+$/.test(url.pathname));
+    await todayTitle(tab);
+    await tab
+      .getByRole("button", {
+        name: "Practice with Test Learner",
+        exact: true,
+      })
+      .waitFor();
+  }
+  async function practiceHere(tab: Page) {
+    await tab
+      .getByRole("button", {
+        name: "Practice with Test Learner",
+        exact: true,
+      })
+      .click();
+    await tab.locator("#problem-prompt").waitFor();
+    const student = await tab.evaluate(async () => {
+      const saved = JSON.parse(sessionStorage.getItem("amp.student") ?? "{}");
+      return fetch("/api/v1/me", {
+        headers: { Authorization: `Bearer ${saved.token}` },
+      }).then((response) => response.json());
+    });
+    assert.equal(student.account.kind, "student");
+    assert.deepEqual(
+      student.learners.map((learner: { id: string }) => learner.id),
+      [learnerId],
+    );
+  }
+  await openHome(page, origin);
+  await familyHome(page);
+  await practiceHere(page);
+  const studentMenu = await openMenu(page);
+  await studentMenu
+    .getByRole("button", { name: "Back to family", exact: true })
+    .click();
+  await familyHome(page);
+  // Simulate another account's saved learner selection on a shared device
+  // (the store is keyed by account: learner-store.ts).
+  await writeLearner(page, "amp|another-account", "another-account-learner");
+  await page.goto(`${origin}/overview`);
+  // The overview is the child's own page, titled with their name: that
+  // proves the stale selection from another account did not leak into it.
   await page
-    .getByRole("heading", { name: "Test Learner", exact: true })
-    .waitFor();
-  await page.getByRole("button", { name: "Go", exact: true }).click();
-  await page.locator("#problem-prompt").waitFor();
-  // Simulate another person's saved learner selection on a shared device.
-  await page.evaluate(() =>
-    localStorage.setItem(
-      "amp.learner",
-      JSON.stringify({
-        state: { learnerId: "another-account-learner" },
-        version: 1,
-      }),
-    ),
-  );
-  await page.goto(`${origin}/`);
-  await page
-    .getByRole("heading", { name: "Test Learner", exact: true })
+    .getByRole("heading", { level: 1, name: "Test Learner", exact: true })
     .waitFor();
   await page.screenshot({
     path: new URL("returning-learner-home-390.png", shots).pathname,
@@ -790,12 +884,9 @@ try {
     });
     await fresh.addCookies(await context.cookies(origin));
     const tab = await fresh.newPage();
-    await tab.goto(`${origin}/`);
-    await tab
-      .getByRole("heading", { name: "Test Learner", exact: true })
-      .waitFor();
-    await tab.getByRole("button", { name: "Go", exact: true }).click();
-    await tab.locator("#problem-prompt").waitFor();
+    await openHome(tab, origin);
+    await familyHome(tab);
+    await practiceHere(tab);
     await tab.screenshot({
       path: new URL("returning-learner-webkit-390.png", shots).pathname,
       fullPage: true,
@@ -804,14 +895,19 @@ try {
   } finally {
     await safari.close();
   }
-  // First-run decisions use /me before rendering home. A returning assessment
-  // goes straight to its problem, without painting home or learner setup.
+  // First-run decisions use /me before rendering home. An account with no
+  // place yet goes straight to the starter, without painting home or any
+  // other setup step.
   const snapshot = await (await page.request.get(`${origin}/api/v1/me`)).json();
   let entry = {
     ...snapshot,
-    next: "try",
+    next: "start",
+    // A new account: its first run not yet answered.
+    setup: { persona: null, done: false },
     learners: [],
     consent: { status: "none", method: null },
+    familyClass: undefined,
+    staffOf: undefined,
     family: {
       ...snapshot.family,
       learners: [],
@@ -819,15 +915,6 @@ try {
     },
   };
   await page.route("**/api/v1/me", (route) => route.fulfill({ json: entry }));
-  const trial = await (
-    await page.request.post(`${origin}/api/v1/trials`, {
-      data: { birthYear: 2012 },
-    })
-  ).json();
-  await page.evaluate(
-    (token) => localStorage.setItem("amp.trial", token),
-    trial.token,
-  );
   await page.addInitScript(() => {
     const destinations: string[] = [];
     (window as unknown as { __destinations: string[] }).__destinations =
@@ -841,15 +928,17 @@ try {
       };
     }
   });
-  await page.goto(`${origin}/`);
-  await page.waitForURL(`${origin}/try/practice`);
-  await page.locator("#problem-prompt").waitFor();
+  await openHome(page, origin);
+  await page.waitForURL(`${origin}/start`);
+  await page
+    .getByRole("heading", { name: "What brings you to AMP?" })
+    .waitFor();
   const destinations = await page.evaluate(
     () => (window as unknown as { __destinations: string[] }).__destinations,
   );
   assert.ok(
-    !destinations.some((path) => path === "/try" || path.startsWith("/start")),
-    "assessment entry has no intermediate onboarding navigation",
+    destinations.every((path) => path === "/" || path === "/start"),
+    `a new account's entry has no intermediate navigation: ${destinations}`,
   );
 
   // Explicit consent and purchase handoffs must win over that default route.
@@ -874,7 +963,7 @@ try {
     .waitFor();
   entry = {
     ...snapshot,
-    next: "choose-plan",
+    next: "practice",
     learners: snapshot.learners.map((l: any) => ({
       ...l,
       entitlement: { ...l.entitlement, active: false },
@@ -887,46 +976,33 @@ try {
   await page.route("**/api/v1/billing/offer", (route) =>
     route.fulfill({ json: { available: false } }),
   );
+  // Stripe's return opens the pay overlay over the learner's own place, on
+  // its confirmation, at a clean address (features/pay/stripe-return.ts).
   await page.goto(`${origin}/?billing=processing&purchase=${purchaseId}`);
-  await page.waitForURL(`${origin}/purchase/annual`);
-  await page
-    .getByRole("heading", { name: "Annual access", exact: true })
-    .waitFor();
-  await page.waitForFunction(
-    () => sessionStorage.getItem("amp.purchase-return.v1") === null,
+  await page.waitForURL((url) =>
+    /^\/family\/[^/]+\/kids\/[^/]+\/pay\/done$/.test(url.pathname),
   );
   assert.equal(new URL(page.url()).search, "");
-  await page.evaluate(
-    ({ purchaseId }) =>
-      sessionStorage.setItem(
-        "amp.purchase-return.v1",
-        JSON.stringify({
-          state: "processing",
-          purchaseId,
-          expiresAt: Date.now() + 60_000,
-        }),
-      ),
-    { purchaseId },
-  );
-  await page.goto(`${origin}/`);
-  await page.waitForURL(`${origin}/purchase/annual`);
+  await page.getByRole("dialog").first().waitFor();
   await page.unroute("**/api/v1/me");
-  await page
-    .getByRole("heading", { name: "Annual access", exact: true })
-    .waitFor();
-  await page.waitForFunction(
-    () => sessionStorage.getItem("amp.purchase-return.v1") === null,
-  );
   // Keep this document alive while another tab changes the shared account.
   // A consumed checkout must not be inherited by the newly mounted account.
-  await page.evaluate(async () => {
-    const modulePath = "/src/web/app/router.tsx";
-    const { router } = await import(modulePath);
-    await router.navigate({ to: "/" });
+  // An in-app navigation (the router follows the history it owns), so the
+  // document stays: importing the router module here can make Vite reload
+  // the page to optimize a dependency.
+  await page.evaluate(() => {
+    history.pushState({}, "", "/overview");
+    dispatchEvent(new PopStateEvent("popstate", { state: {} }));
   });
   await page
-    .getByRole("heading", { name: "Test Learner", exact: true })
+    .getByRole("heading", { level: 1, name: "Test Learner", exact: true })
     .waitFor();
+  // The legacy overview resolves to this child's canonical address. An
+  // account switch must refuse that address, not substitute another child.
+  await page.waitForURL((url) =>
+    /^\/family\/[^/]+\/kids\/[^/]+$/.test(url.pathname),
+  );
+  const previousChildPath = new URL(page.url()).pathname;
   await page.unroute(`**/api/v1/billing/purchase/${purchaseId}`);
   let replayedPurchases = 0;
   page.on("request", (request) => {
@@ -957,8 +1033,13 @@ try {
     channel.postMessage("changed");
     channel.close();
   });
+  // The first account's child's page stays where it is and says so
+  // (docs/architecture/spaces.md); its way on is the new account's home.
   await page
-    .getByRole("heading", { name: "Second Learner", exact: true })
+    .getByRole("heading", {
+      name: "This isn’t available to your account",
+      exact: true,
+    })
     .waitFor();
   // Diagnostic batching is independent of the account transition. Wait on
   // product queries, not on the absence of every background request.
@@ -972,11 +1053,38 @@ try {
     0,
     "a new account cannot inherit a consumed checkout return",
   );
-  assert.equal(new URL(page.url()).pathname, "/");
+  assert.equal(new URL(page.url()).pathname, previousChildPath);
+  await page
+    .getByRole("link", { name: "Go to your places" })
+    .or(page.getByRole("button", { name: "Go to your places" }))
+    .click();
+  await page.getByText("Second Learner", { exact: true }).first().waitFor();
+  assert.equal(
+    await page.getByText("Test Learner", { exact: true }).count(),
+    0,
+    "nothing of the first account shows",
+  );
+  // The new account's own place (`/` opens its only one, or the launcher
+  // offers several: amp/AGENTS.md), never the first account's checkout
+  // return.
+  assert.doesNotMatch(
+    new URL(page.url()).pathname,
+    /^\/(account\/billing|pay)/,
+  );
+  if (new URL(page.url()).pathname === "/")
+    await page.locator("[data-launcher]").waitFor();
   await otherTab.close();
   assert.deepEqual(errors, []);
   await context.close();
   console.log("Social sign-in UI verified.");
+} catch (error) {
+  for (const context of browser.contexts())
+    for (const page of context.pages())
+      await page.screenshot({
+        path: new URL("social-sign-in-failure.png", shots).pathname,
+        fullPage: true,
+      });
+  throw error;
 } finally {
   globalThis.fetch = realFetch;
   await browser.close();

@@ -2,6 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import type { ReactNode, Ref } from "react";
 import { WaveMark } from "./WaveMark";
 import styles from "./NavigationSheet.module.css";
+import { scrimRef } from "./scrim";
 
 export { WaveMark };
 
@@ -21,6 +22,7 @@ export function NavigationSheet({
   triggerRef,
   header,
   footer,
+  onCloseAutoFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -30,6 +32,7 @@ export function NavigationSheet({
   header?: ReactNode;
   /** The end of the sheet: it scrolls with the body, never pinned over it. */
   footer?: ReactNode;
+  onCloseAutoFocus?: (event: Event) => void;
 }) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -45,11 +48,16 @@ export function NavigationSheet({
         </Dialog.Trigger>
       )}
       <Dialog.Portal>
-        <Dialog.Overlay className={styles.overlay} />
+        <Dialog.Overlay
+          className={styles.overlay}
+          data-scrim=""
+          ref={scrimRef}
+        />
         <Dialog.Content
           className={`${styles.sheet} ${header ? styles.framed : ""}`}
           aria-describedby={undefined}
           data-navigation-sheet
+          onCloseAutoFocus={onCloseAutoFocus}
         >
           {header ? (
             <>
@@ -76,7 +84,7 @@ export function NavigationSheet({
               </Dialog.Close>
             </header>
           )}
-          <div className={styles.body}>
+          <div className={styles.body} data-layer-body="">
             {children}
             {footer && <div className={styles.footer}>{footer}</div>}
           </div>

@@ -269,7 +269,7 @@ test(
         },
       );
 
-      await t.test("a family learner gets no rollup rows", async () => {
+      await t.test("a family learner in no class rolls up too", async () => {
         const family = { id: randomUUID() };
         await db.query(
           "INSERT INTO amp_learners(id,account_id,name,birth_year) VALUES($1,$2,'Kid',2016)",
@@ -280,12 +280,15 @@ test(
           at: "2026-03-10T15:00:00Z",
           correct: true,
         });
-        for (const table of [
-          "amp_skill_days",
-          "amp_active_days",
-          "amp_level_days",
-        ])
-          assert.equal((await rows(table, family.id)).length, 0, table);
+        // Every learner is measured the same way (migration 0144); its day
+        // is the adults' default zone when it has no family or adult.
+        assert.deepEqual(
+          (await rows("amp_skill_days", family.id)).map((r) => ({
+            day: new Date(r.day).toISOString().slice(0, 10),
+            attempts: r.attempts,
+          })),
+          [{ day: "2026-03-10", attempts: 1 }],
+        );
       });
 
       await t.test(
@@ -295,8 +298,9 @@ test(
           const batch = await post(`${path}/batches`, student.token, {
             templateId: "add-within-20",
             count: 1,
+            figureCapabilities: ["scenes-v1"],
           });
-          assert.equal(batch.statusCode, 200);
+          assert.equal(batch.statusCode, 200, batch.body);
           const problem = batch.json().problems[0] as {
             id: string;
             skillId: string;
@@ -515,6 +519,21 @@ test(
           );
           assert.deepEqual(skills, { "": 0, add: 4, mul: 3, sub: 3 });
 
+          // The day the batches stored was planned with no counted answer
+          // (the seeded answers use fixture templates the engine doesn't
+          // replay): an estimate with no answer behind it is not a level
+          // (Q-201, CP-5 69ed8aeef), so the class has none yet.
+          const unmeasured = await get(
+            `/api/v1/school/classes/${period.id}/levels`,
+            teacher,
+          );
+          assert.equal(unmeasured.statusCode, 200);
+          assert.deepEqual(unmeasured.json().students, []);
+          // Once that day carries an answer, it is the student's level.
+          await db.query(
+            "UPDATE amp_level_days SET frontier=jsonb_set(frontier,'{overall,answered}','1') WHERE learner_id=$1",
+            [student.learnerId],
+          );
           const levels = await get(
             `/api/v1/school/classes/${period.id}/levels`,
             teacher,

@@ -87,7 +87,5 @@ export const conversionChainFacetMappings: FacetMapping[] = [
     templateId: "conversion-chain-story",
     facetId: "unit-conversion.core",
     extent: "partial",
-    rationale:
-      "Numeric entry for gallons through quarts and pints to pints or cups from a stated chart, rods to inches through yards, feet and recalled 3 feet per yard and 12 inches per foot, and meters to centimeters followed by whole pieces, with decimal or mixed-number amounts. Does not assess derived units, metric prefix tables other than meters and centimeters, or dimensional analysis of rates.",
   },
 ];

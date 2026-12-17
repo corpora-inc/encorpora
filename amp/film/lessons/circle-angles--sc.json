@@ -1,0 +1,5777 @@
+{
+  "id": "circle-angles--sc",
+  "title": "Theorems about circles",
+  "skill": "circle-theorems",
+  "teaches": [
+    "circle-radii-triangle"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -12.3,
+          -12.7,
+          12.3,
+          12.5
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "OL": [
+            -1.5,
+            0.6
+          ],
+          "A": {
+            "on": "circ",
+            "deg": 222
+          },
+          "B": {
+            "on": "circ",
+            "deg": 318
+          },
+          "C": {
+            "on": "circ",
+            "deg": 82
+          },
+          "CL": {
+            "on": "lab",
+            "deg": 82
+          },
+          "D": {
+            "on": "circ",
+            "deg": 262
+          },
+          "DL": {
+            "on": "lab",
+            "deg": 262
+          },
+          "K1": {
+            "on": "circ",
+            "deg": 150
+          },
+          "K2": {
+            "on": "circ",
+            "deg": 28
+          },
+          "Mac": {
+            "mid": [
+              "A",
+              "C"
+            ]
+          },
+          "Mbc": {
+            "mid": [
+              "B",
+              "C"
+            ]
+          },
+          "m1": {
+            "on": "circ",
+            "deg": 222
+          },
+          "m2": {
+            "on": "circ",
+            "deg": 234
+          },
+          "m3": {
+            "on": "circ",
+            "deg": 246
+          },
+          "m4": {
+            "on": "circ",
+            "deg": 258
+          },
+          "m5": {
+            "on": "circ",
+            "deg": 270
+          },
+          "m6": {
+            "on": "circ",
+            "deg": 282
+          },
+          "m7": {
+            "on": "circ",
+            "deg": 294
+          },
+          "m8": {
+            "on": "circ",
+            "deg": 306
+          },
+          "m9": {
+            "on": "circ",
+            "deg": 318
+          },
+          "p96": [
+            0,
+            -3.9
+          ],
+          "pArc": [
+            0,
+            -11.3
+          ],
+          "p48": [
+            1.0,
+            4.7
+          ],
+          "p20": [
+            -0.35,
+            4.55
+          ],
+          "p28": [
+            2.1,
+            4.0
+          ],
+          "p20A": [
+            -4.25,
+            -2.65
+          ],
+          "p28B": [
+            4.55,
+            -2.5
+          ],
+          "p40": [
+            -2.5,
+            -4.7
+          ],
+          "p56": [
+            1.85,
+            -4.95
+          ],
+          "p59": [
+            -6.2,
+            -2.1
+          ],
+          "p11": [
+            -5.6,
+            3.0
+          ],
+          "p118": [
+            0.9,
+            -4.8
+          ],
+          "p22": [
+            5.7,
+            -3.45
+          ]
+        },
+        "parts": [
+          {
+            "id": "triL",
+            "poly": [
+              "A",
+              "O",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "sheer": true
+          },
+          {
+            "id": "triR",
+            "poly": [
+              "B",
+              "O",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "sheer": true
+          },
+          {
+            "id": "flipTriL",
+            "poly": [
+              "A",
+              "O",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 5,
+            "sheer": true
+          },
+          {
+            "id": "flipTriR",
+            "poly": [
+              "B",
+              "O",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true
+          },
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 10,
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "lab",
+            "circle": "O",
+            "r": 11.5
+          },
+          {
+            "id": "arc",
+            "curve": [
+              "m1",
+              "m2",
+              "m3",
+              "m4",
+              "m5",
+              "m6",
+              "m7",
+              "m8",
+              "m9"
+            ],
+            "ink": "accent",
+            "w": 15
+          },
+          {
+            "id": "gO",
+            "angle": [
+              "A",
+              "O",
+              "B"
+            ],
+            "r": 92
+          },
+          {
+            "id": "wC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "r": 118,
+            "start": true
+          },
+          {
+            "id": "k1w",
+            "angle": [
+              "A",
+              "K1",
+              "B"
+            ],
+            "r": 118
+          },
+          {
+            "id": "k2w",
+            "angle": [
+              "A",
+              "K2",
+              "B"
+            ],
+            "r": 118
+          },
+          {
+            "id": "aC",
+            "angle": [
+              "A",
+              "C",
+              "O"
+            ],
+            "r": 124,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "bC",
+            "angle": [
+              "O",
+              "C",
+              "B"
+            ],
+            "r": 124,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "aA",
+            "angle": [
+              "O",
+              "A",
+              "C"
+            ],
+            "r": 124,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "bB",
+            "angle": [
+              "O",
+              "B",
+              "C"
+            ],
+            "r": 124,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "aO",
+            "angle": [
+              "A",
+              "O",
+              "D"
+            ],
+            "r": 124,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "bO",
+            "angle": [
+              "D",
+              "O",
+              "B"
+            ],
+            "r": 124,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "sC",
+            "angle": [
+              "O",
+              "C",
+              "B"
+            ],
+            "r": 100,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "sO",
+            "angle": [
+              "D",
+              "O",
+              "B"
+            ],
+            "r": 100,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "outer",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "r": 170,
+            "fill": "none",
+            "ink": "ink"
+          },
+          {
+            "id": "k1a",
+            "seg": [
+              "K1",
+              "A"
+            ],
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "k1b",
+            "seg": [
+              "K1",
+              "B"
+            ],
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "k2a",
+            "seg": [
+              "K2",
+              "A"
+            ],
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "k2b",
+            "seg": [
+              "K2",
+              "B"
+            ],
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "CA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "CB",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "OA",
+            "seg": [
+              "O",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "OB",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "OC",
+            "seg": [
+              "O",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "OAt",
+            "seg": [
+              "O",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "ticks": 1,
+            "tickAt": [
+              0.7
+            ]
+          },
+          {
+            "id": "OBt",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "ticks": 1,
+            "tickAt": [
+              0.7
+            ]
+          },
+          {
+            "id": "OCt",
+            "seg": [
+              "O",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "ticks": 1,
+            "tickAt": [
+              0.35
+            ]
+          },
+          {
+            "id": "OD",
+            "seg": [
+              "O",
+              "D"
+            ],
+            "ink": "muted",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "cp1",
+            "angle": [
+              "A",
+              "K1",
+              "B"
+            ],
+            "r": 118,
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "cp2",
+            "angle": [
+              "A",
+              "K2",
+              "B"
+            ],
+            "r": 118,
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "fa",
+            "angle": [
+              "A",
+              "C",
+              "O"
+            ],
+            "r": 124,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "fb",
+            "angle": [
+              "O",
+              "C",
+              "B"
+            ],
+            "r": 124,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "ma1",
+            "angle": [
+              "A",
+              "C",
+              "O"
+            ],
+            "r": 124,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "ma2",
+            "angle": [
+              "O",
+              "A",
+              "C"
+            ],
+            "r": 124,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "mb1",
+            "angle": [
+              "O",
+              "C",
+              "B"
+            ],
+            "r": 124,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "mb2",
+            "angle": [
+              "O",
+              "B",
+              "C"
+            ],
+            "r": 124,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 15,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 11
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 11,
+            "ink": "muted"
+          },
+          {
+            "id": "dK1",
+            "dot": "K1",
+            "r": 10,
+            "ink": "muted"
+          },
+          {
+            "id": "dK2",
+            "dot": "K2",
+            "r": 10,
+            "ink": "muted"
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "far": 0.7,
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "far": 0.7,
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "CL",
+            "dir": "c",
+            "start": true,
+            "flies": true
+          },
+          {
+            "id": "lO",
+            "label": "O",
+            "at": "OL",
+            "dir": "c",
+            "flies": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "DL",
+            "dir": "c",
+            "flies": true
+          },
+          {
+            "id": "l96",
+            "label": "96^\\circ",
+            "at": "p96",
+            "dir": "c",
+            "halo": true
+          },
+          {
+            "id": "lArc",
+            "label": "\\text{arc }AB",
+            "at": "pArc",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "l48",
+            "label": "48^\\circ",
+            "at": "p48",
+            "dir": "c",
+            "halo": true
+          },
+          {
+            "id": "l20",
+            "label": "20^\\circ",
+            "at": "p20",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "warm"
+          },
+          {
+            "id": "l28",
+            "label": "28^\\circ",
+            "at": "p28",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "blue"
+          },
+          {
+            "id": "l20A",
+            "label": "20^\\circ",
+            "at": "p20A",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "warm"
+          },
+          {
+            "id": "l28B",
+            "label": "28^\\circ",
+            "at": "p28B",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "blue"
+          },
+          {
+            "id": "l40",
+            "label": "40^\\circ",
+            "at": "p40",
+            "dir": "c",
+            "halo": true,
+            "ink": "warm"
+          },
+          {
+            "id": "l56",
+            "label": "56^\\circ",
+            "at": "p56",
+            "dir": "c",
+            "halo": true,
+            "ink": "blue"
+          },
+          {
+            "id": "l59",
+            "label": "59^\\circ",
+            "at": "p59",
+            "dir": "c",
+            "halo": true,
+            "ink": "warm"
+          },
+          {
+            "id": "l11",
+            "label": "11^\\circ",
+            "at": "p11",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "blue"
+          },
+          {
+            "id": "l48c",
+            "label": "48^\\circ",
+            "at": "p59",
+            "dir": "c",
+            "halo": true
+          },
+          {
+            "id": "l118",
+            "label": "118^\\circ",
+            "at": "p118",
+            "dir": "c",
+            "halo": true,
+            "ink": "warm"
+          },
+          {
+            "id": "l22",
+            "label": "22^\\circ",
+            "at": "p22",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a circle with two fixed points, *A* and *B*. Join a third point, *C*, to both, and let it travel along the top.",
+          "do": [
+            {
+              "do": "problem",
+              "text": "As $C$ slides along the circle above $A$ and $B$, does the angle at $C$ get wider, narrower, or stay the same?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "third"
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "deg": 28,
+              "at": "travel",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "CL",
+              "deg": 28,
+              "at": "travel",
+              "dur": 2.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its sides stretch and swing, and one almost vanishes. But the corner between them: does it open wider, close up, or stay the same?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "glide",
+              "point": "C",
+              "deg": 207,
+              "at": "stretch",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "CL",
+              "deg": 207,
+              "at": "stretch",
+              "dur": 3.4
+            },
+            {
+              "do": "highlight",
+              "target": "wC",
+              "at": "corner"
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "deg": 82,
+              "at": "open",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "CL",
+              "deg": 82,
+              "at": "open",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To settle it, we need names. *O* is the center. A radius is a segment from the center to the circle, and all radii of a circle are equal.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dO",
+                "lO"
+              ],
+              "at": "center"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "OAt",
+                "OBt"
+              ],
+              "at": "segment"
+            },
+            {
+              "do": "clear",
+              "at": "radius"
+            },
+            {
+              "do": "text",
+              "text": "Radius: center to circle. All equal.",
+              "at": "radius"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A chord is a segment joining two points on the circle. *A* *B* is a chord, and so are both sides of our corner.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "OAt",
+                "OBt"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "AB",
+              "at": "segment"
+            },
+            {
+              "do": "text",
+              "text": "Chord: a segment, circle to circle.",
+              "at": "chord"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "CA",
+                "CB"
+              ],
+              "at": "sides"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An arc is a curved piece of the circle. This short one is the minor arc *A* *B*. The long way round, where *C* travels, is the major arc. Our corner opens onto the minor arc: it is the corner's intercepted arc.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "arc",
+              "at": "This",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "lArc",
+              "at": "This"
+            },
+            {
+              "do": "text",
+              "text": "Arc: part of the circle. Minor is short, major is long.",
+              "at": "arc"
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "long"
+            },
+            {
+              "do": "highlight",
+              "target": "arc",
+              "at": "opens"
+            },
+            {
+              "do": "text",
+              "text": "Intercepted arc: the arc inside an angle.",
+              "at": "intercepted"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Join the center to *A* and *B*. An angle with its corner at the center is a central angle. This one is ninety-six degrees, so we say its arc measures ninety-six degrees too.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "OA",
+                "OB"
+              ],
+              "at": "Join"
+            },
+            {
+              "do": "show",
+              "target": "gO",
+              "at": "angle"
+            },
+            {
+              "do": "clear",
+              "at": "central"
+            },
+            {
+              "do": "text",
+              "text": "Central angle: corner at the center.",
+              "at": "central"
+            },
+            {
+              "do": "show",
+              "target": "l96",
+              "at": "ninety-six"
+            },
+            {
+              "do": "highlight",
+              "target": "arc",
+              "at": "arc"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An angle with its corner on the circle, and both of its sides along chords, is an inscribed angle. That is our corner at *C*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "corner"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "CA",
+                "CB"
+              ],
+              "at": "sides"
+            },
+            {
+              "do": "text",
+              "text": "Inscribed angle: corner on the circle, sides are chords.",
+              "at": "inscribed"
+            },
+            {
+              "do": "highlight",
+              "target": "wC",
+              "at": "our"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now slide *C* again, and leave a copy of the corner here. Travel across, and leave another here.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Same arc $AB$. Different places for the corner."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "OA",
+                "OB",
+                "gO",
+                "l96",
+                "dO",
+                "lO"
+              ]
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "deg": 150,
+              "at": "slide",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "CL",
+              "deg": 150,
+              "at": "slide",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "k1w",
+                "k1a",
+                "k1b",
+                "dK1"
+              ],
+              "at": "here"
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "deg": 28,
+              "at": "travel",
+              "dur": 1.9
+            },
+            {
+              "do": "glide",
+              "point": "CL",
+              "deg": 28,
+              "at": "travel",
+              "dur": 1.9
+            },
+            {
+              "do": "show",
+              "target": [
+                "k2w",
+                "k2a",
+                "k2b",
+                "dK2"
+              ],
+              "at": "here",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bring *C* back, then turn the copies and carry them over.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "glide",
+              "point": "C",
+              "deg": 82,
+              "at": "back",
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "CL",
+              "deg": 82,
+              "at": "back",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "cp1",
+                "cp2"
+              ],
+              "at": "turn"
+            },
+            {
+              "do": "turn",
+              "target": "cp1",
+              "about": "K1",
+              "deg": -34,
+              "at": "carry",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "cp1",
+              "by": [
+                10.0519,
+                4.9027
+              ],
+              "at": "carry",
+              "dur": 2
+            },
+            {
+              "do": "turn",
+              "target": "cp2",
+              "about": "K2",
+              "deg": 27,
+              "at": "carry",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "cp2",
+              "by": [
+                -7.4378,
+                5.2079
+              ],
+              "at": "carry",
+              "dur": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "They fit exactly. Wherever *C* sits on the major arc, the opening is the same.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "wC",
+              "at": "fit"
+            },
+            {
+              "do": "text",
+              "text": "Same arc, corners on the same side of chord $AB$: equal angles.",
+              "at": "Wherever"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But why, and how big is it? Draw one more radius, to *C*, and carry the line straight through to the far side, at *D*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Why is it fixed, and how does it compare with the $96^\\circ$ at the center?"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "k1w",
+                "k1a",
+                "k1b",
+                "dK1",
+                "k2w",
+                "k2a",
+                "k2b",
+                "dK2",
+                "cp1",
+                "cp2",
+                "lArc",
+                "AB"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "dO",
+                "lO"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": [
+                "OA",
+                "OB"
+              ],
+              "at": "radius"
+            },
+            {
+              "do": "draw",
+              "target": "OC",
+              "at": "Draw"
+            },
+            {
+              "do": "draw",
+              "target": "OD",
+              "at": "straight"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dD",
+                "lD"
+              ],
+              "at": "side"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It splits the corner into two pieces. Here they are twenty degrees and twenty-eight.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "wC",
+              "at": "splits"
+            },
+            {
+              "do": "show",
+              "target": [
+                "aC",
+                "bC"
+              ],
+              "at": "splits"
+            },
+            {
+              "do": "show",
+              "target": "l20",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "l28",
+              "at": "twenty-eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at triangle *A* *O* *C*. Two of its sides are radii, so it folds onto itself, and the twenty degrees at *C* lands on the corner at *A*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Two radii make equal sides, so two equal angles."
+            },
+            {
+              "do": "show",
+              "target": "triL",
+              "at": "triangle"
+            },
+            {
+              "do": "show",
+              "target": [
+                "OAt",
+                "OCt"
+              ],
+              "at": "radii"
+            },
+            {
+              "do": "show",
+              "target": [
+                "flipTriL",
+                "fa"
+              ],
+              "at": "folds"
+            },
+            {
+              "do": "flip",
+              "target": [
+                "flipTriL",
+                "fa"
+              ],
+              "over": [
+                "O",
+                "Mac"
+              ],
+              "at": "folds",
+              "dur": 2.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "aA",
+                "l20A"
+              ],
+              "at": "corner"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "flipTriL",
+                "fa"
+              ],
+              "at": "corner"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other side works the same way: fold, and the twenty-eight at *C* has a twin at *B*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "triL",
+                "OAt"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "triR",
+                "OBt"
+              ],
+              "at": "side"
+            },
+            {
+              "do": "show",
+              "target": [
+                "flipTriR",
+                "fb"
+              ],
+              "at": "fold"
+            },
+            {
+              "do": "flip",
+              "target": [
+                "flipTriR",
+                "fb"
+              ],
+              "over": [
+                "O",
+                "Mbc"
+              ],
+              "at": "fold",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "bB",
+                "l28B"
+              ],
+              "at": "twin"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "flipTriR",
+                "fb"
+              ],
+              "at": "twin"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the center. In triangle *A* *O* *C*, the angle at *O* is one hundred eighty, minus twenty, minus twenty: one hundred forty.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "triR",
+                "OBt",
+                "OCt"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "triL",
+              "at": "in"
+            },
+            {
+              "do": "write",
+              "tex": "180^\\circ-\\cw{20^\\circ}-\\cw{20^\\circ}=140^\\circ",
+              "at": "minus",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*C* *O* *D* is straight, also one hundred eighty. So the angle next door, *A* *O* *D*, is what is left: forty. Exactly two twenties.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "triL"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "OC",
+                "OD"
+              ],
+              "at": "straight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "OA",
+                "OD"
+              ],
+              "at": "next"
+            },
+            {
+              "do": "write",
+              "tex": "180^\\circ-140^\\circ=40^\\circ",
+              "at": "left",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aC",
+                "aA",
+                "l20",
+                "l20A"
+              ],
+              "at": "Exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch. The twenty at *C* slides down, the twenty at *A* makes a half turn, and together they fill it.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "ma1",
+              "at": "Watch"
+            },
+            {
+              "do": "slide",
+              "target": "ma1",
+              "by": [
+                -1.3917,
+                -9.9027
+              ],
+              "at": "slides",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "ma2",
+              "at": "half"
+            },
+            {
+              "do": "turn",
+              "target": "ma2",
+              "about": "A",
+              "deg": 180,
+              "at": "half",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "ma2",
+              "by": [
+                7.4314,
+                6.6913
+              ],
+              "at": "half",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "l40",
+              "at": "fill"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two twenty-eights do the same, and fill fifty-six.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "mb1",
+                "mb2"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "slide",
+              "target": "mb1",
+              "by": [
+                -1.3917,
+                -9.9027
+              ],
+              "at": "same",
+              "dur": 1.8
+            },
+            {
+              "do": "turn",
+              "target": "mb2",
+              "about": "B",
+              "deg": 180,
+              "at": "same",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "mb2",
+              "by": [
+                -7.4314,
+                6.6913
+              ],
+              "at": "same",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "l56",
+              "at": "fifty-six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At *C*, one of each color: forty-eight. At the center, two of each: ninety-six. The center holds twice as much.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "forty-eight"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle C=\\cw{20^\\circ}+\\cb{28^\\circ}=48^\\circ",
+              "at": "forty-eight",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\angle O=\\cw{40^\\circ}+\\cb{56^\\circ}=96^\\circ",
+              "at": "ninety-six",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "96^\\circ=2\\times 48^\\circ",
+              "at": "holds",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nothing needed those numbers. Call the pieces *a* and *b*. The corner is *a* plus *b*. The center is two *a* plus two *b*: twice as much.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "For any two pieces:"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle C=\\cw{a}+\\cb{b}",
+              "at": "corner",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\angle O=\\cw{2a}+\\cb{2b}",
+              "at": "center",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\angle O=2(\\cw{a}+\\cb{b})",
+              "at": "twice",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So slide *C*. The colors trade size, the center doubles each one, and the whole corner never changes.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "aA",
+                "bB",
+                "ma1",
+                "ma2",
+                "mb1",
+                "mb2",
+                "l20",
+                "l28",
+                "l20A",
+                "l28B",
+                "l40",
+                "l56"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "aO",
+                "bO",
+                "outer"
+              ]
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "deg": 55,
+              "at": "slide",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "CL",
+              "deg": 55,
+              "at": "slide",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "D",
+              "deg": 235,
+              "at": "slide",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "DL",
+              "deg": 235,
+              "at": "slide",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "deg": 118,
+              "at": "center",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "CL",
+              "deg": 118,
+              "at": "center",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "D",
+              "deg": 298,
+              "at": "center",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "DL",
+              "deg": 298,
+              "at": "center",
+              "dur": 3
+            },
+            {
+              "do": "highlight",
+              "target": "outer",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide far enough, and the line from *C* through *O* falls outside the angle. The orange angle, out to that line, is fifty-nine, and the blue eleven must be taken away.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Line $CO$ outside the angle: subtract."
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "deg": 160,
+              "at": "far",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "CL",
+              "deg": 160,
+              "at": "far",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "D",
+              "deg": 340,
+              "at": "far",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "DL",
+              "deg": 340,
+              "at": "far",
+              "dur": 2.4
+            },
+            {
+              "do": "hide",
+              "target": [
+                "bC",
+                "bO"
+              ],
+              "at": "far"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sC",
+                "sO"
+              ],
+              "at": "far"
+            },
+            {
+              "do": "move",
+              "points": {
+                "OL": [
+                  0.4,
+                  1.7
+                ]
+              },
+              "at": "far",
+              "dur": 1.5
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "OC",
+                "OD"
+              ],
+              "at": "outside"
+            },
+            {
+              "do": "highlight",
+              "target": "aC",
+              "at": "orange"
+            },
+            {
+              "do": "highlight",
+              "target": "sC",
+              "at": "blue"
+            },
+            {
+              "do": "show",
+              "target": "l59",
+              "at": "fifty-nine"
+            },
+            {
+              "do": "show",
+              "target": "l11",
+              "at": "eleven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fifty-nine minus eleven is still forty-eight. The center still doubles each piece: one hundred eighteen minus twenty-two is still ninety-six.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cw{59^\\circ}-\\cb{11^\\circ}=48^\\circ",
+              "at": "minus",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "l59"
+              ],
+              "at": "forty-eight"
+            },
+            {
+              "do": "show",
+              "target": "l48c",
+              "at": "forty-eight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "outer",
+                "CA",
+                "CB",
+                "l48c"
+              ],
+              "at": "forty-eight"
+            },
+            {
+              "do": "show",
+              "target": "l118",
+              "at": "eighteen"
+            },
+            {
+              "do": "show",
+              "target": "l22",
+              "at": "twenty-two"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{118^\\circ}-\\cb{22^\\circ}=96^\\circ",
+              "note": "\\times 2",
+              "at": "doubles"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the inscribed angle theorem: an inscribed angle is half the central angle on the same intercepted arc. To remember it: the central angle measures the whole arc, and the inscribed angle measures half of it.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Inscribed angle theorem (same arc)",
+              "tex": "\\angle_{\\text{inscribed}}=\\tfrac12\\times\\angle_{\\text{central}}"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "l48c",
+                "l118",
+                "l22",
+                "aC",
+                "bC",
+                "aO",
+                "bO",
+                "OC",
+                "OD",
+                "dD",
+                "lD",
+                "outer",
+                "sC",
+                "sO",
+                "l11"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "OL": [
+                  -1.5,
+                  0.6
+                ]
+              },
+              "dur": 0.6
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "deg": 82,
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "CL",
+              "deg": 82,
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "wC",
+                "gO"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "show",
+              "target": "l48",
+              "at": "half"
+            },
+            {
+              "do": "show",
+              "target": "l96",
+              "at": "central"
+            },
+            {
+              "do": "highlight",
+              "target": "arc",
+              "at": "remember"
+            },
+            {
+              "do": "text",
+              "text": "Central angle: whole arc. Inscribed angle: half.",
+              "at": "measures"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gO",
+                "l96"
+              ],
+              "at": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wC",
+                "l48"
+              ],
+              "at": "half",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It works both ways. Ninety-six at the center? Halve it. Forty-eight inscribed? Double it. *C* must sit on the rest of the circle, not on the intercepted arc itself.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "96^\\circ\\div 2=48^\\circ",
+              "at": "Halve",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "gO",
+              "at": "center"
+            },
+            {
+              "do": "write",
+              "tex": "48^\\circ\\times 2=96^\\circ",
+              "at": "Double",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "arc",
+              "at": "intercepted"
+            },
+            {
+              "do": "text",
+              "text": "($C$ is on the rest of the circle, not on arc $AB$.)",
+              "tone": "muted",
+              "at": "rest"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -12.3,
+          -12.7,
+          12.3,
+          11
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": {
+            "on": "circ",
+            "deg": 222
+          },
+          "B": {
+            "on": "circ",
+            "deg": 318
+          },
+          "M": {
+            "mid": [
+              "A",
+              "B"
+            ]
+          },
+          "m1": {
+            "on": "circ",
+            "deg": 222
+          },
+          "m2": {
+            "on": "circ",
+            "deg": 234
+          },
+          "m3": {
+            "on": "circ",
+            "deg": 246
+          },
+          "m4": {
+            "on": "circ",
+            "deg": 258
+          },
+          "m5": {
+            "on": "circ",
+            "deg": 270
+          },
+          "m6": {
+            "on": "circ",
+            "deg": 282
+          },
+          "m7": {
+            "on": "circ",
+            "deg": 294
+          },
+          "m8": {
+            "on": "circ",
+            "deg": 306
+          },
+          "m9": {
+            "on": "circ",
+            "deg": 318
+          },
+          "p96": [
+            0,
+            -2.9
+          ],
+          "pL": [
+            -3.3,
+            -5.1
+          ],
+          "pR": [
+            3.3,
+            -5.1
+          ],
+          "pArc": [
+            0,
+            -11.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "O",
+              "A",
+              "B"
+            ],
+            "fill": "gold-fill",
+            "sheer": true
+          },
+          {
+            "id": "fold",
+            "poly": [
+              "O",
+              "A",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 5,
+            "sheer": true
+          },
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 10,
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "arc",
+            "curve": [
+              "m1",
+              "m2",
+              "m3",
+              "m4",
+              "m5",
+              "m6",
+              "m7",
+              "m8",
+              "m9"
+            ],
+            "ink": "accent",
+            "w": 15,
+            "start": true
+          },
+          {
+            "id": "gO",
+            "angle": [
+              "A",
+              "O",
+              "B"
+            ],
+            "r": 74,
+            "start": true
+          },
+          {
+            "id": "wA",
+            "angle": [
+              "O",
+              "A",
+              "B"
+            ],
+            "r": 104,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "wB",
+            "angle": [
+              "A",
+              "B",
+              "O"
+            ],
+            "r": 104,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "fw",
+            "angle": [
+              "O",
+              "A",
+              "B"
+            ],
+            "r": 104,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "OA",
+            "seg": [
+              "O",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "OB",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "OAt",
+            "seg": [
+              "O",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "OBt",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "far": 0.7,
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "far": 0.7,
+            "start": true
+          },
+          {
+            "id": "lO",
+            "label": "O",
+            "at": "O",
+            "dir": "n",
+            "far": 0.8,
+            "start": true
+          },
+          {
+            "id": "l96",
+            "label": "96^\\circ",
+            "at": "p96",
+            "dir": "c",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lArc",
+            "label": "96^\\circ\\text{ arc}",
+            "at": "pArc",
+            "dir": "c",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "qA",
+            "label": "?",
+            "at": "pL",
+            "dir": "c",
+            "halo": true,
+            "ink": "warm"
+          },
+          {
+            "id": "vA",
+            "label": "42^\\circ",
+            "at": "pL",
+            "dir": "c",
+            "halo": true,
+            "ink": "warm"
+          },
+          {
+            "id": "vB",
+            "label": "42^\\circ",
+            "at": "pR",
+            "dir": "c",
+            "halo": true,
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Keep two radii and the chord. The central angle, and its minor arc, are still ninety-six degrees. How big is angle *O* *A* *B*?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "arc",
+                "lArc"
+              ],
+              "at": "minor"
+            },
+            {
+              "do": "problem",
+              "text": "Central angle $AOB$ measures $96^\\circ$. Find $\\angle OAB$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "OA",
+                "OB",
+                "AB"
+              ],
+              "at": "radii"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gO",
+                "l96"
+              ],
+              "at": "central"
+            },
+            {
+              "do": "show",
+              "target": [
+                "wA",
+                "qA"
+              ],
+              "at": "How"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Careful. This corner sits on the circle, but one side is a radius, which stops at the center. It is not an inscribed angle, so do not take half.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "sits"
+            },
+            {
+              "do": "highlight",
+              "target": "OA",
+              "at": "radius"
+            },
+            {
+              "do": "highlight",
+              "target": "dO",
+              "at": "stops"
+            },
+            {
+              "do": "text",
+              "text": "One side is a radius: not an inscribed angle.",
+              "at": "not"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gO",
+                "l96"
+              ],
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The radii are equal, so this is an isosceles triangle: equal sides, and equal angles across from them. Fold it, and *A* lands on *B*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "OAt",
+                "OBt"
+              ],
+              "at": "equal"
+            },
+            {
+              "do": "show",
+              "target": "tri",
+              "at": "isosceles"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "OA",
+                "OB"
+              ],
+              "at": "sides"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wA",
+                "qA"
+              ],
+              "at": "across"
+            },
+            {
+              "do": "show",
+              "target": [
+                "fold",
+                "fw"
+              ],
+              "at": "Fold"
+            },
+            {
+              "do": "flip",
+              "target": [
+                "fold",
+                "fw"
+              ],
+              "over": [
+                "O",
+                "M"
+              ],
+              "at": "Fold",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "wB",
+              "at": "lands",
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Those two share what the center leaves. One hundred eighty minus ninety-six is eighty-four. Half of that is forty-two degrees.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "fold",
+                "fw"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "180^\\circ-96^\\circ=84^\\circ",
+              "at": "minus",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "84^\\circ\\div 2=42^\\circ",
+              "at": "Half",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": "qA",
+              "at": "forty-two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "vA",
+                "vB"
+              ],
+              "at": "forty-two"
+            },
+            {
+              "do": "answer",
+              "tex": "\\angle OAB=42^\\circ",
+              "at": "forty-two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Backwards: given forty-two at *A*, *B* is also forty-two, and the center gets one hundred eighty minus both: ninety-six.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Backwards: start from $\\angle OAB=42^\\circ$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wA",
+                "vA"
+              ],
+              "at": "given"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wB",
+                "vB"
+              ],
+              "at": "also"
+            },
+            {
+              "do": "write",
+              "tex": "180^\\circ-42^\\circ-42^\\circ=96^\\circ",
+              "at": "minus",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gO",
+                "l96"
+              ],
+              "at": "ninety-six"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -15.8,
+          -16.8,
+          15.8,
+          10.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            -4.5833,
+            -8.8878
+          ],
+          "B": [
+            4.5833,
+            -8.8878
+          ],
+          "p12L": [
+            -9.5833,
+            -14
+          ],
+          "pC": [
+            0,
+            -14
+          ],
+          "p12R": [
+            9.5833,
+            -14
+          ],
+          "E1": [
+            -14.5833,
+            -14
+          ],
+          "E2": [
+            14.5833,
+            -14
+          ],
+          "J1": [
+            -4.5833,
+            -14
+          ],
+          "J2": [
+            4.5833,
+            -14
+          ]
+        },
+        "parts": [
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 10,
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "O",
+              "A",
+              "B"
+            ],
+            "fill": "gold-fill",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "OA",
+            "seg": [
+              "O",
+              "A"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "OB",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "u1",
+            "seg": [
+              "O",
+              "A"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "u2",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "u3",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "e1",
+            "dot": "E1",
+            "r": 12
+          },
+          {
+            "id": "j1",
+            "dot": "J1",
+            "r": 12
+          },
+          {
+            "id": "j2",
+            "dot": "J2",
+            "r": 12
+          },
+          {
+            "id": "e2",
+            "dot": "E2",
+            "r": 12
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "far": 0.6,
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "far": 0.6,
+            "start": true
+          },
+          {
+            "id": "lO",
+            "label": "O",
+            "at": "O",
+            "dir": "n",
+            "far": 0.8,
+            "start": true
+          },
+          {
+            "id": "r1",
+            "label": "12",
+            "at": "OA",
+            "dir": "w",
+            "far": 0.8,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "r2",
+            "label": "12",
+            "at": "OB",
+            "dir": "e",
+            "far": 0.8,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "qc",
+            "label": "?",
+            "at": "AB",
+            "dir": "n",
+            "far": 0.8,
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "c11",
+            "label": "11",
+            "at": "AB",
+            "dir": "n",
+            "far": 0.8,
+            "ink": "warm"
+          },
+          {
+            "id": "b1",
+            "label": "12",
+            "at": "p12L",
+            "dir": "n",
+            "far": 0.7,
+            "ink": "blue"
+          },
+          {
+            "id": "b2",
+            "label": "?",
+            "at": "pC",
+            "dir": "n",
+            "far": 0.7,
+            "ink": "warm"
+          },
+          {
+            "id": "b2v",
+            "label": "11",
+            "at": "pC",
+            "dir": "n",
+            "far": 0.7,
+            "ink": "warm"
+          },
+          {
+            "id": "b3",
+            "label": "12",
+            "at": "p12R",
+            "dir": "n",
+            "far": 0.7,
+            "ink": "blue"
+          },
+          {
+            "id": "total",
+            "dim": [
+              "E1",
+              "E2"
+            ],
+            "side": "s",
+            "tex": "\\text{perimeter }35",
+            "far": 0.7
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now lengths. The radius is twelve, and the perimeter, the distance all the way around the triangle, is thirty-five. How long is chord *A* *B*?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Radius $12$. Triangle $OAB$ has perimeter $35$. Find $AB$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "OA",
+                "OB"
+              ],
+              "at": "radius"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "OA",
+                "AB",
+                "OB"
+              ],
+              "at": "around"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "AB",
+                "qc"
+              ],
+              "at": "long"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Unroll the triangle. A radius, twelve. The chord. The radius again, twelve. All together, thirty-five.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "u1",
+                "u2",
+                "u3"
+              ],
+              "at": "Unroll"
+            },
+            {
+              "do": "turn",
+              "target": "u1",
+              "about": "A",
+              "deg": 117.28,
+              "at": "Unroll",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "u1",
+              "by": [
+                0,
+                -5.1122
+              ],
+              "at": "Unroll",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "u2",
+              "by": [
+                0,
+                -5.1122
+              ],
+              "at": "Unroll",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "u3",
+              "about": "B",
+              "deg": -117.28,
+              "at": "Unroll",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "u3",
+              "by": [
+                0,
+                -5.1122
+              ],
+              "at": "Unroll",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "e1",
+                "j1",
+                "j2",
+                "e2"
+              ],
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "b1",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "b2",
+              "at": "chord"
+            },
+            {
+              "do": "show",
+              "target": "b3",
+              "at": "again"
+            },
+            {
+              "do": "show",
+              "target": "total",
+              "at": "together"
+            },
+            {
+              "do": "write",
+              "tex": "12+AB+12=35",
+              "at": "thirty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty-five minus twenty-four leaves eleven for the chord.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "35-24=11",
+              "at": "minus",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "b2",
+                "qc"
+              ],
+              "at": "eleven"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b2v",
+                "c11"
+              ],
+              "at": "eleven"
+            },
+            {
+              "do": "answer",
+              "tex": "AB=11",
+              "at": "eleven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Backwards: if the chord is known, take it away, which leaves twenty-four. The two equal radii split that: twelve each.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Backwards: chord $11$, perimeter $35$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u2",
+                "b2v"
+              ],
+              "at": "chord"
+            },
+            {
+              "do": "write",
+              "tex": "35-11=24",
+              "at": "leaves",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u1",
+                "u3",
+                "b1",
+                "b3"
+              ],
+              "at": "split"
+            },
+            {
+              "do": "write",
+              "tex": "24\\div 2=12",
+              "at": "twelve",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -12.6,
+          -12.7,
+          12.6,
+          12.5
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": {
+            "on": "circ",
+            "deg": 222
+          },
+          "B": {
+            "on": "circ",
+            "deg": 318
+          },
+          "C": {
+            "on": "circ",
+            "deg": 104
+          },
+          "CL": {
+            "on": "lab",
+            "deg": 104
+          },
+          "h0": {
+            "on": "circ",
+            "deg": 180
+          },
+          "h1": {
+            "on": "circ",
+            "deg": 195
+          },
+          "h2": {
+            "on": "circ",
+            "deg": 210
+          },
+          "h3": {
+            "on": "circ",
+            "deg": 225
+          },
+          "h4": {
+            "on": "circ",
+            "deg": 240
+          },
+          "h5": {
+            "on": "circ",
+            "deg": 255
+          },
+          "h6": {
+            "on": "circ",
+            "deg": 270
+          },
+          "h7": {
+            "on": "circ",
+            "deg": 285
+          },
+          "h8": {
+            "on": "circ",
+            "deg": 300
+          },
+          "h9": {
+            "on": "circ",
+            "deg": 315
+          },
+          "h10": {
+            "on": "circ",
+            "deg": 330
+          },
+          "h11": {
+            "on": "circ",
+            "deg": 345
+          },
+          "h12": {
+            "on": "circ",
+            "deg": 360
+          },
+          "pArc": [
+            0,
+            -11.4
+          ],
+          "p90": [
+            -1.95,
+            6.1
+          ],
+          "p52": [
+            -5.3,
+            2.3
+          ],
+          "p38": [
+            4.1,
+            2.0
+          ]
+        },
+        "parts": [
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 10,
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "lab",
+            "circle": "O",
+            "r": 11.5
+          },
+          {
+            "id": "half",
+            "curve": [
+              "h0",
+              "h1",
+              "h2",
+              "h3",
+              "h4",
+              "h5",
+              "h6",
+              "h7",
+              "h8",
+              "h9",
+              "h10",
+              "h11",
+              "h12"
+            ],
+            "ink": "accent",
+            "w": 15
+          },
+          {
+            "id": "wC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "r": 110,
+            "start": true
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "r": 86,
+            "right": true
+          },
+          {
+            "id": "wA",
+            "angle": [
+              "C",
+              "A",
+              "B"
+            ],
+            "r": 104,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "wB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "r": 124,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "CA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "CB",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 15,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "w",
+            "far": 0.7,
+            "start": true,
+            "flies": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "e",
+            "far": 0.7,
+            "start": true,
+            "flies": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "CL",
+            "dir": "c",
+            "start": true,
+            "flies": true
+          },
+          {
+            "id": "lO",
+            "label": "O",
+            "at": "O",
+            "dir": "s",
+            "far": 0.8,
+            "start": true
+          },
+          {
+            "id": "lArc",
+            "label": "180^\\circ\\text{ arc}",
+            "at": "pArc",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "l90",
+            "label": "90^\\circ",
+            "at": "p90",
+            "dir": "c",
+            "halo": true
+          },
+          {
+            "id": "l52",
+            "label": "52^\\circ",
+            "at": "p52",
+            "dir": "c",
+            "halo": true,
+            "ink": "warm"
+          },
+          {
+            "id": "q",
+            "label": "?",
+            "at": "p38",
+            "dir": "c",
+            "halo": true,
+            "ink": "blue"
+          },
+          {
+            "id": "l38",
+            "label": "38^\\circ",
+            "at": "p38",
+            "dir": "c",
+            "halo": true,
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to inscribed angles. Raise the chord through the center, and it is called a diameter.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Inscribed angle theorem (same arc)",
+              "tex": "\\angle_{\\text{inscribed}}=\\tfrac12\\times\\angle_{\\text{central}}"
+            },
+            {
+              "do": "glide",
+              "point": "A",
+              "deg": 180,
+              "at": "Raise",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "deg": 360,
+              "at": "Raise",
+              "dur": 2.4
+            },
+            {
+              "do": "text",
+              "text": "Diameter: a chord through the center.",
+              "at": "diameter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its arc is half the circle, a semicircle: one hundred eighty degrees. Half of that is ninety: a right angle, a square corner.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": "half",
+              "at": "half",
+              "dur": 1.3
+            },
+            {
+              "do": "show",
+              "target": "lArc",
+              "at": "eighty"
+            },
+            {
+              "do": "write",
+              "tex": "180^\\circ\\div 2=90^\\circ",
+              "at": "Ninety",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "l90",
+              "at": "Ninety"
+            },
+            {
+              "do": "hide",
+              "target": "wC",
+              "at": "square"
+            },
+            {
+              "do": "show",
+              "target": "sq",
+              "at": "square"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide *C* anywhere on the other side, and the corner stays square. This is Thales' theorem. Any angle in a semicircle is right.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "l90"
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "deg": 150,
+              "at": "Slide",
+              "dur": 1.7
+            },
+            {
+              "do": "glide",
+              "point": "CL",
+              "deg": 150,
+              "at": "Slide",
+              "dur": 1.7
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "deg": 38,
+              "at": "corner",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "CL",
+              "deg": 38,
+              "at": "corner",
+              "dur": 2.6
+            },
+            {
+              "do": "text",
+              "text": "Thales' theorem: an angle in a semicircle is $90^\\circ$.",
+              "at": "Thales"
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "deg": 104,
+              "at": "Any",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "CL",
+              "deg": 104,
+              "at": "Any",
+              "dur": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In triangle *A* *B* *C*, *A* *B* is a diameter, and the angle at *A* is fifty-two degrees. What is the angle at *B*?",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "hide",
+              "target": "sq"
+            },
+            {
+              "do": "show",
+              "target": "wC"
+            },
+            {
+              "do": "problem",
+              "text": "$AB$ is a diameter, and angle $CAB$ is $52^\\circ$. Find $\\angle CBA$."
+            },
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "diameter"
+            },
+            {
+              "do": "show",
+              "target": [
+                "wA",
+                "l52"
+              ],
+              "at": "fifty-two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "wB",
+                "q"
+              ],
+              "at": "What"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*A* *B* is a diameter, so by Thales' theorem the angle at *C* is ninety degrees. From one hundred eighty, take away ninety and fifty-two. Thirty-eight degrees is left.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "diameter"
+            },
+            {
+              "do": "hide",
+              "target": "wC",
+              "at": "ninety"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sq",
+                "l90"
+              ],
+              "at": "ninety"
+            },
+            {
+              "do": "write",
+              "tex": "180^\\circ-90^\\circ-52^\\circ=38^\\circ",
+              "at": "take",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": "q",
+              "at": "Thirty-eight"
+            },
+            {
+              "do": "show",
+              "target": "l38",
+              "at": "Thirty-eight"
+            },
+            {
+              "do": "answer",
+              "tex": "\\angle CBA=38^\\circ",
+              "at": "Thirty-eight"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.2,
+          -9.2,
+          11.4,
+          7
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "T": [
+            0,
+            -6
+          ],
+          "TL": [
+            -7.4,
+            -6
+          ],
+          "TR": [
+            10.6,
+            -6
+          ],
+          "P": [
+            8,
+            -6
+          ],
+          "Q": [
+            7,
+            -6
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "O",
+              "T",
+              "P"
+            ],
+            "fill": "gold-fill",
+            "sheer": true
+          },
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 6,
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "right",
+            "angle": [
+              "O",
+              "T",
+              "P"
+            ],
+            "r": 66,
+            "right": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "T",
+              "TR"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "lineL",
+            "vector": [
+              "T",
+              "TL"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "OQ",
+            "seg": [
+              "O",
+              "Q"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "OT",
+            "seg": [
+              "O",
+              "T"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "OP",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "TP",
+            "seg": [
+              "T",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dT",
+            "dot": "T",
+            "r": 14,
+            "ink": "accent"
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "r": 13,
+            "ink": "warm"
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "r": 13
+          },
+          {
+            "id": "lO",
+            "label": "O",
+            "at": "O",
+            "dir": "n",
+            "far": 0.8,
+            "start": true
+          },
+          {
+            "id": "lT",
+            "label": "T",
+            "at": "T",
+            "dir": "s",
+            "far": 0.8
+          },
+          {
+            "id": "lP",
+            "label": "P",
+            "at": "P",
+            "dir": "s",
+            "far": 0.8
+          },
+          {
+            "id": "lTan",
+            "label": "\\text{tangent}",
+            "at": "TL",
+            "dir": "ne",
+            "far": 0.5,
+            "ink": "accent"
+          },
+          {
+            "id": "v6",
+            "label": "6",
+            "at": "OT",
+            "dir": "w",
+            "far": 0.7
+          },
+          {
+            "id": "v10",
+            "label": "10",
+            "at": "OP",
+            "dir": "ne",
+            "far": 0.6
+          },
+          {
+            "id": "q",
+            "label": "?",
+            "at": "TP",
+            "dir": "s",
+            "far": 0.7,
+            "ink": "warm"
+          },
+          {
+            "id": "v8",
+            "label": "8",
+            "at": "TP",
+            "dir": "s",
+            "far": 0.7,
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a tangent: a line that touches the circle at exactly one point, like a road under a wheel. The word comes from the Latin for touching.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Tangent: a line that touches the circle at exactly one point."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "lineR",
+                "lineL"
+              ],
+              "at": "tangent",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "lTan",
+              "at": "tangent"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dT",
+                "lT"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "wheel"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lineR",
+                "lineL",
+                "dT"
+              ],
+              "at": "Latin"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw the radius to *T*, the point of tangency. Every other point on the line is outside the circle, so its distance to *O* is longer.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "OT",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dQ",
+                "OQ"
+              ],
+              "at": "other"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q": [
+                  -6,
+                  -6
+                ]
+              },
+              "at": "outside",
+              "dur": 2.6
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q": [
+                  3.4,
+                  -6
+                ]
+              },
+              "at": "longer",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *T* is the closest point, and the shortest path to a line meets it squarely. The radius is perpendicular to the tangent.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "Q": [
+                  0,
+                  -6
+                ]
+              },
+              "at": "closest",
+              "dur": 1.8
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dQ",
+                "OQ"
+              ],
+              "at": "shortest"
+            },
+            {
+              "do": "show",
+              "target": "right",
+              "at": "squarely"
+            },
+            {
+              "do": "text",
+              "text": "Radius to $T$ $\\perp$ tangent at $T$.",
+              "at": "radius"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now mark *P* on the tangent. The radius is six, and *O* *P* is ten. How long is *P* *T*?",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "$PT$ is tangent at $T$. The radius is $6$ and $OP$ is $10$. Find $PT$."
+            },
+            {
+              "do": "show",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "mark"
+            },
+            {
+              "do": "show",
+              "target": "v6",
+              "at": "six"
+            },
+            {
+              "do": "draw",
+              "target": "OP",
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "v10",
+              "at": "ten"
+            },
+            {
+              "do": "draw",
+              "target": "TP",
+              "at": "How"
+            },
+            {
+              "do": "show",
+              "target": "q",
+              "at": "How"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The right angle is at *T*, so *O* *P* is the hypotenuse. By the Pythagorean theorem, the two shorter sides, squared, add to the hypotenuse squared.",
+          "do": [
+            {
+              "do": "show",
+              "target": "tri",
+              "at": "angle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "OP",
+                "v10"
+              ],
+              "at": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "OT",
+                "TP"
+              ],
+              "at": "shorter"
+            },
+            {
+              "do": "write",
+              "tex": "6^2+PT^2=10^2",
+              "at": "add",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty-six plus *P* *T* squared is one hundred. So *P* *T* squared is sixty-four, and *P* *T* is eight.",
+          "pause": 2.31,
+          "do": [
+            {
+              "do": "write",
+              "tex": "36+PT^2=100",
+              "at": "Thirty-six"
+            },
+            {
+              "do": "write",
+              "tex": "PT^2=64",
+              "at": "sixty-four"
+            },
+            {
+              "do": "hide",
+              "target": "q",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "v8",
+              "at": "eight"
+            },
+            {
+              "do": "answer",
+              "tex": "PT=8",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Missing the radius instead? One hundred minus sixty-four is thirty-six, so the radius is six. Six, eight, ten is three, four, five doubled: worth knowing.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Backwards: $PT=8$, $OP=10$."
+            },
+            {
+              "do": "write",
+              "tex": "10^2-8^2=36",
+              "at": "minus",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "r=\\sqrt{36}=6",
+              "at": "radius",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "OT",
+                "v6"
+              ],
+              "at": "radius",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "3,4,5\\;\\xrightarrow{\\times 2}\\;6,8,10",
+              "at": "doubled",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -12.3,
+          -12.9,
+          12.3,
+          12.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": {
+            "on": "circ",
+            "deg": 250
+          },
+          "B": {
+            "on": "circ",
+            "deg": 290
+          },
+          "C": {
+            "on": "circ",
+            "deg": 90
+          },
+          "P": [
+            0,
+            -10.6418
+          ],
+          "EA": [
+            -11.8,
+            -6.347
+          ],
+          "EB": [
+            11.8,
+            -6.347
+          ],
+          "pP": [
+            8.3,
+            -12.1
+          ],
+          "pO": [
+            0,
+            -4.6
+          ],
+          "pC": [
+            0,
+            2.75
+          ],
+          "pOl": [
+            0,
+            1.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "t1",
+            "poly": [
+              "O",
+              "A",
+              "P"
+            ],
+            "fill": "warm-fill",
+            "sheer": true
+          },
+          {
+            "id": "t2",
+            "poly": [
+              "O",
+              "P",
+              "B"
+            ],
+            "fill": "blue-fill",
+            "sheer": true
+          },
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 10,
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "wP",
+            "angle": [
+              "A",
+              "P",
+              "B"
+            ],
+            "r": 56,
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "wO",
+            "angle": [
+              "A",
+              "O",
+              "B"
+            ],
+            "r": 100
+          },
+          {
+            "id": "wC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "r": 130
+          },
+          {
+            "id": "sqA",
+            "angle": [
+              "O",
+              "A",
+              "P"
+            ],
+            "r": 52,
+            "right": true
+          },
+          {
+            "id": "sqB",
+            "angle": [
+              "O",
+              "B",
+              "P"
+            ],
+            "r": 52,
+            "right": true
+          },
+          {
+            "id": "rayA",
+            "vector": [
+              "P",
+              "EA"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rayB",
+            "vector": [
+              "P",
+              "EB"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "CA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "CB",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "OA",
+            "seg": [
+              "O",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "OB",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "OP",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "muted",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 12
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "lO",
+            "label": "O",
+            "at": "pOl",
+            "dir": "c",
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "far": 0.8,
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "far": 0.8,
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "n",
+            "far": 0.8
+          },
+          {
+            "id": "lP",
+            "label": "P",
+            "at": "P",
+            "dir": "s",
+            "far": 0.7,
+            "start": true
+          },
+          {
+            "id": "v140",
+            "label": "\\angle P=140^\\circ",
+            "at": "pP",
+            "dir": "c",
+            "halo": true,
+            "ink": "violet"
+          },
+          {
+            "id": "v40",
+            "label": "40^\\circ",
+            "at": "pO",
+            "dir": "c",
+            "halo": true
+          },
+          {
+            "id": "qC",
+            "label": "?",
+            "at": "pC",
+            "dir": "c",
+            "halo": true
+          },
+          {
+            "id": "v20",
+            "label": "20^\\circ",
+            "at": "pC",
+            "dir": "c",
+            "size": "s",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two tangents from a point, *P*, touch the circle at *A* and *B*. The angle between them wraps around the circle: a circumscribed angle.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Circumscribed angle: both sides tangent to the circle."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rayA",
+                "rayB"
+              ],
+              "at": "tangents"
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "point"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "touch"
+            },
+            {
+              "do": "highlight",
+              "target": "wP",
+              "at": "between"
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "wraps"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rayA",
+                "rayB",
+                "wP"
+              ],
+              "at": "circumscribed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Say it is one hundred forty degrees. What is the inscribed angle at *C*?",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Tangents from $P$ touch at $A$ and $B$, and angle $APB$ is $140^\\circ$. Find $\\angle ACB$."
+            },
+            {
+              "do": "show",
+              "target": "v140",
+              "at": "forty"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "CA",
+                "CB"
+              ],
+              "at": "inscribed"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dC",
+                "lC",
+                "wC",
+                "qC"
+              ],
+              "at": "inscribed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The radii to the touching points meet the tangents at right angles.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "OA",
+                "OB"
+              ],
+              "at": "radii"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sqA",
+                "sqB"
+              ],
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*O* *A* *P* *B* is a four-sided shape. Cut it along *O* *P* into two triangles, so its four angles add to three hundred sixty degrees.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "OP",
+              "at": "Cut"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t1",
+                "t2"
+              ],
+              "at": "triangles"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take away the two right angles, and the central angle and the circumscribed angle share one hundred eighty.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sqA",
+                "sqB"
+              ],
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "wO",
+              "at": "central"
+            },
+            {
+              "do": "highlight",
+              "target": "wP",
+              "at": "circumscribed"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle O+\\angle P=180^\\circ",
+              "at": "share",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the central angle is one hundred eighty minus one hundred forty: forty degrees.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "t1",
+                "t2",
+                "OP"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "180^\\circ-140^\\circ=40^\\circ",
+              "at": "minus",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "v40",
+              "at": "forty",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*C* opens onto that same arc from the circle, so take half: twenty degrees.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "wC",
+                "CA",
+                "CB"
+              ],
+              "at": "opens"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle C=40^\\circ\\div 2=20^\\circ",
+              "at": "half",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": "qC",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "v20",
+              "at": "twenty"
+            },
+            {
+              "do": "answer",
+              "tex": "\\angle ACB=20^\\circ",
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three angles on one arc. The circumscribed angle is one hundred forty, the central angle forty, the inscribed angle twenty. Never halve the circumscribed angle: its corner is outside the circle, so it is not an inscribed angle.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "circumscribed"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{circumscribed}=140^\\circ",
+              "at": "circumscribed",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{central}=40^\\circ",
+              "at": "central",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{inscribed}=20^\\circ",
+              "at": "inscribed",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wP",
+                "v140"
+              ],
+              "at": "circumscribed"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wO",
+                "v40"
+              ],
+              "at": "central"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wC",
+                "v20"
+              ],
+              "at": "inscribed"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wP",
+                "dP"
+              ],
+              "at": "outside"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.4,
+          -6.6,
+          9.4,
+          8.6
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "F": [
+            3,
+            0
+          ],
+          "T": {
+            "on": "circ",
+            "deg": 53.1301
+          },
+          "TL": {
+            "on": "ends",
+            "deg": 103.3245
+          },
+          "TR": {
+            "on": "ends",
+            "deg": 2.9357
+          },
+          "T0": [
+            3,
+            4
+          ],
+          "F2": [
+            7,
+            4
+          ],
+          "O2": [
+            7,
+            1
+          ],
+          "pRun": [
+            1.5,
+            0
+          ],
+          "pRise": [
+            3,
+            2
+          ],
+          "pRight": [
+            5,
+            4
+          ],
+          "pDown": [
+            7,
+            2.5
+          ],
+          "pT": [
+            3.1,
+            4.4
+          ],
+          "pFlat": [
+            5,
+            3.2
+          ],
+          "pUp": [
+            -3.2,
+            5
+          ],
+          "XP": [
+            8.5,
+            0
+          ],
+          "XN": [
+            -6.5,
+            0
+          ],
+          "YP": [
+            0,
+            8
+          ],
+          "YN": [
+            0,
+            -6
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 40,
+            "xrange": [
+              -6.5,
+              8.5
+            ],
+            "yrange": [
+              -6,
+              8
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "axXP",
+            "vector": [
+              "O",
+              "XP"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axXN",
+            "vector": [
+              "O",
+              "XN"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axYP",
+            "vector": [
+              "O",
+              "YP"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axYN",
+            "vector": [
+              "O",
+              "YN"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 5,
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "ends",
+            "circle": "O",
+            "r": 7.8102
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "O",
+              "T",
+              "TR"
+            ],
+            "r": 52,
+            "right": true
+          },
+          {
+            "id": "tanL",
+            "vector": [
+              "T",
+              "TL"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "tanR",
+            "vector": [
+              "T",
+              "TR"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "OT",
+            "seg": [
+              "O",
+              "T"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "run",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "rise",
+            "seg": [
+              "F",
+              "T0"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "run2",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "rise2",
+            "seg": [
+              "F",
+              "T0"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "hyp2",
+            "seg": [
+              "O",
+              "T0"
+            ],
+            "ink": "ink",
+            "w": 8
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dT",
+            "dot": "T",
+            "r": 14,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lT",
+            "label": "(3,4)",
+            "at": "T0",
+            "dir": "w",
+            "far": 0.6,
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lO",
+            "label": "(0,0)",
+            "at": "O",
+            "dir": "sw",
+            "far": 0.75,
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l3",
+            "label": "3",
+            "at": "pRun",
+            "dir": "s",
+            "far": 0.7,
+            "ink": "blue"
+          },
+          {
+            "id": "l4",
+            "label": "4",
+            "at": "pRise",
+            "dir": "e",
+            "far": 0.6,
+            "ink": "warm"
+          },
+          {
+            "id": "lR",
+            "label": "\\text{right }4",
+            "at": "pRight",
+            "dir": "n",
+            "far": 0.6,
+            "ink": "warm"
+          },
+          {
+            "id": "lD",
+            "label": "\\text{down }3",
+            "at": "pDown",
+            "dir": "e",
+            "far": 0.4,
+            "ink": "blue"
+          },
+          {
+            "id": "lFlat",
+            "label": "\\text{undefined}",
+            "at": "pFlat",
+            "dir": "e",
+            "far": 0.3,
+            "ink": "accent"
+          },
+          {
+            "id": "lZero",
+            "label": "\\text{slope }0",
+            "at": "pUp",
+            "dir": "n",
+            "far": 0.6,
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, a tangent on a coordinate grid. A circle centered at zero, zero passes through the point three, four. What is the slope of the tangent there?",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Center $(0,0)$, point $(3,4)$. Find the slope of the tangent there."
+            },
+            {
+              "do": "highlight",
+              "target": "dO",
+              "at": "centered"
+            },
+            {
+              "do": "highlight",
+              "target": "dT",
+              "at": "point"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tanL",
+                "tanR"
+              ],
+              "at": "slope"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slope is rise divided by run. From the center to the point, the radius goes right three and up four, so its slope is four thirds.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Slope = rise $\\div$ run"
+            },
+            {
+              "do": "highlight",
+              "target": "OT",
+              "at": "radius"
+            },
+            {
+              "do": "draw",
+              "target": "run",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "l3",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "rise",
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": "l4",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{radius slope}=\\frac{4}{3}",
+              "at": "thirds",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The tangent is at a right angle to it. So turn that little triangle a quarter turn.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "sq",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": [
+                "run2",
+                "rise2",
+                "hyp2"
+              ],
+              "at": "turn"
+            },
+            {
+              "do": "turn",
+              "target": [
+                "run2",
+                "rise2",
+                "hyp2"
+              ],
+              "about": "T0",
+              "deg": 90,
+              "at": "quarter",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its slanted side, the copy of the radius, lands along the tangent: right four, down three. So the slope is negative three fourths.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "hyp2",
+              "at": "slanted"
+            },
+            {
+              "do": "show",
+              "target": "lR",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "lD",
+              "at": "down"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{tangent slope}=-\\dfrac{3}{4}",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way for perpendicular lines: flip the radius's fraction and switch its sign. Four thirds becomes negative three fourths. Multiply them: negative one.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Perpendicular slopes: flip the fraction, switch the sign."
+            },
+            {
+              "do": "highlight",
+              "target": "OT",
+              "at": "radius's"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tanL",
+                "tanR"
+              ],
+              "at": "sign"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{4}{3}\\;\\to\\;-\\frac{3}{4}",
+              "at": "becomes",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{4}{3}\\times\\left(-\\frac{3}{4}\\right)=-1",
+              "at": "Multiply",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One catch. Swing the radius until it is flat, and the tangent stands straight up. Its run is zero, and we cannot divide by zero: its slope is undefined.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Two special cases.",
+              "tone": "muted"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "run",
+                "rise",
+                "run2",
+                "rise2",
+                "hyp2",
+                "l3",
+                "l4",
+                "lR",
+                "lD",
+                "lT"
+              ]
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": 0,
+              "at": "Swing",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "TL",
+              "deg": 50.1944,
+              "at": "Swing",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "TR",
+              "deg": -50.1944,
+              "at": "Swing",
+              "dur": 2.4
+            },
+            {
+              "do": "highlight",
+              "target": "OT",
+              "at": "flat"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tanL",
+                "tanR"
+              ],
+              "at": "stands"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tanL",
+                "tanR"
+              ],
+              "at": "run"
+            },
+            {
+              "do": "text",
+              "text": "Flat radius, upright tangent: slope undefined.",
+              "at": "undefined"
+            },
+            {
+              "do": "show",
+              "target": "lFlat",
+              "at": "undefined"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now stand the radius straight up. The tangent lies flat, with slope zero.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "lFlat"
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": 90,
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "TL",
+              "deg": 140.1944,
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "TR",
+              "deg": 39.8056,
+              "at": "stand",
+              "dur": 2.4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tanL",
+                "tanR"
+              ],
+              "at": "flat"
+            },
+            {
+              "do": "text",
+              "text": "Upright radius, flat tangent: slope $0$.",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "lZero",
+              "at": "zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -12.3,
+          -12.4,
+          12.6,
+          12.5
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": {
+            "on": "circ",
+            "deg": 222
+          },
+          "B": {
+            "on": "circ",
+            "deg": 318
+          },
+          "C": {
+            "on": "circ",
+            "deg": 82
+          },
+          "CL": {
+            "on": "lab",
+            "deg": 82
+          },
+          "C0": [
+            1.3917,
+            9.9027
+          ],
+          "M270": {
+            "on": "circ",
+            "deg": 270
+          },
+          "q48": [
+            1.0,
+            4.7
+          ],
+          "q1": [
+            -2.35,
+            -5.1
+          ],
+          "q2": [
+            2.35,
+            -5.1
+          ],
+          "T": [
+            10,
+            0
+          ],
+          "TU": [
+            10,
+            6.2
+          ],
+          "TD": [
+            10,
+            -6.2
+          ],
+          "m1": {
+            "on": "circ",
+            "deg": 222
+          },
+          "m2": {
+            "on": "circ",
+            "deg": 234
+          },
+          "m3": {
+            "on": "circ",
+            "deg": 246
+          },
+          "m4": {
+            "on": "circ",
+            "deg": 258
+          },
+          "m5": {
+            "on": "circ",
+            "deg": 270
+          },
+          "m6": {
+            "on": "circ",
+            "deg": 282
+          },
+          "m7": {
+            "on": "circ",
+            "deg": 294
+          },
+          "m8": {
+            "on": "circ",
+            "deg": 306
+          },
+          "m9": {
+            "on": "circ",
+            "deg": 318
+          }
+        },
+        "parts": [
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 10,
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "lab",
+            "circle": "O",
+            "r": 11.5
+          },
+          {
+            "id": "arc",
+            "curve": [
+              "m1",
+              "m2",
+              "m3",
+              "m4",
+              "m5",
+              "m6",
+              "m7",
+              "m8",
+              "m9"
+            ],
+            "ink": "accent",
+            "w": 15,
+            "start": true
+          },
+          {
+            "id": "wC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "r": 118,
+            "start": true
+          },
+          {
+            "id": "c1",
+            "angle": [
+              "A",
+              "C0",
+              "B"
+            ],
+            "r": 118
+          },
+          {
+            "id": "c2",
+            "angle": [
+              "A",
+              "C0",
+              "B"
+            ],
+            "r": 118
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "O",
+              "T",
+              "TD"
+            ],
+            "r": 62,
+            "right": true
+          },
+          {
+            "id": "mid",
+            "seg": [
+              "O",
+              "M270"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "CA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "CB",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "OA",
+            "seg": [
+              "O",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "OB",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "OT",
+            "seg": [
+              "O",
+              "T"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "tanU",
+            "vector": [
+              "T",
+              "TU"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "tanD",
+            "vector": [
+              "T",
+              "TD"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 15,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dT",
+            "dot": "T",
+            "r": 13,
+            "ink": "accent"
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "far": 0.7,
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "far": 0.7,
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "CL",
+            "dir": "c",
+            "start": true,
+            "flies": true
+          },
+          {
+            "id": "lO",
+            "label": "O",
+            "at": "O",
+            "dir": "w",
+            "far": 0.8,
+            "start": true
+          },
+          {
+            "id": "v48",
+            "label": "48^\\circ",
+            "at": "q48",
+            "dir": "c",
+            "halo": true
+          },
+          {
+            "id": "v1",
+            "label": "48^\\circ",
+            "at": "q1",
+            "dir": "c",
+            "halo": true
+          },
+          {
+            "id": "v2",
+            "label": "48^\\circ",
+            "at": "q2",
+            "dir": "c",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to where we started. Slide the corner anywhere on this side, and it never changes.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Same arc: inscribed angle $=$ half the central angle."
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "deg": 145,
+              "at": "Slide",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "CL",
+              "deg": 145,
+              "at": "Slide",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "deg": 66,
+              "at": "side",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "CL",
+              "deg": 66,
+              "at": "side",
+              "dur": 2.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two copies of it fill the central angle. An inscribed angle is half the central angle on the same arc.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "glide",
+              "point": "C",
+              "deg": 82,
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "CL",
+              "deg": 82,
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "c1",
+                "c2"
+              ],
+              "at": "copies"
+            },
+            {
+              "do": "turn",
+              "target": "c1",
+              "about": "C0",
+              "deg": -20,
+              "at": "fill",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "c1",
+              "by": [
+                -1.3917,
+                -9.9027
+              ],
+              "at": "fill",
+              "dur": 2
+            },
+            {
+              "do": "turn",
+              "target": "c2",
+              "about": "C0",
+              "deg": 28,
+              "at": "fill",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "c2",
+              "by": [
+                -1.3917,
+                -9.9027
+              ],
+              "at": "fill",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "v48",
+              "at": "copies"
+            },
+            {
+              "do": "draw",
+              "target": "mid",
+              "at": "angle"
+            },
+            {
+              "do": "show",
+              "target": [
+                "v1",
+                "v2"
+              ],
+              "at": "fill"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wC",
+                "v48"
+              ],
+              "at": "inscribed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And where a tangent touches, the radius meets it at a right angle.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "tanU",
+                "tanD"
+              ],
+              "at": "tangent"
+            },
+            {
+              "do": "draw",
+              "target": "OT",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "dT",
+              "at": "touches"
+            },
+            {
+              "do": "show",
+              "target": "sq",
+              "at": "right"
+            },
+            {
+              "do": "text",
+              "text": "Radius $\\perp$ tangent where they touch.",
+              "at": "right"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

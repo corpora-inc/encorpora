@@ -105,7 +105,5 @@ export const solidPropertyFacetMappings: FacetMapping[] = [
     templateId: "solid-property-select",
     facetId: "polygon-properties.solid-parts",
     extent: "partial",
-    rationale:
-      "Select exactly three of six named prisms and pyramids with three to six sides on the base that have a stated property: two congruent parallel faces, triangular side faces, 12 or more edges or fewer than 6 faces. The solids are named, not drawn. Does not assess drawn solids, curved solids, net or cross-section reasoning, or vertex counts.",
   },
 ];

@@ -1,0 +1,172 @@
+/* Billing's column (ui/Page.tsx sets its width and rhythm): its paragraphs
+   and headings, set fully over the legacy element rules. */
+.page p {
+  margin: 0;
+  line-height: 1.5;
+}
+.muted,
+.support {
+  color: var(--color-muted-text);
+}
+.receiptSummary h2 {
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--text-heading-2);
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+.planRow h3,
+.refunds h3 {
+  margin: 0;
+  font-size: 17px;
+  font-family: inherit;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.planRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.plans,
+.receipts,
+.dates {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plans > li {
+  border-bottom: 1px solid var(--color-border);
+  padding: 20px 0;
+}
+.plans > li:first-child {
+  border-top: 1px solid var(--color-border);
+}
+.planRow > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.planRow p {
+  color: var(--color-muted-text);
+  font-size: 15px;
+}
+.planRow a {
+  flex-shrink: 0;
+}
+.dates {
+  margin-top: 12px;
+  color: var(--color-muted-text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.receipts li {
+  border-bottom: 1px solid var(--color-border);
+}
+.receipts button {
+  width: 100%;
+  min-height: 76px;
+  padding: 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.receipts button > span:first-child {
+  display: grid;
+  gap: 4px;
+}
+.receipts button small {
+  font-size: 14px;
+  color: var(--color-muted-text);
+}
+.receipts button > span:last-child {
+  white-space: nowrap;
+}
+.receipts button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+}
+.receiptSummary {
+  display: grid;
+  gap: 8px;
+}
+.receiptSummary .amount {
+  font-size: 32px;
+  font-weight: 650;
+}
+.reimbursement summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.reimbursement > section {
+  display: grid;
+  gap: 16px;
+  padding-block: 16px;
+}
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+/* Billing's last line, under the Receipts row that already closes the
+   list with its rule: no divider of its own. */
+.support {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.page > .support {
+  margin: var(--space-5) 0 0;
+}
+.support a {
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 359px) {
+  .planRow {
+    align-items: start;
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+.invoice {
+  display: grid;
+  gap: 16px;
+  padding: 20px 0;
+  border-top: 1px solid var(--color-border);
+}
+.invoice > p {
+  font-size: 15px;
+  color: var(--color-muted-text);
+}
+.invoiceActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.support {
+  display: block;
+}
+
+.planRow > strong {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.refunds {
+  display: grid;
+  gap: 16px;
+}

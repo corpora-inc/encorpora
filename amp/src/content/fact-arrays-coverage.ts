@@ -29,5 +29,4 @@ export const factArrayFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: facetId!,
   extent: "partial",
-  rationale: `${scope} Untimed numeric answers show accuracy, not fluency or recall over time; explaining a pattern or modeling a story in words requires separate assessment.`,
 }));

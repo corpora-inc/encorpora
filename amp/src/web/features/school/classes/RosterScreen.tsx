@@ -1,8 +1,12 @@
+import { reportError } from "../../../lib/report-error";
+import { spaceWords } from "../../spaces/words";
+import { EntityLink } from "../../../nav/links";
+import { ScreenTitle } from "../../../ui/ScreenTitle";
+import { SMALL_CLASS } from "../../navigation/shell-frame";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import type { SignInRoster } from "../../../../schools/contracts";
-import { Avatar } from "../../../ui/Avatar";
 import { Badge } from "../../../ui/Badge";
 import { Button, buttonClass } from "../../../ui/Button";
 import { DataGrid, type DataGridColumn } from "../../../ui/DataGrid";
@@ -13,23 +17,31 @@ import { Toast } from "../../../ui/Toast";
 import { downloadParentLinks } from "../../schools/share-api";
 import { say, useLeaveOff } from "../classroom/api";
 import { useClassExperience } from "../classroom/ExperienceSettings";
-import { CodeTiles } from "../join/CodeTiles";
-import {
-  classroomApi,
-  classroomStatusOptions,
-  currentSession,
-  orgOptions as schoolOrgOptions,
-} from "../api";
-import { orgPath } from "../paths";
+import { JoinClass } from "../join/JoinClass";
 import {
   rosterOptions,
   useResetPictures,
   useRevokeSessions,
-  useRotateCode,
   useStaffSession,
 } from "./api";
 import { ClassFrame } from "./ClassFrame";
+import { PracticeAs, useDemoOrg } from "../demo/DemoPlace";
+import { meOptions } from "../../../lib/query";
+import { classesOptions, currentSession, orgOptions } from "../api";
+import { ClassPeople } from "./people/ClassPeople";
+import { canAddStudents } from "../permissions";
+import { classUrl } from "./teacher-shared";
+import { ViewLink } from "../ViewLink";
+import { approvalsOptions } from "../../family-approval/api";
+import { secondParentOptions } from "../../second-parent/api";
 import styles from "./Roster.module.css";
+import { useSchoolNavigation } from "../../navigation/school-navigation";
+import {
+  AccessHeaderAction,
+  AccessSheets,
+  useClassAccess,
+} from "../pilots/ClassAccess";
+import { useFlash } from "./flash";
 
 type Row = SignInRoster["students"][number];
 const shortDate = new Intl.DateTimeFormat(undefined, {
@@ -57,9 +69,34 @@ function PicturesBadge({ row }: { row: Row }) {
   );
 }
 
+/** One made-up line of sign-in status, for an empty class. */
+function ExampleSignIn() {
+  return (
+    <dl className={styles.example}>
+      <div className={styles.exampleName}>
+        <dt>Name</dt>
+        <dd>A student</dd>
+      </div>
+      <div>
+        <dt>Card</dt>
+        <dd>Issued Sep 3</dd>
+      </div>
+      <div>
+        <dt>Pictures</dt>
+        <dd>
+          <Badge tone="success">Set</Badge>
+        </dd>
+      </div>
+      <div>
+        <dt>Last seen</dt>
+        <dd>Today, 9:12 AM</dd>
+      </div>
+    </dl>
+  );
+}
+
 type Pending =
   | { kind: "links" }
-  | { kind: "rotate" }
   | { kind: "reset"; row: Row }
   | { kind: "revoke"; row: Row };
 
@@ -67,13 +104,27 @@ type Pending =
 export function RosterScreen() {
   const params = useParams({ from: "/school/$org/classes/$class/roster" });
   const place = { org: params.org, class: params.class };
+  const { start: canStart } = useSchoolNavigation({
+    kind: "class",
+    org: params.org,
+    classId: params.class,
+    active: "roster",
+    leaf: "roster",
+    board: false,
+  });
+  const access = useClassAccess(place);
+  // Practice is over: sign-in tools lead nowhere until seats arrive.
+  const ended = access.practice === "ended";
+  // Before practice starts, and after it ends, no one signs in.
+  const closed = access.closed;
+  const flash = useFlash((state) => state.message);
+  const clearFlash = useFlash((state) => state.clear);
   const navigate = useNavigate();
   const session = useStaffSession();
   const roster = useQuery({
     ...rosterOptions(session, place),
     refetchInterval: 15_000,
   });
-  const rotate = useRotateCode(session, place);
   const reset = useResetPictures(session, place);
   const revoke = useRevokeSessions(session, place);
   const experience = useClassExperience(session, params.class);
@@ -93,50 +144,47 @@ export function RosterScreen() {
     [experience.data],
   );
   const [making, setMaking] = useState(false);
-  const official = currentSession();
-  const org = useQuery(schoolOrgOptions(official, params.org)).data;
-  const classroom = useQuery({
-    ...classroomStatusOptions(official, params.org),
-    enabled: !!org?.can?.includes("roster.import"),
-  });
-  const [importing, setImporting] = useState(false);
-  const importFromClassroom = async () => {
-    setImporting(true);
-    try {
-      // With consent already given, the import screen picks up from here.
-      if (classroom.data?.authorized)
-        return void navigate({
-          to: "/$",
-          params: { _splat: orgPath(params.org, "import") },
-          search: { google: "ready", class: params.class } as never,
-        });
-      const { url } = await classroomApi.authorize(
-        official,
-        params.org,
-        params.class,
-      );
-      window.location.assign(url);
-    } catch (failure) {
-      console.error("Google Classroom could not start", failure);
-      setError("Google Classroom couldn’t be reached. Try again.");
-      setImporting(false);
-    }
-  };
-  const busy =
-    making || rotate.isPending || reset.isPending || revoke.isPending;
+  // A demo's owner can open practice as any of its made-up students.
+  const demo = useDemoOrg(params.org);
+  // A family's class is its people: the children, then (for the account
+  // holder) the grown-ups who teach it and children from other families.
+  const account = currentSession();
+  const org = useQuery({
+    ...orgOptions(account, params.org),
+    refetchOnMount: false,
+  }).data;
+  // A family-kind class at its class address is a tutoring group (a
+  // parent's own family class opens at /family): students in a classroom's
+  // words, with its other families' approvals and co-teachers.
+  const group = org?.kind === "family";
+  const family = false;
+  const me = useQuery(meOptions(account)).data;
+  const holder = !!me?.signedIn && me.familyClass?.classId === params.class;
+  const who = family ? "child" : "student";
+  // Its lists start loading with the page; they sit at its foot, so
+  // nothing moves when they arrive, and a list that fails says so in its
+  // place rather than holding the page (a query refetched after an error
+  // is pending again, which would loop the page through its wait).
+  useQuery({ ...approvalsOptions(account), enabled: holder && group });
+  const busy = making || reset.isPending || revoke.isPending;
+  const canAdd = !family && !demo && canAddStudents(org, params.class);
+  const dayZero = !family && data?.students.length === 0;
 
   const columns = useMemo<DataGridColumn<Row>[]>(
     () => [
       {
         id: "name",
-        header: "Student",
+        header: family ? "Child" : "Student",
         width: 200,
         compare: (a, b) => a.name.localeCompare(b.name),
+        // A student opens over the roster, which stays (nav/entities.ts).
         cell: (row) => (
-          <span className={styles.student}>
-            <Avatar name={row.name} size="small" />
+          <EntityLink
+            entity={{ kind: "student", id: row.id }}
+            className={`${styles.student} ${styles.studentLink}`}
+          >
             <span>{row.name}</span>
-          </span>
+          </EntityLink>
         ),
       },
       {
@@ -171,6 +219,18 @@ export function RosterScreen() {
             <span className={styles.none}>Not yet</span>
           ),
       },
+      ...(demo && canManage
+        ? ([
+            {
+              id: "practice",
+              header: "Student view",
+              width: 150,
+              cell: (row) => (
+                <PracticeAs student={row} returnName={data?.class.name} />
+              ),
+            },
+          ] satisfies DataGridColumn<Row>[])
+        : []),
       ...(canManage
         ? ([
             {
@@ -181,13 +241,16 @@ export function RosterScreen() {
               cell: (row) => (
                 <Menu label="Manage" aria-label={`Manage ${row.name}`}>
                   <MenuItem
-                    onSelect={() =>
+                    onSelect={() => {
+                      // One student's card: the cards page, at its own
+                      // address (`cards/<student>`).
                       void navigate({
-                        to: "/school/$org/classes/$class/cards",
-                        params,
-                        search: { student: row.id },
-                      })
-                    }
+                        to: "/$",
+                        params: {
+                          _splat: `school/${params.org}/classes/${params.class}/cards/${row.id}`,
+                        },
+                      });
+                    }}
                   >
                     {row.cardIssuedAt ? "Print a new card" : "Print a card"}
                   </MenuItem>
@@ -236,7 +299,16 @@ export function RosterScreen() {
           ] satisfies DataGridColumn<Row>[])
         : []),
     ],
-    [canManage, navigate, params, experience.data?.canEdit, leaveOff, leftOff],
+    [
+      canManage,
+      demo,
+      family,
+      navigate,
+      params,
+      experience.data?.canEdit,
+      leaveOff,
+      leftOff,
+    ],
   );
 
   async function confirm() {
@@ -246,11 +318,6 @@ export function RosterScreen() {
         setMaking(true);
         await downloadParentLinks(session, params.class);
         setStatus("Family links downloaded. Earlier links no longer work.");
-      } else if (pending.kind === "rotate") {
-        const { joinCode } = await rotate.mutateAsync();
-        setStatus(
-          `The new class code is ${joinCode.slice(0, 3)}-${joinCode.slice(3)}.`,
-        );
       } else if (pending.kind === "reset") {
         await reset.mutateAsync(pending.row.id);
         setStatus(
@@ -261,7 +328,17 @@ export function RosterScreen() {
         setStatus(`${pending.row.name} is signed out on every device.`);
       }
     } catch (failure) {
-      setError((failure as Error).message);
+      setError(
+        reportError(failure, {
+          doing:
+            pending.kind === "links"
+              ? "download family links"
+              : pending.kind === "reset"
+                ? "reset a student's pictures"
+                : "sign a student out everywhere",
+          fallback: "That didn’t go through. Try again.",
+        }),
+      );
     } finally {
       setMaking(false);
       setPending(null);
@@ -273,7 +350,7 @@ export function RosterScreen() {
       org={params.org}
       classId={params.class}
       className={data?.class.name}
-      loading={roster.isPending}
+      loading={roster.isPending || access.pending}
       tab="roster"
     >
       {!data ? (
@@ -284,32 +361,40 @@ export function RosterScreen() {
         <div className={styles.page}>
           <header className={styles.head}>
             <div>
-              <h1>Roster</h1>
-              <p className={styles.count}>
-                {data.students.length === 1
-                  ? "1 student"
-                  : `${data.students.length} students`}
-              </p>
+              <ScreenTitle>{family ? "People" : "Students"}</ScreenTitle>
+              {/* A count only for a list that runs past the first screen;
+                  a short one shows its own size. */}
+              {data.students.length > SMALL_CLASS && (
+                <p className={styles.count}>
+                  {data.students.length === 1
+                    ? `1 ${who}`
+                    : `${data.students.length} ${family ? "children" : "students"}`}
+                </p>
+              )}
             </div>
             <div className={styles.actions}>
-              <Link
-                to="/school/$org/classes/$class/start"
-                params={params}
-                className={buttonClass("primary")}
-              >
-                Start class
-              </Link>
-              {classroom.data?.enabled && (
-                <Button
-                  variant="secondary"
-                  aria-busy={importing}
-                  disabled={importing}
-                  onClick={() => void importFromClassroom()}
+              {/* One slot: Start practice before the pilot, the sign-in
+                  board while it runs (the bar's Start class starts a
+                  session), Request seats after. */}
+              {!family && canStart && !closed ? (
+                <Link
+                  to="/school/$org/classes/$class/start"
+                  params={params}
+                  className={buttonClass("secondary")}
                 >
-                  Import from Google Classroom
-                </Button>
+                  Sign-in board
+                </Link>
+              ) : (
+                !family &&
+                canManage && (
+                  <AccessHeaderAction
+                    view={access.view}
+                    place={place}
+                    pilot={access.pilot}
+                  />
+                )
               )}
-              {canManage && data.students.length > 0 && (
+              {canManage && data.students.length > 0 && !closed && (
                 <Link
                   to="/school/$org/classes/$class/cards"
                   params={params}
@@ -319,7 +404,9 @@ export function RosterScreen() {
                   Print cards
                 </Link>
               )}
-              {canManage && data.students.length > 0 && (
+              {/* A family's own class has no parent links: its parents
+                  see the children's progress themselves. */}
+              {data.canShare === true && data.students.length > 0 && !ended && (
                 <Button
                   variant="secondary"
                   onClick={() => setPending({ kind: "links" })}
@@ -329,32 +416,56 @@ export function RosterScreen() {
               )}
             </div>
           </header>
-          <section className={styles.code} aria-label="Class code">
-            <div className={styles.codeText}>
-              <h2>Class code</h2>
-              <p>
-                {data.class.joinLockedUntil
-                  ? "Sign-in is paused after many wrong pictures. A new code opens it now."
-                  : "Students type this at /join. Printed cards don’t need it."}
-              </p>
-            </div>
-            <span
-              className={styles.tiles}
-              role="img"
-              aria-label={[...data.class.joinCode].join(" ")}
+          {family && <h2 className={styles.sectionTitle}>Children</h2>}
+          {/* Day 0 of a school class is its one step; the code waits for a
+              roster, and for practice: none before it starts or after. */}
+          {!dayZero && !closed && data.class.joinCode && (
+            <section className={styles.code} aria-label="Class code">
+              <div className={styles.codeText}>
+                <h2>Class code</h2>
+                <p>
+                  {data.class.joinLockedUntil
+                    ? "Sign-in is paused after many wrong pictures. A new code opens it now."
+                    : family
+                      ? "Children type this at /join on a device of their own. Printed cards don’t need it."
+                      : "Students type this at /join. Printed cards don’t need it."}
+                </p>
+              </div>
+              {/* The compact form of the one Join element: the code in its one
+                face, then Copy link, the board, the QR and More (New code). */}
+              <JoinClass
+                compact
+                code={data.class.joinCode}
+                place={params}
+                words={spaceWords(family ? "family" : "classroom")}
+                boardLink={family}
+                label={false}
+                manage={data.canNewCode ?? canManage}
+                locked={!!data.class.joinLockedUntil}
+              />
+            </section>
+          )}
+          {dayZero && canAdd ? (
+            <section
+              className={styles.dayZero}
+              aria-labelledby="roster-day-zero"
             >
-              <CodeTiles code={data.class.joinCode} />
-            </span>
-            {canManage && (
-              <Button
-                variant={data.class.joinLockedUntil ? "primary" : "secondary"}
-                onClick={() => setPending({ kind: "rotate" })}
+              <div className={styles.dayZeroRows} aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </div>
+              <h2 id="roster-day-zero">Add your students</h2>
+              <p>Paste names, or import Excel or CSV.</p>
+              <Link
+                to="/school/$org/classes/$class/import"
+                params={params}
+                className={buttonClass("primary")}
               >
-                New code
-              </Button>
-            )}
-          </section>
-          {data.students.length ? (
+                Add students
+              </Link>
+            </section>
+          ) : data.students.length ? (
             <DataGrid
               label={`Sign-in for ${data.class.name}`}
               columns={columns}
@@ -362,12 +473,83 @@ export function RosterScreen() {
               rowKey={(row) => row.id}
               rowHeight={52}
               defaultSort={{ column: "name", direction: "ascending" }}
+              cardLayout="list"
+              cardsSort={data.students.length > 6}
+              cardEstimate={demo && canManage ? 136 : 84}
+              card={(row) => (
+                <div className={styles.card}>
+                  <EntityLink
+                    entity={{ kind: "student", id: row.id }}
+                    className={`${styles.cardName} ${styles.studentLink}`}
+                  >
+                    {row.name}
+                  </EntityLink>
+                  {canManage && (
+                    <span className={styles.cardAction}>
+                      {columns
+                        .find((column) => column.id === "actions")
+                        ?.cell(row)}
+                    </span>
+                  )}
+                  <span className={styles.cardFacts}>
+                    <span>
+                      {row.cardIssuedAt
+                        ? `Card ${shortDate.format(new Date(row.cardIssuedAt))}`
+                        : "No card"}
+                    </span>
+                    <span className={styles.cardPictures}>
+                      Pictures <PicturesBadge row={row} />
+                    </span>
+                    <span>
+                      {row.lastSeenAt
+                        ? `Seen ${lastSeen(row.lastSeenAt)}`
+                        : "Not signed in yet"}
+                    </span>
+                  </span>
+                  {/* A demo's student view, on a phone too: the table's
+                      "Student view" column, on its own line. */}
+                  {demo && canManage && (
+                    <span className={styles.cardPractice}>
+                      <PracticeAs student={row} returnName={data?.class.name} />
+                    </span>
+                  )}
+                </div>
+              )}
             />
           ) : (
-            <EmptyState title="No students yet">
-              Students added to this class appear here with their sign-in
-              status.
-            </EmptyState>
+            <EmptyState
+              title={family ? "No children yet" : "No students yet"}
+              example={<ExampleSignIn />}
+              action={
+                family && holder ? (
+                  <Link
+                    to="/$"
+                    params={{ _splat: "family/learners" }}
+                    className={buttonClass("primary")}
+                  >
+                    Add a child
+                  </Link>
+                ) : undefined
+              }
+            />
+          )}
+          {!family && canAdd && !ended && data.students.length > 0 && (
+            <Link
+              to="/school/$org/classes/$class/import"
+              params={params}
+              className={buttonClass("quiet", styles.addMore, "start")}
+            >
+              Add students
+            </Link>
+          )}
+          {!group && <ClassTeachers org={params.org} classId={params.class} />}
+          {group && holder && (
+            <ClassPeople
+              secondParent={false}
+
+              orgId={params.org}
+              classId={params.class}
+            />
           )}
         </div>
       )}
@@ -379,24 +561,20 @@ export function RosterScreen() {
         title={
           pending?.kind === "links"
             ? "Download new family links?"
-            : pending?.kind === "rotate"
-              ? "Make a new class code?"
-              : pending?.kind === "reset"
-                ? `Reset pictures for ${pending.row.name}?`
-                : pending?.kind === "revoke"
-                  ? `Sign out ${pending.row.name} everywhere?`
-                  : ""
+            : pending?.kind === "reset"
+              ? `Reset pictures for ${pending.row.name}?`
+              : pending?.kind === "revoke"
+                ? `Sign out ${pending.row.name} everywhere?`
+                : ""
         }
       >
         <div className={styles.dialog}>
           <p>
             {pending?.kind === "links"
               ? "You’ll get a CSV of each student’s name and a new read-only link, ready for your school’s mail system. Links sent before stop working."
-              : pending?.kind === "rotate"
-                ? "The old code stops working right away. Printed cards keep working."
-                : pending?.kind === "reset"
-                  ? "New pictures get chosen at the next sign-in. Devices already signed in stay signed in."
-                  : "Every device signed in as this student signs out on its next step. Cards and pictures keep working."}
+              : pending?.kind === "reset"
+                ? "New pictures get chosen at the next sign-in. Devices already signed in stay signed in."
+                : "Every device signed in as this student signs out on its next step. Cards and pictures keep working."}
           </p>
           <div className={styles.dialogActions}>
             <Button
@@ -414,17 +592,56 @@ export function RosterScreen() {
             >
               {pending?.kind === "links"
                 ? "Download new links"
-                : pending?.kind === "rotate"
-                  ? "Make a new code"
-                  : pending?.kind === "reset"
-                    ? "Reset pictures"
-                    : "Sign out everywhere"}
+                : pending?.kind === "reset"
+                  ? "Reset pictures"
+                  : "Sign out everywhere"}
             </Button>
           </div>
         </div>
       </Dialog>
       <Toast message={status} tone="status" onDismiss={() => setStatus("")} />
+      <Toast message={flash} tone="status" onDismiss={clearFlash} />
+      {!family && <AccessSheets place={place} />}
       <Toast message={error} onDismiss={() => setError("")} />
     </ClassFrame>
+  );
+}
+
+/** Who teaches the class, by the names the school knows them by (R12),
+ * and, for someone who manages the school's staff, the way to add a
+ * co-teacher: the school's own invitation, this class already chosen. A
+ * teacher sees their colleagues; inviting is the school's. */
+function ClassTeachers({ org, classId }: { org: string; classId: string }) {
+  const session = currentSession();
+  const school = useQuery({
+    ...orgOptions(session, org),
+    refetchOnMount: false,
+  }).data;
+  const klass = useQuery({
+    ...classesOptions(session, org),
+    refetchOnMount: false,
+  }).data?.find((entry) => entry.id === classId);
+  const invites = !!school?.can?.includes("staff.manage") && !school.demo;
+  if (!klass || (!klass.teachers.length && !invites)) return null;
+  return (
+    <section className={styles.teachers} aria-labelledby="class-teachers">
+      <h2 id="class-teachers">Teachers</h2>
+      {klass.teachers.length > 0 && (
+        <ul>
+          {klass.teachers.map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+        </ul>
+      )}
+      {invites && (
+        <ViewLink
+          to={`school/${org}/staff`}
+          view={{ class: classId }}
+          className={buttonClass("quiet", "", "start")}
+        >
+          Invite a co-teacher
+        </ViewLink>
+      )}
+    </section>
   );
 }

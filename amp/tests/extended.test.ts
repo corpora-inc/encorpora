@@ -2,13 +2,55 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   extendedTemplates,
-  generateExtendedProblem,
+  generateExtendedProblemLegacy as generateExtendedProblem,
 } from "../src/math/extended.js";
-import { gradeAnswer } from "../src/math/engine.js";
+import { generateProblem, gradeAnswer } from "../src/math/engine.js";
 const value = (s: string) => {
   const [a, b] = s.split("/").map(Number);
   return a! / (b ?? 1);
 };
+/** Independent value of a displayed nonlinear rule. */
+function nonlinearValue(prompt: string): number {
+  const found = prompt.match(
+    /\$f\(x\)=(.+?)\$\. What is \$f(?:\\left)?\((.+?)(?:\\right)?\)\$\?$/,
+  );
+  if (!found) throw new Error(prompt);
+  const at = (tex: string, x: number) => {
+    let js = tex.replaceAll(" ", "").replace(/\\left/g, "").replace(/\\right/g, "");
+    js = js.replace(/\^\{(\d+)\}/g, "**$1");
+    for (let i = 0; i < 6; i++)
+      js = js.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1)/($2)");
+    js = js
+      .replace(/(\d)\\sqrt\{([^{}]+)\}/g, "$1*Math.sqrt($2)")
+      .replace(/\\sqrt\{([^{}]+)\}/g, "Math.sqrt($1)")
+      .replace(/\{,\}/g, "")
+      .replace(/(\d)\(/g, "$1*(")
+      .replace(/\)\(/g, ")*(")
+      .replace(/(\d)x/g, "$1*x");
+    while (js.includes("**")) {
+      const atPow = js.lastIndexOf("**");
+      const exp = /^\d+/.exec(js.slice(atPow + 2))![0];
+      let i = atPow - 1;
+      if (js[i] === ")") {
+        let depth = 1;
+        i--;
+        while (depth) {
+          if (js[i] === ")") depth++;
+          else if (js[i] === "(") depth--;
+          i--;
+        }
+        i++;
+      } else {
+        while (i >= 0 && /[a-z0-9.]/.test(js[i]!)) i--;
+        i++;
+      }
+      const base = js.slice(i, atPow);
+      js = `${js.slice(0, i)}Math.pow(${base},${exp})${js.slice(atPow + 2 + exp.length)}`;
+    }
+    return Function("x", `return ${js};`)(x) as number;
+  };
+  return at(found[1]!, at(found[2]!, 0));
+}
 test("extended families solve independently from their displayed givens across 150 seeds each", () => {
   for (const t of extendedTemplates)
     for (let i = 0; i < 150; i++) {
@@ -36,9 +78,21 @@ test("extended families solve independently from their displayed givens across 1
         case "multiply-fractions":
           expected = (n[0]! * n[2]!) / (n[1]! * n[3]!);
           break;
-        case "divide-fractions":
+        case "divide-fractions": {
+          if (q.startsWith("A rectangle")) {
+            const area = q.match(/area (\d+)\/(\d+)/)!;
+            const mixed = q.match(/length (\d+) (\d+)\/(\d+)/);
+            const proper = q.match(/length (\d+)\/(\d+)/);
+            const areaV = Number(area[1]) / Number(area[2]);
+            const lengthV = mixed
+              ? Number(mixed[1]) + Number(mixed[2]) / Number(mixed[3])
+              : Number(proper![1]) / Number(proper![2]);
+            expected = areaV / lengthV;
+            break;
+          }
           expected = n[0]! / n[1]! / (n[2]! / n[3]!);
           break;
+        }
         case "ratio-missing":
           expected = (n[0]! * n[2]!) / n[1]!;
           break;
@@ -70,7 +124,39 @@ test("extended families solve independently from their displayed givens across 1
           break;
         }
         case "simple-probability":
-          expected = n[0]! / (n[0]! + n[1]!);
+          assert.equal(p.public.templateVersion, 2);
+          if (q.includes("equal sections labeled")) {
+            const labels = q
+              .match(/labeled ([A-D, $]+)\./)![1]!
+              .split(", ")
+              .map((label) => label.replaceAll("$", ""));
+            const asked = q.match(/landing on \$([A-D])\$\?/)![1]!;
+            const counts = new Map<string, number>();
+            for (const label of labels)
+              counts.set(label, (counts.get(label) ?? 0) + 1);
+            expected = counts.get(asked)! / labels.length;
+            assert.equal(
+              [...counts.values()].reduce((sum, count) => sum + count, 0),
+              labels.length,
+            );
+            assert.equal(
+              [...counts.values()].reduce((sum, count) => sum + count, 0) /
+                labels.length,
+              1,
+            );
+          } else if (q.startsWith("A class has")) {
+            const size = n[0]!;
+            const girls = n[1]!;
+            expected = q.includes("Jane is chosen")
+              ? 1 / size
+              : q.includes("not a girl")
+                ? (size - girls) / size
+                : girls / size;
+            assert.ok(Math.abs(girls / size + (size - girls) / size - 1) < 1e-12);
+          } else {
+            expected = n[0]! / (n[0]! + n[1]!);
+            assert.equal(p.variant, undefined);
+          }
           assert.ok(expected > 0 && expected < 1);
           break;
         case "arithmetic-term": {
@@ -78,9 +164,18 @@ test("extended families solve independently from their displayed givens across 1
           for (let j = 1; j < n[2]!; j++) expected += n[1]!;
           break;
         }
-        case "function-evaluation":
-          expected = n[0]! * n[3]! * n[3]! + n[1]! * n[3]! + n[2]!;
+        case "function-evaluation": {
+          if (q.startsWith("If f(x) =")) {
+            expected = n[0]! * n[3]! * n[3]! + n[1]! * n[3]! + n[2]!;
+            assert.equal(p.public.response.kind, "number");
+            assert.equal(p.variant, undefined);
+            break;
+          }
+          expected = nonlinearValue(q);
+          assert.equal(p.public.response.kind, "fraction");
+          assert.ok(p.variant?.axes?.task);
           break;
+        }
         case "unit-price":
           expected = (n[1]! / n[0]!) * n[2]!;
           break;
@@ -93,8 +188,19 @@ test("extended families solve independently from their displayed givens across 1
         default:
           throw new Error("Missing oracle");
       }
+      const got =
+        p.public.response.kind === "choice"
+          ? (() => {
+              const label = p.public.response.options.find(
+                (o) => o.id === p.answer,
+              )!.label;
+              const fraction = label.match(/\\frac\{(\d+)\}\{(\d+)\}/);
+              assert.ok(fraction, label);
+              return Number(fraction[1]) / Number(fraction[2]);
+            })()
+          : value(p.answer);
       assert.ok(
-        Math.abs(value(p.answer) - expected) < 1e-10,
+        Math.abs(got - expected) < 1e-10,
         `${t.id}: ${q}; ${p.answer} versus ${expected}`,
       );
       assert.deepEqual(p, generateExtendedProblem(t.id, `oracle-${i}`));
@@ -169,6 +275,17 @@ test("every extended family has one original companion lesson and mathematically
     y = 5 - x;
   assert.equal(2 * x + y, 7);
   assert.equal(x + y, 5);
+});
+
+test("stored simple-probability items stay one bag draw", () => {
+  for (let i = 0; i < 40; i++) {
+    const p = generateProblem("simple-probability", `old-${i}`, 1);
+    assert.equal(p.public.templateVersion, 1);
+    assert.equal(p.variant, undefined);
+    assert.match(p.public.prompt, /^A bag contains /);
+    assert.equal(p.public.prompt.includes("equal sections labeled"), false);
+    assert.equal(p.public.prompt.includes("A class has"), false);
+  }
 });
 
 test("unit-price asks about a different number of notebooks than it gives", () => {

@@ -37,14 +37,10 @@ export const staar2024Grade3 = defineLedger(
       archetypeIds: ["whole.add-subtract-1000"],
       demand:
         "Subtract a smaller amount from a three-digit total in a sales story",
-      status: "partial",
-      templateIds: [
-        "story-sentence-match-1000",
-        "story-equation-choice",
-        "subtract-three-digit",
-      ],
+      status: "covered",
+      templateIds: ["subtract-three-digit"],
       limitations:
-        "story-sentence-match-1000 and story-equation-choice choose the sentence or equation for a take-away story within 1,000, and subtract-three-digit computes the regrouped difference as a bare computation; no template asks for the computed answer to the story itself.",
+        "subtract-three-digit (story) asks, by number entry, how many are left after some are sold or how many were sold when the amount not sold is given, within 1,000; the item's two-digit amount is a simpler case. The item's choices are plain numbers.",
     },
     {
       item: { number: "2", page: "rationale PDF p.2" },
@@ -53,10 +49,10 @@ export const staar2024Grade3 = defineLedger(
       archetypeIds: ["place.compare-whole"],
       demand:
         "Identify the five-digit number that fits three comparison and digit clues",
-      status: "partial",
-      templateIds: ["compare-multidigit"],
+      status: "covered",
+      templateIds: ["number-between-bounds"],
       limitations:
-        "compare-multidigit picks the greater or lesser of two numbers; no family narrows a number by two comparisons with others and a digit clue.",
+        "number-between-bounds (digit) chooses the five-digit number strictly between two bounds 50 to 3,099 apart whose ones, tens, hundreds or thousands digit equals, exceeds or is less than a stated digit. Each wrong choice fails exactly one clue.",
     },
     {
       item: { number: "3", page: "rationale PDF p.3" },
@@ -77,10 +73,10 @@ export const staar2024Grade3 = defineLedger(
       archetypeIds: ["number.place-value-ratio"],
       demand:
         "Say how many times as great one place is than another place holding the same digit",
-      status: "partial",
+      status: "covered",
       templateIds: ["digit-value-ratio"],
       limitations:
-        "digit-value-ratio asks for the factor as a number; the item's choices are statements about greater value, so a numeric family does not serve them.",
+        "digit-value-ratio (statement) chooses the true comparison of the same digit in two places of a whole number of four to six digits. The factor is 10, 100, one tenth or one hundredth, and the choices are statements.",
     },
     {
       item: { number: "5", page: "rationale PDF p.5" },
@@ -148,10 +144,10 @@ export const staar2024Grade3 = defineLedger(
       archetypeIds: ["fractions.equal-shares", "fractions.model"],
       demand:
         "Say whether a unit fraction claim for a model is correct and why when the parts are unequal",
-      status: "partial",
-      templateIds: ["find-equal-shares", "fraction-model"],
+      status: "covered",
+      templateIds: ["find-equal-shares"],
       limitations:
-        "STAAR interaction: inline choice, 1 point. find-equal-shares tells equal from unequal parts for halves to fourths and fraction-model names a shaded part; neither judges a claim about seven parts, and the answer is two dropdown blanks.",
+        "find-equal-shares completes two blanks: whether a claim that one shaded part is 1/n is correct, and that 1/n means one of n equal parts. The shape has 3 to 8 parts, unequal or equal in area, including parts of different shapes.",
     },
     {
       item: { number: "11", page: "rationale PDF p.12" },
@@ -268,10 +264,10 @@ export const staar2024Grade3 = defineLedger(
       archetypeIds: ["whole.division-meaning"],
       demand:
         "Find the number of shelves when seventy-five shirts go fifteen to a shelf",
-      status: "partial",
-      templateIds: ["multiplication-division-story", "share-whole-items"],
+      status: "covered",
+      templateIds: ["measure-whole-pieces"],
       limitations:
-        "multiplication-division-story and share-whole-items divide by one-digit counts; a two-digit group size is outside their range.",
+        "measure-whole-pieces counts how many equal groups of 11 to 25 fit in a total of at most 100, by entry; the choices are plain numbers.",
     },
     {
       item: { number: "21", page: "rationale PDF p.23" },

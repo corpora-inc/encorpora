@@ -153,21 +153,15 @@ export const feeChainFacetMappings: FacetMapping[] = [
     templateId: "fee-plan-chain",
     facetId: "linear-equation-modeling.solve-model",
     extent: "partial",
-    rationale:
-      "Numeric entry for a flat fee covering an allowance of hours with the hourly rate recovered from one booking total, two plans with monthly and per-event charges compared over a number of months, and a constant slow decrease timed from start to end amounts, with whole-dollar or quarter-dollar amounts. Does not assess graphing, piecewise rules with more than one change point, or rates written as unit rates.",
   },
   {
     templateId: "fee-rule-choice",
     facetId: "linear-equation-modeling.choose-model",
     extent: "partial",
-    rationale:
-      "Single choice of the equation for a flat fee covering the first hours plus an hourly rate, stated or recovered from one total, in grouped or expanded form. Does not assess writing the equation unaided, graphs, or fees with more than one change point.",
   },
   {
     templateId: "fee-budget-inequality",
     facetId: "linear-inequalities.core",
     extent: "partial",
-    rationale:
-      "Single choice of the inequality for a fee plus a per-unit cost within a budget, at most or under, or of its solution set for whole-number counts. Does not assess graphing the solution on a number line, negative coefficients, or compound inequalities.",
   },
 ];

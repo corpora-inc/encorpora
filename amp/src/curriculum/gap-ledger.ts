@@ -23,7 +23,6 @@ export interface GapTask {
   skillId: string;
   objective: string;
   sourceIds: readonly string[];
-  existingSupport: string;
   acceptance: readonly string[];
 }
 /** Reconciled tasks, not an exhaustive state-standard inventory or completion claims. */
@@ -34,8 +33,6 @@ export const initialGapTasks: readonly GapTask[] = [
     sourceIds: ["HSG.CO.C.9", "HSG.CO.C.10"],
     objective:
       "Build from recognizing justified angle steps to completing short geometric proofs.",
-    existingSupport:
-      "geometry-proof-step recognizes four angle reasons from explicit givens; line/ray/segment naming already exists under lines-symmetry.",
     acceptance: [
       "Assess missing intermediate statements and reasons using definitions and equality properties.",
       "Require explicit givens and check every theorem's conditions.",
@@ -48,8 +45,6 @@ export const initialGapTasks: readonly GapTask[] = [
     sourceIds: ["HSA.REI.A.2"],
     objective:
       "Extend original-domain checking to multiple and quadratic denominators.",
-    existingSupport:
-      "rational-equation-one-denominator constructs numeric answers; rational-equation-check distinguishes unique solutions, excluded candidates, identities on the original domain and contradictions for linear-over-linear equations.",
     acceptance: [
       "Add shared and distinct denominators without losing original exclusions.",
       "Include equations producing multiple candidate roots and test each in the original equation.",
@@ -62,8 +57,6 @@ export const initialGapTasks: readonly GapTask[] = [
     sourceIds: ["HSF.TF.A.1", "HSF.TF.A.2"],
     objective:
       "Connect arc length, radian measure, unit-circle coordinates and trigonometric values.",
-    existingSupport:
-      "Arc/sector measurement, special right triangles and radian-arc-ratio have practice. Degree conversion and signed unit-circle coordinates still require bound families.",
     acceptance: [
       "Start with angle as arc length divided by radius, then degrees/radians conversions.",
       "Connect signed coordinates to sine and cosine, including quadrants and axis angles.",
@@ -76,8 +69,6 @@ export const initialGapTasks: readonly GapTask[] = [
     sourceIds: ["HSA.REI.A.2"],
     objective:
       "Extend square-root equation solving to repeated or irrational candidates and multiple radicals.",
-    existingSupport:
-      "radical-equation-isolated and radical-equation-shifted construct exact rational solutions; radical-equation-check selects all solutions after squaring with two distinct integer candidates, including zero, one or two valid solutions.",
     acceptance: [
       "Add repeated and irrational candidates without losing original domain and sign checks.",
       "Check radicand domains and required signs before and after squaring.",
@@ -90,8 +81,6 @@ export const initialGapTasks: readonly GapTask[] = [
     sourceIds: ["7.RP.A.3"],
     objective:
       "Distinguish percentage-point differences from relative percent changes.",
-    existingSupport:
-      "percent-change-rate assesses relative change; lessons explain percentage points.",
     acceptance: [
       "Ask for percentage-point answers directly.",
       "Contrast the two questions for the same givens, including decreases and zero change.",
@@ -103,8 +92,6 @@ export const initialGapTasks: readonly GapTask[] = [
     skillId: "percent-change",
     sourceIds: ["7.RP.A.3"],
     objective: "Apply successive percentage changes with changing bases.",
-    existingSupport:
-      "successive-percent-change applies two stated changes in all direction orders, including equal opposite rates, discount then tax and final-only half-up cent rounding. Inverse recovery and rounding after each step require additional practice.",
     acceptance: [
       "Include increase/increase, decrease/decrease and both mixed orders.",
       "Assess equal opposite changes and reverse recovery with nonzero multipliers.",
@@ -116,8 +103,6 @@ export const initialGapTasks: readonly GapTask[] = [
     skillId: "name-shapes",
     sourceIds: ["K.G.A.1"],
     objective: "Describe relative positions of objects with spatial language.",
-    existingSupport:
-      "Shape recognition already varies orientation and size; positional language is explicitly unassessed.",
     acceptance: [
       "Include above, below, beside, in front of, behind and next to.",
       "Use unambiguous figures and a text-accessible equivalent.",
@@ -130,8 +115,6 @@ export const initialGapTasks: readonly GapTask[] = [
     sourceIds: ["1.OA.A.1"],
     objective:
       "Reconcile addition and subtraction story structures with every required unknown position.",
-    existingSupport:
-      "Missing starts, addends and several story positions already have practice and number-builders instruction.",
     acceptance: [
       "Inventory add-to, take-from, put-together/take-apart and comparison structures against the source table.",
       "Reuse existing families and add only unassessed cells.",
@@ -144,8 +127,6 @@ export const initialGapTasks: readonly GapTask[] = [
     sourceIds: ["HSF.BF.A.1"],
     objective:
       "Determine domain restrictions for compositions involving square roots.",
-    existingSupport:
-      "composition-value already assesses excluded inputs for rational outer functions.",
     acceptance: [
       "Check inner domain and the outer radicand restriction together.",
       "Include boundary inclusion, empty and unrestricted domains where applicable.",
@@ -157,8 +138,6 @@ export const initialGapTasks: readonly GapTask[] = [
     skillId: "average-rate-change",
     sourceIds: ["HSF.IF.B.6"],
     objective: "Compare average rates of change across intervals.",
-    existingSupport:
-      "Rates from formulas, graphs and tables already exist; exponential-overtakes assesses eventual growth.",
     acceptance: [
       "Compare equal- and unequal-width intervals.",
       "Include positive, negative and zero rates and consistent units.",
@@ -202,6 +181,9 @@ export function buildGapLedger(input: GapLedgerInput = {}) {
   }));
   const mappings = manifest.facetMappings;
   const nodeById = new Map(nodes.map((s) => [s.id, s]));
+  const numbered = new Set(
+    refs.filter((ref) => ref.scope === "standard").map((ref) => ref.id),
+  );
   const rows = manifest.skills.map((row) => {
     const node = nodeById.get(row.id)!;
     return {
@@ -214,6 +196,15 @@ export function buildGapLedger(input: GapLedgerInput = {}) {
         ? ("present" as const)
         : ("missing" as const),
       templateIds: row.templateIds,
+      // Each link to a numbered standard is the facet `<skill>.<standard>`.
+      standardLinks: row.standardIds
+        .filter((standardId) => numbered.has(standardId))
+        .map((standardId) => ({
+          standardId,
+          templateIds:
+            row.facets.find((f) => f.id === `${row.id}.${standardId}`)
+              ?.templateIds ?? [],
+        })),
       instruction: {
         lessonIds: row.lessonIds,
         bookPageBindings: row.bookPageBindings,
@@ -231,10 +222,9 @@ export function buildGapLedger(input: GapLedgerInput = {}) {
                 ? ("partial" as const)
                 : ("missing" as const),
           templateIds: facet.templateIds,
-          declaredScopes: links.map(({ templateId, extent, rationale }) => ({
+          declaredScopes: links.map(({ templateId, extent }) => ({
             templateId,
             extent,
-            rationale,
           })),
         };
       }),
@@ -246,6 +236,12 @@ export function buildGapLedger(input: GapLedgerInput = {}) {
     };
   });
   const facets = rows.flatMap((row) => row.facets);
+  const standardLinks = rows.flatMap((row) =>
+    row.standardLinks.map((link) => ({ skillId: row.id, ...link })),
+  );
+  const linksWithoutPractice = standardLinks
+    .filter((link) => !link.templateIds.length)
+    .map(({ skillId, standardId }) => ({ skillId, standardId }));
   const grades = [...new Set(nodes.map((s) => s.gradeBand))].map(
     (gradeBand) => {
       const group = rows.filter((s) => s.gradeBand === gradeBand);
@@ -305,6 +301,9 @@ export function buildGapLedger(input: GapLedgerInput = {}) {
         ]),
       ),
       templatesWithoutFacetMapping: unmappedTemplates.length,
+      standardLinks: standardLinks.length,
+      standardLinksWithPractice:
+        standardLinks.length - linksWithoutPractice.length,
       pendingTargetInventories: targets.filter(
         (t) => t.sourceInventory === "pending",
       ).length,
@@ -322,6 +321,8 @@ export function buildGapLedger(input: GapLedgerInput = {}) {
     })),
     skills: rows,
     templatesWithoutFacetMapping: unmappedTemplates,
+    // Links to a numbered standard that no problem type practises.
+    linksWithoutPractice,
     // Narrow gap tasks are intentionally separate from the broad facet statuses.
     // Never mark them complete merely because a related skill has a template.
     initialTasks: initialGapTasks,
@@ -340,7 +341,7 @@ export function renderGapLedger(
     "",
     "Runtime presence and declared facet coverage are reported separately. This is not certification of complete standards coverage.",
     "",
-    `Audit valid: ${report.valid}. Skills with practice: ${report.summary.skillsWithPractice}/${report.summary.skills}. Pending target inventories: ${report.summary.pendingTargetInventories}.`,
+    `Audit valid: ${report.valid}. Skills with practice: ${report.summary.skillsWithPractice}/${report.summary.skills}. Skill-to-standard links with practice: ${report.summary.standardLinksWithPractice}/${report.summary.standardLinks}. Pending target inventories: ${report.summary.pendingTargetInventories}.`,
     "",
     ...report.errors.map((error) => `ERROR: ${error}`),
     "## Source inventory blockers",
@@ -394,7 +395,6 @@ export function renderGapLedger(
     "",
     ...report.initialTasks.flatMap((t) => [
       `- [ ] **${t.id}**: ${t.objective}`,
-      `  Existing support: ${t.existingSupport}`,
       ...t.acceptance.map((a) => `  - ${a}`),
     ]),
     "",
@@ -404,14 +404,19 @@ export function renderGapLedger(
       .filter((s) => s.practice === "missing")
       .map((s) => `- [ ] ${s.id} (${s.gradeBand}): ${s.objective}`),
     "",
+    "## Skill-to-standard links without practice",
+    "",
+    ...report.linksWithoutPractice.map(
+      (l) => `- [ ] ${l.skillId}: ${l.standardId}`,
+    ),
+    "",
     "## Declared facets",
     "",
-    "| Facet | Status | Templates | Declared scope and limitations |",
-    "| --- | --- | --- | --- |",
+    "| Facet | Status | Templates |",
+    "| --- | --- | --- |",
     ...report.skills.flatMap((s) =>
       s.facets.map(
-        (f) =>
-          `| ${f.id} | ${f.status} | ${f.templateIds.join(", ") || "—"} | ${cell(f.declaredScopes.map((m) => m.rationale).join("; ") || "No template-to-facet mapping; related skill practice is not facet evidence.")} |`,
+        (f) => `| ${f.id} | ${f.status} | ${f.templateIds.join(", ") || "—"} |`,
       ),
     ),
     "",

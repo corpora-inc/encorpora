@@ -1,0 +1,111 @@
+/* The parts of a school page outside any place (PlainPage.tsx), on Page's
+   column. The title and its one sentence read as one block. */
+:global([data-page-header]) + .lead {
+  margin-top: calc(-1 * var(--space-3));
+}
+.lead {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--color-muted-text);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+/* A form's fields sit closer than the page's sections; its actions keep the
+   page's distance. */
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.form > .actions {
+  margin-top: var(--space-3);
+}
+/* A labelled picker in a form, matching the text fields' labels. */
+.field {
+  display: grid;
+  gap: var(--space-2);
+  /* The room a text field keeps under itself for its error line, so the
+     fields below sit on the same rhythm. */
+  margin-bottom: calc(var(--space-2) + 1.4 * var(--text-label));
+}
+.label {
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+/* A picker among text fields is one of them: their height, type and
+   outline (ui/TextField), so the form reads as one set of inputs. */
+.field :global(.premium-select) {
+  padding-block: var(--space-3);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.6;
+}
+/* A wait that is the page's whole state (an import running). */
+.progress {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--color-muted-text);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.aside {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+/* A line of words among the quiet links: on their 44 px rhythm. */
+.aside > p {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-size);
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+}
+@media (max-width: 479px) {
+  /* The one primary action of a step spans the column on a phone. */
+  .actions > :first-child:last-child,
+  .actions > [data-primary] {
+    flex: 1 1 100%;
+  }
+}
+/* What an action says back in place (a sync asked for too soon). */
+/* Who Clever signed in, and the way out: one quiet line under the title. */
+.signedIn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+}
+.signedIn p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.signedIn strong {
+  color: var(--color-on-surface);
+  font-weight: 600;
+}
+.note {
+  margin: calc(-1 * var(--space-3)) 0 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+}
+
+@media (max-width: 639px) {
+  .form {
+    gap: var(--space-2);
+  }
+  .form > .actions {
+    margin-top: var(--space-2);
+  }
+}

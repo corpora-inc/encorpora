@@ -1,4 +1,7 @@
+import { withArticle } from "./agreement";
+import { withClauseVariants } from "./clause-variants";
 import type { SemanticFigure, TemplateMetadata } from "./contracts";
+import { clauseAxis, clauseProblem } from "./fraction-clause-variants";
 import { array, lineTable } from "./scene/author";
 import { defineAxis } from "./variation/axes";
 import {
@@ -47,7 +50,8 @@ export const equationSlotsTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "unit-fraction-division-slots",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Complete a unit fraction division",
     skillId: "unit-fraction-division",
     gradeBand: "3–5",
@@ -247,6 +251,7 @@ export const unitFractionAxes = {
     "pieces-in-whole",
     "denominator-of-quotient",
   ] as const),
+  task: clauseAxis("unit-fraction-division-slots"),
 } as const;
 const unitFractionFoods = [
   "cake",
@@ -399,7 +404,7 @@ export const equationSlotsAxes = {
 
 const VARS = ["x", "y", "w"] as const;
 
-export const equationSlotsGenerate = defineGenerate(equationSlotsTemplates, {
+const equationSlotsLegacy = defineGenerate(equationSlotsTemplates, {
   "booth-equation-slots": entry(boothAxes, ({ meta, seed, r, axes }) => {
     const [unit, units, v] = pick(r, BOOTH_UNITS);
     const rate = r(4, 18);
@@ -508,6 +513,10 @@ export const equationSlotsGenerate = defineGenerate(equationSlotsTemplates, {
   "unit-fraction-division-slots": entry(
     unitFractionAxes,
     ({ meta, seed, r, axes }) => {
+      if (axes.task !== "legacy") {
+        const clause = clauseProblem(meta.id, seed, meta);
+        if (clause) return clause;
+      }
       const f = (n: number, d: number) => `$${frac(n, d)}$`;
       const food = pick(r, unitFractionFoods);
       if (axes.situation === "share-unit-fraction") {
@@ -530,7 +539,7 @@ export const equationSlotsGenerate = defineGenerate(equationSlotsTemplates, {
           parts[2]!,
         ]);
         return multiPartProblem(meta, seed, r, {
-          prompt: `A baker has $${frac(1, d)}$ of a ${food} left and shares it equally among ${g} people. Complete the equation that finds each person's share.`,
+          prompt: `A baker has $${frac(1, d)}$ of ${withArticle(food)} left and shares it equally among ${g} people. Complete the equation that finds each person's share.`,
           layout: "cards",
           label: CARDS_LABEL,
           slots: built.slots,
@@ -1261,3 +1270,8 @@ export const equationSlotsGenerate = defineGenerate(equationSlotsTemplates, {
     });
   }),
 });
+
+export const equationSlotsGenerate = withClauseVariants(
+  equationSlotsTemplates,
+  equationSlotsLegacy,
+);

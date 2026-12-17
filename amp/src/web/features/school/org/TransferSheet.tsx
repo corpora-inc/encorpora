@@ -1,6 +1,6 @@
+import { reportError } from "../../../lib/report-error";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { AppError } from "../../../lib/AppError";
 import { useLoggedError } from "../../../feedback";
 import { Button } from "../../../ui/Button";
 import { Select } from "../../../ui/Select";
@@ -9,6 +9,7 @@ import { classesOptions, currentSession, refreshSchool } from "../api";
 import { FormNote } from "../parts";
 import schoolStyles from "../School.module.css";
 import { moveStudent, transferOptionsQuery } from "./org-api";
+import { Form } from "../../../ui/Form";
 
 const seatWords = {
   stays: "Their seat stays: the license covers both schools.",
@@ -68,9 +69,10 @@ export function TransferSheet({
       onMoved(moved.to);
     } catch (failure) {
       setError(
-        failure instanceof AppError
-          ? failure.message
-          : `${name} didn’t move. Try again.`,
+        reportError(failure, {
+          doing: "move a student to another school",
+          fallback: `${name} didn’t move. Try again.`,
+        }),
       );
     } finally {
       setBusy(false);
@@ -83,7 +85,7 @@ export function TransferSheet({
       title={`Move ${name}`}
       description={options ? `From ${options.from.name}` : undefined}
     >
-      <form
+      <Form
         className={schoolStyles.sheetForm}
         onSubmit={(event) => {
           event.preventDefault();
@@ -139,7 +141,7 @@ export function TransferSheet({
         >
           Move {name}
         </Button>
-      </form>
+      </Form>
     </Sheet>
   );
 }

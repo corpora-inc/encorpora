@@ -1,14 +1,36 @@
+import { withArticle, count, isAre, plural } from "./agreement";
 import { createHash } from "node:crypto";
-import { count, isAre, plural } from "./agreement.js";
 import { grouped } from "./multi-part-support.js";
 import { partialProducts, partialProductsHint } from "./scene/explanations.js";
 import type { Step } from "./scene/timeline.js";
 import { equalGroupsDefinitions } from "../content/equal-groups-definitions.js";
 import type {
   GeneratedProblem,
+  ProblemVariant,
   SemanticFigure,
   TemplateMetadata,
 } from "./contracts.js";
+import {
+  chooseAxes,
+  defineAxis,
+  surfaceStream,
+  versionGatedAxes,
+} from "./variation/axes.js";
+
+/** Count the objects by twos, or name odd and even from the leftover.
+ * Legacy still asks how many counters are left over. The answer stays a number. */
+export const pairingAxes = {
+  family: defineAxis(
+    "family",
+    ["legacy", "count-by-twos-total", "name-odd-or-even"] as const,
+    {
+      legacy: "legacy",
+      weights: [4, 3, 3],
+      silentLegacy: true,
+      since: 2,
+    },
+  ),
+} as const;
 import {
   isSweepId,
   recordedSweepVariant,
@@ -21,10 +43,21 @@ import {
   groupQuestion,
   realisticGroup,
 } from "./story-kit/operations.js";
+/** Two-digit piece lengths. Version 1 keeps pieces of length 2 through 9. */
+export const measureSizeAxes = {
+  size: defineAxis("size", ["one-digit", "two-digit"] as const, {
+    legacy: "one-digit",
+    weights: [3, 1],
+    silentLegacy: true,
+    since: 2,
+  }),
+} as const;
 const reprintsFromV1 = new Set([
   "comparison-amount",
   "full-kits",
   "kit-leftovers",
+  "measure-whole-pieces",
+  "pairing-leftover",
   "seats-needed",
 ]);
 export const equalGroupsTemplates: readonly TemplateMetadata[] =
@@ -36,6 +69,9 @@ export const equalGroupsTemplates: readonly TemplateMetadata[] =
     version: reprintsFromV1.has(id) ? 2 : 1,
     ...(reprintsFromV1.has(id) ? { reprintsFrom: 1 } : {}),
     gradeBand: grade === "2" ? "K–2" : "3–5",
+    ...(id === "tens-contribution"
+      ? { requiredFigureCapability: "scenes-v1" as const }
+      : {}),
   }));
 function random(id: string, seed: string) {
   let counter = 0;
@@ -72,7 +108,8 @@ export function generateEqualGroupsProblem(
     hint = "",
     explanation: string[] = [],
     figure: SemanticFigure | undefined,
-    hintCue: Step[] | undefined;
+    hintCue: Step[] | undefined,
+    pairingVariant: ProblemVariant | undefined;
   const counters = (
     total: number,
     groupSize: number,
@@ -81,8 +118,7 @@ export function generateEqualGroupsProblem(
   const shown = (n: number) => grouped(n);
   const counted = (n: number, noun: string) =>
     `${shown(n)} ${n === 1 ? noun : plural(noun)}`;
-  const article = (phrase: string) =>
-    /^[aeiou]/i.test(phrase) ? `an ${phrase}` : `a ${phrase}`;
+  const article = withArticle;
   switch (templateId) {
     case "full-kits":
     case "seats-needed":
@@ -203,6 +239,44 @@ export function generateEqualGroupsProblem(
       break;
     }
     case "measure-whole-pieces": {
+      if (chooseAxes(templateId, seed, measureSizeAxes).size === "two-digit") {
+        const s = surfaceStream(templateId, `${seed}:two-digit`);
+        const pairs: [number, number][] = [];
+        for (let group = 11; group <= 25; group++)
+          for (let count = 2; count <= 9; count++)
+            if (group * count <= 100) pairs.push([group, count]);
+        const [size, pieces] = pairs[s(0, pairs.length - 1)]!;
+        const total = size * pieces;
+        const shelves = s(0, 1) === 1;
+        answer = pieces;
+        if (shelves) {
+          prompt = `${total} shirts are put on shelves, ${size} on each shelf. How many shelves are filled?`;
+          label = "Shelves";
+          hint = `Each shelf holds ${size} shirts. How many groups of ${size} are in ${total}? Think ${size} × □ = ${total}.`;
+          explanation = [
+            `Each shelf holds ${size} shirts. Find how many groups of ${size} are in ${total}.`,
+            `That is division: ${total} ÷ ${size}. Think ${size} × □ = ${total}.`,
+            `${size} × ${pieces} = ${total}, so the shirts fill ${pieces} shelves and none are left.`,
+            `Subtracting once leaves ${total} − ${size} = ${total - size}. That is the shirts left after one shelf, not the number of shelves.`,
+            `Multiplying gives ${total} × ${size} = ${total * size}, which is much larger than the number of shelves.`,
+            `${pieces} shelves are filled.`,
+          ];
+        } else {
+          prompt = `A ribbon is ${total} cm long. Cut it into pieces exactly ${size} cm long. How many pieces will you have?`;
+          label = "Pieces";
+          hint = `How many ${size} cm lengths fit in ${total} cm? Think ${size} × □ = ${total}.`;
+          explanation = [
+            `Each piece uses ${size} cm of ribbon. Find how many ${size} cm lengths fit in ${total} cm.`,
+            `That is division: ${total} ÷ ${size}. Think ${size} × □ = ${total}.`,
+            `${size} × ${pieces} = ${total}, so ${pieces} pieces fit with no ribbon left.`,
+            `Subtracting once leaves ${total} − ${size} = ${total - size} cm. That is ribbon left after one piece, not the number of pieces.`,
+            `Multiplying gives ${total} × ${size} = ${total * size}, which is not the number of pieces.`,
+            `You will have ${pieces} pieces.`,
+          ];
+        }
+        pairingVariant = { id: "two-digit", axes: { size: "two-digit" } };
+        break;
+      }
       const size = r(2, 9),
         pieces = r(2, 9),
         total = size * pieces;
@@ -238,6 +312,69 @@ export function generateEqualGroupsProblem(
       break;
     }
     case "pairing-leftover": {
+      const family = chooseAxes(templateId, seed, pairingAxes).family;
+      if (family === "count-by-twos-total") {
+        const s = surfaceStream(templateId, `${seed}:twos`);
+        const total = s(5, 16);
+        const pairs = Math.floor(total / 2);
+        const odd = total % 2 === 1;
+        figure = counters(total, 2, "cups");
+        prompt = "Count the cups by 2s. How many cups are there?";
+        answer = total;
+        label = "Cups";
+        hint =
+          "Count by 2s. Touch the cups two at a time, starting at 2. A leftover cup still counts.";
+        const counted = Array.from({ length: pairs }, (_, i) => 2 * (i + 1));
+        explanation = [
+          `Count by 2s: ${counted.join(", ")}.`,
+          odd
+            ? `That uses ${pairs * 2} cups, and one more cup makes ${total}.`
+            : `The last number is ${total}. Every cup is in a pair.`,
+          `Counting the pairs as ones gives ${pairs}. That is not the number of cups.`,
+          odd
+            ? `Leaving out the leftover gives ${total - 1}. Counting the leftover as two gives ${total + 1}.`
+            : "There is no leftover to drop or to count as two.",
+          "The step is 2, and 2 is not how many cups there are.",
+          `There are ${total} cups. ${pairs} pairs${odd ? " and one left" : ""}.`,
+        ];
+        pairingVariant = {
+          id: "count-by-twos-total",
+          axes: { family: "count-by-twos-total" },
+        };
+        break;
+      }
+      if (family === "name-odd-or-even") {
+        const s = surfaceStream(templateId, `${seed}:parity`);
+        const band = s(1, 5);
+        const total =
+          band <= 2
+            ? [12, 14, 16, 18, 20][s(0, 4)]!
+            : band === 3
+              ? s(12, 20)
+              : s(1, 20);
+        if (total <= 16) figure = counters(total, 2, "cups");
+        const leftover = total % 2;
+        prompt = `Put the ${count(total, "cup")} into pairs. How many are left without a partner?`;
+        answer = leftover;
+        label = "Unpaired cups";
+        hint = `Make pairs from the ${total} cups, two at a time. A cup without a partner is a leftover. The leftover tells odd or even.`;
+        explanation = [
+          `A pair is a group of 2. Make as many pairs as you can from the ${total} cups.`,
+          `${count(Math.floor(total / 2), "pair")} ${Math.floor(total / 2) === 1 ? "uses" : "use"} ${2 * Math.floor(total / 2)} cups.`,
+          leftover
+            ? `${total} − ${2 * Math.floor(total / 2)} = 1. One cup is left, so ${total} is an odd number.`
+            : `${total} − ${2 * Math.floor(total / 2)} = 0. No cup is left, so ${total} is an even number.`,
+          leftover
+            ? "Calling it even is wrong because the leftover is one, not a pair."
+            : "Calling it odd is wrong because the leftover is zero.",
+          `The ones digit of ${total} is ${total % 10}. ${[0, 2, 4, 6, 8].includes(total % 10) ? "That digit is even, so the number is even." : "That digit is odd, so the number is odd."}`,
+        ];
+        pairingVariant = {
+          id: "name-odd-or-even",
+          axes: { family: "name-odd-or-even" },
+        };
+        break;
+      }
       const total = r(1, 20);
       figure = counters(total, 2, "counters");
       if (total > 16) figure = undefined;
@@ -550,14 +687,19 @@ export function generateEqualGroupsProblem(
   }
   const variant = axes
     ? recordedSweepVariant(templateId, "comparison", axes)
-    : undefined;
+    : pairingVariant;
+  const pairingVersion =
+    templateId === "pairing-leftover" &&
+    !versionGatedAxes().some((axis) => axis.id === "family")
+      ? 2
+      : 1;
   return {
     public: {
       id: createHash("sha256")
         .update(JSON.stringify([templateId, 1, seed]))
         .digest("hex"),
       templateId,
-      templateVersion: 1,
+      templateVersion: templateId === "pairing-leftover" ? pairingVersion : 1,
       seed,
       prompt,
       skillId: template.skillId,

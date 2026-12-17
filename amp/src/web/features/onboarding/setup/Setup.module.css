@@ -1,0 +1,388 @@
+/* A parent's or tutor's setup: one calm step per screen, on one standard
+   Page column, with its place in the setup at the top (ui/FlowSteps) and
+   the step's action at the foot. */
+
+.note {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--color-muted-text);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+.body {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.loading {
+  min-height: 160px;
+}
+
+/* The step's actions on the right; the reason Next waits keeps its line
+   beneath, so nothing moves when it goes. The foot holds to the bottom of
+   the screen while the step is taller than it, so Next is always in view
+   without scrolling, at every size (a 360 x 640 phone, a 1280 x 720
+   laptop). It stays in the flow: scrolled to the end, nothing sits under
+   it, and every field can be brought above it. */
+.foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+/* On a phone the step's actions stack full width, the primary on top. */
+@media (max-width: 559px) {
+  .actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .actions > * {
+    width: 100%;
+  }
+  .hint {
+    text-align: left;
+  }
+}
+.hint {
+  min-height: 1.45em;
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.45;
+  text-align: right;
+}
+.hint[data-lines="2"] {
+  min-height: 2.9em;
+}
+
+/* Each child or student: their row's name ("Child 2", what they go by if
+   left blank), a name field, a birth year and Remove. Stacked with its own
+   labels on a phone; one row under shared column labels from 560 px. */
+.people {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  width: 100%;
+}
+.people > * {
+  width: 100%;
+}
+.columns {
+  display: none;
+}
+.rows {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.person {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.personName {
+  min-height: var(--target-size);
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cell {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.cellLabel,
+.columns > span {
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.nameInput {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--field-height);
+  margin: 0;
+  padding: var(--space-3) var(--field-padding-inline);
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--field-surface);
+  color: var(--field-on);
+  font: inherit;
+  /* Its own size and weight, not its label's. */
+  font-size: var(--text-body);
+  font-weight: 400;
+  transition:
+    border-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard);
+}
+.nameInput::placeholder {
+  color: var(--field-placeholder);
+  opacity: 1;
+}
+/* The shared field states (ui/Controls.module.css .input): hover darkens
+   the edge, focus hugs the field with a halo, an error keeps its edge. */
+.nameInput:hover:not(:disabled, :focus, [aria-invalid="true"]) {
+  border-color: var(--field-border-hover);
+}
+.nameInput:focus-visible {
+  outline: none;
+  border-color: var(--color-focus-ring);
+  box-shadow: var(--field-focus);
+}
+.nameInput[aria-invalid="true"] {
+  border-color: var(--color-danger-accent);
+}
+.nameInput[aria-invalid="true"]:focus-visible {
+  box-shadow: var(--field-focus-invalid);
+}
+.fixedYear {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-size);
+  padding: 0 var(--space-4);
+  color: var(--color-muted-text);
+  font-variant-numeric: tabular-nums;
+}
+/* Remove sits on the name's label line on a phone, its mark at the field's
+   right edge and its target reaching up into the space above the row; at the
+   row's end from 560 px. Never over the field, where a cross reads as
+   "clear". */
+.cellHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.headRemove .remove {
+  margin-top: calc(var(--text-label) * 1.3 - var(--target-size));
+  padding-bottom: calc((var(--text-label) * 1.3 - 16px) / 2);
+  place-items: end;
+}
+.headRemove .remove:hover {
+  background: transparent;
+}
+.removeCell {
+  display: none;
+}
+.people > .addRow {
+  justify-self: start;
+  width: auto;
+  gap: var(--space-2);
+}
+.addMark {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.remove {
+  display: grid;
+  place-items: center;
+  width: var(--target-size);
+  height: var(--target-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-muted-text);
+  cursor: pointer;
+}
+.remove:hover {
+  background: var(--color-surface-sunken);
+  color: var(--color-on-surface);
+  filter: none;
+}
+.remove:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.remove svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+@media (min-width: 560px) {
+  .columns,
+  .person {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) var(--target-size);
+    align-items: start;
+    gap: var(--space-3);
+  }
+  .rows {
+    gap: var(--space-2);
+  }
+  .removeCell {
+    display: block;
+  }
+  .cellHead {
+    display: contents;
+  }
+  .headRemove {
+    display: none;
+  }
+  .cellLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* The basis for a parent's names: one quiet line beside the action. */
+.basis {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.45;
+}
+
+/* How they practice: two ways, side by side when there is room. */
+.ways {
+  display: grid;
+  gap: var(--space-5);
+}
+@media (min-width: 768px) {
+  .ways {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+.way {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.way h2 {
+  margin: 0;
+  font-size: var(--text-heading-3);
+  line-height: 1.3;
+}
+.way p {
+  margin: 0;
+  color: var(--color-muted-text);
+  line-height: 1.5;
+}
+.wayIcon {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.howTo {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: 1.25em;
+  color: var(--color-muted-text);
+  line-height: 1.5;
+}
+.howTo strong {
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+.code {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.code span {
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+.code strong {
+  min-height: 1.2em;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 9vw, 44px);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.form {
+  display: grid;
+  max-width: 420px;
+}
+.done {
+  margin: 0;
+  font-weight: 600;
+}
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.list li:last-child {
+  border-bottom: 0;
+}
+.list li span {
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+}
+
+/* What a field still needs, said under it; the line is kept so nothing moves
+   when it appears. */
+.cellNote {
+  min-height: 1.3em;
+  color: var(--color-danger-accent);
+  font-size: var(--text-small);
+  line-height: 1.3;
+}
+/* Next waits faintly until every row is whole; asked early, it says why at
+   each field. */
+.actions [data-waiting] {
+  opacity: 0.38;
+  filter: none;
+}
+
+/* The class code's wait (and its Try again) holds the code block's own
+   height, so Next doesn't move when the code lands. */
+.joinWait {
+  min-height: 532px;
+}
+@media (min-width: 768px) {
+  .joinWait {
+    min-height: 414px;
+  }
+}

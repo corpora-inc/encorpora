@@ -216,6 +216,33 @@ test("guided DirectPay shows configured fixed-term prices and an invoice email",
   }
 });
 
+for (const slug of ["arkansas-efa", "arizona-esa", "new-hampshire-efa"]) test(`${slug} sells the year or a month from program funds, at the list prices`, async () => {
+  const dir = await mkdtemp(join(tmpdir(), "corpora-directpay-monthly-"));
+  try {
+    await buildSite(configSchema.parse({
+      supportEmail: "support@example.invalid",
+      plans: [
+        { interval: "year", amountMinor: 32100, currency: "USD", renews: true },
+        { interval: "month", amountMinor: 4200, currency: "USD", renews: true },
+      ],
+      funding: [{
+        ...guidedFundingFixture,
+        kind: "classwallet-direct-pay",
+        page: { ...guidedFundingFixture.page, slug },
+      }],
+    }), dir);
+    const html = await readFile(join(dir, `esa/${slug}/index.html`), "utf8");
+    assert.ok(html.includes("<strong>$321.00</strong> / 12 months"));
+    assert.ok(html.includes("<strong>$42.00</strong> / 1 month"));
+    assert.ok(html.includes("No automatic renewal."));
+    const href = html.match(/href="(mailto:[^"]+)"/)?.[1];
+    const body = href && new URL(href.replaceAll("&amp;", "&")).searchParams.get("body");
+    assert.ok(body?.includes("Plan: 12 months ($321.00) or 1 month ($42.00)"));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 for (const [slug, program] of [["arkansas-efa", "ar-efa"], ["arizona-esa", "az-esa"]]) test(`${slug} free practice keeps the funded purchase preference without tracking`, async () => {
   const dir = await mkdtemp(join(tmpdir(), "corpora-arkansas-entry-"));
   try {
@@ -250,5 +277,53 @@ test("enabled invoice forms link to the correct program without an email request
       assert.ok(html.includes(`https://amp.example.invalid/try?program=${programId}`));
       assert.ok(!html.includes("No AMP account required"));
     } finally { await rm(dir, { recursive: true, force: true }); }
+  }
+});
+
+test("an expired review says when the guidance was last reviewed, never that it is still valid", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "corpora-funding-expired-"));
+  try {
+    const config = configSchema.parse({
+      siteUrl: "https://site.example.invalid",
+      funding: [
+        {
+          ...fundingFixture,
+          state: "UT",
+          program: "Synthetic expired guide",
+          reviewedUntil: "2026-02-01",
+          page: { ...fundingFixture.page, slug: "synthetic-expired" },
+        },
+        {
+          ...fundingFixture,
+          state: "WY",
+          program: "Synthetic expired route",
+          reviewedUntil: "2026-02-01",
+          page: undefined,
+        },
+        fundingFixture,
+      ],
+    });
+    await buildSite(config, dir);
+    const index = await readFile(join(dir, "esa/index.html"), "utf8");
+    // A current entry renders as before.
+    assert.ok(
+      index.includes("Guidance review valid through 2099-01-01. Your program decides eligibility."),
+    );
+    // An expired guide names its last review instead.
+    assert.ok(
+      index.includes("Guidance last reviewed 2026-01-01. Your program decides eligibility."),
+    );
+    assert.ok(!index.includes("valid through 2026-02-01"));
+    // An expired route without a guide has no review date to give.
+    const card = index.slice(
+      index.indexOf("Synthetic expired route"),
+    ).split("</article>")[0]!;
+    assert.ok(card.includes('<p class="fine">Your program decides eligibility.</p>'));
+    const guide = await readFile(join(dir, "esa/synthetic-expired/index.html"), "utf8");
+    assert.ok(!guide.includes("next review is due by"));
+    const current = await readFile(join(dir, "esa/synthetic-program/index.html"), "utf8");
+    assert.ok(current.includes("next review is due by"));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
 });

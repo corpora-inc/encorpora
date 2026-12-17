@@ -1,0 +1,97 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { useSession } from "../../lib/session";
+import { buttonClass } from "../../ui/Button";
+import { EmptyState } from "../../ui/EmptyState";
+import { LoadingScreen } from "../../ui/LoadingScreen";
+import { RowLink, RowList } from "../../ui/RowList";
+import { Page } from "../../ui/Page";
+import { PageHeader } from "../../ui/PageHeader";
+import styles from "./Family.module.css";
+import { LoadFailed } from "../school/classes/teacher-shared";
+import { familyPlacesOptions } from "./api";
+import { FamilyFrame, familyHref, useFamilyPlace } from "./FamilyFrame";
+
+/* Every screen of a family (`/family/…`), one module the router loads. */
+export { FamilyTodayScreen } from "./Today";
+export { ChildScreen } from "./Child";
+export {
+  FamilyWorkbooksScreen,
+  FamilyMarkingScreen,
+  FamilyGradesScreen,
+} from "./Records";
+export { TutoringGroupScreen } from "./TutoringGroup";
+export { FamilySettingsScreen } from "./settings/Settings";
+
+/** `/family` with several families to choose between: the account holder's
+ * own and one they are the second parent of. */
+export function FamilyChooserScreen() {
+  const places = useQuery(familyPlacesOptions(useSession()));
+  const parents = (places.data?.families ?? []).filter(
+    (family) => family.role !== "co-teacher",
+  );
+  return (
+    <Page className={styles.screen} data-dense>
+      {places.isPending ? (
+        <LoadingScreen overlay />
+      ) : places.isError ? (
+        <LoadFailed
+          what="Your families"
+          onRetry={() => void places.refetch()}
+        />
+      ) : (
+        <>
+          <PageHeader title="Your families" />
+          {parents.length === 0 ? (
+            <EmptyState
+              title="No family yet"
+              action={
+                <Link
+                  to={"/start/parent" as never}
+                  className={buttonClass("primary")}
+                >
+                  Add your kids
+                </Link>
+              }
+            />
+          ) : (
+            <RowList label="Your families">
+              {parents.map((family) => (
+                <RowLink
+                  key={family.familyId}
+                  title={family.displayName ?? "Your family"}
+                  meta={
+                    family.role === "holder" ? "Your family" : "Second parent"
+                  }
+                  to={familyHref(family.familyId)}
+                  data-family={family.familyId}
+                />
+              ))}
+            </RowList>
+          )}
+        </>
+      )}
+    </Page>
+  );
+}
+
+/** Any other address in a family: not found, in the family's frame. */
+export function FamilyMissingScreen() {
+  const place = useFamilyPlace();
+  return (
+    <FamilyFrame place={place}>
+      <EmptyState
+        title="There’s no page here"
+        action={
+          <Link
+            to="/$"
+            params={{ _splat: familyHref(place.family) }}
+            className={buttonClass("primary")}
+          >
+            Open Today
+          </Link>
+        }
+      ></EmptyState>
+    </FamilyFrame>
+  );
+}

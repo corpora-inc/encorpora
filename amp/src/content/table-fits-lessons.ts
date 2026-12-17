@@ -75,7 +75,5 @@ export const tableFitsFacetMappings: FacetMapping[] = [
     templateId: "table-fits-description",
     facetId: "categorical-data.core",
     extent: "partial",
-    rationale:
-      "Single choice among text tables of counts for a one-way survey total and number of choices, or for a two-way table of boys and girls in two grades with two row totals and a column total. The tables are lists in the answer choices, not drawn charts. Does not assess building a table from raw data, reading values from a graph, or percent columns.",
   },
 ];

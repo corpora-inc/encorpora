@@ -11,6 +11,7 @@ import {
 } from "../src/math/scene/index.js";
 import { galleryCases } from "../src/math/scene/gallery.js";
 import { sceneV2Cases } from "../src/math/scene/gallery-v2.js";
+import { thingsCases } from "../src/math/scene/gallery-things.js";
 import {
   coinDiameter,
   sectorAngles,
@@ -72,10 +73,16 @@ test("scenes-v2 is the newest figure capability", () => {
 
 test("every earlier gallery scene stays scenes-v1; the new components need scenes-v2", () => {
   const v2 = new Set(sceneV2Cases.map((c) => c.name));
+  // Things to count came later still (tests/scene-things.test.ts).
+  const v3 = new Set(thingsCases.map((c) => c.name));
   for (const c of galleryCases)
     assert.equal(
       sceneCapability(c.scene),
-      v2.has(c.name) ? "scenes-v2" : "scenes-v1",
+      v3.has(c.name) || c.scene.elements.some((e) => e.type === "bill")
+        ? "scenes-v3"
+        : v2.has(c.name)
+          ? "scenes-v2"
+          : "scenes-v1",
       c.name,
     );
   // An unchanged form of an existing component stays scenes-v1.
@@ -146,6 +153,10 @@ test("the schemas reject out-of-range components", () => {
   assert.ok(!valid(thermometer({ minor: 5, major: 5 })), "major = minor");
   assert.ok(!valid(thermometer({ min: -100, minor: 1 })), "too many ticks");
   assert.ok(valid(ruler()));
+  assert.ok(
+    valid(ruler({ parts: 2, object: { from: 2, to: 5.6 } })),
+    "nearest-unit end between half-unit ticks",
+  );
   assert.ok(!valid(ruler({ parts: 10 })), "inches in tenths");
   assert.ok(!valid(ruler({ unit: "cm", parts: 8 })), "centimeters in eighths");
   assert.ok(!valid(ruler({ object: { from: 0, to: 33 } })), "off the ruler");
@@ -313,6 +324,17 @@ test("the thermometer's liquid ends on its reading tick, and 0 is emphasized", (
   assert.match(describeScene(derived, true), /64 degrees Fahrenheit/);
 });
 
+test("nearest-unit ruler ends draw between ticks without changing the scale", () => {
+  const s = one(ruler({ parts: 2, object: { from: 2, to: 5.6 } }));
+  const layout = layoutScene({ ...s, width: 288 });
+  const x = (id: string) =>
+    (item(layout.items, id) as Extract<Drawn, { k: "line" }>).x1;
+  const half = x("r.tick.6") - x("r.tick.5");
+  assert.ok(Math.abs(x("r.guide.end") - (x("r.tick.5") + 0.6 * half)) < 0.01);
+  assert.equal(x("r.guide.start"), x("r.tick.2"));
+  assert.match(describeScene(s), /2.8 inches/);
+});
+
 test("ruler ticks shorten with the part, and the object ends on ticks", () => {
   assert.deepEqual(
     [8, 4, 2, 1, 3].map((k) => tickLength(k, 8, "in")),
@@ -365,7 +387,7 @@ test("ruler ticks shorten with the part, and the object ends on ticks", () => {
   );
 });
 
-test("coins are drawn to true relative size, ridged only on dimes and quarters, and never named", () => {
+test("coins are each coin's real face at true relative size, and never named", () => {
   const coins = ["penny", "nickel", "dime", "quarter"] as const;
   const s = one({
     type: "coins",
@@ -373,18 +395,20 @@ test("coins are drawn to true relative size, ridged only on dimes and quarters, 
     coins: coins.map((coin, i) => ({ coin, label: "ABCD"[i] })),
   });
   const l = layoutScene(s);
-  const r = coins.map(
-    (_, i) =>
-      (item(l.items, `c.coin.${i}`) as Extract<Drawn, { k: "circle" }>).r,
+  const faces = coins.map(
+    (_, i) => item(l.items, `c.coin.${i}`) as Extract<Drawn, { k: "image" }>,
+  );
+  assert.deepEqual(
+    faces.map((f) => [f.k, f.art]),
+    coins.map((coin) => ["image", coin]),
   );
   coins.forEach((coin, i) =>
     assert.ok(
-      Math.abs(r[i]! / r[0]! - coinDiameter[coin] / coinDiameter.penny) < 1e-9,
+      Math.abs(
+        faces[i]!.r / faces[0]!.r - coinDiameter[coin] / coinDiameter.penny,
+      ) < 1e-9,
     ),
   );
-  const ridged = (i: number) =>
-    l.items.some((d) => d.id.startsWith(`c.coin.${i}.ridge.`));
-  assert.deepEqual([0, 1, 2, 3].map(ridged), [false, false, true, true]);
   const said = describeScene(s).toLowerCase();
   for (const word of [...coins, "cent", "¢", "value"])
     assert.ok(!said.includes(word), `description names "${word}"`);
@@ -441,4 +465,58 @@ test("an axis value that needs a newer figure falls back to its legacy value for
       needs: { table: "scenes-v2" },
     }),
   );
+});
+
+test("bills accept only supported values and finite positive widths", () => {
+  const bill = { type: "bill", id: "cash", value: 1, at: [2, -3], width: 100 };
+  assert.ok(valid(bill));
+  assert.ok(valid({ ...bill, value: 5 }));
+  for (const value of [0, 2, 10, "1", NaN])
+    assert.ok(!valid({ ...bill, value }));
+  for (const width of [0, -1, Infinity, NaN, 1e6 + 1])
+    assert.ok(!valid({ ...bill, width }));
+  assert.ok(!valid({ ...bill, at: [0] }));
+  assert.ok(!valid({ ...bill, at: [0, Infinity] }));
+  assert.ok(!valid({ ...bill, height: 40 }));
+  assert.equal(sceneCapability(one(bill)), "scenes-v3");
+  assert.ok(
+    !figureCapabilities.some((c: string) => c === "scenes-v3"),
+    "bills must not reach clients using the existing problem wire contract",
+  );
+  assert.match(describeScene(one(bill)), /one-dollar.*Washington.*ONE DOLLAR/);
+  assert.match(
+    describeScene(one({ ...bill, value: 5 })),
+    /five-dollar.*Lincoln.*FIVE DOLLARS/,
+  );
+});
+
+test("bill rows and stacks preserve order, position and denomination-independent size", () => {
+  const s: Scene = {
+    v: 1,
+    elements: [
+      { type: "bill", id: "a", value: 1, at: [0, 0], width: 100 },
+      { type: "bill", id: "b", value: 5, at: [110, 0], width: 100 },
+      { type: "bill", id: "c", value: 1, at: [118, 6], width: 100 },
+    ],
+  };
+  const layout = layoutScene(s);
+  const faces = layout.items.map((d) => {
+    assert.equal(d.k, "billImage");
+    if (d.k !== "billImage") throw Error("not a bill");
+    return d;
+  });
+  assert.deepEqual(
+    faces.map((d) => [d.id, d.value]),
+    [
+      ["a", 1],
+      ["b", 5],
+      ["c", 1],
+    ],
+  );
+  const [a, b, c] = faces;
+  assert.equal(a!.w, b!.w);
+  assert.equal(a!.h, b!.h);
+  assert.ok(Math.abs(b!.x - a!.x - 110 * layout.scale) < 1e-8);
+  assert.ok(Math.abs(c!.x - b!.x - 8 * layout.scale) < 1e-8);
+  assert.ok(Math.abs(c!.y - b!.y + 6 * layout.scale) < 1e-8);
 });

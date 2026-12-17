@@ -13,6 +13,8 @@ import {
   type SchoolSettings,
 } from "./settings.js";
 import type { ExperiencePreset } from "./setup-contracts.js";
+import { looks } from "../learning/look.js";
+import { freeAllowanceSchema } from "../learning/free-allowance.js";
 
 /** The API shapes of a class's student experience, standings and workbook
  * stack. Shared by the routes and their screens. */
@@ -23,11 +25,12 @@ export const experienceKeys = [
   "standings",
   "measure",
   "deviceMode",
+  "look",
 ] as const;
 export type ExperienceKey = (typeof experienceKeys)[number];
 /** A starting point decides what students see. Device mode is about the
- * devices, so it stays as it is. */
-export type PresetKey = Exclude<ExperienceKey, "deviceMode">;
+ * devices, and look is a taste, so both stay as they are. */
+export type PresetKey = Exclude<ExperienceKey, "deviceMode" | "look">;
 export type ExperienceValues = Pick<SchoolSettings, PresetKey>;
 
 /** What each starting point sets. */
@@ -63,6 +66,9 @@ export const experienceResource = z.object({
   canEdit: z.boolean(),
   /** Whether a lock here means anything: an admin, at an org. */
   canLock: z.boolean(),
+  /** The settings this person may lock for the people below: an admin's
+   * at an org, anything; a class's teacher, only the look. */
+  lockable: z.array(z.enum(experienceKeys)),
   /** The boards that exist here: a school on its own has no district. */
   standingsOptions: z.array(z.enum(standingsScopes)),
   settings: z.object({
@@ -70,6 +76,7 @@ export const experienceResource = z.object({
     standings: experienceSetting(z.enum(standingsScopes)),
     measure: experienceSetting(z.enum(standingsMeasures)),
     deviceMode: experienceSetting(z.enum(deviceModes)),
+    look: experienceSetting(z.enum(looks)),
   }),
   /** A class's roster, with who the teacher left off standings. */
   students: z
@@ -87,9 +94,14 @@ const writableValues = z.strictObject({
   standings: z.enum(standingsScopes).nullable().optional(),
   measure: z.enum(standingsMeasures).nullable().optional(),
   deviceMode: z.enum(deviceModes).nullable().optional(),
+  look: z.enum(looks).nullable().optional(),
 });
+/** What a class may lock for its own students. Every other setting is a
+ * school's to lock, so a class that sends one is refused. */
+export const classLockable: readonly ExperienceKey[] = ["look"];
 export const classExperienceWriteSchema = z.strictObject({
-  values: writableValues,
+  values: writableValues.optional(),
+  locks: z.strictObject({ look: z.boolean().optional() }).optional(),
 });
 export const orgExperienceWriteSchema = z.strictObject({
   values: writableValues.optional(),
@@ -99,6 +111,7 @@ export const orgExperienceWriteSchema = z.strictObject({
       standings: z.boolean().optional(),
       measure: z.boolean().optional(),
       deviceMode: z.boolean().optional(),
+      look: z.boolean().optional(),
     })
     .optional(),
 });
@@ -152,6 +165,7 @@ export const standingsBoardResource = z.object({
     .array(
       z.object({
         name: z.string(),
+        adultName: z.string().nullable().optional(),
         value: z.number(),
         inList: z.boolean(),
       }),
@@ -183,6 +197,8 @@ const stackSet = z.object({
   number: z.number().int(),
   minutes: workbookMinutesSchema,
   students: z.number().int(),
+  /** Roster members who actually received this set. */
+  studentIds: z.array(z.uuid()).optional(),
   /** Students with at least one mark saved. */
   marked: z.number().int(),
   /** The skill a group sheet leaned on. Printing again never reuses one. */
@@ -198,7 +214,14 @@ export const stackResource = z.object({
   /** Whether this server can render PDFs at all. */
   pdf: z.boolean(),
   students: z.array(
-    z.object({ id: z.uuid(), name: z.string(), seated: z.boolean() }),
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      seated: z.boolean(),
+      canMakeWorkbook: z.boolean().optional(),
+      canReadWorkbooks: z.boolean().optional(),
+      freeAllowance: freeAllowanceSchema.optional(),
+    }),
   ),
   /** Sets made lately, newest first. */
   recent: z.array(stackSet),
@@ -264,4 +287,29 @@ export const savedMarksResource = z.object({
   /** How many were new; saving the same marks again adds none. */
   recorded: z.number().int(),
   problems: z.array(markedProblem),
+});
+
+/** A school's or district's weekly practice target per student, in minutes. */
+export const orgWeeklyTargetResource = z.object({
+  /** What counts here; null only for a family that hasn't set one. */
+  minutes: z.number().nullable(),
+  /** This org set its own. */
+  own: z.boolean(),
+  /** What it follows without its own. */
+  inherited: z.number().nullable(),
+  /** The org that set the value in use; null when it's AMP's default. */
+  setBy: z.string().nullable(),
+  /** An org above locked it, so it can't be changed here. */
+  lockedBy: z.string().nullable(),
+  canEdit: z.boolean(),
+});
+export type OrgWeeklyTarget = z.infer<typeof orgWeeklyTargetResource>;
+export const WEEKLY_TARGET_RANGE = { min: 15, max: 300, step: 15 } as const;
+export const orgWeeklyTargetWriteSchema = z.strictObject({
+  minutes: z
+    .number()
+    .int()
+    .min(WEEKLY_TARGET_RANGE.min)
+    .max(WEEKLY_TARGET_RANGE.max)
+    .nullable(),
 });

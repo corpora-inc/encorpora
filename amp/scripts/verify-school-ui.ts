@@ -21,9 +21,10 @@
  *
  *     AMP_TEST_DATABASE_URL=... npx tsx scripts/verify-school-ui.ts [--engine chromium|webkit] [--port 4425]
  */
+import type { LinkedMessage } from "../src/email/email.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { PDFDocument } from "pdf-lib";
 import pg from "pg";
 import {
@@ -39,6 +40,7 @@ import { registerFamilyRoutes } from "../src/family/routes";
 import { SchoolRepository } from "../src/schools/repository";
 import { registerSchoolRoutes } from "../src/schools/routes";
 import { schoolAdmin } from "./school-admin";
+import { todayTitle } from "./today-title";
 import {
   accountsAuth,
   accountsConfiguration,
@@ -102,7 +104,7 @@ const renderer = localRenderer();
 const services = {
   secret: accounts.config.secret,
   origin,
-  mail: async (to: string, subject: string, _text: string, link: string) => {
+  mail: async (to: string, { subject, url: link }: LinkedMessage) => {
     mail.push({ to, subject, url: link });
   },
 };
@@ -116,12 +118,13 @@ await registerSchoolRoutes(app, {
 });
 await app.listen({ host: "127.0.0.1", port: apiPort });
 const vite = await createServer({
-  cacheDir: "node_modules/.vite-school-launch",
+  cacheDir: process.env.AMP_VITE_CACHE_DIR ?? "artifacts/vite-school-launch",
   optimizeDeps: { include: ["pdf-lib"] },
   server: {
     host: "127.0.0.1",
     port: webPort,
     strictPort: true,
+    fs: { allow: [process.cwd(), await realpath("node_modules")] },
     proxy: { "/api": `http://127.0.0.1:${apiPort}` },
   },
 });
@@ -160,11 +163,23 @@ function rosterCsv() {
   return `${lines.join("\r\n")}\r\n`;
 }
 
+/** The invitation's one way forward (InviteScreen): "Continue" opens the
+ * screen the invited address needs. Nobody here has an account yet, so it
+ * opens creating one, with nothing to choose on the way. */
+async function continueToSignUp(page: Page) {
+  await page.getByRole("link", { name: "Continue", exact: true }).click();
+  await page.waitForURL(/\/sign-(in|up)/);
+  assert.equal(
+    new URL(page.url()).pathname,
+    "/sign-up",
+    "an invited address with no account opens creating one",
+  );
+}
 async function signUp(page: Page, email: string) {
   const fallback = page.getByRole("button", {
     name: "Use a password instead",
   });
-  const password = page.getByLabel("AMP password");
+  const password = page.getByLabel("Password", { exact: true });
   await Promise.race([
     fallback.waitFor({ timeout: 20_000 }),
     password.waitFor({ timeout: 20_000 }),
@@ -288,8 +303,7 @@ async function journey(browser: Browser, engine: string, width: number) {
     assert.equal(setupMail?.to, headEmail, "The setup link was mailed");
     await head.goto(school.setupUrl);
     await heading(head, `Set up ${schoolName}`);
-    await head.getByRole("link", { name: "Create an account" }).click();
-    await head.waitForURL(/\/sign-up/);
+    await continueToSignUp(head);
     await signUp(head, headEmail);
     await heading(head, `Set up ${schoolName}`);
     await head.getByLabel(/Your name/).fill("Ruth Adeyemi");
@@ -298,7 +312,8 @@ async function journey(browser: Browser, engine: string, width: number) {
     const orgId = school.orgId;
     check(
       `${label} setup opens at the calendar for the issued school`,
-      head.url().includes(`org=${orgId}`),
+      // The school is in the path (no query strings carry app state).
+      new URL(head.url()).pathname === `/school/${orgId}/setup/calendar`,
       head.url(),
     );
     await head.getByRole("button", { name: "Continue" }).click();
@@ -306,7 +321,10 @@ async function journey(browser: Browser, engine: string, width: number) {
     await head.getByRole("button", { name: "Continue" }).click();
     await heading(head, "Accept the data agreement");
     await head.getByLabel("Your name").fill("Ruth Adeyemi");
-    await head.getByLabel("Your title").fill("Head of School");
+    // The shared authorization (pilots/Authorization): the name and the
+    // tick. No role: no law asks for one.
+    assert.equal(await head.getByLabel("Your role").count(), 0);
+    await head.getByRole("checkbox").check();
     await head.getByRole("button", { name: "Accept" }).click();
     await heading(head, "Add your students");
     await head.getByRole("button", { name: /Import a roster/ }).click();
@@ -358,8 +376,7 @@ async function journey(browser: Browser, engine: string, width: number) {
     teacher.setDefaultTimeout(30_000);
     await teacher.goto(invitation.url);
     await heading(teacher, `Join ${schoolName}`);
-    await teacher.getByRole("link", { name: "Create an account" }).click();
-    await teacher.waitForURL(/\/sign-up/);
+    await continueToSignUp(teacher);
     await signUp(teacher, teacherEmail);
     await heading(teacher, `Join ${schoolName}`);
     await teacher.getByLabel(/Your name/).fill("Grace Okafor");
@@ -434,16 +451,18 @@ async function journey(browser: Browser, engine: string, width: number) {
 
     // Today before anyone works this week.
     await teacher.goto(`${klass}/today`);
-    await heading(teacher, /^Good /);
-    const working = async () =>
-      Number(
-        (
-          await teacher
-            .getByText(/^\d+ of 24$/)
-            .first()
-            .textContent()
-        )?.split(" ")[0],
-      );
+    await todayTitle(teacher);
+    // The week's facts show only once someone has worked this week: on the
+    // first day of a week the seeded term has nothing in it yet, and the
+    // count is 0 with no line to read.
+    const working = async (wait = 5_000) => {
+      const count = teacher.getByText(/^\d+ of 24$/).first();
+      const shown = await count
+        .waitFor({ state: "visible", timeout: wait })
+        .then(() => true)
+        .catch(() => false);
+      return shown ? Number((await count.textContent())?.split(" ")[0]) : 0;
+    };
     const before = await working();
 
     // 3. One student by pictures, one by card, on phones.
@@ -464,9 +483,9 @@ async function journey(browser: Browser, engine: string, width: number) {
     const pictures = await phone();
     last = pictures;
     await pictures.goto(`${origin}/join`);
-    await heading(pictures, "Type your class code");
-    await pictures.getByLabel("Class code").fill(code);
-    await pictures.waitForURL(`**/join/${code}`);
+    await heading(pictures, "Type your code");
+    await pictures.getByLabel("Code", { exact: true }).fill(code);
+    await pictures.waitForURL(`**/join/${code.slice(0, 3)}-${code.slice(3)}`);
     await heading(pictures, "Tap your name");
     await pictures
       .getByRole("link", { name: new RegExp(`^${BY_PICTURE} `) })
@@ -478,8 +497,12 @@ async function journey(browser: Browser, engine: string, width: number) {
         .click();
     await heading(pictures, "Remember these 3");
     await pictures.getByRole("button", { name: "These are mine" }).click();
-    await pictures.waitForURL("**/practice");
-    await answerSome(pictures, 4);
+    await pictures.waitForURL((url) =>
+      /^\/practice\/[^/]+$/.test(url.pathname),
+    );
+    // Five problems: practiced this week means 5 active minutes or 5
+    // problems (src/schools/teacher-reads.ts).
+    await answerSome(pictures, 5);
 
     const card = await phone();
     last = card;
@@ -489,19 +512,20 @@ async function journey(browser: Browser, engine: string, width: number) {
     )?.token;
     assert.ok(token, "Felix has a card");
     await card.goto(`${origin}/c#${token}`);
-    await card.waitForURL("**/practice");
+    await card.waitForURL((url) => /^\/practice\/[^/]+$/.test(url.pathname));
     check(
       `${label} the card leaves the address bar`,
       !card.url().includes(token),
       card.url(),
     );
-    await answerSome(card, 4);
+    await answerSome(card, 5);
 
     // 4. Today shows them; the gradebook suggests; the teacher decides.
     last = teacher;
     await teacher.reload();
-    await heading(teacher, /^Good /);
-    const after = await working();
+    await todayTitle(teacher);
+    // Two students have worked now: the line is there.
+    const after = await working(30_000);
     check(`${label} Today counts both students`, after === before + 2, {
       before,
       after,
@@ -592,9 +616,11 @@ async function journey(browser: Browser, engine: string, width: number) {
 
     // 7. A family link opens, signed out.
     const amara = roster.get("Amara")!;
+    // The school-level record is a student layer over Students; sharing
+    // opens over it.
     await teacher.goto(`${origin}/school/${orgId}/students/${amara.personId}`);
     await teacher.getByRole("button", { name: "Share with family" }).click();
-    const share = teacher.getByRole("dialog");
+    const share = teacher.getByRole("dialog").last();
     await share.getByRole("button", { name: "Make a link" }).click();
     const link = await share.getByLabel("Family link").inputValue();
     check(`${label} the link is a family link`, /\/p#/.test(link), link);
@@ -612,9 +638,16 @@ async function journey(browser: Browser, engine: string, width: number) {
     // 8. Removing a student frees the seat and deletes their learning.
     last = head;
     const theo = roster.get(REMOVED)!;
-    await head.goto(
-      `${origin}/school/${orgId}/students?student=${theo.personId}`,
-    );
+    // The record opens from the student's row (a sheet over Students; no
+    // query string names it).
+    await head.goto(`${origin}/school/${orgId}/students`);
+    await head.getByRole("textbox", { name: "Search students" }).fill(REMOVED);
+    // A row on a wide screen, a card on a phone: the name opens it.
+    await head
+      .getByRole("main")
+      .getByText(new RegExp(`^${REMOVED}\\b`))
+      .first()
+      .click();
     const record = head.getByRole("dialog");
     await record.getByRole("button", { name: "Remove student" }).click();
     await record
@@ -637,8 +670,9 @@ async function journey(browser: Browser, engine: string, width: number) {
     );
     check(`${label} the seat is free`, gone.seats === 0, gone.seats);
     check(`${label} the answers are gone`, gone.attempts === 0, gone.attempts);
+    // The license lives in Settings: its old address opens that section.
     await head.goto(`${origin}/school/${orgId}/license`);
-    await heading(head, "License");
+    await head.getByRole("heading", { name: "License", level: 2 }).waitFor();
     await head.getByText("in use").first().waitFor();
     const license = await head.locator("main").innerText();
     check(

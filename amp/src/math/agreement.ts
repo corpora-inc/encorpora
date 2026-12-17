@@ -48,12 +48,48 @@ export function count(n: number, noun: string, many = plural(noun)): string {
   return `${n} ${n === 1 ? noun : many}`;
 }
 
-/** "a" or "an" before a number as it is said (`capital`: "A" or "An"): an 8, an 11, an 18, an 80,
- * an 800, an 8,000, an 11,000 and an 18,000; a for every other number. */
+/** "a" or "an" before a number or a word as it is said (`capital`: "A" or
+ * "An"). A number: an 8, an 11, an 18, an 80, an 800, an 8,000, an 11,000
+ * and an 18,000; a for every other number. A word by its first sound: an
+ * apple, an hour, an equilateral triangle; a unit, a one-digit number, a
+ * European. Initialisms and single letters use their names: an LCD, a GCF,
+ * an L shape, an x-value, a B. MAD is spoken as the word "mad". Math
+ * set in $…$ is read for what it says ("$85^\circ$" is eighty-five). */
 export function article(n: number | string, capital = false): string {
-  const digits = String(n).replace(/[,\s]/g, "").replace(/^\$/, "");
-  const an = /^8/.test(digits) || /^1[18](\d{3})*(?!\d)/.test(digits);
+  const said = String(n)
+    .trim()
+    .replace(/^[\s"'“‘([{*_$]+|\\(?:text|mathrm|mathit)\{/g, "")
+    .replace(/^[\s"'“‘([{*_$]+/, "");
+  let an: boolean;
+  if (/^[−-]\s?\d/.test(said))
+    an = false; // "a negative 8"
+  else if (/^\d/.test(said)) {
+    const digits = said.replace(/[,\s]/g, "");
+    an = /^8/.test(digits) || /^1[18](\d{3})*(?!\d)/.test(digits);
+  } else {
+    const word = said.toLowerCase();
+    if (/^MAD\b/.test(said)) an = false;
+    else if (
+      /^[A-Z]{2,}(?=$|[^A-Za-z])/.test(said) ||
+      /^[a-z](?![a-z])/.test(word)
+    )
+      an = /^[aefhilmnorsx]/.test(word);
+    else if (
+      /^(uni(?:corn|cycle|direction|f|lateral|modal|on|que|sex|son|t|v)|use|usu|ut[ie]|ur[aeio]|eu|ewe|ones?(?![a-z])|once|ubiq)/.test(
+        word,
+      )
+    )
+      an = false;
+    else if (/^(hour|honest|honou?r|heir|nth\b)/.test(word)) an = true;
+    else an = /^[aeiou]/.test(word);
+  }
   return capital ? (an ? "An" : "A") : an ? "an" : "a";
+}
+
+/** The word with its article: withArticle("apple") is "an apple",
+ * withArticle(8) is "an 8", withArticle("cube", true) is "A cube". */
+export function withArticle(word: number | string, capital = false): string {
+  return `${article(word, capital)} ${word}`;
 }
 
 /** The noun alone, in agreement with a count written elsewhere (a typeset
@@ -66,4 +102,11 @@ export function nounFor(
 ): string {
   const value = typeof n === "number" ? n : Number(n.replace(/[$\s{}]/g, ""));
   return value === 1 ? one : many;
+}
+
+/** A factor or addend next to an operation. Only a negative is wrapped, so
+ * "+(3)" and "x-(2)" print as "+3" and "x-2", while "-3" stays "(-3)". */
+export function term(value: number | string): string {
+  const text = String(value);
+  return text.startsWith("-") || text.startsWith("−") ? `(${text})` : text;
 }

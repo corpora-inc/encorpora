@@ -344,45 +344,17 @@ export const regentsGeometryMeasureLessons = [
   },
 ];
 
-const m = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({ templateId, facetId, extent: "partial", rationale });
+const m = (templateId: string, facetId: string): FacetMapping => ({
+  templateId,
+  facetId,
+  extent: "partial",
+});
 export const regentsGeometryMeasureFacetMappings: FacetMapping[] = [
-  m(
-    "geo-arc-length-rounded",
-    "arc-sector-measure.core",
-    "Numeric entry of a rounded arc length for minor and major arcs given a radius or a diameter. Does not assess radian measure, sector areas, or deriving the arc formula.",
-  ),
-  m(
-    "geo-trig-leg-degrees",
-    "right-triangle-trigonometry.core",
-    "Numeric entry of the opposite or adjacent leg from the hypotenuse and an acute angle in degrees with a calculator. Does not assess finding an angle, the hypotenuse from a leg, or word problems with angles of elevation.",
-  ),
-  m(
-    "geo-sas-triangle-area",
-    "trigonometric-area.core",
-    "Numeric entry of a rounded area from two decimal sides and an acute or obtuse included angle. Does not assess the derivation, the ambiguous case, or areas from three sides.",
-  ),
-  m(
-    "geo-ring-area",
-    "composite-measurement.core",
-    "Numeric entry of the rounded area of a circular ring from an inner radius or diameter and a border width. Does not assess other composite regions or area in context with conversion.",
-  ),
-  m(
-    "geo-sphere-diameter",
-    "curved-solid-volume.core",
-    "Numeric entry of a rounded radius or diameter solved from a sphere's volume. Does not assess cones or cylinders solved backward or volume in terms of pi.",
-  ),
-  m(
-    "geo-isosceles-trig",
-    "right-triangle-trigonometry.core",
-    "Numeric entry of an isosceles triangle's perimeter from the apex angle and altitude, or a rounded base angle from the base and height. Does not assess other triangles split by an altitude or proofs that the altitude bisects the apex.",
-  ),
-  m(
-    "geo-volume-context",
-    "solid-volume-models.core",
-    "Numeric entry of the weight of a cylinder of soil, the mass of a prism with a pyramid from a density, and the whole number of trips for a cone. Does not assess unit conversion between length units or surface area.",
-  ),
+  m("geo-arc-length-rounded", "arc-sector-measure.core"),
+  m("geo-trig-leg-degrees", "right-triangle-trigonometry.core"),
+  m("geo-sas-triangle-area", "trigonometric-area.core"),
+  m("geo-ring-area", "composite-measurement.core"),
+  m("geo-sphere-diameter", "curved-solid-volume.core"),
+  m("geo-isosceles-trig", "right-triangle-trigonometry.core"),
+  m("geo-volume-context", "solid-volume-models.core"),
 ];

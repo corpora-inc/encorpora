@@ -129,14 +129,10 @@ export const multiPartFormatsFacetMappings: readonly FacetMapping[] = [
     templateId: "table-rule-sentence",
     facetId: "related-patterns.paired-terms",
     extent: "partial",
-    rationale:
-      "Complete a sentence about a table of four or five whole-number pairs by choosing the operation (increased, decreased, multiplied or divided by) and its number, or the kind (additive or multiplicative) and the number, among numbers that are the first output, a gap between outputs, the first input or one away. Does not assess writing the rule, tables with fractions or decimals, two-operation rules, or comparing two tables.",
   },
   {
     templateId: "substitution-match-table",
     facetId: "linear-equations.core",
     extent: "partial",
-    rationale:
-      "Mark four or five one- or two-step equations as true or not true for a stated integer value of the variable, positive or negative, with traps that use the opposite value or a sign slip. Does not assess solving the equations, equations with the variable on both sides, or value tables with many substitutions.",
   },
 ];

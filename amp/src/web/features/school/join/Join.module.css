@@ -42,34 +42,16 @@
   stroke-width: 2.1;
   stroke-linecap: round;
 }
-.back {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  margin-inline-start: calc(var(--space-2) * -1);
-  border-radius: 50%;
-  color: var(--color-on-surface);
-  background: var(--color-surface-sunken);
+/* Where the child is in joining: the shared stepper, beside the mark. */
+.steps {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 24rem;
 }
-.back svg {
-  width: 28px;
-  height: 28px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.back:hover {
-  background: var(--color-surface-sunken);
-  color: var(--color-primary);
-}
+/* The screen's Page column (JoinFrame): one thing to do, centred. */
 .main {
   display: grid;
   min-width: 0;
-  padding: var(--space-3) var(--gutter) var(--space-7);
 }
 .column {
   display: grid;
@@ -77,8 +59,6 @@
   justify-items: center;
   gap: var(--space-4);
   width: 100%;
-  max-width: 620px;
-  margin: 0 auto;
   padding-bottom: 8dvh;
   text-align: center;
 }
@@ -90,8 +70,6 @@
   align-content: start;
   gap: var(--space-2);
   width: 100%;
-  max-width: 1080px;
-  margin: 0 auto;
 }
 .title {
   margin: 0;
@@ -136,21 +114,6 @@
 }
 .codeField[data-hidden] {
   visibility: hidden;
-}
-.codeInput {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: transparent;
-  caret-color: transparent;
-  font-size: 16px;
-  opacity: 0;
-  cursor: text;
 }
 .shaker {
   display: flex;
@@ -219,7 +182,7 @@
 .bigButton.bigButton {
   gap: var(--space-3);
   width: 100%;
-  max-width: 420px;
+  max-width: var(--page-narrow);
   min-height: 72px;
   border-radius: var(--radius-panel);
   font-size: clamp(20px, 5.4vw, 24px);
@@ -301,6 +264,8 @@
   gap: var(--space-3);
   width: 100%;
   text-align: center;
+  /* The title sizes itself to this column (below). */
+  container-type: inline-size;
 }
 .who {
   --avatar-size: 44px;
@@ -311,9 +276,14 @@
   font-size: 22px;
   font-weight: 650;
 }
+/* Two lines' room, and every title fits it: beside the pictures the column
+   can be narrow (a squarer window), so the size follows the column as well
+   as the window. The longest, a pause's "Ask your teacher to reset your
+   pictures.", then takes two lines there as it does on a phone, and a
+   pause moves nothing. */
 .pictures .title {
   min-height: 2.24em;
-  font-size: clamp(26px, 7vw, 44px);
+  font-size: min(clamp(26px, 7vw, 44px), 9.4cqw);
   display: grid;
   place-items: center;
 }
@@ -347,11 +317,73 @@
 .pictures .message {
   min-height: 2.6em;
 }
+/* "I forgot my pictures": one quiet 44 px row, always there (empty for a
+   first time), so asking and waiting move nothing. */
+.forgot {
+  display: grid;
+  place-items: center;
+  height: 44px;
+}
+.forgot .forgotButton.forgotButton {
+  height: 44px;
+  min-height: 44px;
+  padding-block: 0;
+}
 .pad {
   position: relative;
   display: grid;
   width: 100%;
-  max-width: max(280px, calc(100dvh - 480px));
+  /* The room the stepper, name, prompt, slots and message take above it and
+     the foot below: the pad gets the rest, so the screen never scrolls and
+     a pick in the last row can't move the stepper off the top (#26). */
+  --chrome-block: 528px;
+  max-width: max(220px, calc(100dvh - var(--chrome-block)));
+}
+@media (max-width: 719.98px) {
+  .pad {
+    --chrome-block: 458px;
+  }
+}
+/* The pictures fill the screen to its foot: only a small margin under them. */
+.page:has(.pictures) > main {
+  --page-bottom: var(--space-4);
+}
+/* A short phone (360×640, 320×568): the same screen, tighter, so the whole
+   pad still fits under the prompt with targets over 44 px. */
+@media (max-width: 719.98px) and (max-height: 760px) {
+  .pictures,
+  .prompt {
+    gap: var(--space-2);
+  }
+  .who {
+    --avatar-size: 36px;
+    font-size: 19px;
+  }
+  .pictures .title {
+    font-size: clamp(22px, 6.2vw, 30px);
+  }
+  .slots {
+    --slot: min(21vw, 92px, 9.5dvh);
+  }
+  .pad {
+    --chrome-block: calc(338px + 9.5dvh);
+  }
+}
+/* The shortest phone (320×568). The pad can't get narrower than four 44 px
+   pictures, so the room the "Forgot your pictures?" row took comes from the
+   gaps and the slots: the screen still fits, and a pick in the last row
+   can't scroll the stepper off the top (#26). */
+@media (max-width: 719.98px) and (max-height: 600px) {
+  .pictures,
+  .prompt {
+    gap: var(--space-1);
+  }
+  .slots {
+    --slot: min(21vw, 92px, 8dvh);
+  }
+  .pad {
+    max-width: max(200px, calc(100dvh - var(--chrome-block)));
+  }
 }
 .grid {
   display: grid;
@@ -411,8 +443,6 @@
     align-content: center;
     align-items: center;
     gap: clamp(32px, 5vw, 80px);
-    max-width: 1320px;
-    margin: 0 auto;
   }
   .pad {
     width: min(calc(100dvh - 136px), 56vw);
@@ -474,4 +504,19 @@
 .problemLink {
   color: inherit;
   font-weight: 600;
+}
+/* A class's name in a sentence stays on one line. */
+.nowrap {
+  white-space: nowrap;
+}
+/* The practice gate where practice would be, for a student already signed
+   in: the same centred message as /join, in the screen's middle. */
+/* Its height on an inner block: the app shell resets its main's. */
+.gateMain {
+  padding: var(--space-6) var(--space-4);
+}
+.gateFill {
+  display: grid;
+  align-content: center;
+  min-height: calc(100dvh - 2 * var(--target-size) - 2 * var(--space-6));
 }

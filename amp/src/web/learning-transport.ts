@@ -1,3 +1,10 @@
+import { queryOptions } from "@tanstack/react-query";
+import {
+  requestFetch,
+  requestWith,
+  type RequestOptions,
+} from "./lib/request-transport";
+import { qk } from "./lib/keys";
 import { observeLearningRequest } from "./lib/learning-analytics";
 import { invoke } from "@tauri-apps/api/core";
 import { nativeRuntime } from "./native-runtime";
@@ -54,19 +61,32 @@ function nativeRequest(path: string, body?: unknown): NativeRequest {
     return { kind: kinds[action], learnerId, body };
   throw new Error("This action is unavailable in the native app.");
 }
-export async function learningRequest(
+export function learningRequest(
   path: string,
   token: string | null,
   body?: unknown,
+  read?: RequestOptions["read"],
+) {
+  return requestWith(() => sendLearningRequest(path, token, body, read), {
+    token,
+    body,
+  });
+}
+async function sendLearningRequest(
+  path: string,
+  token: string | null,
+  body?: unknown,
+  read?: RequestOptions["read"],
 ): Promise<{ ok: boolean; status: number; json: () => Promise<any> }> {
   if (!nativeRuntime) {
     const method = body === undefined ? "GET" : "POST";
     const observe = observeLearningRequest(path, method);
     try {
-      const response = await fetch(`/api/v1${path}`, {
+      const response = await requestFetch(`/api/v1${path}`, {
         method,
         headers: {
           "content-type": "application/json",
+          ...(read ? { accept: "text/event-stream" } : {}),
           ...(token ? { authorization: `Bearer ${token}` } : {}),
         },
         body: body === undefined ? undefined : JSON.stringify(body),
@@ -87,7 +107,7 @@ export async function learningRequest(
         status: response.status,
         json: async () => {
           try {
-            const data = await response.json();
+            const data: any = await (read ? read(response) : response.json());
             if (response.ok) observe("succeeded");
             return data;
           } catch (error) {
@@ -123,6 +143,14 @@ export async function learningRequest(
     );
   }
 }
+/** The learning catalog in the Query cache, read once per session: the
+ * lesson reader (app/LegacyApp.tsx), a lesson address's alias
+ * (app/legacy-aliases.ts) and search share one download. */
+export const learningCatalogOptions = queryOptions({
+  queryKey: qk.searchCatalog(),
+  queryFn: (): Promise<any> => learningCatalog(),
+  staleTime: Infinity,
+});
 export async function learningCatalog(): Promise<any> {
   if (nativeRuntime)
     return invoke("read_public_resource", { resource: "catalog" });

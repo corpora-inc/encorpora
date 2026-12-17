@@ -1,18 +1,26 @@
+import { closeTo } from "../../../lib/return-to";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "@tanstack/react-router";
+import { useParams, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Avatar } from "../../../ui/Avatar";
-import { Button, buttonClass } from "../../../ui/Button";
+import { Button } from "../../../ui/Button";
+import { Page } from "../../../ui/Page";
 import { EmptyState } from "../../../ui/EmptyState";
 import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { publicOrigin } from "../../../app/route-head";
 import { QrCode } from "../../../ui/QrCode";
-import { WaveMark } from "../../../ui/NavigationSheet";
 import { CodeTiles } from "../join/CodeTiles";
+import { joinLink } from "../join/JoinClass";
 // The reset for the legacy global element rules, under `data-dense`.
 import "../SchoolFrame.module.css";
 import { presenceOptions, useStaffSession } from "./api";
 import styles from "./Start.module.css";
+import { refused, standing } from "../../../lib/AppError";
+import {
+  ClosedSignIn,
+  useClassAccess,
+  useRevokeOnRefusal,
+} from "../pilots/ClassAccess";
 
 const POLL_MS = 4000;
 /** Sized to the room: fewer students, bigger names. */
@@ -77,18 +85,33 @@ export function StartClassScreen() {
   const session = useStaffSession();
   const presence = useQuery({
     ...presenceOptions(session, { org: params.org, class: params.class }),
-    refetchInterval: POLL_MS,
+    // A refused board stops asking: its reader no longer has the class.
+    refetchInterval: (query) => (refused(query.state.error) ? false : POLL_MS),
     refetchIntervalInBackground: true,
     placeholderData: keepPreviousData,
   });
+  // The code reaches students only while practice runs (R14).
+  const access = useClassAccess({ org: params.org, class: params.class });
+  // Refused (this reader lost the class): the cached code and names go at
+  // once, and the class's own state is read again (CP-3 r7). A passing
+  // failure keeps the last board while it reconnects.
+  const board = standing(presence);
+  useRevokeOnRefusal(presence, { org: params.org, class: params.class });
   useKeepAwake();
+  // The board's own poll can learn first that practice closed: the class's
+  // state is read again so every screen agrees.
+  const polled = standing(presence)?.class.practice;
+  useEffect(() => {
+    if (polled && polled !== "open" && access.practice === "open")
+      access.retry();
+  }, [polled, access.practice]);
   const [fullscreen, setFullscreen] = useState(false);
   useEffect(() => {
     const changed = () => setFullscreen(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", changed);
     return () => document.removeEventListener("fullscreenchange", changed);
   }, []);
-  const failing = presence.isError && !!presence.data;
+  const failing = presence.isError && !!board;
   const logged = useRef(false);
   useEffect(() => {
     if (failing && !logged.current)
@@ -96,34 +119,52 @@ export function StartClassScreen() {
     logged.current = failing;
   }, [failing, presence.error]);
 
+  // The board is an overlay on its class: its cross closes it to where it
+  // was opened (Today, the map, the roster), else the class's Today.
+  const router = useRouter();
+  const close = () =>
+    closeTo(router, `/school/${params.org}/classes/${params.class}/today`);
   const exit = (
-    <Link
-      to="/school/$org/classes/$class"
-      params={params}
-      className={buttonClass("secondary", styles.exit)}
-    >
-      Exit
-    </Link>
+    <Button variant="secondary" onClick={close}>
+      Close
+    </Button>
   );
-  if (presence.isError && !presence.data)
+  if (board === null)
     return (
-      <div className={styles.problem} data-dense>
+      <Page width="full" className={styles.problem} data-dense>
+        <EmptyState title="This class isn’t open to you" action={exit}>
+          Its code and names are no longer shown here.
+        </EmptyState>
+      </Page>
+    );
+  if (presence.isError && !board)
+    return (
+      <Page width="full" className={styles.problem} data-dense>
         <EmptyState title="The board didn’t load" action={exit}>
           {presence.error.message}
         </EmptyState>
-      </div>
+      </Page>
     );
-  if (!presence.data) return <LoadingScreen />;
-  const { class: info, students } = presence.data;
+  if (!board || access.pending) return <LoadingScreen />;
+  // The server sends the code only while practice runs.
+  if (access.closed || !board.class.joinCode)
+    return (
+      <Page width="full" className={styles.problem} data-dense>
+        <ClosedSignIn
+          place={{ org: params.org, class: params.class }}
+          also={exit}
+          onRetry={() => void presence.refetch()}
+          known={board.class.practice}
+        />
+      </Page>
+    );
+  const { class: shown, students } = board;
+  const info = shown;
   const here = students.filter((student) => student.here).length;
-  const joinUrl = `${location.origin}/join/${info.joinCode}`;
+  const joinUrl = joinLink(info.joinCode);
   return (
-    <div className={styles.board} data-dense>
+    <Page width="full" className={styles.board} data-dense>
       <header className={styles.bar}>
-        <span className={styles.brand}>
-          <WaveMark />
-          <span>AMP</span>
-        </span>
         <h1 className={styles.className}>{info.name}</h1>
         <div className={styles.controls}>
           {document.fullscreenEnabled && (
@@ -143,7 +184,16 @@ export function StartClassScreen() {
               <ExpandMark on={fullscreen} />
             </Button>
           )}
-          {exit}
+          <Button
+            variant="quiet"
+            className={styles.iconButton}
+            aria-label="Close the board"
+            onClick={close}
+          >
+            <svg viewBox="0 0 24 24" className={styles.mark} aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
+          </Button>
         </div>
       </header>
       <section className={styles.hero}>
@@ -205,6 +255,6 @@ export function StartClassScreen() {
       <p className={styles.stale} role="status" data-on={failing || undefined}>
         {failing ? "Reconnecting to AMP" : ""}
       </p>
-    </div>
+    </Page>
   );
 }

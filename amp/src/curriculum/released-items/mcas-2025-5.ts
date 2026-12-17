@@ -255,10 +255,10 @@ export const mcasGrade5 = defineLedger(
       standards: ["5.NF.B.4"],
       archetypeIds: ["fractions.multiply", "measure.area"],
       demand: "Find the area of a rectangle with two fractional side lengths",
-      status: "partial",
+      status: "covered",
       templateIds: ["multiply-fractions"],
       limitations:
-        "multiply-fractions multiplies two proper fractions by entry; the area-of-a-rectangle context with unit squares in the choices is not practiced.",
+        "multiply-fractions draws a rectangle labeled with two proper sides, denominators 2, 3, 4, 5, 6 or 8, and chooses the area. Every choice is a fraction of a square inch less than one, in lowest terms.",
     },
     {
       section: "Session 2",

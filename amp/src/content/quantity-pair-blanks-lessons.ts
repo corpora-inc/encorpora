@@ -746,80 +746,27 @@ export const quantityPairBlanksMethods: Record<string, ProblemMethod> =
   );
 export const quantityPairBlanksPrinciples = built.principles;
 
-const partial = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({ templateId, facetId, extent: "partial", rationale });
+const partial = (templateId: string, facetId: string): FacetMapping => ({
+  templateId,
+  facetId,
+  extent: "partial",
+});
 export const quantityPairBlanksFacetMappings: readonly FacetMapping[] = [
   partial(
     "quotient-remainder-blanks",
     "multidigit-quotients.two-digit-divisor",
-    "Choose the number of full groups and the number left over for a total below 1,000 and a two-digit group size, in a bags, boxes or rows story. Does not assess dividends of four or more digits, interpreting a remainder by rounding up, or the written long division.",
   ),
-  partial(
-    "meters-to-kilometers-blanks",
-    "measurement-conversions.core",
-    "Add three distances of 300 to 990 meters and choose the whole kilometers and the meters left, for totals of 1,000 to 3,000 meters. Does not assess other units, subtracting lengths, or totals with decimals.",
-  ),
-  partial(
-    "simple-interest-blanks",
-    "percent-change.core",
-    "Find the simple interest and the total for whole-dollar amounts, a whole-percent yearly rate and two to six years, by choosing both. Does not assess compound interest, fractional years, or solving for the rate or time.",
-  ),
-  partial(
-    "loan-offer-compare-blanks",
-    "percent-change.core",
-    "Compare the simple interest of two offers with different rates and times and choose the cheaper bank and the difference. Does not assess compound interest, monthly payments, or fees.",
-  ),
-  partial(
-    "scale-factor-effects-blanks",
-    "dilations-similarity.core",
-    "Choose the factors that multiply the perimeter and the area of a rectangle under a whole-number or unit-fraction dilation. Does not assess volume, non-rectangular figures, or deriving why the area changes by the square.",
-  ),
-  partial(
-    "expected-count-blanks",
-    "probability.core",
-    "Choose the probability and the expected count for a spinner of ten equal sections with one to four sections of the stated number and 50 to 200 spins. Does not assess compound events, experimental results, or spinners with unequal sections.",
-  ),
-  partial(
-    "unit-rate-pair-blanks",
-    "unit-rates.whole-quantity-unit-rates",
-    "Choose two decimal unit rates from two whole-number amounts and times of 2, 4, 5, 8 or 10 minutes. Does not assess comparing the rates, rates with fractions of a minute, or unit prices.",
-  ),
-  partial(
-    "ratio-pair-blanks",
-    "ratios.core",
-    "Choose the count of one color and the total from a two-part ratio of reduced whole numbers and the count of the other color. Does not assess three-part ratios, ratios as fractions, or ratio tables.",
-  ),
-  partial(
-    "mean-median-blanks",
-    "statistics-mean.core",
-    "Choose the mean and the median of six decimal values with tenths, listed out of order, with an exact mean. Does not assess the mode or range, outliers, or data in a table or graph.",
-  ),
-  partial(
-    "median-mode-compare-blanks",
-    "compare-distributions.core",
-    "Complete a sentence comparing the medians and the modes of two lists of seven whole numbers from 1 to 9, each with one mode. Does not assess comparing means or spread, lists in a graph, or an explanation of the comparison.",
-  ),
-  partial(
-    "rectangle-chain-blanks",
-    "area-perimeter-models.core",
-    "Choose the length from an area and a width, then the perimeter, for whole-number rectangles in centimeters, meters or feet. Does not assess composite figures, drawn models, or fractional sides.",
-  ),
-  partial(
-    "wage-and-cost-blanks",
-    "linear-models.initial-value-in-context",
-    "Choose the hourly wage and the starting cost from a table of four net pay values that begins below zero, with consecutive or every-other hours. Does not assess writing the equation, graphs, or interpreting the intercept in a sentence.",
-  ),
-  partial(
-    "percent-amounts-blanks",
-    "percentages.core",
-    "Choose two percents of a whole as counts of books, or as dollar amounts each compared with its limit as within or over. Does not assess percent change, finding the whole from a part, or drawing a graph of the budget.",
-  ),
-  partial(
-    "check-register-blanks",
-    "rational-stories.signed-decimal-stories",
-    "Choose two balances and two amounts of a four-line check register of whole dollars with deposits and withdrawals, including balances below zero. Does not assess decimal cents, finding the total of a month, or errors in the register.",
-  ),
+  partial("meters-to-kilometers-blanks", "measurement-conversions.core"),
+  partial("simple-interest-blanks", "percent-change.core"),
+  partial("loan-offer-compare-blanks", "percent-change.core"),
+  partial("scale-factor-effects-blanks", "dilations-similarity.core"),
+  partial("expected-count-blanks", "probability.core"),
+  partial("unit-rate-pair-blanks", "unit-rates.whole-quantity-unit-rates"),
+  partial("ratio-pair-blanks", "ratios.core"),
+  partial("mean-median-blanks", "statistics-mean.core"),
+  partial("median-mode-compare-blanks", "compare-distributions.core"),
+  partial("rectangle-chain-blanks", "area-perimeter-models.core"),
+  partial("wage-and-cost-blanks", "linear-models.initial-value-in-context"),
+  partial("percent-amounts-blanks", "percentages.core"),
+  partial("check-register-blanks", "rational-stories.signed-decimal-stories"),
 ];

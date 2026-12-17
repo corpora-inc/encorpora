@@ -175,7 +175,30 @@ def parse_selection(prompt):
     return a, b, k, test
 
 
+def solve_ordered(prompt):
+    """Permutation probability: one favorable order over n falling positions."""
+    runners = re.fullmatch(r'(\d+) runners finish a race in a random order, and every order is equally likely\. What is the probability that Ana finishes first and Ben finishes second\?', prompt)
+    cards = re.fullmatch(r'(\d+) cards numbered 1 through (\d+) are dealt in a random order\. What is the probability that the first card is 1 and the second card is 2\?', prompt)
+    books = re.fullmatch(r'(\d+) different books, including a dictionary, are placed in a random order on a shelf\. What is the probability that the dictionary is at the left end\?', prompt)
+    if runners:
+        n = int(runners[1])
+        require(4 <= n <= 10, 'Runner count')
+        return Fraction(1, n * (n - 1))
+    if cards:
+        n = int(cards[1])
+        require(cards[1] == cards[2] and 4 <= n <= 10, 'Card labels')
+        return Fraction(1, n * (n - 1))
+    if books:
+        n = int(books[1])
+        require(4 <= n <= 10, 'Shelf size')
+        return Fraction(1, n)
+    return None
+
+
 def solve_selection(prompt):
+    ordered = solve_ordered(prompt)
+    if ordered is not None:
+        return ordered
     a, b, k, test = parse_selection(prompt)
     items = ['special'] * a + ['other'] * b
     groups = list(itertools.combinations(range(a + b), k))
@@ -192,7 +215,7 @@ def predicate(phrase):
     m = re.fullmatch(r'(a|an) (\d+)', phrase)
     if m:
         t = int(m[2])
-        require((m[1] == 'an') == (str(t)[0] == '8'), 'Article')
+        require((m[1] == 'an') == (str(t)[0] == '8' or t == 11), 'Article')
         return lambda x: x == t
     return {'an even number': lambda x: x % 2 == 0, 'an odd number': lambda x: x % 2 == 1,
             'a multiple of 3': lambda x: x % 3 == 0}[phrase]
@@ -219,6 +242,8 @@ def event(text, outcomes):
 
 
 def solve_independent(prompt):
+    if 'Event ' in prompt:
+        return union_model(prompt)['answer']
     m = re.fullmatch(r'(A fair number cube with faces numbered 1 through 6 is rolled|A spinner with (\d+) equal sections numbered 1 through (\d+) is spun), and (a spinner with (\d+) equal sections numbered 1 through (\d+) is spun|a fair coin is tossed)\. The two results are independent\. What is the probability that (.+)\?', prompt)
     require(m is not None, 'Unrecognized independent-events prompt')
     outcomes = {}
@@ -247,6 +272,55 @@ def solve_independent(prompt):
     return Fraction(sum(1 for x, y in pairs if combine(x, y)), len(pairs))
 
 
+def union_model(prompt):
+    """Enumerate the stated one-device outcomes or two-device Cartesian space."""
+    prompt = prompt.replace('$', '')
+    match = re.fullmatch(r'(.+)\. Event A: (.+?)\. Event B: (.+?)\. (.+)', prompt)
+    require(match is not None, 'Addition-rule setup')
+    setup, text_a, text_b, question = match.groups()
+    independent = setup.endswith('The two results are independent')
+    outcomes = {}
+    if 'number cube' in setup:
+        outcomes['cube'] = list(range(1, 7))
+    spinner = re.search(r'(?:A|a) spinner with (\d+) equal sections numbered 1 through (\d+) is spun', setup)
+    if spinner:
+        require(spinner[1] == spinner[2], 'Spinner sections and labels agree')
+        m = int(spinner[1])
+        require(3 <= m <= (10 if independent else 12) and (independent or m >= 6), 'Spinner range')
+        outcomes['spinner'] = list(range(1, m + 1))
+    if 'fair coin' in setup:
+        outcomes['coin'] = ['heads', 'tails']
+    require(len(outcomes) == (2 if independent else 1), 'Device count')
+    da, a, na = event(text_a, outcomes)
+    db, b, nb = event(text_b, outcomes)
+    require(not na and not nb, 'Positive events')
+    if independent:
+        require(da != db, 'Independent devices differ')
+        space = list(itertools.product(outcomes[da], outcomes[db]))
+        aa = {pair for pair in space if a(pair[0])}
+        bb = {pair for pair in space if b(pair[1])}
+    else:
+        require(da == db, 'Same-device events')
+        space = outcomes[da]
+        aa = {x for x in space if a(x)}
+        bb = {x for x in space if b(x)}
+        require(not aa & bb or (aa - bb and bb - aa), 'Overlap has neither event containing the other')
+        require(len(aa | bb) < len(space), 'One-device union is not certain')
+    trials = re.fullmatch(r'The (cube|spinner) is (rolled|spun) (\d+) times\. About how many (rolls|spins) would you expect to show A or B \(or both\)\?', question)
+    n = int(trials[3]) if trials else 1
+    if trials:
+        require(not independent and aa & bb, 'Expected count uses overlapping events on one device')
+        require(n in {60, 120, 200, 300, 600}, 'Trial range')
+        require((trials[1], trials[2], trials[4]) in [('cube', 'rolled', 'rolls'), ('spinner', 'spun', 'spins')], 'Trial device')
+    else:
+        require(question == 'What is the probability that A or B happens (or both)?', 'Union question')
+    probability = Fraction(len(aa | bb), len(space))
+    answer = n * probability
+    require(not trials or answer.denominator == 1, 'Integral expected count')
+    return {'answer': answer, 'probability': probability, 'a': aa, 'b': bb, 'total': len(space),
+            'trials': n, 'independent': independent}
+
+
 def parse_expected(prompt):
     """Return (payoff on each section, cost of one play)."""
     net = re.fullmatch(r'A game costs (\d+) (tokens?) to play\. The player spins a spinner that has (\d+) equal sections: (.+)\. What is the expected net gain, in tokens, from one play\? Give a loss as a negative number\.', prompt)
@@ -272,7 +346,28 @@ def parse_expected(prompt):
     return sections, cost
 
 
+def solve_mean(prompt):
+    m = re.fullmatch(r'A spinner has (\d+) equal sections showing (.+)\. Imagine \1 spins, one landing in each section\. What is the mean of those \1 results\? This mean is the mean of the probability distribution\.', prompt)
+    if m is None:
+        return None
+    n = int(m[1])
+    sections = [int(x) for x in m[2].replace(' and ', ', ').split(', ')]
+    require(len(sections) == n and n in {4, 5, 6, 8, 10}, 'Section count')
+    require(all(1 <= v <= 50 for v in sections), 'Payoff range')
+    distinct = set(sections)
+    require(len(distinct) >= 2, 'At least two payoffs')
+    total = sum(sections)
+    mean = Fraction(total, n)
+    unweighted = Fraction(sum(distinct), len(distinct))
+    require(mean != unweighted and mean not in distinct, 'Mean must differ from the decoys')
+    require(min(sections) < mean < max(sections), 'Mean lies strictly between the payoffs')
+    return mean
+
+
 def solve_expected(prompt):
+    mean = solve_mean(prompt)
+    if mean is not None:
+        return mean
     sections, cost = parse_expected(prompt)
     n = len(sections)
     # Average the payoff over the equally likely sections, then subtract the fixed cost.
@@ -284,7 +379,8 @@ def solve_combinatorics(public):
     require(template in COMBINATORICS, 'Unknown combinatorics task')
     require(public.get('figure') is None, 'Unexpected figure')
     kind = public['response']['kind']
-    require(kind == ('number' if template in COUNTING else 'fraction'), 'Response kind')
+    expected_count = template == 'independent-events-probability' and 'About how many' in public['prompt']
+    require(kind == ('number' if template in COUNTING or expected_count else 'fraction'), 'Response kind')
     prompt = public['prompt']
     return {
         'counting-principle': solve_counting,
@@ -428,6 +524,9 @@ def review_explanation(problem):
         bottom = re.search(r'its (\d) [a-z]+: ([\d ×]+) = (\d+) times\.', joined)
         require(top and factors(top[1]) == list(range(n, n - k, -1)), 'Ordered selections must count down from the pool')
         require(bottom and int(bottom[1]) == k and factors(bottom[2]) == list(range(k, 0, -1)), 'Division must remove every order of the group')
+    elif template == 'combination-probability' and solve_ordered(prompt) is not None:
+        require('random order' in prompt, 'Ordered prompt')
+        require(any('=' in step for step in steps), 'Ordered explanation needs the count of orders')
     elif template == 'combination-probability':
         a, b, k, _ = parse_selection(prompt)
         for m in re.finditer(r'Choose (\d) of the (\d+) [a-z ]+?: [^.]*= (\d+) ways', joined):
@@ -435,6 +534,12 @@ def review_explanation(problem):
         m = re.search(r'The probability is (\d+)/(\d+)', final)
         require(m and Fraction(int(m[1]), int(m[2])) == answer, 'Unreduced probability is wrong')
         require(int(m[2]) == size(itertools.combinations(range(a + b), k)), 'Denominator must count all equally likely groups')
+    elif template == 'expected-value' and solve_mean(prompt) is not None:
+        shown_list = re.search(r'showing (.+)\. Imagine', prompt)
+        require(shown_list is not None, 'Mean prompt lists the sections')
+        sections = [int(x) for x in shown_list[1].replace(' and ', ', ').split(', ')]
+        require(Fraction(sum(sections), len(sections)) == answer, 'Section mean')
+        require(any(f'{sum(sections)} ÷ {len(sections)}' in step for step in steps), 'Mean arithmetic')
     elif template == 'expected-value':
         sections, _ = parse_expected(prompt)
         m = re.search(r'The probabilities are: (.+?)\.', joined)
@@ -469,9 +574,40 @@ def review_independent_outcomes(problem):
 
 
 def review_problem(problem):
+    if problem['public']['templateId'] == 'independent-events-probability' and 'Event ' in problem['public']['prompt']:
+        return review_union(problem)
     chains = review_explanation(problem)
     if problem['public']['templateId'] == 'independent-events-probability':
         review_independent_outcomes(problem)
+    return chains
+
+
+def review_union(problem):
+    m = union_model(problem['public']['prompt'])
+    require(Fraction(problem['answer']) == m['answer'], 'Union answer agrees with enumerated outcomes')
+    require(problem['public']['response']['kind'] == ('number' if 'About how many' in problem['public']['prompt'] else 'fraction'), 'Union response')
+    steps = problem['explanation']
+    require(steps[-1].endswith(f"is {shown(m['answer'])}."), 'Final union answer')
+    require(any('counted twice' in s or 'overlap once' in s for s in steps), 'Explain subtracting overlap')
+    # Substitute independently enumerated probabilities, then check every
+    # equality, including the stated rule and the individual event chances.
+    probabilities = {
+        r'P(A \text{ or } B)': Fraction(len(m['a'] | m['b']), m['total']),
+        r'P(A \text{ and } B)': Fraction(len(m['a'] & m['b']), m['total']),
+        'P(A)': Fraction(len(m['a']), m['total']),
+        'P(B)': Fraction(len(m['b']), m['total']),
+    }
+    chains = 0
+    for step in steps:
+        checked = step
+        for symbol, probability in probabilities.items():
+            checked = checked.replace(symbol, f'({probability.numerator}/{probability.denominator})')
+        chains += equalities(checked)
+    require(chains >= 1, 'Union explanation includes checked arithmetic')
+    for step in steps:
+        wrong = re.match(r'An answer of (\d+(?:/\d+)?) can come from ', step)
+        if wrong:
+            require(Fraction(wrong[1]) != m['answer'], 'Wrong-method feedback never names the answer')
     return chains
 
 

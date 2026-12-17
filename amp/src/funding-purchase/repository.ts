@@ -2,7 +2,8 @@ import {
   linkFundedVisitor,
   recordFundedParentStatus,
 } from "../analytics/funded-journey.js";
-import { canonicalCommercePayload } from "../commerce/ledger.js";
+import { fundingOfferMatchesSnapshot } from "./offer-terms.js";
+import { fundedInvoiceTerm } from "./term.js";
 import { randomUUID } from "node:crypto";
 import {
   incrementFundedCampaign,
@@ -11,7 +12,7 @@ import {
 import type { Pool, PoolClient } from "pg";
 import {
   lockLearningAccount,
-  learningConsentActive,
+  purchaseConsentSatisfied,
 } from "../server/account-access.js";
 import { readCommerceOrder } from "../commerce/postgres.js";
 import {
@@ -80,10 +81,11 @@ export class FundingPurchaseRepository {
   ): Promise<FundingRequest> {
     const data = createFundingRequestSchema.parse(input);
     return this.transaction(account, async (client) => {
-      if (!(await learningConsentActive(client, account)))
+      if (!(await purchaseConsentSatisfied(client, account, data.learnerId)))
         throw new FundingPurchaseError(403, "verified_consent_required");
       const learner = await client.query(
-        "SELECT id FROM amp_learners WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL FOR SHARE",
+        // A practice profile is never bought for: the account's access covers it.
+        "SELECT id FROM amp_learners WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL AND NOT simulation FOR SHARE",
         [data.learnerId, account],
       );
       if (!learner.rowCount)
@@ -180,16 +182,12 @@ export class FundingPurchaseRepository {
     );
   }
   offerAvailable(request: FundingRequest, at = new Date()): boolean {
-    return availableOffers(this.offers, at).some(
-      (offer) =>
-        offer.id === request.offer.id &&
-        offer.revision === request.offer.revision &&
-        canonicalCommercePayload(offer) ===
-          canonicalCommercePayload(request.offer),
+    return availableOffers(this.offers, at).some((offer) =>
+      fundingOfferMatchesSnapshot(offer, request.offer),
     );
   }
   async present(account: string, request: FundingRequest) {
-    return presentRequest(
+    const presented = presentRequest(
       request,
       request.orderId
         ? await readCommerceOrder(this.pool, account, request.orderId)
@@ -197,6 +195,29 @@ export class FundingPurchaseRepository {
       new Date(),
       this.offerAvailable(request),
     );
+    const pending = (
+      await this.pool.query(
+        `SELECT g.ends_at,g.status FROM amp_access_gifts a JOIN amp_grants g ON g.id=a.grant_id
+       WHERE a.funding_invoice_id=$1`,
+        [request.id],
+      )
+    ).rows[0];
+    const pendingActive =
+      pending &&
+      !request.orderId &&
+      pending.status === "active" &&
+      new Date(pending.ends_at).getTime() > Date.now();
+    return {
+      ...presented,
+      accessStatus: pendingActive ? "funded-pending" : presented.accessStatus,
+      fundedPending:
+        pending && !request.orderId
+          ? {
+              status: pendingActive ? "funded-pending" : "ended",
+              endsAt: new Date(pending.ends_at).toISOString(),
+            }
+          : null,
+    };
   }
   async update(
     account: string,
@@ -227,6 +248,37 @@ export class FundingPurchaseRepository {
         "UPDATE amp_funding_requests SET status=$3 WHERE id=$1 AND account_id=$2",
         [id, account, status],
       );
+      if (status === "parent-reported-submitted") {
+        // Business policy: submission gives the program time to process payment.
+        // The deadline is anchored to the first invoice, so retries never restart it.
+        const term = fundedInvoiceTerm(request);
+        const until = new Date(
+          Math.min(
+            Date.parse(request.createdAt) + 60 * 86400000,
+            term ? Date.parse(term.endsAt) : Infinity,
+          ),
+        ).toISOString();
+        await client.query(
+          `UPDATE amp_grants SET ends_at=LEAST(GREATEST(ends_at,$2::timestamptz),$3::timestamptz)
+          WHERE status='active' AND id IN (SELECT grant_id FROM amp_access_gifts WHERE funding_invoice_id=$1 AND source='funded-pending' AND revoked_at IS NULL)`,
+          [id, until, term?.endsAt ?? null],
+        );
+        await client.query(
+          `UPDATE amp_access_gifts SET ends_at=LEAST(GREATEST(ends_at,$2::timestamptz),$3::timestamptz)
+          WHERE funding_invoice_id=$1 AND source='funded-pending' AND activated_at IS NOT NULL AND revoked_at IS NULL`,
+          [id, until, term?.endsAt ?? null],
+        );
+      }
+      if (status === "cancelled") {
+        await client.query(
+          "UPDATE amp_grants SET status='revoked' WHERE id IN (SELECT grant_id FROM amp_access_gifts WHERE funding_invoice_id=$1)",
+          [id],
+        );
+        await client.query(
+          "UPDATE amp_access_gifts SET revoked_at=COALESCE(revoked_at,now()) WHERE funding_invoice_id=$1",
+          [id],
+        );
+      }
       await recordFundedParentStatus(client, id, status, at);
       return { ...request, status };
     });

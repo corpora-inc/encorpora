@@ -4,13 +4,14 @@ import { useState } from "react";
 import { skills } from "../src/curriculum/catalog";
 import { gradeNumber } from "../src/learning/frontier";
 import { calculatorAllowed } from "../src/math/calculator";
-import { FreeMeter } from "../src/web/features/trial/FreeMeter";
 import {
   PracticeWorkspace,
   usePracticeViewport,
 } from "../src/web/PracticeWorkspace";
 import "../src/web/app/styles";
+import { withMoneyArt } from "../src/web/scene/money-art";
 import type { GeneratedProblem, TemplateMetadata } from "../src/math/contracts";
+import { markStructuredWork } from "../src/math/structured-work";
 
 import type { Outcome } from "../src/server/repository";
 
@@ -19,16 +20,20 @@ declare global {
   interface Window {
     layoutCase: (value: Case) => void;
     layoutReady: string;
-    layoutFeedback: (correct: boolean, skipped?: boolean) => void;
+    /** `typed`: grade this structured-work response as the server would,
+     * marks and all, instead of a synthetic right or wrong answer. */
+    layoutFeedback: (correct: boolean, skipped?: boolean, typed?: string) => void;
   }
 }
 function App() {
   const [value, setValue] = useState<Case | null>(null);
   const [revision, setRevision] = useState(0);
-  window.layoutCase = (value) => {
-    setValue(value);
-    setRevision((n) => n + 1);
-  };
+  // As practice presents a problem: once its money pictures can paint.
+  window.layoutCase = (value) =>
+    void withMoneyArt(value.problem.public).then(() => {
+      setValue(value);
+      setRevision((n) => n + 1);
+    });
   usePracticeViewport(true);
   if (!value) return <p>Choose a template with ?template=…&amp;seed=…</p>;
   return (
@@ -44,8 +49,15 @@ function CaseView({ value }: { value: Case }) {
   const { problem, meta, seed } = value;
   const skill = skills.find((skill) => skill.id === meta.skillId);
   window.layoutReady = problem.public.id;
-  window.layoutFeedback = (correct, skipped = false) => {
+  window.layoutFeedback = (correct, skipped = false, typed) => {
     const format = problem.public.response;
+    const marks =
+      typed !== undefined &&
+      format.kind === "structured-work" &&
+      problem.workGrading
+        ? markStructuredWork(format, problem.workGrading, typed)
+        : null;
+    if (marks) correct = marks.correct;
     // Zero may be written as a decimal or a fraction in a generated answer.
     const zero = /^[+-]?0+(?:\.0+)?(?:\s*\/\s*[+-]?\d+)?$/.test(
       problem.answer.trim().replaceAll("−", "-"),
@@ -62,7 +74,7 @@ function CaseView({ value }: { value: Case }) {
         ].sort(),
       );
     }
-    const response = correct ? problem.answer : wrong;
+    const response = marks ? typed! : correct ? problem.answer : wrong;
     setResponse(response);
     setOutcome({
       id: `synthetic-${correct}-${skipped}`,
@@ -74,6 +86,7 @@ function CaseView({ value }: { value: Case }) {
       correct,
       assisted: false,
       response,
+      ...(marks ? { parts: marks.rows } : {}),
       explanation: problem.explanation,
       answer: problem.answer,
       createdAt: new Date(0).toISOString(),
@@ -89,7 +102,6 @@ function CaseView({ value }: { value: Case }) {
         skill?.strand,
         skill ? gradeNumber[skill.gradeBand] : 0,
       )}
-      status={<FreeMeter answered={12} free={100} variant="pill" />}
       hintCue={
         problem.hintCue
           ? { problemId: problem.public.id, steps: problem.hintCue }

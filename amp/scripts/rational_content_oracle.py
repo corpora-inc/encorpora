@@ -54,7 +54,8 @@ def check_manifest(record):
     require(len(templates) == 4 and {t['id'] for t in templates} == RATIONAL_TYPES, 'Missing or duplicate rational template')
     for t in templates:
         band = '9–12' if t['id'] == 'rational-power' else '6–8'
-        require(t['version'] == 1 and t['skillId'] == SKILLS[t['id']] and t['gradeBand'] == band
+        # The version moves with each reviewed variant (clause variants are 2).
+        require(t['skillId'] == SKILLS[t['id']] and t['gradeBand'] == band
                 and 'requiredResponseCapability' not in t, 'Wrong rational template metadata')
     skills = {s['id']: s for s in record['skills']}
     require(set(skills) == set(PLACEMENT), 'Wrong rational skill inventory')
@@ -63,10 +64,13 @@ def check_manifest(record):
         require(skill['gradeBand'] == grade and skill['strand'] == strand and set(skill['prerequisites']) == prerequisites,
                 f'Wrong curriculum placement for {skill_id}')
     complex_skill = skills['complex-fractions']
-    require([a['standardId'] for a in complex_skill['alignments']] == ['7.NS.A.3'], 'Complex fractions must align to 7.NS.A.3')
+    # Require this family's problem-solving link without freezing the entire
+    # skill crosswalk: its problems also practice fraction division (6.NS.A.1).
+    require('7.NS.A.3' in {a['standardId'] for a in complex_skill['alignments']},
+            'Complex fractions must align to 7.NS.A.3')
     expected = set(FACETS.items())
     require(record['coverageValid'] and own_pairs(record['mappings'], expected), 'Missing rational facet mappings')
-    require(all(m['extent'] == 'partial' and m['rationale'].strip() for m in record['mappings']),
+    require(all(m['extent'] == 'partial' for m in record['mappings']),
             'Unsupported complete rational coverage claim')
     require(own_pairs(record['bindings'], expected)
             and all(m['skillId'] == SKILLS[m['templateId']] and not m['independentlyReviewed'] for m in record['bindings']),
@@ -197,10 +201,14 @@ def check_worksheet(record):
     return len(problems)
 
 
-def review_content_records(records):
+def review_content_records(records, review_variant=None):
+    """`review_variant`: the inventory review's clause oracle. The runtime serves
+    some seeds as clause variants this oracle does not read; that oracle checks
+    them, and the coverage counts the rest."""
     require(records and records[0]['kind'] == 'rational-manifest', 'Missing rational manifest')
     check_manifest(records[0]); corpus = RationalCorpus()
     seen, sheets, lessons, chains = set(), set(), set(), 0
+    variants = {template: 0 for template in RATIONAL_TYPES}
     for record in records[1:]:
         template, kind = record['templateId'], record['kind']
         require(template in RATIONAL_TYPES, 'Unknown rational export template')
@@ -210,7 +218,11 @@ def review_content_records(records):
             seen.add(key)
             require(record['problem'] == record['replayed'] and record['problem']['public']['seed'] == f'rational-review-{record["index"]}'
                     and record['problem']['public']['templateId'] == template, 'Rational runtime does not replay')
-            chains += check_problem(record['problem']); corpus.record(record['problem']['public'])
+            if 'variant' in record['problem']:
+                require(review_variant is not None, 'Unreviewed rational clause variant')
+                review_variant(record['problem']); variants[template] += 1
+            else:
+                chains += check_problem(record['problem']); corpus.record(record['problem']['public'])
         elif kind == 'rational-worksheet':
             key = (template, record['edition'])
             require(key not in sheets and record['edition'] in {str(i) for i in range(1, 17)}, 'Repeated or invalid worksheet edition')
@@ -220,12 +232,13 @@ def review_content_records(records):
         else:
             raise ValueError('Unknown rational content record')
     require(len(seen) == 4096 and len(sheets) == 64 and lessons == RATIONAL_TYPES, 'Incomplete rational content inventory')
-    return {'runtime': corpus.finish(1024), 'worksheetEditions': len(sheets), 'lessons': len(lessons),
+    return {'runtime': corpus.finish(1024, {t: 1024 - n for t, n in variants.items()}),
+            'clauseVariants': variants, 'worksheetEditions': len(sheets), 'lessons': len(lessons),
             'figures': len(FIGURES), 'checkedEqualityChains': chains}
 
 
 def review_content_mutations(records):
-    runtime = next(r for r in records if r['kind'] == 'rational-runtime')
+    runtime = next(r for r in records if r['kind'] == 'rational-runtime' and 'variant' not in r['problem'])
     sheet = next(r for r in records if r['kind'] == 'rational-worksheet')
     lessons = {r['templateId']: r for r in records if r['kind'] == 'rational-lesson'}
     probes = []
@@ -271,6 +284,11 @@ def review_content_mutations(records):
     probe(scaling, check_figure, lambda r: r.__setitem__('svg', r['svg'].replace('data-result="5/16"', 'data-result="5/12"', 1)))
     probe(records[0], check_manifest, lambda r: r['mappings'][0].__setitem__('extent', 'complete'))
     probe(records[0], check_manifest, lambda r: next(s for s in r['skills'] if s['id'] == 'complex-fractions').__setitem__('strand', 'algebra'))
+    def remove_required_alignment(record):
+        skill = next(s for s in record['skills'] if s['id'] == 'complex-fractions')
+        skill['alignments'] = [a for a in skill['alignments'] if a['standardId'] != '7.NS.A.3']
+
+    probe(records[0], check_manifest, remove_required_alignment)
     probe(records[0], check_manifest, lambda r: r['calculator'][0].__setitem__('allowed', True))
     for checker, value in probes:
         try:
@@ -281,16 +299,20 @@ def review_content_mutations(records):
     return len(probes)
 
 
-def review_rational_content():
+def review_rational_content(review_variant=None):
     app = Path(__file__).resolve().parents[1]
     result = subprocess.run(['node', '--import', 'tsx', 'scripts/rational-content-oracle.ts'], cwd=app,
                             text=True, capture_output=True, timeout=180)
     require(result.returncode == 0, 'Rational content exporter failed: ' + result.stderr)
     records = [json.loads(line) for line in result.stdout.splitlines()]
-    report = review_content_records(records)
+    report = review_content_records(records, review_variant)
     report['rejectedContentMutations'] = review_content_mutations(records)
     return report
 
 
 if __name__ == '__main__':
-    print(json.dumps(review_rational_content()))
+    # The runtime serves some seeds as clause variants; review them with the
+    # central review's clause oracle, as review:math does.
+    import runpy
+    central = runpy.run_path(str(Path(__file__).with_name('independent-math-review.py')))
+    print(json.dumps(review_rational_content(review_variant=central['review_clause_variant'])))

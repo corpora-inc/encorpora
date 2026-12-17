@@ -24,5 +24,4 @@ export const rationalFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: facetId!,
   extent: "partial",
-  rationale: `${scope} A typed exact value is graded by numeric equivalence. Contextual problems, decimal operands, variable expressions, irrational roots and negative bases require separate assessment.`,
 }));

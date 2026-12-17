@@ -512,8 +512,9 @@ See [PACK_SYSTEM.md](PACK_SYSTEM.md) and
       model has no evidence behind it yet) is **not** closed by this and still stands.
 - [x] **G-03** `[founder]` The repository license is decided and a `LICENSE` file
       exists ([ADR-0014](DECISIONS/ADR-0014-repository-license.md)).
-      Evidence: MET — Apache-2.0, founder decision 2026-10-16; `LICENSE` and `NOTICE`
-      at the repo root.
+      Evidence: MET — founder decision 2026-10-16 (Apache-2.0), superseded 2026-10-17 by
+      [ADR-0026](DECISIONS/ADR-0026-repository-license-busl.md) (BUSL-1.1); `LICENSE` and
+      `NOTICE` at the repo root.
 - [ ] **G-04** `[founder]` The public standards-alignment claim is decided
       ([ADR-0010](DECISIONS/ADR-0010-standards-alignment-claim.md)); CG-20 stays
       report-only unless it says otherwise.

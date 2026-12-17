@@ -1,5 +1,4 @@
 import { secureChromium } from "../browser-security.mjs";
-import { choose } from "./ui-controls";
 import { exitPractice, startTopic } from "./ui-practice";
 /** Controlled system-browser/OS-callback adapter around the production Rust session core. */
 import assert from "node:assert/strict";
@@ -18,6 +17,11 @@ import { ApiError, PostgresRepository } from "../src/server/repository.js";
 import { verifyAccessToken } from "../src/server/auth.js";
 import { registerFamilyRoutes } from "../src/family/routes.js";
 import { migrate } from "./migrate.js";
+import { FREE_ONLINE_PROBLEMS } from "../src/learning/free-allowance.js";
+import {
+  figureCapabilities,
+  responseCapabilities,
+} from "../src/math/contracts.js";
 import { assertPhoneLandscapeSmoke, isPhoneLandscape } from "./ui-viewports";
 
 const database = process.env.AMP_TEST_DATABASE_URL;
@@ -32,7 +36,10 @@ const scoped = new URL(database);
 scoped.searchParams.set("options", `-c search_path=${schema}`);
 await migrate(scoped.href);
 const repository = new PostgresRepository(scoped.href);
-const origin = "http://127.0.0.1:4441",
+// CI's ports; a local run beside other servers names its own.
+const webPort = Number(process.env.AMP_NATIVE_WEB_PORT ?? 4440),
+  providerPort = Number(process.env.AMP_NATIVE_PROVIDER_PORT ?? 4441);
+const origin = `http://127.0.0.1:${providerPort}`,
   issuer = `${origin}/`,
   clientId = "native-fixture",
   audience = "amp-fixture";
@@ -71,6 +78,14 @@ for (const learner of [learnerA, learnerB])
     "INSERT INTO amp_grants(id,learner_id,channel,external_order_id,status,starts_at,ends_at) VALUES($1,$2,'pilot',$1,'active',now()-interval '1 hour',now()+interval '1 hour')",
     [randomUUID(), learner.id],
   );
+// No free problems here: a learner's practice is the license's, so the
+// identity checks below see exactly what a native session may supply. Every
+// learner has its own free online problems whatever its license (#2082), and
+// the repository's freeProblems option sizes only the anonymous trial's.
+await repository.pool.query(
+  "UPDATE amp_learners SET free_online_used=$1 WHERE id=ANY($2)",
+  [FREE_ONLINE_PROBLEMS, [learnerA.id, learnerB.id]],
+);
 let mode = "valid",
   tokenCalls = 0,
   refreshCalls = 0,
@@ -259,7 +274,7 @@ const provider = httpServer(async (req, res) => {
   }
 });
 await new Promise<void>((resolve) =>
-  provider.listen(4441, "127.0.0.1", resolve),
+  provider.listen(providerPort, "127.0.0.1", resolve),
 );
 const rust = spawn(
   "cargo",
@@ -332,7 +347,7 @@ function rpc(command: string, args: Record<string, unknown> = {}) {
   });
 }
 const vite = await createServer({
-  server: { host: "127.0.0.1", port: 4440, strictPort: true },
+  server: { host: "127.0.0.1", port: webPort, strictPort: true },
 });
 await vite.listen();
 const browser = await (
@@ -494,7 +509,14 @@ try {
     request: {
       kind: "batch",
       learnerId: learnerA.id,
-      body: { templateId: "add-within-20", count: 1 },
+      // As the app asks: with every figure and response it can draw (a
+      // template whose figure the client can't draw is refused with 400).
+      body: {
+        templateId: "add-within-20",
+        count: 1,
+        responseCapabilities: [...responseCapabilities],
+        figureCapabilities: [...figureCapabilities],
+      },
     },
   });
   assert.equal(batch.status, 200);
@@ -536,9 +558,10 @@ try {
   });
   assert.equal(
     unlicensed.status,
-    403,
+    402,
     "Verified native identity must not supply a learning entitlement",
   );
+  assert.deepEqual(unlicensed.data, { error: "free-allowance-complete" });
   await repository.pool.query(
     "UPDATE amp_grants SET status='active' WHERE learner_id=$1",
     [learnerA.id],
@@ -688,7 +711,7 @@ try {
   await mkdir(new URL("../artifacts/native-session/", import.meta.url), {
     recursive: true,
   });
-  await page.goto("http://127.0.0.1:4440");
+  await page.goto(`http://127.0.0.1:${webPort}`);
   for (const viewport of [
     { width: 320, height: 568 },
     { width: 390, height: 844 },
@@ -721,20 +744,23 @@ try {
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Parent sign in" }).click();
-  await choose(
-    page.getByRole("button", { name: "Learner", exact: true }),
-    learnerA.id,
+  // The account's one learner is already chosen: a chooser shows only
+  // between two or more (features/spaces/learner-choice.ts, #2404). The
+  // birth year saved below is that learner's.
+  await page.getByRole("option", { name: "2016", exact: true }).click();
+  assert.equal(
+    await page.getByRole("button", { name: "Learner", exact: true }).count(),
+    0,
   );
-  await page.getByRole("button", { name: "2016", exact: true }).click();
-  await page.getByRole("button", { name: "Go", exact: true }).waitFor();
-  const curriculumDetails = page.getByRole("checkbox", {
-    name: "Show grade numbers",
-    exact: true,
-  });
-  assert.equal(await curriculumDetails.isChecked(), false);
-  await curriculumDetails.check();
-  assert.equal(await curriculumDetails.isChecked(), true);
-  await curriculumDetails.uncheck();
+  // Home's action is "Start practicing" since #2157.
+  await page
+    .getByRole("button", { name: "Start practicing", exact: true })
+    .waitFor();
+  // No device toggle for grade numbers: a grown-up's view shows them.
+  assert.equal(
+    await page.getByRole("checkbox", { name: /grade numbers/i }).count(),
+    0,
+  );
   assert.equal(
     (
       await repository.pool.query(
@@ -782,7 +808,7 @@ try {
     .click();
   await page.getByRole("region", { name: "Reading workspace" }).waitFor();
   assert.equal(await page.getByRole("button", { name: /Download/ }).count(), 0);
-  await page.getByRole("button", { name: "← Back", exact: true }).click();
+  await page.getByRole("button", { name: "Close book", exact: true }).click();
   await page.getByRole("button", { name: "Account menu" }).count();
   await page.getByLabel("Account menu").click();
   // An Account menu item since #1155 (verify-session-ui uses the same role).

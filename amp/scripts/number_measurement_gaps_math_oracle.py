@@ -265,10 +265,60 @@ def solve_money_or_height(prompt, options):
     return single(options, flags, 'Missing or ambiguous distance statement')
 
 
+def signed_quantity(text):
+    """A decimal, a fraction, or a mixed number, as an exact Fraction."""
+    body = clean(text).replace('$', '')
+    mixed = re.fullmatch(r'(-?)(\d+)\\frac\{(\d+)\}\{(\d+)\}', body)
+    if mixed:
+        sign = -1 if mixed[1] else 1
+        return sign * (Fraction(int(mixed[2])) + Fraction(int(mixed[3]), int(mixed[4])))
+    return num(body)
+
+
+def solve_absolute_value(prompt, options):
+    match = re.fullmatch(r'What is \$\|(.+)\|\$\?', prompt)
+    require(match is not None, 'Absolute value prompt not recognised')
+    target = abs(signed_quantity(match[1]))
+    require(target > 0, 'Absolute value of 0 is not asked')
+    flags = [signed_quantity(option['label']) == target for option in options]
+    return single(options, flags, 'Missing or ambiguous absolute value')
+
+
+def solve_line_points(prompt, options, public):
+    match = re.fullmatch(r'Which point has the (greatest|least) absolute value\?', prompt)
+    require(match is not None, 'Point prompt not recognised')
+    figure = public.get('figure')
+    require(figure and figure.get('kind') == 'scene', 'A number line is required')
+    lines = [e for e in figure['scene']['elements'] if e.get('type') == 'numberLine']
+    require(len(lines) == 1, 'One number line')
+    marks = lines[0].get('marks') or []
+    require(len(marks) == 4, 'Four labeled points')
+    points = []
+    for mark in marks:
+        require(isinstance(mark.get('label'), str) and mark['label'], 'Each point is named')
+        points.append((mark['label'], Fraction(mark['at']).limit_denominator(8)))
+    require(len({name for name, _ in points}) == 4, 'Distinct point names')
+    require(len({value for _, value in points}) == 4, 'Distinct positions')
+    distances = [abs(value) for _, value in points]
+    extreme = max(distances) if match[1] == 'greatest' else min(distances)
+    require(distances.count(extreme) == 1, 'The asked-for distance must be unique')
+    name = next(label for label, value in points if abs(value) == extreme)
+    # The farthest point is not the greatest value, so order cannot answer it.
+    if match[1] == 'greatest':
+        farthest = next(value for _, value in points if abs(value) == extreme)
+        require(farthest != max(value for _, value in points), 'Greatest absolute value is also the greatest value')
+    return single(options, [clean(option['label']).replace('$', '') == f'Point {name}' for option in options], 'Missing point')
+
+
 def solve_signed_context(public):
     options = choice_options(public)
-    require(public.get('figure') is None, 'Unexpected figure')
     prompt = clean(public['prompt'])
+    if prompt.startswith('What is $|'):
+        require(public.get('figure') is None, 'Unexpected figure')
+        return solve_absolute_value(prompt, options)
+    if prompt.startswith('Which point has the '):
+        return solve_line_points(prompt, options, public)
+    require(public.get('figure') is None, 'Unexpected figure')
     if prompt.startswith('Order '):
         return solve_order(prompt, options)
     if prompt.startswith('At noon'):
@@ -279,6 +329,9 @@ def solve_signed_context(public):
 # ------------------------------------------------- equivalent-expressions-check
 
 def solve_equivalent(public):
+    import fractional_expression_pair_oracle as pairs
+    if pairs.handles(public):
+        return pairs.solve(public)
     options = choice_options(public)
     require(public.get('figure') is None, 'Unexpected figure')
     prompt = clean(public['prompt'])
@@ -331,6 +384,22 @@ def solve_area_tiling(public):
     prompt = clean(public['prompt'])
     figure = public.get('figure')
     require(figure is not None, 'Every area-tiling problem has a figure')
+    sentence = re.fullmatch(
+        r'A rectangle has (\d+) rows of (\d+) unit squares\. (\d+) (?:row is|rows are) already tiled, and the rest are blank\. Which number sentence tells how many unit squares cover the whole rectangle\?',
+        prompt,
+    )
+    if sentence:
+        a, b, k = (int(g) for g in sentence.groups())
+        require(1 <= k < a, 'Tiled rows must be a proper part of the rectangle')
+        note = ''
+        if figure.get('kind') == 'scene':
+            note = (figure.get('scene') or {}).get('note') or ''
+            require(f'{k} of {a}' in note and str(b) in note, 'Figure note disagrees with the prompt')
+        product = f'{a} × {b} = {a * b}'
+        tiled = f'{k} × {b} = {k * b}'
+        require(any(o['label'] == tiled for o in options), 'The tiled-rows distractor must use k, not a')
+        flags = [o['label'] == product for o in options]
+        return single(options, flags, 'Missing or ambiguous whole-rectangle sentence')
     kind = figure['kind']
     if kind == 'area-model':
         sentence = re.fullmatch(r'The rectangle is (\d+) units tall and (\d+) units wide\. It is split into parts (\d+) and (\d+) units wide\. Which expression does NOT give the area of the rectangle\? An expression is numbers joined by signs such as \+ and ×\.', prompt)
@@ -615,6 +684,9 @@ def self_test():
                ['453', '452', '715', '4530'], 0),
         choice('estimate-reasonableness', 'The band sets 9 folders with 34 sheets each and 7 folders with 16 sheets each. Round the number in each group to the nearest ten. Which is the best estimate of the total?',
                ['410', '270', '50', '1,150'], 0),
+        choice('area-tiling-distributive', 'A rectangle has 4 rows of 6 unit squares. 2 rows are already tiled, and the rest are blank. Which number sentence tells how many unit squares cover the whole rectangle?',
+               ['4 × 6 = 24', '2 × 6 = 12', '4 + 6 = 10', '4 + 6 + 4 + 6 = 20'], 0,
+               {'kind': 'scene', 'scene': {'note': 'Tiled rows: 2 of 4. Squares in a row: 6.'}}),
     ]
     rejected = 0
 

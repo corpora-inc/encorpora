@@ -1,92 +1,257 @@
-import type { TabItem } from "../../ui/Tabs";
-
 /**
- * Which part of the one app frame (`app/AppShell.tsx`) a signed-in screen
- * belongs to. Each group has one link in the drawer and one row of tabs; a
- * screen outside every group gets the bar with the logo alone. `null` means
- * the screen keeps a frame of its own (the pitch, sign-in, first-run steps,
- * the free trial's practice, joining a class, school screens).
+ * Where a signed-in screen sits in the one app frame (`app/AppShell.tsx`),
+ * read from its address alone: which row of tabs it belongs to and which tab
+ * is open, practice's bar, or the bar with the logo alone. `null` means the
+ * screen keeps a frame of its own (the pitch, sign-in, first-run steps,
+ * joining a class, school setup). Which tabs the row holds, and in whose
+ * words, is the space's (features/spaces/resolve.ts): this only places the
+ * screen.
  */
+import { payAddress, practiceUnderPay } from "../pay/overlay-path";
+
 export type ProgressTab = "overview" | "pathways" | "inventory";
-export type AccountTab = "security" | "learners" | "access" | "privacy";
+export type AccountTab = "account";
 export type ShellFrame =
   | { kind: "progress"; active: ProgressTab }
   | { kind: "account"; active: AccountTab }
+  | {
+      kind: "class";
+      org: string;
+      classId: string;
+      active: string;
+      /** The class screen itself (`report-cards` under Grades, say). */
+      leaf: string;
+      board: boolean;
+    }
+  | { kind: "school"; org: string; active: string }
+  /** A family's own screens, `/family/<family>/…`: the family is its id. */
+  | {
+      kind: "family";
+      family: string;
+      active: string;
+      /** The rest of the address (`map`, `kids/<learner>`, `reports/grades`). */
+      leaf: string;
+      /** A full-screen view (Insights): still this family's, with a bar of
+       * its own in place of the app's. */
+      immersive?: true;
+    }
   | { kind: "practice" }
-  | { kind: "plain" };
+  /** `practice`: a learning screen (lessons, books) whose bar keeps the
+   * one way to practice, as the Progress tabs do. */
+  | { kind: "plain"; practice?: true };
 
 const under = (pathname: string, path: string) =>
   pathname === path || pathname.startsWith(`${path}/`);
 
 /** The frame for a signed-in screen at `pathname`, or null for its own. */
-export function shellFrame(pathname: string): ShellFrame | null {
+export function shellFrame(
+  pathname: string,
+  /** The class a screen was opened from (`?class=`): a student's record
+   * keeps that class's tabs, so opening a student never leaves the class. */
+  fromClass?: string,
+): ShellFrame | null {
+  // A pay overlay over the adult's levels or practice keeps that screen's
+  // frame (features/pay/address.ts): the sheet opens over it, nothing under
+  // it changes.
+  const over = payAddress(pathname)?.origin;
+  if (over === "/me" || (over && practiceUnderPay(pathname)))
+    return shellFrame(over, fromClass);
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  if (path === "/overview" || path === "/me" || path === "/try/map")
+  const record = path.match(/^\/school\/([^/]+)\/students\/([^/]+)$/);
+  if (record && fromClass)
+    return {
+      kind: "class",
+      org: record[1]!,
+      classId: fromClass,
+      active: "map",
+      leaf: "map",
+      board: false,
+    };
+  if (path === "/school/new") return null;
+  // A school's guided setup: the app's plain bar over its own stepper.
+  if (/^\/school\/[^/]+\/setup(?:\/|$)/.test(path)) return { kind: "plain" };
+  if (
+    [
+      "/school/invite",
+      "/school/start",
+      "/school/start/students",
+      "/school/start/school",
+      "/school/connect",
+      "/school/adopt",
+    ].includes(path)
+  )
+    return { kind: "plain" };
+  const klass = path.match(
+    /^\/school\/([^/]+)\/classes\/([^/]+)(?:\/([^/]+))?/,
+  );
+  if (klass) {
+    const leaf = klass[3] ?? "today";
+    const active =
+      (
+        {
+          start: "today",
+          // A session's report sits under Time, beside the sessions list.
+          sessions: "time",
+          "report-cards": "gradebook",
+          cards: "roster",
+          import: "roster",
+          // A class's own overrides of what students see.
+          experience: "settings",
+        } as Record<string, string>
+      )[leaf] ?? leaf;
+    return {
+      kind: "class",
+      org: klass[1]!,
+      classId: klass[2]!,
+      active,
+      leaf,
+      board: leaf === "start",
+    };
+  }
+  const school = path.match(/^\/school\/([^/]+)(?:\/([^/]+))?/);
+  if (school) {
+    const leaf = school[2] ?? "overview";
+    const active =
+      (
+        {
+          students: "classes",
+          import: "classes",
+          // The drill from the overview's standing curves.
+          standing: "overview",
+          "sign-in-help": "staff",
+          // The year's rollover and what students see are Settings'.
+          experience: "settings",
+          year: "settings",
+        } as Record<string, string>
+      )[leaf] ?? leaf;
+    return { kind: "school", org: school[1]!, active };
+  }
+  if (path === "/school") return { kind: "plain" };
+  // A learner's workbooks belong to their Overview, where Workbooks is a
+  // quiet button (docs/design/ia.md): the Progress tabs stay, Overview marked.
+  if (/^\/learners\/[^/]+\/workbooks(?:\/|$)/.test(path))
+    return { kind: "progress", active: "overview" };
+  // Practice at a level: its hub (saved profiles), the level step, a new
+  // profile and a profile's levels; each way back is the bar's.
+  if (path === "/me/level") return { kind: "plain" };
+  if (under(path, "/me/profiles")) return { kind: "plain" };
+  if (path === "/overview" || path === "/me" || path === "/me/time")
     return { kind: "progress", active: "overview" };
   // Changing the birth year belongs to the Overview it is opened from.
   if (path === "/profile/birth-year")
     return { kind: "progress", active: "overview" };
   if (under(path, "/pathways")) return { kind: "progress", active: "pathways" };
   if (path === "/inventory") return { kind: "progress", active: "inventory" };
+  // A family's own screens: Today at its root, a child's page, and its tabs.
+  const family = path.match(
+    /^\/family\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/(.*))?$/i,
+  );
+  if (family) {
+    const leaf = family[2] ?? "";
+    const first = leaf.split("/")[0] ?? "";
+    const active =
+      (
+        {
+          // A child's page, and the family's records, are reached from
+          // the children on Today.
+          "": "today",
+          kids: "today",
+          // A practice session's report, reached from Today's past sessions
+          // and the live view's Stop.
+          sessions: "today",
+          map: "today",
+          time: "today",
+          reports: "today",
+          workbooks: "today",
+          ask: "today",
+        } as Record<string, string>
+      )[first] ?? first;
+    return {
+      kind: "family",
+      family: family[1]!.toLowerCase(),
+      active,
+      leaf,
+      ...(leaf === "ask" ? { immersive: true } : {}),
+    };
+  }
+  // The landing alias, while it decides which family to open.
+  if (path === "/family") return { kind: "plain" };
   // A family's approvals and a school's link are screens of their own.
   if (under(path, "/family/approve") || under(path, "/family/approvals"))
     return null;
-  if (under(path, "/family/security"))
-    return { kind: "account", active: "security" };
-  if (under(path, "/family/access"))
-    return { kind: "account", active: "access" };
-  if (under(path, "/family/privacy"))
-    return { kind: "account", active: "privacy" };
-  if (under(path, "/family")) return { kind: "account", active: "learners" };
-  // Buying and the parent notice are steps of Billing and Privacy. The
-  // funded-program entries (`/purchase/arizona-esa`, …) have their own frame.
+  // The account (`/account`) and the overlays over it: one page, no tabs.
+  // Its older addresses are one hop to it (features/account/legacy.ts).
+  if (under(path, "/account")) return { kind: "account", active: "account" };
+  // The parent notice is a step of Privacy.
+  if (path === "/consent") return { kind: "account", active: "account" };
+  // Paying for one learner (`/pay/<learner>/…`) is a step of whatever led
+  // there (practice, Today, Billing), so it has the plain bar and its own
+  // way back, on every step alike.
+  if (under(path, "/pay")) return { kind: "plain" };
+  // "What brings you to AMP?", each answer's question, and the steps of a
+  // parent's or a tutor's setup.
   if (
-    path === "/purchase" ||
-    path === "/purchase/choose" ||
-    path === "/purchase/annual" ||
-    path === "/purchase/funded"
+    path === "/start" ||
+    /^\/start\/(myself|parent|tutor|teacher|school)$/.test(path) ||
+    /^\/start\/(parent|tutor)\/[a-z-]+$/.test(path)
   )
-    return { kind: "account", active: "access" };
-  if (path === "/consent") return { kind: "account", active: "privacy" };
-  if (path === "/practice") return { kind: "practice" };
+    return { kind: "plain" };
+  // A learner's practice, mixed or held to a type, a skill or an area.
+  if (
+    /^\/practice(?:\/[^/]+(?:\/(?:types|skills|areas)\/[^/]+)?)?\/?$/.test(path)
+  )
+    return { kind: "practice" };
+  // The immersive film route supplies its own return and playback controls.
+  if (/^\/lessons\/[^/]+\/watch$/.test(path)) return null;
+  if (under(path, "/lessons") || under(path, "/books"))
+    return { kind: "plain", practice: true };
   if (
     path === "/" ||
-    path === "/progress" ||
-    under(path, "/lessons") ||
-    under(path, "/books")
+    /^\/progress(?:\/(?:areas|skills)\/[^/]+)?\/?$/.test(path)
   )
     return { kind: "plain" };
   return null;
 }
 
-/** Whose progress the Progress tabs show: the free assessment, the adult's
- * own learner, or the chosen child. */
-export type ProgressContext = "trial" | "own" | "learner";
+/** A family's class of this size or smaller has no Grades tab. */
+export { SMALL_CLASS } from "../spaces/tabs";
 
-/** The Progress tabs, one URL each. Paths have no leading slash. */
-export function progressTabs(context: ProgressContext): TabItem[] {
-  const search = context === "trial" ? { context: "trial" } : undefined;
-  return [
-    {
-      id: "overview",
-      label: "Overview",
-      path:
-        context === "trial" ? "try/map" : context === "own" ? "me" : "overview",
-    },
-    { id: "pathways", label: "Pathways", path: "pathways", search },
-    { id: "inventory", label: "Inventory", path: "inventory", search },
-  ];
-}
+/** What each frame tab is called, by id (a class's roster is People in a
+ * family's class and Students in a school's). */
+const TAB_NAMES: Record<string, readonly string[]> = {
+  overview: ["Overview"],
+  pathways: ["Pathways"],
+  inventory: ["Inventory"],
+  security: ["Profile"],
+  learners: ["Learners"],
+  access: ["Billing"],
+  privacy: ["Privacy"],
+  today: ["Today"],
+  map: ["Map", "Class map"],
+  time: ["Time"],
+  workbooks: ["Workbooks"],
+  roster: ["Students", "People"],
+  settings: ["Settings"],
+  classes: ["Classes"],
+  staff: ["Staff"],
+  activity: ["Activity"],
+  schools: ["Schools"],
+  license: ["License"],
+  calendar: ["Calendar"],
+  integrations: ["Integrations"],
+  "report-cards": ["Report cards"],
+  reports: ["Report cards"],
+  people: ["People"],
+  levels: ["Levels"],
+};
 
-/** Account and family settings: one group of four tabs. */
-export const accountTabs: readonly TabItem[] = [
-  { id: "security", label: "Profile & sign-in", path: "family/security" },
-  { id: "learners", label: "Family", path: "family/learners" },
-  { id: "access", label: "Billing", path: "family/access" },
-  { id: "privacy", label: "Privacy", path: "family/privacy" },
-];
-
-/** Where the Progress group opens for each context. */
-export function overviewPath(context: ProgressContext) {
-  return `/${progressTabs(context)[0]!.path}`;
+/** Whether the bar's open tab already says what this screen is called, so
+ * the screen's own title would only repeat it (docs/design/ia.md). Read
+ * from the address, as the bar's own frame is, so it holds at first paint. */
+export function namedByTab(pathname: string, title: string) {
+  const frame = shellFrame(pathname);
+  if (!frame || !("active" in frame)) return false;
+  const names = TAB_NAMES[frame.active] ?? [];
+  const said = title.trim().toLowerCase();
+  return names.some((name) => name.toLowerCase() === said);
 }

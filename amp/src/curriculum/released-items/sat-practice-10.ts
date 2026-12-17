@@ -185,10 +185,9 @@ export const satPractice10 = defineLedger(
       archetypeIds: ["expression.exponent-rules"],
       demand:
         "Multiply two three-variable monomials with positive and negative exponents and choose the equivalent expression",
-      status: "partial",
-      templateIds: ["product-of-powers-exponent"],
-      limitations:
-        "Numeric entry of one exponent for a single base; the item multiplies multi-variable monomials and selects an equivalent expression.",
+      status: "covered",
+      templateIds: ["rg-exponent-monomial-power"],
+      limitations: "",
     },
     {
       section: "Math module 1",
@@ -340,10 +339,10 @@ export const satPractice10 = defineLedger(
       archetypeIds: ["circle.coordinate"],
       demand:
         "Choose the circle equation whose graph meets the y-axis at exactly one point",
-      status: "partial",
+      status: "covered",
       templateIds: ["circle-equation"],
       limitations:
-        "Reads center and radius numerically; no relating center and radius to tangency with an axis and no equation choices.",
+        "The axis-tangency-equation task selects the circle whose radius equals its center's distance to the named axis; other options have zero or two intersections.",
     },
     {
       section: "Math module 1",
@@ -352,11 +351,11 @@ export const satPractice10 = defineLedger(
       standards: ["sat.geo.lines-angles-triangles"],
       archetypeIds: ["triangle.relationships"],
       demand:
-        "Decide which additional fact makes two triangles with two pairs of equal angles congruent",
-      status: "partial",
+        "Decide which measurements determine whether two triangles with two pairs of equal angles are congruent",
+      status: "covered",
       templateIds: ["triangle-congruence-criteria"],
       limitations:
-        "Template names the criterion to complete or classifies stated givens; the item gives two equal angle pairs and asks which added fact suffices, with a one-triangle-only side and an AAA distractor.",
+        "The decide-after-aa task compares one corresponding side in each triangle, distinguishing information that decides congruence from information that necessarily proves it.",
     },
     {
       section: "Math module 1",
@@ -597,10 +596,9 @@ export const satPractice10 = defineLedger(
       archetypeIds: ["triangle.complement"],
       demand:
         "Use complementary angles in a right triangle to equate one angle's sine with the other's cosine (radical value)",
-      status: "partial",
+      status: "covered",
       templateIds: ["complementary-trig"],
-      limitations:
-        "Numeric entry with rational values or angle measures; the item's value is a radical offered among tangent and reciprocal distractors.",
+      limitations: "",
     },
     {
       section: "Math module 2",
@@ -636,10 +634,9 @@ export const satPractice10 = defineLedger(
       archetypeIds: ["nonlinear.input-output"],
       demand:
         "Find the y-intercept of a vertically shifted exponential function with a negative coefficient",
-      status: "partial",
-      templateIds: ["function-graph-features", "exponential-model-value"],
-      limitations:
-        "function-graph-features reads intercepts of shifted exponentials but is not SAT-eligible; exponential-model-value evaluates unshifted models.",
+      status: "covered",
+      templateIds: ["exponential-model-value"],
+      limitations: "",
     },
     {
       section: "Math module 2",

@@ -72,12 +72,12 @@ test("every finance-income template is deterministic, public, has feedback and l
 
 test("every variant of every template is reachable", () => {
   const cases = {
-    "profit-cost-breakeven": [profitCase, 7],
+    "profit-cost-breakeven": [profitCase, 8],
     "tax-kinds-defined": [taxKindCase, 8],
     "tax-bracket-owed": [bracketCase, 6],
     "payroll-property-tax": [payrollPropertyCase, 5],
     "budget-percent-share": [budgetShareCase, 5],
-    "net-worth-statement": [netWorthCase, 6],
+    "net-worth-statement": [netWorthCase, 7],
     "incentive-compare": [incentiveCase, 4],
   } as const;
   for (const [id, [fn, count]] of Object.entries(cases)) {
@@ -125,11 +125,48 @@ test("bracket tax matches an independent bigint recomputation from the displayed
 
 test("break-even number is the first sale count with nonnegative profit", () => {
   for (let s = 0; s < SEEDS; s++) {
-    const { model } = profitCase(`fin:${s}`);
+    const { model, variant } = profitCase(`fin:${s}`);
+    if (variant === 7) continue;
     let n = 0;
     while (n * model.price - (model.fixedTotal + n * model.unitCost) < 0) n++;
     assert.equal(n, model.star);
   }
+});
+
+test("a missing savings balance is net worth minus the signed table", () => {
+  const ranks = new Set<number>();
+  let checked = 0;
+  for (let s = 0; s < SEEDS; s++) {
+    const g = generateProblem("net-worth-statement", `fin:${s}`);
+    if (!/savings account balance/.test(g.public.prompt)) continue;
+    const rows = tableRows(g);
+    let signed = 0n;
+    let assets = 0;
+    let debts = 0;
+    for (const [, cells] of rows) {
+      const cell = cells[0]!;
+      const negative = cell.startsWith("−");
+      const value = num(cell.replace("−", ""));
+      signed += negative ? -value : value;
+      if (negative) debts++;
+      else assets++;
+    }
+    assert.ok(assets === 2 || assets === 3);
+    assert.equal(debts, 2);
+    const net = num(/Net worth is (−?)([\d,]+) dollars/.exec(g.public.prompt)![2]!);
+    const label = choices("net-worth-statement", `fin:${s}`).correct;
+    const saved = num(/^([\d,]+) dollars$/.exec(label)![1]!);
+    assert.equal(saved, net - signed);
+    const values = choices("net-worth-statement", `fin:${s}`)
+      .labels.map((text) => num(/^([\d,]+) dollars$/.exec(text)![1]!))
+      .sort((a, b) => (a < b ? -1 : 1));
+    ranks.add(values.indexOf(saved));
+    const v1 = generateProblem("net-worth-statement", `fin:${s}`, 1);
+    assert.equal(/savings account balance/.test(v1.public.prompt), false);
+    checked++;
+  }
+  assert.ok(checked > 40, `missing-asset draws ${checked}`);
+  assert.ok(ranks.size > 1, `savings rank ${[...ranks]}`);
 });
 
 test("net worth equals assets minus liabilities by item name", () => {

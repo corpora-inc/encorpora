@@ -42,8 +42,16 @@ export const fundingOfferSchema = z
     currency: z.literal("USD"),
     subtotalMinor: z.number().int().positive().max(100_000_000),
     taxMinor: z.number().int().nonnegative().max(100_000_000),
-    termMonths: z.literal(12),
-    termPolicy: z.literal("twelve-months-from-verified-provisioning"),
+    /** A year, or one month (funded programs that let a family pay month
+     * to month). Each term has its own policy, so an issued snapshot never
+     * reads as the other. */
+    termMonths: z.union([z.literal(12), z.literal(1)]),
+    termPolicy: z.enum([
+      "twelve-months-from-verified-provisioning",
+      "one-month-from-verified-provisioning",
+      "twelve-months-from-invoice",
+      "one-month-from-invoice",
+    ]),
     route: z.enum(["marketplace", "direct-pay"]),
     /** Prepare a vendor invoice for the program's individual purchase review. */
     purchaseReview: z.literal("individual-approval-required").optional(),
@@ -105,6 +113,26 @@ export const fundingOfferSchema = z
   .refine(
     (v) => Date.parse(v.validFrom) < Date.parse(v.validUntil),
     "Offer validity must increase",
+  )
+  .refine(
+    (v) =>
+      (v.termMonths === 1
+        ? ["one-month-from-verified-provisioning", "one-month-from-invoice"]
+        : [
+            "twelve-months-from-verified-provisioning",
+            "twelve-months-from-invoice",
+          ]
+      ).includes(v.termPolicy),
+    "An offer's term policy names its term",
+  )
+  .refine(
+    (v) =>
+      !v.termPolicy.endsWith("-from-invoice") ||
+      (v.route === "direct-pay" &&
+        v.documentPolicy === "named-student-invoice" &&
+        v.purchaseReview === "individual-approval-required" &&
+        v.activationPolicy === "after-settlement"),
+    "Invoice-date terms require a named individual-review DirectPay invoice settled before activation",
   )
   .refine(
     (v) => !v.refundPolicy || v.refundPolicy === "none" || !!v.refundSummary,
@@ -199,7 +227,9 @@ export function presentRequest(
   };
 }
 export type PublicFundingOffer = ReturnType<typeof presentOffer>;
-export type PublicFundingRequest = ReturnType<typeof presentRequest>;
+export type PublicFundingRequest = ReturnType<typeof presentRequest> & {
+  fundedPending?: { status: string; endsAt: string } | null;
+};
 export function availableOffers(
   offers: readonly FundingOffer[],
   at: Date,

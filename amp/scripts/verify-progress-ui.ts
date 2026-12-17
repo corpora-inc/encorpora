@@ -1,9 +1,15 @@
 import { secureChromium } from "../browser-security.mjs";
-import { choose } from "./ui-controls";
-import { exitPractice, resume } from "./ui-practice";
+import { assertProgressPolish } from "./app-shell-review";
+import {
+  choose,
+  navigateApp,
+  practiceHere,
+  returnToParent,
+} from "./ui-controls";
+import { resume } from "./ui-practice";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium as rawChromium, webkit } from "playwright";
+import { chromium as rawChromium, webkit, type Page } from "playwright";
 const chromium = secureChromium(rawChromium);
 import { createServer } from "vite";
 import { buildApp } from "../src/server/app.js";
@@ -14,6 +20,40 @@ import { migrate } from "./migrate.js";
 import { generateProblem } from "../src/math/engine.js";
 import { seedProgress } from "../tests/progress.fixture.js";
 import { assertPhoneLandscapeSmoke, isPhoneLandscape } from "./ui-viewports";
+/** Return through browser history, preserving the mounted workspace and races. */
+async function returnToHistory(page: Page) {
+  await page.evaluate(() => {
+    (window as Window & { __historyDocument?: boolean }).__historyDocument =
+      true;
+  });
+  // Progress and an idea's detail are each an address of their own
+  // (/progress, /progress/skills/<id>).
+  const atProgress = () =>
+    /^\/progress(\/|$)/.test(new URL(page.url()).pathname);
+  if (atProgress()) await navigateApp(page, "Progress");
+  for (let n = 0; n < 6 && !atProgress(); n++) await page.goBack();
+  assert.ok(atProgress(), new URL(page.url()).pathname);
+  assert.equal(
+    await page.evaluate(
+      () =>
+        (window as Window & { __historyDocument?: boolean }).__historyDocument,
+    ),
+    true,
+    "history returns without replacing the document",
+  );
+  await page.locator(".progress-workspace").waitFor();
+}
+// Its ports and Vite cache may be moved (a worktree's own range).
+const WEB_PORT = Number(process.env.AMP_UI_WEB_PORT ?? 4400);
+/** A child's detailed progress is their own session's screen: the parent
+ * hands the device to that child (and takes it back from the one before). */
+let practicing: string | null = null;
+async function progressOf(page: Page, id: string) {
+  if (practicing) await returnToParent(page);
+  await practiceHere(page, id);
+  practicing = id;
+  await page.goto(`http://127.0.0.1:${WEB_PORT}/progress`);
+}
 const url = process.env.AMP_TEST_DATABASE_URL;
 if (!url) throw new Error("AMP_TEST_DATABASE_URL required");
 await migrate(url);
@@ -30,14 +70,16 @@ await registerFamilyRoutes(app, {
   authenticate: developmentAuth(),
   development: true,
 });
-await app.listen({ host: "127.0.0.1", port: 4401 });
+await app.listen({ host: "127.0.0.1", port: WEB_PORT + 1 });
 const vite = await createServer({
+  cacheDir:
+    process.env.AMP_VITE_CACHE_DIR ?? "node_modules/.vite-progress-proof",
   configFile: new URL("../vite.config.ts", import.meta.url).pathname,
   server: {
     host: "127.0.0.1",
-    port: 4400,
+    port: WEB_PORT,
     strictPort: true,
-    proxy: { "/api": { target: "http://127.0.0.1:4401" } },
+    proxy: { "/api": { target: `http://127.0.0.1:${WEB_PORT + 1}` } },
   },
 });
 await vite.listen();
@@ -51,34 +93,42 @@ try {
   page.setDefaultTimeout(15000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("http://127.0.0.1:4400");
+  let accountReads = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/api/v1/me") accountReads++;
+  });
+  await page.goto(`http://127.0.0.1:${WEB_PORT}/overview`);
   for (const size of [
     { width: 320, height: 568 },
     { width: 390, height: 844 },
+    { width: 768, height: 900 },
     { width: 1024, height: 768 },
     { width: 844, height: 390 },
     { width: 1280, height: 900 },
   ]) {
+    console.log(`Progress viewport ${size.width}×${size.height}`);
     // Phone landscape only has to stay usable; the others must fit.
     const strict = !isPhoneLandscape(size);
     await page.setViewportSize(size);
-    await choose(
-      page.getByRole("button", { name: "Learner", exact: true }),
-      fresh.id,
-    );
-    await exitPractice(page);
-    await page.getByRole("button", { name: "Progress", exact: true }).click();
+    await progressOf(page, fresh.id);
     await page
       .getByRole("heading", { name: "None yet", exact: true })
       .waitFor();
     await page.screenshot({
       path: new URL(`empty-${size.width}.png`, dir).pathname,
     });
-    await choose(
-      page.getByRole("button", { name: "Learner", exact: true }),
-      learner.id,
-    );
+    await progressOf(page, learner.id);
     await page.locator(".progress-skill-card").first().waitFor();
+    await page.waitForTimeout(100);
+    const readsBeforeFilters = accountReads;
+    await page.getByRole("button", { name: "Explore", exact: true }).click();
+    await page.getByRole("button", { name: "Practiced", exact: true }).click();
+    await page.waitForTimeout(100);
+    assert.equal(
+      accountReads,
+      readsBeforeFilters,
+      "progress filters reuse the current account without refreshing it",
+    );
     await page.waitForTimeout(100);
     await page.screenshot({
       path: new URL(`overview-${size.width}.png`, dir).pathname,
@@ -138,12 +188,19 @@ try {
         );
       }
     }
-    for (const name of ["Math area", "Learner"]) {
+    for (const name of ["Math area", "Open AMP menu"]) {
       const target = await page
         .getByRole("button", { name, exact: true })
         .boundingBox();
       assert.ok(target && target.height >= 44, `${name} needs a 44px target`);
     }
+    for (const scheme of (size.width === 320 || size.width === 1280
+      ? ["light", "dark"]
+      : ["light"]) as ("light" | "dark")[]) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await assertProgressPolish(page, `progress ${size.width} ${scheme}`);
+    }
+    await page.emulateMedia({ colorScheme: "light" });
     await choose(page.getByRole("button", { name: "Math area" }), "number");
     await page.locator('[data-progress-skill="count-to-20"]').click();
     await page.locator(".progress-detail-content").waitFor();
@@ -178,7 +235,10 @@ try {
           exact: typeof filterName === "string",
         })
         .click();
-      for (;;) {
+      // The first two pages of each filter: every card's detail fits, and
+      // paging forward keeps them fitting. (Explore lists every idea, over
+      // 300; walking them all at every width took hours and proved no more.)
+      for (let pageNumber = 0; pageNumber < 2; pageNumber++) {
         await page.waitForTimeout(30);
         if (!strict) await assertPhoneLandscapeSmoke(page, String(filterName));
         const fits =
@@ -194,13 +254,13 @@ try {
           fits,
           `${String(filterName)} ${size.width}: ${await page.locator(".progress-page-controls").innerText()}`,
         );
-        const cardIds = await page
-          .locator(".progress-skill-card")
-          .evaluateAll((elements) =>
-            elements.map((e) => e.getAttribute("data-progress-skill")!),
-          );
-        for (const id of cardIds) {
-          await page.locator(`[data-progress-skill="${id}"]`).click();
+        // Each card on the page, by its place: the learner's session served
+        // a problem on arrival, so a refresh may reorder the ideas meanwhile.
+        const cardCount = await page.locator(".progress-skill-card").count();
+        for (let card = 0; card < cardCount; card++) {
+          const target = page.locator(".progress-skill-card").nth(card);
+          const id = await target.getAttribute("data-progress-skill");
+          await target.click();
           const bounds = await page
             .locator(".progress-detail-content")
             .evaluate((e) => ({
@@ -248,14 +308,13 @@ try {
   await page
     .getByRole("main", { name: "Number Builders", exact: true })
     .waitFor();
-  await page.getByRole("button", { name: "← Back", exact: true }).click();
+  await page.getByRole("button", { name: "Close book", exact: true }).click();
   await page.waitForFunction(
     () =>
       document.activeElement?.getAttribute("data-book-id") ===
       "number-builders",
   );
-  assert.equal(new URL(page.url()).pathname, "/progress");
-  assert.equal(new URL(page.url()).searchParams.get("skill"), "count-to-20");
+  assert.equal(new URL(page.url()).pathname, "/progress/skills/count-to-20");
   const batchPromise = page.waitForResponse(
     (r) => r.url().endsWith("/batches") && r.request().method() === "POST",
   );
@@ -266,16 +325,15 @@ try {
   assert.equal(batch.problems.length, 1);
   const problem = batch.problems[0];
   assert.equal(problem.skillId, "count-to-20");
-  await exitPractice(page);
-  await page.getByRole("button", { name: "Progress", exact: true }).click();
-  assert.equal(new URL(page.url()).searchParams.get("skill"), "count-to-20");
+  await returnToHistory(page);
+  assert.equal(new URL(page.url()).pathname, "/progress/skills/count-to-20");
   await page
     .getByRole("button", { name: "Open related book", exact: true })
     .click();
   await page
     .getByRole("main", { name: "Number Builders", exact: true })
     .waitFor();
-  await page.getByRole("button", { name: "← Back", exact: true }).click();
+  await page.getByRole("button", { name: "Close book", exact: true }).click();
   await resume(page);
   await page
     .locator("#answer")
@@ -298,8 +356,7 @@ try {
   const mixResponse = await mixPromise;
   assert.equal(mixResponse.request().postDataJSON().templateId, undefined);
   assert.equal((await mixResponse.json()).problems.length, 1);
-  await exitPractice(page);
-  await page.getByRole("button", { name: "Progress", exact: true }).click();
+  await returnToHistory(page);
   await page
     .locator(".progress-counts strong")
     .first()
@@ -316,8 +373,7 @@ try {
       json: { error: "History temporarily unavailable" },
     }),
   );
-  await exitPractice(page);
-  await page.getByRole("button", { name: "Progress", exact: true }).click();
+  await returnToHistory(page);
   await page
     .getByRole("alert")
     .filter({ hasText: "History temporarily unavailable" })
@@ -345,40 +401,71 @@ try {
       });
     } else await route.continue();
   });
-  await exitPractice(page);
-  await page.getByRole("button", { name: "Progress", exact: true }).click();
+  await returnToHistory(page);
   await oldStarted;
-  await exitPractice(page);
-  await page.getByRole("button", { name: "Progress", exact: true }).click();
+  await returnToHistory(page);
   await page.locator('.progress-workspace[aria-busy="false"]').waitFor();
+  assert.ok(
+    refreshRequests >= 2,
+    "a new refresh completes while the old request is held",
+  );
+  const currentCounts = await page.locator(".progress-counts").innerText();
+  assert.equal(await page.getByRole("alert").count(), 0);
+  const staleFailure = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/progress") && response.status() === 503,
+  );
   releaseOld();
+  await (await staleFailure).finished();
   await page.unrouteAll({ behavior: "wait" });
   assert.equal(await page.getByRole("alert").count(), 0);
+  assert.equal(
+    await page.locator(".progress-counts").innerText(),
+    currentCounts,
+  );
 
-  // A failed request for a view the learner has left cannot paint an unrelated error.
-  let releaseBatch!: () => void, sawBatch!: () => void;
-  const batchWait = new Promise<void>((resolve) => (releaseBatch = resolve));
-  const batchStarted = new Promise<void>((resolve) => (sawBatch = resolve));
-  await page.route("**/batches", async (route) => {
-    sawBatch();
-    await batchWait;
-    await route.fulfill({
-      status: 503,
-      json: { error: "Obsolete practice request" },
+  // Obsolete failures and license redirects cannot replace the chosen screen.
+  for (const failure of [
+    { status: 503, error: "Obsolete practice request" },
+    { status: 403, error: "A license is required" },
+  ]) {
+    let releaseBatch!: () => void, sawBatch!: () => void;
+    const batchWait = new Promise<void>((resolve) => (releaseBatch = resolve));
+    const batchStarted = new Promise<void>((resolve) => (sawBatch = resolve));
+    await page.route("**/batches", async (route) => {
+      sawBatch();
+      await batchWait;
+      await route.fulfill({
+        status: failure.status,
+        json: { error: failure.error },
+      });
     });
-  });
-  await page
-    .getByRole("button", { name: "Try one problem", exact: true })
-    .click();
-  await batchStarted;
-  await exitPractice(page);
-  await page.getByRole("button", { name: "Lessons", exact: true }).click();
-  releaseBatch();
-  await page.unrouteAll({ behavior: "wait" });
-  assert.equal(await page.getByRole("alert").count(), 0);
-  assert.equal(await page.locator(".progress-workspace").count(), 0);
-  await exitPractice(page);
-  await page.getByRole("button", { name: "Progress", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Try one problem", exact: true })
+      .click();
+    await batchStarted;
+    // The learner moves on, by the menu, to their record (practice shows
+    // no tabs; its way out is the menu).
+    await navigateApp(page, "Progress");
+    const obsoleteBatch = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/batches") &&
+        response.status() === failure.status,
+    );
+    releaseBatch();
+    await (await obsoleteBatch).finished();
+    await page.unrouteAll({ behavior: "wait" });
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    assert.equal(await page.getByRole("alert").count(), 0, failure.error);
+    // The late answer never pulls them back into practice.
+    assert.equal(new URL(page.url()).pathname, "/overview", failure.error);
+    await returnToHistory(page);
+  }
 
   // Returning after an orientation change retains the selected card and keyboard focus.
   await page.setViewportSize({ width: 320, height: 568 });
@@ -406,7 +493,7 @@ try {
   await page
     .getByRole("button", { name: "Open related book", exact: true })
     .click();
-  await page.getByRole("button", { name: "← Back", exact: true }).click();
+  await page.getByRole("button", { name: "Close book", exact: true }).click();
   await page.waitForFunction(
     () =>
       document.activeElement?.getAttribute("data-book-id") ===
@@ -422,7 +509,7 @@ try {
   await page
     .getByRole("main", { name: "Balance and Change", exact: true })
     .waitFor();
-  await page.getByRole("button", { name: "← Back", exact: true }).click();
+  await page.getByRole("button", { name: "Close book", exact: true }).click();
   await page.waitForFunction(
     () =>
       document.activeElement?.getAttribute("data-book-id") ===
@@ -439,23 +526,18 @@ try {
     await held;
     await route.fulfill({ response });
   });
-  await exitPractice(page);
-  await page.getByRole("button", { name: "Progress", exact: true }).click();
+  await returnToHistory(page);
   await started;
-  await choose(
-    page.getByRole("button", { name: "Learner", exact: true }),
-    fresh.id,
-  );
+  // The device goes back to the parent and on to the other child.
+  await progressOf(page, fresh.id);
   await page.getByRole("heading", { name: "None yet", exact: true }).waitFor();
   release();
   await page.unrouteAll({ behavior: "wait" });
   assert.equal(await page.locator(".progress-skill-card").count(), 0);
 
   // Text enlargement preserves access to every action without horizontal clipping.
-  await choose(
-    page.getByRole("button", { name: "Learner", exact: true }),
-    learner.id,
-  );
+  await progressOf(page, learner.id);
+  await page.locator(".progress-skill-card").first().waitFor();
   await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await choose(page.getByRole("button", { name: "Math area" }), "number");
@@ -496,7 +578,7 @@ try {
   });
   assert.deepEqual(errors, []);
   console.log(
-    "Progress fits four sizes; lesson assistance, mixed continuation, book return, retry, stale responses, focus and enlarged text passed.",
+    "Progress geometry, lesson assistance, mixed continuation, book return, retry, stale responses, focus and enlarged text passed.",
   );
 } finally {
   await browser.close();

@@ -5,15 +5,18 @@ import { secureChromium } from "../browser-security.mjs";
  *
  *   AMP_TEST_DATABASE_URL=postgres://…/amp_shell_fixture \
  *     npx tsx scripts/verify-app-shell-stability.ts [--engines chromium,webkit]
- *       [--widths 390,1280] [--shots DIR]
+ *       [--widths 320,390,768,1280] [--shots DIR]
  *
- * For every screen on the frame (Overview, Pathways, Inventory, the four
- * Account tabs, practice, an adult's own record and the free assessment's
- * Overview), at 390 and 1280 px, light and dark, in Chromium and WebKit:
+ * For every screen on the frame (the family's seven tabs, a child's page and
+ * their Pathways and Inventory, the account overlays over the family's
+ * Settings (sign-in & security, billing, privacy), practice, an adult's own
+ * record, a new parent's child and learner workbooks), at 320, 390, 768 and
+ * 1280 px, light and dark, in Chromium and WebKit:
  *
  * - the logo's box is identical on every screen;
  * - the logo opens the drawer, which shows the same logo in the same spot,
- *   and that logo closes it;
+ *   and that logo closes it; an overlay covers the frame, so it closes
+ *   first (Escape), back to its hub with the logo where it was;
  * - a group's tabs keep their boxes on every screen of the group, and moving
  *   between them by tab keeps the very same bar (it never remounts);
  * - nothing moves from first paint to settled (layout shift, both engines);
@@ -37,8 +40,14 @@ const argument = (name: string) => {
   return index > 0 ? process.argv[index + 1] : undefined;
 };
 const engines = (argument("engines") ?? "chromium,webkit").split(",");
-const widths = (argument("widths") ?? "390,1280").split(",").map(Number);
-const themes = ["light", "dark"] as const;
+const widths = (argument("widths") ?? "320,390,768,1280")
+  .split(",")
+  .map(Number);
+const themes = (argument("themes") ?? "light,dark").split(",") as (
+  "light" | "dark"
+)[];
+// Only these screens (ids), for working on one; the tab walks run in full.
+const only = argument("screens")?.split(",");
 const shots = argument("shots");
 if (shots) await mkdir(shots, { recursive: true });
 
@@ -46,6 +55,7 @@ const fixture = await startShellFixture({
   webPort: Number(process.env.AMP_SHELL_WEB_PORT ?? 4950),
 });
 const { origin } = fixture;
+let familyPath = "";
 
 /** The paid parent also starts their own practice, so `/me` has a record. */
 {
@@ -63,6 +73,23 @@ const { origin } = fixture;
   });
   if (!started.ok())
     throw Error(`own practice ${started.status()} ${await started.text()}`);
+  const me = await (
+    await context.request.get(`${origin}/api/v1/me`, {
+      headers: { authorization: `Bearer ${session.session.token as string}` },
+    })
+  ).json();
+  if (!me.familyClass) throw Error("Paid family fixture must have a class");
+  // The family lives at its own address (docs/architecture/spaces.md).
+  const places = await (
+    await context.request.get(`${origin}/api/v1/families`, {
+      headers: { authorization: `Bearer ${session.session.token as string}` },
+    })
+  ).json();
+  const own = places.families.find(
+    (family: { role: string }) => family.role === "holder",
+  );
+  if (!own) throw Error("Paid fixture must hold a family");
+  familyPath = `/family/${own.familyId as string}`;
   await context.close();
   await browser.close();
 }
@@ -71,61 +98,98 @@ type Screen = {
   id: string;
   path: string;
   state: ShellState;
-  group: "progress" | "account" | "practice";
+  group: "family" | "record" | "practice" | "me" | "plain";
   /** Shown once the screen has its data. */
   ready: (page: Page) => Promise<unknown>;
+  /** An overlay over its hub (app/account-overlays.tsx): modal, so the
+   * frame under it is reached once it closes. */
+  overlay?: true;
 };
+/** A family screen has its data once its heading is in the dense frame. */
+const familyReady = (p: Page) =>
+  p.locator("main[data-dense] h1").first().waitFor();
+const jordan = () => `${familyPath}/kids/${fixture.paid.jordan.id}`;
 const screens: Screen[] = [
+  // The family's tabs: Today at its root, the rest as leaves.
+  ...["", "map", "workbooks", "time", "reports", "people", "settings"].map(
+    (tab): Screen => ({
+      id: `family-${tab || "today"}`,
+      path: tab ? `${familyPath}/${tab}` : familyPath,
+      state: "paid",
+      group: "family",
+      ready: tab
+        ? familyReady
+        : (p) => p.locator("[data-today-title]").waitFor(),
+    }),
+  ),
+  // A child's page keeps the family's tabs; their map and inventory carry
+  // the record's own (Overview, Pathways, Inventory).
   {
-    id: "overview",
-    path: "/overview",
+    id: "child",
+    path: "",
     state: "paid",
-    group: "progress",
-    ready: (p) => p.locator('.frontier-map[aria-busy="false"]').waitFor(),
+    group: "family",
+    ready: (p) => p.locator("[data-child-page]").waitFor(),
   },
   {
-    id: "pathways",
-    path: "/pathways",
+    id: "child-pathways",
+    path: "",
     state: "paid",
-    group: "progress",
-    ready: (p) => p.locator(".pathways-viewport").waitFor(),
-  },
-  {
-    id: "inventory",
-    path: "/inventory",
-    state: "paid",
-    group: "progress",
+    group: "record",
+    // The grades view is the default (the 3D map's code loads on choice):
+    // its count of earned skills is there once the record has loaded.
     ready: (p) =>
-      p.locator('[aria-label="Inventory totals"][aria-busy="false"]').waitFor(),
+      p
+        .locator(".pathways-summary, .pathways-phone-summary")
+        .filter({ hasText: /\d+ of \d+ skills earned/ })
+        .first()
+        .waitFor({ state: "attached" }),
   },
+  {
+    id: "child-inventory",
+    path: "",
+    state: "paid",
+    group: "record",
+    // The totals show once the learner's skills have loaded.
+    ready: (p) => p.locator('section[aria-label="Totals"]').waitFor(),
+  },
+  {
+    id: "learner-workbooks",
+    path: `/learners/${fixture.paid.jordan.id}/workbooks`,
+    state: "paid",
+    group: "plain",
+    ready: (p) => p.locator('main[aria-busy="false"]').waitFor(),
+  },
+  // The account overlays over the family's Settings, its settings hub
+  // (features/spaces/settings-hub.ts): the family's bar and tabs under them.
   {
     id: "security",
-    path: "/family/security",
+    path: `${familyPath}/settings/security`,
     state: "paid",
-    group: "account",
+    group: "family",
+    overlay: true,
     ready: (p) =>
-      p.getByRole("heading", { name: /Sign-in & security/ }).waitFor(),
-  },
-  {
-    id: "family",
-    path: "/family/learners",
-    state: "paid",
-    group: "account",
-    ready: (p) => p.locator(".family-section").first().waitFor(),
+      p
+        .getByRole("dialog", { name: "Sign-in & security" })
+        .getByText("Passkeys")
+        .first()
+        .waitFor(),
   },
   {
     id: "billing",
-    path: "/family/access",
+    path: `${familyPath}/settings/billing`,
     state: "paid",
-    group: "account",
-    ready: (p) => p.locator(".family-section").first().waitFor(),
+    group: "family",
+    overlay: true,
+    ready: (p) => p.locator("[data-billing-panel]").first().waitFor(),
   },
   {
     id: "privacy",
-    path: "/family/privacy",
+    path: `${familyPath}/settings/privacy`,
     state: "paid",
-    group: "account",
-    ready: (p) => p.locator(".family-body section").first().waitFor(),
+    group: "family",
+    overlay: true,
+    ready: (p) => p.locator("[data-privacy-panels]").first().waitFor(),
   },
   {
     id: "practice",
@@ -138,17 +202,22 @@ const screens: Screen[] = [
     id: "me",
     path: "/me",
     state: "paid",
-    group: "progress",
+    group: "me",
     ready: (p) => p.locator("main[data-dense] h1").waitFor(),
   },
+  // A new parent's one child: their page, at their own address.
   {
-    id: "trial-map",
-    path: "/try/map",
-    state: "trial",
-    group: "progress",
-    ready: (p) => p.locator(".frontier-map").waitFor(),
+    id: "starter-child",
+    path: "/overview",
+    state: "starter",
+    group: "family",
+    ready: (p) => p.locator("[data-child-page]").waitFor(),
   },
 ];
+// The child's addresses need the family the setup above found.
+for (const screen of screens)
+  if (screen.id.startsWith("child"))
+    screen.path = `${jordan()}${screen.id === "child" ? "" : `/${screen.id.slice(6)}`}`;
 
 /** Installed before any page script: the requests the screen makes, and
  * every element whose own visible text changes while nothing was pressed. */
@@ -210,15 +279,17 @@ const check = (ok: unknown, message: string) => {
 async function tabBoxes(page: Page) {
   return page.evaluate(() =>
     Object.fromEntries(
-      [
-        ...document.querySelectorAll<HTMLElement>("[data-app-bar] [data-tab]"),
-      ].map((tab) => {
-        const r = tab.getBoundingClientRect();
-        return [
-          tab.dataset.tab!,
-          { x: r.x, y: r.y, width: r.width, height: r.height },
-        ];
-      }),
+      [...document.querySelectorAll<HTMLElement>("[data-app-bar] [data-tab]")]
+        // A tab held in More (a phone row too wide for the bar) has no box.
+        .filter((tab) => tab.getClientRects().length > 0)
+        .map((tab) => {
+          const r = tab.getBoundingClientRect();
+          const scroll = tab.parentElement!.scrollLeft;
+          return [
+            tab.dataset.tab!,
+            { x: r.x + scroll, y: r.y, width: r.width, height: r.height },
+          ];
+        }),
     ),
   );
 }
@@ -260,7 +331,9 @@ for (const engine of engines) {
       const where = `${engine} ${width} ${theme}`;
       let logo: Box | null = null;
       const tabs: Record<string, Record<string, Box>> = {};
-      for (const screen of screens) {
+      for (const screen of screens.filter(
+        (s) => !only || only.includes(s.id),
+      )) {
         const tag = `${screen.id} ${where}`;
         // A screen that moved or flickered loads once more: a load-order
         // accident on a busy machine shows once, a real flicker every time,
@@ -337,9 +410,12 @@ for (const engine of engines) {
           const here = await tabBoxes(page);
           const key = `${screen.group}:${screen.state}`;
           const first = (tabs[key] ??= here);
+          // Tabs shown on both screens hold their place. On a phone row
+          // with More, the open tab takes the last slot: the tab it
+          // replaces is simply not shown.
           for (const [id, box] of Object.entries(here))
             check(
-              same(box, first[id] ?? null),
+              !(id in first) || same(box, first[id] ?? null),
               `${tag}: tab ${id} at ${show(box)}, elsewhere ${show(first[id] ?? null)}`,
             );
           check(
@@ -352,6 +428,18 @@ for (const engine of engines) {
             path: `${shots}/${screen.id}-${width}-${theme}.png`,
           });
 
+        // An overlay closes first, back to its hub; the logo stays put.
+        if (screen.overlay) {
+          await page.keyboard.press("Escape");
+          await page.getByRole("dialog").waitFor({ state: "detached" });
+          check(
+            same(
+              await page.locator("[data-app-logo]").first().boundingBox(),
+              bar,
+            ),
+            `${tag}: the logo moved when the overlay closed`,
+          );
+        }
         // The drawer opens from the logo and closes on the same spot.
         await page.locator("[data-app-logo]").first().click();
         const close = page.locator("[data-shell-close]");
@@ -368,6 +456,20 @@ for (const engine of engines) {
           });
         await close.click();
         await page.getByRole("dialog").waitFor({ state: "detached" });
+        await page.waitForFunction(() =>
+          document.activeElement?.matches(
+            "[data-app-bar] [data-navigation-trigger]",
+          ),
+        );
+        await page.keyboard.press("Enter");
+        await close.waitFor();
+        await page.keyboard.press("Escape");
+        await page.getByRole("dialog").waitFor({ state: "detached" });
+        await page.waitForFunction(() =>
+          document.activeElement?.matches(
+            "[data-app-bar] [data-navigation-trigger]",
+          ),
+        );
         check(
           same(
             await page.locator("[data-app-logo]").first().boundingBox(),
@@ -381,11 +483,23 @@ for (const engine of engines) {
       // Going between a group's tabs keeps the very same bar: never remounted,
       // its tabs never moved.
       for (const [group, path, order] of [
-        ["progress", "/overview", ["pathways", "inventory", "overview"]],
-        ["account", "/family/security", ["learners", "access", "privacy"]],
+        [
+          "family",
+          familyPath,
+          [
+            "map",
+            "workbooks",
+            "time",
+            "reports",
+            "people",
+            "settings",
+            "today",
+          ],
+        ],
+        ["record", `${jordan()}/pathways`, ["inventory", "pathways"]],
       ] as const) {
         const screen = screens.find((s) => s.path === path)!;
-        const { context, page, errors } = await open(
+        const { context, page, errors, requests } = await open(
           browser,
           screen,
           width,
@@ -401,16 +515,59 @@ for (const engine of engines) {
           ).__mark = 1;
         });
         const before = await tabBoxes(page);
+        // The tabs this frame offers: a family's small class has no Grades.
+        const offered = await page
+          .locator("[data-app-bar] [data-tab]")
+          .evaluateAll((tabs) =>
+            tabs.map((tab) => tab.getAttribute("data-tab")),
+          );
         const logoBefore = await page
           .locator("[data-app-logo]")
           .first()
           .boundingBox();
-        for (const id of order) {
-          await page.locator(`[data-app-bar] [data-tab="${id}"]`).click();
-          await page
-            .locator(`[data-app-bar] [data-tab="${id}"][aria-current="page"]`)
-            .waitFor();
+        for (const id of order.filter((id) => offered.includes(id))) {
+          const accountReads = requests.filter(
+            (r) => r === "GET /api/v1/me",
+          ).length;
+          const refreshed = page.waitForResponse(
+            (response) => new URL(response.url()).pathname === "/api/v1/me",
+          );
+          const tab = page.locator(`[data-app-bar] [data-tab="${id}"]`);
+          if (await tab.isVisible()) await tab.click();
+          else {
+            // Held in More on a phone row too wide for the bar.
+            const label = (await tab.textContent())!.trim();
+            await page
+              .locator("[data-app-bar]")
+              // "More …", or "<open tab>, more …" while it holds the open tab.
+              .getByRole("button", { name: /(?:^|, )more .* tabs$/i })
+              .click();
+            await page
+              .getByRole("menuitem", { name: label, exact: true })
+              .click();
+          }
+          await refreshed;
+          // On a phone the open tab may stay under More, which then wears
+          // its name (ui/Tabs.tsx).
+          const open = page.locator(
+            `[data-app-bar] [data-tab="${id}"][aria-current="page"]`,
+          );
+          await open.waitFor({ state: "attached" });
+          if (!(await open.isVisible())) {
+            const label = (await open.textContent())!.trim();
+            await page
+              .locator("[data-app-bar]")
+              .getByRole("button", {
+                name: new RegExp(`^${label}, more .* tabs$`),
+              })
+              .waitFor();
+          }
           await settle(page, 400);
+          check(
+            requests.filter((r) => r === "GET /api/v1/me").length ===
+              accountReads + 1,
+            `${group} → ${id} ${where}: navigation must refresh the account once`,
+          );
           const kept = await page.evaluate(
             () =>
               (
@@ -423,7 +580,7 @@ for (const engine of engines) {
           const after = await tabBoxes(page);
           for (const [tab, box] of Object.entries(before))
             check(
-              same(after[tab] ?? null, box),
+              !(tab in after) || same(after[tab] ?? null, box),
               `${group} → ${id} ${where}: tab ${tab} moved to ${show(after[tab] ?? null)}`,
             );
           check(

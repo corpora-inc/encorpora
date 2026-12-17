@@ -3,28 +3,34 @@ import type { Actor, SchoolTarget } from "./authz.js";
 import { can } from "./authz.js";
 import {
   classExperienceWriteSchema,
+  classLockable,
   experienceKeys,
   leaveOffSchema,
   orgExperienceWriteSchema,
+  orgWeeklyTargetWriteSchema,
   teacherShownSchema,
   type Experience,
   type ExperienceKey,
   type NamedScope,
+  type OrgWeeklyTarget,
 } from "./classroom-contracts.js";
+import { DEFAULT_WEEKLY_TARGET_MINUTES } from "./practice-rules.js";
 import { SchoolError } from "./contracts.js";
 import { recordEvent } from "./events.js";
+import { noteScopeSettings } from "./live/events.js";
 import { activeToday } from "./principal.js";
 import type { SchoolRepository } from "./repository.js";
 import {
   assertSettingsWritable,
   resolveSettings,
+  storedLook,
   SettingLockedError,
   standingsScopes,
   type SchoolSettings,
   type ScopeRef,
   type SettingsScope,
 } from "./settings.js";
-import { STUDENT_NAME } from "./sign-in.js";
+import { STUDENT_LABEL, STUDENT_NAME } from "./sign-in.js";
 import { clearStandingsCache } from "./standings.js";
 import { classTeachers, TEACHERS_HIDDEN_KEY } from "./teacher-line.js";
 
@@ -116,14 +122,24 @@ export async function experienceView(
     },
     canEdit: edit,
     canLock: edit && target.kind === "org",
-    standingsOptions: standingsScopes.filter(
-      (scope) => scope !== "district" || hasDistrict,
+    lockable: !edit
+      ? []
+      : target.kind === "org"
+        ? [...experienceKeys]
+        : [...classLockable],
+    // A family's or tutor's class has only its own board: there is no
+    // school or district around it.
+    standingsOptions: standingsScopes.filter((scope) =>
+      org?.kind === "family"
+        ? scope === "off" || scope === "class"
+        : scope !== "district" || hasDistrict,
     ),
     settings: {
       levels: setting("levels"),
       standings: setting("standings"),
       measure: setting("measure"),
       deviceMode: setting("deviceMode"),
+      look: setting("look"),
     },
     ...(students ? { students } : {}),
     ...(own ? { teacherLine: { shown: own.shown } } : {}),
@@ -142,7 +158,7 @@ async function ownLine(
   )?.personId;
   if (!personId) return null;
   return (
-    (await classTeachers(db, target.classId)).find(
+    (await classTeachers(db, target.classId, actor.accountId)).find(
       (teacher) => teacher.personId === personId,
     ) ?? null
   );
@@ -162,7 +178,7 @@ async function classRows(
 ) {
   const left = leftOffIn(here);
   const rows = await db.query(
-    `SELECT p.id,${STUDENT_NAME} AS name FROM amp_enrollments e
+    `SELECT p.id,${STUDENT_LABEL} AS name FROM amp_enrollments e
      JOIN amp_classes c ON c.id=e.class_id JOIN amp_orgs o ON o.id=c.org_id
      JOIN amp_people p ON p.id=e.person_id AND p.deleted_at IS NULL
      WHERE e.class_id=$1 AND e.role='student' AND ${activeToday("e", "o")}
@@ -209,9 +225,9 @@ export async function writeExperience(
   const input =
     target.kind === "org"
       ? orgExperienceWriteSchema.parse(raw)
-      : { ...classExperienceWriteSchema.parse(raw), locks: undefined };
+      : classExperienceWriteSchema.parse(raw);
   const values = input.values ?? {};
-  const locks = input.locks ?? {};
+  const locks: Partial<Record<ExperienceKey, boolean>> = input.locks ?? {};
   const touched = experienceKeys.filter(
     (key) => values[key] !== undefined || locks[key] !== undefined,
   );
@@ -239,6 +255,23 @@ export async function writeExperience(
       if (locks[key] === true) nextLocked.add(key);
       if (locks[key] === false) nextLocked.delete(key);
     }
+    // The look is "Allow Colorful": a scope keeps Calm, held (off), or
+    // nothing. A hold sent with Colorful is dropped, and choosing Colorful
+    // over a held Calm frees it in the same write (settings.ts `storedLook`).
+    if (touched.includes("look")) {
+      const look = storedLook(
+        nextValues.look,
+        nextLocked.has("look"),
+        resolveSettings(above).look.value,
+      );
+      if (look.held) {
+        nextValues.look = look.value;
+        nextLocked.add("look");
+      } else {
+        delete nextValues.look;
+        nextLocked.delete("look");
+      }
+    }
     const pick = (from: Record<string, unknown>) =>
       Object.fromEntries(touched.map((key) => [key, from[key] ?? null]));
     const lockedKeys = [...nextLocked].sort();
@@ -261,6 +294,15 @@ export async function writeExperience(
         },
       });
       clearStandingsCache();
+      // "Allow Colorful" reaches the screens already open: every student
+      // at or under this scope reads their settings again (live/events.ts).
+      if (touched.includes("look"))
+        await noteScopeSettings(
+          client,
+          target.kind === "class"
+            ? { kind: "class", classId: target.classId }
+            : { kind: "org", orgId: target.orgId },
+        );
     }
     return experienceView(client, actor, target);
   });
@@ -352,5 +394,79 @@ export async function setTeacherShown(
       });
     }
     return experienceView(client, actor, target);
+  });
+}
+
+/** A school's or district's weekly practice target: what it is, who set it,
+ * and whether this person can change it. Unset, it follows the org above, then
+ * AMP's default (`practice-rules.ts`). */
+export async function orgWeeklyTargetView(
+  db: Database,
+  actor: Actor,
+  target: Extract<Target, { kind: "org" }>,
+): Promise<OrgWeeklyTarget> {
+  const { above, here } = await chainFor(db, target);
+  const names = await scopeNames(db, target);
+  const family =
+    (await db.query("SELECT kind FROM amp_orgs WHERE id=$1", [target.orgId]))
+      .rows[0]?.kind === "family";
+  const fallback = family ? null : DEFAULT_WEEKLY_TARGET_MINUTES;
+  const inherited = resolveSettings(above).weeklyTargetMinutes;
+  const resolved = resolveSettings(
+    here ? [...above, here] : above,
+  ).weeklyTargetMinutes;
+  const name = (ref: ScopeRef | null) =>
+    ref ? (names.get(ref.id) ?? "") : null;
+  return {
+    minutes: resolved.value ?? fallback,
+    own: here?.values.weeklyTargetMinutes !== undefined,
+    inherited: inherited.value ?? fallback,
+    setBy: name(resolved.setBy),
+    lockedBy:
+      resolved.lockedBy?.id === target.orgId ? null : name(resolved.lockedBy),
+    canEdit: can(actor, "settings.write", target),
+  };
+}
+
+/** Sets this org's weekly target, or clears it back to the one above. A
+ * target locked above is refused. */
+export async function writeOrgWeeklyTarget(
+  repository: SchoolRepository,
+  actor: Actor,
+  target: Extract<Target, { kind: "org" }>,
+  raw: unknown,
+  actorPersonId: string | null,
+): Promise<OrgWeeklyTarget> {
+  const { minutes } = orgWeeklyTargetWriteSchema.parse(raw);
+  return repository.transaction(async (client) => {
+    const { above } = await chainFor(client, target);
+    try {
+      assertSettingsWritable(above, { weeklyTargetMinutes: 1 });
+    } catch (error) {
+      if (error instanceof SettingLockedError)
+        throw new SchoolError(409, "setting_locked");
+      throw error;
+    }
+    const current = await lockedRow(client, target);
+    const before = current.values.weeklyTargetMinutes ?? null;
+    if (before !== minutes) {
+      const values = { ...current.values };
+      if (minutes === null) delete values.weeklyTargetMinutes;
+      else values.weeklyTargetMinutes = minutes;
+      await client.query(
+        `UPDATE amp_scope_settings SET "values"=$3,updated_at=now() WHERE scope_kind=$1 AND scope_id=$2`,
+        ["org", target.orgId, JSON.stringify(values)],
+      );
+      await recordEvent(client, {
+        ...eventScope(target),
+        actorPersonId,
+        action: "settings.changed",
+        detail: {
+          before: { weeklyTargetMinutes: before },
+          after: { weeklyTargetMinutes: minutes },
+        },
+      });
+    }
+    return orgWeeklyTargetView(client, actor, target);
   });
 }

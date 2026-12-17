@@ -1,6 +1,8 @@
 import { CheckboxControl } from "./ui/Checkbox";
 import { track } from "./lib/analytics";
 import { ProblemLesson } from "./ProblemLesson";
+import { noteHelp } from "./lib/help-events";
+import { useHelpSurface } from "./lib/use-help";
 import { Glossary } from "./ui/Glossary";
 import type { HintedProblem } from "./lib/problem-hints";
 import { MathText, spokenMath } from "./MathText";
@@ -24,6 +26,32 @@ import type { ProblemLessonView } from "../content/problem-lessons";
 import { ChoiceFigure } from "./ChoiceFigure";
 import { PointPlotAnswer, PointPlotInput, plotReview } from "./PointPlotInput";
 import { pointPlotAnswerText } from "../math/point-plot";
+import { linePlotBuildAnswerText } from "../math/line-plot-build";
+import { LinePlotBuildAnswer, LinePlotBuildInput } from "./LinePlotBuildInput";
+import { UnitSquareMarkingInput } from "./UnitSquareMarkingInput";
+import { normalizeUnitSquareMarking } from "../math/unit-square-marking";
+import { TrendLineFitInput, TrendLineFitAnswer } from "./TrendLineFitInput";
+import {
+  trendLineAnswerText,
+  trendLineDiagnosis,
+} from "../math/trend-line-fit";
+import { shapeAnswerText, shapeFeedbackSummary } from "../math/shape-composer";
+import { ShapeComposerInput, ShapeComposerAnswer } from "./ShapeComposerInput";
+import { PegBoardInput, PegBoardAnswer } from "./PegBoardInput";
+import { pegBoardAnswerText, pegBoardFeedback } from "../math/peg-board";
+import {
+  EqualAddendsInput,
+  EqualAddendsAnswerControls,
+} from "./EqualAddendsInput";
+import { equalAddendsAnswerText } from "../math/equal-addends";
+import {
+  counterBuilderAnswerText,
+  parseCounterBuilder,
+} from "../math/counter-builder";
+import {
+  CounterBuilderInput,
+  CounterBuilderAnswer,
+} from "./CounterBuilderInput";
 import {
   MultiPartChoiceAnswer,
   MultiPartChoiceInput,
@@ -33,12 +61,26 @@ import { multiPartAnswerText } from "../math/multi-part-choice";
 import {
   FigureChoiceAnswer,
   FigureChoiceInput,
+  PickedAnswer,
   figureReview,
 } from "./FigureChoiceInput";
 import { figureChoiceName } from "../math/figure-choice";
+import { panelChoice } from "../math/figure-panels";
+import { answerSheetQuery, figureLetterChoices } from "./answer-sheet";
+import { SceneFigure } from "./scene/SceneFigure";
+import { useCompact } from "./scene/useCompact";
+import { fitLetterFigure, floorLetterFigure } from "./scene/fit";
+import {
+  outerHeight,
+  useWindowSize,
+  verticalMargins,
+} from "./lib/layout-measure";
+import { FigurePanelChoice } from "./FigurePanelChoice";
+import { ChoiceList } from "./ChoiceList";
 import {
   StructuredWorkAnswer,
   StructuredWorkInput,
+  workItem,
   workSummary,
 } from "./StructuredWorkInput";
 import {
@@ -47,8 +89,8 @@ import {
 } from "../math/structured-work";
 import {
   useEffect,
-  useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -61,103 +103,55 @@ import type { Lesson } from "../content/lessons";
 import { Figure } from "./Figure";
 import { ScenePlayer } from "./scene/ScenePlayer";
 import { visibleSteps, type Step } from "../math/scene/timeline";
+import type { ExplainActions, ExplainExchange } from "./ExplainSheet";
 import type { ProblemFlagInput } from "../feedback/problem-flags";
 import { problemFlagBody } from "./problem-flag";
 import { ReportProblemButton, type ReportResult } from "./ProblemFlag";
+import { StudentHand } from "./features/live/RaiseHandSlot";
 import {
   prepareFeedbackSound,
   playCorrectFeedback,
+  warmFeedbackSound,
 } from "./features/practice/feedback-preferences";
 import { Loading } from "./ui/Loading";
+import { prefetchMoneyArt } from "./scene/money-art";
+import { RadioControl } from "./ui/RadioControl";
+import { AnswerInput } from "./ui/AnswerInput";
+import { Form } from "./ui/Form";
+import { watchVisualFrame } from "./lib/visual-frame";
+import { FocusDialog } from "./FocusDialog";
 type ReportSheet = typeof import("./ReportProblemSheet");
+/** The report sheet's module, once in hand: each later problem's workspace
+ * starts with it, so no verdict waits on a render that brings it. */
+let reportSheetHere: ReportSheet | null = null;
 /** The report sheet uses the UI kit's stylesheets, so it loads in the
  * browser on demand (this module also loads under Node). */
-const loadReportSheet = () => import("./ReportProblemSheet");
-
-export function FocusDialog({
-  title,
-  children,
-  close,
-  returnFocus,
-  className = "",
-}: {
-  title: string;
-  children: ReactNode;
-  close: () => void;
-  returnFocus?: HTMLElement | null;
-  className?: string;
-}) {
-  const titleId = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-  useLayoutEffect(() => {
-    const previous =
-      returnFocus ??
-      (document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null);
-    dialog.current?.showModal();
-    heading.current?.focus({ preventScroll: true });
-    return () => {
-      dialog.current?.close();
-      if (previous?.isConnected) previous.focus({ preventScroll: true });
-    };
-  }, []);
-  return (
-    <dialog
-      ref={dialog}
-      className={`practice-dialog ${className}`}
-      aria-labelledby={titleId}
-      onCancel={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        close();
-      }}
-    >
-      <div className="dialog-heading">
-        <h2 id={titleId} ref={heading} tabIndex={-1}>
-          {title}
-        </h2>
-        <button
-          className="dialog-close"
-          onClick={close}
-          aria-label="Close panel"
-        >
-          ×
-        </button>
-      </div>
-      <div className="dialog-content">{children}</div>
-    </dialog>
-  );
-}
+const loadReportSheet = () =>
+  import("./ReportProblemSheet").then((sheet) => (reportSheetHere = sheet));
+type ExplainModule = typeof import("./ExplainSheet");
+/** The AI explanation panel, loaded with the first answer that offers it. */
+let explainHere: ExplainModule | null = null;
+const loadExplain = () =>
+  import("./ExplainSheet").then((sheet) => (explainHere = sheet));
+type LetterSheetModule = typeof import("./LetterSheet");
+/** The answer sheet for figure-letter choices opens only where the figure
+ * and its options do not fit the page together, so it loads as such a
+ * problem appears. */
+const loadLetterSheet = () => import("./LetterSheet");
+export { FocusDialog };
 
 export function usePracticeViewport(active: boolean) {
   useLayoutEffect(() => {
     if (!active) return;
-    const viewport = window.visualViewport;
     const root = document.documentElement;
-    const update = () => {
-      // Pinching must remain available; do not shrink the layout to a zoomed visual viewport.
-      const unzoomed = !viewport || viewport.scale <= 1.01;
-      root.style.setProperty(
-        "--practice-height",
-        `${unzoomed ? (viewport?.height ?? innerHeight) : innerHeight}px`,
-      );
-      root.style.setProperty(
-        "--practice-top",
-        `${unzoomed ? (viewport?.offsetTop ?? 0) : 0}px`,
-      );
-    };
     root.classList.add("practice-open");
     window.scrollTo({ top: 0, behavior: "instant" });
-    update();
-    viewport?.addEventListener("resize", update);
-    viewport?.addEventListener("scroll", update);
-    window.addEventListener("resize", update);
+    const stop = watchVisualFrame((height, top) => {
+      root.style.setProperty("--practice-height", `${height}px`);
+      root.style.setProperty("--practice-top", `${top}px`);
+    });
     return () => {
-      viewport?.removeEventListener("resize", update);
-      viewport?.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      stop();
       root.classList.remove("practice-open");
       root.style.removeProperty("--practice-height");
       root.style.removeProperty("--practice-top");
@@ -165,10 +159,16 @@ export function usePracticeViewport(active: boolean) {
   }, [active]);
 }
 
+/** Where a problem the feedback sheet scrolls up comes to rest: this far
+ * below the stage's top edge (its scroll shade covers the edge itself). */
+const PROBLEM_INSET = 8;
 type Props = {
   /** With the batch's hint, when it sent one (its term cards included). */
   problem: HintedProblem;
   meta?: TemplateMetadata;
+  /** The skill's catalog title: the one name for what is practised, shared
+   * by the bar's topic and the feedback's progress line. */
+  skillTitle?: string;
   lesson: Lesson | null;
   response: string;
   setResponse: (value: string) => void;
@@ -191,13 +191,16 @@ type Props = {
   /** A request error to show at the answer rather than at the top of the app. */
   error?: string;
   clearError?: () => void;
-  /** Open the learner's level view (home, or the trial's map), where the
+  /** Open the learner's level view (home), where the
    * rest of the app is also reached. */
   exit: () => void;
   /** That view's URL, so the control is a real link (new tab, copy link). */
   exitHref: string;
   requestLesson: () => Promise<ProblemLessonView>;
   strand?: string;
+  /** The problem's curriculum grade beside its skill title, when grades
+   * show (features/practice/ProblemGrade.tsx). */
+  topicGrade?: ReactNode;
   satMathFocus?: boolean;
   /** A calm status in the toolbar, such as the free-practice meter. */
   status?: ReactNode;
@@ -210,6 +213,12 @@ type Props = {
   mastered?: string | null;
   /** Progress and optional one-problem branches; Next remains adaptive. */
   answerFeedback?: ReactNode;
+  /** The practice host's celebration seam (features/practice/celebration/
+   * Celebration.tsx), rendered once inside `<main>`: it counts the
+   * learner's points and plays Colorful. The host passes it because it reads
+   * the session, the address and the Query cache, which the workspace never
+   * does; a replay, the gallery and a layout harness pass none. */
+  celebration?: ReactNode;
   /** A compact offer in the feedback sheet, just before Next. */
   feedbackAside?: ReactNode;
   /** Leaves a chosen skill for adaptive mixed practice. Present only while
@@ -217,13 +226,27 @@ type Props = {
   returnToMixed?: () => void;
   /** Sends "Report a problem" once this problem resolves. Absent: no flag. */
   reportProblem?: (body: ProblemFlagInput) => Promise<ReportResult>;
+  /** Asks the AI about an answer, where the answer says it can be asked
+   * (`outcome.explain`). Absent: never offered. */
+  explain?: ExplainActions;
   /** The report offers its optional note (see `noteAllowed`). */
   reportNote?: boolean;
+  /** An answer already given, read as it looked after Check (a teacher's
+   * replay of a student's work): nothing is recorded or answered, the
+   * sheet's sentences name `who`, and `actions` stand where Next would. */
+  review?: {
+    /** Whose answer: a name, or null for the reader's own (an adult's
+     * replay of their own work), which reads "You chose". */
+    who: string | null;
+    actions: ReactNode;
+    /** What surrounded the answer, at the end of the feedback (it scrolls
+     * with the explanation where the sheet is short). */
+    facts?: ReactNode;
+    /** The help it had, as the head says it ("with a hint"), when known. */
+    support?: string;
+  };
 };
 
-/** Phones too short to keep the keypad docked under the problem. Taller
- * phones, tablets and desktops answer inline with no extra tap. */
-export const compactAnswerQuery = "(max-width: 650px) and (max-height: 640px)";
 /** The two-column practice layout of practice-tablet.css. */
 const sideBySideQuery =
   "(orientation: landscape) and (min-width: 900px) and (min-height: 500px)";
@@ -240,7 +263,19 @@ export function PracticeWorkspace(props: Props) {
     busy,
     pending,
   } = props;
+  const review = props.review;
+  // Practice has started: the money pictures arrive while the learner works,
+  // so a later money problem finds them cached (scene/money-art.ts).
   useEffect(() => {
+    if (typeof requestIdleCallback === "function") {
+      const idle = requestIdleCallback(prefetchMoneyArt, { timeout: 5000 });
+      return () => cancelIdleCallback(idle);
+    }
+    const later = setTimeout(prefetchMoneyArt, 1000);
+    return () => clearTimeout(later);
+  }, []);
+  useEffect(() => {
+    if (review) return;
     let frame = 0,
       sent = false;
     const visible = () => {
@@ -249,9 +284,7 @@ export function PracticeWorkspace(props: Props) {
         frame = requestAnimationFrame(() => {
           if (sent || document.visibilityState !== "visible") return;
           sent = true;
-          const trial = location.pathname.startsWith("/try/");
-          track("problem_rendered", { mode: trial ? "trial" : "practice" });
-          if (trial) track("trial_problem_view");
+          track("problem_rendered", { mode: "practice" });
         });
       });
     };
@@ -280,6 +313,25 @@ export function PracticeWorkspace(props: Props) {
   // Point plots answer on the grid in the problem itself; the dock holds
   // only the readout and Check, so they never use the answer dialog.
   const plot = problem.response.kind === "point-plot" ? problem.response : null;
+  const lineBuild =
+    problem.response.kind === "line-plot-build" ? problem.response : null;
+  const marking =
+    problem.response.kind === "unit-square-marking" ? problem.response : null;
+  const [markReset, setMarkReset] = useState(0);
+  const equalAddends =
+    problem.response.kind === "equal-addends" ? problem.response : null;
+  const counters =
+    problem.response.kind === "counter-builder" ? problem.response : null;
+  const trend =
+    problem.response.kind === "trend-line-fit" ? problem.response : null;
+  const shapes =
+    problem.response.kind === "shape-composer" ? problem.response : null;
+  const pegs = problem.response.kind === "peg-board" ? problem.response : null;
+  const [pegReset, setPegReset] = useState(0);
+  const [shapeStep, setShapeStep] = useState({ id: problem.id, index: 0 });
+  const shapeStage = shapeStep.id === problem.id ? shapeStep.index : 0;
+  const setShapeStage = (index: number) =>
+    setShapeStep({ id: problem.id, index });
   // Multi-part choices answer in the problem too: blanks, slots or a table.
   const parts =
     problem.response.kind === "multi-part-choice" ? problem.response : null;
@@ -287,6 +339,14 @@ export function PracticeWorkspace(props: Props) {
   // selection readout and Check.
   const figures =
     problem.response.kind === "figure-choice" ? problem.response : null;
+  // A choice among lettered panels of the problem's own figure ("Which
+  // triangle is isosceles?") is made by tapping the panels; the dock holds
+  // the selection readout and Check, as for figure cards.
+  const panelOptions = useMemo(() => panelChoice(problem), [problem.id]);
+  // A figure that did not draw its panels lists the choices instead, so the
+  // problem always has something to choose (FigurePanelChoice logs it).
+  const [undrawnPanels, setUndrawnPanels] = useState<string | null>(null);
+  const panels = undrawnPanels === problem.id ? null : panelOptions;
   // Structured work is built in the problem: steps or proof lines, with
   // the keypad over the dock; the dock holds progress, Clear and Check.
   const work =
@@ -304,10 +364,21 @@ export function PracticeWorkspace(props: Props) {
       ? problem.figure.scene
       : null;
   const displayResponse = (value: string) => {
+    if (pegs) return pegBoardAnswerText(pegs, value);
+    if (problem.response.kind === "line-plot-build")
+      return linePlotBuildAnswerText(problem.response, value);
+    if (problem.response.kind === "equal-addends")
+      return equalAddendsAnswerText(problem.response, value);
+    if (problem.response.kind === "counter-builder")
+      return counterBuilderAnswerText(problem.response, value);
+    if (trend) return trendLineAnswerText(trend, value);
+    if (problem.response.kind === "shape-composer")
+      return shapeAnswerText(problem.response, value);
     if (problem.response.kind === "point-plot") {
       try {
         return pointPlotAnswerText(problem.response, value);
-      } catch {
+      } catch (error) {
+        console.warn("The plotted points couldn’t be read aloud", error);
         return "No points placed";
       }
     }
@@ -347,32 +418,114 @@ export function PracticeWorkspace(props: Props) {
     props.next();
   }
   const [lessonError, setLessonError] = useState("");
-  // Diagram questions need room above a six-statement answer sheet. Below the
-  // side-by-side workspace width, keep that sheet behind a clear answer action.
-  const answerLayoutQuery =
-    multiResponse && problem.figure ? "(max-width: 899px)" : compactAnswerQuery;
+  // Where the answer moves behind one answer action (answer-sheet.ts); a
+  // problem answered in place never does.
+  const sheetQuery = useMemo(() => answerSheetQuery(problem), [problem.id]);
+  const answerLayoutQuery = sheetQuery ?? "not all";
   const [compactQuery, setCompact] = useState(
     () => matchMedia(answerLayoutQuery).matches,
   );
-  const compact = compactQuery && !plot && !parts && !figures && !work;
+  // Figure-letter choices ("Prism A" … "Prism F") are made by looking at the
+  // figure, so it shows whole beside every option and Check: laid out to
+  // the height the page leaves it, and only where it cannot read there do
+  // the options move to the sheet, which then shows the figure first.
+  // Measured for each problem and window size (below), before paint.
+  const letterScene = useMemo(
+    () =>
+      figureLetterChoices(problem) && problem.figure?.kind === "scene"
+        ? problem.figure.scene
+        : null,
+    [problem.id],
+  );
+  const sceneCompact = useCompact();
+  const [letterSheet, setLetterSheet] = useState<LetterSheetModule | null>(
+    null,
+  );
+  // Fetched as the problem appears, so its answer action opens the sheet at
+  // once. Should it fail, the sheet lists the options as for any figure.
+  async function loadLetters() {
+    try {
+      const sheet = await loadLetterSheet();
+      if (alive.current) setLetterSheet(() => sheet);
+    } catch (failure) {
+      console.error("AMP figure-letter answer sheet failed to load:", failure);
+    }
+  }
+  useEffect(() => {
+    if (letterScene && !letterSheet) void loadLetters();
+  }, [!!letterScene]);
+  const windowSize = useWindowSize(!!letterScene);
+  const [letterFit, setLetterFit] = useState<{
+    key: string;
+    /** The figure's layout width and drawn height on the page; null when
+     * the sheet holds the options instead. */
+    figure: { width: number; height: number } | null;
+    /** With the options in the sheet, the figure fitted to the page that
+     * is left: the action takes far less height than the options. */
+    alone?: { width: number; height: number } | null;
+  } | null>(null);
+  // A prompt or option list that settles to a new size (its fonts arrive,
+  // the options take fewer columns) is measured again.
+  const [relaid, setRelaid] = useState(0);
+  const fitKey = `${problem.id}:${windowSize}:${relaid}`;
+  const fitted = letterScene && letterFit?.key === fitKey ? letterFit : null;
+  const lettersInSheet = !!fitted && fitted.figure === null;
+  const compact = letterScene ? lettersInSheet : compactQuery;
   // Side by side (practice-tablet.css), the feedback sheet has its own
   // column; stacked, it covers the dock only, so a plotted answer's grid and
   // its feedback overlay stay in view and the explanation opens on request.
+  const shortLinePlotQuery =
+    "(orientation: landscape) and (min-width: 560px) and (max-height: 499px)";
+  const [shortLinePlot, setShortLinePlot] = useState(
+    () => !!lineBuild && matchMedia(shortLinePlotQuery).matches,
+  );
   const [sideBySide, setSideBySide] = useState(
-    () => matchMedia(sideBySideQuery).matches,
+    () => matchMedia(sideBySideQuery).matches || shortLinePlot,
   );
   useEffect(() => {
     const media = matchMedia(sideBySideQuery);
-    const changed = () => setSideBySide(media.matches);
+    const short = matchMedia(shortLinePlotQuery);
+    const changed = () => {
+      const compactPlot = !!lineBuild && short.matches;
+      setShortLinePlot(compactPlot);
+      setSideBySide(media.matches || compactPlot);
+    };
+    changed();
     media.addEventListener("change", changed);
-    return () => media.removeEventListener("change", changed);
-  }, []);
+    short.addEventListener("change", changed);
+    return () => {
+      media.removeEventListener("change", changed);
+      short.removeEventListener("change", changed);
+    };
+  }, [!!lineBuild]);
   const editorInDock = sideBySide && (!!work || !!figures);
+  const trendCompact = !!trend && !sideBySide;
+  const counterCompact = (!!counters || !!equalAddends) && !sideBySide;
+  const pegCompact = !!pegs && !sideBySide;
+  const counterKey =
+    counters && outcome ? parseCounterBuilder(counters, outcome.answer) : null;
+  const scrollFeedback = editorInDock || shortLinePlot;
+  // Answers drawn in the problem (plots, marks, built shapes) keep their
+  // review in view: stacked, their steps wait behind "See why". A multi-part
+  // answer's review is its head ("Answer: …, 1 of 2 parts correct"), so its
+  // steps show inline like any other wrong answer.
   const deferSteps =
-    editorInDock || ((!!plot || !!parts || !!figures || !!work) && !sideBySide);
+    scrollFeedback ||
+    ((!!plot ||
+      !!lineBuild ||
+      !!trend ||
+      !!figures ||
+      !!panels ||
+      !!work ||
+      !!marking ||
+      !!equalAddends ||
+      !!counters ||
+      !!pegs ||
+      !!shapes) &&
+      !sideBySide);
   // Side by side, the sheet has the answer column's full height, so the
   // worked explanation is part of every result rather than a "See why" away.
-  const fullColumn = sideBySide && !editorInDock;
+  const fullColumn = sideBySide && !scrollFeedback;
   useEffect(() => {
     const media = matchMedia(answerLayoutQuery);
     const changed = () => setCompact(media.matches);
@@ -386,15 +539,66 @@ export function PracticeWorkspace(props: Props) {
     () => matchMedia("(max-width: 650px), (pointer: coarse)").matches,
   );
   const previousOutcome = useRef<string | null>(outcome?.id ?? null);
-  const [celebrate, setCelebrate] = useState(false);
   const [showWhy, setShowWhy] = useState(false);
+  // Time on a hint or a worked explanation is its own (lessons record theirs).
+  useHelpSurface(!review && panel === "hint", "hint", problem.id);
+  const [explaining, setExplaining] = useState(false);
+  useHelpSurface(!review && (showWhy || explaining), "example", problem.id);
   // A lesson opened before answering counts as support for this attempt.
   const [lessonBeforeAnswer, setLessonBeforeAnswer] = useState(false);
   const [calculatorOpen, setCalculatorOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [reported, setReported] = useState(false);
   const [reportToast, setReportToast] = useState("");
-  const [reportSheet, setReportSheet] = useState<ReportSheet | null>(null);
+  const [reportSheet, setReportSheet] = useState<ReportSheet | null>(
+    () => reportSheetHere,
+  );
+  const [explainSheet, setExplainSheet] = useState<ExplainModule | null>(
+    () => explainHere,
+  );
+  const [exchanges, setExchanges] = useState<readonly ExplainExchange[]>([]);
+  const offersExplain = !review && !!props.explain && !!outcome?.explain;
+  async function openExplain() {
+    try {
+      const sheet = explainSheet ?? (await loadExplain());
+      if (!alive.current) return;
+      setExplainSheet(() => sheet);
+      setExplaining(true);
+    } catch (failure) {
+      console.error("AMP explanation panel failed to load:", failure);
+      if (alive.current)
+        setLessonError(
+          "The explanation couldn’t open. Check your connection and try again.",
+        );
+    }
+  }
+  async function openLesson(trigger: HTMLElement | null) {
+    lessonTrigger.current = trigger;
+    const requestedProblem = problem.id;
+    const request = ++lessonRequest.current;
+    const current = () =>
+      alive.current &&
+      lessonRequest.current === request &&
+      currentProblem.current === requestedProblem;
+    setLessonLoading(true);
+    setLessonError("");
+    try {
+      const view = await props.requestLesson();
+      if (current()) {
+        setProblemLessonView(view);
+        setPanel("lesson");
+        if (!outcome) setLessonBeforeAnswer(true);
+      }
+    } catch (failure) {
+      console.error("AMP lesson failed to open:", failure);
+      if (current())
+        setLessonError(
+          "The lesson could not be opened. Check your connection and try again.",
+        );
+    } finally {
+      if (current()) setLessonLoading(false);
+    }
+  }
   // Fetched as the result appears, so the flag opens its sheet at once.
   async function loadSheet() {
     try {
@@ -409,6 +613,24 @@ export function PracticeWorkspace(props: Props) {
   useEffect(() => {
     if (outcome && props.reportProblem && !reportSheet) void loadSheet();
   }, [outcome?.id]);
+  // What the first answer needs is fetched and opened while the learner
+  // reads, never as its verdict and celebration start: the report sheet's
+  // code (its download, parse and render ran in the first celebration's
+  // frames) and the sound's context (feedback-preferences.ts).
+  const offersReport = !!props.reportProblem;
+  useEffect(() => {
+    if (review) return;
+    const warm = () => {
+      warmFeedbackSound();
+      if (offersReport && !reportSheetHere) void loadSheet();
+    };
+    if (typeof requestIdleCallback === "function") {
+      const idle = requestIdleCallback(warm, { timeout: 5000 });
+      return () => cancelIdleCallback(idle);
+    }
+    const later = setTimeout(warm, 1000);
+    return () => clearTimeout(later);
+  }, [review, offersReport]);
   const [answerError, setAnswerError] = useState("");
   // Typing clears a message about the previous answer.
   useEffect(() => {
@@ -424,20 +646,102 @@ export function PracticeWorkspace(props: Props) {
   }, []);
   const stage = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
+    // Measured once with the options on the page; once more, when they
+    // moved to the sheet, for the figure alone.
+    if (!letterScene || (fitted && (fitted.figure || "alone" in fitted)))
+      return;
+    const host = stage.current;
+    const content = host?.querySelector<HTMLElement>(".problem-content");
+    const figure = content?.querySelector<HTMLElement>("[data-letter-figure]");
+    // Not laid out (a test document): the options stay on the page.
+    if (!host || !content || !figure || !host.clientWidth) return;
+    // Everything in the problem but the figure: prompt, padding, margins.
+    const style = getComputedStyle(content);
+    let others =
+      (parseFloat(style.paddingTop) || 0) +
+      (parseFloat(style.paddingBottom) || 0);
+    for (const child of content.children)
+      others += child === figure ? verticalMargins(child) : outerHeight(child);
+    // Options squeezed into a scrolling list give that height back first.
+    const list = host.parentElement?.querySelector<HTMLElement>(
+      ".answer-dock .choice-options",
+    );
+    const squeezed = list
+      ? Math.max(0, list.scrollHeight - list.clientHeight)
+      : 0;
+    // A window too short for the whole surface scrolls it: that much less.
+    const bottom = Math.max(
+      ...[...(host.parentElement?.children ?? [])].map(
+        (e) => e.getBoundingClientRect().bottom,
+      ),
+    );
+    const beyond = Math.max(0, bottom - innerHeight);
+    const room = Math.floor(host.clientHeight - others - squeezed - beyond - 4);
+    const fit = fitLetterFigure(letterScene, sceneCompact, room);
+    setLetterFit(
+      fitted
+        ? // The page keeps the whole figure in view even below 12 px
+          // labels: it reads at full size one tap away, in the sheet.
+          {
+            ...fitted,
+            alone: fit ?? {
+              width: floorLetterFigure(letterScene, sceneCompact).width,
+              height: Math.max(room, 1),
+            },
+          }
+        : { key: fitKey, figure: fit },
+    );
+  });
+  useEffect(() => {
+    const host = stage.current;
+    if (!letterScene || !host || typeof ResizeObserver === "undefined") return;
+    // The sizes seen so far; the first report of each is where it started.
+    const seen = new Map<Element, string>();
+    const observer = new ResizeObserver((entries) => {
+      let changed = false;
+      for (const entry of entries) {
+        const now = `${Math.round(entry.contentRect.width)}x${Math.round(entry.contentRect.height)}`;
+        const was = seen.get(entry.target);
+        seen.set(entry.target, now);
+        if (was !== undefined && was !== now) changed = true;
+      }
+      if (changed) setRelaid((n) => n + 1);
+    });
+    for (const watched of [
+      host.querySelector(".problem-content .question"),
+      // Present only while the options are on the page.
+      host.parentElement?.querySelector(".answer-dock .choice-options"),
+    ])
+      if (watched) observer.observe(watched);
+    return () => observer.disconnect();
+  }, [letterScene, fitKey, lettersInSheet]);
+  useLayoutEffect(() => {
     // Each problem starts at its prompt's first line, wherever the last one
     // was scrolled to.
     if (stage.current) stage.current.scrollTop = 0;
     setPanel(null);
     setEntering(false);
     setLessonError("");
-    setCelebrate(false);
     // Returning from a book remounts this workspace with an existing result.
     // Only a newly received result should open feedback or replay celebration.
     previousOutcome.current = outcome?.id ?? null;
     // Typed answers start in the answer field. On touch it suppresses the
     // system keyboard (inputMode none), so AMP's keypad stays in charge; the
     // field announces the question through aria-describedby.
-    if (choice || plot || parts || figures || work)
+    if (
+      choice ||
+      plot ||
+      lineBuild ||
+      trend ||
+      parts ||
+      figures ||
+      work ||
+      marking ||
+      equalAddends ||
+      counters ||
+      pegs ||
+      shapes
+    )
       prompt.current?.focus({ preventScroll: true });
     else input.current?.focus({ preventScroll: true });
   }, [problem.id]);
@@ -447,16 +751,10 @@ export function PracticeWorkspace(props: Props) {
     input.current?.blur();
     setEntering(false);
     focusNext.current = true;
+    // The win lands on the sheet's own mark (feedback-sheet.css), never on
+    // the problem it keeps in view.
     if (outcome.correct && !outcome.skipped)
       playCorrectFeedback(!!props.mastered);
-    const focus = window.setTimeout(() => {
-      if (outcome.correct) setCelebrate(true);
-    }, 0);
-    const timeout = window.setTimeout(() => setCelebrate(false), 1100);
-    return () => {
-      window.clearTimeout(focus);
-      window.clearTimeout(timeout);
-    };
   }, [outcome?.id]);
   // Focus Next only after the answer dialog has closed and restored focus.
   const focusNext = useRef(false);
@@ -473,27 +771,48 @@ export function PracticeWorkspace(props: Props) {
     const area = dock.current;
     const host = surface.current;
     if (!area || !host || typeof ResizeObserver === "undefined") return;
-    // `--question-room`: the space below the question, so a phone's sheet
-    // can rise over the figure but never over the question's words.
+    // `--problem-room`: the space below the whole problem (its question and
+    // figure), so a phone's sheet stops below the figure its explanation
+    // talks about whenever that leaves the sheet room for its controls.
     const measure = () => {
       const bottom = host.getBoundingClientRect().bottom;
       host.style.setProperty(
         "--dock-height",
         `${Math.ceil(bottom - area.getBoundingClientRect().top)}px`,
       );
-      const question = host.querySelector(".problem-stage .question");
-      if (question)
+      const content = host.querySelector(".problem-stage .problem-content");
+      const stageBox = host.querySelector(".problem-stage");
+      // `--stage-need`: the problem's own height with its figure at its
+      // legible floor. A choice dock takes every pixel the problem does not
+      // need (practice.css), so options fit without scrolling when they can.
+      if (content)
         host.style.setProperty(
-          "--question-room",
-          `${Math.floor(bottom - question.getBoundingClientRect().bottom - 8)}px`,
+          "--stage-need",
+          `${Math.ceil(content.scrollHeight)}px`,
         );
+      // Measured as if the problem rested at the stage's top, where a
+      // stacked sheet scrolls it (below): a centred problem has room above
+      // it that the sheet may use.
+      if (content && stageBox) {
+        const style = getComputedStyle(content);
+        const height =
+          content.getBoundingClientRect().height -
+          (parseFloat(style.paddingTop) || 0) -
+          (parseFloat(style.paddingBottom) || 0);
+        const box = stageBox.getBoundingClientRect();
+        const end = Math.min(box.top + PROBLEM_INSET + height, box.bottom);
+        host.style.setProperty(
+          "--problem-room",
+          `${Math.floor(bottom - end - 8)}px`,
+        );
+      }
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(area);
     observer.observe(host);
-    const question = host.querySelector(".problem-stage .question");
-    if (question) observer.observe(question);
+    const content = host.querySelector(".problem-stage .problem-content");
+    if (content) observer.observe(content);
     return () => observer.disconnect();
   }, []);
   // Stacked, the feedback sheet can rise above the dock it replaces. The
@@ -503,13 +822,28 @@ export function PracticeWorkspace(props: Props) {
   // above the sheet instead of staying hidden under it.
   const sheet = useRef<HTMLDivElement>(null);
   const spacer = useRef<HTMLDivElement>(null);
-  const reviewInProblem = !!(plot || parts || figures || work);
+  const reviewInProblem = !!(
+    plot ||
+    lineBuild ||
+    trend ||
+    parts ||
+    figures ||
+    panels ||
+    work ||
+    shapes
+  );
   useLayoutEffect(() => {
     const host = stage.current;
     const cover = sheet.current;
     const room = spacer.current;
     if (!host || !room) return;
     room.style.height = "0px";
+    host.removeAttribute("data-problem-clear");
+    // A line plot's measurements are in its prompt. Start review there even
+    // when editing a tall plot scrolled it away; the spacer below keeps the
+    // counts reachable above the feedback sheet by scrolling.
+    if (outcome && lineBuild) host.scrollTo({ top: 0, behavior: "instant" });
+    host.style.removeProperty("--shape-review-height");
     if (!outcome || !cover || sideBySide) return;
     // Layout offsets, not client rects: the sheet's entrance transform
     // must not shorten the overlap. A fixed sheet (very short screens)
@@ -533,19 +867,62 @@ export function PracticeWorkspace(props: Props) {
           Math.max(content.offsetHeight, content.scrollHeight)
         : 0;
     const update = () => {
+      // Keep the prompt and the entire shape above the review sheet. Scrolling
+      // to the bottom of a full-size board hides the prompt under the header.
+      const board =
+        shapes && content?.querySelector<HTMLElement>(".shape-board");
+      if (board && content) {
+        const otherContent = content.scrollHeight - board.offsetHeight;
+        host.style.setProperty(
+          "--shape-review-height",
+          `${Math.max(144, host.clientHeight - overlap() - otherContent - 16)}px`,
+        );
+        host.scrollTop = 0;
+      }
       room.style.top = `${end()}px`;
       room.style.height = `${overlap()}px`;
     };
     update();
-    if (reviewInProblem && !outcome.correct) {
+    if (counters || equalAddends) host.scrollTop = 0;
+    // A replay opens at its prompt: the reader hasn't just worked it.
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "instant"
+      : "smooth";
+    if (
+      !review &&
+      reviewInProblem &&
+      !lineBuild &&
+      !trend &&
+      !shapes &&
+      !outcome.correct
+    ) {
       const hidden = end() - host.scrollTop - (host.clientHeight - overlap());
-      if (hidden > 0)
-        host.scrollBy({
-          top: hidden + 8,
-          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-            ? "instant"
-            : "smooth",
-        });
+      if (hidden > 0) host.scrollBy({ top: hidden + 8, behavior });
+    } else if (
+      !review &&
+      content &&
+      !lineBuild &&
+      !trend &&
+      !shapes &&
+      !counters &&
+      !equalAddends
+    ) {
+      // The sheet rises over the answer area; what was solved stays in
+      // view above it. The stage scrolls (never moves the problem) just
+      // enough to clear the sheet, and never past the prompt's first line.
+      const first =
+        content.offsetTop +
+        (parseFloat(getComputedStyle(content).paddingTop) || 0) -
+        PROBLEM_INSET;
+      const clear =
+        end() -
+        (parseFloat(getComputedStyle(content).paddingBottom) || 0) +
+        8 -
+        (host.clientHeight - overlap());
+      const top = Math.max(0, Math.min(first, clear));
+      if (top > host.scrollTop) host.scrollTo({ top, behavior });
+      // Nothing of the problem lies above: practice.css drops the top shade.
+      if (top >= host.scrollTop) host.setAttribute("data-problem-clear", "");
     }
     // A fixed sheet is measured on screen: again once its entrance ends.
     cover.addEventListener("animationend", update);
@@ -564,7 +941,18 @@ export function PracticeWorkspace(props: Props) {
   const sending = busy && !skipping && !(panel === "hint" && !hint);
   // AMP's keypad is always present for typed answers; touch devices never
   // raise the system keyboard, and a physical keyboard still types.
-  const keypad = !choice && !plot && !parts && !figures && !work;
+  const keypad =
+    !choice &&
+    !plot &&
+    !lineBuild &&
+    !trend &&
+    !parts &&
+    !figures &&
+    !work &&
+    !equalAddends &&
+    !counters &&
+    !pegs &&
+    !shapes;
   const caret = useKeypadCaret(input);
   function key(value: string) {
     if (locked) return;
@@ -611,10 +999,84 @@ export function PracticeWorkspace(props: Props) {
     );
   }
   function submitAnswer() {
+    if (marking) setMarkReset((value) => value + 1);
     prepareFeedbackSound();
     props.submit();
   }
   function answerControls(includeContext = false) {
+    if (equalAddends)
+      return (
+        <EqualAddendsAnswerControls
+          response={equalAddends}
+          value={outcome ? outcome.response : response}
+          onChange={setResponse}
+          locked={locked}
+          sending={sending}
+          submit={submitAnswer}
+        />
+      );
+    if (pegs)
+      return (
+        <PegBoardAnswer
+          response={pegs}
+          value={outcome ? outcome.response : response}
+          reset={() => {
+            setResponse(JSON.stringify({ sticks: pegs.given }));
+            setPegReset((n) => n + 1);
+          }}
+          locked={locked}
+          sending={sending}
+          submit={submitAnswer}
+        />
+      );
+    if (trend)
+      return (
+        <TrendLineFitAnswer
+          response={trend}
+          value={outcome ? outcome.response : response}
+          onChange={setResponse}
+          locked={locked}
+          sending={sending}
+          submit={submitAnswer}
+        />
+      );
+    if (counters)
+      return (
+        <CounterBuilderAnswer
+          response={counters}
+          value={outcome ? outcome.response : response}
+          onChange={setResponse}
+          locked={locked}
+          sending={sending}
+          submit={submitAnswer}
+        />
+      );
+    if (problem.response.kind === "line-plot-build")
+      return (
+        <LinePlotBuildAnswer
+          response={problem.response}
+          value={outcome ? outcome.response : response}
+          onChange={setResponse}
+          locked={locked}
+          busy={busy}
+          sending={sending}
+          resolved={!!outcome}
+          submit={submitAnswer}
+        />
+      );
+    if (shapes)
+      return (
+        <ShapeComposerAnswer
+          response={shapes}
+          value={outcome ? outcome.response : response}
+          onChange={setResponse}
+          locked={locked}
+          sending={sending}
+          submit={submitAnswer}
+          stageIndex={Math.min(shapeStage, shapes.stages.length - 1)}
+          setStage={setShapeStage}
+        />
+      );
     if (problem.response.kind === "point-plot")
       return (
         <PointPlotAnswer
@@ -665,16 +1127,32 @@ export function PracticeWorkspace(props: Props) {
           submit={props.submit}
         />
       );
+    if (panels) {
+      const value = outcome ? outcome.response : response;
+      return (
+        <PickedAnswer
+          label={problem.response.label}
+          chosen={panels.options.find((o) => o.id === value)?.label ?? null}
+          noun={panels.noun}
+          count={panels.options.length}
+          busy={busy}
+          sending={sending}
+          resolved={!!outcome}
+          submit={submitAnswer}
+        />
+      );
+    }
     if (problem.response.kind === "multi-select") {
       const selected = selectedIds;
       const complete = selected.length === problem.response.selectionCount;
       const optionFields = (
         <fieldset disabled={locked}>
-          <legend>
-            <MathText text={problem.response.label} />
-          </legend>
-          <div className="choice-options">
-            {problem.response.options.map((option, index) => (
+          <ChoiceList
+            legend={problem.response.label}
+            count={problem.response.options.length}
+            across={!!letterScene}
+          >
+            {problem.response.options.map((option) => (
               <label
                 key={option.id}
                 className={`choice-option ${selected.includes(option.id) ? "selected" : ""}`}
@@ -694,19 +1172,16 @@ export function PracticeWorkspace(props: Props) {
                     )
                   }
                 />
-                <span className="choice-letter" aria-hidden="true">
-                  {"ABCDEFGH"[index]}
-                </span>
                 <span className="choice-content">
                   <MathText text={option.label} />
                 </span>
               </label>
             ))}
-          </div>
+          </ChoiceList>
         </fieldset>
       );
       return (
-        <form
+        <Form
           className="choice-form multi-select-form"
           data-choice-count={problem.response.options.length}
           onSubmit={(event) => {
@@ -715,7 +1190,16 @@ export function PracticeWorkspace(props: Props) {
             outcome ? advance() : submitAnswer();
           }}
         >
-          {includeContext ? (
+          {includeContext && letterScene && letterSheet ? (
+            // Letters are chosen by looking: the figure, then the options.
+            <letterSheet.LetterSheet
+              scene={letterScene}
+              problemId={problem.id}
+              compact={sceneCompact}
+            >
+              {optionFields}
+            </letterSheet.LetterSheet>
+          ) : includeContext ? (
             <div className="multi-select-context-scroll">
               <details className="multi-select-question">
                 <summary>Problem and diagram</summary>
@@ -737,12 +1221,19 @@ export function PracticeWorkspace(props: Props) {
           >
             Check
           </button>
-        </form>
+        </Form>
       );
     }
+    // Options that are themselves letters ("A", "B") need no second letter
+    // beside them, which could name a different one.
+    const letterOptions =
+      problem.response.kind === "choice" &&
+      problem.response.options.every((o) =>
+        /^\$?[A-Z]\$?$/.test(o.label.trim()),
+      );
     if (problem.response.kind === "choice")
       return (
-        <form
+        <Form
           className="choice-form"
           data-choice-count={problem.response.options.length}
           onSubmit={(event) => {
@@ -752,32 +1243,33 @@ export function PracticeWorkspace(props: Props) {
           }}
         >
           <fieldset disabled={locked}>
-            <legend>
-              <MathText text={problem.response.label} />
-            </legend>
-            <div className="choice-options">
+            <ChoiceList
+              legend={problem.response.label}
+              count={problem.response.options.length}
+            >
               {problem.response.options.map((option, index) => (
                 <label
                   key={option.id}
                   className={`choice-option ${response === option.id ? "selected" : ""}`}
                 >
-                  <input
-                    type="radio"
+                  <RadioControl
                     name={`answer-${problem.id}`}
                     value={option.id}
                     aria-label={spokenMath(option.label)}
                     checked={response === option.id}
                     onChange={() => setResponse(option.id)}
                   />
-                  <span className="choice-letter" aria-hidden="true">
-                    {"ABCD"[index]}
-                  </span>
+                  {!letterOptions && (
+                    <span className="choice-letter" aria-hidden="true">
+                      {"ABCD"[index]}
+                    </span>
+                  )}
                   <span className="choice-content">
                     <MathText text={option.label} />
                   </span>
                 </label>
               ))}
-            </div>
+            </ChoiceList>
           </fieldset>
           <button
             className="choice-submit"
@@ -789,19 +1281,25 @@ export function PracticeWorkspace(props: Props) {
                 and Check resends the same answer. */}
             Check
           </button>
-        </form>
+        </Form>
       );
     return (
       <>
-        <form
+        <Form
           onSubmit={(event) => {
             event.preventDefault();
             if (busy || !(outcome || response.trim())) return;
             if (outcome) return advance();
             // Catch a malformed answer at the input, without a request.
-            if (!acceptedAnswer(response))
+            if (
+              marking
+                ? normalizeUnitSquareMarking(response) === null
+                : !acceptedAnswer(response)
+            )
               return setAnswerError(
-                "Enter a number, decimal, or fraction such as 3/4.",
+                marking
+                  ? "Enter a whole number of square units, such as 12."
+                  : "Enter a number, decimal, or fraction such as 3/4.",
               );
             submitAnswer();
           }}
@@ -810,18 +1308,12 @@ export function PracticeWorkspace(props: Props) {
             <MathText text={problem.response.label} />
           </label>
           <div className="workspace-answer-row">
-            <input
+            <AnswerInput
               id="answer"
               ref={input}
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
+              keypad={small}
               inputMode={
-                small
-                  ? "none"
-                  : problem.response.kind === "fraction"
-                    ? "text"
-                    : "decimal"
+                problem.response.kind === "fraction" ? "text" : "decimal"
               }
               value={response}
               onChange={(event) => setResponse(event.target.value)}
@@ -847,10 +1339,11 @@ export function PracticeWorkspace(props: Props) {
             </button>
           </div>
           <span id="answer-format" className="sr-only">
-            Enter a number, decimal or fraction. Negative answers use a minus
-            sign.
+            {marking
+              ? "Enter a whole number of square units."
+              : "Enter a number, decimal or fraction. Negative answers use a minus sign."}
           </span>
-        </form>
+        </Form>
         {keypad && (
           <div className="math-keypad" aria-label="Math keypad">
             {[
@@ -874,7 +1367,13 @@ export function PracticeWorkspace(props: Props) {
                 type="button"
                 key={value}
                 disabled={locked}
-                className={value === "0" ? "zero-key" : ""}
+                className={
+                  value === "0"
+                    ? "zero-key"
+                    : value === "clear"
+                      ? "clear-key"
+                      : ""
+                }
                 aria-label={
                   value === "backspace"
                     ? "Delete"
@@ -917,6 +1416,7 @@ export function PracticeWorkspace(props: Props) {
             onChange={setResponse}
             locked={locked}
             marks={outcome && !outcome.skipped ? (outcome.parts ?? null) : null}
+            answer={outcome && !outcome.skipped ? outcome.answer : undefined}
             small={small}
           />
         )}
@@ -954,10 +1454,17 @@ export function PracticeWorkspace(props: Props) {
           {compact ? (
             <button
               className="compact-answer-action"
+              // Opens the choices: drawn as a button, not an empty answer slot.
+              data-choices={choice || undefined}
               disabled={busy}
-              onClick={() => setEntering(true)}
+              onClick={async () => {
+                const id = problem.id;
+                if (letterScene && !letterSheet) await loadLetters();
+                if (alive.current && currentProblem.current === id)
+                  setEntering(true);
+              }}
             >
-              {compactAnswerLabel}
+              <MathText text={compactAnswerLabel} />
             </button>
           ) : (
             answerControls()
@@ -988,7 +1495,26 @@ export function PracticeWorkspace(props: Props) {
       </>
     );
   }
-  function feedbackDetails() {
+  /** "You entered 635": the answer given, in the head's quiet line. */
+  function givenAnswer() {
+    if (!outcome) return null;
+    return (
+      <>
+        {`${review?.who ?? "You"} ${
+          problem.response.kind === "multi-select"
+            ? "selected"
+            : figures || problem.response.kind === "choice"
+              ? "chose"
+              : "entered"
+        } `}
+        <MathText text={displayResponse(outcome.response)} />
+        {support && `, ${support}`}
+      </>
+    );
+  }
+  /** The result and its explanation; with `progress`, the skill's progress
+   * too (the stacked sheet pins that below its scrolling body instead). */
+  function feedbackDetails(progress = true) {
     if (!outcome) return null;
     return (
       <>
@@ -1006,14 +1532,28 @@ export function PracticeWorkspace(props: Props) {
           <span className="feedback-title">
             {skipped ? (
               <>
-                {answerLine(outcome.answer)}
+                {pegs
+                  ? "One way to build the shape."
+                  : shapes
+                    ? "One way to fill the outline."
+                    : answerLine(outcome.answer)}
                 <small>Skipped. Your progress is unchanged.</small>
               </>
             ) : outcome.correct ? (
               <>
                 Correct
-                {support && <small>{capitalize(support)}</small>}
+                {/* What was solved stays readable with the win: the answer
+                    given, where the problem itself does not show it. */}
+                {answerShownInProblem ? (
+                  support && <small>{capitalize(support)}</small>
+                ) : (
+                  <small>{givenAnswer()}</small>
+                )}
               </>
+            ) : pegs ? (
+              pegBoardFeedback(pegs, outcome.response)
+            ) : shapes ? (
+              shapeFeedbackSummary(shapes, outcome.response)
             ) : (
               <>
                 {answerLine(outcome.answer)}
@@ -1021,9 +1561,14 @@ export function PracticeWorkspace(props: Props) {
                   // Each step is marked in the problem; the work stays
                   // readable for screen readers.
                   <small>
-                    {workSummary(work, outcome.parts)}
+                    {workSummary(
+                      work,
+                      outcome.parts,
+                      outcome.response,
+                      outcome.answer,
+                    )}
                     <span className="sr-only">
-                      . Your last line:{" "}
+                      . {review?.who ? `${review.who}’s` : "Your"} last line:{" "}
                       {spokenMath(displayResponse(outcome.response))}
                     </span>
                     {support && `, ${support}`}
@@ -1034,31 +1579,46 @@ export function PracticeWorkspace(props: Props) {
                   <small>
                     {partsSummary(parts, outcome)}
                     <span className="sr-only">
-                      . You chose:{" "}
+                      . {review?.who ? `${review.who} chose` : "You chose"}:{" "}
                       {spokenMath(displayResponse(outcome.response))}
                     </span>
                     {support && `, ${support}`}
                   </small>
-                ) : plot ? (
+                ) : equalAddends ? (
+                  <small>
+                    <span className="sr-only">
+                      {review?.who ? `${review.who} entered` : "You entered"}{" "}
+                      {displayResponse(outcome.response)}.
+                    </span>
+                    {support && capitalize(support)}
+                  </small>
+                ) : counters && counterKey ? (
+                  <small>
+                    {counters.canRemove
+                      ? `${counterKey.groups[0]} at the start; cross out ${counterKey.removed}.`
+                      : `Show groups of ${counterKey.groups[0]} and ${counterKey.groups[1]}.`}
+                    <span className="sr-only">
+                      {" "}
+                      {review?.who
+                        ? `${review.who} entered`
+                        : "You entered"}{" "}
+                      {displayResponse(outcome.response)}.
+                    </span>
+                    {support && ` ${capitalize(support)}.`}
+                  </small>
+                ) : plot || lineBuild || trend ? (
                   // The grid shows the learner's points beside the
                   // correct ones; the sentence stays for screen readers.
                   <small>
                     <span className="sr-only">
-                      You placed {spokenMath(displayResponse(outcome.response))}
+                      {review ? `${review.who} placed` : "You placed"}{" "}
+                      {spokenMath(displayResponse(outcome.response))}
                       {support ? ", " : "."}
                     </span>
                     {support && capitalize(support)}
                   </small>
                 ) : (
-                  <small>
-                    {problem.response.kind === "multi-select"
-                      ? "You selected "
-                      : figures || problem.response.kind === "choice"
-                        ? "You chose "
-                        : "You entered "}
-                    <MathText text={displayResponse(outcome.response)} />
-                    {support && `, ${support}`}
-                  </small>
+                  <small>{givenAnswer()}</small>
                 )}
               </>
             )}
@@ -1080,7 +1640,8 @@ export function PracticeWorkspace(props: Props) {
             </ol>
           </Glossary>
         )}
-        {!editorInDock && progressFeedback()}
+        {progress && progressInSheet && progressFeedback()}
+        {review?.facts}
       </>
     );
   }
@@ -1089,7 +1650,19 @@ export function PracticeWorkspace(props: Props) {
       <div className="practice-tools">
         {outcome ? (
           !stepsInline && (
-            <button className="text-button" onClick={() => setShowWhy(true)}>
+            <button
+              className="text-button"
+              onClick={() => {
+                if (!review)
+                  noteHelp({
+                    kind: "example",
+                    source: "practice",
+                    ref: problem.templateId,
+                    problemId: problem.id,
+                  });
+                setShowWhy(true);
+              }}
+            >
               See why
             </button>
           )
@@ -1098,11 +1671,23 @@ export function PracticeWorkspace(props: Props) {
             className="text-button"
             disabled={busy || props.pending}
             onClick={() => {
+              noteHelp({
+                kind: "hint",
+                source: "practice",
+                ref: problem.templateId,
+                problemId: problem.id,
+                step: 1,
+              });
               setPanel("hint");
               if (!hint) props.requestHint();
             }}
           >
             Hint
+          </button>
+        )}
+        {offersExplain && (
+          <button className="text-button" onClick={() => void openExplain()}>
+            Explain
           </button>
         )}
         {outcome?.skipped && props.easier && (
@@ -1128,40 +1713,16 @@ export function PracticeWorkspace(props: Props) {
             Skip
           </button>
         )}
-        <button
-          className="text-button"
-          disabled={lessonLoading}
-          aria-busy={lessonLoading}
-          onClick={async (event) => {
-            lessonTrigger.current = event.currentTarget;
-            const requestedProblem = problem.id;
-            const request = ++lessonRequest.current;
-            const current = () =>
-              alive.current &&
-              lessonRequest.current === request &&
-              currentProblem.current === requestedProblem;
-            setLessonLoading(true);
-            setLessonError("");
-            try {
-              const view = await props.requestLesson();
-              if (current()) {
-                setProblemLessonView(view);
-                setPanel("lesson");
-                if (!outcome) setLessonBeforeAnswer(true);
-              }
-            } catch (failure) {
-              console.error("AMP lesson failed to open:", failure);
-              if (current())
-                setLessonError(
-                  "The lesson could not be opened. Check your connection and try again.",
-                );
-            } finally {
-              if (current()) setLessonLoading(false);
-            }
-          }}
-        >
-          {lessonLoading ? "Opening…" : "Lesson"}
-        </button>
+        {!review && (
+          <button
+            className="text-button"
+            disabled={lessonLoading}
+            aria-busy={lessonLoading}
+            onClick={(event) => void openLesson(event.currentTarget)}
+          >
+            {lessonLoading ? "Opening…" : "Lesson"}
+          </button>
+        )}
         {feedback && props.reportProblem && (
           <ReportProblemButton
             reported={reported}
@@ -1181,13 +1742,15 @@ export function PracticeWorkspace(props: Props) {
   // workspace did not see (a lesson opened from Progress) stays general.
   const support = !outcome?.assisted
     ? ""
-    : hint && lessonBeforeAnswer
-      ? "with a hint and the lesson"
-      : hint
-        ? "with a hint"
-        : lessonBeforeAnswer
-          ? "with the lesson"
-          : "with a hint or lesson";
+    : review?.support
+      ? review.support
+      : hint && lessonBeforeAnswer
+        ? "with a hint and the lesson"
+        : hint
+          ? "with a hint"
+          : lessonBeforeAnswer
+            ? "with the lesson"
+            : "with a hint or lesson";
   const skipped = !!outcome?.skipped;
   /** The worked explanation shows in the sheet itself: a miss explains
    * itself unless its answer is marked in the problem, a full answer column
@@ -1195,13 +1758,37 @@ export function PracticeWorkspace(props: Props) {
    * See why opens a panel instead. */
   const stepsInline =
     !!outcome &&
-    !editorInDock &&
+    !scrollFeedback &&
+    !counterCompact &&
+    !trendCompact &&
+    !pegCompact &&
     ((!outcome.correct && !deferSteps) || showWhy || fullColumn);
+  // Compact answer surfaces show progress with "See why" instead.
+  const progressInSheet =
+    !editorInDock && !counterCompact && !trendCompact && !pegCompact;
+  // These answers are drawn, marked or built in the problem itself, so the
+  // problem shows what was given.
+  const answerShownInProblem =
+    !!pegs ||
+    !!shapes ||
+    !!work ||
+    !!parts ||
+    !!equalAddends ||
+    !!counters ||
+    !!plot ||
+    !!lineBuild ||
+    !!trend ||
+    !!marking;
   const longAnswer =
     !!outcome &&
     !outcome.correct &&
     ((!!work && skipped) ||
       (!plot &&
+        !lineBuild &&
+        !trend &&
+        !shapes &&
+        !equalAddends &&
+        !pegs &&
         !(work && !skipped) &&
         !(parts && (skipped || parts.layout === "table")) &&
         displayResponse(outcome.answer).length > 24));
@@ -1209,22 +1796,44 @@ export function PracticeWorkspace(props: Props) {
    * the grid above the sheet, so the sheet names where to look and keeps the
    * coordinates for screen readers; the explanation lists them in full. */
   const answerLine = (raw: string) =>
-    plot ||
-    (work && !skipped) ||
-    (parts && (skipped || parts.layout === "table")) ? (
+    equalAddends ? (
+      <span className="solution-answer">
+        {outcome?.skipped
+          ? "One way to show the array."
+          : outcome?.explanation[0]}
+      </span>
+    ) : counters && counterKey ? (
+      <span className="solution-answer">
+        Answer:{" "}
+        <MathText
+          text={`$${counterKey.sentence[0]} ${counterKey.sentence[1]} ${counterKey.sentence[2]} = ${counterKey.sentence[3]}$`}
+        />
+      </span>
+    ) : plot ||
+      lineBuild ||
+      trend ||
+      (work && !skipped) ||
+      (parts && (skipped || parts.layout === "table")) ? (
       <span
         className="solution-answer plot-answer"
         data-text={displayResponse(raw)}
       >
-        {work
-          ? `Each ${work.layout === "proof" ? "line" : "step"} is marked`
-          : parts
-            ? skipped
-              ? "The answer is filled in"
-              : "Each row’s answer is ringed"
-            : plot?.connect === "line"
-              ? "The answer is dashed"
-              : "The answer is circled"}
+        {lineBuild
+          ? "Correct counts are below the plot"
+          : work
+            ? `Each ${workItem(work)} is marked`
+            : parts
+              ? skipped
+                ? "The answer is filled in"
+                : "Each row’s answer is ringed"
+              : trend
+                ? (!skipped &&
+                    outcome &&
+                    trendLineDiagnosis(trend, outcome.response)) ||
+                  "One good fit is dashed"
+                : plot?.connect === "line"
+                  ? "The answer is dashed"
+                  : "The answer is circled"}
         <span className="sr-only">
           . Answer: {spokenMath(displayResponse(raw))}
         </span>
@@ -1264,7 +1873,8 @@ export function PracticeWorkspace(props: Props) {
     problem.response.kind === "multi-select"
       ? selectedIds.length
         ? `Review ${selectedIds.length} of ${problem.response.selectionCount} selected`
-        : `Select ${problem.response.selectionCount} statements`
+        : // The family's own words name what is chosen ("Choose 2 prisms").
+          problem.response.label
       : response
         ? choice
           ? "Review your choice"
@@ -1273,6 +1883,16 @@ export function PracticeWorkspace(props: Props) {
           ? "Choose an answer"
           : "Enter your answer";
   const frameTools = useShellTools();
+  const title = props.skillTitle ?? meta?.title ?? "Practice";
+  const topic = (
+    <>
+      {props.topicGrade}
+      <span className="workspace-topic-text">
+        {props.satMathFocus ? "SAT Math · " : ""}
+        {title}
+      </span>
+    </>
+  );
   const toolbarContents = (
     <>
       {props.navigation ?? (
@@ -1307,17 +1927,23 @@ export function PracticeWorkspace(props: Props) {
       <span
         className="workspace-topic"
         data-strand={props.strand}
-        title={meta?.title ?? "Practice"}
+        title={title}
       >
-        <span className="workspace-topic-text">
-          {props.satMathFocus ? "SAT Math · " : ""}
-          {meta?.title ?? "Practice"}
-        </span>
+        {topic}
       </span>
       {props.status && <span className="workspace-status">{props.status}</span>}
+      {props.toolbarInFrame && <StudentHand problem={problem.id} />}
       {/* Plotted answers are placed, not typed: the calculator's Use
               key has nothing to fill, and lattice arithmetic needs none. */}
-      {props.calculator && !plot && !parts && !figures && !work ? (
+      {review ? null : props.calculator &&
+        !plot &&
+        !lineBuild &&
+        !trend &&
+        !parts &&
+        !figures &&
+        !work &&
+        !pegs &&
+        !shapes ? (
         <button
           ref={calculatorToggle}
           className="calculator-toggle"
@@ -1352,7 +1978,14 @@ export function PracticeWorkspace(props: Props) {
   );
   return (
     <main className="practice-workspace" aria-label="Math practice">
-      <section className="practice-surface" ref={surface}>
+      {props.celebration}
+      <section
+        className="practice-surface"
+        data-line-plot-landscape={shortLinePlot || undefined}
+        ref={surface}
+        data-counter-compact={counterCompact || undefined}
+        data-peg-compact={pegCompact || undefined}
+      >
         {props.toolbarInFrame ? (
           frameTools &&
           createPortal(
@@ -1364,8 +1997,19 @@ export function PracticeWorkspace(props: Props) {
         ) : (
           <div className="workspace-toolbar">{toolbarContents}</div>
         )}
+        {props.toolbarInFrame && (
+          <div
+            className="workspace-topic practice-topic"
+            data-strand={props.strand}
+          >
+            {topic}
+          </div>
+        )}
         <div
           className="problem-stage"
+          data-shape-review={shapes && outcome && !sideBySide ? "" : undefined}
+          // Sized by its fitted figure, not a share of the screen.
+          data-letter-fit={letterScene ? "" : undefined}
           ref={stage}
           tabIndex={0}
           aria-label="Problem workspace"
@@ -1385,8 +2029,29 @@ export function PracticeWorkspace(props: Props) {
               <MathText text={problem.prompt} />
             </h2>
             {problem.figure &&
-              (choice || plot || parts || figures || work ? (
-                <ChoiceFigure figure={problem.figure} />
+              !marking &&
+              // An area model or a column method drawn by the work replaces
+              // the figure.
+              work?.diagram?.kind !== "area" &&
+              work?.diagram?.kind !== "columns" &&
+              (letterScene ? (
+                <div className="letter-figure" data-letter-figure="">
+                  <SceneFigure
+                    scene={letterScene}
+                    fit={fitted?.figure ?? fitted?.alone ?? undefined}
+                  />
+                </div>
+              ) : choice ||
+                plot ||
+                trend ||
+                lineBuild ||
+                parts ||
+                figures ||
+                work ? (
+                <ChoiceFigure
+                  figure={problem.figure}
+                  maxHeight={lineBuild ? 900 : undefined}
+                />
               ) : (
                 <Figure
                   figure={problem.figure}
@@ -1397,6 +2062,32 @@ export function PracticeWorkspace(props: Props) {
                   }
                 />
               ))}
+            {panels && (
+              <FigurePanelChoice
+                problemId={problem.id}
+                choice={panels}
+                value={outcome ? outcome.response : response}
+                onChange={setResponse}
+                undrawn={() => setUndrawnPanels(problem.id)}
+                locked={locked}
+                review={
+                  outcome && !outcome.skipped
+                    ? { correct: outcome.answer, chosen: outcome.response }
+                    : outcome
+                      ? { correct: outcome.answer, chosen: null }
+                      : null
+                }
+              />
+            )}
+            {marking && (
+              <UnitSquareMarkingInput
+                key={problem.id}
+                response={marking}
+                locked={locked}
+                resolved={!!outcome}
+                resetKey={markReset}
+              />
+            )}
             {parts && (
               <MultiPartChoiceInput
                 response={parts}
@@ -1419,7 +2110,104 @@ export function PracticeWorkspace(props: Props) {
               />
             )}
             {!sideBySide && work && responseEditor()}
+            {equalAddends && (
+              <EqualAddendsInput
+                key={problem.id}
+                response={equalAddends}
+                value={
+                  outcome
+                    ? outcome.skipped
+                      ? outcome.answer
+                      : outcome.response
+                    : response
+                }
+                onChange={setResponse}
+                locked={locked}
+                resolved={!!outcome}
+              />
+            )}
+            {counters && (
+              <CounterBuilderInput
+                key={problem.id}
+                response={counters}
+                value={
+                  outcome
+                    ? outcome.skipped
+                      ? outcome.answer
+                      : outcome.response
+                    : response
+                }
+                onChange={setResponse}
+                locked={locked}
+                resolved={!!outcome}
+                skipped={outcome?.skipped}
+              />
+            )}
+            {shapes && (
+              <ShapeComposerInput
+                key={`${problem.id}:${shapeStage}`}
+                response={shapes}
+                value={
+                  outcome
+                    ? outcome.skipped
+                      ? outcome.answer
+                      : outcome.response
+                    : response
+                }
+                onChange={setResponse}
+                locked={locked}
+                resolved={!!outcome}
+                stageIndex={Math.min(shapeStage, shapes.stages.length - 1)}
+                setStage={setShapeStage}
+                answer={outcome?.answer}
+                skipped={outcome?.skipped}
+              />
+            )}
+            {pegs && (
+              <PegBoardInput
+                key={problem.id}
+                response={pegs}
+                resetKey={pegReset}
+                value={
+                  outcome
+                    ? outcome.skipped
+                      ? outcome.answer
+                      : outcome.response
+                    : response
+                }
+                onChange={setResponse}
+                locked={locked}
+                resolved={!!outcome}
+              />
+            )}
             {!sideBySide && figures && responseEditor()}
+            {trend && (
+              <TrendLineFitInput
+                key={problem.id}
+                response={trend}
+                value={outcome ? outcome.response : response}
+                onChange={setResponse}
+                locked={locked}
+                answer={outcome?.answer}
+              />
+            )}
+            {lineBuild && (
+              <LinePlotBuildInput
+                key={problem.id}
+                response={lineBuild}
+                value={
+                  outcome
+                    ? outcome.skipped
+                      ? outcome.answer
+                      : outcome.response
+                    : response
+                }
+                onChange={setResponse}
+                locked={locked}
+                answer={outcome?.answer}
+                skipped={outcome?.skipped}
+              />
+            )}
             {plot && (
               <PointPlotInput
                 response={plot}
@@ -1435,15 +2223,19 @@ export function PracticeWorkspace(props: Props) {
             )}
           </div>
           <div className="feedback-spacer" ref={spacer} aria-hidden="true" />
-          {celebrate && (
-            <div className="practice-celebration" aria-hidden="true">
-              <span>✓</span>
-            </div>
-          )}
         </div>
         <div
           className={`answer-dock${sideBySide && (work || figures) ? " editor-dock" : ""}`}
           ref={dock}
+          // Where the answer moves behind the compact answer action. Browser
+          // checks read it rather than keep a copy of these rules.
+          data-answer-dialog={
+            letterScene
+              ? lettersInSheet
+                ? "all"
+                : undefined
+              : (sheetQuery ?? undefined)
+          }
         >
           {sideBySide && (work || figures) && (
             <section
@@ -1489,7 +2281,7 @@ export function PracticeWorkspace(props: Props) {
                 />
               </svg>
             )}
-            {editorInDock ? (
+            {scrollFeedback ? (
               <div
                 className="feedback-details"
                 tabIndex={0}
@@ -1497,49 +2289,66 @@ export function PracticeWorkspace(props: Props) {
               >
                 {feedbackDetails()}
               </div>
-            ) : (
+            ) : sideBySide ? (
               feedbackDetails()
+            ) : (
+              // Stacked, the result and its explanation read as one column
+              // that scrolls as a whole under the problem it keeps in view;
+              // the skill's progress, its connections, Next and the tools
+              // stay whole below it.
+              <>
+                <div className="feedback-body" data-feedback-body>
+                  {feedbackDetails(false)}
+                </div>
+                {progressInSheet && progressFeedback()}
+              </>
             )}
             {props.feedbackAside}
-            <div className="next-row">
-              {props.returnToMixed && (
+            {review ? (
+              <div className="next-row review-actions">{review.actions}</div>
+            ) : (
+              <div className="next-row">
+                {props.returnToMixed && (
+                  <button
+                    className="mixed-action"
+                    disabled={busy || pending}
+                    onClick={props.returnToMixed}
+                  >
+                    Mixed practice
+                  </button>
+                )}
                 <button
-                  className="mixed-action"
-                  disabled={busy || pending}
-                  onClick={props.returnToMixed}
+                  className="next-action"
+                  ref={continueButton}
+                  aria-busy={busy}
+                  onClick={() => {
+                    if (!busy) advance();
+                  }}
                 >
-                  Mixed practice
+                  Next <span aria-hidden="true">→</span>
                 </button>
-              )}
-              <button
-                className="next-action"
-                ref={continueButton}
-                aria-busy={busy}
-                onClick={() => {
-                  if (!busy) advance();
-                }}
-              >
-                Next <span aria-hidden="true">→</span>
-              </button>
-            </div>
+              </div>
+            )}
             {tools(true)}
           </div>
         )}
       </section>
-      {outcome && editorInDock && showWhy && (
-        <FocusDialog title="Explanation" close={() => setShowWhy(false)}>
-          {progressFeedback()}
-          <Glossary payload={outcome} texts={outcome.explanation}>
-            <ol className="feedback-steps" aria-label="Explanation">
-              {outcome.explanation.map((step, index) => (
-                <li key={index}>
-                  <MathText text={step} />
-                </li>
-              ))}
-            </ol>
-          </Glossary>
-        </FocusDialog>
-      )}
+      {outcome &&
+        (scrollFeedback || counterCompact || trendCompact || pegCompact) &&
+        showWhy && (
+          <FocusDialog title="Explanation" close={() => setShowWhy(false)}>
+            {progressFeedback()}
+            <Glossary payload={outcome} texts={outcome.explanation}>
+              <ol className="feedback-steps" aria-label="Explanation">
+                {outcome.explanation.map((step, index) => (
+                  <li key={index}>
+                    <MathText text={step} />
+                  </li>
+                ))}
+              </ol>
+            </Glossary>
+          </FocusDialog>
+        )}
       {outcome && props.error && (
         <div className="feedback-navigation-error" role="alert">
           <span>{props.error}</span>
@@ -1565,13 +2374,40 @@ export function PracticeWorkspace(props: Props) {
                 ? "choice-entry-dialog"
                 : ""
           }
-          title="Your answer"
+          // Figure letters: the task the action named ("Choose 2 prisms").
+          title={
+            letterScene ? <MathText text={compactAnswerLabel} /> : "Your answer"
+          }
           close={() => setEntering(false)}
         >
           {!(multiResponse && problem.figure) && answerContext()}
           <div className="answer-dock compact-entry">
             {answerControls(!!(multiResponse && problem.figure))}
           </div>
+        </FocusDialog>
+      )}
+      {explaining && explainSheet && outcome?.explain && props.explain && (
+        <FocusDialog
+          className="explain-dialog"
+          title="Explanation"
+          close={() => setExplaining(false)}
+        >
+          <explainSheet.ExplainSheet
+            questions={outcome.explain}
+            steps={outcome.explanation}
+            actions={props.explain}
+            exchanges={exchanges}
+            setExchanges={setExchanges}
+            lesson={() => {
+              setExplaining(false);
+              void openLesson(continueButton.current);
+            }}
+            next={() => {
+              if (busy) return;
+              setExplaining(false);
+              advance();
+            }}
+          />
         </FocusDialog>
       )}
       {reportOpen && reportSheet && outcome && props.reportProblem && (
@@ -1608,6 +2444,9 @@ export function PracticeWorkspace(props: Props) {
       {reportSheet && (
         <reportSheet.Toast
           tone="status"
+          // At the top on every width: on a phone the foot is the feedback
+          // sheet's Next, which a confirmation must never cover.
+          placement="top"
           message={reportToast}
           onDismiss={() => setReportToast("")}
         />
@@ -1659,7 +2498,11 @@ export function PracticeWorkspace(props: Props) {
           )}
           {panel === "lesson" && problemLessonView && (
             <>
-              <ProblemLesson lesson={problemLessonView} />
+              <ProblemLesson
+                lesson={problemLessonView}
+                onWatchFilm={() => setPanel(null)}
+                help={{ source: "practice", problemId: problem.id }}
+              />
               <button className="lesson-return" onClick={() => setPanel(null)}>
                 Back to the problem
               </button>

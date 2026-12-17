@@ -1,8 +1,11 @@
 /* The school and district layer. Hierarchy comes from type and space, not boxes:
    a sentence, two charts, a column of what needs doing, one table. Sizes and
    colors are tokens. */
+/* Every column here is minmax(0, 1fr): an implicit grid column is as wide as
+   its widest child's content, so one wide row would widen the page. */
 .overview {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   min-width: 0;
 }
@@ -22,21 +25,18 @@
   line-height: 1.24;
   text-wrap: pretty;
 }
-.ledeLast {
-  margin-top: var(--space-2);
-  color: var(--color-muted-text);
-  font-variant-numeric: var(--numeric);
-}
 /* On a phone: the sentence, seats, what needs doing, then the charts. Wide: the
    sentence beside the seats, the charts beside what needs doing. */
 .read {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   min-width: 0;
 }
 .mainColumn,
 .sideColumn {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   min-width: 0;
 }
@@ -44,25 +44,54 @@
   gap: var(--space-7);
 }
 @media (min-width: 1024px) {
+  /* Two columns of similar weight: the sentence beside the seats, the trend
+     beside what needs doing, where students stand beside the counts. A side
+     with nothing to say is left out and the chart takes the row. */
   .read {
-    grid-template-areas:
-      "lede seats"
-      "main side";
     grid-template-columns: minmax(0, 1fr) minmax(264px, 300px);
-    gap: var(--space-7);
+    column-gap: var(--space-7);
+    row-gap: var(--space-6);
   }
-  .read > .lede {
-    grid-area: lede;
+  .read > .lede,
+  .read > .trend,
+  .read > .standingSection {
+    grid-column: 1;
   }
-  .read > .seats {
-    grid-area: seats;
+  .read > .seats,
+  .read > .sideColumn,
+  .read > .standingFacts {
+    grid-column: 2;
   }
-  .read > .mainColumn {
-    grid-area: main;
+  .read > .trend:has(+ .standingSection) {
+    grid-column: 1 / -1;
   }
-  .read > .sideColumn {
-    grid-area: side;
+  /* The figures sit at the top of the standing row, beside its title,
+     never floating at the bottom with an empty column above them. */
+  .read > .standingFacts {
+    align-self: start;
+    margin-top: 0;
   }
+  .read > .standingFacts > dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-5);
+  }
+}
+.trendHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.trendHead .sectionTitle {
+  margin-bottom: 0;
+}
+.trendToggle {
+  flex: 0 0 auto;
+  width: 220px;
+  max-width: 100%;
 }
 .tableNote {
   margin-top: var(--space-3);
@@ -71,6 +100,14 @@
 }
 .sectionTitle {
   margin-bottom: var(--space-4);
+  text-wrap: balance;
+}
+/* A list's title with how its figures are made a tap away. */
+.usageHead {
+  margin-bottom: var(--space-2);
+}
+.usageTitle {
+  margin: 0;
   text-wrap: balance;
 }
 .sectionLead {
@@ -155,6 +192,39 @@
   border-radius: 50%;
   background: var(--color-border-strong);
 }
+/* Problems: what students did with help sits on top of what they did on
+   their own, in a paler tone of the same mark. */
+.barHelp {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--color-meter) 40%, var(--color-surface));
+}
+.bar[data-state="current"] .barHelp {
+  background: color-mix(in srgb, var(--color-meter) 22%, var(--color-surface));
+}
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+.legendKey {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--color-meter);
+}
+.legendKey + .legendKey,
+.legend > .legendKey:not(:first-child) {
+  margin-inline-start: var(--space-2);
+}
+.legendKey[data-series="help"] {
+  background: color-mix(in srgb, var(--color-meter) 40%, var(--color-surface));
+}
 .barLabel {
   position: absolute;
   bottom: calc(100% + var(--space-1));
@@ -185,8 +255,12 @@
   font-size: var(--text-table-small);
   font-variant-numeric: var(--numeric);
 }
+/* A table is never narrower than its content, so a 1 px one only holds with
+   a fixed layout; otherwise its hidden width ran past a phone's edge. */
 .hiddenTable {
   position: absolute;
+  inset-inline-start: 0;
+  table-layout: fixed;
   width: 1px;
   height: 1px;
   margin: -1px;
@@ -196,64 +270,16 @@
   white-space: nowrap;
   border: 0;
 }
-.standingFrame {
-  display: block;
-}
-.standing {
-  position: relative;
-  height: 216px;
-  padding-top: 24px;
-  box-shadow: inset 0 -1px 0 var(--color-border-strong);
-}
-.standing .columns {
-  top: 24px;
-}
-/* The middle two of fourteen columns: half a grade either side of their own. */
-.gradeBand {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(6 / 14 * 100%);
-  width: calc(2 / 14 * 100%);
-  background: var(--color-course-band);
-}
-.gradeBand span {
-  position: absolute;
-  top: 4px;
-  left: 50%;
-  color: var(--color-muted-text);
-  font-size: var(--text-table-small);
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-  transform: translateX(-50%);
-}
-.standingAxis {
-  position: relative;
-  height: 1.5em;
-  margin-top: var(--space-1);
-  color: var(--color-subtle-text);
-  font-size: var(--text-table-small);
-  font-variant-numeric: var(--numeric);
-}
-.standingAxis span {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-}
-.standingEnds {
-  display: flex;
-  justify-content: space-between;
-  color: var(--color-subtle-text);
-  font-size: var(--text-table-small);
-}
 .standingFacts {
-  margin-top: var(--space-5);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-4);
 }
-
 /* Seats and what needs attention, a quiet column beside the charts. */
 .seats {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   justify-items: start;
 }
@@ -300,10 +326,12 @@
 }
 .attention {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin-top: calc(-1 * var(--space-2));
 }
 .attention > li {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   justify-items: start;
   padding-block: var(--space-4);
@@ -338,8 +366,9 @@
   font-weight: 600;
   text-decoration: none;
 }
+/* The row's own hover tint marks it; the name never underlines. */
 .rowLink:hover {
-  text-decoration: underline;
+  text-decoration: none;
 }
 .rowLink:focus-visible {
   outline: 3px solid var(--color-focus-ring);
@@ -366,39 +395,21 @@
   border-radius: 999px;
   background: var(--color-meter);
 }
+/* On a phone: the count, the share a hairline under it, so the count
+   lines up with the figures beside it. */
+.activeCompact {
+  position: relative;
+  display: block;
+}
+.activeCompact .activeTrack {
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  left: 0;
+  width: auto;
+  height: 3px;
+}
 .activeWords {
-  font-variant-numeric: var(--numeric);
-}
-.usageCard {
-  display: grid;
-  gap: var(--space-1);
-  min-height: 44px;
-  padding-block: var(--space-3);
-  color: inherit;
-  text-decoration: none;
-}
-.usageCard:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: -1px;
-}
-.usageName {
-  display: grid;
-  gap: 1px;
-}
-.usageName strong {
-  font-weight: 600;
-}
-.usageName span {
-  color: var(--color-muted-text);
-  font-size: var(--text-table);
-}
-.usageFacts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-4);
-  color: var(--color-muted-text);
-  font-size: var(--text-table);
   font-variant-numeric: var(--numeric);
 }
 
@@ -406,70 +417,6 @@
 .wizard {
   display: grid;
   gap: var(--space-5);
-  max-width: 720px;
-}
-.steps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-1);
-}
-@media (min-width: 560px) {
-  .steps {
-    display: flex;
-    gap: var(--space-4);
-  }
-}
-.steps button {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  width: 100%;
-  min-height: 56px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-muted-text);
-  font: inherit;
-  font-size: var(--text-table);
-  font-weight: 500;
-  cursor: pointer;
-}
-@media (min-width: 560px) {
-  .steps button {
-    flex-direction: row;
-    gap: var(--space-2);
-    width: auto;
-    min-height: 44px;
-  }
-}
-.steps button:disabled {
-  color: var(--color-subtle-text);
-  cursor: default;
-}
-.steps button:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: 2px;
-}
-.steps button > span {
-  display: inline-grid;
-  width: 24px;
-  height: 24px;
-  place-items: center;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px var(--color-border-strong);
-  font-size: var(--text-table-small);
-  font-variant-numeric: var(--numeric);
-}
-.steps li[aria-current="step"] button {
-  color: var(--color-on-surface);
-  font-weight: 600;
-}
-.steps li[aria-current="step"] button > span,
-.steps li[data-done] button > span {
-  background: var(--color-primary);
-  box-shadow: none;
-  color: var(--color-on-primary);
 }
 .stepBody {
   display: grid;
@@ -715,11 +662,8 @@
   gap: var(--space-7);
   min-width: 0;
 }
-@media (min-width: 1024px) {
-  .privacy {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
+/* One focused column under Settings: the agreement, what AMP collects, then
+   export and deletion, read top to bottom. */
 .privacySection {
   display: grid;
   gap: var(--space-3);
@@ -757,7 +701,7 @@
   gap: var(--space-3);
   justify-items: stretch;
   width: 100%;
-  max-width: 420px;
+  max-width: var(--page-narrow);
 }
 .collected {
   display: grid;
@@ -855,11 +799,13 @@ button.danger:disabled {
 }
 
 /* Activity. */
+/* The filters span exactly the log they filter. */
 .filters {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
   align-items: start;
+  max-width: var(--page-standard);
   margin-bottom: var(--space-6);
 }
 .filters > .filterField:nth-child(-n + 2) {
@@ -961,7 +907,7 @@ button.danger:disabled {
   display: grid;
   gap: var(--space-6);
   justify-items: start;
-  max-width: 760px;
+  max-width: var(--page-standard);
 }
 .logDay {
   width: 100%;
@@ -998,4 +944,261 @@ button.danger:disabled {
   .seatFill {
     transition: none;
   }
+}
+
+/* Practice by week: classes (or schools) by week, cold to hot. */
+.practiceHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.practiceHead .sectionTitle {
+  margin-bottom: 0;
+}
+.heatMap {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.heatStrip,
+.heatTicks {
+  display: grid;
+  grid-template-columns: repeat(var(--heat-columns), minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+}
+.heatTicks {
+  color: var(--color-subtle-text);
+  font-size: var(--text-table-small);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.heatTicks span {
+  min-width: 0;
+  overflow: visible;
+}
+.heatTicks span:nth-last-child(-n + 2) {
+  justify-self: end;
+  width: max-content;
+}
+.heatMean {
+  font-variant-numeric: var(--numeric);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.heatCard {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+}
+.heatCardTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.practiceSkeleton {
+  border-radius: var(--radius-small);
+  background: var(--color-surface-sunken);
+}
+
+/* Does more practice go with more growth: two figures, side by side when
+   there is room. */
+.dose {
+  display: grid;
+  /* One shrinkable column: a chart measured at a wider width (a rotated
+     tablet, a narrowed window) never holds the page open sideways. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-7);
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .dose {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-7);
+  }
+}
+.doseFigure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-width: 0;
+  margin: 0;
+}
+.doseTitle {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.doseFrame {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.doseSvg {
+  display: block;
+  overflow: visible;
+}
+.doseNeeds {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: var(--space-5);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-small);
+  color: var(--color-muted-text);
+  text-align: center;
+  text-wrap: balance;
+}
+.doseAxes line {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+.doseAxes line[data-zero] {
+  stroke: var(--color-border-strong);
+}
+.doseAxes text {
+  fill: var(--color-subtle-text);
+  font-size: var(--text-table-small);
+  font-variant-numeric: var(--numeric);
+}
+.doseAxes .doseAxisLabel {
+  fill: var(--color-muted-text);
+}
+.doseBand {
+  fill: color-mix(in srgb, var(--color-on-surface) 12%, transparent);
+}
+.doseLine {
+  stroke: var(--color-on-surface);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.doseDot {
+  stroke: var(--color-surface);
+  stroke-width: 1.5;
+}
+.doseDot:hover,
+.doseQuarterDot:hover {
+  stroke: var(--color-on-surface);
+}
+.doseQuarter {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.doseQuarterDot {
+  stroke: var(--color-surface);
+  stroke-width: 1.5;
+}
+.doseQuarterLabel {
+  font-size: var(--text-table-small);
+  font-weight: 600;
+  fill: var(--color-on-surface);
+}
+[data-quarter="1"] > .doseQuarter {
+  stroke: var(--color-dose-1);
+}
+[data-quarter="2"] > .doseQuarter {
+  stroke: var(--color-dose-2);
+}
+[data-quarter="3"] > .doseQuarter {
+  stroke: var(--color-dose-3);
+}
+[data-quarter="4"] > .doseQuarter {
+  stroke: var(--color-dose-4);
+}
+[data-quarter="1"] > .doseQuarterDot,
+.doseSwatch[data-quarter="1"] {
+  fill: var(--color-dose-1);
+  background: var(--color-dose-1);
+}
+[data-quarter="2"] > .doseQuarterDot,
+.doseSwatch[data-quarter="2"] {
+  fill: var(--color-dose-2);
+  background: var(--color-dose-2);
+}
+[data-quarter="3"] > .doseQuarterDot,
+.doseSwatch[data-quarter="3"] {
+  fill: var(--color-dose-3);
+  background: var(--color-dose-3);
+}
+[data-quarter="4"] > .doseQuarterDot,
+.doseSwatch[data-quarter="4"] {
+  fill: var(--color-dose-4);
+  background: var(--color-dose-4);
+}
+.doseCaption {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+.doseFinding {
+  max-width: 60ch;
+  font-variant-numeric: var(--numeric);
+  text-wrap: pretty;
+}
+/* The numbers behind a figure, in its Details (ui/InfoPopover). */
+.doseDetail {
+  margin: 0;
+}
+.doseStats {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-3);
+  border-block: 1px solid var(--color-border);
+}
+.doseNote {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-table-small);
+}
+.doseDetailKey {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 0 var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  list-style: none;
+}
+.doseDetailKey b {
+  font-weight: 600;
+}
+.doseKey {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-muted-text);
+  font-size: var(--text-table-small);
+  font-variant-numeric: var(--numeric);
+}
+.doseKey b {
+  color: var(--color-on-surface);
+  font-weight: 600;
+}
+.doseSwatch {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-inline-end: var(--space-1);
+  border-radius: 2px;
+  vertical-align: middle;
+}
+.practiceFailed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-muted-text);
+}
+/* Practice by week sits inside Weekly practice, under its trend: one
+   Minutes/Problems toggle governs both. */
+.practiceMapBlock {
+  margin-top: var(--space-6);
+}
+.practiceMapBlock > h3 {
+  margin-bottom: var(--space-3);
 }

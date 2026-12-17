@@ -5,13 +5,36 @@ import { Pool } from "pg";
 import { migrate } from "../scripts/migrate.js";
 import { PostgresRepository } from "../src/server/repository.js";
 import { buildApp } from "../src/server/app.js";
-import { generateProblem } from "../src/math/engine.js";
 import { purgeExpiredTrials } from "../src/server/trials.js";
 
 /** The free assessment's workbooks on PostgreSQL, with hosted access rules
  * (not development): a trial makes only what it has earned, reaches only its
  * own learner, never enters results, and after adoption the learner follows
- * the license rules. Expired trials take their workbooks with them. */
+ * the separate workbook allowance. Expired trials take their workbooks with them. */
+/** The trial's adoption, now only the server's own move (no route). */
+async function adoptTrial(
+  repository: {
+    adoptTrial(account: string, token: string, name: string): Promise<unknown>;
+  },
+  account: string,
+  token: string,
+  name: string,
+) {
+  try {
+    const learner = await repository.adoptTrial(account, token, name);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return { statusCode: 200, body: "", json: () => learner as any };
+  } catch (error) {
+    const failure = error as { statusCode?: number; message: string };
+    if (!failure.statusCode) throw error;
+    return {
+      statusCode: failure.statusCode,
+      body: failure.message,
+      json: () => ({ error: failure.message }),
+    };
+  }
+}
+
 test(
   "a free assessment offers an immediate workbook then earns more, for its own learner only",
   { skip: !process.env.AMP_TEST_DATABASE_URL },
@@ -26,7 +49,7 @@ test(
     });
     const rendered: string[] = [];
     // Hosted rules: a signed-in owner plus the trial token; parents need
-    // consent and, for workbooks, an active license.
+    // consent and an available workbook allowance or active license.
     const app = buildApp({
       repository,
       development: false,
@@ -57,17 +80,10 @@ test(
         [parent],
       );
       const start = async (owner: string) => {
-        const created = await app.inject({
-          method: "POST",
-          url: "/api/v1/trials",
-          headers: { "x-test-account": owner },
-          payload: { birthYear: 2016 },
-        });
-        assert.equal(created.statusCode, 201, created.body);
-        const { token, learnerId } = created.json();
+        const { token, learnerId } = await repository.createTrial(2016, owner);
         return {
-          learnerId: learnerId as string,
-          token: token as string,
+          learnerId,
+          token,
           headers: { authorization: `Trial ${token}`, "x-test-account": owner },
         };
       };
@@ -92,8 +108,12 @@ test(
             payload: {
               problemId: problem.id,
               requestId: randomUUID(),
-              response: generateProblem(problem.templateId, problem.seed)
-                .answer,
+              // Any valid response counts as an answer; correctness is not
+              // what this test is about (as in trial-exhaustion).
+              response:
+                problem.response?.kind === "choice"
+                  ? problem.response.options[0].id
+                  : "1",
             },
           });
           assert.equal(attempt.statusCode, 200, attempt.body);
@@ -270,14 +290,9 @@ test(
       assert.equal(done.nextAt, null);
       const madeIds = done.items.map((w: { id: string }) => w.id).sort();
 
-      // Adopted: the trial token ends, and the learner follows the license
-      // rules: no workbooks without a license, every one (and more) with it.
-      const adopted = await app.inject({
-        method: "POST",
-        url: "/api/v1/trials/adopt",
-        headers: { "x-test-account": parent },
-        payload: { token: trial.token, name: "Ada" },
-      });
+      // Adoption keeps the five issued workbooks readable. A sixth requires
+      // access because the separate free workbook allowance is spent.
+      const adopted = await adoptTrial(repository, parent, trial.token, "Ada");
       assert.equal(adopted.statusCode, 200, adopted.body);
       assert.equal(adopted.json().id, trial.learnerId);
       assert.equal((await make()).statusCode, 401, "the trial token ended");
@@ -287,11 +302,11 @@ test(
         url: `${base}/workbooks`,
         headers: asParent,
       });
-      assert.equal(unlicensed.statusCode, 403);
+      assert.equal(unlicensed.statusCode, 200);
       assert.equal(
         (await make({}, asParent)).statusCode,
-        403,
-        "no free workbooks after adoption without a license",
+        402,
+        "no sixth free workbook after adoption without a license",
       );
       await repository.pool.query(
         "INSERT INTO amp_grants(id,learner_id,channel,external_order_id,status,starts_at,ends_at) VALUES($1,$2,'pilot',$1,'active',now()-interval '1 hour',now()+interval '1 month')",

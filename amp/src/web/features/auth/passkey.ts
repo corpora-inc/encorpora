@@ -1,3 +1,5 @@
+import { jsonOrNull } from "../../lib/report-error";
+import { requestFetch } from "../../lib/request-transport";
 import { errorDetails } from "../../../analytics/error-details";
 import type { FunnelProps } from "../../../analytics/events";
 import {
@@ -37,14 +39,14 @@ export type PasskeySignUpResult =
     };
 
 async function post(path: string, body: unknown) {
-  const response = await fetch(`/api/auth${path}`, {
+  const response = await requestFetch(`/api/auth${path}`, {
     method: "POST",
     credentials: "same-origin",
     signal: AbortSignal.timeout(15000),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  const data = (await response.json().catch(() => null)) as {
+  const data = (await jsonOrNull(response)) as {
     code?: string;
     message?: string;
   } | null;

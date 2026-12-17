@@ -5,103 +5,7 @@
   gap: var(--space-7);
 }
 
-/* Today */
-.greeting p {
-  margin-top: var(--space-1);
-  color: var(--color-muted-text);
-}
-.todos {
-  container-type: inline-size;
-  display: grid;
-  margin-top: calc(-1 * var(--space-4));
-}
-.todo {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  column-gap: var(--space-2);
-  padding-block: var(--space-5);
-}
-.todo + .todo {
-  box-shadow: inset 0 1px 0 var(--color-border);
-}
-.todo[data-plain] {
-  grid-template-columns: minmax(0, 1fr);
-}
-.todo[data-plain] .todoActions {
-  grid-column: 1;
-}
-.moreFaces {
-  align-self: center;
-  margin-inline-start: var(--space-2);
-  color: var(--color-muted-text);
-  font-size: var(--text-table-small);
-  font-variant-numeric: var(--numeric);
-}
-.todoCheck {
-  margin-top: -9px;
-  margin-inline-start: -10px;
-}
-.todoTitle {
-  font-size: var(--text-heading-2);
-  text-wrap: balance;
-  transition: color var(--motion-fast);
-}
-.todo[data-done] .todoTitle {
-  color: var(--color-subtle-text);
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
-}
-.todoDetail {
-  max-width: 60ch;
-  margin-top: var(--space-1);
-  color: var(--color-muted-text);
-  line-height: 1.45;
-  text-wrap: pretty;
-}
-.todoPeople {
-  display: flex;
-  margin-top: var(--space-3);
-}
-.todoActions {
-  grid-column: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-}
-.todoActions > * {
-  white-space: nowrap;
-}
-@container (min-width: 760px) {
-  .todo {
-    grid-template-columns: 44px minmax(0, 1fr) auto;
-    column-gap: var(--space-2);
-  }
-  .todo[data-plain] {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .todo[data-plain] .todoActions {
-    grid-column: 2;
-  }
-  .todoActions {
-    grid-column: 3;
-    flex-wrap: nowrap;
-    justify-content: flex-end;
-    margin: 0 0 0 var(--space-5);
-    align-self: start;
-  }
-}
-.week {
-  display: grid;
-  gap: var(--space-3);
-}
-.weekTitle {
-  color: var(--color-muted-text);
-  font-family: inherit;
-  font-size: var(--text-table);
-  font-weight: 600;
-  letter-spacing: 0;
-}
+/* The class map's head, on its own tab. */
 .mapHead {
   display: flex;
   flex-wrap: wrap;
@@ -186,9 +90,9 @@
 button.student:hover:not(:disabled) {
   filter: none;
 }
-.student:hover span:last-child {
-  text-decoration: underline;
-  text-underline-offset: 0.16em;
+/* A name that opens a student shows it with a quiet tint, never an underline. */
+.student:is(a, button):hover:not(:disabled) {
+  background: var(--color-surface-hover);
 }
 .student:focus-visible {
   outline: 3px solid var(--color-focus-ring);
@@ -204,14 +108,7 @@ span.student[data-teacher] {
   min-width: 0;
   line-height: 1.15;
 }
-/* Only a link underlines, and only the name. */
-.student[data-teacher]:hover span:last-child {
-  text-decoration: none;
-}
-a.student[data-teacher]:hover .teacherLine > span:first-child {
-  text-decoration: underline;
-  text-underline-offset: 0.16em;
-}
+
 .teacherRole {
   color: var(--color-muted-text);
   font-size: var(--text-table-small);
@@ -236,8 +133,134 @@ a.student[data-teacher]:hover .teacherLine > span:first-child {
   box-shadow: var(--shadow-overlay);
   font-size: var(--text-table-small);
   line-height: 1.35;
-  transform: translate(-50%, calc(-100% - 2px));
+  font-variant-numeric: var(--numeric);
+  white-space: pre-line;
   pointer-events: none;
+}
+/* A tip as a card (TipCard): the menus' cream, border and shadow, a fixed
+   width so it never resizes as it moves from cell to cell. */
+.tipCard {
+  position: fixed;
+  z-index: 50;
+  display: grid;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: min(240px, calc(100vw - 16px));
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-menu);
+  color: var(--color-on-menu);
+  box-shadow: 0 8px 30px var(--color-shadow);
+  font-size: var(--text-table-small);
+  line-height: 1.3;
+  font-variant-numeric: var(--numeric);
+  pointer-events: none;
+}
+.tipTitle {
+  font-weight: 700;
+}
+.tipFigure {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+.tipFigure b {
+  font-size: 1.75rem;
+  line-height: 1;
+  font-weight: 700;
+}
+.tipFigure span,
+.tipNote {
+  color: var(--color-muted-text);
+}
+.tipStats {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-block: 1px solid var(--color-border);
+}
+/* The card's last part: no rule left under it. */
+.tipStats:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.tipStats > span {
+  display: grid;
+  gap: 2px;
+}
+.tipStats > span > span {
+  color: var(--color-muted-text);
+}
+.tipStats b {
+  font-weight: 700;
+}
+/* A point value with its interval a tap away (FigureTip): the figure as it
+   reads, a dotted underline saying there is more, and a 44 px hit area that
+   never moves the line. */
+.figureTip {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: var(--numeric);
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--color-subtle-text);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  cursor: help;
+  -webkit-tap-highlight-color: transparent;
+}
+/* At least 44 px each way around the figure, however small it is set. */
+.figureTip::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2)) min(-8px, calc((100% - 44px) / 2));
+}
+button.figureTip:hover:not(:disabled),
+button.figureTip:active:not(:disabled) {
+  background: transparent;
+  color: inherit;
+  filter: none;
+  transform: none;
+}
+@media (hover: hover) {
+  .figureTip:hover {
+    text-decoration-color: currentColor;
+  }
+}
+.figureTip:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.tipShare {
+  display: grid;
+  gap: var(--space-1);
+}
+.tipBar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-surface-sunken);
+  overflow: hidden;
+}
+.tipBar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
 }
 
 /* The gradebook */
@@ -258,9 +281,11 @@ a.student[data-teacher]:hover .teacherLine > span:first-child {
 .gradeControls {
   display: flex;
   flex: 1 1 auto;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-3);
+  min-width: 0;
 }
 .term {
   flex: 0 1 260px;
@@ -322,32 +347,7 @@ a.student[data-teacher]:hover .teacherLine > span:first-child {
   display: block;
   max-width: 72px;
 }
-input.finalInput {
-  display: block;
-  width: 100%;
-  max-width: 72px;
-  height: 44px;
-  min-height: 44px;
-  margin: 0;
-  padding: 0 var(--space-2);
-  border: 0;
-  border-bottom: 1px solid var(--color-answer-border);
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-on-surface);
-  font-size: var(--text-dense);
-  font-variant-numeric: var(--numeric);
-  font-weight: 650;
-  text-align: center;
-}
-input.finalInput:hover {
-  border-bottom-color: var(--color-primary);
-}
-input.finalInput:focus-visible {
-  border-radius: var(--radius-small);
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: 1px;
-}
+/* The field itself is ui/CellField; this class only places it. */
 .finalFrozen {
   font-weight: 650;
 }
@@ -376,7 +376,6 @@ input.finalInput:focus-visible {
 }
 .gradeCardTop .finalInput {
   width: 64px;
-  color: var(--color-on-surface-raised);
 }
 .gradeCardSuggested {
   font-size: var(--text-dense);
@@ -460,6 +459,34 @@ input.finalInput:focus-visible {
   align-items: baseline;
   gap: var(--space-2);
 }
+/* Rows whose names open a skill are 44 px each, touching, never overlapping:
+   the date and the dot sit on the link's middle. */
+.objectives:has(.objectiveLink) {
+  gap: 0;
+}
+.objectives li:has(.objectiveLink) {
+  align-items: center;
+}
+/* A skill opens over the record: the name is the link, with the row's
+   quiet hover tint and a 44 px target, never an underline. */
+.objectiveLink {
+  display: flex;
+  align-items: center;
+  /* A full 44 px row of its own: neighbours never share a target. */
+  min-height: 44px;
+  padding-inline: var(--space-1);
+  margin-inline: calc(var(--space-1) * -1);
+  border-radius: var(--radius-small);
+  color: inherit;
+  text-decoration: none;
+}
+.objectiveLink:hover {
+  background: var(--color-surface-hover);
+}
+.objectiveLink:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: -3px;
+}
 .when {
   color: var(--color-subtle-text);
   font-size: var(--text-table-small);
@@ -473,20 +500,109 @@ input.finalInput:focus-visible {
   border-radius: 50%;
   background: var(--strand);
 }
-.problems li {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: var(--space-2);
-  padding-block: var(--space-1);
+/* One answer a row: when, then the skill, the prompt on one line and the
+   answer, then how it went. A row that opens a replay is a link with a
+   44 px target and the chevron that says so. */
+.problems {
+  gap: 0;
 }
-.problem {
+.problems li + li {
+  border-top: 1px solid var(--color-border);
+}
+/* The date column's room after it is its own token, so the date never
+   crowds the skill beside it. */
+.workRow {
   display: grid;
-  gap: 2px;
+  grid-template-columns:
+    calc(var(--record-date-width) + var(--record-date-gap) - var(--space-2))
+    minmax(0, 1fr) auto;
+  grid-template-areas:
+    "when skill result"
+    "when prompt prompt"
+    "when answer answer";
+  align-items: baseline;
+  column-gap: var(--space-2);
+  row-gap: 1px;
+  min-height: var(--target-size);
+  padding-block: var(--space-2);
+  color: inherit;
+  text-decoration: none;
+}
+a.workRow {
+  grid-template-columns:
+    calc(var(--record-date-width) + var(--record-date-gap) - var(--space-2))
+    minmax(0, 1fr) auto 16px;
+  grid-template-areas:
+    "when skill result chevron"
+    "when prompt prompt chevron"
+    "when answer answer chevron";
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-small);
+}
+a.workRow:hover {
+  background: var(--color-surface-hover);
+}
+a.workRow:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: -3px;
+}
+.problems .when {
+  grid-area: when;
+  display: grid;
+  align-self: start;
+  line-height: 1.35;
+}
+.workSkill {
+  grid-area: skill;
+  min-width: 0;
+  font-size: var(--text-table-small);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.prompt,
+.answered,
+.promptMissing {
+  min-width: 0;
+  font-size: var(--text-table-small);
+  line-height: 1.35;
+}
+/* A problem's words wrap, whole: a row is as tall as its prompt, and
+   nothing reads "…". */
+.prompt,
+.promptMissing {
+  overflow-wrap: break-word;
+}
+/* The answer wraps whole, like the prompt: nothing is cut off. */
+.answered {
+  overflow-wrap: anywhere;
+}
+.prompt,
+.promptMissing {
+  grid-area: prompt;
+}
+.promptMissing {
+  color: var(--color-subtle-text);
+  font-style: italic;
 }
 .answered {
+  grid-area: answer;
   color: var(--color-muted-text);
-  font-size: var(--text-table-small);
+}
+.workResult {
+  grid-area: result;
+  align-self: start;
+}
+.workChevron {
+  grid-area: chevron;
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--color-subtle-text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* The quiet check beside a saved grade: it overlays the cell and moves nothing. */
@@ -510,7 +626,7 @@ input.finalInput:focus-visible {
   opacity: 1;
 }
 .finalCell[data-state="failed"] input.finalInput {
-  border-bottom-color: var(--color-danger-accent);
+  border-color: var(--color-danger-accent);
 }
 .liveRegion {
   position: absolute;
@@ -555,7 +671,28 @@ input.finalInput:focus-visible {
   font-size: var(--text-table);
 }
 .gradeEmpty {
-  margin-top: var(--space-6);
+  margin-top: var(--space-5);
+}
+/* The empty gradebook's one made-up line. */
+.exampleGrade {
+  display: grid;
+  gap: var(--space-3);
+  font-size: var(--text-table);
+}
+.exampleGradeTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.exampleName {
+  font-weight: 600;
+}
+.exampleTime {
+  display: grid;
+  gap: var(--space-3);
+  font-size: var(--text-table);
 }
 .dialog {
   display: grid;
@@ -579,6 +716,12 @@ input.finalInput:focus-visible {
   gap: var(--space-3);
   justify-items: start;
   width: 100%;
+}
+/* The waiting gradebook's actions: Start class, and the class's LMS. */
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 .exportHint {
   max-width: 60ch;
@@ -612,6 +755,17 @@ label.columnPick {
   gap: var(--space-4) var(--space-5);
   margin-block: var(--space-5) var(--space-4);
 }
+/* Three figures to a row on a phone; a label may wrap between words. */
+@media (max-width: 640px) {
+  .timeFacts > dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  .timeFacts dt {
+    white-space: normal;
+  }
+}
 .heatStrip,
 .heatTicks {
   display: grid;
@@ -619,7 +773,7 @@ label.columnPick {
   gap: 2px;
   /* A short period stays a strip of small marks, never a row of blocks. */
   width: 100%;
-  max-width: calc(var(--heat-columns) * 44px);
+  max-width: calc(var(--heat-columns) * 72px);
 }
 .heatTicks {
   color: var(--color-subtle-text);
@@ -631,74 +785,18 @@ label.columnPick {
   overflow: visible;
   min-width: 0;
 }
-.heatCell[data-monday],
+/* Keep a date near the end of the strip inside its table column. */
+.heatTicks span:nth-last-child(-n + 3) {
+  justify-self: end;
+  width: max-content;
+}
 .heatTicks [data-monday] {
   margin-inline-start: 3px;
-}
-.heatCell {
-  display: block;
-  min-width: 0;
-  height: 22px;
-  border-radius: 3px;
-  background: var(--color-surface-sunken);
-}
-.heatCell[data-bin="1"] {
-  background: color-mix(
-    in srgb,
-    var(--color-primary) 16%,
-    var(--color-surface)
-  );
-}
-.heatCell[data-bin="2"] {
-  background: color-mix(
-    in srgb,
-    var(--color-primary) 32%,
-    var(--color-surface)
-  );
-}
-.heatCell[data-bin="3"] {
-  background: color-mix(
-    in srgb,
-    var(--color-primary) 50%,
-    var(--color-surface)
-  );
-}
-.heatCell[data-bin="4"] {
-  background: color-mix(
-    in srgb,
-    var(--color-primary) 72%,
-    var(--color-surface)
-  );
-}
-.heatCell[data-bin="5"] {
-  background: var(--color-primary);
 }
 .heatTotal {
   font-variant-numeric: var(--numeric);
   font-weight: 600;
   white-space: nowrap;
-}
-.heatLegend {
-  display: grid;
-  gap: var(--space-1);
-  color: var(--color-muted-text);
-  font-size: var(--text-table-small);
-}
-.heatLegendScale {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  font-variant-numeric: var(--numeric);
-}
-.heatLegendScale span:first-child {
-  margin-inline-end: var(--space-1);
-}
-.heatLegendScale span:last-child {
-  margin-inline-start: var(--space-1);
-}
-.heatLegendScale .heatCell {
-  width: 18px;
-  height: 12px;
 }
 .heatCard {
   display: grid;
@@ -805,6 +903,12 @@ label.columnPick {
   margin-top: var(--space-1);
   color: var(--color-muted-text);
 }
+/* A record's actions wrap as whole buttons, never touching. */
+.recordAction {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
 .recordColumns {
   display: grid;
   gap: var(--space-7) var(--space-7);
@@ -815,6 +919,17 @@ label.columnPick {
   .recordColumns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+/* A student's record in the class map's sheet: actions, then sections. */
+.sheetRecord {
+  display: grid;
+  gap: var(--space-5);
+  padding-top: var(--space-2);
+}
+/* One column, for a sheet. */
+.recordSingle {
+  display: grid;
+  gap: var(--space-6);
 }
 .recordSection {
   display: grid;
@@ -927,11 +1042,82 @@ label.columnPick {
     break-inside: avoid;
   }
 }
-
-/* The evidence sheet's avatar, before the evidence arrives. */
-.leadWait {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
+.timeScale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin-bottom: var(--space-4);
+}
+.measure {
+  flex: 0 0 auto;
+  width: 220px;
+  max-width: 100%;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Someone's time from another group didn't load: said in place, with the
+   way to try again; the totals above leave them out and say so. */
+.timeMissing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-height: 56px;
+  margin-block: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-sunken);
+  color: var(--color-on-surface-sunken);
+  font-size: var(--text-table);
+}
+.timeMissing p {
+  margin: 0;
+}
+.timeMissing > button {
+  min-height: 44px;
+}
+.groupName {
+  display: block;
+  color: var(--color-subtle-text);
+  font-size: var(--text-table-small);
+}
+/* A term longer than Time reads at once: said beside its dates. */
+.gradeTitle p.timeLimit {
+  color: var(--color-subtle-text);
+  font-size: var(--text-table-small);
+}
+/* A level not measured yet: its row and axis, then one line. */
+.levelsNotYet {
+  display: grid;
+  gap: var(--space-3);
+}
+.levelsNotYet > p {
+  margin: 0;
+}
+/* The line under a held level: before and after the first answer in one
+   cell, the one shown on top. */
+.levelsLines {
+  display: grid;
+}
+.levelsLines > p {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+.levelsLines > p[data-hidden] {
+  visibility: hidden;
+}
+/* No work yet: the line holds the room one answer's row takes, so the first
+   answer fills it and moves nothing below (CP-5 r2 #2). */
+.workEmpty {
+  min-height: 4.75rem;
+  margin: 0;
 }

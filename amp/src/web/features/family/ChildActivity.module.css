@@ -1,0 +1,66 @@
+.activity {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+.activity p,
+.head h2,
+.figure {
+  margin: 0;
+}
+/* Scrolled to by its address (#child-time, a one-child family's "See the
+   time report"): the page's own space under the bar. */
+.head h2 {
+  scroll-margin-top: var(--page-top);
+}
+.head > :last-child {
+  min-width: 160px;
+}
+.chart {
+  display: flex;
+  gap: var(--space-2);
+  height: 80px;
+  border-bottom: 1px solid var(--color-border);
+}
+.column {
+  flex: 1;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  min-width: 0;
+}
+.column:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.bar {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: var(--color-primary);
+}
+.figure figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  font-size: var(--text-table-small);
+  color: var(--color-muted-text);
+}
+/* The chart's block: the columns and their caption. A wait or a failure
+ * holds the same height, so nothing below moves when the days arrive. */
+.figure,
+.reserve {
+  height: 112px;
+  box-sizing: border-box;
+}
+.reserve {
+  margin: 0;
+  border-radius: var(--radius-small);
+}

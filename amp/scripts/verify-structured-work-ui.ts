@@ -17,6 +17,14 @@ import { buildApp } from "../src/server/app";
 import { developmentAuth } from "../src/server/auth";
 import { PostgresRepository } from "../src/server/repository";
 import { registerFamilyRoutes } from "../src/family/routes";
+import { registerUnavailableBilling } from "../src/billing/stripe/routes";
+import { registerSchoolRoutes } from "../src/schools/routes";
+import { registerConsentRoutes } from "../src/parent-consent/routes";
+import { ConsentRepository } from "../src/parent-consent/repository";
+import { ConsentSecrets } from "../src/parent-consent/crypto";
+import { installConsentPolicy } from "../src/parent-consent/policy";
+import { consentFixture } from "../tests/parent-consent.fixture";
+import { randomBytes } from "node:crypto";
 import type { GeneratedProblem } from "../src/math/engine";
 import {
   normalizeStructuredWork,
@@ -27,7 +35,8 @@ import { twoColumnProofCases } from "../src/math/two-column-proof-practice";
 import { showWorkCases } from "../src/math/show-work-word-problem-practice";
 import { migrate } from "./migrate";
 import { assertTestDatabaseTarget } from "./test-database-preflight";
-import { choose } from "./ui-controls";
+import { assertLookOnScreen, lookThemes, wearLook } from "./lib/fixture-look";
+import { practiceHere } from "./ui-controls";
 import { startTopic } from "./ui-practice";
 import {
   assertPhoneLandscapeSmoke,
@@ -42,7 +51,9 @@ const shots =
   process.env.AMP_EVIDENCE_DIR ??
   new URL("../artifacts/structured-work-ui/", import.meta.url).pathname;
 await mkdir(shots, { recursive: true });
-const origin = "http://127.0.0.1:4490";
+// Its ports and Vite cache may be moved (a worktree's own range).
+const WEB_PORT = Number(process.env.AMP_UI_WEB_PORT ?? 4490);
+const origin = `http://127.0.0.1:${WEB_PORT}`;
 await migrate(database);
 const repository = new PostgresRepository(database, {
   development: true,
@@ -63,14 +74,37 @@ await registerFamilyRoutes(app, {
   authenticate: developmentAuth(),
   development: true,
 });
-await app.listen({ host: "127.0.0.1", port: 4491 });
+// The family's screens read its place's school year from the school routes,
+// as the app's own server serves them (src/server/main.ts).
+await registerSchoolRoutes(app, {
+  pool: repository.pool,
+  authenticate: developmentAuth(),
+});
+// The parent's menu loads its screens ahead, privacy's consent among them,
+// as the app's own server serves it.
+await installConsentPolicy(repository.pool, consentFixture);
+await registerConsentRoutes(app, {
+  authenticate: developmentAuth(),
+  repository: new ConsentRepository(
+    repository.pool,
+    consentFixture,
+    new ConsentSecrets(randomBytes(32)),
+    true,
+  ),
+});
+// A learner's ask (features/ask) reads the plans, past 25 free problems;
+// with no merchant configured the app's own server answers that billing is
+// unavailable (src/server/main.ts).
+await registerUnavailableBilling(app, developmentAuth());
+await app.listen({ host: "127.0.0.1", port: WEB_PORT + 1 });
 const vite = await createServer({
+  cacheDir: process.env.AMP_VITE_CACHE_DIR,
   configFile: new URL("../vite.config.ts", import.meta.url).pathname,
   server: {
     host: "127.0.0.1",
-    port: 4490,
+    port: WEB_PORT,
     strictPort: true,
-    proxy: { "/api": { target: "http://127.0.0.1:4491" } },
+    proxy: { "/api": { target: `http://127.0.0.1:${WEB_PORT + 1}` } },
   },
 });
 await vite.listen();
@@ -366,7 +400,9 @@ try {
   // AMP_SW_ONLY (family ids) and AMP_SW_WIDTHS narrow a local rerun.
   const only = process.env.AMP_SW_ONLY?.split(",");
   const widths = process.env.AMP_SW_WIDTHS?.split(",").map(Number);
-  for (const theme of ["light", "dark"] as const)
+  // Colorful, then Calm in light and dark (scripts/lib/fixture-look.ts);
+  // `theme` names the pass in tags.
+  for (const { look, theme: scheme, name: theme } of lookThemes())
     for (const [width, height] of (
       [
         [320, 568],
@@ -377,9 +413,10 @@ try {
       ] as const
     ).filter(([w]) => !widths || widths.includes(w))) {
       const touch = width <= 1024;
+      await wearLook(repository, "development-household", learner.id, look);
       const context = await browser.newContext({
         viewport: { width, height },
-        colorScheme: theme,
+        colorScheme: scheme,
         hasTouch: touch,
         isMobile: width <= 390,
         reducedMotion: width === 768 ? "reduce" : "no-preference",
@@ -398,6 +435,8 @@ try {
           errors.push(`console: ${message.text()}`);
       });
       page.on("response", (reply) => {
+        if (reply.status() === 404 && reply.url().includes("/api/"))
+          console.warn(`404 ${new URL(reply.url()).pathname}`);
         if (reply.url().endsWith("/attempts") && reply.status() !== 200)
           errors.push(`attempt ${reply.status()}`);
         if (
@@ -406,11 +445,9 @@ try {
         )
           console.log("404", reply.url());
       });
-      await page.goto(origin);
-      await choose(
-        page.getByRole("button", { name: "Learner", exact: true }),
-        learner.id,
-      );
+      await page.goto(`${origin}/overview`);
+      await practiceHere(page, learner.id);
+      await assertLookOnScreen(page, look, theme);
       for (const run of runs.filter((x) => !only || only.includes(x.family))) {
         const tag = `${engine === "webkit" ? "webkit-" : ""}${run.family}-${width}-${theme}`;
         const problem = run.problem(`${theme}:${width}`);
@@ -626,19 +663,25 @@ try {
                     `${tag}: entry hidden by keypad`,
                   );
                 }
-                // The typeset preview shows the entry.
+                // An expression shows its typeset preview; a number is its
+                // own preview and is never echoed below the field.
                 const note = rowAt(page, i)
-                  .locator(".work-note")
+                  .locator(`.work-entry[data-kind="${f.kind}"] .work-note`)
                   .nth(fieldIndex);
-                assert.ok(
+                assert.equal(
                   (await note.locator(".katex").count()) > 0,
+                  f.kind !== "number",
                   `${tag}: preview of ${v}`,
                 );
               }
             }
             // Close the keypad between rows on touch, as a learner taps Done.
-            if (touch && (await page.locator(".work-keypad").count()))
-              await page.locator('.work-keypad [data-key="done"]').tap();
+            for (
+              let n = 0;
+              n < 24 && touch && (await page.locator(".work-keypad").count());
+              n++
+            )
+              await page.locator('.work-keypad [data-key="next"]').tap();
           }
           // Removing and re-adding the last step of an open list.
           if (r.open && plan.length > 1 && width === 1280) {
@@ -663,8 +706,12 @@ try {
             );
           }
         }
-        if (touch && (await page.locator(".work-keypad").count()))
-          await page.locator('.work-keypad [data-key="done"]').tap();
+        for (
+          let n = 0;
+          n < 24 && touch && (await page.locator(".work-keypad").count());
+          n++
+        )
+          await page.locator('.work-keypad [data-key="next"]').tap();
         await page.locator(".work-keypad").waitFor({ state: "detached" });
         assert.ok(
           await check.isEnabled(),
@@ -883,11 +930,8 @@ try {
   });
   const page = await context.newPage();
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto(origin);
-  await choose(
-    page.getByRole("button", { name: "Learner", exact: true }),
-    learner.id,
-  );
+  await page.goto(`${origin}/overview`);
+  await practiceHere(page, learner.id);
   await startTopic(page, "two-column-congruence-proof");
   await page.locator(".work").waitFor();
   await page.getByRole("button", { name: "Lesson", exact: true }).click();

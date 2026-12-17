@@ -1,3 +1,4 @@
+import { seedLearnerScript } from "./lib/learner-seed";
 import { secureChromium } from "../browser-security.mjs";
 /**
  * A realistic, disposable AMP for app-shell browser checks: the real API in
@@ -7,8 +8,10 @@ import { secureChromium } from "../browser-security.mjs";
  *
  * - `paid`: consent, two learners with access, weeks of mixed practice for
  *   Jordan and none for Avery;
- * - `fresh`: just signed up;
- * - `trial`: in the free assessment with a few problems seen.
+ * - `new`: just signed up, so `/` opens "What brings you to AMP?";
+ * - `starter`: answered it as a parent of one child (an unnamed learner in
+ *   the family's class, on the free problems) and skipped a few problems as
+ *   that child.
  *
  * Every screen a test visits reads this data through the real routes.
  */
@@ -30,8 +33,9 @@ import { PostgresRepository } from "../src/server/repository";
 import { migrate } from "./migrate";
 import { assertTestDatabaseTarget } from "./test-database-preflight";
 import { shiftRecorder } from "./app-shell-probe";
+import { openHome } from "./launcher";
 
-export type ShellState = "guest" | "new" | "trial" | "paid";
+export type ShellState = "guest" | "new" | "starter" | "paid";
 type StorageState = Awaited<ReturnType<BrowserContext["storageState"]>>;
 
 function startApi(url: string, origin: string, apiPort: number) {
@@ -50,6 +54,8 @@ function startApi(url: string, origin: string, apiPort: number) {
       AMP_PORT: String(apiPort),
       AMP_HOST: "127.0.0.1",
       NODE_ENV: "development",
+      // As production's build: no request samples a family (warmServer).
+      AMP_GUESS_CHANCES_BEFORE_LISTEN: "1",
     },
     stdio: ["ignore", "pipe", "pipe"],
     detached: true,
@@ -83,6 +89,11 @@ function startApi(url: string, origin: string, apiPort: number) {
     child.on("exit", (code) => reject(Error(`API exited ${code}`)));
   });
 }
+
+/** An init script that makes `learnerId` this device's current learner
+ * (learner-store.ts). */
+const chooseLearner = (accountId: string, learnerId: string) =>
+  seedLearnerScript(accountId, learnerId);
 
 export async function startShellFixture({
   production = false,
@@ -195,16 +206,33 @@ export async function startShellFixture({
     );
   const practised = await seedPractice(paidParent.account, jordan.id);
   const fresh = await signUp(setup, "new");
-  const trial = await signUp(setup, "trial");
+  const starter = await signUp(setup, "starter");
+  let starterLearner: string;
   {
-    // The trial parent picks a birth year and skips a few problems, so the
-    // map and the plan screen have evidence to show.
-    const context = await setup.newContext({ storageState: trial.state });
+    // The starter parent answers "What brings you to AMP?" with one child,
+    // then skips a few problems as that child, so the Overview has evidence
+    // to show.
+    const context = await setup.newContext({ storageState: starter.state });
+    const session = await (
+      await context.request.get(`${origin}/api/auth/get-session`)
+    ).json();
+    const answered = await context.request.post(`${origin}/api/v1/start`, {
+      headers: {
+        authorization: `Bearer ${session.session.token as string}`,
+        Origin: origin,
+      },
+      data: { as: "parent", children: [{ birthYear: 2014 }] },
+    });
+    if (!answered.ok())
+      throw Error(`starter ${answered.status()} ${await answered.text()}`);
+    const chosen = ((await answered.json()) as { learnerId?: string })
+      .learnerId;
+    if (!chosen) throw Error("The starter made no learner");
+    starterLearner = chosen;
+    await context.addInitScript(chooseLearner(starter.account, starterLearner));
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
-    await page.goto(`${origin}/try`);
-    await page.getByRole("button", { name: "2014", exact: true }).click();
-    await page.getByRole("button", { name: "Start practicing" }).click();
+    await page.goto(`${origin}/practice`);
     for (let i = 0; i < 5; i++) {
       await page.getByRole("button", { name: /^Skip/ }).click();
       await page.getByRole("button", { name: /^Next/ }).click();
@@ -215,13 +243,13 @@ export async function startShellFixture({
         .catch(() => false);
       if (!more) break;
     }
-    trial.state = await context.storageState();
+    starter.state = await context.storageState();
     await context.close();
   }
   const states: Record<ShellState, StorageState | undefined> = {
     guest: undefined,
     new: fresh.state,
-    trial: trial.state,
+    starter: starter.state,
     paid: paidParent.state,
   };
   // Sign-in endpoints allow 60 requests a minute per address, which a sweep
@@ -239,7 +267,10 @@ export async function startShellFixture({
   return {
     origin,
     pool,
+    /** For a check that says its learner's look (lib/fixture-look.ts). */
+    repository,
     paid: { ...paidParent, jordan, avery },
+    starter: { ...starter, learnerId: starterLearner },
     practisedSkill: practised[3]!,
     lessonId:
       lessons.find((l) => l.id.includes("fraction"))?.id ?? lessons[0]!.id,
@@ -259,7 +290,11 @@ export async function startShellFixture({
       );
       if (state === "paid")
         await context.addInitScript(
-          `localStorage.setItem('amp.learner', JSON.stringify({state:{learnerId:${JSON.stringify(jordan.id)}},version:1}))`,
+          chooseLearner(paidParent.account, jordan.id),
+        );
+      if (state === "starter")
+        await context.addInitScript(
+          chooseLearner(starter.account, starterLearner),
         );
       return context;
     },
@@ -281,7 +316,27 @@ export type Scenario = {
   ready?: (page: Page) => Promise<unknown>;
   /** Interaction after load (open a drawer, expand a section). */
   then?: (page: Page) => Promise<unknown>;
+  /** A learner's own screen, in their session: the parent hands this device
+   * to them first (`handOver`). */
+  child?: string;
 };
+
+/** The parent hands this device to one of their children, as from the
+ * family's Today ("Let … practice here"): the child's own session opens on
+ * their practice (docs/architecture/spaces.md). */
+export async function handOver(page: Page, origin: string, learnerId: string) {
+  // `/` opens the family (its only place), or the launcher's first way in.
+  await openHome(page, origin);
+  await page
+    .locator(`[data-practice-here=${JSON.stringify(learnerId)}]`)
+    .first()
+    .click();
+  // Practice opens at the learner's own address (`/practice/<learner>`).
+  await page.waitForURL(
+    (url) => url.pathname === `/practice/${encodeURIComponent(learnerId)}`,
+  );
+  await page.locator(".problem-stage").waitFor();
+}
 
 const heading = (name: RegExp | string) => (page: Page) =>
   page.getByRole("heading", { name }).first().waitFor();
@@ -293,7 +348,7 @@ export function shellScenarios(f: ShellFixture): Scenario[] {
       id: "landing",
       path: "/",
       state: "guest",
-      ready: heading(/See how far your child can go in math/),
+      ready: heading(/AMP \+ effort = mastery/),
     },
     {
       id: "sign-in",
@@ -314,7 +369,8 @@ export function shellScenarios(f: ShellFixture): Scenario[] {
       ready: heading(/Reset your password/),
     },
     {
-      // A visitor without an account opens /try and is taken to sign-up first.
+      // Ads and email still link to /try: a visitor without an account
+      // signs up, under the free-practice heading.
       id: "try-start",
       path: "/try",
       state: "guest",
@@ -327,35 +383,56 @@ export function shellScenarios(f: ShellFixture): Scenario[] {
       ready: heading(/account is ready/),
     },
     {
+      // Signed in, /try opens the account's destination: a new account's
+      // is the starter's question (/start), never `/`.
       id: "try-start-signed-in",
       path: "/try",
       state: "new",
-      ready: heading(/See how AMP adapts/),
+      ready: heading(/What brings you to AMP\?/),
     },
     {
-      id: "trial-map",
-      path: "/try/map",
-      state: "trial",
-      ready: (p) => p.locator(".frontier-map").waitFor(),
+      // A parent's first child, a few problems in: the child's own
+      // Overview, in their session.
+      id: "starter-overview",
+      path: "/overview",
+      state: "starter",
+      child: f.starter.learnerId,
+      ready: (p) => p.locator('.frontier-map[aria-busy="false"]').waitFor(),
     },
     {
-      id: "trial-plans",
-      path: "/try/plans",
-      state: "trial",
-      ready: heading(/Choose a plan/),
-    },
-    {
-      // The Overview has its own address; `/` opens a family's class.
+      // A practiced child's own Overview, in their session.
       id: "home",
       path: "/overview",
       state: "paid",
+      child: f.paid.jordan.id,
       // The retained chart settles when its actual frontier has loaded.
       ready: (p) => p.locator('.frontier-map[aria-busy="false"]').waitFor(),
+    },
+    {
+      // `/` signed in: the family's own place (its only one), or the
+      // launcher with the family first.
+      id: "launcher",
+      path: "/",
+      state: "paid",
+      ready: (p) =>
+        p.waitForFunction(
+          () =>
+            location.pathname !== "/" ||
+            !!document.querySelector("[data-launcher] [data-launch]"),
+        ),
+    },
+    {
+      // A parent's Overview is their child's page in the family.
+      id: "child-page",
+      path: "/overview",
+      state: "paid",
+      ready: (p) => p.locator("[data-child-page]").waitFor(),
     },
     {
       id: "drawer",
       path: "/overview",
       state: "paid",
+      child: f.paid.jordan.id,
       ready: (p) => p.locator(".frontier-map").waitFor(),
       then: async (p) => {
         await p.locator("[data-navigation-trigger]").click();
@@ -368,9 +445,11 @@ export function shellScenarios(f: ShellFixture): Scenario[] {
       id: "progress",
       path: "/progress",
       state: "paid",
+      child: f.paid.jordan.id,
       ready: (p) => p.locator(".progress-skill-card").first().waitFor(),
     },
     {
+      // A parent's map is their child's, at the child's own address.
       id: "pathways",
       path: "/pathways",
       state: "paid",
@@ -380,7 +459,12 @@ export function shellScenarios(f: ShellFixture): Scenario[] {
       id: "pathway-skill",
       path: `/pathways/${f.practisedSkill}`,
       state: "paid",
-      ready: (p) => p.getByRole("button", { name: "Close skill" }).waitFor(),
+      // The skill opens as a layer over the map (`?open=skill:<id>`).
+      ready: (p) =>
+        p
+          .getByRole("dialog")
+          .getByRole("button", { name: "Close", exact: true })
+          .waitFor(),
     },
     {
       id: "inventory",
@@ -389,10 +473,14 @@ export function shellScenarios(f: ShellFixture): Scenario[] {
       ready: (p) => p.locator("[data-app-bar] [data-tabs]").waitFor(),
     },
     {
-      id: "lessons",
-      path: "/lessons",
+      // The lessons library is no destination (docs/design/ia.md): a
+      // problem type's short lesson opens in Pathways, at its own address.
+      id: "pathway-lesson",
+      path: "/pathways?lesson=count-objects",
       state: "paid",
-      ready: heading(/^Lessons$/),
+      // The sheet's title, then the lesson itself.
+      ready: (p) =>
+        p.locator('[role="dialog"] article.problem-lesson').first().waitFor(),
     },
     {
       id: "lesson-reader",
@@ -401,28 +489,32 @@ export function shellScenarios(f: ShellFixture): Scenario[] {
       ready: (p) => p.locator(".lesson-reader h2").first().waitFor(),
     },
     {
+      // Children are the family's: their settings are the family's.
       id: "family-learners",
       path: "/family/learners",
       state: "paid",
-      ready: (p) => p.locator(".family-body").waitFor(),
+      ready: (p) => p.locator("[data-family-settings]").waitFor(),
     },
     {
       id: "family-access",
       path: "/family/access",
       state: "paid",
-      ready: (p) => p.locator(".family-body").waitFor(),
+      // A standalone account screen: its Page and its title.
+      ready: (p) => p.locator("main[data-page] h1").first().waitFor(),
     },
     {
       id: "family-privacy",
       path: "/family/privacy",
       state: "paid",
-      ready: (p) => p.locator(".family-body").waitFor(),
+      // A standalone account screen: its Page and its title.
+      ready: (p) => p.locator("main[data-page] h1").first().waitFor(),
     },
     {
       id: "family-security",
       path: "/family/security",
       state: "paid",
-      ready: (p) => p.locator(".family-body").waitFor(),
+      // A standalone account screen: its Page and its title.
+      ready: (p) => p.locator("main[data-page] h1").first().waitFor(),
     },
     {
       id: "workbooks",

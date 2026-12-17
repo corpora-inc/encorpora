@@ -1,5 +1,7 @@
+import { withArticle } from "./agreement";
 import { createHash } from "node:crypto";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
+import { chooseAxes, defineAxis } from "./variation/axes";
 
 type Random = (low: number, high: number) => number;
 type Rational = { n: number; d: number };
@@ -59,30 +61,33 @@ export const combinatoricsTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "combination-probability",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Probability by counting selections",
     skillId: "permutations-combinations",
     gradeBand: "9–12",
     description:
-      "Find the probability of a random selection as favorable groups divided by all equally likely groups.",
+      "Find the probability of a random selection as favorable groups divided by all equally likely groups, or of an ordered finish as favorable orders divided by all orders.",
   },
   {
     id: "independent-events-probability",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Independent events",
     skillId: "independent-events",
     gradeBand: "9–12",
     description:
-      "Multiply probabilities of independent events and use complements for neither and at least one.",
+      "Multiply probabilities of independent events, use complements, and apply the addition rule to overlapping, mutually exclusive and independent events, including expected counts.",
   },
   {
     id: "expected-value",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Expected value",
     skillId: "expected-value",
     gradeBand: "9–12",
     description:
-      "Weight each payoff by its probability and add, subtracting a fixed cost for an expected net gain.",
+      "Weight each payoff by its probability and add, subtracting a fixed cost for an expected net gain, or find that value as the mean of one result from each outcome.",
   },
 ];
 
@@ -280,7 +285,7 @@ function permutationCase(r: Random): Case {
     n = r(5, 12);
     k = r(2, 4);
     const slots = offices.slice(0, k);
-    prompt = `A club with ${n} members will choose ${list(slots.map((s) => `a ${s}`))}. No member can hold more than one office. In how many different ways can the offices be filled?`;
+    prompt = `A club with ${n} members will choose ${list(slots.map((s) => `${withArticle(s)}`))}. No member can hold more than one office. In how many different ways can the offices be filled?`;
     reason =
       "Order matters: swapping two members between offices gives a different result.";
     hint = `Order matters here. The ${slots[0]} can be any of the ${n} members; then how many members are left for the ${slots[1]}?`;
@@ -394,7 +399,143 @@ function groups(n: number, k: number, what: string) {
     ? `There are ${n} ways to choose 1 of the ${n} ${what}.`
     : `Choose ${k} of the ${n} ${what}: (${times(falling(n, k))}) ÷ (${times(falling(k, k))}) = ${top} ÷ ${bottom} = ${value} ways.`;
 }
-function selectionCase(r: Random): Case {
+const selectionTaskAxes = {
+  task: defineAxis("task", ["standard", "ordered-probability"] as const, {
+    legacy: "standard",
+    weights: [1, 1],
+    silentLegacy: true,
+    since: 2,
+  }),
+} as const;
+const expectedTaskAxes = {
+  task: defineAxis("task", ["standard", "mean-of-the-distribution"] as const, {
+    legacy: "standard",
+    weights: [1, 1],
+    silentLegacy: true,
+    since: 2,
+  }),
+} as const;
+const independentTaskAxes = {
+  task: defineAxis(
+    "task",
+    ["standard", "or-overlap", "or-exclusive", "or-independent", "or-expected"],
+    {
+      legacy: "standard",
+      weights: [4, 2, 1, 2, 1],
+      silentLegacy: true,
+      since: 2,
+    },
+  ),
+} as const;
+const taskFor = (id: string, seed: string) => {
+  if (id === "combination-probability")
+    return chooseAxes(id, seed, selectionTaskAxes).task;
+  if (id === "expected-value")
+    return chooseAxes(id, seed, expectedTaskAxes).task;
+  if (id === "independent-events-probability")
+    return chooseAxes(id, seed, independentTaskAxes).task;
+  return "standard" as const;
+};
+function orderedProbability(r: Random): Case {
+  const kind = r(0, 2);
+  const n = r(4, 10);
+  const orders = n * (n - 1);
+  const combo = choose(n, 2);
+  const decoy = shown(q(1, combo));
+  if (kind === 0) {
+    const answer = q(1, orders);
+    return {
+      prompt: `${n} runners finish a race in a random order, and every order is equally likely. What is the probability that Ana finishes first and Ben finishes second?`,
+      answer,
+      explanation: [
+        `The first place has ${n} choices and the second has ${n} − 1 left.`,
+        `${n} × ${n - 1} = ${orders} equally likely orders for those two places, and only 1 has Ana then Ben.`,
+        `Order matters, so this is not 1 divided by the combination ${combo}, which is ${decoy}.`,
+        `The probability is ${shown(answer)}.`,
+      ],
+      hint: `The first place can be any of the ${n} runners, and the second any of the ${n - 1} who remain. Only one of those orders has Ana first and Ben second.`,
+      tags: ["ordered-probability", "runners"],
+    };
+  }
+  if (kind === 1) {
+    const answer = q(1, orders);
+    return {
+      prompt: `${n} cards numbered 1 through ${n} are dealt in a random order. What is the probability that the first card is 1 and the second card is 2?`,
+      answer,
+      explanation: [
+        `The first card has ${n} choices and the second has ${n} − 1 left.`,
+        `${n} × ${n - 1} = ${orders} equally likely orders for the first two cards, and only 1 is 1 then 2.`,
+        `Order matters, so this is not 1 divided by the combination ${combo}, which is ${decoy}.`,
+        `The probability is ${shown(answer)}.`,
+      ],
+      hint: `Any of the ${n} cards can be first, and any of the remaining ${n - 1} can be second. Only one of those pairs is 1 followed by 2.`,
+      tags: ["ordered-probability", "cards"],
+    };
+  }
+  const answer = q(1, n);
+  return {
+    prompt: `${n} different books, including a dictionary, are placed in a random order on a shelf. What is the probability that the dictionary is at the left end?`,
+    answer,
+    explanation: [
+      `The dictionary is equally likely to stand in any of the ${n} positions.`,
+      `1 ÷ ${n} = ${shown(answer)}.`,
+      `An unordered pair would give ${decoy}, which is not the chance of one ordered end.`,
+      `The probability is ${shown(answer)}.`,
+    ],
+    hint: `The dictionary is equally likely to be in any of the ${n} positions. Only the left end counts.`,
+    tags: ["ordered-probability", "books"],
+  };
+}
+function meanOfDistribution(r: Random): Case {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const n = [4, 5, 6, 8, 10][r(0, 4)]!;
+    const k = r(2, Math.min(4, n - 1));
+    const values = new Set<number>();
+    let guard = 0;
+    while (values.size < k && guard++ < 80) values.add(r(1, 50));
+    if (values.size < k) continue;
+    const prizes = [...values].sort((a, b) => b - a);
+    const cuts = new Set<number>();
+    let cutsGuard = 0;
+    while (cuts.size < k - 1 && cutsGuard++ < 80) cuts.add(r(1, n - 1));
+    if (cuts.size < k - 1) continue;
+    const bounds = [0, ...[...cuts].sort((a, b) => a - b), n];
+    const counts = prizes.map((_, i) => bounds[i + 1]! - bounds[i]!);
+    if (counts.some((c) => c < 1)) continue;
+    const sections: number[] = [];
+    prizes.forEach((v, i) => {
+      for (let j = 0; j < counts[i]!; j++) sections.push(v);
+    });
+    const sum = sections.reduce((a, b) => a + b, 0);
+    const distinct = [...new Set(sections)];
+    const distinctSum = distinct.reduce((a, b) => a + b, 0);
+    if (distinctSum * n === sum * distinct.length) continue;
+    if (distinct.some((v) => v * n === sum)) continue;
+    const low = Math.min(...sections);
+    const high = Math.max(...sections);
+    if (!(low * n < sum && sum < high * n)) continue;
+    const answer = q(sum, n);
+    const unweighted = q(distinctSum, distinct.length);
+    const shownList = list(sections.map(String));
+    return {
+      prompt: `A spinner has ${n} equal sections showing ${shownList}. Imagine ${n} spins, one landing in each section. What is the mean of those ${n} results? This mean is the mean of the probability distribution.`,
+      answer,
+      explanation: [
+        `One result from each section is ${shownList}.`,
+        `Add them: ${sections.join(" + ")} = ${sum}.`,
+        `${sum} ÷ ${n} = ${shown(answer)}.`,
+        `Each section has probability 1/${n}, so this ordinary mean is also the expected value.`,
+        `The unweighted mean of the distinct values is ${shown(unweighted)}, which is different.`,
+        `The mean of those ${n} results is ${shown(answer)}.`,
+      ],
+      hint: `Add the ${n} section results, one from each section, then divide by ${n}. Do not average only the distinct numbers.`,
+      tags: ["mean-of-the-distribution"],
+    };
+  }
+  throw new Error("Need a distribution mean");
+}
+function selectionCase(r: Random, task = "standard"): Case {
+  if (task === "ordered-probability") return orderedProbability(r);
   const club = r(0, 1) === 1,
     a = r(2, 8),
     b = r(2, 8),
@@ -487,7 +628,7 @@ function numericEvent(r: Random, device: Device): Event {
     [phrase, holds] = ["a multiple of 3", (x) => x % 3 === 0];
   else {
     const t = r(1, m);
-    [phrase, holds] = [`${t === 8 ? "an" : "a"} ${t}`, (x) => x === t];
+    [phrase, holds] = [`${withArticle(t)}`, (x) => x === t];
   }
   const favorable = (device.outcomes as number[]).filter(holds);
   return {
@@ -497,7 +638,137 @@ function numericEvent(r: Random, device: Device): Event {
     outcomes: list(favorable.map(String)),
   };
 }
-function independentCase(r: Random): Case {
+const qtex = (v: Rational) =>
+  v.d === 1 ? String(v.n) : `\\frac{${v.n}}{${v.d}}`;
+const plus = (a: Rational, b: Rational) => q(a.n * b.d + b.n * a.d, a.d * b.d);
+const multiply = (a: Rational, b: Rational) => q(a.n * b.n, a.d * b.d);
+const subtract = (a: Rational, b: Rational) =>
+  q(a.n * b.d - b.n * a.d, a.d * b.d);
+
+/** Typed responses show the worked correction after submission. Coincident
+ * wrong methods share one value and one explanation; none equals the key. */
+function unionCorrections(
+  answer: Rational,
+  methods: [Rational, string][],
+): string[] {
+  const grouped = new Map<string, string[]>();
+  for (const [v, reason] of methods) {
+    const value = answerText(v);
+    if (value === answerText(answer)) continue;
+    grouped.set(value, [...(grouped.get(value) ?? []), reason]);
+  }
+  return [...grouped].map(
+    ([value, reasons]) =>
+      `An answer of ${value} can come from ${reasons.join(" or ")}.`,
+  );
+}
+function unionDeviceCase(r: Random, task: string): Case {
+  const cube = r(0, 1) === 0;
+  const m = cube ? 6 : r(6, 12);
+  const device: Device = {
+    name: cube ? "cube" : "spinner",
+    intro: cube
+      ? "A fair number cube with faces numbered 1 through 6 is rolled."
+      : `A spinner with ${m} equal sections numbered 1 through ${m} is spun.`,
+    outcomes: Array.from({ length: m }, (_, i) => i + 1),
+  };
+  let A: Event,
+    B: Event,
+    a: (number | string)[],
+    b: (number | string)[],
+    overlap: (number | string)[],
+    union: (number | string)[];
+  let attempts = 0;
+  do {
+    if (++attempts > 1000) throw new Error("Could not draw an event pair");
+    A = numericEvent(r, device);
+    B = numericEvent(r, device);
+    a = device.outcomes.filter(A.holds);
+    b = device.outcomes.filter(B.holds);
+    overlap = device.outcomes.filter((x) => A.holds(x) && B.holds(x));
+    union = device.outcomes.filter((x) => A.holds(x) || B.holds(x));
+  } while (
+    task === "or-exclusive"
+      ? overlap.length !== 0 || union.length === m
+      : overlap.length === 0 ||
+        overlap.length === a.length ||
+        overlap.length === b.length ||
+        // A certain union answers 1 (or N) without the rule.
+        union.length === m
+  );
+  const pA = q(a.length, m),
+    pB = q(b.length, m),
+    both = q(overlap.length, m);
+  const sum = plus(pA, pB),
+    probability = subtract(sum, both);
+  if (answerText(probability) !== answerText(q(union.length, m)))
+    throw new Error("Union enumeration disagrees");
+  const trials = [60, 120, 200, 300, 600].filter(
+    (n) => n % probability.d === 0,
+  );
+  // Every denominator 6–12 has a multiple in the trial bank except 7, 9 or
+  // 11 in some unions. Redraw the complete case when none is available.
+  if (task === "or-expected" && !trials.length) return unionDeviceCase(r, task);
+  const N = task === "or-expected" ? trials[r(0, trials.length - 1)]! : 1;
+  const answer = multiply(q(N), probability);
+  const unit = cube ? "rolls" : "spins";
+  const prompt = `${device.intro} Event $A$: ${A.text}. Event $B$: ${B.text}. ${
+    task === "or-expected"
+      ? `The ${device.name} is ${cube ? "rolled" : "spun"} ${N} times. About how many ${unit} would you expect to show $A$ or $B$ (or both)?`
+      : "What is the probability that $A$ or $B$ happens (or both)?"
+  }`;
+  const has = (xs: (number | string)[]) =>
+    `${xs.length === 1 ? "outcome" : "outcomes"} ${list(xs.map(String))}`;
+  const verb = cube ? "shows" : "lands on";
+  const phrase = (e: Event) => e.text.slice(`the ${device.name} ${verb} `.length);
+  const explanation = [
+    `Event $A$ has ${has(a)}, so $P(A) = ${qtex(pA)}$.`,
+    `Event $B$ has ${has(b)}, so $P(B) = ${qtex(pB)}$.`,
+    overlap.length
+      ? `Both events happen on ${list(overlap.map(String))}, so $P(A \\text{ and } B) = ${qtex(both)}$.`
+      : "The events are mutually exclusive: they cannot happen together. The overlap has probability 0.",
+    `${overlap.length ? "Add both probabilities, then subtract the overlap because it was counted twice" : "Nothing is counted twice, so the rule is a plain sum"}: $P(A \\text{ or } B) = P(A) + P(B) - P(A \\text{ and } B) = ${qtex(pA)} + ${qtex(pB)} - ${qtex(both)} = ${qtex(probability)}$.`,
+    `Check by listing outcomes in either event: ${list(union.map(String))}. That is ${union.length} of ${m} equally likely outcomes.`,
+    task === "or-expected"
+      ? `Over ${N} ${unit}, the expected count is $${N} \\times ${qtex(probability)} = ${answer.n}$ ${unit}.`
+      : `So in about ${probability.n} of every ${probability.d} ${unit}, the ${device.name} ${verb} ${phrase(A)}${overlap.length ? "," : ""} or ${phrase(B)}${overlap.length ? ", or both" : ""}.`,
+    ...unionCorrections(answer, [
+      ...(overlap.length
+        ? [
+            [
+              multiply(q(N), sum),
+              "adding the probabilities without subtracting the overlap",
+            ] as [Rational, string],
+          ]
+        : []),
+      [
+        multiply(q(N), multiply(pA, pB)),
+        'multiplying the probabilities as if "or" meant "and"',
+      ],
+      [multiply(q(N), both), "counting only the overlap"],
+      ...(task === "or-exclusive"
+        ? [
+            [
+              subtract(sum, multiply(pA, pB)),
+              "treating mutually exclusive events as independent; their overlap is 0",
+            ] as [Rational, string],
+            [pA, "counting event $A$ alone"] as [Rational, string],
+          ]
+        : []),
+    ]),
+    `The ${task === "or-expected" ? "expected count" : "probability"} is ${shown(answer)}.`,
+  ];
+  return {
+    prompt,
+    answer,
+    explanation,
+    hint: `There are ${m} equally likely outcomes. List the outcomes in $A$ and in $B$. Which are in both? Count those once.`,
+    tags: [task, cube ? "cube" : "spinner", `sections-${m}`],
+  };
+}
+function independentCase(r: Random, task = "standard"): Case {
+  if (task !== "standard" && task !== "or-independent")
+    return unionDeviceCase(r, task);
   const cube: Device = {
     name: "cube",
     intro: "A fair number cube with faces numbered 1 through 6 is rolled",
@@ -563,6 +834,42 @@ function independentCase(r: Random): Case {
   ) =>
     `${cap(event.text)} for ${count} of the ${total} equally likely outcomes: ${event.outcomes}. Its probability is ${fraction(count, total, value)}.`;
   const explanation = [describe(A, countA, m, pA), describe(B, countB, n, pB)];
+  if (task === "or-independent") {
+    const sum = plus(pA, pB);
+    const answer = subtract(sum, both);
+    const pairs = one.outcomes.flatMap((x) =>
+      two.outcomes.map((y) => [x, y] as const),
+    );
+    const favorable = pairs.filter(([x, y]) => A.holds(x) || B.holds(y));
+    if (answerText(answer) !== answerText(q(favorable.length, pairs.length)))
+      throw new Error("Pair enumeration disagrees");
+    return {
+      prompt: `${firstIntro}, and ${two === coin ? coin.intro : spinner.intro}. The two results are independent. Event $A$: ${A.text}. Event $B$: ${B.text}. What is the probability that $A$ or $B$ happens (or both)?`,
+      answer,
+      hint: `The ${one.name} has ${m} equally likely results and the ${two.name} has ${n}. Find each event's chance. Independence lets you multiply to find the overlap, which adding would count twice.`,
+      explanation: [
+        ...explanation,
+        `Independent means one result does not change the chance of the other. The overlap is $P(A \\text{ and } B) = P(A) \\times P(B) = ${qtex(pA)} \\times ${qtex(pB)} = ${qtex(both)}$.`,
+        `Subtract the overlap once: $P(A \\text{ or } B) = P(A) + P(B) - P(A \\text{ and } B) = ${qtex(pA)} + ${qtex(pB)} - ${qtex(both)} = ${qtex(answer)}$.`,
+        ...Array.from(
+          { length: Math.ceil(favorable.length / 6) },
+          (_, i) =>
+            `Pairs in the union: ${favorable
+              .slice(i * 6, i * 6 + 6)
+              .map(([x, y]) => `(${x}, ${y})`)
+              .join("; ")}.`,
+        ),
+        `These are ${favorable.length} of ${pairs.length} equally likely pairs.`,
+        `About ${answer.n} of every ${answer.d} trials have at least one of the two events.`,
+        ...unionCorrections(answer, [
+          [sum, "adding without subtracting the overlap"],
+          [both, "counting only the overlap, where both events happen"],
+        ]),
+        `The probability is ${shown(answer)}.`,
+      ],
+      tags: [task, ["cube-spinner", "cube-coin", "spinner-coin"][pair]!],
+    };
+  }
   const productText = (x: Rational, y: Rational, z: Rational) => {
     const unreduced = raw(x.n * y.n, x.d * y.d);
     return `${shown(x)} × ${shown(y)} = ${unreduced}${unreduced === shown(z) ? "" : ` = ${shown(z)}`}`;
@@ -608,7 +915,8 @@ function independentCase(r: Random): Case {
   };
 }
 
-function expectedCase(r: Random): Case {
+function expectedCase(r: Random, task = "standard"): Case {
+  if (task === "mean-of-the-distribution") return meanOfDistribution(r);
   const n = [4, 5, 6, 8, 10, 12][r(0, 5)]!,
     groupsCount = r(2, 3),
     net = r(0, 1) === 1,
@@ -712,7 +1020,16 @@ export function combinatoricsPrintCase(
   if (!metadata) throw new Error(`Unknown combinatorics template ${id}`);
   if (typeof seed !== "string" || !seed.length || seed.length > 128)
     throw new Error("Seed must contain 1–128 characters");
-  const c = builders[id]!(random(id, seed));
+  const task = taskFor(id, seed);
+  const r = random(id, seed);
+  const c =
+    id === "combination-probability"
+      ? selectionCase(r, task)
+      : id === "expected-value"
+        ? expectedCase(r, task)
+        : id === "independent-events-probability"
+          ? independentCase(r, task)
+          : builders[id]!(r);
   const problem: GeneratedProblem = {
     public: {
       id: createHash("sha256")
@@ -724,13 +1041,20 @@ export function combinatoricsPrintCase(
       skillId: metadata.skillId,
       prompt: c.prompt,
       response: {
-        kind: countingTemplates.has(id) ? "number" : "fraction",
-        label: labels[id]!,
+        kind:
+          countingTemplates.has(id) || task === "or-expected"
+            ? "number"
+            : "fraction",
+        label:
+          task === "or-expected"
+            ? `Expected number of ${c.tags.includes("cube") ? "rolls" : "spins"}`
+            : labels[id]!,
       },
     },
     answer: answerText(c.answer),
     explanation: [...(OPENERS[id] ?? []), ...c.explanation],
     hint: c.hint,
+    ...(task !== "standard" ? { variant: { id: task, axes: { task } } } : {}),
   };
   // The prompt states every given, so equal prompts are the same case.
   return { problem, tags: c.tags, caseKey: c.prompt };

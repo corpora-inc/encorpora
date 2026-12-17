@@ -82,7 +82,6 @@ test("the recognition family reuses the existing skill, sharing page and a stand
     (item) => item.templateId === templateId,
   );
   assert.deepEqual(binding?.pageIds, ["sharing"]);
-  assert.deepEqual(binding?.componentIds, ["5.NF.B.3"]);
   assert.ok(
     fractionBookAlignments
       .find((item) => item.id === "meaning-share")

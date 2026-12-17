@@ -1,3 +1,4 @@
+import { recordActivation } from "../analytics/activation.js";
 import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import { AGREEMENT_VERSION } from "./agreement.js";
@@ -52,6 +53,10 @@ async function writeSchool(
   await client.query(
     "UPDATE amp_orgs SET name=$2,timezone=$3,solo=$4 WHERE id=$1",
     [orgId, input.name, input.timezone, input.shape === "class"],
+  );
+  await client.query(
+    "UPDATE amp_family_spaces fs SET display_name=$2 FROM amp_families f WHERE f.account_id=fs.account_id AND f.org_id=$1",
+    [orgId, input.name],
   );
   await client.query("UPDATE amp_people SET timezone=$2 WHERE tenant_id=$1", [
     orgId,
@@ -350,7 +355,7 @@ export async function finishSetup(
   return repo.transaction(async (client) => {
     const org = (
       await client.query(
-        "SELECT solo,setup_pending FROM amp_orgs WHERE id=$1",
+        "SELECT solo,setup_pending FROM amp_orgs WHERE id=$1 FOR UPDATE",
         [orgId],
       )
     ).rows[0];
@@ -367,6 +372,8 @@ export async function finishSetup(
       )
     ).rows[0]?.id as string | undefined;
     let classId = existing ?? null;
+    // The committed setup boundary makes retrying names safe.
+    if (!org.setup_pending) return { classId, solo: org.solo as boolean };
     if (!existing && (input.className || org.solo)) {
       const division = (
         await client.query(
@@ -379,7 +386,7 @@ export async function finishSetup(
         client,
         orgId,
         {
-          name: input.className ?? "My class",
+          name: input.className ?? "Math class",
           gradingKind: division ?? "year",
         },
         actorPersonId,
@@ -410,6 +417,12 @@ export async function finishSetup(
     await client.query("UPDATE amp_orgs SET setup_pending=false WHERE id=$1", [
       orgId,
     ]);
+    await recordActivation(client, {
+      personId: actorPersonId,
+      step: "school_created",
+      orgId,
+      school: true,
+    });
     if (org.setup_pending)
       await recordEvent(client, {
         orgId,

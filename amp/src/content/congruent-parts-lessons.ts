@@ -88,7 +88,5 @@ export const congruentPartsFacetMappings: FacetMapping[] = [
     templateId: "congruent-fourths-pair",
     facetId: "unit-fractions.core",
     extent: "partial",
-    rationale:
-      "Single choice of the pair among three same-size squares or rectangles cut into strips, grids or diagonals that show one fourth shaded, with a distractor showing thirds, two fourths or four unequal parts. Does not assess other unit fractions, figures that are not the same size, or naming the fraction shaded.",
   },
 ];

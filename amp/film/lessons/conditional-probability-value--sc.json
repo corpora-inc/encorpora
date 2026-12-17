@@ -1,0 +1,6209 @@
+{
+  "id": "conditional-probability-value--sc",
+  "title": "Given changes the group",
+  "skill": "conditional-probability",
+  "teaches": [
+    "conditional-everyday-reasoning"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          11,
+          8
+        ],
+        "points": {
+          "p1": [
+            1.9,
+            7.2
+          ],
+          "p1a": [
+            2.5,
+            6.75
+          ],
+          "p1b": [
+            2.5,
+            6.15
+          ],
+          "p2": [
+            3.4,
+            7.2
+          ],
+          "p3": [
+            4.9,
+            7.2
+          ],
+          "p3b": [
+            5.5,
+            6.15
+          ],
+          "p4": [
+            6.4,
+            7.2
+          ],
+          "p5": [
+            7.9,
+            7.2
+          ],
+          "p5a": [
+            8.5,
+            6.75
+          ],
+          "p6": [
+            1.9,
+            5.45
+          ],
+          "p7": [
+            3.4,
+            5.45
+          ],
+          "p7b": [
+            4.0,
+            4.4
+          ],
+          "p8": [
+            4.9,
+            5.45
+          ],
+          "p8a": [
+            5.5,
+            5.0
+          ],
+          "p8b": [
+            5.5,
+            4.4
+          ],
+          "p9": [
+            6.4,
+            5.45
+          ],
+          "p10": [
+            7.9,
+            5.45
+          ],
+          "p10b": [
+            8.5,
+            4.4
+          ],
+          "p11": [
+            1.9,
+            3.7
+          ],
+          "p11a": [
+            2.5,
+            3.25
+          ],
+          "p12": [
+            3.4,
+            3.7
+          ],
+          "p13": [
+            4.9,
+            3.7
+          ],
+          "p13b": [
+            5.5,
+            2.65
+          ],
+          "p14": [
+            6.4,
+            3.7
+          ],
+          "p14a": [
+            7.0,
+            3.25
+          ],
+          "p14b": [
+            7.0,
+            2.65
+          ],
+          "p15": [
+            7.9,
+            3.7
+          ],
+          "p16": [
+            1.9,
+            1.95
+          ],
+          "p17": [
+            3.4,
+            1.95
+          ],
+          "p17a": [
+            4.0,
+            1.5
+          ],
+          "p17b": [
+            4.0,
+            0.9
+          ],
+          "p18": [
+            4.9,
+            1.95
+          ],
+          "p19": [
+            6.4,
+            1.95
+          ],
+          "p20": [
+            7.9,
+            1.95
+          ],
+          "d1": [
+            0.5,
+            6.4
+          ],
+          "d1a": [
+            1.1,
+            5.95
+          ],
+          "d1b": [
+            1.1,
+            5.35
+          ],
+          "d2": [
+            1.75,
+            6.4
+          ],
+          "d2a": [
+            2.35,
+            5.95
+          ],
+          "d2b": [
+            2.35,
+            5.35
+          ],
+          "d3": [
+            3.0,
+            6.4
+          ],
+          "d3a": [
+            3.6,
+            5.95
+          ],
+          "d3b": [
+            3.6,
+            5.35
+          ],
+          "d4": [
+            4.25,
+            6.4
+          ],
+          "d4a": [
+            4.85,
+            5.95
+          ],
+          "d4b": [
+            4.85,
+            5.35
+          ],
+          "d5": [
+            5.5,
+            6.4
+          ],
+          "d5b": [
+            6.1,
+            5.35
+          ],
+          "d6": [
+            6.75,
+            6.4
+          ],
+          "d6b": [
+            7.35,
+            5.35
+          ],
+          "d7": [
+            8.0,
+            6.4
+          ],
+          "d7b": [
+            8.6,
+            5.35
+          ],
+          "d8": [
+            9.25,
+            6.4
+          ],
+          "d8b": [
+            9.85,
+            5.35
+          ],
+          "rA": [
+            3.28,
+            7.32
+          ],
+          "rB": [
+            4.72,
+            7.32
+          ],
+          "rC": [
+            4.72,
+            5.58
+          ],
+          "rD": [
+            3.28,
+            5.58
+          ],
+          "sA": [
+            1.65,
+            7.45
+          ],
+          "sB": [
+            9.35,
+            7.45
+          ],
+          "sC": [
+            9.35,
+            0.2
+          ],
+          "sD": [
+            1.65,
+            0.2
+          ],
+          "sT": [
+            5.5,
+            7.45
+          ],
+          "bA": [
+            0.32,
+            6.58
+          ],
+          "bB": [
+            10.63,
+            6.58
+          ],
+          "bC": [
+            10.63,
+            4.72
+          ],
+          "bD": [
+            0.32,
+            4.72
+          ],
+          "bT": [
+            5.475,
+            6.58
+          ],
+          "aA": [
+            0.32,
+            3.18
+          ],
+          "aB": [
+            8.13,
+            3.18
+          ],
+          "aC": [
+            8.13,
+            1.32
+          ],
+          "aD": [
+            0.32,
+            1.32
+          ],
+          "aT": [
+            4.22,
+            3.18
+          ],
+          "h1": [
+            5.475,
+            4.35
+          ],
+          "h2": [
+            5.475,
+            6.58
+          ],
+          "h3": [
+            5.475,
+            1.0
+          ],
+          "h4": [
+            5.475,
+            4.72
+          ],
+          "h5": [
+            5.475,
+            3.45
+          ],
+          "gl": [
+            2.97,
+            4.55
+          ],
+          "gr": [
+            7.97,
+            4.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "c1f",
+            "group": "c1",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p1",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c1g",
+            "group": "c1",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p1",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "c1a",
+            "group": "c1",
+            "label": "\\text{band}",
+            "at": "p1a",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c1b",
+            "group": "c1",
+            "label": "\\text{bus}",
+            "at": "p1b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c2f",
+            "group": "c2",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p2",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c3f",
+            "group": "c3",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p3",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c3b",
+            "group": "c3",
+            "label": "\\text{bus}",
+            "at": "p3b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c4f",
+            "group": "c4",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p4",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c5f",
+            "group": "c5",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p5",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c5a",
+            "group": "c5",
+            "label": "\\text{band}",
+            "at": "p5a",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c6f",
+            "group": "c6",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p6",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c7f",
+            "group": "c7",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p7",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c7b",
+            "group": "c7",
+            "label": "\\text{bus}",
+            "at": "p7b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c8f",
+            "group": "c8",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p8",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c8g",
+            "group": "c8",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p8",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "c8a",
+            "group": "c8",
+            "label": "\\text{band}",
+            "at": "p8a",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c8b",
+            "group": "c8",
+            "label": "\\text{bus}",
+            "at": "p8b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c9f",
+            "group": "c9",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p9",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c10f",
+            "group": "c10",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p10",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c10b",
+            "group": "c10",
+            "label": "\\text{bus}",
+            "at": "p10b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c11f",
+            "group": "c11",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p11",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c11a",
+            "group": "c11",
+            "label": "\\text{band}",
+            "at": "p11a",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c12f",
+            "group": "c12",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p12",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c13f",
+            "group": "c13",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p13",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c13b",
+            "group": "c13",
+            "label": "\\text{bus}",
+            "at": "p13b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c14f",
+            "group": "c14",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p14",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c14g",
+            "group": "c14",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p14",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "c14a",
+            "group": "c14",
+            "label": "\\text{band}",
+            "at": "p14a",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c14b",
+            "group": "c14",
+            "label": "\\text{bus}",
+            "at": "p14b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c15f",
+            "group": "c15",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p15",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c16f",
+            "group": "c16",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p16",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c17f",
+            "group": "c17",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p17",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c17g",
+            "group": "c17",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p17",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "c17a",
+            "group": "c17",
+            "label": "\\text{band}",
+            "at": "p17a",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c17b",
+            "group": "c17",
+            "label": "\\text{bus}",
+            "at": "p17b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c18f",
+            "group": "c18",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p18",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c19f",
+            "group": "c19",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p19",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c20f",
+            "group": "c20",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p20",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "d1f",
+            "group": "copy",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "d1",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "d2f",
+            "group": "copy",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "d2",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "d3f",
+            "group": "copy",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "d3",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "d4f",
+            "group": "copy",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "d4",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "d5f",
+            "group": "copy",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "d5",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted"
+          },
+          {
+            "id": "d6f",
+            "group": "copy",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "d6",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted"
+          },
+          {
+            "id": "d7f",
+            "group": "copy",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "d7",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted"
+          },
+          {
+            "id": "d8f",
+            "group": "copy",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "d8",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted"
+          },
+          {
+            "id": "d1a",
+            "group": "copy",
+            "label": "\\text{band}",
+            "at": "d1a",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "d2a",
+            "group": "copy",
+            "label": "\\text{band}",
+            "at": "d2a",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "d3a",
+            "group": "copy",
+            "label": "\\text{band}",
+            "at": "d3a",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "d4a",
+            "group": "copy",
+            "label": "\\text{band}",
+            "at": "d4a",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "d1b",
+            "group": "copy",
+            "label": "\\text{bus}",
+            "at": "d1b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "d2b",
+            "group": "copy",
+            "label": "\\text{bus}",
+            "at": "d2b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "d3b",
+            "group": "copy",
+            "label": "\\text{bus}",
+            "at": "d3b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "d4b",
+            "group": "copy",
+            "label": "\\text{bus}",
+            "at": "d4b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "d5b",
+            "group": "copy",
+            "label": "\\text{bus}",
+            "at": "d5b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "d6b",
+            "group": "copy",
+            "label": "\\text{bus}",
+            "at": "d6b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "d7b",
+            "group": "copy",
+            "label": "\\text{bus}",
+            "at": "d7b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "d8b",
+            "group": "copy",
+            "label": "\\text{bus}",
+            "at": "d8b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "ring",
+            "poly": [
+              "rA",
+              "rB",
+              "rC",
+              "rD"
+            ],
+            "fill": "none",
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "space",
+            "poly": [
+              "sA",
+              "sB",
+              "sC",
+              "sD"
+            ],
+            "fill": "none",
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "spaceL",
+            "label": "\\text{sample space: 20}",
+            "at": "sT",
+            "dir": "n",
+            "ink": "accent"
+          },
+          {
+            "id": "busF",
+            "poly": [
+              "bA",
+              "bB",
+              "bC",
+              "bD"
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "busL",
+            "label": "\\text{given: rides the bus (8)}",
+            "at": "bT",
+            "dir": "n",
+            "ink": "blue"
+          },
+          {
+            "id": "bandF",
+            "poly": [
+              "aA",
+              "aB",
+              "aC",
+              "aD"
+            ],
+            "fill": "none",
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "bandL",
+            "label": "\\text{given: in the band (6)}",
+            "at": "aT",
+            "dir": "n",
+            "ink": "violet"
+          },
+          {
+            "id": "halfLine",
+            "seg": [
+              "h1",
+              "h2"
+            ],
+            "dash": true,
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "sameLine2",
+            "seg": [
+              "h5",
+              "h3"
+            ],
+            "dash": true,
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "halfL",
+            "label": "\\text{4 gold}",
+            "at": "gl",
+            "dir": "s"
+          },
+          {
+            "id": "halfR",
+            "label": "\\text{4 not}",
+            "at": "gr",
+            "dir": "s"
+          },
+          {
+            "id": "sameLine",
+            "seg": [
+              "h4",
+              "h2"
+            ],
+            "dash": true,
+            "ink": "ink",
+            "w": 4
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Half of the bus riders are in the band. Does that mean half of the band rides the bus?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Half the bus riders are in the band. Does that mean half the band rides the bus?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1b",
+                "c3b",
+                "c7b",
+                "c8b",
+                "c10b",
+                "c13b",
+                "c14b",
+                "c17b"
+              ],
+              "at": "riders",
+              "until": "band"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1a",
+                "c5a",
+                "c8a",
+                "c11a",
+                "c14a",
+                "c17a"
+              ],
+              "at": "band",
+              "until": "mean"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1b",
+                "c3b",
+                "c7b",
+                "c8b",
+                "c10b",
+                "c13b",
+                "c14b",
+                "c17b"
+              ],
+              "at": "mean"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is conditional probability: how a clue changes a chance. Here are twenty students. Some are in the band, some ride the bus, some do both, and some do neither.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "c1b",
+                "c3b",
+                "c7b",
+                "c8b",
+                "c10b",
+                "c13b",
+                "c14b",
+                "c17b"
+              ],
+              "at": "clue",
+              "until": "Here"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c2",
+                "c3",
+                "c4",
+                "c5",
+                "c6",
+                "c7",
+                "c8",
+                "c9",
+                "c10",
+                "c11",
+                "c12",
+                "c13",
+                "c14",
+                "c15",
+                "c16",
+                "c17",
+                "c18",
+                "c19",
+                "c20"
+              ],
+              "at": "twenty",
+              "until": "Some"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1a",
+                "c5a",
+                "c8a",
+                "c11a",
+                "c14a",
+                "c17a"
+              ],
+              "at": "band",
+              "until": "ride"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1b",
+                "c3b",
+                "c7b",
+                "c8b",
+                "c10b",
+                "c13b",
+                "c14b",
+                "c17b"
+              ],
+              "at": "bus",
+              "until": "both"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c8",
+                "c14",
+                "c17"
+              ],
+              "at": "both",
+              "until": "neither"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c2",
+                "c4",
+                "c6",
+                "c9",
+                "c12",
+                "c15",
+                "c16",
+                "c18",
+                "c19",
+                "c20"
+              ],
+              "at": "neither"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Pick one card at random, every card equally likely. The student you get is an outcome.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "ring",
+              "at": "Pick"
+            },
+            {
+              "do": "slide",
+              "target": "ring",
+              "by": [
+                4.5,
+                -3.5
+              ],
+              "at": "card",
+              "dur": 0.6
+            },
+            {
+              "do": "slide",
+              "target": "ring",
+              "by": [
+                -6.0,
+                1.75
+              ],
+              "at": "random",
+              "dur": 0.6
+            },
+            {
+              "do": "slide",
+              "target": "ring",
+              "by": [
+                1.5,
+                0
+              ],
+              "at": "equally",
+              "dur": 0.6
+            },
+            {
+              "do": "clear",
+              "at": "outcome"
+            },
+            {
+              "do": "term",
+              "word": "Outcome",
+              "meaning": "one student who could be picked",
+              "at": "outcome"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "All twenty you could get make up the sample space.",
+          "pause": 2.3,
+          "do": [
+            {
+              "do": "hide",
+              "target": "ring"
+            },
+            {
+              "do": "draw",
+              "target": "space",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "spaceL",
+              "at": "sample"
+            },
+            {
+              "do": "term",
+              "word": "Sample space",
+              "meaning": "every student who could be picked",
+              "at": "sample"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An event is a group of outcomes. Event *A* is being in the band: these six. Event *B* is riding the bus: these eight.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Event",
+              "meaning": "a group of outcomes",
+              "at": "event"
+            },
+            {
+              "do": "text",
+              "text": "$A$: in the band. $B$: rides the bus.",
+              "at": "Event",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1a",
+                "c5a",
+                "c8a",
+                "c11a",
+                "c14a",
+                "c17a"
+              ],
+              "at": "band",
+              "until": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c8",
+                "c14",
+                "c17",
+                "c5",
+                "c11"
+              ],
+              "at": "six",
+              "until": "Event",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1b",
+                "c3b",
+                "c7b",
+                "c8b",
+                "c10b",
+                "c13b",
+                "c14b",
+                "c17b"
+              ],
+              "at": "riding",
+              "until": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c8",
+                "c14",
+                "c17",
+                "c3",
+                "c7",
+                "c10",
+                "c13"
+              ],
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "With equal chances, probability is the fraction of outcomes in the event. So *A*, band, is six out of twenty, and *B*, bus, is eight out of twenty.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$A$: in the band. $B$: rides the bus."
+            },
+            {
+              "do": "show",
+              "target": "space",
+              "at": "fraction"
+            },
+            {
+              "do": "hide",
+              "target": "spaceL"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c8",
+                "c14",
+                "c17",
+                "c5",
+                "c11"
+              ],
+              "at": "band",
+              "until": "bus"
+            },
+            {
+              "do": "write",
+              "tex": "P(A)=\\frac{6}{20}",
+              "at": "six",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c8",
+                "c14",
+                "c17",
+                "c3",
+                "c7",
+                "c10",
+                "c13"
+              ],
+              "at": "bus"
+            },
+            {
+              "do": "write",
+              "tex": "P(B)=\\frac{8}{20}",
+              "at": "eight",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four students are in both: turn them gold. We write *A* intersect *B*, meaning *A* and *B*. Its probability is four out of twenty.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "c1g",
+                "c8g",
+                "c14g",
+                "c17g"
+              ],
+              "at": "gold"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c8",
+                "c14",
+                "c17"
+              ],
+              "at": "meaning"
+            },
+            {
+              "do": "write",
+              "tex": "P(A\\cap B)=\\frac{4}{20}\\ \\text{(both)}",
+              "at": "intersect",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the clue. A card is picked, and you're told: this student rides the bus. What's the chance they're in the band?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Told: rides the bus. Chance of band?"
+            },
+            {
+              "do": "hide",
+              "target": "space"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1b",
+                "c3b",
+                "c7b",
+                "c8b",
+                "c10b",
+                "c13b",
+                "c14b",
+                "c17b"
+              ],
+              "at": "rides",
+              "until": "chance"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1a",
+                "c5a",
+                "c8a",
+                "c11a",
+                "c14a",
+                "c17a"
+              ],
+              "at": "band"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Given that the student rides the bus, the other twelve are no longer possible.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "c2",
+                "c4",
+                "c5",
+                "c6",
+                "c9",
+                "c11",
+                "c12",
+                "c15",
+                "c16",
+                "c18",
+                "c19",
+                "c20"
+              ],
+              "at": "other",
+              "dur": 1.0
+            },
+            {
+              "do": "move",
+              "points": {
+                "p1": [
+                  0.5,
+                  6.4
+                ],
+                "p1a": [
+                  1.1,
+                  5.95
+                ],
+                "p1b": [
+                  1.1,
+                  5.35
+                ],
+                "p8": [
+                  1.75,
+                  6.4
+                ],
+                "p8a": [
+                  2.35,
+                  5.95
+                ],
+                "p8b": [
+                  2.35,
+                  5.35
+                ],
+                "p14": [
+                  3.0,
+                  6.4
+                ],
+                "p14a": [
+                  3.6,
+                  5.95
+                ],
+                "p14b": [
+                  3.6,
+                  5.35
+                ],
+                "p17": [
+                  4.25,
+                  6.4
+                ],
+                "p17a": [
+                  4.85,
+                  5.95
+                ],
+                "p17b": [
+                  4.85,
+                  5.35
+                ],
+                "p3": [
+                  5.5,
+                  6.4
+                ],
+                "p3b": [
+                  6.1,
+                  5.35
+                ],
+                "p7": [
+                  6.75,
+                  6.4
+                ],
+                "p7b": [
+                  7.35,
+                  5.35
+                ],
+                "p10": [
+                  8.0,
+                  6.4
+                ],
+                "p10b": [
+                  8.6,
+                  5.35
+                ],
+                "p13": [
+                  9.25,
+                  6.4
+                ],
+                "p13b": [
+                  9.85,
+                  5.35
+                ]
+              },
+              "at": "possible",
+              "dur": 1.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These eight are now the whole group. The gold ones, also in the band, fill exactly half.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": "busF",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "busL",
+              "at": "whole"
+            },
+            {
+              "do": "draw",
+              "target": "halfLine",
+              "at": "half"
+            },
+            {
+              "do": "show",
+              "target": [
+                "halfL",
+                "halfR"
+              ],
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c8",
+                "c14",
+                "c17"
+              ],
+              "at": "gold"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We write *P* of *A*, bar, *B*, and read it: the probability of *A* given *B*. The bar means given. It's four eighths, one half.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "P(A\\mid B)=\\frac{4}{8}=\\frac{1}{2}",
+              "at": "write",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "busF",
+              "at": "read"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c8",
+                "c14",
+                "c17"
+              ],
+              "at": "means"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now flip it. Bring everyone back. This time you're told the student is in the band. What's the chance they ride the bus?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "P(A\\mid B)=\\frac{4}{8}=\\frac{1}{2}",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "busF",
+                "busL",
+                "halfLine",
+                "halfL",
+                "halfR"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "p1": [
+                  1.9,
+                  7.2
+                ],
+                "p1a": [
+                  2.5,
+                  6.75
+                ],
+                "p1b": [
+                  2.5,
+                  6.15
+                ],
+                "p8": [
+                  4.9,
+                  5.45
+                ],
+                "p8a": [
+                  5.5,
+                  5.0
+                ],
+                "p8b": [
+                  5.5,
+                  4.4
+                ],
+                "p14": [
+                  6.4,
+                  3.7
+                ],
+                "p14a": [
+                  7.0,
+                  3.25
+                ],
+                "p14b": [
+                  7.0,
+                  2.65
+                ],
+                "p17": [
+                  3.4,
+                  1.95
+                ],
+                "p17a": [
+                  4.0,
+                  1.5
+                ],
+                "p17b": [
+                  4.0,
+                  0.9
+                ],
+                "p3": [
+                  4.9,
+                  7.2
+                ],
+                "p3b": [
+                  5.5,
+                  6.15
+                ],
+                "p7": [
+                  3.4,
+                  5.45
+                ],
+                "p7b": [
+                  4.0,
+                  4.4
+                ],
+                "p10": [
+                  7.9,
+                  5.45
+                ],
+                "p10b": [
+                  8.5,
+                  4.4
+                ],
+                "p13": [
+                  4.9,
+                  3.7
+                ],
+                "p13b": [
+                  5.5,
+                  2.65
+                ]
+              },
+              "at": "Bring",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "c2",
+                "c4",
+                "c5",
+                "c6",
+                "c9",
+                "c11",
+                "c12",
+                "c15",
+                "c16",
+                "c18",
+                "c19",
+                "c20"
+              ],
+              "at": "Bring",
+              "dur": 1.2
+            },
+            {
+              "do": "text",
+              "text": "Given band: chance of bus?",
+              "at": "band"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1a",
+                "c5a",
+                "c8a",
+                "c11a",
+                "c14a",
+                "c17a"
+              ],
+              "at": "band",
+              "until": "chance"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1b",
+                "c3b",
+                "c7b",
+                "c8b",
+                "c10b",
+                "c13b",
+                "c14b",
+                "c17b"
+              ],
+              "at": "ride"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The band is a group of six: the very same four gold cards, along with two who don't ride the bus.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "c2",
+                "c3",
+                "c4",
+                "c6",
+                "c7",
+                "c9",
+                "c10",
+                "c12",
+                "c13",
+                "c15",
+                "c16",
+                "c18",
+                "c19",
+                "c20"
+              ],
+              "at": "band",
+              "dur": 0.9
+            },
+            {
+              "do": "move",
+              "points": {
+                "p1": [
+                  0.5,
+                  3.0
+                ],
+                "p1a": [
+                  1.1,
+                  2.55
+                ],
+                "p1b": [
+                  1.1,
+                  1.95
+                ],
+                "p8": [
+                  1.75,
+                  3.0
+                ],
+                "p8a": [
+                  2.35,
+                  2.55
+                ],
+                "p8b": [
+                  2.35,
+                  1.95
+                ],
+                "p14": [
+                  3.0,
+                  3.0
+                ],
+                "p14a": [
+                  3.6,
+                  2.55
+                ],
+                "p14b": [
+                  3.6,
+                  1.95
+                ],
+                "p17": [
+                  4.25,
+                  3.0
+                ],
+                "p17a": [
+                  4.85,
+                  2.55
+                ],
+                "p17b": [
+                  4.85,
+                  1.95
+                ],
+                "p5": [
+                  5.5,
+                  3.0
+                ],
+                "p5a": [
+                  6.1,
+                  2.55
+                ],
+                "p11": [
+                  6.75,
+                  3.0
+                ],
+                "p11a": [
+                  7.35,
+                  2.55
+                ]
+              },
+              "at": "six",
+              "dur": 1.6
+            },
+            {
+              "do": "draw",
+              "target": "bandF",
+              "at": "same"
+            },
+            {
+              "do": "show",
+              "target": "bandL",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c8",
+                "c14",
+                "c17"
+              ],
+              "at": "gold",
+              "until": "along"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c5",
+                "c11"
+              ],
+              "at": "along"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Gold fills four out of six. The probability of *B* given *A* is two thirds.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "P(B\\mid A)=\\frac{4}{6}=\\frac{2}{3}",
+              "at": "four",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Side by side: the same four students, inside two different groups. One half here, but two thirds there. So the answer is no.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "copy",
+                "busF",
+                "busL"
+              ],
+              "at": "Side",
+              "dur": 1.0
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sameLine",
+                "sameLine2"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "busF",
+              "at": "half",
+              "until": "but"
+            },
+            {
+              "do": "highlight",
+              "target": "bandF",
+              "at": "thirds",
+              "until": "So"
+            },
+            {
+              "do": "text",
+              "text": "No: different wholes.",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The same overlap can give wildly different answers. Nearly every professional basketball player is tall, but very few tall people play professional basketball.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c8",
+                "c14",
+                "c17"
+              ],
+              "at": "overlap",
+              "until": "Nearly"
+            },
+            {
+              "do": "text",
+              "text": "Given a pro: nearly always tall.",
+              "at": "Nearly"
+            },
+            {
+              "do": "text",
+              "text": "Given tall: rarely a pro.",
+              "at": "few"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          1.5,
+          11,
+          7.4
+        ],
+        "points": {
+          "d1": [
+            0.5,
+            6.4
+          ],
+          "d1a": [
+            1.1,
+            5.95
+          ],
+          "d1b": [
+            1.1,
+            5.35
+          ],
+          "d2": [
+            1.75,
+            6.4
+          ],
+          "d2a": [
+            2.35,
+            5.95
+          ],
+          "d2b": [
+            2.35,
+            5.35
+          ],
+          "d3": [
+            3.0,
+            6.4
+          ],
+          "d3a": [
+            3.6,
+            5.95
+          ],
+          "d3b": [
+            3.6,
+            5.35
+          ],
+          "d4": [
+            4.25,
+            6.4
+          ],
+          "d4a": [
+            4.85,
+            5.95
+          ],
+          "d4b": [
+            4.85,
+            5.35
+          ],
+          "d5": [
+            5.5,
+            6.4
+          ],
+          "d5b": [
+            6.1,
+            5.35
+          ],
+          "d6": [
+            6.75,
+            6.4
+          ],
+          "d6b": [
+            7.35,
+            5.35
+          ],
+          "d7": [
+            8.0,
+            6.4
+          ],
+          "d7b": [
+            8.6,
+            5.35
+          ],
+          "d8": [
+            9.25,
+            6.4
+          ],
+          "d8b": [
+            9.85,
+            5.35
+          ],
+          "bA": [
+            0.32,
+            6.58
+          ],
+          "bB": [
+            10.63,
+            6.58
+          ],
+          "bC": [
+            10.63,
+            4.72
+          ],
+          "bD": [
+            0.32,
+            4.72
+          ],
+          "bT": [
+            5.475,
+            6.58
+          ],
+          "q1": [
+            0.5,
+            4.45
+          ],
+          "q2": [
+            5.45,
+            4.45
+          ],
+          "q3": [
+            0.5,
+            2.7
+          ],
+          "q4": [
+            10.45,
+            2.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "d1f",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "d1",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "d2f",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "d2",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "d3f",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "d3",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "d4f",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "d4",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "d5f",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "d5",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "d6f",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "d6",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "d7f",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "d7",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "d8f",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "d8",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "d1a",
+            "label": "\\text{band}",
+            "at": "d1a",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "d2a",
+            "label": "\\text{band}",
+            "at": "d2a",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "d3a",
+            "label": "\\text{band}",
+            "at": "d3a",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "d4a",
+            "label": "\\text{band}",
+            "at": "d4a",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "d1b",
+            "label": "\\text{bus}",
+            "at": "d1b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "d2b",
+            "label": "\\text{bus}",
+            "at": "d2b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "d3b",
+            "label": "\\text{bus}",
+            "at": "d3b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "d4b",
+            "label": "\\text{bus}",
+            "at": "d4b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "d5b",
+            "label": "\\text{bus}",
+            "at": "d5b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "d6b",
+            "label": "\\text{bus}",
+            "at": "d6b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "d7b",
+            "label": "\\text{bus}",
+            "at": "d7b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "d8b",
+            "label": "\\text{bus}",
+            "at": "d8b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "busF",
+            "poly": [
+              "bA",
+              "bB",
+              "bC",
+              "bD"
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "busL",
+            "label": "\\text{rides the bus (8)}",
+            "at": "bT",
+            "dir": "n",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "dimBoth",
+            "dim": [
+              "q1",
+              "q2"
+            ],
+            "side": "s",
+            "tex": "\\text{both: }\\tfrac{4}{20}\\text{ of everyone}"
+          },
+          {
+            "id": "dimBus",
+            "dim": [
+              "q3",
+              "q4"
+            ],
+            "side": "s",
+            "tex": "\\text{bus: }\\tfrac{8}{20}\\text{ of everyone}"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Sometimes you only get shares of everyone: both is four twentieths, and bus is eight twentieths.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What fraction of the bus share is band?"
+            },
+            {
+              "do": "show",
+              "target": "dimBoth",
+              "at": "both"
+            },
+            {
+              "do": "show",
+              "target": "dimBus",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What fraction of the bus share is also band? A fraction of a whole is the part divided by the whole: divide.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{4}{20}\\div\\frac{8}{20}",
+              "at": "fraction",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "dimBus",
+              "at": "bus",
+              "until": "band"
+            },
+            {
+              "do": "highlight",
+              "target": "dimBoth",
+              "at": "band",
+              "until": "fraction",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "dimBoth",
+              "at": "part",
+              "until": "whole",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "dimBus",
+              "at": "whole",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The easy way: multiply by the reciprocal. Four twentieths times twenty eighths. The twenties cancel, and we get one half again.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dimBus",
+              "at": "reciprocal"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{4}{20}\\times\\frac{20}{8}",
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{4}{8}=\\frac{1}{2}",
+              "at": "cancel"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the probability of *A* given *B* is the probability of both, divided by the probability of *B*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Conditional probability"
+            },
+            {
+              "do": "write",
+              "tex": "P(A\\mid B)=\\frac{P(A\\cap B)}{P(B)}",
+              "at": "probability",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "dimBoth",
+              "at": "both",
+              "until": "divided"
+            },
+            {
+              "do": "highlight",
+              "target": "dimBus",
+              "at": "divided"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*B* must be possible: with probability zero, there's no group to look inside.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{as long as }P(B)>0",
+              "at": "zero",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "busF",
+              "at": "group"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -0.3,
+          9.8,
+          5.1
+        ],
+        "points": {
+          "tl": [
+            0.4,
+            4.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "tl",
+            "head": [
+              "Band",
+              "No band",
+              "Total"
+            ],
+            "rows": [
+              {
+                "label": "Bus",
+                "cells": [
+                  "4",
+                  "4",
+                  "8"
+                ]
+              },
+              {
+                "label": "No bus",
+                "cells": [
+                  "2",
+                  "10",
+                  "12"
+                ]
+              },
+              {
+                "label": "Total",
+                "cells": [
+                  "6",
+                  "14",
+                  "20"
+                ]
+              }
+            ],
+            "cell": [
+              2.2,
+              1.2
+            ],
+            "labelW": 2.4,
+            "totals": true,
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A two-way table sorts the same twenty students two ways: bus or no bus, band or no band.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Two-way table: build it, then read it"
+            },
+            {
+              "do": "show",
+              "target": "t.row.0",
+              "at": "sorts"
+            },
+            {
+              "do": "show",
+              "target": "t.col.0",
+              "at": "bus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We know twenty students, eight on the bus, six in the band, four in both.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.cell.3.3",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.3",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.3.1",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.1",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract for the rest. No bus: twenty minus eight is twelve. Bus without band: eight minus four is four.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.cell.2.3",
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "20-8=12",
+              "at": "twenty",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.2",
+              "at": "four",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "8-4=4",
+              "at": "without",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Band without bus: six minus four is two. Neither: twelve minus two is ten. That makes fourteen with no band.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.cell.2.1",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "6-4=2",
+              "at": "six",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.2",
+              "at": "ten"
+            },
+            {
+              "do": "write",
+              "tex": "12-2=10",
+              "at": "twelve",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "t.cell.3.2",
+              "at": "fourteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A given is now just a row or a column. Given bus, read the bus row: four out of eight, one half.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "given",
+              "target": "t.row.1",
+              "at": "Given",
+              "nth": 2
+            },
+            {
+              "do": "clear",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "P(\\text{band}\\mid\\text{bus})=\\frac{4}{8}=\\frac{1}{2}",
+              "at": "four",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Given band, read the band column: four out of six, two thirds.",
+          "pause": 1.47,
+          "do": [
+            {
+              "do": "given",
+              "target": "t.col.1",
+              "at": "Given"
+            },
+            {
+              "do": "write",
+              "tex": "P(\\text{bus}\\mid\\text{band})=\\frac{4}{6}=\\frac{2}{3}",
+              "at": "four",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Your turn. Given no bus, what's the chance of band?",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Your turn. Given no bus: chance of band?"
+            },
+            {
+              "do": "given",
+              "target": "t.row.2",
+              "at": "Given"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.0.1",
+              "at": "band"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two out of twelve: one sixth.",
+          "pause": 1.71,
+          "do": [
+            {
+              "do": "write",
+              "tex": "P(\\text{band}\\mid\\text{no bus})=\\frac{2}{12}=\\frac{1}{6}",
+              "at": "Two",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These are exact for these twenty. If the twenty were a random sample of a school, they would be estimates for the whole school.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "given",
+              "target": "t",
+              "at": "exact"
+            },
+            {
+              "do": "text",
+              "text": "These 20 students: exact."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.1",
+                "t.cell.2.1",
+                "t.cell.3.1"
+              ],
+              "at": "exact",
+              "until": "random"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.3.3",
+              "at": "random"
+            },
+            {
+              "do": "text",
+              "text": "If they were a random sample: estimates for the school.",
+              "at": "random"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          11,
+          7.8
+        ],
+        "points": {
+          "g1": [
+            0.3,
+            7.5
+          ],
+          "g2": [
+            10.7,
+            7.5
+          ],
+          "g3": [
+            10.7,
+            0.3
+          ],
+          "g4": [
+            0.3,
+            0.3
+          ],
+          "sw": [
+            4.2,
+            3.9
+          ],
+          "yo": [
+            7.2,
+            3.9
+          ],
+          "swL": [
+            2.0,
+            6.95
+          ],
+          "yoL": [
+            8.9,
+            6.2
+          ],
+          "n19": [
+            3.3,
+            3.9
+          ],
+          "n4": [
+            6.1,
+            3.9
+          ],
+          "n3": [
+            8.2,
+            3.9
+          ],
+          "n0": [
+            9.9,
+            1.3
+          ],
+          "k1": [
+            6.34,
+            5.71
+          ],
+          "k2": [
+            6.625,
+            5.3
+          ],
+          "k3": [
+            6.831,
+            4.858
+          ],
+          "k4": [
+            6.957,
+            4.386
+          ],
+          "k5": [
+            7.0,
+            3.9
+          ],
+          "k6": [
+            6.957,
+            3.414
+          ],
+          "k7": [
+            6.831,
+            2.942
+          ],
+          "k8": [
+            6.625,
+            2.5
+          ],
+          "k9": [
+            6.34,
+            2.09
+          ],
+          "k10": [
+            5.786,
+            2.486
+          ],
+          "k11": [
+            5.468,
+            2.9
+          ],
+          "k12": [
+            5.268,
+            3.382
+          ],
+          "k13": [
+            5.2,
+            3.9
+          ],
+          "k14": [
+            5.268,
+            4.418
+          ],
+          "k15": [
+            5.468,
+            4.9
+          ],
+          "k16": [
+            5.786,
+            5.314
+          ]
+        },
+        "parts": [
+          {
+            "id": "gym",
+            "poly": [
+              "g1",
+              "g2",
+              "g3",
+              "g4"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "swFill",
+            "circle": "sw",
+            "r": 2.8,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "lens",
+            "poly": [
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7",
+              "k8",
+              "k9",
+              "k10",
+              "k11",
+              "k12",
+              "k13",
+              "k14",
+              "k15",
+              "k16"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "swC",
+            "circle": "sw",
+            "r": 2.8,
+            "fill": "none",
+            "ink": "blue"
+          },
+          {
+            "id": "yoC",
+            "circle": "yo",
+            "r": 2.0,
+            "fill": "none",
+            "ink": "violet"
+          },
+          {
+            "id": "swT",
+            "label": "\\text{Swim}",
+            "at": "swL",
+            "dir": "c",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "yoT",
+            "label": "\\text{Yoga}",
+            "at": "yoL",
+            "dir": "c",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "v19",
+            "label": "19",
+            "at": "n19",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "v4",
+            "label": "4",
+            "at": "n4",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "v3",
+            "label": "3",
+            "at": "n3",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "v0",
+            "label": "3",
+            "at": "n0",
+            "dir": "c",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A Venn diagram works the same way: twenty-nine gym members, sorted by swimming and yoga. Given that a member swims, what's the probability they do yoga?",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "One of 29 gym members is chosen at random. Given that the member swims, find the probability that they do yoga."
+            },
+            {
+              "do": "highlight",
+              "target": "gym",
+              "at": "twenty-nine"
+            },
+            {
+              "do": "draw",
+              "target": "swC",
+              "at": "swimming"
+            },
+            {
+              "do": "show",
+              "target": [
+                "swT",
+                "v19"
+              ],
+              "at": "swimming"
+            },
+            {
+              "do": "draw",
+              "target": "yoC",
+              "at": "yoga"
+            },
+            {
+              "do": "show",
+              "target": [
+                "yoT",
+                "v3"
+              ],
+              "at": "yoga"
+            },
+            {
+              "do": "show",
+              "target": "v4",
+              "at": "yoga"
+            },
+            {
+              "do": "show",
+              "target": "v0",
+              "at": "yoga"
+            },
+            {
+              "do": "highlight",
+              "target": "swT",
+              "at": "swims",
+              "until": "yoga",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "yoT",
+              "at": "yoga",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look inside the whole swim circle: nineteen, plus four who also do yoga. That's twenty-three swimmers.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "swFill",
+              "at": "inside"
+            },
+            {
+              "do": "highlight",
+              "target": "v19",
+              "at": "nineteen",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "v4",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "19+4=23\\text{ swimmers}",
+              "at": "twenty-three",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four of them do yoga: four out of twenty-three.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": "lens",
+              "at": "Four"
+            },
+            {
+              "do": "answer",
+              "tex": "P(\\text{yoga}\\mid\\text{swim})=\\frac{4}{23}",
+              "at": "out"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0.4,
+          10,
+          6.4
+        ],
+        "points": {
+          "u1": [
+            0.6,
+            5.6
+          ],
+          "u2": [
+            2.1,
+            5.6
+          ],
+          "u3": [
+            3.6,
+            5.6
+          ],
+          "u4": [
+            5.1,
+            5.6
+          ],
+          "u5": [
+            6.6,
+            5.6
+          ],
+          "u6": [
+            8.1,
+            5.6
+          ],
+          "u7": [
+            0.6,
+            3.9
+          ],
+          "u8": [
+            2.1,
+            3.9
+          ],
+          "u9": [
+            3.6,
+            3.9
+          ],
+          "u10": [
+            5.1,
+            3.9
+          ],
+          "u11": [
+            6.6,
+            3.9
+          ],
+          "u12": [
+            8.1,
+            3.9
+          ],
+          "m1": [
+            1.25,
+            4.95
+          ],
+          "m2": [
+            2.75,
+            4.95
+          ],
+          "m3": [
+            4.25,
+            4.95
+          ],
+          "m4": [
+            5.75,
+            4.95
+          ],
+          "m5": [
+            7.25,
+            4.95
+          ],
+          "m6": [
+            8.75,
+            4.95
+          ],
+          "m7": [
+            1.25,
+            3.25
+          ],
+          "m8": [
+            2.75,
+            3.25
+          ],
+          "m9": [
+            4.25,
+            3.25
+          ],
+          "m10": [
+            5.75,
+            3.25
+          ],
+          "m11": [
+            7.25,
+            3.25
+          ],
+          "m12": [
+            8.75,
+            3.25
+          ],
+          "fA": [
+            1.9,
+            4.1
+          ],
+          "fB": [
+            8.1,
+            4.1
+          ],
+          "fC": [
+            8.1,
+            2.4
+          ],
+          "fD": [
+            1.9,
+            2.4
+          ],
+          "fT": [
+            5.0,
+            4.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "x1f",
+            "group": "x1",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "u1",
+            "size": [
+              1.3,
+              1.3
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x2f",
+            "group": "x2",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "u2",
+            "size": [
+              1.3,
+              1.3
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x3f",
+            "group": "x3",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "u3",
+            "size": [
+              1.3,
+              1.3
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x4f",
+            "group": "x4",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "u4",
+            "size": [
+              1.3,
+              1.3
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x5f",
+            "group": "x5",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "u5",
+            "size": [
+              1.3,
+              1.3
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x6f",
+            "group": "x6",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "u6",
+            "size": [
+              1.3,
+              1.3
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x7f",
+            "group": "x7",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "u7",
+            "size": [
+              1.3,
+              1.3
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x8f",
+            "group": "x8",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "u8",
+            "size": [
+              1.3,
+              1.3
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x9f",
+            "group": "x9",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "u9",
+            "size": [
+              1.3,
+              1.3
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x10f",
+            "group": "x10",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "u10",
+            "size": [
+              1.3,
+              1.3
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x10g",
+            "group": "x10",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "u10",
+            "size": [
+              1.3,
+              1.3
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "x11f",
+            "group": "x11",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "u11",
+            "size": [
+              1.3,
+              1.3
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x12f",
+            "group": "x12",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "u12",
+            "size": [
+              1.3,
+              1.3
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x12g",
+            "group": "x12",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "u12",
+            "size": [
+              1.3,
+              1.3
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "x1n",
+            "group": "x1",
+            "label": "1",
+            "at": "m1",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "x2n",
+            "group": "x2",
+            "label": "2",
+            "at": "m2",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "x3n",
+            "group": "x3",
+            "label": "3",
+            "at": "m3",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "x4n",
+            "group": "x4",
+            "label": "4",
+            "at": "m4",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "x5n",
+            "group": "x5",
+            "label": "5",
+            "at": "m5",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "x6n",
+            "group": "x6",
+            "label": "6",
+            "at": "m6",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "x7n",
+            "group": "x7",
+            "label": "7",
+            "at": "m7",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "x8n",
+            "group": "x8",
+            "label": "8",
+            "at": "m8",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "x9n",
+            "group": "x9",
+            "label": "9",
+            "at": "m9",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "x10n",
+            "group": "x10",
+            "label": "10",
+            "at": "m10",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "x11n",
+            "group": "x11",
+            "label": "11",
+            "at": "m11",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "x12n",
+            "group": "x12",
+            "label": "12",
+            "at": "m12",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lf",
+            "poly": [
+              "fA",
+              "fB",
+              "fC",
+              "fD"
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "lfL",
+            "label": "\\text{given: greater than 8}",
+            "at": "fT",
+            "dir": "n",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Pick a whole number from one to twelve. Given it's greater than eight, what's the chance it's even?",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A number from 1 to 12 is chosen at random. Given that it is greater than 8, find the probability that it is even."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x1",
+                "x2",
+                "x3",
+                "x4",
+                "x5",
+                "x6",
+                "x7",
+                "x8",
+                "x9",
+                "x10",
+                "x11",
+                "x12"
+              ],
+              "at": "Pick",
+              "until": "Given"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x9",
+                "x10",
+                "x11",
+                "x12"
+              ],
+              "at": "greater",
+              "until": "even"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Greater than eight leaves nine, ten, eleven and twelve. Eight itself is out.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "slide",
+              "target": [
+                "x1",
+                "x2",
+                "x3",
+                "x4",
+                "x5",
+                "x6",
+                "x7",
+                "x8"
+              ],
+              "by": [
+                0,
+                0.8
+              ],
+              "at": "Greater",
+              "dur": 1.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "x1",
+                "x2",
+                "x3",
+                "x4",
+                "x5",
+                "x6",
+                "x7",
+                "x8"
+              ],
+              "at": "Greater",
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": [
+                "x9",
+                "x10",
+                "x11",
+                "x12"
+              ],
+              "by": [
+                -1.5,
+                0
+              ],
+              "at": "leaves",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "lf",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": "lfL",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{left: }9,\\,10,\\,11,\\,12",
+              "at": "twelve",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "lf",
+              "at": "itself"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two of those four, ten and twelve, are even. Two out of four is one half.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "x10g",
+                "x12g"
+              ],
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x10",
+                "x12"
+              ],
+              "at": "ten"
+            },
+            {
+              "do": "answer",
+              "tex": "P(\\text{even}\\mid\\text{over }8)=\\frac{2}{4}=\\frac{1}{2}",
+              "at": "Two",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          0,
+          11.0,
+          8.8
+        ],
+        "points": {
+          "w": [
+            1.6,
+            7.6
+          ],
+          "allT": [
+            5.6,
+            7.7
+          ],
+          "bT": [
+            4.0,
+            7.7
+          ],
+          "abP": [
+            1.5,
+            6.8
+          ],
+          "qP": [
+            6.55,
+            6.8
+          ],
+          "b1": [
+            1.6,
+            1.15
+          ],
+          "b2": [
+            6.4,
+            1.15
+          ],
+          "r1a": [
+            1.4,
+            6.0
+          ],
+          "r1b": [
+            6.6,
+            6.0
+          ],
+          "r2a": [
+            1.4,
+            4.4
+          ],
+          "r2b": [
+            6.6,
+            4.4
+          ],
+          "r3a": [
+            1.4,
+            2.8
+          ],
+          "r3b": [
+            6.6,
+            2.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "all",
+            "grid": [
+              5,
+              4
+            ],
+            "at": "w",
+            "size": 1.6,
+            "fill": "paper",
+            "ink": "muted"
+          },
+          {
+            "id": "allL",
+            "label": "\\text{everything: 20 equal parts}",
+            "at": "allT",
+            "dir": "n"
+          },
+          {
+            "id": "bee",
+            "grid": [
+              3,
+              4
+            ],
+            "at": "w",
+            "size": 1.6,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "ab",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "w",
+            "size": 1.6,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "abL",
+            "label": "A\\cap B",
+            "at": "abP",
+            "dir": "w"
+          },
+          {
+            "id": "bD",
+            "dim": [
+              "b1",
+              "b2"
+            ],
+            "side": "s",
+            "tex": "B:\\ 12\\text{ of the }20",
+            "ink": "blue"
+          },
+          {
+            "id": "bigL",
+            "label": "B\\text{ is now the whole}",
+            "at": "bT",
+            "dir": "n",
+            "ink": "blue"
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "r1a",
+              "r1b"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "r2a",
+              "r2b"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "r3a",
+              "r3b"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "quarter",
+            "label": "\\tfrac{3}{12}=\\tfrac{1}{4}",
+            "at": "qP",
+            "dir": "e",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now two new events, *A* and *B*, given only as probabilities. The probability of both is three twentieths, and the probability of *B* is three fifths. Find the probability of *A* given *B*.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": [
+                "all",
+                "allL"
+              ]
+            },
+            {
+              "do": "problem",
+              "text": "For two events $A$ and $B$, $P(A \\text{ and } B) = \\frac{3}{20}$ and $P(B) = \\frac{3}{5}$. Find $P(A \\mid B)$."
+            },
+            {
+              "do": "highlight",
+              "target": "allL",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "all",
+              "at": "fifths"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw everything as twenty equal parts. The probability of *B* is three fifths, so twelve parts. Both is three of them.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "allL",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bee",
+                "bD"
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ab",
+                "abL"
+              ],
+              "at": "Both"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Given *B*, those twelve become the whole. The part also in *A* fills one of its four equal rows: one quarter.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "all",
+                "allL"
+              ],
+              "at": "become",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "bigL",
+              "at": "whole"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "k1",
+                "k2",
+                "k3"
+              ],
+              "at": "fills"
+            },
+            {
+              "do": "highlight",
+              "target": "ab",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "quarter",
+              "at": "quarter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same by formula: three twentieths divided by three fifths. Multiply by the reciprocal, and it's one quarter.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "P(A\\mid B)=\\frac{3}{20}\\div\\frac{3}{5}",
+              "at": "divided",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{3}{20}\\times\\frac{5}{3}=\\frac{1}{4}",
+              "at": "Multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So among the times *B* happens, *A* also happens one quarter of the time.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Among the times $B$ happens, $A$ also happens $\\frac14$ of the time.",
+              "at": "among"
+            },
+            {
+              "do": "highlight",
+              "target": "ab",
+              "at": "quarter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0.4,
+          10.4,
+          7.8
+        ],
+        "points": {
+          "mp": [
+            2.2,
+            6.6
+          ],
+          "tt": [
+            5.95,
+            6.9
+          ],
+          "ps": [
+            4.45,
+            1.6
+          ],
+          "on1": [
+            3.3,
+            5.6
+          ],
+          "on2": [
+            7.8,
+            5.6
+          ],
+          "on3": [
+            2.8,
+            3.1
+          ],
+          "on4": [
+            6.6,
+            3.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "one",
+            "mosaic": "mp",
+            "w": 7.5,
+            "h": 5,
+            "slice": "rows",
+            "groups": [
+              {
+                "n": 8,
+                "k": 4
+              },
+              {
+                "n": 12,
+                "k": 2
+              }
+            ],
+            "names": [
+              "\\text{Bus}",
+              "\\text{No bus}"
+            ],
+            "counts": false,
+            "fill": "gold-fill",
+            "rest": "paper",
+            "guide": true
+          },
+          {
+            "id": "two",
+            "mosaic": "mp",
+            "w": 7.5,
+            "h": 5,
+            "slice": "rows",
+            "groups": [
+              {
+                "n": 10,
+                "k": 3
+              },
+              {
+                "n": 10,
+                "k": 3
+              }
+            ],
+            "names": [
+              "\\text{Bus}",
+              "\\text{No bus}"
+            ],
+            "counts": true,
+            "fill": "gold-fill",
+            "rest": "paper",
+            "guide": true
+          },
+          {
+            "id": "o1",
+            "label": "4",
+            "at": "on1",
+            "dir": "c",
+            "halo": true,
+            "group": "oneN"
+          },
+          {
+            "id": "o2",
+            "label": "4",
+            "at": "on2",
+            "dir": "c",
+            "ink": "muted",
+            "group": "oneN"
+          },
+          {
+            "id": "o3",
+            "label": "2",
+            "at": "on3",
+            "dir": "c",
+            "halo": true,
+            "group": "oneN"
+          },
+          {
+            "id": "o4",
+            "label": "10",
+            "at": "on4",
+            "dir": "c",
+            "ink": "muted",
+            "group": "oneN"
+          },
+          {
+            "id": "oneT",
+            "label": "\\text{our survey (gold = band)}",
+            "at": "tt",
+            "dir": "n"
+          },
+          {
+            "id": "twoT",
+            "label": "\\text{a second group (gold = band)}",
+            "at": "tt",
+            "dir": "n"
+          },
+          {
+            "id": "share",
+            "label": "\\text{everyone: }30\\%",
+            "at": "ps",
+            "dir": "s",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Can a clue change nothing? Here's our survey as area: bus riders on top, the others below, gold for band.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Does the clue change the chance?"
+            },
+            {
+              "do": "text",
+              "text": "Our survey, drawn as area"
+            },
+            {
+              "do": "show",
+              "target": [
+                "one",
+                "oneT"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "one.slab.1",
+              "at": "top",
+              "until": "others"
+            },
+            {
+              "do": "highlight",
+              "target": "one.slab.2",
+              "at": "others",
+              "until": "gold"
+            },
+            {
+              "do": "show",
+              "target": [
+                "one.parts",
+                "oneN"
+              ],
+              "at": "gold"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The dashed line is everyone's share, thirty percent. Bus riders reach past it: they are more likely than students overall to be in the band. No bus stops short: less likely to be in the band.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "one.guide",
+                "share"
+              ],
+              "at": "dashed"
+            },
+            {
+              "do": "highlight",
+              "target": "one.part.1",
+              "at": "past",
+              "until": "short"
+            },
+            {
+              "do": "text",
+              "text": "Bus: 50% in band, over 30%.",
+              "at": "more"
+            },
+            {
+              "do": "highlight",
+              "target": "one.part.2",
+              "at": "short"
+            },
+            {
+              "do": "text",
+              "text": "No bus: about 17%, under 30%.",
+              "at": "less"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now a second group: ten ride the bus and ten don't, with three band members in each.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "one",
+                "oneT",
+                "oneN"
+              ],
+              "at": "second"
+            },
+            {
+              "do": "show",
+              "target": [
+                "two",
+                "twoT"
+              ],
+              "at": "second"
+            },
+            {
+              "do": "text",
+              "text": "Bus: 3 of 10 in band.",
+              "at": "ten"
+            },
+            {
+              "do": "text",
+              "text": "No bus: 3 of 10 in band.",
+              "at": "ten",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "two.slab.1",
+              "at": "ten",
+              "until": "ten",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "two.slab.2",
+              "at": "ten",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "two.part.1",
+                "two.part.2"
+              ],
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Gold ends at the same place in both rows: the share in band is the same with or without the bus. Given bus, band is three tenths, and for everyone it's three tenths too.",
+          "pause": 1.09,
+          "do": [
+            {
+              "do": "show",
+              "target": "two.guide",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "two.parts",
+              "at": "share",
+              "until": "Given"
+            },
+            {
+              "do": "highlight",
+              "target": "two.part.1",
+              "at": "Given"
+            },
+            {
+              "do": "write",
+              "tex": "P(A\\mid B)=\\frac{3}{10}",
+              "at": "tenths",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "P(A)=\\frac{6}{20}=\\frac{3}{10}",
+              "at": "everyone",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The clue changes nothing, in either direction: half the band rides the bus, just like half of everyone.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "P(A\\mid B)=P(A)",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "two.parts",
+              "at": "nothing",
+              "until": "everyone"
+            },
+            {
+              "do": "write",
+              "tex": "P(B\\mid A)=\\tfrac{3}{6}=P(B)",
+              "at": "half",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "two.slab.1",
+              "at": "everyone"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Events like that are called independent: neither one changes the chance of the other.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "term",
+              "word": "Independent",
+              "meaning": "neither event changes the chance of the other",
+              "at": "independent"
+            },
+            {
+              "do": "highlight",
+              "target": "two.parts",
+              "at": "neither"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put the formula in place of *A* given *B*: both, divided by *P* of *B*, equals *P* of *A*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Independent events"
+            },
+            {
+              "do": "write",
+              "tex": "P(A\\mid B)=P(A)",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{P(A\\cap B)}{P(B)}=P(A)",
+              "at": "formula",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "two.parts",
+              "at": "both",
+              "until": "divided"
+            },
+            {
+              "do": "highlight",
+              "target": "two.slab.1",
+              "at": "divided",
+              "until": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply both sides by *P* of *B*: both equals *P* of *A* times *P* of *B*. So *A* given *B* equals *P* of *A* exactly when both equals that product.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "two.slab.1",
+              "at": "Multiply",
+              "until": "times"
+            },
+            {
+              "do": "write",
+              "tex": "P(A\\cap B)=P(A)\\,P(B)",
+              "note": "\\times P(B)",
+              "at": "times",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "two.parts",
+              "at": "exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Second group: *P* of *A*, band, is point three, and *P* of *B*, bus, is point five. Point three times point five is point one five, exactly the share in both. Independent.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Second group:"
+            },
+            {
+              "do": "highlight",
+              "target": "two.parts",
+              "at": "Second",
+              "until": "bus"
+            },
+            {
+              "do": "highlight",
+              "target": "two.slab.1",
+              "at": "bus",
+              "until": "times"
+            },
+            {
+              "do": "write",
+              "tex": "P(A)\\,P(B)=0.3\\times0.5=0.15",
+              "at": "times",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "P(A\\cap B)=\\tfrac{3}{20}=0.15\\ \\checkmark",
+              "at": "both",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Independent.",
+              "at": "Independent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Our survey: *P* of *A* is point three, and *P* of *B* is point four. Point three times point four is point one two, but both is point two. Not independent: riding the bus changes the chance of band.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "two",
+                "twoT"
+              ],
+              "at": "survey"
+            },
+            {
+              "do": "show",
+              "target": [
+                "one",
+                "oneT",
+                "one.parts",
+                "one.guide",
+                "oneN"
+              ],
+              "at": "survey"
+            },
+            {
+              "do": "text",
+              "text": "Our survey:"
+            },
+            {
+              "do": "write",
+              "tex": "P(A)\\,P(B)=0.3\\times0.4=0.12",
+              "at": "times",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "P(A\\cap B)=0.2\\ne0.12",
+              "at": "both",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Not independent.",
+              "at": "Not"
+            },
+            {
+              "do": "highlight",
+              "target": "one.part.1",
+              "at": "riding"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          11,
+          8
+        ],
+        "points": {
+          "p1": [
+            1.9,
+            7.2
+          ],
+          "p1a": [
+            2.5,
+            6.75
+          ],
+          "p1b": [
+            2.5,
+            6.15
+          ],
+          "p2": [
+            3.4,
+            7.2
+          ],
+          "p3": [
+            4.9,
+            7.2
+          ],
+          "p3b": [
+            5.5,
+            6.15
+          ],
+          "p4": [
+            6.4,
+            7.2
+          ],
+          "p5": [
+            7.9,
+            7.2
+          ],
+          "p5a": [
+            8.5,
+            6.75
+          ],
+          "p6": [
+            1.9,
+            5.45
+          ],
+          "p7": [
+            3.4,
+            5.45
+          ],
+          "p7b": [
+            4.0,
+            4.4
+          ],
+          "p8": [
+            4.9,
+            5.45
+          ],
+          "p8a": [
+            5.5,
+            5.0
+          ],
+          "p8b": [
+            5.5,
+            4.4
+          ],
+          "p9": [
+            6.4,
+            5.45
+          ],
+          "p10": [
+            7.9,
+            5.45
+          ],
+          "p10b": [
+            8.5,
+            4.4
+          ],
+          "p11": [
+            1.9,
+            3.7
+          ],
+          "p11a": [
+            2.5,
+            3.25
+          ],
+          "p12": [
+            3.4,
+            3.7
+          ],
+          "p13": [
+            4.9,
+            3.7
+          ],
+          "p13b": [
+            5.5,
+            2.65
+          ],
+          "p14": [
+            6.4,
+            3.7
+          ],
+          "p14a": [
+            7.0,
+            3.25
+          ],
+          "p14b": [
+            7.0,
+            2.65
+          ],
+          "p15": [
+            7.9,
+            3.7
+          ],
+          "p16": [
+            1.9,
+            1.95
+          ],
+          "p17": [
+            3.4,
+            1.95
+          ],
+          "p17a": [
+            4.0,
+            1.5
+          ],
+          "p17b": [
+            4.0,
+            0.9
+          ],
+          "p18": [
+            4.9,
+            1.95
+          ],
+          "p19": [
+            6.4,
+            1.95
+          ],
+          "p20": [
+            7.9,
+            1.95
+          ],
+          "e1": [
+            0.5,
+            6.4
+          ],
+          "e1a": [
+            1.1,
+            5.95
+          ],
+          "e1b": [
+            1.1,
+            5.35
+          ],
+          "e2": [
+            1.75,
+            6.4
+          ],
+          "e2a": [
+            2.35,
+            5.95
+          ],
+          "e2b": [
+            2.35,
+            5.35
+          ],
+          "e3": [
+            3.0,
+            6.4
+          ],
+          "e3a": [
+            3.6,
+            5.95
+          ],
+          "e3b": [
+            3.6,
+            5.35
+          ],
+          "e4": [
+            4.25,
+            6.4
+          ],
+          "e4a": [
+            4.85,
+            5.95
+          ],
+          "e4b": [
+            4.85,
+            5.35
+          ],
+          "sA": [
+            1.65,
+            7.45
+          ],
+          "sB": [
+            9.35,
+            7.45
+          ],
+          "sC": [
+            9.35,
+            0.2
+          ],
+          "sD": [
+            1.65,
+            0.2
+          ],
+          "sT": [
+            5.5,
+            7.45
+          ],
+          "bA": [
+            0.32,
+            6.58
+          ],
+          "bB": [
+            10.63,
+            6.58
+          ],
+          "bC": [
+            10.63,
+            4.72
+          ],
+          "bD": [
+            0.32,
+            4.72
+          ],
+          "bT": [
+            5.475,
+            6.58
+          ],
+          "aA": [
+            0.32,
+            3.18
+          ],
+          "aB": [
+            8.13,
+            3.18
+          ],
+          "aC": [
+            8.13,
+            1.32
+          ],
+          "aD": [
+            0.32,
+            1.32
+          ],
+          "aT": [
+            4.22,
+            3.18
+          ],
+          "h2": [
+            5.475,
+            6.58
+          ],
+          "h3": [
+            5.475,
+            1.0
+          ],
+          "h4": [
+            5.475,
+            4.72
+          ],
+          "h5": [
+            5.475,
+            3.45
+          ]
+        },
+        "parts": [
+          {
+            "id": "c1f",
+            "group": "c1",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p1",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "c1a",
+            "group": "c1",
+            "label": "\\text{band}",
+            "at": "p1a",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c1b",
+            "group": "c1",
+            "label": "\\text{bus}",
+            "at": "p1b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c2f",
+            "group": "c2",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p2",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c3f",
+            "group": "c3",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p3",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c3b",
+            "group": "c3",
+            "label": "\\text{bus}",
+            "at": "p3b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c4f",
+            "group": "c4",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p4",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c5f",
+            "group": "c5",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p5",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c5a",
+            "group": "c5",
+            "label": "\\text{band}",
+            "at": "p5a",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c6f",
+            "group": "c6",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p6",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c7f",
+            "group": "c7",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p7",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c7b",
+            "group": "c7",
+            "label": "\\text{bus}",
+            "at": "p7b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c8f",
+            "group": "c8",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p8",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "c8a",
+            "group": "c8",
+            "label": "\\text{band}",
+            "at": "p8a",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c8b",
+            "group": "c8",
+            "label": "\\text{bus}",
+            "at": "p8b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c9f",
+            "group": "c9",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p9",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c10f",
+            "group": "c10",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p10",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c10b",
+            "group": "c10",
+            "label": "\\text{bus}",
+            "at": "p10b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c11f",
+            "group": "c11",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p11",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c11a",
+            "group": "c11",
+            "label": "\\text{band}",
+            "at": "p11a",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c12f",
+            "group": "c12",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p12",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c13f",
+            "group": "c13",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p13",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c13b",
+            "group": "c13",
+            "label": "\\text{bus}",
+            "at": "p13b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c14f",
+            "group": "c14",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p14",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "c14a",
+            "group": "c14",
+            "label": "\\text{band}",
+            "at": "p14a",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c14b",
+            "group": "c14",
+            "label": "\\text{bus}",
+            "at": "p14b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c15f",
+            "group": "c15",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p15",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c16f",
+            "group": "c16",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p16",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c17f",
+            "group": "c17",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p17",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "c17a",
+            "group": "c17",
+            "label": "\\text{band}",
+            "at": "p17a",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c17b",
+            "group": "c17",
+            "label": "\\text{bus}",
+            "at": "p17b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "c18f",
+            "group": "c18",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p18",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c19f",
+            "group": "c19",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p19",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c20f",
+            "group": "c20",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "p20",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "e1f",
+            "group": "drop",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "e1",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "e2f",
+            "group": "drop",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "e2",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "e3f",
+            "group": "drop",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "e3",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "e4f",
+            "group": "drop",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "e4",
+            "size": [
+              1.2,
+              1.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "e1a",
+            "group": "drop",
+            "label": "\\text{band}",
+            "at": "e1a",
+            "dir": "c",
+            "size": "s",
+            "flies": true
+          },
+          {
+            "id": "e2a",
+            "group": "drop",
+            "label": "\\text{band}",
+            "at": "e2a",
+            "dir": "c",
+            "size": "s",
+            "flies": true
+          },
+          {
+            "id": "e3a",
+            "group": "drop",
+            "label": "\\text{band}",
+            "at": "e3a",
+            "dir": "c",
+            "size": "s",
+            "flies": true
+          },
+          {
+            "id": "e4a",
+            "group": "drop",
+            "label": "\\text{band}",
+            "at": "e4a",
+            "dir": "c",
+            "size": "s",
+            "flies": true
+          },
+          {
+            "id": "e1b",
+            "group": "drop",
+            "label": "\\text{bus}",
+            "at": "e1b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "e2b",
+            "group": "drop",
+            "label": "\\text{bus}",
+            "at": "e2b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "e3b",
+            "group": "drop",
+            "label": "\\text{bus}",
+            "at": "e3b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "e4b",
+            "group": "drop",
+            "label": "\\text{bus}",
+            "at": "e4b",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "space",
+            "poly": [
+              "sA",
+              "sB",
+              "sC",
+              "sD"
+            ],
+            "fill": "none",
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "spaceL",
+            "label": "\\text{everyone: 20}",
+            "at": "sT",
+            "dir": "n",
+            "ink": "accent"
+          },
+          {
+            "id": "busF",
+            "poly": [
+              "bA",
+              "bB",
+              "bC",
+              "bD"
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "busL",
+            "label": "\\text{given: rides the bus (8)}",
+            "at": "bT",
+            "dir": "n",
+            "ink": "blue"
+          },
+          {
+            "id": "bandF",
+            "poly": [
+              "aA",
+              "aB",
+              "aC",
+              "aD"
+            ],
+            "fill": "none",
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "bandL",
+            "label": "\\text{given: in the band (6)}",
+            "at": "aT",
+            "dir": "n",
+            "ink": "violet"
+          },
+          {
+            "id": "sameLine",
+            "seg": [
+              "h4",
+              "h2"
+            ],
+            "dash": true,
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "sameLine2",
+            "seg": [
+              "h5",
+              "h3"
+            ],
+            "dash": true,
+            "ink": "ink",
+            "w": 4
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "In everyday words, listen for which group a percent is out of. Of all students, thirty percent are in band: *P* of *A*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which group is the percent out of?"
+            },
+            {
+              "do": "draw",
+              "target": "space",
+              "at": "Of",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "spaceL",
+              "at": "Of",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c8",
+                "c14",
+                "c17",
+                "c5",
+                "c11"
+              ],
+              "at": "thirty"
+            },
+            {
+              "do": "text",
+              "text": "Of all students, 30% are in band: $P(A)$",
+              "at": "Of",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Of all students, twenty percent are in band and ride the bus: that's both.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c8",
+                "c14",
+                "c17"
+              ],
+              "at": "twenty",
+              "until": "both"
+            },
+            {
+              "do": "text",
+              "text": "Of all students, 20% are in both: $P(A\\cap B)$",
+              "at": "Of"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1a",
+                "c1b",
+                "c8a",
+                "c8b",
+                "c14a",
+                "c14b",
+                "c17a",
+                "c17b"
+              ],
+              "at": "both"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Among bus riders, fifty percent are in band: bus goes after the bar.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "space",
+                "spaceL"
+              ],
+              "at": "Among"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "c2",
+                "c4",
+                "c5",
+                "c6",
+                "c9",
+                "c11",
+                "c12",
+                "c15",
+                "c16",
+                "c18",
+                "c19",
+                "c20"
+              ],
+              "at": "Among"
+            },
+            {
+              "do": "move",
+              "points": {
+                "p1": [
+                  0.5,
+                  6.4
+                ],
+                "p1a": [
+                  1.1,
+                  5.95
+                ],
+                "p1b": [
+                  1.1,
+                  5.35
+                ],
+                "p8": [
+                  1.75,
+                  6.4
+                ],
+                "p8a": [
+                  2.35,
+                  5.95
+                ],
+                "p8b": [
+                  2.35,
+                  5.35
+                ],
+                "p14": [
+                  3.0,
+                  6.4
+                ],
+                "p14a": [
+                  3.6,
+                  5.95
+                ],
+                "p14b": [
+                  3.6,
+                  5.35
+                ],
+                "p17": [
+                  4.25,
+                  6.4
+                ],
+                "p17a": [
+                  4.85,
+                  5.95
+                ],
+                "p17b": [
+                  4.85,
+                  5.35
+                ],
+                "p3": [
+                  5.5,
+                  6.4
+                ],
+                "p3b": [
+                  6.1,
+                  5.35
+                ],
+                "p7": [
+                  6.75,
+                  6.4
+                ],
+                "p7b": [
+                  7.35,
+                  5.35
+                ],
+                "p10": [
+                  8.0,
+                  6.4
+                ],
+                "p10b": [
+                  8.6,
+                  5.35
+                ],
+                "p13": [
+                  9.25,
+                  6.4
+                ],
+                "p13b": [
+                  9.85,
+                  5.35
+                ]
+              },
+              "at": "Among",
+              "dur": 1.4
+            },
+            {
+              "do": "draw",
+              "target": "busF",
+              "at": "percent"
+            },
+            {
+              "do": "show",
+              "target": "busL",
+              "at": "percent"
+            },
+            {
+              "do": "text",
+              "text": "Among bus riders, 50% are in band: $P(A\\mid B)$",
+              "at": "Among"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Among band members, about sixty-seven percent ride the bus: band goes after the bar.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "drop",
+              "at": "members",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "c5",
+                "c11"
+              ],
+              "at": "members",
+              "dur": 1.0
+            },
+            {
+              "do": "move",
+              "points": {
+                "e1": [
+                  0.5,
+                  3.0
+                ],
+                "e1a": [
+                  1.1,
+                  2.55
+                ],
+                "e1b": [
+                  1.1,
+                  1.95
+                ],
+                "e2": [
+                  1.75,
+                  3.0
+                ],
+                "e2a": [
+                  2.35,
+                  2.55
+                ],
+                "e2b": [
+                  2.35,
+                  1.95
+                ],
+                "e3": [
+                  3.0,
+                  3.0
+                ],
+                "e3a": [
+                  3.6,
+                  2.55
+                ],
+                "e3b": [
+                  3.6,
+                  1.95
+                ],
+                "e4": [
+                  4.25,
+                  3.0
+                ],
+                "e4a": [
+                  4.85,
+                  2.55
+                ],
+                "e4b": [
+                  4.85,
+                  1.95
+                ],
+                "p5": [
+                  5.5,
+                  3.0
+                ],
+                "p5a": [
+                  6.1,
+                  2.55
+                ],
+                "p11": [
+                  6.75,
+                  3.0
+                ],
+                "p11a": [
+                  7.35,
+                  2.55
+                ]
+              },
+              "at": "members",
+              "dur": 1.6
+            },
+            {
+              "do": "draw",
+              "target": "bandF",
+              "at": "percent"
+            },
+            {
+              "do": "show",
+              "target": "bandL",
+              "at": "percent"
+            },
+            {
+              "do": "text",
+              "text": "Among band members, about 67% ride the bus: $P(B\\mid A)$",
+              "at": "Among"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The group named after among, of those who, or given goes after the bar. It is your whole, so it goes on the bottom of the fraction.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which group is the percent out of?"
+            },
+            {
+              "do": "text",
+              "text": "The group after “among”, “of those who” or “given” goes after the bar.",
+              "at": "among"
+            },
+            {
+              "do": "text",
+              "text": "It is the whole: the bottom of the fraction.",
+              "at": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": "busL",
+              "at": "bar"
+            },
+            {
+              "do": "highlight",
+              "target": "bandL",
+              "at": "bottom"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Given tells you which group to look inside. Then find what share of that group fits the question.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Given tells you which group to look inside"
+            },
+            {
+              "do": "write",
+              "tex": "P(A\\mid B)=\\frac{4}{8}=\\frac{1}{2}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "P(B\\mid A)=\\frac{4}{6}=\\frac{2}{3}",
+              "at": "which",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sameLine",
+                "sameLine2"
+              ],
+              "at": "inside"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "busF",
+                "bandF"
+              ],
+              "at": "inside",
+              "until": "share"
+            },
+            {
+              "do": "text",
+              "text": "Then find what share of that group fits the question.",
+              "at": "share"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3078 @@
+{
+  "id": "polynomial-multiplication--sp",
+  "title": "Adding, subtracting, and multiplying polynomials",
+  "skill": "polynomial-arithmetic",
+  "teaches": [
+    "rg-polynomial-build",
+    "polynomial-addition",
+    "polynomial-subtraction",
+    "polynomial-product-steps",
+    "polynomial-structure"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.2,
+          -1.1,
+          8,
+          8
+        ],
+        "points": {
+          "basea": [
+            0,
+            0
+          ],
+          "baseb": [
+            4,
+            0
+          ],
+          "basec": [
+            4,
+            4
+          ],
+          "based": [
+            0,
+            4
+          ],
+          "topa": [
+            0,
+            4
+          ],
+          "topb": [
+            4,
+            4
+          ],
+          "topc": [
+            4,
+            7
+          ],
+          "topd": [
+            0,
+            7
+          ],
+          "righta": [
+            4,
+            0
+          ],
+          "rightb": [
+            7,
+            0
+          ],
+          "rightc": [
+            7,
+            4
+          ],
+          "rightd": [
+            4,
+            4
+          ],
+          "cornera": [
+            4,
+            4
+          ],
+          "cornerb": [
+            7,
+            4
+          ],
+          "cornerc": [
+            7,
+            7
+          ],
+          "cornerd": [
+            4,
+            7
+          ],
+          "baseLp": [
+            2,
+            2
+          ],
+          "topLp": [
+            2,
+            5.5
+          ],
+          "rightLp": [
+            5.5,
+            2
+          ],
+          "cornerLp": [
+            5.5,
+            5.5
+          ],
+          "EL": [
+            0,
+            4
+          ],
+          "ER": [
+            4,
+            4
+          ],
+          "RB": [
+            4,
+            0
+          ],
+          "RT": [
+            4,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "base",
+            "poly": [
+              "basea",
+              "baseb",
+              "basec",
+              "based"
+            ],
+            "fill": "blue-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "top",
+            "poly": [
+              "topa",
+              "topb",
+              "topc",
+              "topd"
+            ],
+            "fill": "warm-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "right",
+            "poly": [
+              "righta",
+              "rightb",
+              "rightc",
+              "rightd"
+            ],
+            "fill": "warm-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "corner",
+            "poly": [
+              "cornera",
+              "cornerb",
+              "cornerc",
+              "cornerd"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "baseL",
+            "label": "x^2",
+            "at": "baseLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": false,
+            "ink": "blue"
+          },
+          {
+            "id": "topL",
+            "label": "3x",
+            "at": "topLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": false,
+            "ink": "warm"
+          },
+          {
+            "id": "rightL",
+            "label": "3x",
+            "at": "rightLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": false,
+            "ink": "warm"
+          },
+          {
+            "id": "cornerL",
+            "label": "9",
+            "at": "cornerLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": false,
+            "ink": "gold"
+          },
+          {
+            "id": "dx",
+            "dim": [
+              "basea",
+              "baseb"
+            ],
+            "side": "s",
+            "tex": "x\\text{ cm}",
+            "start": true
+          },
+          {
+            "id": "dy",
+            "dim": [
+              "basea",
+              "based"
+            ],
+            "side": "w",
+            "tex": "x",
+            "start": true
+          },
+          {
+            "id": "dthree",
+            "dim": [
+              "righta",
+              "rightb"
+            ],
+            "side": "s",
+            "tex": "3\\text{ cm}",
+            "start": false
+          },
+          {
+            "id": "dtop",
+            "dim": [
+              "topd",
+              "topa"
+            ],
+            "side": "w",
+            "tex": "3",
+            "start": false
+          },
+          {
+            "id": "edgeT",
+            "seg": [
+              "EL",
+              "ER"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "edgeR",
+            "seg": [
+              "RB",
+              "RT"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "topRim",
+            "poly": [
+              "topa",
+              "topb",
+              "topc",
+              "topd"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "rightRim",
+            "poly": [
+              "righta",
+              "rightb",
+              "rightc",
+              "rightd"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A square has side length *x* centimeters. Extend each side by three. Is the extra area just a three by three corner?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How much area does the square gain?"
+            },
+            {
+              "do": "write",
+              "tex": "x\\longrightarrow x+3"
+            },
+            {
+              "do": "move",
+              "points": {
+                "EL": [
+                  0,
+                  7
+                ],
+                "ER": [
+                  7,
+                  7
+                ],
+                "RB": [
+                  7,
+                  0
+                ],
+                "RT": [
+                  7,
+                  7
+                ]
+              },
+              "at": "Extend",
+              "dur": 2.5
+            },
+            {
+              "do": "show",
+              "target": [
+                "dthree",
+                "dtop"
+              ],
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A variable stands for a number; here, *x* is a positive length. Terms are the parts added together. Keep each term’s sign.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\underbrace{x}_{\\text{term}}+\\underbrace{3}_{\\text{term}}",
+              "at": "Terms"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dx",
+                "dy"
+              ],
+              "at": "variable",
+              "until": "Terms"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A polynomial adds number multiples of whole-number powers of *x*. Constants count too. Two terms make this a binomial.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\underbrace{5x^2+3x+7}_{\\text{a polynomial}}",
+              "at": "polynomial"
+            },
+            {
+              "do": "write",
+              "tex": "\\underbrace{x+3}_{\\text{binomial: two terms}}",
+              "at": "Two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The coefficient multiplies the variable: here, the unwritten one. Three is the constant term, with no variable.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\underbrace{1}_{\\text{coefficient}}x+\\underbrace{3}_{\\text{constant}}",
+              "at": "here"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dthree",
+                "dtop"
+              ],
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Area is side times side. Each whole quantity being multiplied is a factor. The exponent two means multiply that whole factor by itself.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x+3)^2"
+            },
+            {
+              "do": "write",
+              "tex": "(x+3)(x+3)",
+              "at": "Each"
+            },
+            {
+              "do": "text",
+              "text": "Square the whole factor.",
+              "at": "exponent"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "edgeT",
+                "edgeR"
+              ],
+              "at": "side",
+              "until": "Each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The original square contributes *x* squared. The top strip is *x* by three, so its area is three *x*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(x+3)(x+3)"
+            },
+            {
+              "do": "show",
+              "target": "baseL",
+              "at": "original"
+            },
+            {
+              "do": "show",
+              "target": [
+                "top",
+                "topL"
+              ],
+              "at": "top"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{x^2}+\\cw{3x}",
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The right strip adds another three *x*. The corner adds nine. No, the gain is not just the corner: both strips count too.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "right",
+                "rightL"
+              ],
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": [
+                "corner",
+                "cornerL"
+              ],
+              "at": "corner"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{x^2}+\\cw{3x}+\\cw{3x}+\\cg{9}",
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "right",
+                "topRim",
+                "rightRim"
+              ],
+              "at": "both"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "edgeT",
+                "edgeR"
+              ],
+              "at": "corner"
+            },
+            {
+              "do": "show",
+              "target": [
+                "topRim",
+                "rightRim"
+              ],
+              "at": "both",
+              "dur": 0.1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -1.2,
+          8.2,
+          5
+        ],
+        "points": {
+          "slabAa": [
+            0,
+            0.5
+          ],
+          "slabAb": [
+            4,
+            0.5
+          ],
+          "slabAc": [
+            4,
+            3.5
+          ],
+          "slabAd": [
+            0,
+            3.5
+          ],
+          "slabBa": [
+            4.5,
+            0
+          ],
+          "slabBb": [
+            7.5,
+            0
+          ],
+          "slabBc": [
+            7.5,
+            4
+          ],
+          "slabBd": [
+            4.5,
+            4
+          ],
+          "Pivot": [
+            2,
+            2
+          ],
+          "lap": [
+            2,
+            4.6
+          ],
+          "lbp": [
+            6,
+            4.6
+          ],
+          "unit0a": [
+            0.5,
+            0
+          ],
+          "unit0b": [
+            1.5,
+            0
+          ],
+          "unit0c": [
+            1.5,
+            4
+          ],
+          "unit0d": [
+            0.5,
+            4
+          ],
+          "ul0p": [
+            1,
+            2
+          ],
+          "unit1a": [
+            1.5,
+            0
+          ],
+          "unit1b": [
+            2.5,
+            0
+          ],
+          "unit1c": [
+            2.5,
+            4
+          ],
+          "unit1d": [
+            1.5,
+            4
+          ],
+          "ul1p": [
+            2,
+            2
+          ],
+          "unit2a": [
+            2.5,
+            0
+          ],
+          "unit2b": [
+            3.5,
+            0
+          ],
+          "unit2c": [
+            3.5,
+            4
+          ],
+          "unit2d": [
+            2.5,
+            4
+          ],
+          "ul2p": [
+            3,
+            2
+          ],
+          "unit3a": [
+            4.5,
+            0
+          ],
+          "unit3b": [
+            5.5,
+            0
+          ],
+          "unit3c": [
+            5.5,
+            4
+          ],
+          "unit3d": [
+            4.5,
+            4
+          ],
+          "ul3p": [
+            5,
+            2
+          ],
+          "unit4a": [
+            5.5,
+            0
+          ],
+          "unit4b": [
+            6.5,
+            0
+          ],
+          "unit4c": [
+            6.5,
+            4
+          ],
+          "unit4d": [
+            5.5,
+            4
+          ],
+          "ul4p": [
+            6,
+            2
+          ],
+          "unit5a": [
+            6.5,
+            0
+          ],
+          "unit5b": [
+            7.5,
+            0
+          ],
+          "unit5c": [
+            7.5,
+            4
+          ],
+          "unit5d": [
+            6.5,
+            4
+          ],
+          "ul5p": [
+            7,
+            2
+          ]
+        },
+        "parts": [
+          {
+            "id": "slabA",
+            "poly": [
+              "slabAa",
+              "slabAb",
+              "slabAc",
+              "slabAd"
+            ],
+            "fill": "warm-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "slabB",
+            "poly": [
+              "slabBa",
+              "slabBb",
+              "slabBc",
+              "slabBd"
+            ],
+            "fill": "warm-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "3x",
+            "at": "lap",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "lb",
+            "label": "3x",
+            "at": "lbp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "unit0",
+            "poly": [
+              "unit0a",
+              "unit0b",
+              "unit0c",
+              "unit0d"
+            ],
+            "fill": "warm-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": false,
+            "group": "u0"
+          },
+          {
+            "id": "ul0",
+            "label": "x",
+            "at": "ul0p",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": false,
+            "ink": "warm",
+            "group": "u0"
+          },
+          {
+            "id": "unit1",
+            "poly": [
+              "unit1a",
+              "unit1b",
+              "unit1c",
+              "unit1d"
+            ],
+            "fill": "warm-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": false,
+            "group": "u1"
+          },
+          {
+            "id": "ul1",
+            "label": "x",
+            "at": "ul1p",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": false,
+            "ink": "warm",
+            "group": "u1"
+          },
+          {
+            "id": "unit2",
+            "poly": [
+              "unit2a",
+              "unit2b",
+              "unit2c",
+              "unit2d"
+            ],
+            "fill": "warm-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": false,
+            "group": "u2"
+          },
+          {
+            "id": "ul2",
+            "label": "x",
+            "at": "ul2p",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": false,
+            "ink": "warm",
+            "group": "u2"
+          },
+          {
+            "id": "unit3",
+            "poly": [
+              "unit3a",
+              "unit3b",
+              "unit3c",
+              "unit3d"
+            ],
+            "fill": "warm-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": false,
+            "group": "u3"
+          },
+          {
+            "id": "ul3",
+            "label": "x",
+            "at": "ul3p",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": false,
+            "ink": "warm",
+            "group": "u3"
+          },
+          {
+            "id": "unit4",
+            "poly": [
+              "unit4a",
+              "unit4b",
+              "unit4c",
+              "unit4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": false,
+            "group": "u4"
+          },
+          {
+            "id": "ul4",
+            "label": "x",
+            "at": "ul4p",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": false,
+            "ink": "warm",
+            "group": "u4"
+          },
+          {
+            "id": "unit5",
+            "poly": [
+              "unit5a",
+              "unit5b",
+              "unit5c",
+              "unit5d"
+            ],
+            "fill": "warm-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": false,
+            "group": "u5"
+          },
+          {
+            "id": "ul5",
+            "label": "x",
+            "at": "ul5p",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": false,
+            "ink": "warm",
+            "group": "u5"
+          },
+          {
+            "id": "length",
+            "dim": [
+              "unit5b",
+              "unit5c"
+            ],
+            "side": "e",
+            "tex": "x",
+            "start": false
+          },
+          {
+            "id": "width",
+            "dim": [
+              "unit5a",
+              "unit5b"
+            ],
+            "side": "s",
+            "tex": "1",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Look closely at the two strips. Turning one does not change its area. Both are three centimeters wide and *x* centimeters long.",
+          "pause": 1.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "3x+3x"
+            },
+            {
+              "do": "text",
+              "text": "Same area after turning",
+              "at": "change"
+            },
+            {
+              "do": "turn",
+              "target": "slabA",
+              "about": "Pivot",
+              "deg": 90,
+              "at": "Turning",
+              "dur": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Split each into three strips one centimeter wide. Each little strip has area *x* times one, or *x*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "slabA",
+                "slabB",
+                "la",
+                "lb"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "u0",
+                "u1",
+                "u2",
+                "u3",
+                "u4",
+                "u5"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "length",
+                "width"
+              ]
+            },
+            {
+              "do": "clear",
+              "at": "area"
+            },
+            {
+              "do": "write",
+              "tex": "x\\cdot1=x",
+              "at": "area"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bring the six identical strips together. Three copies plus three copies make six copies of *x*.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "length",
+                "width"
+              ]
+            },
+            {
+              "do": "slide",
+              "target": "u0",
+              "by": [
+                0.2,
+                0
+              ],
+              "at": "together",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "u1",
+              "by": [
+                0.32,
+                0
+              ],
+              "at": "together",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "u2",
+              "by": [
+                0.44,
+                0
+              ],
+              "at": "together",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "u3",
+              "by": [
+                -0.44,
+                0
+              ],
+              "at": "together",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "u4",
+              "by": [
+                -0.32,
+                0
+              ],
+              "at": "together",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "u5",
+              "by": [
+                -0.2,
+                0
+              ],
+              "at": "together",
+              "dur": 2
+            },
+            {
+              "do": "write",
+              "tex": "3x+3x=6x",
+              "at": "six",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These are like terms: they have the same variable power. Add their coefficients. Here, six *x* is the area of the two strips.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "3x+3x=6x"
+            },
+            {
+              "do": "write",
+              "tex": "3x+3x=(3+3)x",
+              "at": "coefficients"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "unit0",
+                "unit1",
+                "unit2",
+                "unit3",
+                "unit4",
+                "unit5"
+              ],
+              "at": "six"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.2,
+          -1.1,
+          8,
+          8
+        ],
+        "points": {
+          "basea": [
+            0,
+            0
+          ],
+          "baseb": [
+            4,
+            0
+          ],
+          "basec": [
+            4,
+            4
+          ],
+          "based": [
+            0,
+            4
+          ],
+          "topa": [
+            0,
+            4
+          ],
+          "topb": [
+            4,
+            4
+          ],
+          "topc": [
+            4,
+            7
+          ],
+          "topd": [
+            0,
+            7
+          ],
+          "righta": [
+            4,
+            0
+          ],
+          "rightb": [
+            7,
+            0
+          ],
+          "rightc": [
+            7,
+            4
+          ],
+          "rightd": [
+            4,
+            4
+          ],
+          "cornera": [
+            4,
+            4
+          ],
+          "cornerb": [
+            7,
+            4
+          ],
+          "cornerc": [
+            7,
+            7
+          ],
+          "cornerd": [
+            4,
+            7
+          ],
+          "baseLp": [
+            2,
+            2
+          ],
+          "topLp": [
+            2,
+            5.5
+          ],
+          "rightLp": [
+            5.5,
+            2
+          ],
+          "cornerLp": [
+            5.5,
+            5.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "base",
+            "poly": [
+              "basea",
+              "baseb",
+              "basec",
+              "based"
+            ],
+            "fill": "blue-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "top",
+            "poly": [
+              "topa",
+              "topb",
+              "topc",
+              "topd"
+            ],
+            "fill": "warm-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "right",
+            "poly": [
+              "righta",
+              "rightb",
+              "rightc",
+              "rightd"
+            ],
+            "fill": "warm-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "corner",
+            "poly": [
+              "cornera",
+              "cornerb",
+              "cornerc",
+              "cornerd"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "baseL",
+            "label": "x^2",
+            "at": "baseLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "ink": "blue"
+          },
+          {
+            "id": "topL",
+            "label": "3x",
+            "at": "topLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "rightL",
+            "label": "3x",
+            "at": "rightLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "cornerL",
+            "label": "9",
+            "at": "cornerLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "ink": "gold"
+          },
+          {
+            "id": "dx",
+            "dim": [
+              "basea",
+              "baseb"
+            ],
+            "side": "s",
+            "tex": "x\\text{ cm}",
+            "start": true
+          },
+          {
+            "id": "dy",
+            "dim": [
+              "basea",
+              "based"
+            ],
+            "side": "w",
+            "tex": "x",
+            "start": true
+          },
+          {
+            "id": "dthree",
+            "dim": [
+              "righta",
+              "rightb"
+            ],
+            "side": "s",
+            "tex": "3\\text{ cm}",
+            "start": true
+          },
+          {
+            "id": "dtop",
+            "dim": [
+              "topd",
+              "topa"
+            ],
+            "side": "w",
+            "tex": "3",
+            "start": true
+          },
+          {
+            "id": "topRim",
+            "poly": [
+              "topa",
+              "topb",
+              "topc",
+              "topd"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "rightRim",
+            "poly": [
+              "righta",
+              "rightb",
+              "rightc",
+              "rightd"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "cornerRim",
+            "poly": [
+              "cornera",
+              "cornerb",
+              "cornerc",
+              "cornerd"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The whole area is *x* squared plus six *x* plus nine. Three terms make a trinomial.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x+3)^2"
+            },
+            {
+              "do": "answer",
+              "tex": "x^2+6x+9"
+            },
+            {
+              "do": "text",
+              "text": "Trinomial: three terms",
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The gain excludes the original square. It is six *x* plus nine square centimeters: the two strips plus the corner.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "excludes"
+            },
+            {
+              "do": "header",
+              "text": "Extra area",
+              "at": "excludes"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{3x+3x}+\\cg{9}",
+              "at": "excludes"
+            },
+            {
+              "do": "answer",
+              "tex": "(6x+9)\\text{ cm}^2",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "right",
+                "topRim",
+                "rightRim"
+              ],
+              "at": "strips",
+              "until": "corner"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "right",
+                "corner",
+                "topRim",
+                "rightRim",
+                "cornerRim"
+              ],
+              "at": "corner"
+            },
+            {
+              "do": "show",
+              "target": [
+                "topRim",
+                "rightRim"
+              ],
+              "at": "strips",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "cornerRim",
+              "at": "corner",
+              "dur": 0.1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.2,
+          -1.1,
+          6,
+          6
+        ],
+        "points": {
+          "basea": [
+            0,
+            0
+          ],
+          "baseb": [
+            2,
+            0
+          ],
+          "basec": [
+            2,
+            2
+          ],
+          "based": [
+            0,
+            2
+          ],
+          "topa": [
+            0,
+            2
+          ],
+          "topb": [
+            2,
+            2
+          ],
+          "topc": [
+            2,
+            5
+          ],
+          "topd": [
+            0,
+            5
+          ],
+          "righta": [
+            2,
+            0
+          ],
+          "rightb": [
+            5,
+            0
+          ],
+          "rightc": [
+            5,
+            2
+          ],
+          "rightd": [
+            2,
+            2
+          ],
+          "cornera": [
+            2,
+            2
+          ],
+          "cornerb": [
+            5,
+            2
+          ],
+          "cornerc": [
+            5,
+            5
+          ],
+          "cornerd": [
+            2,
+            5
+          ],
+          "baseLp": [
+            1,
+            1
+          ],
+          "topLp": [
+            1,
+            3.5
+          ],
+          "rightLp": [
+            3.5,
+            1
+          ],
+          "cornerLp": [
+            3.5,
+            3.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "base",
+            "poly": [
+              "basea",
+              "baseb",
+              "basec",
+              "based"
+            ],
+            "fill": "blue-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "top",
+            "poly": [
+              "topa",
+              "topb",
+              "topc",
+              "topd"
+            ],
+            "fill": "warm-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "right",
+            "poly": [
+              "righta",
+              "rightb",
+              "rightc",
+              "rightd"
+            ],
+            "fill": "warm-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "corner",
+            "poly": [
+              "cornera",
+              "cornerb",
+              "cornerc",
+              "cornerd"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "baseL",
+            "label": "4",
+            "at": "baseLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "ink": "blue"
+          },
+          {
+            "id": "topL",
+            "label": "6",
+            "at": "topLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "rightL",
+            "label": "6",
+            "at": "rightLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "cornerL",
+            "label": "9",
+            "at": "cornerLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "ink": "gold"
+          },
+          {
+            "id": "dx",
+            "dim": [
+              "basea",
+              "baseb"
+            ],
+            "side": "s",
+            "tex": "2\\text{ cm}",
+            "start": true
+          },
+          {
+            "id": "dy",
+            "dim": [
+              "basea",
+              "based"
+            ],
+            "side": "w",
+            "tex": "2",
+            "start": true
+          },
+          {
+            "id": "dthree",
+            "dim": [
+              "righta",
+              "rightb"
+            ],
+            "side": "s",
+            "tex": "3\\text{ cm}",
+            "start": true
+          },
+          {
+            "id": "dtop",
+            "dim": [
+              "topd",
+              "topa"
+            ],
+            "side": "w",
+            "tex": "3",
+            "start": true
+          },
+          {
+            "id": "topRim",
+            "poly": [
+              "topa",
+              "topb",
+              "topc",
+              "topd"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "rightRim",
+            "poly": [
+              "righta",
+              "rightb",
+              "rightc",
+              "rightd"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "cornerRim",
+            "poly": [
+              "cornera",
+              "cornerb",
+              "cornerc",
+              "cornerd"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "baseRim",
+            "poly": [
+              "basea",
+              "baseb",
+              "basec",
+              "based"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Check a specific length: *x* equals two. The original square has area four. The new side is five, giving twenty-five square centimeters.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x=2",
+              "label": "Areas in cm²"
+            },
+            {
+              "do": "write",
+              "tex": "(2+3)^2=5^2",
+              "at": "new"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "base",
+                "baseRim"
+              ],
+              "at": "original"
+            },
+            {
+              "do": "write",
+              "tex": "5^2=25",
+              "at": "twenty-five"
+            },
+            {
+              "do": "show",
+              "target": "baseRim",
+              "at": "original",
+              "dur": 0.1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Substitute two into the polynomial. Evaluate the power and multiplication before adding: four plus twelve plus nine equals twenty-five.",
+          "pause": 1.61,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "2^2+6(2)+9",
+              "at": "Substitute"
+            },
+            {
+              "do": "write",
+              "tex": "=4+12+9",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "=25",
+              "at": "twenty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The extra area is six plus six plus nine: twenty-one square centimeters. The original four plus the extra twenty-one gives twenty-five, as it should.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Extra area (cm²)"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "right",
+                "corner",
+                "topRim",
+                "rightRim",
+                "cornerRim"
+              ],
+              "at": "extra",
+              "until": "original"
+            },
+            {
+              "do": "hide",
+              "target": "baseRim",
+              "at": "extra",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "topRim",
+                "rightRim",
+                "cornerRim"
+              ],
+              "at": "extra",
+              "dur": 0.1
+            },
+            {
+              "do": "write",
+              "tex": "6+6+9=21",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "4+21=25",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "base",
+                "baseRim"
+              ],
+              "at": "original"
+            },
+            {
+              "do": "show",
+              "target": "baseRim",
+              "at": "original",
+              "dur": 0.1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Standard form puts the highest power first. Reorder this expression, keeping each term’s sign.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "8+3x-2x^4"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{-2x^4}+\\cw{3x}+\\cg{8}",
+              "at": "Reorder"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The highest exponent, four, is the degree. Its coefficient, negative two, is the leading coefficient. The constant is eight. There are three terms.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{Degree }4",
+              "at": "degree"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Leading coefficient }{-2}",
+              "at": "leading"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Constant }8,\\ \\text{three terms}",
+              "at": "constant"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Build a trinomial with degree five, leading coefficient negative three, and constant seven.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Build a trinomial: degree 5, leading coefficient −3, constant 7"
+            },
+            {
+              "do": "write",
+              "tex": "-3x^5+\\square+7",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We need one more term with a positive power below five. Choose two *x* squared. This has exactly three terms.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Any power 1, 2, 3 or 4 works.",
+              "at": "below"
+            },
+            {
+              "do": "answer",
+              "tex": "-3x^5+2x^2+7",
+              "at": "two"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Add these polynomials. Group terms with the same power. With no second constant, nine stays nine.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x^2+6x+9)+(2x^2-6x)"
+            },
+            {
+              "do": "write",
+              "tex": "(x^2+2x^2)+(6x-6x)+9",
+              "at": "group"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One plus two gives three *x* squared. Six *x* minus six *x* is zero. The constant stays nine.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(1+2)x^2=3x^2",
+              "at": "One"
+            },
+            {
+              "do": "write",
+              "tex": "6x-6x=0",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "9+0=9",
+              "at": "constant",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The sum is three *x* squared plus nine. Addition gathers matching powers.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "3x^2+9"
+            },
+            {
+              "do": "overview"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A polynomial plus its opposite gives zero, the zero polynomial. Both the *x* squared terms and the constants cancel.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(3x^2+9)+(-3x^2-9)"
+            },
+            {
+              "do": "write",
+              "tex": "(3-3)x^2+(9-9)=0",
+              "at": "Both"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Subtract the second polynomial from the first. Subtracting a group means adding negative one times that entire group.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x^2+6x+9)-(0.5x^2-2x+3)"
+            },
+            {
+              "do": "write",
+              "tex": "(x^2+6x+9)+(-1)(0.5x^2-2x+3)",
+              "at": "adding"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Distribute negative one: multiply every term in parentheses by negative one. Half *x* squared becomes negative half *x* squared.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(-1)(0.5x^2-2x+3)"
+            },
+            {
+              "do": "write",
+              "tex": "(-1)(0.5x^2)=\\cw{-0.5x^2}",
+              "at": "Half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative two *x* becomes positive two *x*. Positive three becomes negative three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(-1)(-2x)=\\cw{+2x}"
+            },
+            {
+              "do": "write",
+              "tex": "(-1)(+3)=\\cw{-3}",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add those opposites to the first polynomial, then group matching powers.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x^2+6x+9)-(0.5x^2-2x+3)"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+6x+9\\cw{-0.5x^2+2x-3}",
+              "at": "opposites"
+            },
+            {
+              "do": "write",
+              "tex": "(1-0.5)x^2+(6+2)x+(9-3)",
+              "at": "group"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One minus half is half; six plus two is eight; nine minus three is six. Decimal coefficients follow the same arithmetic.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "0.5x^2+8x+6",
+              "at": "six",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Multiply one term by several. Distribute three *x* to each term in the parentheses.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "3x(2x^2-x)"
+            },
+            {
+              "do": "write",
+              "tex": "(3x)(2x^2)+(3x)(-x)",
+              "at": "each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The coefficients give three times two, or six. The powers give *x* times *x* squared, which is *x* times *x* times *x*: three factors, or *x* cubed.",
+          "pause": 1.75,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3\\cdot2=6",
+              "at": "three",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x\\cdot x^2=x\\cdot x\\cdot x",
+              "at": "which"
+            },
+            {
+              "do": "write",
+              "tex": "=x^3",
+              "at": "cubed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the first product is six *x* cubed. The second is negative three *x* squared. Add those two products.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(3x)(2x^2)=6x^3",
+              "at": "first"
+            },
+            {
+              "do": "write",
+              "tex": "(3x)(-x)=-3x^2",
+              "at": "second",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "6x^3-3x^2",
+              "at": "Add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiplying powers of the same variable adds exponents: one plus two is three. Adding like terms keeps the power and adds only the coefficients.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Multiply or add?"
+            },
+            {
+              "do": "write",
+              "tex": "x^1\\cdot x^2=x^{1+2}=x^3",
+              "at": "exponents"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+x^2=2x^2",
+              "at": "Adding"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -0.4,
+          8.3,
+          7.9
+        ],
+        "points": {
+          "Table": [
+            0,
+            7.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "Table",
+            "head": [
+              "$x$",
+              "$-2$"
+            ],
+            "rows": [
+              {
+                "label": "$2x$",
+                "cells": [
+                  "$2x^2$",
+                  "$-4x$"
+                ]
+              },
+              {
+                "label": "$-3$",
+                "cells": [
+                  "$-3x$",
+                  "$+6$"
+                ]
+              }
+            ],
+            "cell": [
+              2.9,
+              2.5
+            ],
+            "labelW": 2.1,
+            "corner": "$\\times$",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Each area piece came from multiplying two side sections. A table keeps those same pairs. Here, negative terms need signed products, not physical lengths.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(2x-3)(x-2)"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.row.0",
+                "t.col.0"
+              ]
+            },
+            {
+              "do": "text",
+              "text": "One cell per pair.",
+              "at": "table"
+            },
+            {
+              "do": "write",
+              "tex": "2\\times2=4\\text{ products}",
+              "at": "pairs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two *x* times *x* gives two *x* squared. Two *x* times negative two gives negative four *x*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.cell.1.1",
+              "at": "gives"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.2",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "clear",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "2x^2-4x",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative three times *x* gives negative three *x*. Negative three times negative two gives positive six.",
+          "pause": 2.27,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.cell.2.1",
+              "at": "gives"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.2",
+              "at": "positive"
+            },
+            {
+              "do": "write",
+              "tex": "-3x+6",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For two binomials, FOIL names the four pairs: First, Outer, Inner, Last. Every term meets every term.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "names"
+            },
+            {
+              "do": "write",
+              "tex": "\\underbrace{2x^2}_{F}\\underbrace{-4x}_{O}\\underbrace{-3x}_{I}\\underbrace{+6}_{L}",
+              "at": "names"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.1",
+              "at": "First",
+              "until": "Outer"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.2",
+              "at": "Outer",
+              "until": "Inner"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.1",
+              "at": "Inner",
+              "until": "Last"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.2",
+              "at": "Last"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Gather negative four *x* and negative three *x*: negative seven *x*. The product is two *x* squared minus seven *x* plus six.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "-4x-3x=-7x",
+              "at": "seven"
+            },
+            {
+              "do": "answer",
+              "tex": "2x^2-7x+6",
+              "at": "product"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.2",
+                "t.cell.2.1"
+              ],
+              "at": "Gather",
+              "until": "product"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -0.4,
+          11.2,
+          7.9
+        ],
+        "points": {
+          "Table": [
+            0,
+            7.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "Table",
+            "head": [
+              "$-x^2$",
+              "$4x$",
+              "$3$"
+            ],
+            "rows": [
+              {
+                "label": "$x$",
+                "cells": [
+                  "$-x^3$",
+                  "$4x^2$",
+                  "$3x$"
+                ]
+              },
+              {
+                "label": "$4$",
+                "cells": [
+                  "$-4x^2$",
+                  "$16x$",
+                  "$12$"
+                ]
+              }
+            ],
+            "cell": [
+              2.9,
+              2.5
+            ],
+            "labelW": 2.1,
+            "corner": "$\\times$",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two terms times three terms needs six products. Work one whole row at a time.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x+4)(-x^2+4x+3)"
+            },
+            {
+              "do": "show",
+              "target": "t.col.0",
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "t.row.0",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "Two rows, three products each.",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*x* times negative *x* squared gives negative *x* cubed; times four *x* gives four *x* squared; times three gives three *x*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.cell.1.1",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.2",
+              "at": "four",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.3",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "clear",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "-x^3+4x^2+3x",
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four times each term gives negative four *x* squared, sixteen *x*, and twelve. These two rows are the partial products.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.cell.2.1",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.2",
+              "at": "sixteen"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.3",
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "-4x^2+16x+12",
+              "at": "twelve"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -0.4,
+          11.2,
+          7.9
+        ],
+        "points": {
+          "Table": [
+            0,
+            7.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "Table",
+            "head": [
+              "$-x^2$",
+              "$4x$",
+              "$3$"
+            ],
+            "rows": [
+              {
+                "label": "$x$",
+                "cells": [
+                  "$-x^3$",
+                  "$4x^2$",
+                  "$3x$"
+                ]
+              },
+              {
+                "label": "$4$",
+                "cells": [
+                  "$-4x^2$",
+                  "$16x$",
+                  "$12$"
+                ]
+              }
+            ],
+            "cell": [
+              2.9,
+              2.5
+            ],
+            "labelW": 2.1,
+            "corner": "$\\times$",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Add the rows. Four *x* squared and negative four *x* squared cancel. Three *x* plus sixteen *x* gives nineteen *x*.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\hphantom{-x^3}\\mathllap{-x^3}\\hphantom{{}+0x^2}\\mathllap{{}+\\cb{4x^2}}\\hphantom{{}+19x}\\mathllap{{}+\\cw{3x}}\\hphantom{{}+12}"
+            },
+            {
+              "do": "write",
+              "tex": "\\hphantom{-x^3}\\hphantom{{}+0x^2}\\mathllap{{}\\cb{-4x^2}}\\hphantom{{}+19x}\\mathllap{{}+\\cw{16x}}\\hphantom{{}+12}\\mathllap{{}+12}"
+            },
+            {
+              "do": "write",
+              "tex": "\\hphantom{-x^3}\\mathllap{-x^3}\\hphantom{{}+0x^2}\\mathllap{{}+\\cb{0x^2}}\\hphantom{{}+19x}\\mathllap{{}+\\cw{19x}}\\hphantom{{}+12}\\mathllap{{}+12}",
+              "at": "nineteen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.2",
+                "t.cell.2.1"
+              ],
+              "at": "Four",
+              "until": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.3",
+                "t.cell.2.2"
+              ],
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The product is negative *x* cubed plus nineteen *x* plus twelve.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "-x^3+19x+12"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "If the answer asks for coefficients, list them from highest power down. Keep zero for the missing *x* squared term.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Coefficients, highest power first"
+            },
+            {
+              "do": "write",
+              "tex": "-x^3+\\cb{0x^2}+19x+12",
+              "at": "coefficients"
+            },
+            {
+              "do": "write",
+              "tex": "\\mathrlap{-1}\\hphantom{-x^3}\\hphantom{{}+{}}\\cb{0}\\hphantom{x^2}\\hphantom{{}+{}}19\\hphantom{x}\\hphantom{{}+{}}12",
+              "at": "list"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Integers are zero and the positive and negative whole numbers. Adding, subtracting, or multiplying integers gives an integer again. That is closure.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Closure: stay in the same set"
+            },
+            {
+              "do": "write",
+              "tex": "2+3=5",
+              "at": "Adding"
+            },
+            {
+              "do": "write",
+              "tex": "2-3=-1",
+              "at": "subtracting"
+            },
+            {
+              "do": "write",
+              "tex": "2\\cdot3=6",
+              "at": "multiplying"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Polynomials have the same closure. Addition and subtraction combine coefficients. Multiplication adds whole-number exponents. The result is always a polynomial.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Polynomials: closed under +, −, ×"
+            },
+            {
+              "do": "write",
+              "tex": "3x+2x=5x",
+              "at": "Addition"
+            },
+            {
+              "do": "write",
+              "tex": "3x-2x=x",
+              "at": "subtraction"
+            },
+            {
+              "do": "write",
+              "tex": "x^2\\cdot x^3=x^5",
+              "at": "Multiplication"
+            },
+            {
+              "do": "write",
+              "tex": "(x+1)(x+2)=x^2+3x+2",
+              "at": "always"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.2,
+          -1.1,
+          8,
+          8
+        ],
+        "points": {
+          "basea": [
+            0,
+            0
+          ],
+          "baseb": [
+            4,
+            0
+          ],
+          "basec": [
+            4,
+            4
+          ],
+          "based": [
+            0,
+            4
+          ],
+          "topa": [
+            0,
+            4
+          ],
+          "topb": [
+            4,
+            4
+          ],
+          "topc": [
+            4,
+            7
+          ],
+          "topd": [
+            0,
+            7
+          ],
+          "righta": [
+            4,
+            0
+          ],
+          "rightb": [
+            7,
+            0
+          ],
+          "rightc": [
+            7,
+            4
+          ],
+          "rightd": [
+            4,
+            4
+          ],
+          "cornera": [
+            4,
+            4
+          ],
+          "cornerb": [
+            7,
+            4
+          ],
+          "cornerc": [
+            7,
+            7
+          ],
+          "cornerd": [
+            4,
+            7
+          ],
+          "baseLp": [
+            2,
+            2
+          ],
+          "topLp": [
+            2,
+            5.5
+          ],
+          "rightLp": [
+            5.5,
+            2
+          ],
+          "cornerLp": [
+            5.5,
+            5.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "base",
+            "poly": [
+              "basea",
+              "baseb",
+              "basec",
+              "based"
+            ],
+            "fill": "blue-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "top",
+            "poly": [
+              "topa",
+              "topb",
+              "topc",
+              "topd"
+            ],
+            "fill": "warm-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "right",
+            "poly": [
+              "righta",
+              "rightb",
+              "rightc",
+              "rightd"
+            ],
+            "fill": "warm-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "corner",
+            "poly": [
+              "cornera",
+              "cornerb",
+              "cornerc",
+              "cornerd"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "baseL",
+            "label": "x^2",
+            "at": "baseLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "ink": "blue"
+          },
+          {
+            "id": "topL",
+            "label": "3x",
+            "at": "topLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "rightL",
+            "label": "3x",
+            "at": "rightLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "cornerL",
+            "label": "9",
+            "at": "cornerLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "ink": "gold"
+          },
+          {
+            "id": "dx",
+            "dim": [
+              "basea",
+              "baseb"
+            ],
+            "side": "s",
+            "tex": "x\\text{ cm}",
+            "start": true
+          },
+          {
+            "id": "dy",
+            "dim": [
+              "basea",
+              "based"
+            ],
+            "side": "w",
+            "tex": "x",
+            "start": true
+          },
+          {
+            "id": "dthree",
+            "dim": [
+              "righta",
+              "rightb"
+            ],
+            "side": "s",
+            "tex": "3\\text{ cm}",
+            "start": true
+          },
+          {
+            "id": "dtop",
+            "dim": [
+              "topd",
+              "topa"
+            ],
+            "side": "w",
+            "tex": "3",
+            "start": true
+          },
+          {
+            "id": "topRim",
+            "poly": [
+              "topa",
+              "topb",
+              "topc",
+              "topd"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "rightRim",
+            "poly": [
+              "righta",
+              "rightb",
+              "rightc",
+              "rightd"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "cornerRim",
+            "poly": [
+              "cornera",
+              "cornerb",
+              "cornerc",
+              "cornerd"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Multiply every term by every term, then combine like terms. Our square gains six *x* plus nine square centimeters: two strips and the corner, not just nine.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x+3)^2=x^2+6x+9"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{gain}=\\cw{3x+3x}+\\cg{9}",
+              "at": "gains"
+            },
+            {
+              "do": "answer",
+              "tex": "(6x+9)\\text{ cm}^2",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "right",
+                "topRim",
+                "rightRim"
+              ],
+              "at": "strips",
+              "until": "corner"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "right",
+                "corner",
+                "topRim",
+                "rightRim",
+                "cornerRim"
+              ],
+              "at": "corner"
+            },
+            {
+              "do": "show",
+              "target": [
+                "topRim",
+                "rightRim"
+              ],
+              "at": "strips",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "cornerRim",
+              "at": "corner",
+              "dur": 0.1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,113 +1,86 @@
-import type { Frontier } from "../learning/frontier";
-import { DEFAULT_FRONTIER_POLICY } from "../learning/frontier-policy";
+import { optionalChildName } from "../learning/nickname.js";
+import { lessonFilmFor } from "../content/lesson-films";
+import { reportFrontier } from "../learning/frontier-report";
+import { CHECKPOINTS, type Checkpoint } from "../learning/checkpoints";
 import { practiceChangeSchema } from "../learning/practice-settings";
-import { changePractice } from "./practice-settings";
-import { recordParentAssessmentStart } from "../parent-followup/repository.js";
-import { satPracticeEligible } from "../curriculum/sat.js";
+import { changePractice, practiceState } from "./practice-settings";
+import { explainAskSchema, explainReportSchema } from "../ai/explain/contracts";
+import type { ExplainService } from "../ai/explain/service";
 import {
   assertPracticePolicy,
-  DEFAULT_PRACTICE_POLICY,
   type PracticePolicy,
 } from "../learning/practice-policy.js";
 import fp from "fastify-plugin";
 import { registerBookRoutes } from "../books/routes.js";
-import { registerWorkbookRoutes, trialWorkbooks } from "../workbook/routes.js";
-import { workbookTemplateIds } from "../workbook/results.js";
+import {
+  printableSkills,
+  registerWorkbookRoutes,
+  trialWorkbooks,
+} from "../workbook/routes.js";
 import type { WorkbookRenderer } from "../workbook/pdf.js";
 import { readFile } from "node:fs/promises";
 import Fastify, { type FastifyInstance } from "fastify";
-import rateLimit from "@fastify/rate-limit";
-import {
-  ANONYMOUS_RATE_LIMIT,
-  GLOBAL_RATE_LIMIT,
-  isAnonymous,
-  limitEachAddress,
-  rateLimitKey,
-} from "./rate-limits";
+import { registerRateLimits } from "./rate-limits";
 import { z, ZodError } from "zod";
-import { createHash, randomUUID } from "node:crypto";
-import {
-  clientCanDraw,
-  figureCapabilities,
-  responseCapabilities,
-  generatedProblemSchema,
-  type PublicProblem,
-  type ProblemHint,
-  type GeneratedProblem,
-} from "../math/contracts";
-import {
-  generateProblemFor,
-  gradeAnswer,
-  isValidResponse,
-  templates,
-} from "../math/engine";
+import { createHash } from "node:crypto";
+import { templates } from "../math/engine";
 import { skills } from "../curriculum/catalog";
+import { areaOf } from "../curriculum/areas";
 import { auditCurriculum } from "../curriculum/audit";
 import {
   ApiError,
-  PostgresRepository,
+  type LearnerTransaction,
   type Outcome,
   type Repository,
-  type SavedProblem,
 } from "./repository";
+import { HEARTBEAT_BODY_LIMIT } from "../schools/evidence.js";
 import type { Authenticator } from "./auth";
-import { planMixedPractice } from "./mixed-practice";
+import { skillDifficulty } from "./mixed-practice";
 import { SKIP_USES_FREE_PROBLEM } from "../learning/skip";
 import { isTrialAccount, trialLimits } from "./trials";
 import { isSchoolAccount, studentBearer } from "../schools/principal.js";
-import {
-  hasProblemLesson,
-  lessonGlossaryContext,
-  problemLesson,
-  screenBand,
-} from "../content/problem-lessons";
-import { glossaryPayload } from "../glossary/resolve";
+import { hasProblemLesson, problemLesson } from "../content/problem-lessons";
 import { lessons } from "../content/lessons";
+import { publicationFile, unpublishedLessonIds } from "./publications";
 import { startingBands } from "../learning/starting-point";
 import { buildInfo } from "./build-info";
 import { brand } from "../brand";
-import { FLAG_RATE_LIMIT, problemFlagSchema } from "../feedback/problem-flags";
 import {
-  canonicalSelection,
-  normalizeSelection,
-} from "../math/selection-response";
-import { canonicalPointSet, normalizePointPlot } from "../math/point-plot";
+  FLAG_RATE_LIMIT,
+  noteAllowed,
+  problemFlagSchema,
+} from "../feedback/problem-flags";
+import { filmFlagSchema } from "../feedback/film-flags";
 import {
-  canonicalMultiPart,
-  multiPartFeedback,
-  multiPartMarks,
-  normalizeMultiPart,
-  responseForClient,
-} from "../math/multi-part-choice";
-import {
-  markStructuredWork,
-  normalizeStructuredWork,
-  structuredWorkFeedback,
-} from "../math/structured-work";
+  recordFilmFlag,
+  type FilmReporter,
+} from "../feedback/record-film-flag";
 import { recordProblemFlag } from "../feedback/record";
 import {
   publicJson,
   sendPublicJson,
   type PublicJson,
 } from "./public-content-cache";
+import { answerStream } from "./answer-stream.js";
 import { logSlowRequests } from "./slow-requests.js";
+import {
+  attemptSchema,
+  batchInputSchema,
+  hintSupport,
+  lessonSupport,
+  recordAttempt,
+  serveBatch,
+  withGlossary,
+} from "./practice-serve";
 const idSchema = z.string().uuid();
 const paramsSchema = z.object({ learnerId: idSchema });
 const birthYearSchema = z.number().int().min(1900).max(2100);
-const attemptSchema = z
-  .object({
-    problemId: z.string().min(1).max(160),
-    requestId: idSchema,
-    response: z.string().trim().min(1).max(200),
-    hintViewed: z.boolean().optional(),
-  })
-  .strict();
 /** Strips one-time secrets (password-reset and verification tokens, OAuth
  * codes) from a URL before it is logged. */
 export function redactUrl(url: string) {
   const parsed = new URL(url, "http://local");
   const path = parsed.pathname.replace(
-    /^(\/api\/(?:auth\/reset-password|v1\/parent-followup\/unsubscribe)\/)[^/]+/,
+    /^((?:\/api\/(?:auth\/reset-password|v1\/parent-followup\/unsubscribe|v1\/school\/buyer)|\/schools\/continue)\/)[^/]+/,
     "$1[redacted]",
   );
   for (const key of [
@@ -142,6 +115,8 @@ type AppOptions = {
   trustedProxies?: readonly string[];
   /** Renders workbook PDFs (src/workbook/pdf.ts); null: none configured. */
   workbookRenderer?: WorkbookRenderer | null;
+  /** AI explanations after an answer (docs/ai-help.md); absent: off. */
+  explain?: ExplainService;
   /** Public https origin, for links printed on paper (workbook QR codes). */
   publicUrl?: string;
 };
@@ -200,16 +175,7 @@ export function buildApp(options: AppOptions) {
     }
     return payload;
   });
-  // Signed-in requests are limited per credential, so a household or co-op
-  // behind one address is not throttled as one client; anonymous requests
-  // are limited per client address.
-  app.register(rateLimit, {
-    max: (_request, key) =>
-      isAnonymous(key) ? ANONYMOUS_RATE_LIMIT : GLOBAL_RATE_LIMIT,
-    timeWindow: "1 minute",
-    keyGenerator: rateLimitKey,
-  });
-  limitEachAddress(app);
+  registerRateLimits(app);
   // Routes load after the limiter so its per-route hook sees every route;
   // fastify-plugin keeps hooks and the error handler on the root instance.
   app.register(fp(async (app) => routes(app, options)));
@@ -269,7 +235,29 @@ function routes(app: FastifyInstance, options: AppOptions) {
     const trial = request.headers.authorization?.match(
       /^Trial ([A-Za-z0-9_-]{20,100})$/,
     )?.[1];
-    if (!trial) return options.authenticate(request);
+    if (!trial) {
+      const account = await options.authenticate(request);
+      // A family's second parent reads its children's progress as their
+      // account holder would; every decision about them is the holder's.
+      const learnerId = (request as { params?: { learnerId?: unknown } }).params
+        ?.learnerId;
+      if (
+        typeof learnerId !== "string" ||
+        !options.repository.secondParentOwner
+      )
+        return account;
+      const holder = await options.repository.secondParentOwner(
+        account,
+        learnerId,
+      );
+      if (!holder) return account;
+      if (
+        request.method === "GET" &&
+        SECOND_PARENT_READS.has(request.routeOptions.url ?? "")
+      )
+        return holder;
+      throw new ApiError(403, "The family’s account holder manages this.");
+    }
     const owner = !options.development
       ? await options.authenticate(request)
       : undefined;
@@ -333,19 +321,49 @@ function routes(app: FastifyInstance, options: AppOptions) {
       .parse(request.params);
     if (!hasProblemLesson(templateId))
       throw new ApiError(404, "Lesson not found");
-    let cached = lessonCache.get(templateId);
+    const capability = (request.query as Record<string, unknown>).film;
+    const film = lessonFilmFor(templateId, capability);
+    // Each capability gets its own answer (v1 drops editions; v1 and v2 never get a v3 film), so they cannot share a cache entry.
+    const cacheKey = `${templateId}:${String(capability ?? "")}:${film?.version ?? "written"}`;
+    let cached = lessonCache.get(cacheKey);
     if (!cached) {
-      cached = publicJson({ lesson: problemLesson(templateId, "library") });
-      lessonCache.set(templateId, cached);
+      cached = publicJson({
+        lesson: {
+          ...problemLesson(templateId, "library"),
+          ...(film ? { film } : {}),
+        },
+      });
+      lessonCache.set(cacheKey, cached);
     }
     return sendPublicJson(request, reply, cached);
   });
   let catalogCache: PublicJson | undefined;
+  const catalogSkills = () => {
+    const nodes = new Map(skills.map((skill) => [skill.id, skill]));
+    return skills.map((skill) => ({
+      ...skill,
+      area: areaOf(skill),
+      difficulty: skillDifficulty(skill.id, templates, nodes),
+      // Whether a workbook can be held to it: it has a problem type that
+      // prints (workbook/routes.ts `printableSkills`).
+      printable: printableSkills.has(skill.id),
+    }));
+  };
   app.get("/api/v1/catalog", async (request, reply) => {
+    // The image ships every lesson's PDFs (scripts/build-pdf-release.ts); a
+    // lesson listed here has none on this server, so it offers no print.
+    const unpublishedLessons = catalogCache
+      ? []
+      : await unpublishedLessonIds((message, error) =>
+          app.log.warn({ err: error }, message),
+        );
     catalogCache ??= publicJson({
       templates,
       lessons,
-      skills,
+      unpublishedLessons,
+      // Each skill's content area and difficulty: how every screen groups
+      // and orders the curriculum (curriculum/areas.ts).
+      skills: catalogSkills(),
       coverage: auditCurriculum(),
       mode: options.development ? "development" : "hosted",
       // The free practice a visitor gets before the paywall.
@@ -353,20 +371,42 @@ function routes(app: FastifyInstance, options: AppOptions) {
     });
     return sendPublicJson(request, reply, catalogCache);
   });
+  // The curriculum as the map reads it (web/features/pathways/model.ts
+  // `catalogSchema`): skills with their links, and each problem type's
+  // skill and title. Pathways, the skill and area layers and the inventory
+  // need nothing else, and the full catalog above carries every lesson's
+  // text (1.17 MB compressed): a phone waited seconds for it before the map.
+  let mapCache: PublicJson | undefined;
+  app.get("/api/v1/catalog/map", async (request, reply) => {
+    mapCache ??= publicJson({
+      trial: options.repository.limits ?? trialLimits(),
+      skills: catalogSkills(),
+      templates: templates.map(({ id, skillId, title }) => ({
+        id,
+        skillId,
+        title,
+      })),
+    });
+    return sendPublicJson(request, reply, mapCache);
+  });
   app.get("/api/v1/learners", async (request) => {
-    const learners = await options.repository.list(await parent(request));
+    const learners = await options.repository.list(
+      await learningAccount(request),
+    );
     const bound = boundLearners.get(request);
     return {
       learners: bound ? learners.filter((l) => l.id === bound) : learners,
     };
   });
   app.post("/api/v1/learners", async (request, reply) => {
-    const account = await familyManaged(request);
+    const account = await learningAccount(request);
+    assertFamilyManaged(account, request);
     if (isTrialAccount(account))
       throw new ApiError(403, "Create an account to add learners");
     const { name, birthYear } = z
       .object({
-        name: z.string().trim().min(1).max(60),
+        // The parent's name for their own child; blank is "Child 2".
+        name: optionalChildName,
         birthYear: birthYearSchema.optional(),
       })
       .strict()
@@ -390,13 +430,55 @@ function routes(app: FastifyInstance, options: AppOptions) {
       ),
     }));
   });
+  // One skill, for the skill layer over Pathways: this learner's counts and
+  // latest answers on it, the same shape a teacher reads for a student.
+  app.get("/api/v1/learners/:learnerId/skills/:skillId", async (request) => {
+    const account = await parent(request);
+    const { learnerId } = paramsSchema.parse(request.params);
+    const { skillId } = z
+      .object({ skillId: z.string().regex(/^[a-z0-9][a-z0-9-]{0,119}$/) })
+      .parse(request.params);
+    return options.repository.transaction(account, learnerId, (tx) =>
+      tx.skillWork(skillId),
+    );
+  });
   app.get("/api/v1/learners/:learnerId/frontier", async (request) => {
     const account = await parent(request);
     const { learnerId } = paramsSchema.parse(request.params);
     return options.repository.transaction(account, learnerId, async (tx) => {
-      // Estimates, uncertainty and evidence counts per strand.
-      return tx.frontier();
+      // Estimates, reported uncertainty and evidence counts per strand.
+      // Selection reads the posterior from tx.frontier() itself, not this copy.
+      return reportFrontier(await tx.frontier());
     });
+  });
+  /** How the overall estimate moved as answers came in: the best guess and
+   * its likely range from the start, then at even steps to the latest answer
+   * (at most `LEVEL_TREND_POINTS`), for the Overview's level view. */
+  app.get("/api/v1/learners/:learnerId/level-trend", async (request) => {
+    const account = await parent(request);
+    const { learnerId } = paramsSchema.parse(request.params);
+    return options.repository.transaction(account, learnerId, async (tx) => ({
+      trend: await tx.frontierTrend(LEVEL_TREND_POINTS),
+    }));
+  });
+  /** What moved from the checkpoint before `at` to `at` on the free meter
+   * (learning/checkpoints.ts): the areas that rose, the skills that became
+   * strong and what was practiced, for the checkpoint over practice and the
+   * card on a parent's Today. */
+  app.get("/api/v1/learners/:learnerId/checkpoints/:at", async (request) => {
+    const account = await parent(request);
+    const { learnerId, at } = paramsSchema
+      .extend({
+        at: z.coerce
+          .number()
+          .refine((value): value is Checkpoint =>
+            (CHECKPOINTS as readonly number[]).includes(value),
+          ),
+      })
+      .parse(request.params);
+    return options.repository.transaction(account, learnerId, (tx) =>
+      tx.checkpoint(at as Checkpoint),
+    );
   });
   app.post("/api/v1/learners/:learnerId/practice-settings", async (request) => {
     const account = await parent(request);
@@ -431,71 +513,36 @@ function routes(app: FastifyInstance, options: AppOptions) {
       return { band, policyVersion };
     });
   });
-  app.post(
-    "/api/v1/trials",
-    { config: { rateLimit: { max: 20, timeWindow: "1 hour" } } },
-    async (request, reply) => {
-      const account = !options.development
-        ? await options.authenticate(request)
-        : null;
-      const { birthYear } = z
-        .object({ birthYear: birthYearSchema })
-        .strict()
-        .parse(request.body);
-      const trial = await options.repository.createTrial(
-        birthYear,
-        account ?? undefined,
-      );
-      if (account && options.repository instanceof PostgresRepository) {
-        await recordParentAssessmentStart(
-          options.repository.pool,
-          account,
-          birthYear,
-        ).catch(() => console.warn("Parent assessment entry was not recorded"));
-      }
-      return reply.code(201).send(trial);
-    },
+  // The separate free trial is retired; old clients get a clear answer.
+  app.post("/api/v1/trials", async (_request, reply) =>
+    reply.code(410).send({ error: "trial_retired" }),
   );
-  app.post("/api/v1/trials/current", async (request) => {
-    const owner = await options.authenticate(request);
-    const { token } = z
-      .object({
-        token: z
-          .string()
-          .regex(/^[A-Za-z0-9_-]{20,100}$/)
-          .optional(),
-      })
-      .strict()
-      .parse(request.body ?? {});
-    return {
-      trial: (await options.repository.currentTrial?.(owner, token)) ?? null,
-    };
-  });
-  app.post("/api/v1/trials/adopt", async (request) => {
-    const account = await options.authenticate(request);
-    const { token, name } = z
-      .object({
-        token: z.string().regex(/^[A-Za-z0-9_-]{20,100}$/),
-        name: z.string().trim().min(1).max(60),
-      })
-      .strict()
-      .parse(request.body);
-    return options.repository.adoptTrial(account, token, name);
-  });
   app.get("/api/v1/learners/:learnerId/practice-state", async (request) => {
     const account = await parent(request);
     const { learnerId } = paramsSchema.parse(request.params);
-    return options.repository.transaction(account, learnerId, (tx) =>
-      tx.practiceSettings(),
+    return options.repository.transaction(account, learnerId, async (tx) =>
+      practiceState(tx, await tx.practiceSettings()),
     );
   });
   app.post("/api/v1/learners/:learnerId/practice-state", async (request) => {
     const account = await parent(request);
     const { learnerId } = paramsSchema.parse(request.params);
     const change = practiceChangeSchema.parse(request.body);
-    if (change.kind === "reset") assertFamilyManaged(account, request);
-    return options.repository.transaction(account, learnerId, (tx) =>
-      changePractice(tx, change),
+    // A grown-up's choices: never the learner's own session's, nor a
+    // school account's.
+    if (
+      change.kind === "reset" ||
+      change.kind === "gradeLevel" ||
+      change.kind === "allowColorful" ||
+      change.kind === "allowAiHelp"
+    )
+      assertFamilyManaged(account, request);
+    const madeIn =
+      studentBearer(request) || isSchoolAccount(account)
+        ? "student"
+        : "account";
+    return options.repository.transaction(account, learnerId, async (tx) =>
+      practiceState(tx, await changePractice(tx, change, madeIn)),
     );
   });
   app.post("/api/v1/learners/:learnerId/birth-year", async (request) => {
@@ -527,8 +574,10 @@ function routes(app: FastifyInstance, options: AppOptions) {
         ...progress,
         mastered: await tx.masteredSkills(),
         frontier: {
-          placement: placed ? await tx.frontierAfter(progress.placement) : null,
-          current: await tx.frontier(),
+          placement: placed
+            ? reportFrontier(await tx.frontierAfter(progress.placement))
+            : null,
+          current: reportFrontier(await tx.frontier()),
         },
         trend: await tx.frontierTrend(),
         workbooks: await trialWorkbooks(
@@ -539,173 +588,13 @@ function routes(app: FastifyInstance, options: AppOptions) {
       };
     });
   });
-  /** Records that the paywall was shown, at the limit or by choice. */
-  app.post("/api/v1/learners/:learnerId/trial-paywall", async (request) => {
-    const account = await parent(request);
-    const { learnerId } = paramsSchema.parse(request.params);
-    return options.repository.transaction(account, learnerId, async (tx) => {
-      await tx.trialPaywall();
-      return { recorded: true };
-    });
-  });
   app.post("/api/v1/learners/:learnerId/batches", async (request) => {
     const account = await parent(request);
     const { learnerId } = paramsSchema.parse(request.params);
-    const input = z
-      .object({
-        templateId: z.string().max(100).optional(),
-        recoveryStrand: z.string().min(1).max(100).optional(),
-        count: z.number().int().min(1).max(5).default(3),
-        responseCapabilities: z
-          .array(z.enum(responseCapabilities))
-          .max(responseCapabilities.length)
-          .default([]),
-        figureCapabilities: z
-          .array(z.enum(figureCapabilities))
-          .max(figureCapabilities.length)
-          .default([]),
-      })
-      .strict()
-      .parse(request.body ?? {});
-    return options.repository.transaction(account, learnerId, async (tx) => {
-      // A trial practices until its allowance is used, then sees the paywall.
-      const trialRemaining = await tx.trialRemaining();
-      if (trialRemaining !== null) {
-        if (trialRemaining <= 0) throw new ApiError(402, "trial-complete");
-      } else if (!options.development && !(await tx.hasAccess()))
-        throw new ApiError(403, "An active student license is required");
-      const focused = input.templateId
-        ? templates.find((t) => t.id === input.templateId)
-        : undefined;
-      if (input.templateId && !focused)
-        throw new ApiError(400, "Unknown problem family");
-      // Scripted openers come from this list too: an opener the client
-      // cannot draw gives way to its slot's next drawable item, or to
-      // adaptive selection (learning/placement.ts).
-      const supported = templates.filter((template) =>
-        clientCanDraw(template, input),
-      );
-      if (focused && !supported.includes(focused))
-        throw new ApiError(
-          400,
-          "This problem needs an updated app. Refresh the page to try it.",
-        );
-      const count =
-        trialRemaining === null
-          ? input.count
-          : Math.min(input.count, trialRemaining);
-      const satMathFocus = await tx.satMathFocus();
-      const practice = await tx.practiceSettings();
-      const focusedPool = practice.focusSkillId
-        ? supported.filter((t) => t.skillId === practice.focusSkillId)
-        : [];
-      // A saved web preference must not strand an older client whose drawing
-      // capabilities cannot render that skill. Its supported mix stays usable.
-      const mixedPool = focusedPool.length
-        ? focusedPool
-        : satMathFocus
-          ? supported.filter(satPracticeEligible)
-          : supported;
-      const recoveryPool = input.recoveryStrand
-        ? mixedPool.filter(
-            (t) =>
-              skills.find((s) => s.id === t.skillId)?.strand ===
-              input.recoveryStrand,
-          )
-        : [];
-      const practicePool = recoveryPool.length ? recoveryPool : mixedPool;
-      let levelNow: Frontier | undefined;
-      const selected = focused
-        ? Array.from({ length: count }, () => ({
-            template: focused,
-            reason: "focus",
-            strand:
-              skills.find((skill) => skill.id === focused.skillId)?.strand ??
-              "math",
-          }))
-        : planMixedPractice({
-            policy: options.practicePolicy,
-            templates: practicePool,
-            skills,
-            attempts: await tx.recentAttempts(),
-            evidence: await tx.skillEvidence(),
-            frontier: (levelNow = await tx.frontier()),
-            skips: await tx.recentSkips(),
-            count,
-            seed: randomUUID(),
-            learnerKey: learnerId,
-            // Only the full mix holds back today's printed templates; a
-            // chosen focus or a recovery pool is small enough that holding
-            // back could push practice off level.
-            reservedTemplateIds:
-              practicePool === supported ||
-              (practicePool === mixedPool && !focusedPool.length)
-                ? workbookTemplateIds(await tx.recentWorkbooks())
-                : undefined,
-          });
-      // The frontier was computed for planning; a rostered student's (school
-      // or family) or an adult's level for today is stored from it, with no
-      // second replay.
-      if (
-        levelNow &&
-        (isSchoolAccount(account) ||
-          (await tx.onSchoolRoster()) ||
-          (await tx.isAdult()))
-      )
-        await tx.saveLevelDay(levelNow);
-      const saved: SavedProblem[] = [];
-      const problems: PublicProblem[] = [];
-      const hints: Record<string, ProblemHint> = {};
-      for (const choice of selected) {
-        const problem: SavedProblem = generatedProblemSchema.parse(
-          generateProblemFor(
-            choice.template.id,
-            randomUUID(),
-            input.figureCapabilities,
-          ),
-        );
-        problem.public = responseForClient(
-          problem.public,
-          input.responseCapabilities,
-        );
-        problem.practiceEpoch = practice.epoch;
-        problem.practiceRevision = practice.revision;
-        problem.workingTogether = practice.workingTogether;
-        problem.selection = {
-          reason: choice.reason,
-          strand: choice.strand,
-          frontierPolicy: DEFAULT_FRONTIER_POLICY.version,
-          practicePolicy: (options.practicePolicy ?? DEFAULT_PRACTICE_POLICY)
-            .version,
-          practiceFingerprint: (
-            options.practicePolicy ?? DEFAULT_PRACTICE_POLICY
-          ).fingerprint,
-          ...("selection" in choice ? { trace: choice.selection } : {}),
-          epoch: practice.epoch,
-          focusSkillId: practice.focusSkillId,
-        };
-        saved.push(problem);
-        problems.push(problem.public);
-        hints[problem.public.id] = hintSupport(problem);
-      }
-      await tx.saveProblems(saved);
-      return {
-        problems,
-        // Keep the public-problem protocol unchanged for installed clients.
-        // Downloading help is not evidence that the learner used it.
-        hints,
-        ...(trialRemaining !== null ? { trialRemaining } : {}),
-        selection: selected.map((choice, i) => ({
-          problemId: problems[i].id,
-          reason: choice.reason,
-          strand: choice.strand,
-        })),
-        lesson:
-          lessons.find((l) =>
-            l.templateIds.includes(selected[0].template.id),
-          ) ?? null,
-      };
-    });
+    const input = batchInputSchema.parse(request.body ?? {});
+    return options.repository.transaction(account, learnerId, (tx) =>
+      serveBatch(tx, learnerId, input, options),
+    );
   });
   app.get(
     "/api/v1/learners/:learnerId/publications/:lessonId/:kind",
@@ -724,14 +613,21 @@ function routes(app: FastifyInstance, options: AppOptions) {
       if (!lessons.some((l) => l.id === lessonId))
         throw new ApiError(404, "Lesson not found");
       await options.repository.transaction(account, learnerId, async (tx) => {
-        if (!options.development && !(await tx.hasAccess()))
-          throw new ApiError(403, "An active student license is required");
+        if (
+          !options.development &&
+          !(await tx.hasAccess()) &&
+          (await tx.freeAllowance()).problems.remaining <= 0
+        )
+          throw new ApiError(402, "free-allowance-complete");
       });
       const filename = `${lessonId}-${kind}-${format}.pdf`;
       try {
-        const pdf = await readFile(
-          new URL(`../../artifacts/publications/${filename}`, import.meta.url),
-        );
+        const pdf = await readFile(publicationFile(filename));
+        await options.repository
+          .recordPrint?.(learnerId, lessonId, kind)
+          .catch((error) =>
+            request.log.error({ err: error }, "Print not recorded"),
+          );
         return reply
           .type("application/pdf")
           .header("Content-Disposition", `attachment; filename="${filename}"`)
@@ -759,7 +655,7 @@ function routes(app: FastifyInstance, options: AppOptions) {
       .object({ problemId: z.string().min(1).max(160) })
       .strict()
       .parse(request.body);
-    return options.repository.transaction(account, learnerId, async (tx) => {
+    return withExplain(account, learnerId, async (tx) => {
       const problem = await tx.problem(problemId);
       if (!problem) throw new ApiError(404, "Problem not found");
       if (await tx.attemptByProblem(problemId))
@@ -775,9 +671,10 @@ function routes(app: FastifyInstance, options: AppOptions) {
         if (
           trialRemaining === null &&
           !options.development &&
-          !(await tx.hasAccess())
+          !(await tx.hasAccess()) &&
+          (await tx.freeAllowance()).problems.remaining <= 0
         )
-          throw new ApiError(403, "An active student license is required");
+          throw new ApiError(402, "free-allowance-complete");
         problem.skipped = true;
         problem.skippedAt = new Date().toISOString();
         await tx.saveSkip(problem);
@@ -800,6 +697,30 @@ function routes(app: FastifyInstance, options: AppOptions) {
       return withGlossary(reveal);
     });
   });
+  // Active time and help for any learner an account practices as: its
+  // children, its adult, its practice profiles. A school or family-class
+  // student's session sends to its own route (`/school/student/activity`),
+  // whose clock is the session's, so a student token is refused here rather
+  // than credited twice.
+  app.post(
+    "/api/v1/learners/:learnerId/activity",
+    { bodyLimit: HEARTBEAT_BODY_LIMIT },
+    async (request, reply) => {
+      if (studentBearer(request))
+        throw new ApiError(403, "A student’s time goes to their class.");
+      const account = await parent(request);
+      const { learnerId } = paramsSchema.parse(request.params);
+      if (
+        !(await options.repository.recordActivity?.(
+          account,
+          learnerId,
+          request.body,
+        ))
+      )
+        throw new ApiError(404, "Learner not found");
+      return reply.code(204).send();
+    },
+  );
   app.post("/api/v1/learners/:learnerId/hints", async (request) => {
     const account = await parent(request);
     const { learnerId } = paramsSchema.parse(request.params);
@@ -822,220 +743,62 @@ function routes(app: FastifyInstance, options: AppOptions) {
       .object({ problemId: z.string().min(1).max(160) })
       .strict()
       .parse(request.body);
-    return options.repository.transaction(account, learnerId, async (tx) => {
-      const problem = await tx.problem(problemId);
-      if (!problem) throw new ApiError(404, "Problem not found");
-      if (!hasProblemLesson(problem.public.templateId))
-        throw new ApiError(404, "Lesson not found");
-      // Reading the lesson before answering counts as assistance.
-      if (!(await tx.attemptByProblem(problemId))) {
-        problem.lessonViewed = true;
-        await tx.saveProblem(problem);
-      }
-      return {
-        recorded: true,
-        lesson: problemLesson(
-          problem.public.templateId,
-          problem.public.seed,
-          problem.public.prompt,
-          problem.public.response,
-          problem,
-        ),
-      };
-    });
+    return options.repository.transaction(account, learnerId, (tx) =>
+      lessonSupport(
+        tx,
+        problemId,
+        (request.query as Record<string, unknown>).film,
+      ),
+    );
   });
   app.post("/api/v1/learners/:learnerId/attempts", async (request) => {
     const account = await parent(request);
     const { learnerId } = paramsSchema.parse(request.params);
     const input = attemptSchema.parse(request.body);
-    return options.repository.transaction(account, learnerId, async (tx) => {
-      const duplicate = await tx.attemptByRequest(input.requestId);
-      if (duplicate) {
-        // A complete stored selection has already passed validation. Compare
-        // sets on retries without depending on instance retention or option order.
-        const selected = canonicalSelection(duplicate.response);
-        const plotted = canonicalPointSet(duplicate.response);
-        // An ordered answer that happens to be stored in sorted order is
-        // indistinguishable from a set, so ask the problem whether order counts.
-        const stored =
-          plotted !== null && plotted === duplicate.response
-            ? await tx.problem(duplicate.problemId)
-            : null;
-        const orderedPlot =
-          stored?.public.response.kind === "point-plot" &&
-          stored.public.response.ordered;
-        const parts = canonicalMultiPart(duplicate.response);
-        // Structured work is stored in its canonical form; a retry is the same
-        // when the problem normalizes it to that form (spacing, ≤ or <=).
-        const workProblem =
-          duplicate.response !== input.response &&
-          duplicate.response.startsWith("[")
-            ? await tx.problem(duplicate.problemId)
-            : null;
-        const sameWork =
-          workProblem?.public.response.kind === "structured-work" &&
-          normalizeStructuredWork(
-            workProblem.public.response,
-            input.response,
-          ) === duplicate.response;
-        const sameResponse =
-          duplicate.response === input.response ||
-          (selected !== null &&
-            canonicalSelection(input.response) === selected) ||
-          // Sets are stored sorted; an ordered answer keeps its slots, so a
-          // reordered retry of labeled images is a different submission.
-          (plotted !== null &&
-            !orderedPlot &&
-            plotted === duplicate.response &&
-            canonicalPointSet(input.response) === plotted) ||
-          // Multi-part answers are keyed by blank, so key order is not a change.
-          (parts !== null && canonicalMultiPart(input.response) === parts) ||
-          sameWork;
-        if (duplicate.problemId !== input.problemId || !sameResponse)
-          throw new ApiError(
-            409,
-            "This submission identifier was already used",
-          );
-        return withGlossary(duplicate);
-      }
-      // Problems fetched in advance cannot extend a trial's allowance.
-      const trialRemaining = await tx.trialRemaining();
-      if (trialRemaining !== null && trialRemaining <= 0)
-        throw new ApiError(402, "trial-complete");
-      if (
-        trialRemaining === null &&
-        !options.development &&
-        !(await tx.hasAccess())
-      )
-        throw new ApiError(403, "An active student license is required");
-      const problem = await tx.problem(input.problemId);
-      if (!problem) throw new ApiError(404, "Problem not found");
-      if (!isValidResponse(problem.public, input.response))
-        throw new ApiError(
-          400,
-          problem.public.response.kind === "choice"
-            ? "Choose one of the displayed answers"
-            : problem.public.response.kind === "multi-select"
-              ? `Choose ${problem.public.response.selectionCount} of the displayed answers`
-              : problem.public.response.kind === "point-plot"
-                ? `Place ${problem.public.response.pointCount} different ${problem.public.response.pointCount === 1 ? "point" : "points"} on the grid`
-                : problem.public.response.kind === "multi-part-choice"
-                  ? `Choose one of the displayed options for each of the ${problem.public.response.blanks.length} parts`
-                  : problem.public.response.kind === "figure-choice"
-                    ? `Choose one of the displayed ${problem.public.response.noun === "Graph" ? "graphs" : "number lines"}`
-                    : problem.public.response.kind === "structured-work"
-                      ? problem.public.response.mode === "order"
-                        ? "Place every step once, in an order"
-                        : "Complete every step with a valid entry"
-                      : "Enter a number, decimal, or fraction such as 3/4",
-        );
-      const response =
-        problem.public.response.kind === "multi-select"
-          ? normalizeSelection(problem.public.response, input.response)!
-          : problem.public.response.kind === "point-plot"
-            ? normalizePointPlot(problem.public.response, input.response)!
-            : problem.public.response.kind === "multi-part-choice"
-              ? normalizeMultiPart(problem.public.response, input.response)!
-              : problem.public.response.kind === "structured-work"
-                ? normalizeStructuredWork(
-                    problem.public.response,
-                    input.response,
-                  )!
-                : input.response;
-      const answered = await tx.attemptByProblem(input.problemId);
-      if (answered)
-        throw new ApiError(409, "This problem has already been answered");
-      // A skip showed the answer: it can no longer be answered for credit.
-      if (problem.skipped)
-        throw new ApiError(
-          409,
-          "This problem was skipped and its answer shown. Continue to the next problem.",
-        );
-      // Persist locally revealed help with the answer, in this transaction.
-      // A false or missing client flag can never clear server-recorded help.
-      if (input.hintViewed && !problem.hintViewed) {
-        problem.hintViewed = true;
-        await tx.saveProblem(problem);
-      }
-      // A multi-part answer earns credit only when every part is right; the
-      // attempt records which parts were wrong in its first feedback line.
-      const multiPart =
-        problem.public.response.kind === "multi-part-choice"
-          ? problem.public.response
-          : null;
-      const partFeedback = multiPart
-        ? multiPartFeedback(multiPart, problem.answer, response)
-        : null;
-      // Structured work is marked row by row on the server; credit needs
-      // every row, and the first feedback lines name the rows to recheck.
-      const work =
-        problem.public.response.kind === "structured-work" &&
-        problem.workGrading
-          ? {
-              response: problem.public.response,
-              grading: problem.workGrading,
-            }
-          : null;
-      const workFeedback = work
-        ? structuredWorkFeedback(work.response, work.grading, response)
-        : [];
-      const outcome: Outcome = {
-        id: randomUUID(),
-        problemId: input.problemId,
-        requestId: input.requestId,
-        skillId: problem.public.skillId,
-        templateId: problem.public.templateId,
-        response,
-        correct: gradeAnswer(problem, response),
-        assisted:
-          !!problem.hintViewed ||
-          !!problem.lessonViewed ||
-          !!problem.workingTogether ||
-          (await tx.practiceSettings()).workingTogether,
-        explanation: problem.choiceFeedback?.[response]
-          ? [problem.choiceFeedback[response]!, ...problem.explanation]
-          : partFeedback
-            ? [partFeedback, ...problem.explanation]
-            : workFeedback.length
-              ? [...workFeedback, ...problem.explanation].slice(0, 20)
-              : problem.explanation,
-        answer: problem.answer,
-        createdAt: new Date().toISOString(),
-        ...(multiPart
-          ? {
-              parts: multiPartMarks(multiPart, problem.answer, response).map(
-                (mark) => mark.correct,
-              ),
-            }
-          : {}),
-        ...(work
-          ? {
-              parts: markStructuredWork(work.response, work.grading, response)
-                .rows,
-            }
-          : {}),
-        ...(problem.variant ? { variant: problem.variant } : {}),
-      };
-      const before = await tx.masteredSkills();
-      await tx.saveAttempt(outcome);
-      // A mastery moment: this answer made a previously missed skill
-      // review-ready. Shown once, with the answer; never stored.
-      const mastered =
-        !before.includes(outcome.skillId) &&
-        (await tx.masteredSkills()).includes(outcome.skillId);
-      return mastered
-        ? {
-            ...withGlossary(outcome),
-            mastered: {
-              skillId: outcome.skillId,
-              title:
-                skills.find((skill) => skill.id === outcome.skillId)?.title ??
-                outcome.skillId,
-            },
-          }
-        : withGlossary(outcome);
-    });
+    return withExplain(account, learnerId, (tx) =>
+      recordAttempt(tx, input, options),
+    );
   });
+  /** An answer's or skip's response, with the AI questions it can be asked.
+   * Read once the answer is saved, so it can never cost the answer. */
+  async function withExplain(
+    account: string,
+    learnerId: string,
+    run: (tx: LearnerTransaction) => Promise<Outcome>,
+  ): Promise<Outcome> {
+    const { outcome, settings } = await options.repository.transaction(
+      account,
+      learnerId,
+      async (tx) => ({
+        outcome: await run(tx),
+        settings: await tx.practiceSettings(),
+      }),
+    );
+    const explain = await options.explain
+      ?.offer(account, learnerId, settings, outcome)
+      .catch((error: unknown) => {
+        app.log.error({ err: error }, "AI help was not offered");
+        return [];
+      });
+    return explain?.length ? { ...outcome, explain } : outcome;
+  }
+  if (options.explain) {
+    const explain = options.explain;
+    app.post("/api/v1/learners/:learnerId/explain", async (request, reply) => {
+      const account = await parent(request);
+      const { learnerId } = paramsSchema.parse(request.params);
+      const ask = explainAskSchema.parse(request.body);
+      return answerStream(request, reply, (show) =>
+        explain.answer(account, learnerId, ask, show),
+      );
+    });
+    app.post("/api/v1/learners/:learnerId/explain-reports", async (request) => {
+      await parent(request);
+      paramsSchema.parse(request.params);
+      await explain.report(explainReportSchema.parse(request.body));
+      return { reported: true };
+    });
+  }
   /** "Report a problem" on a resolved problem. First-party only. */
   app.post(
     "/api/v1/learners/:learnerId/problem-flags",
@@ -1050,8 +813,92 @@ function routes(app: FastifyInstance, options: AppOptions) {
         (tx) =>
           recordProblemFlag(tx, input, {
             trial: isTrialAccount(account),
+            school: isSchoolAccount(account),
             apiCommit: build.commit,
           }),
+      );
+      return reply.code(201).send(saved);
+    },
+  );
+  /** Who is reporting a film, from the credential alone. A learner's own
+   * session (a school or family student's token) is that learner, and
+   * `noteAllowed` decides their note (COPPA, 16 CFR 312.2, as for "Report a
+   * problem"); a trial is reasons only; an adult's own sign-in is the adult,
+   * whatever learner their screens show (lib/student-activity.ts: an adult's
+   * tab is never the child); a visitor who is not signed in is reasons
+   * only. */
+  async function filmReporter(
+    request: Parameters<Authenticator>[0],
+  ): Promise<FilmReporter> {
+    const nobody: FilmReporter = {
+      viewer: "signed-out",
+      learnerId: null,
+      accountId: null,
+      noteAllowed: false,
+    };
+    const account = await learningAccount(request).catch((error: unknown) => {
+      // No sign-in at all, or only a cookie that no longer signs anyone in:
+      // a visitor. A presented token that fails is still a failure.
+      if (
+        !request.headers.authorization &&
+        (error as { statusCode?: unknown } | null)?.statusCode === 401
+      )
+        return null;
+      throw error;
+    });
+    if (account === null) return nobody;
+    const learnerId = boundLearners.get(request);
+    if (learnerId) {
+      // Linked to the learner only where their learning is permitted, as
+      // every learner route requires (`parent`); otherwise a report about
+      // the film alone.
+      if (
+        !options.development &&
+        !(await options.repository.hasConsent(account, learnerId))
+      )
+        return { ...nobody, viewer: "learner" };
+      return {
+        viewer: "learner",
+        learnerId,
+        accountId: null,
+        noteAllowed: await options.repository.transaction(
+          account,
+          learnerId,
+          async (tx) =>
+            noteAllowed({
+              trial: false,
+              schoolRestricted:
+                isSchoolAccount(account) && (await tx.namePending()),
+              birthYear: await tx.birthYear(),
+            }),
+        ),
+      };
+    }
+    if (isTrialAccount(account)) {
+      const [learner] = await options.repository.list(account);
+      return { ...nobody, viewer: "trial", learnerId: learner?.id ?? null };
+    }
+    return {
+      viewer: "adult",
+      learnerId: null,
+      accountId: account,
+      noteAllowed: true,
+    };
+  }
+  /** "Report this film" at a moment of a lesson film. First-party only.
+   * Anyone watching may send one: the same limit as "Report a problem". */
+  app.post(
+    "/api/v1/film-flags",
+    { config: { rateLimit: { max: FLAG_RATE_LIMIT, timeWindow: "1 hour" } } },
+    async (request, reply) => {
+      const input = filmFlagSchema.parse(request.body);
+      const save = options.repository.saveFilmFlag?.bind(options.repository);
+      if (!save) throw new ApiError(404, "Not found");
+      const saved = await recordFilmFlag(
+        save,
+        input,
+        await filmReporter(request),
+        build.commit,
       );
       return reply.code(201).send(saved);
     },
@@ -1071,36 +918,21 @@ function routes(app: FastifyInstance, options: AppOptions) {
   });
 }
 
-/** A problem's hint, with the term cards its words open. */
-export function hintSupport(problem: GeneratedProblem): ProblemHint {
-  return {
-    hint: problem.hint,
-    ...(problem.hintCue ? { cue: problem.hintCue } : {}),
-    ...glossaryPayload(
-      [problem.hint],
-      lessonGlossaryContext(problem.public.templateId),
-      [],
-      screenBand(problem.public.templateId),
-    ),
-  };
-}
-
-/** An answer's or skip's response, with the term cards its explanation's
- * words open (choice feedback included). Never stored with the attempt. */
-export function withGlossary(outcome: Outcome): Outcome {
-  return {
-    ...outcome,
-    ...glossaryPayload(
-      outcome.explanation,
-      lessonGlossaryContext(outcome.templateId),
-      [],
-      screenBand(outcome.templateId),
-    ),
-  };
-}
+export { answerHelp, hintSupport, withGlossary } from "./practice-serve";
 
 /** Every learner id a request names, wherever it names one: the path, the
  * query or the body. */
+/** What a family's second parent reads of its children (docs/families.md):
+ * their progress, the same Overview, Pathways and Inventory the account
+ * holder sees. */
+const SECOND_PARENT_READS = new Set([
+  "/api/v1/learners/:learnerId/progress",
+  "/api/v1/learners/:learnerId/skills/:skillId",
+  "/api/v1/learners/:learnerId/frontier",
+  "/api/v1/learners/:learnerId/level-trend",
+]);
+/** Enough points to draw the level's path, however long the record. */
+const LEVEL_TREND_POINTS = 48;
 function requestLearnerIds(request: {
   params?: unknown;
   query?: unknown;

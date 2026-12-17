@@ -1,0 +1,36 @@
+{
+  "l1": "ger",
+  "l1Members": ["de", "nl", "sv", "no", "da", "af", "is"],
+  "target": "en",
+  "memberScope": "Row grade A; English-target studied pairing is de/nl → en (Rankin 2012). af/is are satellites by inference. en itself excluded (it is the target).",
+  "paceModifier": 0.7,
+  "positiveProperties": [
+    {
+      "id": "germanic-cognate-core",
+      "statement": "Dense shared Germanic core vocabulary and overall structural head start; largest head start of any L1 group.",
+      "engines": ["E3", "E12"],
+      "grade": "B",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 GER row", "note": "row-level; pace symbol ↑↑" }
+      ]
+    }
+  ],
+  "negativeProperties": [
+    {
+      "id": "v2-inversion-into-en",
+      "statement": "V2 word order transferred into English produces non-question inversion; run suppression drills rather than assuming anglophone-like order.",
+      "engines": ["E10"],
+      "grade": "B",
+      "refs": [
+        { "source": "Rankin 2012", "note": "T4, de/nl-L1 → en" },
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 GER row" }
+      ]
+    }
+  ],
+  "falseFriendSets": [],
+  "fastTrack": false,
+  "evidenceGrade": "A",
+  "evidenceRefs": [
+    { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 GER row (English-target restriction)" }
+  ]
+}

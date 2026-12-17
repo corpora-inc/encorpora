@@ -1,12 +1,5 @@
 /* Staff screens around the kit. Sizes and colors are tokens; hierarchy comes
    from type and space, not boxes. */
-.lost {
-  max-width: 640px;
-  min-height: 100dvh;
-  padding: var(--space-6) var(--space-5);
-  background: var(--color-surface);
-  color: var(--color-on-surface);
-}
 .pageHead {
   display: flex;
   flex-wrap: wrap;
@@ -17,6 +10,23 @@
 }
 /* A title wide enough that a shorter line under it can't pull the action up
    beside it on a narrow screen, or push it down. */
+/* A title that sub-tabs already show: kept for screen readers only. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.pageHead[data-tabbed] {
+  align-items: center;
+}
+@media (max-width: 639px) {
+  .pageHead {
+    margin-bottom: var(--space-4);
+  }
+}
 .pageTitle {
   flex: 1 1 180px;
   min-width: 0;
@@ -76,12 +86,19 @@
   font-weight: 600;
   text-decoration: none;
 }
+/* The row's own hover tint marks it; the name never underlines. */
 .rowLink:hover {
-  text-decoration: underline;
+  text-decoration: none;
 }
 .rowLink:focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 2px;
+}
+/* A course on a phone's class row: one line, ending before the edge. */
+.courseFigure {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .emptyActions {
   display: flex;
@@ -89,12 +106,26 @@
   gap: var(--space-2);
 }
 .inlineAction {
+  position: relative;
   padding: 0;
+  border: 0;
+  /* Text in the sentence, not the default filled button. */
+  background: none;
   color: var(--color-primary);
   font: inherit;
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
+}
+/* A 44 px target around the words, without changing the line. */
+.inlineAction::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: 44px;
+  transform: translate(-50%, -50%);
 }
 /* Rail foot and org name. */
 button.accountTrigger {
@@ -138,6 +169,11 @@ button.accountTrigger:hover:not(:disabled) {
 .studentCard:focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 2px;
+}
+/* A row's badge keeps its own width at the row's end, whatever the name. */
+.studentCard > :last-child:not(.studentCardText) {
+  justify-self: end;
+  width: max-content;
 }
 .studentCardText {
   display: grid;
@@ -272,29 +308,29 @@ button.copy[data-done="copied"] {
   background: var(--color-success);
   color: var(--color-on-success);
 }
+/* The primary copy keeps the primary button's look, with the same stacked
+   label so Copied never changes its width. */
+button.copyPrimary {
+  display: inline-grid;
+}
 .copySizer,
 .copyText {
   grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   text-align: center;
 }
 .copySizer {
   visibility: hidden;
 }
 
-/* Chooser and invitation: one card, centered in the page. */
-.chooser,
+/* The invitation: a narrow Page's column (InviteScreen). */
 .inviteCard {
-  display: grid;
   gap: var(--space-5);
-  align-content: start;
-  box-sizing: border-box;
-  max-width: 520px;
-  min-height: 100dvh;
-  margin-inline: auto;
-  padding: clamp(var(--space-5), 9vh, 96px) var(--space-4) var(--space-6);
   color: var(--color-on-surface);
 }
-.chooser > :first-child,
 .inviteCard > :first-child {
   padding-inline: 0;
 }
@@ -345,8 +381,14 @@ button.copy[data-done="copied"] {
   line-height: 1.5;
   color: var(--color-muted-text);
 }
+.inviteCard p strong {
+  color: var(--color-on-surface);
+  font-weight: 600;
+}
+/* The loading frame holds at least the tallest loaded invitation (a family's
+ * at phone width), so nothing below it moves when the invitation arrives. */
 .inviteWait {
-  min-height: 220px;
+  min-height: 232px;
 }
 .inviteForm {
   display: grid;
@@ -378,9 +420,10 @@ button.copy[data-done="copied"] {
   margin-bottom: var(--space-6);
 }
 @media (min-width: 900px) {
+  /* The Join element runs the column; a school class's grading periods sit
+     under it. */
   .classMeta {
-    grid-template-columns: auto minmax(0, 460px);
-    justify-content: space-between;
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
 }
@@ -442,20 +485,16 @@ button.copy[data-done="copied"] {
 .staffList {
   display: grid;
 }
+/* One row a person: who, their classes, their roles, then what can be done.
+   A table's columns from 768 px; stacked on a phone. */
 .staffRow {
   display: grid;
-  gap: var(--space-2);
-  padding-block: var(--space-4);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-4);
+  align-items: center;
+  min-height: 48px;
+  padding-block: var(--space-3);
   box-shadow: inset 0 -1px 0 var(--color-border);
-}
-.staffRow:first-child {
-  padding-top: 0;
-}
-.staffWho {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-1) var(--space-3);
-  align-items: start;
 }
 .staffText {
   display: grid;
@@ -465,38 +504,53 @@ button.copy[data-done="copied"] {
 .staffText strong {
   font-weight: 600;
 }
-.staffText span {
+.staffText span,
+.staffClasses {
   color: var(--color-muted-text);
   font-size: var(--text-table);
   overflow-wrap: anywhere;
 }
+.staffClasses:empty {
+  display: none;
+}
+.staffClasses {
+  grid-column: 1;
+}
 .staffBadges {
+  grid-row: 1;
   grid-column: 2;
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--space-1);
 }
-@media (min-width: 640px) {
-  .staffWho {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-  .staffBadges {
-    grid-column: 3;
-    justify-content: flex-end;
-  }
-}
-.staffClasses {
-  max-width: 56ch;
-}
 .staffActions {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-inline-start: 52px;
 }
-@media (max-width: 480px) {
+.staffRow > :last-child:not(.staffActions):not(.staffBadges) {
+  grid-column: 1 / -1;
+}
+@media (min-width: 768px) {
+  .staffRow {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.8fr) auto;
+  }
+  .staffClasses,
+  .staffClasses:empty {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .staffBadges {
+    grid-column: 3;
+    justify-content: flex-start;
+  }
   .staffActions {
-    margin-inline-start: 0;
+    grid-row: 1;
+    grid-column: 4;
+    justify-content: flex-end;
   }
 }
 
@@ -504,7 +558,6 @@ button.copy[data-done="copied"] {
 .helpBody {
   display: grid;
   gap: var(--space-6);
-  max-width: 720px;
 }
 .helpLead {
   font-size: var(--text-body);
@@ -557,12 +610,66 @@ button.copy[data-done="copied"] {
 .calendarBody {
   display: grid;
   gap: var(--space-5);
-  max-width: 880px;
+}
+/* The terms sit side by side under the year on a wide screen, each a column
+   with its dates, so the year reads as one view rather than a list. */
+@media (min-width: 768px) {
+  .sessionList {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    column-gap: var(--space-5);
+  }
+}
+/* The year inside a small class's Settings: one compact section. */
+.yearSection {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+.yearSection + .settingsLinks,
+.classMeta + .settingsLinks {
+  margin-top: var(--space-6);
+}
+.yearSection h2 {
+  margin: 0;
+  font-size: var(--text-heading-2);
+}
+.yearSection .quiet {
+  margin: var(--space-1) 0 0;
+}
+.yearHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.calendarBody[data-compact] {
+  gap: var(--space-4);
+}
+/* The calendar inside a class's Settings. */
+.calendarSection {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+.calendarSectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+}
+.targetRow {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.calendarSectionHead p {
+  margin-top: var(--space-1);
 }
 .calendarControl {
   display: grid;
   gap: var(--space-2);
-  max-width: 480px;
+  max-width: var(--page-narrow);
 }
 .sessionList {
   display: grid;
@@ -587,13 +694,40 @@ button.copy[data-done="copied"] {
   display: grid;
   gap: var(--space-2);
   min-width: 0;
+  /* A figure's own margin would inset the bar from its column. */
+  margin: 0;
 }
 .ribbonBar {
+  position: relative;
   display: flex;
   height: 40px;
   overflow: hidden;
   border-radius: var(--radius-small);
   background: var(--color-surface-sunken);
+}
+/* Today: its label over the bar, then a hairline across it. */
+.ribbonNow {
+  position: relative;
+  height: 18px;
+  margin-bottom: calc(-1 * var(--space-1));
+}
+.ribbonNow span {
+  position: absolute;
+  top: 0;
+  color: var(--color-primary);
+  font-size: var(--text-table-small);
+  font-weight: 650;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.ribbonToday {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-surface);
 }
 .ribbonPart {
   display: block;
@@ -606,6 +740,41 @@ button.copy[data-done="copied"] {
 .ribbonPart[data-tone="b"] {
   background: var(--color-meter);
   opacity: 0.55;
+}
+/* Named parts (Q1, Q2…): the second tone is a solid tint, not a faded
+   fill, so its name reads at full contrast; a hairline of the page parts
+   them. */
+.ribbonBar[data-labelled] .ribbonPart {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: var(--text-table-small);
+  font-weight: 650;
+  font-variant-numeric: var(--numeric);
+  white-space: nowrap;
+}
+/* A name sits over today's hairline, on its part's own color. */
+.ribbonLabel {
+  position: relative;
+  z-index: 2;
+  padding-inline: var(--space-1);
+  border-radius: 3px;
+  background: inherit;
+}
+.ribbonBar[data-labelled] .ribbonPart + .ribbonPart {
+  box-shadow: inset 2px 0 0 var(--color-surface);
+}
+.ribbonBar[data-labelled] .ribbonPart[data-tone="a"] {
+  color: var(--color-on-primary);
+}
+.ribbonBar[data-labelled] .ribbonPart[data-tone="b"] {
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 24%,
+    var(--color-surface-sunken)
+  );
+  color: var(--color-on-surface);
+  opacity: 1;
 }
 .ribbonTicks {
   position: relative;
@@ -668,7 +837,7 @@ button.copy[data-done="copied"] {
 .licenseFacts {
   display: grid;
   gap: var(--space-4);
-  max-width: 520px;
+  max-width: var(--page-narrow);
 }
 .waitingNote {
   display: flex;
@@ -692,4 +861,126 @@ button.copy[data-done="copied"] {
 .seatRequest label {
   font-size: var(--text-table);
   font-weight: 600;
+}
+
+/* Settings: one page of sections, each a heading with its facts and
+   controls, separated by space and a hairline (docs/design/ia.md). */
+/* A settings page is one focused column, centred (docs/design/ia.md). */
+.settingsPage {
+  display: grid;
+  gap: var(--space-7);
+}
+.settingsPage > :first-child {
+  margin-bottom: calc(-1 * var(--space-4));
+}
+.classSettings {
+  max-width: var(--page-standard);
+  margin-inline: auto;
+}
+.classSettings > .settingsSection {
+  margin-top: var(--space-7);
+}
+.settingsSection {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.settingsSection h2 {
+  margin: 0;
+  font-size: var(--text-heading-2);
+}
+.settingsSection .quiet {
+  margin: var(--space-1) 0 0;
+}
+.sectionLead {
+  max-width: 64ch;
+  margin: calc(-1 * var(--space-2)) 0 0;
+  color: var(--color-muted-text);
+}
+.settingsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
+.settingsActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.termSet {
+  display: grid;
+  gap: var(--space-3);
+}
+.termSet h3 {
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--color-muted-text);
+}
+.settingsLinks {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  box-shadow: inset 0 1px 0 var(--color-border);
+}
+.settingsLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 64px;
+  padding: var(--space-3) 0;
+  color: inherit;
+  text-decoration: none;
+  box-shadow: inset 0 -1px 0 var(--color-border);
+}
+.settingsLink > span:first-child {
+  display: grid;
+  gap: 2px;
+}
+.settingsLink strong {
+  font-weight: 600;
+}
+.settingsLink > span:last-child {
+  color: var(--color-muted-text);
+  font-size: 22px;
+}
+.settingsLink:hover {
+  background: var(--color-surface-hover);
+}
+.settingsLink:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+/* The grade picker: kindergarten to college, a grid of equal cells, five to a
+   row, College across two. The chosen grade is outlined. */
+.optional {
+  color: var(--color-muted-text);
+  font-weight: 400;
+}
+/* A school's class: its grading periods in one line, with their dates. */
+.gradingLine {
+  margin: 0;
+  line-height: 1.45;
+}
+/* A class's Settings: its code and Replace code, apart from the way in. */
+.replaceCode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.replaceCode p {
+  margin: 0;
+  color: var(--color-muted-text);
+}
+.replaceCode strong {
+  color: var(--color-on-surface);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { institutionPilotSchema } from "./pilot-contracts.js";
 import { isIsoDate, divisionKinds } from "./calendar.js";
 import {
   email,
@@ -75,7 +76,8 @@ export const experienceSchema = z.strictObject({
 export const acceptAgreementSchema = z.strictObject({
   version: z.string().trim().min(1).max(40),
   signerName: plainName,
-  signerTitle: plainName,
+  /** No law asks for the signer's title; older clients may still send it. */
+  signerTitle: plainName.optional(),
 });
 export const finishSetupSchema = z.strictObject({
   /** A class to start with; a school importing a roster may have none yet. */
@@ -161,7 +163,7 @@ export const setupStateSchema = z.object({
     .object({
       version: z.string(),
       signerName: z.string(),
-      signerTitle: z.string(),
+      signerTitle: z.string().nullable(),
       acceptedAt: z.string(),
     })
     .nullable(),
@@ -192,6 +194,7 @@ export type SessionResource = z.infer<typeof sessionResource>;
 export const staffResource = z.object({
   id: z.uuid(),
   name: z.string(),
+  adultName: z.string().nullable().optional(),
   email: z.string().nullable(),
   roles: z.array(z.enum(staffRoles)),
   classIds: z.array(z.uuid()),
@@ -200,16 +203,32 @@ export const staffResource = z.object({
   inviteUrl: z.string().nullable().optional(),
   inviteExpiresAt: z.string().nullable().optional(),
   self: z.boolean(),
+  /** The family's second parent (docs/families.md), not a co-teacher. */
+  secondParent: z.literal(true).optional(),
 });
 export type StaffResource = z.infer<typeof staffResource>;
 
 export const inviteViewSchema = z.object({
+  inviterName: z.string().nullable().optional(),
   status: z.enum(["open", "used", "expired", "ended"]),
   orgName: z.string(),
   role: z.enum(staffRoles),
   email: z.string().nullable(),
   /** The school's own admin, invited to set it up. */
   setup: z.boolean(),
+  /** On an open invitation only: whether the address it was sent to has an
+   * account, so the link's holder is sent to sign in or to create one,
+   * whichever will work. Absent once the invitation is over. */
+  hasAccount: z.boolean().optional(),
+  /** A family's second parent (docs/families.md), invited to its class. She
+   * accepts with the address the invitation went to. */
+  secondParent: z
+    .object({
+      className: z.string(),
+      familyDisplayName: z.string().nullable().optional(),
+      inviterName: z.string().nullable().optional(),
+    })
+    .optional(),
 });
 export type InviteView = z.infer<typeof inviteViewSchema>;
 
@@ -227,6 +246,8 @@ export const licenseViewSchema = z.object({
       evaluation: z.boolean(),
     })
     .nullable(),
+  /** The institution's pilot while it or its grace runs (`institutionPilotOn`). */
+  pilot: institutionPilotSchema.nullish(),
 });
 export type LicenseView = z.infer<typeof licenseViewSchema>;
 
@@ -234,7 +255,15 @@ export const planResultSchema = z.object({
   line: z.number().int(),
   status: z.enum(["new", "unchanged", "changed", "held"]),
   /** Why it is held: an ID that now names someone else, or a likely match. */
-  reason: z.enum(["name_changed", "possible_match"]).optional(),
+  reason: z
+    .enum([
+      "name_changed",
+      "possible_match",
+      "ambiguous_match",
+      "outside_class",
+      "outside_school",
+    ])
+    .optional(),
   /** The student already on the roster that this row was compared with. */
   existing: z.string().optional(),
   /** What would change, in words a person can check. */

@@ -1,5 +1,6 @@
 import { secureChromium } from "../browser-security.mjs";
-import { choose } from "./ui-controls";
+import { assertLookOnScreen, checkLook, wearLook } from "./lib/fixture-look";
+import { practiceHere } from "./ui-controls";
 import { spokenMath } from "../src/web/MathText";
 import { startTopic } from "./ui-practice";
 import { measurementTemplates } from "../src/math/measurement-practice.js";
@@ -17,7 +18,11 @@ import { generateProblem } from "../src/math/engine";
 import type { PublicProblem, SemanticFigure } from "../src/math/contracts";
 import { lessons } from "../src/content/lessons";
 import { publicationHtml } from "../src/content/publications";
-import { assertPhoneLandscapeSmoke, isPhoneLandscape } from "./ui-viewports";
+import {
+  answerSurfaceSettled,
+  assertPhoneLandscapeSmoke,
+  isPhoneLandscape,
+} from "./ui-viewports";
 const url = process.env.AMP_TEST_DATABASE_URL;
 if (!url)
   throw new Error("AMP_TEST_DATABASE_URL is required for browser verification");
@@ -25,6 +30,11 @@ await migrate(url);
 const repository = new PostgresRepository(url, { development: true });
 const account = "development-household";
 const learner = await repository.create(account, "Browser verification", 2016);
+// One pass, in one look, said outright (scripts/lib/fixture-look.ts):
+// Colorful, where a child this age starts. verify-ui.ts checks every
+// template's fit in both looks.
+const look = checkLook("bold");
+await wearLook(repository, account, learner.id, look);
 const learnerIds = [learner.id];
 const app = buildApp({
   repository,
@@ -36,15 +46,18 @@ await registerFamilyRoutes(app, {
   authenticate: developmentAuth(),
   development: true,
 });
-await app.listen({ host: "127.0.0.1", port: 4443 });
+// Its ports and Vite cache may be moved (a worktree's own range).
+const WEB_PORT = Number(process.env.AMP_UI_WEB_PORT ?? 4442);
+await app.listen({ host: "127.0.0.1", port: WEB_PORT + 1 });
 const vite = await createServer({
+  cacheDir: process.env.AMP_VITE_CACHE_DIR,
   root: new URL("../", import.meta.url).pathname,
   configFile: new URL("../vite.config.ts", import.meta.url).pathname,
   server: {
     host: "127.0.0.1",
-    port: 4442,
+    port: WEB_PORT,
     strictPort: true,
-    proxy: { "/api": { target: "http://127.0.0.1:4443" } },
+    proxy: { "/api": { target: `http://127.0.0.1:${WEB_PORT + 1}` } },
   },
 });
 await vite.listen();
@@ -62,16 +75,20 @@ await mkdir(output, {
 });
 try {
   const page = await browser.newPage({ hasTouch: true });
-  await page.goto("http://127.0.0.1:4442");
-  await choose(
-    page.getByRole("button", { name: "Learner", exact: true }),
-    learner.id,
-  );
   // Classic scrollbars reserve space even on hosts that default to overlays.
-  // Keep the narrow-phone layout representative of the Linux browser runner.
-  await page.addStyleTag({
-    content: ".problem-stage::-webkit-scrollbar { width: 15px; height: 15px; }",
-  });
+  // Keep the narrow-phone layout representative of the Linux browser runner,
+  // in every document the run opens (each topic is a navigation).
+  await page.addInitScript(() =>
+    document.addEventListener("DOMContentLoaded", () => {
+      const style = document.createElement("style");
+      style.textContent =
+        ".problem-stage::-webkit-scrollbar { width: 15px; height: 15px; }";
+      document.head.append(style);
+    }),
+  );
+  await page.goto(`http://127.0.0.1:${WEB_PORT}/overview`);
+  await practiceHere(page, learner.id);
+  await assertLookOnScreen(page, look);
   const rows = [];
   const fixtures: {
     name: string;
@@ -149,11 +166,7 @@ try {
       { width: 1280, height: 800 },
     ]) {
       await page.setViewportSize(size);
-      await page.waitForFunction(
-        () =>
-          !!document.querySelector(".compact-answer-action") ===
-          matchMedia("(max-width: 650px) and (max-height: 640px)").matches,
-      );
+      await answerSurfaceSettled(page);
       await page.waitForFunction(
         () =>
           Math.abs(
@@ -336,7 +349,7 @@ try {
     );
     // Lesson opens the short lesson for this exact problem type, not a book.
     const opening = page.waitForResponse((response) =>
-      response.url().endsWith("/lesson-support"),
+      new URL(response.url()).pathname.endsWith("/lesson-support"),
     );
     await page.getByRole("button", { name: "Lesson", exact: true }).click();
     const opened = await (await opening).json();

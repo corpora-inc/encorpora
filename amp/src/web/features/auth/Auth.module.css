@@ -117,3 +117,52 @@
   color: inherit;
   text-underline-offset: 3px;
 }
+/* An account's own sign-in methods, in place of a password form that cannot
+ * work for it. It keeps the form's height, so the card does not move. */
+.methodHint {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+.methodHint p {
+  margin: 0;
+  line-height: 1.5;
+}
+.hintEmail {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.methodHint .emailHeader .inlineLink {
+  flex: none;
+  white-space: nowrap;
+}
+/* The provider buttons follow the check-email explanation. */
+.emailHelp > p:last-of-type {
+  margin-bottom: var(--space-4);
+}
+/* On a phone the card starts at the top, where the keyboard leaves it in
+   view, rather than floating in the middle of the screen. */
+@media (max-width: 520px) {
+  .authFrame.authFrame > main > * {
+    margin-block: 0 auto;
+  }
+}
+/* The sign-up code: what was sent where, then the code and its two ways
+   out, in the space the password form held. */
+.codeHint {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  color: var(--color-muted-text);
+  overflow-wrap: anywhere;
+}
+.codeHint strong {
+  color: var(--color-on-surface);
+}
+.codeActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}

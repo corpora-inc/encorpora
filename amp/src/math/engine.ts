@@ -1,4 +1,9 @@
 import {
+  clauseMetadata,
+  generateClauseVariant,
+  withClauseMetadata,
+} from "./clause-variants";
+import {
   satCompletionTemplates,
   generateSatCompletionProblem,
 } from "./sat-completion-practice";
@@ -13,19 +18,41 @@ import {
 import { normalizeSelection } from "./selection-response";
 import { withTemplateGlossary } from "./template-glossary";
 import { historicalTrueEquationChoice } from "./operation-sentence-practice";
+import {
+  clauseProblem as extendedClauseProblem,
+  withClauseMetadata as withExtendedClauseMetadata,
+} from "./clause-extensions";
 import { historicalEqualFactorFamily } from "./multiselect-number-practice";
 import { sceneCapabilitiesIn } from "./scene/capability";
+import { buildCountObjects } from "./count-objects-variants";
 import {
+  generatingVersion,
   versionGatedAxes,
   withClientFigures,
   withTemplateVersion,
 } from "./variation/axes";
 import { gradePointPlot, normalizePointPlot } from "./point-plot";
+import { gradeLinePlotBuild, normalizeLinePlotBuild } from "./line-plot-build";
+import {
+  gradeUnitSquareMarking,
+  normalizeUnitSquareMarking,
+} from "./unit-square-marking";
+import {
+  gradeCounterBuilder,
+  normalizeCounterBuilder,
+} from "./counter-builder";
+import { normalizeEqualAddends, gradeEqualAddends } from "./equal-addends";
+import { generateEqualAddendsFallback } from "./equal-addends-practice";
+import { generateCounterBuilderFallback } from "./counter-builder-practice";
+import { gradeTrendLine, normalizeTrendLine } from "./trend-line-fit";
+import { gradePegBoard, normalizePegBoard } from "./peg-board";
+import { gradeShapeComposer, normalizeShapeAnswer } from "./shape-composer";
 import { gradeMultiPart, normalizeMultiPart } from "./multi-part-choice";
 import {
   multiPartChoiceTemplates,
   generateMultiPartChoiceProblem,
 } from "./multi-part-choice-practice";
+import { clauseProblem } from "./fraction-clause-variants";
 import { gradeFigureChoice, normalizeFigureChoice } from "./figure-choice";
 import {
   gradeStructuredWork,
@@ -325,6 +352,7 @@ import {
   generateSatNumericEntryProblem,
 } from "./sat-numeric-entry-practice";
 import { satSprDecimalAccepted } from "./sat-spr-entry";
+import { ungroupThousands } from "./thousands";
 import {
   hsStateGapTemplates,
   generateHsStateGapProblem,
@@ -410,9 +438,11 @@ import { elementaryTemplates, generateElementaryProblem } from "./elementary";
 import { graphicalTemplates, generateGraphicalProblem } from "./graphical";
 import { extendedTemplates, generateExtendedProblem } from "./extended";
 import { familyRegistry } from "../families/registry";
+import { clauseVariantProblem } from "./clause-gap";
 import { createHash } from "node:crypto";
 import { makeTenHops } from "./scene/explanations";
 import { mathLabel, polish } from "./polish";
+import { normalizeTrailingMath } from "../content/prompt-structure";
 import type {
   GeneratedProblem,
   ProblemVariant,
@@ -437,15 +467,19 @@ export type {
 export const baseTemplates: readonly TemplateMetadata[] = [
   {
     id: "count-objects",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Count objects",
     skillId: "count-to-20",
     gradeBand: "K–2",
-    description: "Count up to ten objects.",
+    description:
+      "Count up to twenty objects in a line, array, ten-frame, or as one more or one less, and spot a miscount.",
   },
   {
     id: "add-within-20",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
+    requiredFigureCapability: "scenes-v1",
     title: "Add within twenty",
     skillId: "addition-within-20",
     gradeBand: "K–2",
@@ -453,7 +487,8 @@ export const baseTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "subtract-within-20",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Subtract within twenty",
     skillId: "subtraction-within-20",
     gradeBand: "K–2",
@@ -469,7 +504,8 @@ export const baseTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "add-fractions",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Add fractions",
     skillId: "fraction-addition",
     gradeBand: "3–5",
@@ -650,7 +686,11 @@ export const templates: readonly TemplateMetadata[] = [
   // Frozen legacy list above. New families register through src/families/
   // (docs/content-family-playbook.md) and append here in family-id order.
   ...familyRegistry.templates,
-].map(withTemplateGlossary);
+]
+  .map(withClauseMetadata)
+  .map(withExtendedClauseMetadata)
+  .map(clauseMetadata)
+  .map(withTemplateGlossary);
 
 function gcd(a: bigint, b: bigint): bigint {
   a = a < 0n ? -a : a;
@@ -691,6 +731,21 @@ export function isValidResponse(
   problem: PublicProblem,
   response: string,
 ): boolean {
+  if (problem.response.kind === "peg-board")
+    return normalizePegBoard(problem.response, response) !== null;
+  if (problem.response.kind === "equal-addends")
+    return normalizeEqualAddends(problem.response, response) !== null;
+  if (problem.response.kind === "counter-builder")
+    return normalizeCounterBuilder(problem.response, response) !== null;
+  if (problem.response.kind === "trend-line-fit")
+    return normalizeTrendLine(problem.response, response) !== null;
+  if (problem.response.kind === "shape-composer")
+    return normalizeShapeAnswer(problem.response, response) !== null;
+  if (response.length > 200) return false;
+  if (problem.response.kind === "line-plot-build")
+    return normalizeLinePlotBuild(problem.response, response) !== null;
+  if (problem.response.kind === "unit-square-marking")
+    return normalizeUnitSquareMarking(response) !== null;
   if (problem.response.kind === "multi-select")
     return normalizeSelection(problem.response, response) !== null;
   if (problem.response.kind === "point-plot")
@@ -703,12 +758,34 @@ export function isValidResponse(
     return normalizeStructuredWork(problem.response, response) !== null;
   return problem.response.kind === "choice"
     ? problem.response.options.some((option) => option.id === response)
-    : normalizeAnswer(response) !== null;
+    : normalizeAnswer(ungroupThousands(response)) !== null;
 }
 export function gradeAnswer(
   problem: GeneratedProblem,
   response: string,
 ): boolean {
+  if (problem.public.response.kind === "peg-board")
+    return gradePegBoard(problem.public.response, response);
+  if (problem.public.response.kind === "equal-addends")
+    return gradeEqualAddends(problem.public.response, problem.answer, response);
+  if (problem.public.response.kind === "counter-builder")
+    return gradeCounterBuilder(
+      problem.public.response,
+      problem.answer,
+      response,
+    );
+  if (problem.public.response.kind === "line-plot-build")
+    return gradeLinePlotBuild(
+      problem.public.response,
+      problem.answer,
+      response,
+    );
+  if (problem.public.response.kind === "unit-square-marking")
+    return gradeUnitSquareMarking(problem.answer, response);
+  if (problem.public.response.kind === "trend-line-fit")
+    return gradeTrendLine(problem.public.response, response);
+  if (problem.public.response.kind === "shape-composer")
+    return gradeShapeComposer(problem.public.response, response);
   if (problem.public.response.kind === "multi-select") {
     const answer = normalizeSelection(problem.public.response, response);
     return (
@@ -743,7 +820,7 @@ export function gradeAnswer(
     return (
       isValidResponse(problem.public, response) && response === problem.answer
     );
-  const answer = normalizeAnswer(response);
+  const answer = normalizeAnswer(ungroupThousands(response));
   if (answer !== null && answer === normalizeAnswer(problem.answer))
     return true;
   return (
@@ -865,9 +942,17 @@ export function generateProblem(
   const meta = templateById.get(templateId);
   const at = version ?? meta?.version;
   const run = () => {
-    const problem = stripVersionGatedAxes(
+    const drawn = stripVersionGatedAxes(
       polishProblem(generateRawProblem(templateId, seed)),
     );
+    // The record is the version this problem was generated at, so
+    // `generateProblem(templateId, seed, problem.public.templateVersion)`
+    // reproduces it. Generators' own stamps (mostly a literal 1) are not
+    // that version and are overwritten here.
+    const problem =
+      at == null || drawn.public.templateVersion === at
+        ? drawn
+        : { ...drawn, public: { ...drawn.public, templateVersion: at } };
     if (
       !meta?.previousSkillId ||
       at == null ||
@@ -885,8 +970,9 @@ export function generateProblem(
 /**
  * Generate a problem a client can draw. Figure-surface axes fall back to
  * their legacy value when the client lacks the capability a value needs
- * (variation/axes.ts). The result is then checked: should a family draw a
- * newer scene component without declaring it on its axis, the instance is
+ * (variation/axes.ts). Optional worked scenes are omitted if unsupported.
+ * The result is then checked: should a family draw an unsupported scene
+ * component without declaring it on its axis, the instance is
  * rebuilt on legacy surfaces, and a template that still needs more than the
  * client has is an error, never a figure the client cannot show.
  */
@@ -895,21 +981,83 @@ export function generateProblemFor(
   seed: string,
   figureCapabilities: readonly string[],
   version?: number,
+  responseCapabilities: readonly string[] = [],
 ): GeneratedProblem {
+  const generateForClient = () => {
+    if (
+      templateId === "array-equal-addends-equation" &&
+      !responseCapabilities.includes("equal-addends-v1")
+    ) {
+      if (!responseCapabilities.includes("single-choice-v1"))
+        throw new Error("Array fallback requires single-choice-v1");
+      return generateEqualAddendsFallback(seed);
+    }
+    if (
+      templateId === "build-the-number-sentence" &&
+      !responseCapabilities.includes("counter-builder-v1")
+    ) {
+      if (!responseCapabilities.includes("figure-choice-v1"))
+        throw new Error("Counter builder fallback requires figure-choice-v1");
+      return generateCounterBuilderFallback(seed);
+    }
+    const problem = generateProblem(templateId, seed, version);
+    // A column method (aligned-columns sums) reaches only a client that
+    // draws one; an older client is served the version before it.
+    const work = problem.public.response;
+    if (
+      work.kind === "structured-work" &&
+      work.diagram?.kind === "columns" &&
+      !responseCapabilities.includes("work-columns-v1")
+    )
+      return generateProblem(
+        templateId,
+        seed,
+        problem.public.templateVersion - 1,
+      );
+    if (!problem.variant?.axes?.clause && !problem.variant?.axes?.task)
+      return problem;
+    const kind = problem.public.response.kind;
+    const required =
+      kind === "choice"
+        ? "single-choice-v1"
+        : kind === "number" || kind === "fraction"
+          ? null
+          : `${kind}-v1`;
+    // Clause variants use either the `clause` or `task` axis. Admission
+    // capabilities describe the original formats; retain the original
+    // surface when a client cannot render an added response format.
+    return required && !responseCapabilities.includes(required)
+      ? generateProblem(templateId, seed, 1)
+      : problem;
+  };
   const fits = (problem: GeneratedProblem) =>
     // The public problem, and what reaches the client beside it: the hint
     // cue's scene and a lesson's walkthrough.
-    sceneCapabilitiesIn([
-      problem.public,
-      problem.hintCue,
-      problem.walkthrough,
-    ]).every((needs) => figureCapabilities.includes(needs));
-  const problem = withClientFigures(figureCapabilities, () =>
-    generateProblem(templateId, seed, version),
+    sceneCapabilitiesIn(
+      [problem.public, problem.hintCue, problem.walkthrough],
+      { includeV1: true },
+    ).every((needs) => figureCapabilities.includes(needs));
+  const withoutUnsupportedWalkthrough = (problem: GeneratedProblem) => {
+    if (
+      !problem.walkthrough ||
+      sceneCapabilitiesIn(problem.walkthrough, { includeV1: true }).every(
+        (needs) => figureCapabilities.includes(needs),
+      )
+    )
+      return problem;
+    // Worked scenes supplement the textual explanation; they are not
+    // givens needed to answer the public problem.
+    const { walkthrough: _walkthrough, ...textExplanation } = problem;
+    return textExplanation;
+  };
+  const problem = withoutUnsupportedWalkthrough(
+    withClientFigures(figureCapabilities, generateForClient),
   );
   if (fits(problem)) return problem;
-  const legacy = withClientFigures(figureCapabilities, () =>
-    withLegacySurfaces(() => generateProblem(templateId, seed, version)),
+  const legacy = withoutUnsupportedWalkthrough(
+    withClientFigures(figureCapabilities, () =>
+      withLegacySurfaces(generateForClient),
+    ),
   );
   if (fits(legacy)) return legacy;
   throw new Error(
@@ -918,6 +1066,23 @@ export function generateProblemFor(
 }
 /** Apply the legacy count copy-edit without changing authored algebra notation. */
 export function polishProblem(problem: GeneratedProblem): GeneratedProblem {
+  const formatted = polishAuthoredProblem(problem);
+  const version = generatingVersion();
+  const current = templateById.get(problem.public.templateId)?.version;
+  // Frozen versions reproduce their original payloads. The shared renderers
+  // apply display formatting to saved text without rewriting its evidence.
+  if (current === undefined || (version !== null && version < current))
+    return formatted;
+  return {
+    ...formatted,
+    public: {
+      ...formatted.public,
+      prompt: normalizeTrailingMath(formatted.public.prompt),
+    },
+  };
+}
+function polishAuthoredProblem(problem: GeneratedProblem): GeneratedProblem {
+  if (problem.variant?.axes?.clause) return problem;
   // These authored algebra strings need their grouping parentheses and complete identities.
   // The general noun/number copy-edit removes both, changing fractional division.
   const preserveAlgebra = [
@@ -986,6 +1151,7 @@ export function polishProblem(problem: GeneratedProblem): GeneratedProblem {
     ...multiPartChoiceTemplates,
   ].some((t) => t.id === problem.public.templateId);
   const keepAuthored =
+    problem.variant?.axes?.clause !== undefined ||
     preserveAlgebra ||
     ["true-equation-choice", "equal-factor-equations-select"].includes(
       problem.public.templateId,
@@ -1020,6 +1186,17 @@ function generateRawProblem(
   templateId: string,
   seed: string,
 ): GeneratedProblem {
+  // Clause variants draw on their own axis stream. Legacy draws, version-1
+  // reprints and legacy surfaces return null and fall through unchanged.
+  const clauseVariant = clauseVariantProblem(templateId, seed);
+  if (clauseVariant) return clauseVariant;
+  const metadata = templateById.get(templateId);
+  if (metadata) {
+    const clause =
+      extendedClauseProblem(metadata, seed) ??
+      generateClauseVariant(metadata, seed);
+    if (clause) return clause;
+  }
   if (templateId === "true-equation-choice")
     return historicalTrueEquationChoice.generate(seed).problem;
   if (templateId === "equal-factor-equations-select")
@@ -1256,10 +1433,14 @@ function generateRawProblem(
     return generateGraphicalProblem(templateId, seed);
   if (extendedTemplates.some((t) => t.id === templateId))
     return generateExtendedProblem(templateId, seed);
-  const meta = templates.find((t) => t.id === templateId);
+  const meta = baseTemplates.find((t) => t.id === templateId);
   if (!meta) throw new Error(`Unknown template: ${templateId}`);
   if (typeof seed !== "string" || seed.length < 1 || seed.length > 128)
     throw new Error("Seed must contain 1–128 characters");
+  if (templateId === "add-fractions") {
+    const clause = clauseProblem(templateId, seed, meta);
+    if (clause) return clause;
+  }
   const r = random(templateId, seed);
   let prompt = "",
     answer = "",
@@ -1270,19 +1451,13 @@ function generateRawProblem(
   let variant: ProblemVariant | undefined;
   switch (templateId) {
     case "count-objects": {
-      const n = r(1, 10);
-      figure = { kind: "collection", count: n };
-      prompt = "How many dots are shown?";
-      answer = `${n}`;
-      hint =
-        n > 5
-          ? "The top row has 5 dots. Count them, then keep counting along the bottom row without starting again."
-          : "Start at the left dot and say one number for each dot as you touch it.";
-      explanation = [
-        "Touch each dot once and say one number for it, so no dot is missed or counted twice.",
-        `Count: ${Array.from({ length: n }, (_, i) => i + 1).join(", ")}.`,
-        `The last number you say tells how many, so there are ${n} dots.`,
-      ];
+      const built = buildCountObjects(templateId, seed, r);
+      prompt = built.prompt;
+      answer = built.answer;
+      hint = built.hint;
+      explanation = built.explanation;
+      figure = built.figure;
+      variant = built.variant;
       break;
     }
     case "add-within-20": {
@@ -1550,13 +1725,26 @@ function generateRawProblem(
     default:
       throw new Error("Template has no generator");
   }
+  const countVersion =
+    templateId === "count-objects" &&
+    !versionGatedAxes().some((axis) => axis.id === "family")
+      ? 2
+      : 1;
   const id = createHash("sha256")
-    .update(JSON.stringify([templateId, meta.version, seed]))
+    .update(
+      JSON.stringify([
+        templateId,
+        templateId === "count-objects"
+          ? countVersion
+          : (meta.reprintsFrom ?? meta.version),
+        seed,
+      ]),
+    )
     .digest("hex");
   const publicProblem: PublicProblem = {
     id,
     templateId,
-    templateVersion: 1,
+    templateVersion: templateId === "count-objects" ? countVersion : 1,
     seed,
     prompt,
     skillId: meta.skillId,

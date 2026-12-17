@@ -222,7 +222,7 @@ function screens(world: DemoWorld, pendingOrg: string): Screen[] {
       heading: /^Good /,
       then: async (page) => {
         await page
-          .getByRole("button", { name: "Teach this lesson" })
+          .getByRole("button", { name: "Open the lesson" })
           .first()
           .click();
         await page.getByRole("dialog").locator("h2").first().waitFor();
@@ -379,7 +379,7 @@ function screens(world: DemoWorld, pendingOrg: string): Screen[] {
       title: "Class code",
       who: "guest",
       path: "/join",
-      heading: "Type your class code",
+      heading: "Type your code",
     },
     {
       id: "join-names",
@@ -436,7 +436,7 @@ const ready = async (page: Page, screen: Screen) => {
       : page.getByRole("heading", { level: 1 });
   await heading.first().waitFor({ timeout: 45_000 });
   await page
-    .locator(".amp-loading, .amp-skeleton")
+    .locator(".amp-loading, .amp-skeleton, .app-loading")
     .first()
     .waitFor({ state: "detached", timeout: 30_000 })
     .catch(() => undefined);

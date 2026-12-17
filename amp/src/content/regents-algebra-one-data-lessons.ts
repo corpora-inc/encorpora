@@ -569,60 +569,19 @@ export const regentsAlgebraOneDataLessons: Lesson[] = [
     noLink: ["whole", "term", "part"],
   },
 ];
-const fm = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({
+const fm = (templateId: string, facetId: string): FacetMapping => ({
   templateId,
   facetId,
   extent: "partial",
-  rationale,
 });
 export const regentsAlgebraOneDataFacetMappings: FacetMapping[] = [
-  fm(
-    "exponential-initial-value",
-    "exponential-models.core",
-    "Single choice for the initial value of an exponential model written with a factor, a percent rate or a shifted exponent. Does not assess building a model from a context or graph, or interpreting the factor.",
-  ),
-  fm(
-    "exponential-decay-table",
-    "growth-comparison.core",
-    "Single choice for which list of values at equal steps shows exponential decay, against growth, linear and accelerating patterns. Does not assess writing the function, graphing, or justifying in words.",
-  ),
-  fm(
-    "exponential-passes-linear",
-    "growth-comparison.core",
-    "Numeric entry for the least whole input at which an exponential with a decimal base exceeds a stated linear function, from two stated rules. Does not assess graphs, tables given instead of rules, or explanations.",
-  ),
-  fm(
-    "two-way-share",
-    "categorical-association.core",
-    "Single choice for a joint or conditional percent from a two-way table of counts, rounded to the nearest percent. Does not assess relative frequency tables, association judgments, or marginal percents.",
-  ),
-  fm(
-    "quartile-list",
-    "signed-data-summaries.core",
-    "Numeric entry for the upper or lower quartile of 8, 10 or 12 listed whole numbers with repeats. Does not assess odd-sized lists, box plots, or the interquartile range.",
-  ),
-  fm(
-    "average-rate-table-rounded",
-    "average-rate-change.core",
-    "Numeric entry for the average rate of change over an interval of a table with unevenly spaced inputs, rounded to a whole number or a tenth. Does not assess interpreting the rate in a sentence or finding rates from graphs or rules.",
-  ),
-  fm(
-    "correlation-causation-choice",
-    "causal-claims.core",
-    "Single choice combining the sign of a correlation and the causal status of a described relationship. Does not assess reading scatter plots, correlation coefficients, or writing an explanation.",
-  ),
-  fm(
-    "budget-whole-items",
-    "linear-inequalities.core",
-    "Numeric entry for the greatest whole number of items after a fixed cost, with prices in dollars and cents. Does not assess writing the inequality, graphing it, or inequalities with variables on both sides.",
-  ),
-  fm(
-    "abs-equals-linear-unique",
-    "absolute-value-equations.core",
-    "Numeric entry for the single solution of an absolute-value expression equal to a steeper linear expression, with two cases and a check. Does not assess equations with two solutions, graphing, or inequalities.",
-  ),
+  fm("exponential-initial-value", "exponential-models.core"),
+  fm("exponential-decay-table", "growth-comparison.core"),
+  fm("exponential-passes-linear", "growth-comparison.core"),
+  fm("two-way-share", "categorical-association.core"),
+  fm("quartile-list", "signed-data-summaries.core"),
+  fm("average-rate-table-rounded", "average-rate-change.core"),
+  fm("correlation-causation-choice", "causal-claims.core"),
+  fm("budget-whole-items", "linear-inequalities.core"),
+  fm("abs-equals-linear-unique", "absolute-value-equations.core"),
 ];

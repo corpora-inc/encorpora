@@ -14,9 +14,17 @@ export const learners = pgTable(
     id: text("id").primaryKey(),
     accountId: text("account_id").notNull(),
     name: text("name").notNull(),
+    namePending: boolean("name_pending").notNull().default(false),
+    /** "Child 2": the learner's number in `identityScope` (migration 0109). */
+    labelNumber: integer("label_number"),
+    identityScope: text("identity_scope"),
+    freeOnlineUsed: integer("free_online_used").notNull().default(0),
+    freeWorkbooksUsed: integer("free_workbooks_used").notNull().default(0),
     startingBand: text("starting_band"),
     birthYear: integer("birth_year"),
     satMathFocus: boolean("sat_math_focus").notNull().default(false),
+    /** A practice profile (migration 0108): an adult practicing as someone else. */
+    simulation: boolean("simulation").notNull().default(false),
     startingPolicy: integer("starting_policy"),
     startingExcludedStrands: text("starting_excluded_strands").array(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),

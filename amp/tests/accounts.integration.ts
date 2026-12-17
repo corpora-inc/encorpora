@@ -84,9 +84,19 @@ test(
       );
       assert.ok(me.signedIn);
       assert.equal(me.account.email, email);
-      assert.equal(me.next, "add-learner");
+      assert.equal(me.next, "start");
       assert.deepEqual(me.learners, []);
       assert.ok(!("trial" in me));
+      // The sign-up is the account's first activation milestone, once.
+      assert.deepEqual(
+        (
+          await repository.pool.query(
+            "SELECT step FROM amp_activation_milestones WHERE account_id=$1",
+            [me.account.id],
+          )
+        ).rows,
+        [{ step: "account_created" }],
+      );
       const cookies = ([] as string[])
         .concat(signUp.headers["set-cookie"] ?? [])
         .map((c) => c.split(";")[0])
@@ -98,24 +108,16 @@ test(
         authenticate: accountsAuth(accounts),
         development: false,
       });
-      const anonymousTrial = await hosted.inject({
-        method: "POST",
-        url: "/api/v1/trials",
-        payload: { birthYear: 2016 },
-      });
-      assert.equal(
-        anonymousTrial.statusCode,
-        401,
-        "assessment requires a parent account",
-      );
-      const parentTrial = await hosted.inject({
+      const retired = await hosted.inject({
         method: "POST",
         url: "/api/v1/trials",
         payload: { birthYear: 2016 },
         headers: { cookie: cookies },
       });
-      assert.equal(parentTrial.statusCode, 201, parentTrial.body);
-      const trialAuth = { authorization: `Trial ${parentTrial.json().token}` };
+      assert.equal(retired.statusCode, 410, "new trials are retired");
+      assert.deepEqual(retired.json(), { error: "trial_retired" });
+      const parentTrial = await repository.createTrial(2016, me.account.id);
+      const trialAuth = { authorization: `Trial ${parentTrial.token}` };
       assert.equal(
         (
           await hosted.inject({

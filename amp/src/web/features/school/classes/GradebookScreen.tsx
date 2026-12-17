@@ -1,5 +1,7 @@
+import { reportError } from "../../../lib/report-error";
+import { useSession } from "../../../lib/session";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   gradebookColumns,
@@ -9,9 +11,7 @@ import {
   type SuggestionResource,
   type TermResource,
 } from "../../../../schools/teacher-contracts";
-import type { AuthSession } from "../../../auth";
 import { AppError } from "../../../lib/AppError";
-import { Avatar } from "../../../ui/Avatar";
 import { Badge } from "../../../ui/Badge";
 import { Button, buttonClass } from "../../../ui/Button";
 import { CheckboxControl } from "../../../ui/Checkbox";
@@ -23,10 +23,21 @@ import { Segmented } from "../../../ui/Segmented";
 import { Sheet } from "../../../ui/Sheet";
 import { Stepper } from "../../../ui/Stepper";
 import { Toast } from "../../../ui/Toast";
+import { sheetState, useSheet } from "../../../nav/sheet";
+import { currentSession, orgOptions } from "../api";
+import { ViewLink } from "../ViewLink";
 import { useStaffSession } from "./api";
-import { ClassFrame } from "./ClassFrame";
+import {
+  keptPerson,
+  offersWholeClass,
+  useClassHost,
+  wholeClass,
+  type ClassHost,
+} from "./host";
 import { EvidenceSheet } from "./EvidenceSheet";
 import { FinalField, Suggested } from "./grade-parts";
+import { CurveSheet, CurveStrip } from "./GradeCurve";
+import { LmsSheet, lmsLabel } from "./LmsSheet";
 import {
   downloadGradebook,
   downloadOneRoster,
@@ -42,7 +53,8 @@ import {
   LoadFailed,
   longDay,
   parseSort,
-  useClassSearch,
+  useClassView,
+  useKeyedSheet,
   uuidOr,
 } from "./teacher-shared";
 import styles from "./Teacher.module.css";
@@ -79,22 +91,31 @@ function shortName(name: string) {
 function ExportSheet({
   open,
   onOpenChange,
-  session,
   place,
   term,
   onMessage,
   onError,
+  words,
+  school,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  session: AuthSession | null;
   place: Place;
   term: TermResource;
   onMessage: (message: string) => void;
   onError: (message: string) => void;
+  /** What the page calls the people in it. */
+  words: ClassHost["words"];
+  /** A school's class: its SIS ID and a OneRoster file. Elsewhere, a plain
+   * spreadsheet of the grades. */
+  school: boolean;
 }) {
+  const session = useSession();
+  const offered = gradebookColumns.filter(
+    (column) => school || column !== "sis",
+  );
   const [columns, setColumns] = useState<ReadonlySet<GradebookColumn>>(
-    () => new Set(gradebookColumns),
+    () => new Set(offered),
   );
   const [busy, setBusy] = useState<"csv" | "zip" | null>(null);
   const run = (kind: "csv" | "zip") => {
@@ -104,7 +125,7 @@ function ExportSheet({
           session,
           place,
           term.id,
-          gradebookColumns.filter((column) => columns.has(column)),
+          offered.filter((column) => columns.has(column)),
         )
       : downloadOneRoster(session, place, term.id)
     )
@@ -114,10 +135,11 @@ function ExportSheet({
       })
       .catch((error) =>
         onError(
-          failureMessage(
-            error,
-            "That file didn’t download. Check your connection and try again.",
-          ),
+          reportError(error, {
+            doing: "download that file",
+            fallback:
+              "That file didn’t download. Check your connection and try again.",
+          }),
         ),
       )
       .finally(() => setBusy(null));
@@ -131,13 +153,9 @@ function ExportSheet({
     >
       <div className={styles.exportSheet}>
         <section>
-          <h3>Gradebook CSV</h3>
-          <p className={styles.exportHint}>
-            A column for each thing your gradebook or SIS needs. Blend it with
-            the rest of the course grade however your school does.
-          </p>
+          <h3>{school ? "Gradebook CSV" : "A spreadsheet of the grades"}</h3>
           <div className={styles.columnPicks}>
-            {gradebookColumns.map((column) => (
+            {offered.map((column) => (
               <label key={column} className={styles.columnPick}>
                 <CheckboxControl
                   checked={columns.has(column)}
@@ -148,7 +166,11 @@ function ExportSheet({
                     setColumns(next);
                   }}
                 />
-                <span>{COLUMN_LABELS[column]}</span>
+                <span>
+                  {column === "name"
+                    ? `${words.Learner} name`
+                    : COLUMN_LABELS[column]}
+                </span>
               </label>
             ))}
           </div>
@@ -167,42 +189,45 @@ function ExportSheet({
             </p>
           )}
         </section>
-        <section>
-          <h3>OneRoster 1.2</h3>
-          <p className={styles.exportHint}>
-            A ZIP with lineItems.csv and results.csv, for an SIS that imports
-            OneRoster. Only final grades you’ve entered are sent.
-          </p>
-          <Button
-            variant="secondary"
-            aria-busy={busy === "zip" || undefined}
-            disabled={busy !== null}
-            onClick={() => run("zip")}
-          >
-            Download ZIP
-          </Button>
-        </section>
+        {school && (
+          <section>
+            <h3>OneRoster 1.2</h3>
+            <p className={styles.exportHint}>
+              Only final grades you’ve entered are sent.
+            </p>
+            <Button
+              variant="secondary"
+              aria-busy={busy === "zip" || undefined}
+              disabled={busy !== null}
+              onClick={() => run("zip")}
+            >
+              Download ZIP
+            </Button>
+          </section>
+        )}
       </div>
     </Sheet>
   );
 }
 
-/** The one number a teacher sets. Zero is no target, which reads as the class's
- * usual week. Changes settle before they save, so stepping isn't a stream of
+/** The one number a teacher sets. A school class starts at its school's target,
+ * and stepping back to it follows the school again; a family's starts at "Not
+ * set". Changes settle before they save, so stepping isn't a stream of
  * writes. */
-function WeeklyTarget({
-  session,
+/** Exported for Settings, where a small class sets it. */
+export function WeeklyTarget({
   place,
   book,
   onError,
 }: {
-  session: AuthSession | null;
   place: Place;
   book: GradebookResponse;
   onError: (message: string) => void;
 }) {
+  const session = useSession();
   const save = useSetTarget(session, place);
   const stored = book.weeklyTargetMinutes ?? 0;
+  const inherited = book.inheritedTargetMinutes;
   const [value, setValue] = useState(stored);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => {
@@ -219,7 +244,7 @@ function WeeklyTarget({
     <Stepper
       label="Weekly target"
       value={value}
-      min={0}
+      min={inherited === null ? 0 : 15}
       max={300}
       step={15}
       format={(minutes) => (minutes === 0 ? "Not set" : `${minutes} min`)}
@@ -228,7 +253,7 @@ function WeeklyTarget({
         clearTimeout(timer.current);
         timer.current = setTimeout(() => {
           timer.current = undefined;
-          save.mutate(next === 0 ? null : next, {
+          save.mutate(next === 0 || next === inherited ? null : next, {
             onError: (error) => {
               setValue(stored);
               onError(
@@ -245,18 +270,84 @@ function WeeklyTarget({
   );
 }
 
+/** One made-up line of the gradebook, for the empty state: what a suggested
+ * range and its four parts look like once there's work. */
+function ExampleGrade({ name }: { name: string }) {
+  const parts = [
+    ["Course progress", 92],
+    ["Growth", 100],
+    ["Practice", 56],
+    ["Retention", 96],
+  ] as const;
+  return (
+    <div className={styles.exampleGrade}>
+      <div className={styles.exampleGradeTop}>
+        <span className={styles.exampleName}>{name}</span>
+        <Suggested
+          suggestion={{
+            status: "ready",
+            low: 85,
+            high: 90,
+            letters: "B to A−",
+            components: [],
+            curve: null,
+          }}
+        />
+      </div>
+      <dl className={styles.gradeCardMeters}>
+        {parts.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>
+              <Meter value={value} label={label} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 /** A class's term: a suggested range and four components per student, and a
  * final grade the teacher decides. Every row opens to its evidence. */
-export function GradebookScreen() {
-  const place = useParams({ from: "/school/$org/classes/$class/gradebook" });
+export function GradebookScreen({ host: given }: { host?: ClassHost } = {}) {
+  const host = useClassHost(given);
+  const place = host.place;
   const session = useStaffSession();
-  const [search, set] = useClassSearch();
+  const [search, set] = useClassView();
+  const evidence = useKeyedSheet("student");
+  const curveSheet = useSheet("curve");
+  const exportSheet = useSheet("export");
+  const lmsSheet = useSheet("lms");
+  // Settings of a small class opens this with its close sheet.
+  const closeSheet = useSheet("close");
   const requested = uuidOr(search.term);
   const book = useQuery(gradebookOptions(session, place, requested));
+  const family =
+    useQuery({
+      ...orgOptions(currentSession(), place.org),
+      refetchOnMount: false,
+    }).data?.kind === "family";
+  // What this page calls the people in it: its host's words, or a family
+  // class's own at its class address.
+  const words =
+    given || !family
+      ? host.words
+      : {
+          learner: "child",
+          learners: "children",
+          Learner: "Child",
+          group: "your children",
+        };
   const close = useCloseTerm(session, place);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [closing, setClosing] = useState(false);
+  const [closingHere, setClosing] = useState(false);
+  const closing = (closingHere || closeSheet.open) && offersWholeClass(host);
+  const stopClosing = () => {
+    setClosing(false);
+    if (closeSheet.open) closeSheet.close();
+  };
   const [announcement, setAnnouncement] = useState("");
   const data = book.data;
   const term = data?.term ?? null;
@@ -264,13 +355,22 @@ export function GradebookScreen() {
   const unknownTerm =
     !!requested && book.error instanceof AppError && book.error.status === 404;
   useEffect(() => {
-    if (unknownTerm) set({ term: undefined }, { replace: true });
+    if (unknownTerm) set({ term: undefined });
     // `set` changes each render; this is about the failure.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unknownTerm]);
-  const open = uuidOr(search.student);
+  // Only a person this page shows ever opens, whatever the address says.
+  const open = keptPerson(host, uuidOr(evidence.id));
   const editable = !!data?.canEdit && term?.state === "open";
-  const rows = data?.students ?? [];
+  const rows = (data?.students ?? []).filter(
+    (row) => !host.keep || host.keep(row.id),
+  );
+  // Whatever acts on the whole class (export, closing the term, the curve)
+  // is offered only where this page shows the whole class, so what it says
+  // it will change is exactly what the server changes.
+  const whole = wholeClass(host, rows.length, data?.students.length ?? 0);
+  // The curve and every figure read the people shown, never the others.
+  const shown = data && host.keep ? { ...data, students: rows } : data;
   const entered = rows.filter((row) => row.final).length;
   // Who the sheet showed last, once the URL has already moved on.
   const lastOpen = useRef(open);
@@ -278,7 +378,6 @@ export function GradebookScreen() {
 
   const final = (row: GradeRow) => (
     <FinalField
-      session={session}
       place={place}
       student={row}
       term={term?.id ?? ""}
@@ -293,9 +392,8 @@ export function GradebookScreen() {
       type="button"
       className={styles.student}
       data-student={row.id}
-      onClick={() => set({ student: row.id })}
+      onClick={() => evidence.show(row.id)}
     >
-      <Avatar name={row.name} size="small" />
       <span>{row.name}</span>
     </button>
   );
@@ -314,7 +412,7 @@ export function GradebookScreen() {
     () => [
       {
         id: "student",
-        header: "Student",
+        header: words.Learner,
         width: 160,
         compare: (a, b) => a.name.localeCompare(b.name, "en"),
         cell: name,
@@ -330,7 +428,8 @@ export function GradebookScreen() {
       ...COMPONENTS.map(({ id, label }): DataGridColumn<GradeRow> => ({
         id,
         header: label,
-        width: 85,
+        // Room for "Course progress" and its sort chevron on one line.
+        width: 96,
         firstSort: "descending",
         compare: (a, b) =>
           (scoreOf(a.suggestion, id) ?? -1) - (scoreOf(b.suggestion, id) ?? -1),
@@ -345,7 +444,7 @@ export function GradebookScreen() {
     ],
     // Cells read the current row and term; a row only changes with new data.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [term?.id, editable, session, place.class],
+    [term?.id, editable, session, place.class, words.Learner],
   );
   const card = (row: GradeRow) => (
     <div className={styles.gradeCard}>
@@ -372,10 +471,21 @@ export function GradebookScreen() {
     </div>
   );
   const missing = rows.length - entered;
+  // A curve ranks a class, so it needs one with a letter to give.
+  const curved =
+    !!data?.curve &&
+    rows.length > 1 &&
+    !rows.some((row) => row.suggestion.status === "facts-only");
+  const curveOpen = curved && editable && whole && curveSheet.open;
+  // Nobody has a week's work yet: what a grade will look like, not a table of
+  // dashes.
+  const waiting =
+    rows.length > 0 &&
+    rows.every(
+      (row) => row.suggestion.status === "not-enough-work" && !row.final,
+    );
   return (
-    <ClassFrame
-      org={place.org}
-      classId={place.class}
+    <host.Frame
       className={data?.class.name}
       loading={book.isPending}
       tab="gradebook"
@@ -384,18 +494,31 @@ export function GradebookScreen() {
         <LoadFailed what="The gradebook" onRetry={() => void book.refetch()} />
       ) : !term ? (
         <EmptyState
-          title="This class has no grading periods yet"
+          title={
+            given
+              ? "No grading periods yet"
+              : "This class has no grading periods yet"
+          }
           action={
             <Link
               to="/$"
-              params={{ _splat: `school/${place.org}/calendar` }}
+              params={{
+                // A family's calendar is a section of its class's Settings.
+                _splat: given
+                  ? host.href("report-cards")
+                  : family
+                    ? host.href("settings")
+                    : `school/${place.org}/calendar`,
+              }}
               className={buttonClass("primary")}
             >
-              Open the calendar
+              {given ? "Set grading periods" : "Open the calendar"}
             </Link>
           }
         >
-          Add the school year and its terms, and suggested ranges appear here.
+          {given
+            ? "Set the grading periods under Report cards."
+            : "Add the school year and its terms."}
         </EmptyState>
       ) : (
         <div className={styles.gradePage} aria-busy={book.isFetching}>
@@ -420,18 +543,6 @@ export function GradebookScreen() {
                   />
                 </div>
               )}
-              {/* A term with nothing to export holds the space, so the switcher
-                  never moves between terms. */}
-              <div
-                className={styles.export}
-                style={{
-                  visibility: term.state === "upcoming" ? "hidden" : undefined,
-                }}
-              >
-                <Button variant="secondary" onClick={() => set({ export: 1 })}>
-                  Export
-                </Button>
-              </div>
             </div>
           </div>
           {term.state === "upcoming" ? (
@@ -439,28 +550,60 @@ export function GradebookScreen() {
               <EmptyState
                 title={`${term.name} starts ${longDay(term.startsOn)}`}
               >
-                Suggested ranges appear here once students have work in this
-                term.
+                Suggested ranges appear here once {words.learners} have work in
+                this term.
               </EmptyState>
             </div>
           ) : rows.length === 0 ? (
             <div className={styles.gradeEmpty}>
               <EmptyState
-                title="No students in this term"
+                title={`No ${words.learners} in this term`}
+                example={<ExampleGrade name={`A ${words.learner}`} />}
                 action={
                   <Link
                     to="/$"
                     params={{
-                      _splat: classUrl(place.org, place.class, "settings"),
+                      _splat: given
+                        ? host.href("today")
+                        : family
+                          ? "family/learners"
+                          : classUrl(place.org, place.class, "settings"),
                     }}
-                    search={{ add: 1 } as never}
+                    // The add sheet opens over the screen it lands on: a
+                    // family's own children, or the class's students.
+                    state={
+                      (given
+                        ? sheetState("add-children")
+                        : family
+                          ? undefined
+                          : sheetState("add")) as never
+                    }
                     className={buttonClass("primary")}
                   >
-                    Add students
+                    {given || family ? "Add a child" : "Add students"}
                   </Link>
                 }
+              />
+            </div>
+          ) : waiting ? (
+            <div className={styles.gradeEmpty}>
+              <EmptyState
+                title="Suggested grades appear after a week of work"
+                example={<ExampleGrade name={`A ${words.learner}`} />}
+                action={
+                  // A week of work starts with class: the bar's Start class.
+                  // A family's Today is its tab, in the bar. A class with an
+                  // LMS can publish its first assignment before any work.
+                  given || family || !(whole && data.lms) ? undefined : (
+                    <div className={styles.emptyActions}>
+                      <Button variant="secondary" onClick={lmsSheet.show}>
+                        {lmsLabel(data.lms)}
+                      </Button>
+                    </div>
+                  )
+                }
               >
-                Add students and each one gets a suggested range as they work.
+                You decide every final grade.
               </EmptyState>
             </div>
           ) : (
@@ -469,9 +612,10 @@ export function GradebookScreen() {
                 <div className={styles.toolbarMain}>
                   {term.state === "closed" ? (
                     <Badge>Closed</Badge>
-                  ) : data.canEdit ? (
+                  ) : data.canEdit && whole ? (
+                    // The class's weekly target grades everyone in it: set
+                    // only where this page shows the whole class.
                     <WeeklyTarget
-                      session={session}
                       place={place}
                       book={data}
                       onError={setError}
@@ -490,17 +634,28 @@ export function GradebookScreen() {
                     : `${entered} of ${rows.length} final grades entered`}
                 </span>
                 <div className={styles.toolbarActions}>
-                  <Link
-                    to="/$"
-                    params={{
-                      _splat: classUrl(place.org, place.class, "report-cards"),
-                    }}
-                    search={{ term: term.id } as never}
-                    className={buttonClass("quiet", "", "start")}
+                  {whole && (
+                    <Button variant="quiet" onClick={exportSheet.show}>
+                      Export
+                    </Button>
+                  )}
+                  {whole && data.lms && (
+                    // The class's LMS through Clever, by its own name.
+                    <Button variant="quiet" onClick={lmsSheet.show}>
+                      {lmsLabel(data.lms)}
+                    </Button>
+                  )}
+                  <ViewLink
+                    to={host.href("report-cards")}
+                    view={{ term: term.id }}
+                    // Beside Export, never pulled over it: a start-aligned
+                    // quiet button lines up with a column, and this one sits
+                    // in a row.
+                    className={buttonClass("quiet")}
                   >
                     Report cards
-                  </Link>
-                  {editable && (
+                  </ViewLink>
+                  {editable && whole && (
                     <Button
                       variant="secondary"
                       onClick={() => setClosing(true)}
@@ -510,6 +665,13 @@ export function GradebookScreen() {
                   )}
                 </div>
               </div>
+              {curved && (
+                <CurveStrip
+                  book={shown!}
+                  term={term}
+                  onEdit={editable && whole ? curveSheet.show : null}
+                />
+              )}
               <DataGrid
                 label={`${term.name} grades`}
                 columns={columns}
@@ -522,14 +684,13 @@ export function GradebookScreen() {
                   }
                 }
                 onSortChange={(next) =>
-                  set(
-                    { sort: `${next.column}:${next.direction}` },
-                    { replace: true },
-                  )
+                  set({ sort: `${next.column}:${next.direction}` })
                 }
-                onRowActivate={(row) => set({ student: row.id })}
+                onRowActivate={(row) => evidence.show(row.id)}
                 rowHeight={52}
                 rules={false}
+                cardLayout="list"
+                cardsSort={rows.length > 6}
                 cardEstimate={200}
                 card={card}
               />
@@ -541,29 +702,67 @@ export function GradebookScreen() {
         <>
           <EvidenceSheet
             place={place}
-            session={session}
+
             term={term.id}
             student={open}
             returnFocus={lastOpen.current}
-            onClose={() => set({ student: undefined })}
+            onClose={evidence.close}
             onError={setError}
             onSaved={setAnnouncement}
+            links={
+              given && host.record
+                ? {
+                    record: host.record,
+                    reportCard: host.href("report-cards"),
+                  }
+                : undefined
+            }
           />
-          <ExportSheet
-            open={search.export === 1 || search.export === "1"}
-            onOpenChange={(next) => {
-              if (!next) set({ export: undefined });
-            }}
-            session={session}
-            place={place}
-            term={term}
-            onMessage={setMessage}
-            onError={setError}
-          />
+          {curved && editable && whole && (
+            <CurveSheet
+              words={words}
+              open={curveOpen}
+              onOpenChange={(next) => {
+                if (!next) curveSheet.close();
+              }}
+
+              place={place}
+              book={data}
+              term={term}
+              onSaved={setMessage}
+              onError={setError}
+            />
+          )}
+          {whole && (
+            <ExportSheet
+              words={words}
+              school={!given && !family}
+              open={exportSheet.open}
+              onOpenChange={(next) => {
+                if (!next) exportSheet.close();
+              }}
+
+              place={place}
+              term={term}
+              onMessage={setMessage}
+              onError={setError}
+            />
+          )}
+          {whole && data.lms && (
+            <LmsSheet
+              open={lmsSheet.open}
+              onOpenChange={(next) => {
+                if (!next) lmsSheet.close();
+              }}
+              place={place}
+              lms={data.lms}
+              weeklyTargetMinutes={data.weeklyTargetMinutes}
+            />
+          )}
           <Dialog
             open={closing}
             onOpenChange={(next) => {
-              if (!next && !close.isPending) setClosing(false);
+              if (!next && !close.isPending) stopClosing();
             }}
             title={`Close ${term.name}?`}
           >
@@ -572,14 +771,14 @@ export function GradebookScreen() {
                 This freezes every suggested range with the evidence behind it,
                 and final grades can no longer change.
                 {missing > 0
-                  ? ` ${missing === 1 ? "1 student has" : `${missing} students have`} no final grade yet.`
+                  ? ` ${missing === 1 ? `1 ${words.learner} has` : `${missing} ${words.learners} have`} no final grade yet.`
                   : ""}
               </p>
               <div className={styles.dialogActions}>
                 <Button
                   variant="secondary"
                   disabled={close.isPending}
-                  onClick={() => setClosing(false)}
+                  onClick={stopClosing}
                 >
                   Keep it open
                 </Button>
@@ -590,11 +789,11 @@ export function GradebookScreen() {
                   onClick={() =>
                     close.mutate(term.id, {
                       onSuccess: () => {
-                        setClosing(false);
+                        stopClosing();
                         setMessage(`${term.name} is closed.`);
                       },
                       onError: (failure) => {
-                        setClosing(false);
+                        stopClosing();
                         setError(
                           failureMessage(
                             failure,
@@ -617,6 +816,6 @@ export function GradebookScreen() {
       </span>
       <Toast tone="status" message={message} onDismiss={() => setMessage("")} />
       <Toast message={error} onDismiss={() => setError("")} />
-    </ClassFrame>
+    </host.Frame>
   );
 }

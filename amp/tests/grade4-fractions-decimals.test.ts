@@ -1,8 +1,9 @@
+import { generateBeforeClauses as generateProblem } from "./helpers/before-clause-variants";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { generateProblem, type GeneratedProblem } from "../src/math/engine";
+import { type GeneratedProblem } from "../src/math/engine";
 import { generatedProblemSchema } from "../src/math/contracts";
 import { methods } from "../src/content/problem-methods";
 import { describeScene } from "../src/math/scene";
@@ -165,7 +166,7 @@ test("legacy fraction and decimal surfaces stay byte-identical", () => {
       // The same-whole, plain-sentence draw omits the newer axes.
       const onLegacy =
         id === "compare-fractions-reason-blanks"
-          ? axes?.whole == null && axes?.setting == null
+          ? axes?.whole == null && axes?.setting == null && axes?.task == null
           : problem.variant === undefined;
       if (id === "compare-fractions-reason-blanks") assert.ok(problem.variant);
       if (onLegacy) {
@@ -233,6 +234,10 @@ test("grade-4 denominator axis reaches 5, 10, 12, 100 and 16", () => {
           reduce(Number(m![3]) - Number(m![1]), denominator),
         );
       } else if (id === "like-fraction-difference") {
+        if (prompt.startsWith("How much more is shaded")) {
+          assert.equal(problem.public.figure?.kind, "scene");
+          continue;
+        }
         const parts = [...prompt.matchAll(/(\d+)\/(\d+)/g)];
         assert.ok(parts.length >= 2, prompt);
         denominator = Number(parts[0]![2]);
@@ -282,6 +287,8 @@ test("grade-4 denominator axis reaches 5, 10, 12, 100 and 16", () => {
             ? String(wholes)
             : reduce(total % denominator, denominator),
         );
+      } else if (problem.variant?.axes?.task === "between") {
+        continue;
       } else {
         const frac = prompt.match(/(\d+)\/(\d+)/);
         const times = problem.explanation
@@ -312,6 +319,11 @@ test("fraction decompositions, mixed sums and join stories", () => {
   const stories = { meter: 0, liter: 0, hour: 0 };
   for (const seed of seeds(400)) {
     const decomposition = problemOf("fraction-decompositions-select", seed);
+    if (
+      decomposition.variant?.id === "picture" ||
+      decomposition.variant?.id === "three-groups"
+    )
+      continue;
     const prompt = decomposition.public.prompt;
     assert.match(prompt, /Choose \d+/);
     const response = decomposition.public.response as SelectResponse;
@@ -377,7 +389,8 @@ test("fraction decompositions, mixed sums and join stories", () => {
     else stories.liter++;
     if (/pizza|chapter|garden|poster/.test(text)) stories.hour++;
   }
-  assert.ok(above >= 100, `greater than one ${above}`);
+  // Three-group grids take some of the decomposition draws.
+  assert.ok(above >= 80, `greater than one ${above}`);
   assert.ok(regroup >= 200, `regroup ${regroup}`);
   assert.ok(stories.meter >= 80, `sums past one ${stories.meter}`);
   assert.ok(stories.liter >= 80, `sums within one ${stories.liter}`);
@@ -394,6 +407,36 @@ test("unit-fraction multiples and number-line names", () => {
     const sentence = (response.sentence ?? [])
       .map((part) => part.text ?? `{${part.blank}}`)
       .join("");
+    if (sentence.includes("with $n =$")) {
+      const denominator = Number(sentence.match(/\\frac\{n\}\{(\d+)\}/)?.[1]);
+      const cells = (
+        multiple.public.figure as {
+          kind: string;
+          scene: { elements: { id?: string; type: string; fill?: string }[] };
+        }
+      ).scene.elements.filter((e) => e.type === "rect" && /^g\d+c/.test(e.id ?? ""));
+      const byGroup = new Map<string, typeof cells>();
+      for (const cell of cells) {
+        const group = cell.id!.slice(0, cell.id!.indexOf("c"));
+        byGroup.set(group, [...(byGroup.get(group) ?? []), cell]);
+      }
+      const shaded = [...byGroup.values()].map(
+        (group) => group.filter((cell) => cell.fill === "accent-fill").length,
+      );
+      assert.ok(shaded.length >= 2 && new Set(shaded).size === 1);
+      const key = JSON.parse(multiple.answer) as Record<string, string>;
+      const label = (id: string, choice: string) =>
+        response.blanks
+          .find((blank) => blank.id === id)!
+          .options.find((o) => o.id === choice)!.label;
+      assert.equal(label("shaded", key.shaded!), String(shaded[0]));
+      assert.equal(label("groups", key.groups!), String(byGroup.size));
+      assert.equal(
+        label("total", key.total!),
+        String(shaded[0]! * byGroup.size),
+      );
+      assert.equal([...byGroup.values()][0]!.length, denominator);
+    } else {
     const found = sentence.match(
       /\$\\frac\{(\d+)\}\{(\d+)\}=\$ \{copies\} \$\\times\\frac\{1\}\{\2\}\$\n(?:\$\\frac\{(\d+)\}\{\2\}\\times (\d+)=\$|\$(\d+)\\times\\frac\{(\d+)\}\{\2\}=\$) \{pieces\} \$\\times\\frac\{1\}\{\2\}\$/,
     );
@@ -418,6 +461,7 @@ test("unit-fraction multiples and number-line names", () => {
     assert.equal(label("pieces", key.pieces!), String(groups * group));
     assert.match(sentence, /\\frac\{1\}/);
     assert.match(sentence, /\\times/);
+    }
 
     const names = problemOf("equivalent-fractions-number-line", seed);
     const line = names.public.figure;
@@ -613,7 +657,23 @@ test("different wholes, decimal location, place value, tenths above one, and hun
     assert.equal(picked("value"), value);
 
     const renamed = generateProblem("tenths-as-hundredths", seed);
-    if (renamed.variant?.axes?.magnitude !== "above-one") {
+    if (renamed.variant?.axes?.task === "hundredths-to-fraction") {
+      const written = renamed.public.prompt.match(
+        /^Which fraction is equal to 0\.(\d)(\d)\?$/,
+      );
+      assert.ok(written, renamed.public.prompt);
+      assert.notEqual(written![2], "0");
+      assert.equal(renamed.public.response.kind, "choice");
+      const hundredths = Number(written![1]) * 10 + Number(written![2]);
+      const options =
+        renamed.public.response.kind === "choice"
+          ? renamed.public.response.options
+          : [];
+      assert.equal(
+        options.find((o) => o.id === renamed.answer)?.label,
+        `${hundredths}/100`,
+      );
+    } else if (renamed.variant?.axes?.magnitude !== "above-one") {
       const box = renamed.public.prompt.match(/(\d)\/10 \+ (\d)\/100 = □\/100/);
       const plain = renamed.public.prompt.match(/0\.(\d) = □\/100/);
       const decimal = renamed.public.prompt.match(
@@ -655,6 +715,31 @@ test("different wholes, decimal location, place value, tenths above one, and hun
     }
 
     const order = generateProblem("staar-order-decimals", seed);
+    if (order.variant?.axes?.kind === "table-statement") {
+      hundredthsOrder++;
+      assert.equal(order.variant.axes.places, "hundredths");
+      const response = order.public.response;
+      assert.equal(response.kind, "choice");
+      if (response.kind === "choice") {
+        const trueLabels = response.options.filter((option) => {
+          const match = /^(\d+\.\d+) ([<>=]) (\d+\.\d+)$/.exec(option.label);
+          assert.ok(match, option.label);
+          const cents = (text: string) => {
+            const [whole, frac] = text.split(".");
+            return Number(whole) * 100 + Number((frac + "00").slice(0, 2));
+          };
+          const left = cents(match![1]!),
+            right = cents(match![3]!);
+          return match![2] === "<"
+            ? left < right
+            : match![2] === ">"
+              ? left > right
+              : left === right;
+        });
+        assert.equal(trueLabels.length, 1);
+        assert.equal(trueLabels[0]!.id, order.answer);
+      }
+    } else {
     const values = [...order.public.prompt.matchAll(/\d+\.\d+/g)].map((m) =>
       Number(m[0]),
     );
@@ -682,6 +767,7 @@ test("different wholes, decimal location, place value, tenths above one, and hun
     } else {
       const word = /which is (second|third)\?/.exec(order.public.prompt)![1]!;
       assert.equal(Number(label), sorted[word === "second" ? 1 : 2]);
+    }
     }
   }
   assert.ok(different >= 80, `different wholes ${different}`);
@@ -744,7 +830,7 @@ const replay = JSON.parse(
 const storedSurface = (id: string, problem: GeneratedProblem): boolean => {
   const axes = problem.variant?.axes;
   if (id === "compare-fractions-reason-blanks")
-    return axes?.whole == null && axes?.setting == null;
+    return axes?.whole == null && axes?.setting == null && axes?.task == null;
   return problem.variant == null;
 };
 

@@ -8,6 +8,7 @@ import {
   useKeypadCaret,
   type Field,
 } from "./lib/keypadEdit";
+import { AnswerInput } from "./ui/AnswerInput";
 
 const KEYS = [
   ["(", ")", "^", "√", "AC"],
@@ -46,9 +47,27 @@ function swallowNextClick() {
 /** A scientific calculator for problems that allow one (as the SAT does). It
  * sits over the answer area, leaving the question visible. A tap outside or
  * Escape closes it. */
+/** The expression's value as shown, or null while it isn't one yet (the
+ * display then says "Check the expression"). Its reason goes to the debug
+ * log, never what the learner typed. */
+function calculate(expression: string): string | null {
+  try {
+    return formatResult(evaluate(expression));
+  } catch (error) {
+    console.debug(
+      "Calculator: not a complete expression",
+      error instanceof Error ? error.message : error,
+    );
+    return null;
+  }
+}
+
 export function Calculator(props: Props) {
   const [expression, setExpression] = useState("");
   const [result, setResult] = useState<string | null>(null);
+  /** The expression the result came from: it stays on the expression line
+   * (muted, as the field's placeholder) while the result shows below. */
+  const [evaluated, setEvaluated] = useState("");
   const [error, setError] = useState(false);
   const panel = useRef<HTMLElement>(null);
   const display = useRef<HTMLInputElement>(null);
@@ -83,14 +102,7 @@ export function Calculator(props: Props) {
     };
   }, []);
 
-  const preview = (() => {
-    if (!expression) return "";
-    try {
-      return formatResult(evaluate(expression));
-    } catch {
-      return "";
-    }
-  })();
+  const preview = (expression && calculate(expression)) || "";
   /** After =, the next operator or ± continues from the result. */
   const continuing = (): Field | null =>
     result !== null && expression === ""
@@ -104,10 +116,8 @@ export function Calculator(props: Props) {
       caret.commit(clearField(), setExpression);
     } else if (key === "⌫") caret.commit(deleteBackward(field), setExpression);
     else if (key === "=") equals();
-    else if (key === "Use") {
-      const value = result ?? preview;
-      if (value) props.use(value);
-    } else if (key === "±") {
+    else if (key === "Use") useResult();
+    else if (key === "±") {
       caret.commit(negateExpression(continuing() ?? field), setExpression);
       setResult(null);
     } else {
@@ -117,14 +127,19 @@ export function Calculator(props: Props) {
       setResult(null);
     }
   }
+  function useResult() {
+    if (expression) {
+      const value = calculate(expression);
+      if (value === null) setError(true);
+      else props.use(value);
+    } else if (result !== null) props.use(result);
+  }
   function equals() {
-    try {
-      const value = formatResult(evaluate(expression));
-      setResult(value);
-      caret.commit(clearField(), setExpression);
-    } catch {
-      setError(true);
-    }
+    const value = calculate(expression);
+    if (value === null) return setError(true);
+    setResult(value);
+    setEvaluated(expression);
+    caret.commit(clearField(), setExpression);
   }
   return (
     <section className="calculator" aria-label="Calculator" ref={panel}>
@@ -137,23 +152,23 @@ export function Calculator(props: Props) {
         ✕
       </button>
       <div className="calculator-display" data-error={error || undefined}>
-        <input
+        <AnswerInput
           ref={display}
           aria-label="Calculator expression"
           value={expression}
-          placeholder={result ?? "0"}
-          inputMode="none"
-          autoComplete="off"
-          spellCheck={false}
+          placeholder={result === null ? "0" : evaluated || result}
+          keypad
           onChange={(event) => {
             setExpression(event.target.value);
             setResult(null);
             setError(false);
           }}
           onKeyDown={(event) => {
+            // Enter uses the result as the answer: what the calculator
+            // was opened for. = still evaluates without using.
             if (event.key === "Enter") {
               event.preventDefault();
-              equals();
+              useResult();
             }
           }}
         />

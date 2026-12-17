@@ -52,6 +52,9 @@
 }
 .children {
   display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .child {
   display: grid;
@@ -97,11 +100,20 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+/* Actions keep their natural width; they wrap rather than stretch. */
 .rowActions > * {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
 }
 .add {
   justify-self: stretch;
+}
+/* A row's place while it loads: the height of its action. */
+.reserve {
+  display: grid;
+  height: 44px;
+}
+.reserve > span {
+  border-radius: var(--radius-control);
 }
 .sheetText {
   margin: 0;

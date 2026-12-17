@@ -1,3 +1,4 @@
+import type { LinkedMessage } from "../src/email/email.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -11,12 +12,14 @@ import { applyRoster, planRoster } from "../src/schools/reconcile.js";
 import { registerSchoolRoutes, schoolRoutes } from "../src/schools/routes.js";
 import {
   csvRows,
+  namedStudentId,
   guessMapping,
   readTable,
 } from "../src/schools/sources/csv.js";
 import { invitationProvesAddress } from "../src/schools/staff-account.js";
 import {
   rosterRowSchema,
+  nameKey,
   type RosterRow,
 } from "../src/schools/sources/rows.js";
 import { buildApp } from "../src/server/app.js";
@@ -37,14 +40,14 @@ function fixtureRoster(count: number, prefix = "s"): RosterRow[] {
       rosterRowSchema.parse({
         line: index + 2,
         role: "student",
-        sourcedId: `${prefix}${index}`,
+        sourcedId: `${prefix.toUpperCase()}-${index}`,
         identifier: `${prefix.toUpperCase()}-${index}`,
         givenName: FIRST[index % FIRST.length],
         familyName: `${LAST[index % LAST.length]}${index}`,
         gradeLevel: 3 + (klass % 6),
         classes: [
           {
-            sourcedId: `c${klass}`,
+            sourcedId: `name:${nameKey(`Section ${klass}`)}`,
             name: `Section ${klass}`,
             courseBands: [String(3 + (klass % 6))],
           },
@@ -79,7 +82,7 @@ test(
     const services = {
       secret: "fixture-secret-fixture-secret-fixture-secret",
       origin: "https://amp.example",
-      mail: async (to: string, subject: string, text: string, link: string) => {
+      mail: async (to: string, { subject, text, url: link }: LinkedMessage) => {
         mail.push({ to, subject, text, url: link });
       },
     };
@@ -419,9 +422,12 @@ test(
         assert.deepEqual(preview.json().invite, {
           status: "open",
           orgName: "Linden Park School",
+          inviterName: null,
           role: "admin",
           email: "head@linden.example",
           setup: true,
+          // Nobody has signed up with it yet.
+          hasAccount: false,
         });
         // Running it again while setup waits is the same invitation, and nothing new.
         const again = await issue(
@@ -685,7 +691,7 @@ test(
       const typed = rosterRowSchema.parse({
         line: 50,
         role: "student",
-        sourcedId: "typed-1",
+        sourcedId: namedStudentId("Typed", "Student"),
         givenName: "Typed",
         familyName: "Student",
         classes: [],
@@ -760,8 +766,25 @@ test(
       assert.equal(tombstone.family_name, null);
       assert.ok(tombstone.identifier, "the SIS mapping stays");
       const freed = (await get(`${base}/license`, head)).json();
-      assert.equal(freed.used, SEATS - 1);
-      assert.equal(freed.available, 1);
+      assert.equal(freed.used, SEATS);
+      assert.equal(freed.available, 0);
+      assert.equal(
+        freed.waiting,
+        1,
+        "removal immediately seats a waiting learner",
+      );
+      const waitingIds = students
+        .filter((s: { seated: boolean }) => !s.seated)
+        .map((s: { id: string }) => s.id);
+      const afterRemoval = (await get(`${base}/students`, head)).json()
+        .students;
+      assert.equal(
+        afterRemoval.filter(
+          (s: { id: string; seated: boolean }) =>
+            waitingIds.includes(s.id) && s.seated,
+        ).length,
+        1,
+      );
       // Importing someone removed brings them back as new, not as nothing.
       const removedRow = rows.find(
         (row) => row.identifier === leaving.identifier,
@@ -937,9 +960,11 @@ test(
       assert.deepEqual(preview.json().invite, {
         status: "open",
         orgName: "Gum Tree School",
+        inviterName: "Grace Okafor",
         role: "teacher",
         email: "teacher@gum.example",
         setup: false,
+        hasAccount: false,
       });
       // The mailed link proves the address at sign-up, so no second mail.
       const cookie = `amp.school-signup=${token}.${proof}`;

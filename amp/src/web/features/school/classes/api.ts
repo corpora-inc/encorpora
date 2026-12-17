@@ -1,12 +1,11 @@
 import {
   queryOptions,
   useMutation,
-  useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
 import { z } from "zod";
+import { keepRefusal } from "../../../lib/AppError";
+import { qk } from "../../../lib/keys";
 import {
   issuedCardsResource,
   orgResource,
@@ -15,7 +14,7 @@ import {
 } from "../../../../schools/contracts";
 import type { AuthSession } from "../../../auth";
 import { request } from "../../../lib/api";
-import { sessionOptions } from "../../../lib/query";
+import { useSession } from "../../../lib/session";
 
 type Place = { org: string; class: string };
 const classPath = ({ class: id }: Place) => `/school/classes/${id}`;
@@ -32,26 +31,26 @@ const key = (session: Session, place: Place, leaf: string) =>
 
 /** The staff member's session. The router's guard required one on the way in;
  * if it ends here (another tab signed out), this leaves for sign-in. */
-export function useStaffSession() {
-  const session = useQuery(sessionOptions);
-  const navigate = useNavigate();
-  const ended = session.isSuccess && !session.data;
-  useEffect(() => {
-    if (ended) void navigate({ to: "/sign-in" });
-  }, [ended, navigate]);
-  return session.data ?? null;
-}
+/** A staff screen's session: the one session (lib/session.ts). Staff routes
+ * guard it, so it is never null; a sign-out leaves for sign-in by itself. */
+export const useStaffSession = useSession;
 
-export const presenceOptions = (session: Session, place: Place) =>
-  queryOptions({
-    queryKey: key(session, place, "presence"),
+export const presenceOptions = (session: Session, place: Place) => {
+  const queryKey = key(session, place, "presence");
+  return queryOptions({
+    queryKey,
     enabled: !!session,
+    // A refusal stands until a successful read (CP-3 r8): a later 503
+    // never brings back the code and names it cleared.
     queryFn: ({ signal }) =>
-      request(`${classPath(place)}/presence`, presenceResource, {
-        token: session?.token,
-        signal,
-      }),
+      keepRefusal(queryKey, () =>
+        request(`${classPath(place)}/presence`, presenceResource, {
+          token: session?.token,
+          signal,
+        }),
+      ),
   });
+};
 export const rosterOptions = (session: Session, place: Place) =>
   queryOptions({
     queryKey: key(session, place, "roster"),
@@ -64,7 +63,7 @@ export const rosterOptions = (session: Session, place: Place) =>
   });
 export const orgOptions = (session: Session, org: string) =>
   queryOptions({
-    queryKey: ["account", session?.accountId, "school", org, "org"],
+    queryKey: qk.account(session?.accountId ?? null, "school", org, "org"),
     enabled: !!session,
     queryFn: ({ signal }) =>
       request(
@@ -76,7 +75,7 @@ export const orgOptions = (session: Session, org: string) =>
   });
 export const classListOptions = (session: Session, org: string) =>
   queryOptions({
-    queryKey: ["account", session?.accountId, "school", org, "classes"],
+    queryKey: qk.account(session?.accountId ?? null, "school", org, "classes"),
     enabled: !!session,
     queryFn: ({ signal }) =>
       request(
@@ -108,14 +107,31 @@ function useClassMutation<Input, Output>(
     },
   });
 }
-export const useRotateCode = (session: Session, place: Place) =>
-  useClassMutation(session, place, (token, _: void) =>
-    request(
-      `${classPath(place)}/rotate-code`,
-      z.object({ joinCode: z.string() }),
-      { token, body: {} },
-    ),
-  );
+/** A new class code. Besides the roster and the board, every list that
+ * shows the code (class Settings, the org's classes) refreshes. */
+export function useRotateCode(session: Session, place: Place) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      request(
+        `${classPath(place)}/rotate-code`,
+        z.object({ joinCode: z.string() }),
+        { token: session?.token ?? "", body: {} },
+      ),
+    onSettled: async () => {
+      if (!session) return;
+      const account = ["account", session.accountId, "school"];
+      await Promise.all(
+        [
+          key(session, place, "roster"),
+          key(session, place, "presence"),
+          [...account, place.org, "classes"],
+          [...account, "org", place.org, "classes"],
+        ].map((queryKey) => client.invalidateQueries({ queryKey })),
+      );
+    },
+  });
+}
 export const useResetPictures = (session: Session, place: Place) =>
   useClassMutation(session, place, (token, person: string) =>
     request(

@@ -7,7 +7,7 @@ on this repo:
 | --- | --- |
 | `agents/` | Subagent definitions (`adversarial-reviewer`, `native-gatekeeper`, `curriculum-author`, `store-operator`) |
 | `skills/` | Procedures loaded on demand — `trunk-pr` is the worker loop, `native-move` is the plugin-relocation checklist |
-| `commands/` | Slash commands (`/ship`, `/native-check`) |
+| `commands/` | Slash commands (`/ship-issue`, `/native-check`) |
 | `hooks/` | `worktree-guard.sh`, run at SessionStart |
 | `settings.json` | Permission allowlist + hook registration |
 | `README.md` | this file |
@@ -35,5 +35,5 @@ So the two rules that matter most — **do not write in the primary checkout** a
 hard `deny` on `gh pr merge` was considered and rejected: `AGENTS.md`'s steady
 state is auto-merge by the person driving, deny beats allow at every precedence
 level, and a project-level deny would block the CTO's own sessions. The real
-enforcement is branch protection (`ci-gate`, `adversarial-review`, `hygiene`,
+enforcement is branch protection (`ci-gate`, `hygiene`,
 strict up-to-date, linear history) and the review on the PR.

@@ -1,0 +1,142 @@
+{
+  "slug": "adaptedmind",
+  "name": "AdaptedMind",
+  "category": "games",
+  "checked": "2026-11-22",
+  "benefit": "Teaching through precalculus",
+  "line": "AdaptedMind is K-6 game-based practice, with a video when a problem is missed. AMP teaches at each problem, through precalculus.",
+  "description": "AMP vs AdaptedMind: AdaptedMind is K-6 game-based practice, with a video when a problem is missed. AMP teaches at each problem, through precalculus.",
+  "verdict": "AdaptedMind places a student with a pretest, adjusts the difficulty as the student practices, and explains a missed problem in a teacher's video [1]. In AMP, assessment and teaching are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
+  "reasons": [
+    {
+      "title": "Continuous assessment",
+      "body": "AMP has no separate test. It places a learner from their first answers, and every answer after updates the learner's level in that part of math and sets the next problem: new work within reach, a gap to close, or an old skill due back. AdaptedMind starts with a pretest that sets the starting point in its curriculum, and then an algorithm adjusts the difficulty as the student practices [1].",
+      "research": [
+        "level"
+      ]
+    },
+    {
+      "title": "The problem is the unit",
+      "body": "In AMP, everything a learner needs hangs off the problem in front of them: a hint that gives the first step and never the answer, a lesson with a worked example, a video lesson, the worked answer afterward, and links to the skills it builds on and leads to. AdaptedMind's grade picker sorts its math by grade, and lists grades 6 to 8 as lessons [4]. Practice is set inside a game, with points, badges and monsters [1]. Across 55 studies, worked examples improve performance in math [5].",
+      "research": [
+        "lessons",
+        "hints",
+        "films"
+      ]
+    },
+    {
+      "title": "Feedback on every answer",
+      "body": "After every answer, right or wrong, AMP shows the correct answer and the worked steps. In AdaptedMind the explanation comes with a missed problem: one of its teachers explains it in a video [1]. Across 40 studies of computer feedback, feedback that explains had the largest average effect [6].",
+      "research": [
+        "feedback"
+      ]
+    },
+    {
+      "title": "Continuous review",
+      "body": "In AMP, learned skills come back in ordinary practice, at growing intervals, mixed with other math. AdaptedMind's home page says it runs automatic assessments on new and old skills, and gives no schedule for them [1]. In a randomized trial with 787 seventh graders, mixed and spaced practice scored 62% a month later, against 38% for practice in blocks [7].",
+      "research": [
+        "review"
+      ]
+    },
+    {
+      "title": "A level for each part of math",
+      "body": "AMP keeps a separate level for each part of math and runs from counting through precalculus in one program, on one map of skills. A learner further along in one part than another gets work at both levels, and repeated misses send practice back to what a skill builds on. AdaptedMind's home page calls it a K-6 curriculum [1], and its grade picker lists grades 1 to 8 [4].",
+      "research": [
+        "level",
+        "mastery"
+      ]
+    }
+  ],
+  "rows": {
+    "range": "Its home page calls it a K-6 curriculum [1]. Its grade picker lists grades 1 to 8 [4].",
+    "start": "A pretest sets the starting point in the curriculum [1].",
+    "teaching": "When a problem is missed, one of its teachers explains it in a video [1].",
+    "next": "An algorithm finds each student's strengths and weaknesses and adjusts the difficulty [1].",
+    "mastery": "We found no mastery rule in the pages we read [1].",
+    "review": "Automatic assessments on new and old skills, per its home page. No schedule given [1].",
+    "adult": "A child works independently, by its account, and reports can go straight to a parent's email [1].",
+    "reports": "Real-time data and reports by email. Classroom reporting for teachers [1].",
+    "evidence": "No outcome study found on its home page, in Evidence for ESSA or in What Works Clearinghouse intervention reports [1][8][9]."
+  },
+  "theirs": [
+    "AdaptedMind is an online math program its home page calls a K-6 curriculum [1]. It comes from GloWorld, LLC, a United States company founded in 2010, according to EdTech Impact [2]. The same company offers reading, science and social studies [3].",
+    "A student starts with a pretest that sets the starting point [1]. Practice is set inside a game, with points, badges and monsters, and an algorithm adjusts the difficulty as the student works [1]. When a problem is missed, one of AdaptedMind's teachers explains it in a video, and reports can go to a parent's email [1]."
+  ],
+  "credit": [
+    "A teacher's video explains a missed problem [1].",
+    "Placement from a pretest, then difficulty that adjusts as the student practices [1]."
+  ],
+  "evidence": {
+    "theirs": [
+      "We found no outcome study of AdaptedMind on its home page, in Evidence for ESSA or in What Works Clearinghouse intervention reports [1][8][9]."
+    ],
+    "ours": [
+      "The two findings that bear most on this comparison: worked examples improve math performance, with an average effect of g = 0.48 across 55 studies [5], and mixed, spaced practice scored 62% against 38% for practice in blocks a month later, in a randomized trial with 787 seventh graders that meets What Works Clearinghouse standards without reservations [7]. AMP applies both at every problem.",
+      "AMP's own outcome studies are planned: growth on a national test against hours of use, then comparison groups, then randomized trials. Each will be registered before it starts and published whatever it finds. The research behind each part of AMP is in our report, and AMP is open source."
+    ]
+  },
+  "fit": {
+    "them": [
+      "You want a teacher on video to explain a problem your child misses."
+    ],
+    "amp": [
+      "You want assessment, teaching and review in the same practice, with no separate test.",
+      "You want a hint and a lesson at every problem, and the worked steps after every answer.",
+      "You want learned skills to keep coming back in practice.",
+      "Your learner is at different levels in different parts of math, or ready for math past the elementary grades.",
+      "You want workbooks made from your child's own record, with worked answer keys."
+    ]
+  },
+  "questions": [
+    {
+      "question": "How is AMP different from AdaptedMind?",
+      "answer": "AdaptedMind places a student with a pretest and explains a missed problem in a teacher's video [1]. AMP has no separate test: every answer sets the next problem, each problem carries its own teaching, and learned skills return in ordinary practice."
+    },
+    {
+      "question": "Does AdaptedMind work?",
+      "answer": "We found no outcome study of AdaptedMind on its home page, in Evidence for ESSA or in What Works Clearinghouse intervention reports [1][8][9]."
+    },
+    {
+      "question": "Can a learner use both?",
+      "answer": "Yes. They are separate programs. AMP places a learner from their first answers, whatever else they use."
+    }
+  ],
+  "sources": [
+    {
+      "title": "AdaptedMind home page",
+      "url": "https://www.adaptedmind.com/"
+    },
+    {
+      "title": "AdaptedMind Math (EdTech Impact)",
+      "url": "https://edtechimpact.com/products/adaptedmind-math/"
+    },
+    {
+      "title": "AdaptedMind enrollment page",
+      "url": "https://www.adaptedmind.com/Begin-Enrollment.html"
+    },
+    {
+      "title": "AdaptedMind Math, choose a grade",
+      "url": "https://www.adaptedmind.com/loggedout/lp-main"
+    },
+    {
+      "title": "Barbieri, Miller-Cotto, Clerjuste & Chawla (2023), A meta-analysis of the worked examples effect on mathematics performance",
+      "url": "https://doi.org/10.1007/s10648-023-09745-1"
+    },
+    {
+      "title": "Van der Kleij, Feskens & Eggen (2015), Effects of feedback in a computer-based learning environment, Review of Educational Research 85(4)",
+      "url": "https://doi.org/10.3102/0034654314564881"
+    },
+    {
+      "title": "Rohrer, Dedrick, Hartwig & Cheung (2020), A randomized controlled trial of interleaved mathematics practice (What Works Clearinghouse review)",
+      "url": "https://ies.ed.gov/ncee/wwc/Study/88770"
+    },
+    {
+      "title": "Evidence for ESSA, site search for AdaptedMind",
+      "url": "https://www.evidenceforessa.org/?s=adaptedmind"
+    },
+    {
+      "title": "Intervention reports (What Works Clearinghouse)",
+      "url": "https://ies.ed.gov/ncee/WWC/Search/Products?productType=2"
+    }
+  ]
+}

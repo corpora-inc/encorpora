@@ -1,46 +1,46 @@
-import { useQuery } from "@tanstack/react-query";
-import { trialSessionOptions } from "../trial/api";
 import { useActivateGift } from "../access/api";
+import { CHILD_NAME_MAX, PARENT_ENTRY_LINE } from "../../../learning/nickname";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import type { SignedInMe } from "../../../account/contracts";
-import type { AuthSession } from "../../auth";
 import { BirthYearPrompt } from "../../BirthYearPrompt";
-import { useLearnerStore } from "../../learner-store";
-import { AppError } from "../../lib/AppError";
+import { selectLearner } from "../../learner-store";
 import {
   continuationSearch,
+  forgetFundedPurchase,
   fundedPrograms,
+  fundedReturnOf,
   isFundedReturn,
 } from "../../lib/funded-entry";
-import { clearStoredTrial } from "../../lib/pending-trial";
+import { payHref } from "./pay-link";
+import { useSession } from "../../lib/session";
 import { Button, buttonClass } from "../../ui/Button";
 import { FrameBrand, frameCard } from "../../ui/PageFrame";
-import { queryClient, refreshMe } from "../../lib/query";
+import { refreshMe } from "../../lib/query";
 import { TextField } from "../../ui/TextField";
 import { Toast } from "../../ui/Toast";
 import { useClaimEnrollment } from "../billing";
-import { useAdoptTrial, useCreateLearner, useSetBirthYear } from "./api";
+import { useCreateLearner, useSetBirthYear } from "./api";
 import { Progress } from "./Progress";
 import { useDraft } from "./state";
 import styles from "./Start.module.css";
+import { practiceParams } from "../spaces/identity";
+import { Form } from "../../ui/Form";
 
 /**
  * Learner name, then birth year. A paid, unassigned enrollment is claimed for
  * the new learner; a learner saved before a failed claim is never duplicated.
- * Free practice on this device becomes that learner, with every answer and
- * its birth year, so the learner continues where they left off.
  */
-export function LearnerSteps({
-  session,
-  me,
-}: {
-  session: AuthSession;
-  me: SignedInMe;
-}) {
+export function LearnerSteps({ me }: { me: SignedInMe }) {
+  const session = useSession();
   const navigate = useNavigate(),
     location = useLocation();
-  const search = continuationSearch(location.search);
+  // The funded program these steps are for: the address's on arrival, then
+  // the one kept for the account (`fundedSetup`).
+  const arrival = continuationSearch(location.search).return;
+  const fundedProgram = isFundedReturn(arrival)
+    ? arrival
+    : fundedReturnOf(session.accountId);
   const draft = useDraft(),
     mine = draft.owner === session.accountId;
   const name = mine ? draft.name : "";
@@ -48,24 +48,13 @@ export function LearnerSteps({
   const claim = useClaimEnrollment(session);
   const giftClaim = useActivateGift(session);
   const correct = useSetBirthYear(session);
-  const adopt = useAdoptTrial(session);
-  const trialQuery = useQuery(trialSessionOptions);
-  const [useAnswers, setUseAnswers] = useState<boolean | null>(null);
-  const [dismissedTrial, setDismissedTrial] = useState(false);
-  const trial = dismissedTrial ? null : (trialQuery.data?.token ?? null);
-  const [ended, setEnded] = useState("");
-  const dropTrial = () => {
-    clearStoredTrial();
-    queryClient.removeQueries({ queryKey: ["trial"] });
-    setDismissedTrial(true);
-  };
   const firstRun = me.next !== "practice";
-  const funded = isFundedReturn(search.return);
+  const funded = !!fundedProgram;
   const purchase = me.unassignedPurchase;
   const gift = !purchase && !funded ? me.availableAccessGrant : undefined;
   const waiting = me.learners.filter(
     (learner) =>
-      !learner.entitlement.active &&
+      !(learner.entitlement.licensed ?? learner.entitlement.active) &&
       (!gift ||
         !me.family.learners.find((item) => item.id === learner.id)
           ?.stripeLinked),
@@ -73,25 +62,37 @@ export function LearnerSteps({
   useEffect(() => {
     if (!mine) draft.set(session.accountId, "");
   }, [session.accountId]);
-  useEffect(() => {
-    if (location.pathname === "/start/birth-year" && !name.trim())
-      void navigate({ to: "/start/name", search, replace: true });
-  }, [location.pathname, name]);
+  // `/start/birth-year` with no name yet (a refresh, a saved link) asks the
+  // name first, in place.
+  const atYear = location.pathname === "/start/birth-year";
   const busy =
-    trialQuery.isPending ||
     create.isPending ||
     claim.isPending ||
     giftClaim.isPending ||
-    correct.isPending ||
-    adopt.isPending;
+    correct.isPending;
   const practice = (learnerId: string) => {
-    useLearnerStore.getState().select(learnerId);
+    selectLearner(learnerId);
     draft.clear();
-    void navigate(
-      isFundedReturn(search.return)
-        ? { to: fundedPrograms[search.return].path, search, replace: true }
-        : { to: "/$", params: { _splat: "practice" }, replace: true },
-    );
+    if (fundedProgram) {
+      // The learner is set up: paying through the program continues, on
+      // its tab of their pay overlay, and the pending setup is done.
+      forgetFundedPurchase(session.accountId);
+      void payHref(
+        session,
+        learnerId,
+        { method: "esa" },
+        fundedPrograms[fundedProgram].id,
+      )
+        .then((href) => navigate({ href, replace: true }))
+        .catch((error: unknown) =>
+          console.error("The program's purchase didn’t open", error),
+        );
+    } else
+      void navigate({
+        to: "/$",
+        params: practiceParams(learnerId),
+        replace: true,
+      });
   };
   const assign = (learnerId: string) =>
     gift
@@ -99,7 +100,7 @@ export function LearnerSteps({
           { id: gift.id, learnerId },
           { onSuccess: () => practice(learnerId) },
         )
-      : purchase && !isFundedReturn(search.return)
+      : purchase && !funded
         ? claim.mutate(
             { purchaseId: purchase.id, learnerId },
             { onSuccess: () => practice(learnerId) },
@@ -112,7 +113,6 @@ export function LearnerSteps({
         claim.error?.message ??
         giftClaim.error?.message ??
         correct.error?.message ??
-        (ended || adopt.error?.message) ??
         ""
       }
       onDismiss={() => {
@@ -120,12 +120,10 @@ export function LearnerSteps({
         claim.reset();
         giftClaim.reset();
         correct.reset();
-        adopt.reset();
-        setEnded("");
       }}
     />
   );
-  if (location.pathname === "/start/birth-year" && name.trim())
+  if (atYear && name.trim())
     return (
       <>
         {toast}
@@ -149,7 +147,7 @@ export function LearnerSteps({
           name={name.trim()}
           birthYear={mine ? draft.year : null}
           busy={busy}
-          cancel={() => void navigate({ to: "/start/name", search })}
+          cancel={() => void navigate({ to: "/start/name" })}
           saveBirthYear={(year) => {
             claim.reset();
             giftClaim.reset();
@@ -215,11 +213,9 @@ export function LearnerSteps({
       )}
       <h1>Who’s learning?</h1>
       <p>
-        {trial
-          ? "Use their trial answers, or start fresh if you were exploring."
-          : "A first name or nickname helps you keep each learner’s practice separate."}
+        Their first name or nickname keeps each learner’s practice separate.
       </p>
-      {!trial && (purchase || gift) && waiting.length > 0 && (
+      {(purchase || gift) && waiting.length > 0 && (
         <div className={styles.claim}>
           {waiting.map((learner) => (
             <Button
@@ -238,91 +234,24 @@ export function LearnerSteps({
           <p className={styles.divider}>or add a new learner</p>
         </div>
       )}
-      {trial && (
-        <div
-          className={styles.trialChoice}
-          role="group"
-          aria-label="Trial answers"
-        >
-          <Button
-            type="button"
-            variant="secondary"
-            aria-pressed={useAnswers === true}
-            onClick={() => setUseAnswers(true)}
-          >
-            Use these answers
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            aria-pressed={useAnswers === false}
-            onClick={() => setUseAnswers(false)}
-          >
-            Start fresh
-          </Button>
-        </div>
-      )}
-      {trialQuery.error && (
-        <p role="alert">
-          Free practice could not be checked.{" "}
-          <button type="button" onClick={() => void trialQuery.refetch()}>
-            Try again
-          </button>
-        </p>
-      )}
-      <form
+      <Form
         onSubmit={(event) => {
           event.preventDefault();
-          if (!name.trim() || (trial && useAnswers === null)) return;
-          if (!trial || useAnswers === false)
-            return void navigate({ to: "/start/birth-year", search });
-          // Saved before a failed claim: claim again, never adopt twice.
-          if (mine && draft.learnerId) return assign(draft.learnerId);
-          claim.reset();
-          giftClaim.reset();
-          // Adoption is idempotent for this account: a retry after a lost
-          // response returns the learner already saved, never a second one.
-          adopt.mutate(
-            { token: trial, name: name.trim() },
-            {
-              onSuccess: (learner) => {
-                dropTrial();
-                draft.saved(
-                  session.accountId,
-                  learner.id,
-                  learner.birthYear ?? 0,
-                );
-                assign(learner.id);
-              },
-              onError: (error) => {
-                // Only an ended trial is forgotten; anything else can retry.
-                if (error instanceof AppError && error.code === "trial_ended") {
-                  dropTrial();
-                  setEnded(error.message);
-                  adopt.reset();
-                }
-              },
-            },
-          );
+          if (!name.trim()) return;
+          void navigate({ to: "/start/birth-year", replace: atYear });
         }}
       >
+        {funded && <p>{PARENT_ENTRY_LINE}</p>}
         <TextField
           label="Learner name"
+          placeholder="First name or nickname"
           autoComplete="off"
           value={name}
-          maxLength={60}
+          maxLength={CHILD_NAME_MAX}
           required
           onChange={(event) => draft.set(session.accountId, event.target.value)}
         />
-        <Button
-          variant="primary"
-          disabled={
-            busy ||
-            !!trialQuery.error ||
-            !name.trim() ||
-            (!!trial && useAnswers === null)
-          }
-        >
+        <Button variant="primary" disabled={busy || !name.trim()}>
           Continue
         </Button>
         {!firstRun && (
@@ -334,7 +263,7 @@ export function LearnerSteps({
             Back to family
           </Link>
         )}
-      </form>
+      </Form>
     </section>
   );
 }

@@ -202,10 +202,10 @@ export const satPractice6 = defineLedger(
       archetypeIds: ["nonlinear.input-output"],
       demand:
         "Evaluate a rational function at an integer input to get a fractional value",
-      status: "partial",
-      templateIds: ["function-evaluation", "rational-function-representation"],
+      status: "covered",
+      templateIds: ["function-evaluation"],
       limitations:
-        "function-evaluation only evaluates quadratics with integer outputs; rational-function-representation is single-choice (table matching, solving for an input), so it cannot take a numeric entry.",
+        "rational evaluates (ax+b)/(cx+d) at an integer input, including a constant numerator, and accepts the exact fraction.",
     },
     {
       section: "Math module 1",
@@ -338,10 +338,10 @@ export const satPractice6 = defineLedger(
       archetypeIds: ["circle.coordinate"],
       demand:
         "Write the equation of a graphed circle after translating it and scaling its radius",
-      status: "partial",
-      templateIds: ["circle-equation", "circle-dilation-scaling"],
+      status: "covered",
+      templateIds: ["circle-equation"],
       limitations:
-        "circle-equation is numeric (center coordinate, radius, r^2) and cannot choose an equation; circle-dilation-scaling chooses scale factors or transformation sequences, never the image circle's equation.",
+        "The translated-resized-equation task shows the original graph and equation, then selects the equation after translating the center and multiplying the radius.",
     },
     {
       section: "Math module 1",
@@ -351,10 +351,9 @@ export const satPractice6 = defineLedger(
       archetypeIds: ["triangle.trig-ratio", "triangle.special"],
       demand:
         "Find the tangent of an acute angle in a 30-60-90 right triangle given the hypotenuse",
-      status: "partial",
-      templateIds: ["trig-ratio", "special-right-triangle"],
-      limitations:
-        "trig-ratio uses rational side triples and numeric fraction entry; special-right-triangle finds sides only. No exact radical trig value (sqrt 3) and both are numeric while the item's choices are radicals.",
+      status: "covered",
+      templateIds: ["trig-ratio"],
+      limitations: "",
     },
     {
       section: "Math module 1",
@@ -688,10 +687,10 @@ export const satPractice6 = defineLedger(
       archetypeIds: ["exponential.form"],
       demand:
         "Rewrite an exponential with a fractional time exponent as a per-unit factor and read the percent rate",
-      status: "partial",
+      status: "covered",
       templateIds: ["exponential-time-scale"],
       limitations:
-        "Template chooses the equivalent model form symbolically; item requires computing the per-unit factor numerically and converting it to a percent rate.",
+        "The approximate-unit-percent task takes a root of an arbitrary decimal growth factor, converts it to a percent, and chooses the nearest whole-number rate.",
     },
     {
       section: "Math module 2",
@@ -713,11 +712,10 @@ export const satPractice6 = defineLedger(
       standards: ["sat.geo.circles"],
       archetypeIds: ["circle.parts", "coordinate.distance-midpoint"],
       demand:
-        "Use the distance formula for a radius, then a right central angle, to find a chord length",
-      status: "partial",
-      templateIds: ["coordinate-distance-exact"],
-      limitations:
-        "Template finds exact distances between numeric points; item uses symbolic center coordinates and then the right isosceles triangle formed by two radii.",
+        "Use symbolic center coordinates and a radical coordinate offset to find a radius, then a right central angle to find a chord length",
+      status: "covered",
+      templateIds: ["special-triangle-in-figure"],
+      limitations: "",
     },
     {
       section: "Math module 2",

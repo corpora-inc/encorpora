@@ -160,14 +160,10 @@ export const dataMeasureFacetMappings: FacetMapping[] = [
     templateId: "mode-of-data",
     facetId: "mean-median.core",
     extent: "partial",
-    rationale:
-      "Numeric entry for the single mode of 8 to 14 recorded whole numbers shown as a list or as a table of counts. Does not assess data with no mode or several modes, the mean or median, reading a graph for the mode, or using the mode to describe a situation.",
   },
   {
     templateId: "measure-meaning-choice",
     facetId: "mean-median.core",
     extent: "partial",
-    rationale:
-      "Single choice naming the mean, median, mode or range from its description, or the description that fits a named measure, for 5 or 7 whole numbers with an integer mean. Does not assess calculating the mean of data with a remainder, an even number of values, choosing the best measure for a purpose, or the effect of an outlier.",
   },
 ];

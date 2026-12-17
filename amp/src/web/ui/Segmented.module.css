@@ -5,7 +5,7 @@
   padding: var(--space-1);
   border: 1px solid var(--color-border);
   border-radius: calc(var(--radius-control) + var(--space-1));
-  background: var(--color-surface-sunken);
+  background: transparent;
 }
 /* A large segment wraps: name and badge on one line, detail under them. */
 .segment {
@@ -27,11 +27,13 @@
 }
 .segment:hover:not(:disabled) {
   filter: none;
-  background: var(--color-surface-raised);
+  background: var(--color-surface-hover);
 }
-.segment[aria-checked="true"] {
+/* Chosen: the accent's edge over a faint accent tint, never a white fill. */
+.segment[aria-checked="true"],
+.segment[aria-checked="true"]:hover:not(:disabled) {
   border-color: var(--color-primary);
-  background: var(--color-surface-raised);
+  background: var(--color-selected-tint);
 }
 .segment:focus-visible {
   outline: 3px solid var(--color-focus-ring);
@@ -122,6 +124,23 @@
   white-space: nowrap;
 }
 
+/* The narrowest phones: equal cells keep their share, so a detail gets the
+   cell's whole width, and wraps on a word rather than leaving it. */
+@media (max-width: 359.98px) {
+  .compact:not(.dense) .segment {
+    padding-inline: var(--space-1);
+    /* Names line up across the cells, whichever detail wraps. */
+    align-content: start;
+  }
+  .compact:not(.dense) .detail {
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .compact:not(.dense) .detail > * {
+    white-space: normal;
+  }
+}
+
 /* Dense: a toolbar control in a staff tool. Still a 44 px target per segment. */
 .dense {
   padding: 2px;
@@ -137,16 +156,26 @@
   font-weight: 600;
 }
 
+/* A form field's control: inside a field wrapper marked
+   `data-field-control` (features/research/FormParts.tsx `Group`), a compact
+   group of plain names is exactly the field height, one hairline and one
+   pixel around 44 px segments, so it meets a text field or a select beside
+   it at top and bottom. */
+[data-field-control] .compact:not(.dense, :has(.badge, .detail)) {
+  padding: 1px;
+  border-color: var(--field-border);
+  border-radius: calc(var(--field-radius) + 1px);
+}
+[data-field-control] .compact:not(.dense, :has(.badge, .detail)) .segment {
+  box-sizing: border-box;
+  height: calc(var(--field-height) - 4px);
+  min-height: 0;
+  padding: 0 var(--space-2);
+}
+
 /* Four or more longer names on a phone: two rows, never one squeezed row. */
 @media (max-width: 479.98px) {
   .crowded {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-
-/* Stacked: a ladder of choices, one row each, so a long list never squeezes
-   into columns. */
-.group.stacked {
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-1);
 }

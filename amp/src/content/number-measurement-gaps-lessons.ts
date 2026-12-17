@@ -65,7 +65,7 @@ export const numberMeasurementGapMethods: Record<string, ProblemMethod> = {
     method: [
       "Find a line that splits the figure into rectangles that do not overlap. Use the dashed line if one is drawn.",
       "For each rectangle, multiply its height by its width. That counts its squares: rows times squares in a row.",
-      "Add the areas of the parts. If an expression is asked for, write one product, the answer to a times, for each part. Join them with $+$.",
+      "Add the areas of the parts. If an expression is asked for, write one product, the answer to a times, for each part. Join them with $+$. If the question asks for one number sentence for the whole rectangle, multiply every row by the squares in one row; the rows already drawn are not the whole rectangle.",
       "Check: if the whole figure is a rectangle, the parts must add up to its height times its whole width.",
     ],
     watch:
@@ -168,6 +168,7 @@ export const numberMeasurementGapLessons: Lesson[] = [
     objectives: [
       "Tell apart which number is greater and which has the larger absolute value.",
       "Order signed fractions and decimals and state the order in words.",
+      "Evaluate the absolute value of a decimal or a mixed number, and pick the point on a number line farthest from or closest to 0.",
     ],
     sections: [
       {
@@ -214,6 +215,8 @@ export const numberMeasurementGapLessons: Lesson[] = [
       "Do not conclude that −8 is greater than −3 because 8 is greater than 3. On the number line −8 is farther left, so $-8 < -3$.",
       "Do not say a position below sea level cannot be compared. Its distance is its absolute value.",
       "When listing least to greatest, check that the direction matches the question.",
+      "Do not drop a zero inside an absolute value: $|4.08|$ is 4.08, not 4.8.",
+      "On a number line, the point farthest to the right is the greatest number, not always the greatest absolute value.",
     ],
     parentGuide:
       "Ask the learner whether a balance of −9 dollars or −4 dollars is the greater debt, and which is the greater balance. Then ask why the answers differ.",

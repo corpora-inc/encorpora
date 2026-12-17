@@ -1,15 +1,17 @@
+import { generateBeforeClauses as generateProblem } from "./helpers/before-clause-variants";
 import { test } from "node:test";
 import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import {
   clientCanDraw,
+  figureCapabilities,
   generatedProblemSchema,
   publicProblemSchema,
   responseCapabilities,
   type GeneratedProblem,
 } from "../src/math/contracts";
 import {
-  generateProblem,
+  generateProblemFor,
   gradeAnswer,
   isValidResponse,
   templates,
@@ -51,7 +53,7 @@ import { methods } from "../src/content/problem-methods";
 import { principles } from "../src/content/problem-principles";
 import { actualFacetMappings } from "../src/content/facet-mappings";
 import { templateArchetypes } from "../src/curriculum/template-archetypes";
-import { keypadKeys } from "../src/web/StructuredWorkInput";
+import { keypadCells, keypadKeys } from "../src/web/StructuredWorkInput";
 
 const families = [
   "solve-justify-linear",
@@ -737,14 +739,14 @@ test("every family is reachable in every mode, valid, self-consistent and leaks 
   }
 });
 
-test("clients without structured-work-v1 are never served these families, online or offline", () => {
-  const work = templates.filter((t) =>
-    families.includes(t.id as (typeof families)[number]),
+test("clients without structured-work-v1 receive only compatible fallbacks, online or offline", () => {
+  const work = templates.filter(
+    (t) =>
+      t.requiredResponseCapability === "structured-work-v1" ||
+      t.requiredResponseCapabilities?.includes("structured-work-v1"),
   );
-  assert.equal(work.length, families.length);
+  assert.ok(work.length > 0);
   assert.ok(responseCapabilities.includes("structured-work-v1"));
-  for (const t of work)
-    assert.equal(t.requiredResponseCapability, "structured-work-v1");
   const older = [
     { responseCapabilities: [], figureCapabilities: [] },
     {
@@ -759,7 +761,24 @@ test("clients without structured-work-v1 are never served these families, online
     },
   ];
   for (const client of older) {
-    for (const t of work) assert.equal(clientCanDraw(t, client), false);
+    for (const t of work) {
+      if (!t.fallbackCapabilities) {
+        assert.equal(clientCanDraw(t, client), false, t.id);
+        continue;
+      }
+      if (!clientCanDraw(t, client)) continue;
+      for (let seed = 0; seed < 12; seed++) {
+        const problem = generateProblemFor(
+          t.id,
+          `work-fallback-${seed}`,
+          client.figureCapabilities,
+          undefined,
+          client.responseCapabilities,
+        );
+        publicProblemSchema.parse(problem.public);
+        assert.notEqual(problem.public.response.kind, "structured-work", t.id);
+      }
+    }
     const supported = templates.filter((t) => clientCanDraw(t, client));
     for (let seed = 0; seed < 12; seed++)
       for (const choice of planMixedPractice({
@@ -772,15 +791,21 @@ test("clients without structured-work-v1 are never served these families, online
         learnerKey: "learner",
       }))
         assert.notEqual(
-          choice.template.requiredResponseCapability,
-          "structured-work-v1",
+          generateProblemFor(
+            choice.template.id,
+            `negotiation-${seed}`,
+            client.figureCapabilities,
+            undefined,
+            client.responseCapabilities,
+          ).public.response.kind,
+          "structured-work",
         );
   }
   for (const t of work)
     assert.equal(
       clientCanDraw(t, {
-        responseCapabilities: ["structured-work-v1"],
-        figureCapabilities: ["scenes-v1"],
+        responseCapabilities,
+        figureCapabilities,
       }),
       true,
     );
@@ -907,11 +932,54 @@ test("a lesson never works the learner's own problem, and print keeps every step
   }
 });
 
+test("the quadratic-formula derivation chooses the six lines, and version 1 still factors", () => {
+  for (let i = 0; i < 40; i++) {
+    const old = generateProblem("solve-justify-quadratic", `formula-old-${i}`, 1);
+    assert.match(old.public.prompt, /by factoring/);
+    assert.doesNotMatch(old.public.prompt, /completing the square/);
+  }
+  const letters = solveJustifyCases["solve-justify-quadratic"]("quadratic-formula", {
+    family: "general-coefficients",
+    piece: "letters",
+    mode: "build",
+    fill: "reasons",
+    form: "standard",
+  }).problem;
+  assert.match(letters.public.prompt, /a \\ne 0/);
+  assert.equal(
+    letters.answer,
+    '[["l1","da"],["l2","su"],["l3","cs"],["l4","fa"],["l5","sr"],["l6","su"]]',
+  );
+  const withCf = letters.answer.replace('"fa"', '"cf"');
+  assert.equal(gradeAnswer(letters, withCf), true);
+  const swapped = letters.answer.replace('"l4","fa"', '"a4","fa"');
+  assert.equal(gradeAnswer(letters, swapped), false);
+  let numeric = 0;
+  for (let i = 0; i < 200; i++) {
+    const p = generateProblem("solve-justify-quadratic", `formula-${i}`);
+    if (!/Solve \$(\d+)x\^2([+-]\d*)x([+-]\d+)=0\$ by completing the square/.test(p.public.prompt))
+      continue;
+    numeric++;
+    const m = p.public.prompt.match(
+      /Solve \$(\d+)x\^2([+-]\d*)x([+-]\d+)=0\$/,
+    )!;
+    const a = Number(m[1]);
+    const b = m[2] === "+" || m[2] === "-" ? (m[2] === "-" ? -1 : 1) : Number(m[2]);
+    const c = Number(m[3]);
+    const disc = b * b - 4 * a * c;
+    assert.ok(disc > 0 && Math.round(Math.sqrt(disc)) ** 2 !== disc);
+    assert.equal(gradeAnswer(p, p.answer), true);
+  }
+  assert.ok(numeric >= 20, `${numeric} numeric derivations`);
+});
+
 test("answer text and keypad keys come from the public response", () => {
   const q = solveJustifyCases["solve-justify-quadratic"]("keys", {
     mode: "build",
     form: "standard",
     fill: "reasons",
+    family: "factoring",
+    piece: "numeric",
   }).problem;
   const r = q.public.response as StructuredWorkResponse;
   const keys = keypadKeys(r);
@@ -1096,4 +1164,52 @@ test("printed scientific notation never shows a caret: one typeset number or rai
         );
     }
   }
+});
+
+test("a diagram places every field once, fills undrawn places with 0 and marks each entry", async () => {
+  const {
+    diagramMarks,
+    structuralProblem,
+    withDiagramZeros,
+    workProgress,
+  } = await import("../src/math/structured-work");
+  const { generateProblem: generate } = await import("../src/math/engine");
+  // 1,726 ÷ 16: hundreds and ones parts; the tens place does not fit.
+  let p = generate("chunk-model", "s23");
+  for (let i = 0; !p.public.prompt.startsWith("Divide 1,726 by 16"); i++)
+    p = generate("chunk-model", `pin-${i}`);
+  const r = p.public.response;
+  assert.ok(r.kind === "structured-work" && r.diagram?.kind === "area");
+  if (r.kind !== "structured-work" || r.diagram?.kind !== "area") return;
+  assert.equal(structuralProblem(r), null);
+  // The learner never types the tens width; it is not counted as theirs.
+  assert.deepEqual(workProgress(r, ""), { done: 0, total: 5 });
+  const typed = [["100", "1600"], ["", "7"], ["112", "14"]];
+  assert.equal(JSON.stringify(withDiagramZeros(r, typed)), p.answer);
+  // A right width beside a wrong area is marked right.
+  const wrong = JSON.stringify([["100", "1700"], ["0", "7"], ["112", "14"]]);
+  const marks = diagramMarks(r, wrong, p.answer)!;
+  assert.equal(marks.get("0:0"), true);
+  assert.equal(marks.get("0:1"), false);
+  assert.equal(marks.has("1:0"), false);
+  // A diagram that leaves a field out is rejected.
+  const missing = { ...r, diagram: { ...r.diagram, zeros: undefined } };
+  assert.equal(structuralProblem(missing), "A diagram leaves a field out");
+});
+
+test("one keypad: four across, digits, Delete and Next in fixed places", () => {
+  const width = (cells: (string | null)[]) =>
+    cells.reduce((n, k) => n + (k === "0" ? 2 : 1), 0);
+  const number = keypadCells(["−", "/"], false);
+  assert.equal(width(number) % 4, 0);
+  assert.deepEqual(number.slice(0, 4), ["7", "8", "9", "backspace"]);
+  assert.deepEqual(number.slice(-3), ["0", ".", "next"]);
+  // A place's digit: digits only, no stray symbol or point.
+  const digits = keypadCells([], true);
+  assert.equal(width(digits), 16);
+  assert.ok(!digits.some((k) => k === "." || k === "−" || k === "/"));
+  // An expression's own symbols sit in rows above the same digit block.
+  const expr = keypadCells(["x", "²", "=", "or", "(", ")", "+", "−"], false);
+  assert.equal(width(expr) % 4, 0);
+  assert.deepEqual(expr.slice(-15, -11), ["7", "8", "9", "backspace"]);
 });

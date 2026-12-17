@@ -9,6 +9,8 @@
 .sheetBar {
   --bar-inline: var(--space-3);
   --bar-row: 56px;
+  /* A phone's second row: the group's tabs, 44 px targets with 4 px under. */
+  --bar-tabs-row: 48px;
   box-sizing: border-box;
   margin: 0;
   color: var(--color-on-surface);
@@ -44,20 +46,21 @@
   background: var(--color-surface);
   flex-wrap: nowrap;
 }
-/* Tabs follow the logo on one row from 640 px; below that they take a row
-   of their own under it, so neither the logo nor a tab ever moves. */
+/* Tabs follow the logo and the place's name on one row from 1024 px; below
+   that they take a row of their own under it, so neither the logo nor a tab
+   ever moves, and a tablet's tabs have the whole width. */
 .bar[data-tabs] {
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr) auto;
   grid-template-areas: "logo tabs tools action";
   column-gap: var(--space-5);
 }
-@media (max-width: 639px) {
+@media (max-width: 1023px) {
   .bar[data-tabs] {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
       "logo tools action"
       "tabs tabs tabs";
-    grid-template-rows: var(--bar-row) 52px;
+    grid-template-rows: var(--bar-row) var(--bar-tabs-row);
     column-gap: var(--space-2);
   }
 }
@@ -65,6 +68,7 @@
   grid-area: logo;
   display: flex;
   align-items: center;
+  gap: var(--space-2);
   min-width: 0;
 }
 .tabsCell {
@@ -73,12 +77,11 @@
   align-items: center;
   min-width: 0;
 }
-@media (max-width: 639px) {
-  /* The strip runs to the screen's edges; its first label lines up with the
-     logo's wordmark. */
+@media (max-width: 1023px) {
+  /* The strip keeps the bar's inset at both ends, so no tab ever meets the
+     screen's edge: the open tab's fill starts where the logo does. */
   .tabsCell {
-    margin-inline: calc(-1 * var(--space-2));
-    padding-bottom: var(--space-2);
+    align-items: flex-start;
   }
 }
 .tools {
@@ -94,7 +97,34 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  gap: var(--space-3);
   min-width: 0;
+}
+/* No action: no column for it, so the tools reach the edge rather than
+   stopping a gap short of it. */
+.action:empty {
+  display: none;
+}
+.bar:has(> .action:empty) {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "logo tools";
+}
+.bar[data-tabs]:has(> .action:empty) {
+  grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr);
+  grid-template-areas: "logo tabs tools";
+}
+@media (max-width: 1023px) {
+  .bar[data-tabs]:has(> .action:empty) {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "logo tools"
+      "tabs tabs";
+  }
+}
+/* An icon-only control at the edge sits with its mark on the bar's inset,
+   as the logo's mark does at the other end; its target reaches past it. */
+.action :global([data-student-sign-out]:not(:has(span))) {
+  margin-inline-end: calc((22px - 44px) / 2);
 }
 
 .logo {
@@ -231,6 +261,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.tools :global(.workspace-toolbar[data-in-frame] .problem-grade) {
+  margin-inline-end: var(--space-2);
+}
 .tools :global(.workspace-toolbar[data-in-frame] .workspace-topic-text) {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -238,4 +271,79 @@
 }
 .tools :global(.workspace-toolbar[data-in-frame] .workspace-status) {
   flex: none;
+}
+@media (max-width: 639px) {
+  .tools :global(.workspace-toolbar[data-in-frame]) {
+    justify-content: flex-end;
+  }
+  .tools :global(.workspace-toolbar[data-in-frame] .workspace-topic) {
+    display: none;
+  }
+}
+
+/* The place on screen, named beside the logo (docs/architecture/spaces.md):
+   "Grade 4 Math · Alder Grove", a family, "My practice", or whose record a
+   learning screen shows. One line, never wrapping and never cut short:
+   `ui/PlaceName` shows the whole name, a shorter one, or none, all laid
+   out in one cell so the choice moves nothing. */
+.place {
+  display: inline-grid;
+  overflow: hidden;
+  min-width: 0;
+  max-width: min(36ch, 42vw);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 1px solid var(--color-border);
+  color: var(--color-muted-text);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.placeOption {
+  grid-area: 1 / 1;
+  width: max-content;
+  visibility: hidden;
+}
+.placeOption[data-shown] {
+  visibility: visible;
+}
+/* Not measured yet, or no name fits: the divider goes too. */
+.place:not(:has([data-shown])) {
+  visibility: hidden;
+}
+/* Beside a row of tabs, the name gives way first: the tabs keep their room. */
+@media (min-width: 1024px) {
+  .bar[data-tabs] .place {
+    max-width: min(32ch, 18vw);
+  }
+}
+@media (max-width: 639px) {
+  .place {
+    max-width: 50vw;
+  }
+  /* Practice's own topic needs a phone's row: only a child's name (whose
+     practice it is) stays. */
+  .bar[data-bar="practice"]:not([data-space="family"]) .place {
+    display: none;
+  }
+}
+
+/* Short tab groups fit beside the place on tablets and small laptops. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .bar[data-tabs][data-compact-tabs] {
+    grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr) auto;
+    grid-template-areas: "logo tabs tools action";
+    grid-template-rows: var(--bar-row);
+    column-gap: var(--space-3);
+  }
+  .bar[data-tabs][data-compact-tabs]:has(> .action:empty) {
+    grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr);
+    grid-template-areas: "logo tabs tools";
+  }
+  .bar[data-compact-tabs] .tabsCell {
+    align-items: center;
+  }
+  .bar[data-compact-tabs] .place {
+    max-width: min(32ch, 24vw);
+  }
 }

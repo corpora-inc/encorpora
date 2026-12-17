@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { spawnSync } from "node:child_process";
-import { templates, generateProblem, gradeAnswer } from "../src/math/engine";
+import {
+  templates,
+  generateProblem as generateCurrent,
+  gradeAnswer,
+} from "../src/math/engine";
+// Retain the original confidence-interval oracle at its stored version.
+const generateProblem = (id: string, seed: string) =>
+  generateCurrent(id, seed, 1);
 import { generatedProblemSchema } from "../src/math/contracts";
 import { assessmentGapTemplates } from "../src/math/assessment-gap-practice";
 import { assessmentGapLessons } from "../src/content/assessment-gap-lessons";
@@ -14,6 +21,7 @@ import {
 } from "../src/learning/assessment-profile";
 import { selectionDistribution } from "../src/learning/selection-policy";
 import {
+  createPracticePolicy,
   DEFAULT_PRACTICE_POLICY,
   practiceParameters,
 } from "../src/learning/practice-policy";
@@ -91,6 +99,9 @@ test("general learning blends editorial importance and assessment emphasis witho
   assert.equal(weights["linear-equations"], 6);
   assert.equal(weights["geometry-constructions"], 1.5);
   assert.equal(weights["complex-numbers"], 1.5);
+  // 2026-12-07.1: emphasis moved toward released-question shares.
+  assert.equal(weights["exponential-logarithmic"], 5);
+  assert.equal(weights["rational-algebra"], 2.5);
   assert.equal(objectiveExposureWeights(0)["geometry-constructions"], 2);
   assert.equal(objectiveExposureWeights(1)["geometry-constructions"], 1);
   assert.throws(() => objectiveExposureWeights(-1));
@@ -148,4 +159,27 @@ test("SAT blueprint shares survive generator duplication and remain an opt-in le
     config.policy,
   );
   assert.ok(mass(adapted, "algebra") > mass(distribution, "algebra"));
+});
+
+test("SAT configuration respects a custom base and a limited client pool without mutating either", () => {
+  const parameters = practiceParameters();
+  parameters.version = "custom-sat-test";
+  parameters.target.levelOffset = -0.73;
+  parameters.weights.families["rectangle-border-length"] = 2;
+  const base = createPracticePolicy(parameters);
+  const before = practiceParameters(base);
+  const available = templates.filter((t) =>
+    ["rectangle-border-length", "count-objects"].includes(t.id),
+  );
+  const config = satPracticeConfiguration(available, base);
+  assert.deepEqual(
+    config.templates.map((t) => t.id),
+    ["rectangle-border-length"],
+  );
+  assert.equal(config.policy.target.levelOffset, -0.73);
+  assert.equal(config.policy.weights.families["rectangle-border-length"], 2);
+  assert.equal(config.policy.placement.scriptedOpeners, false);
+  assert.deepEqual(practiceParameters(base), before);
+  assert.equal(available.length, 2);
+  assert.equal(satPracticeConfiguration([], base).templates.length, 0);
 });

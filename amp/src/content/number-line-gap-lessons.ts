@@ -151,14 +151,10 @@ export const numberLineGapFacetMappings: FacetMapping[] = [
     templateId: "number-line-between-hundreds",
     facetId: "round-whole-numbers.core",
     extent: "partial",
-    rationale:
-      "Single choice of the whole number a point names on a number line of 10 steps of 10 between two neighboring hundreds, from 100 to 1,000 or from 1,100 to 9,900. Does not assess estimating a point that is between ticks, rounding the number, or number lines with other step sizes.",
   },
   {
     templateId: "number-line-jump-story",
     facetId: "number-line-arithmetic.core",
     extent: "partial",
-    rationale:
-      "Single choice of the story for a number line with a start and one left and one right jump of 4 to 30 units. Does not assess finding where the jumps end, choosing the diagram for a story, or jumps by amounts that are not whole numbers.",
   },
 ];

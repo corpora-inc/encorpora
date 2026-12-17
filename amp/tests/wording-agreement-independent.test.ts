@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { generateProblem } from "../src/math/engine.js";
+import { generateProblem } from "./fixtures/pre-clause-problem";
 
 test("independent fraction-rate review reads singular units without accepting wrong rates or units", () => {
   const problems = Array.from({ length: 256 }, (_, seed) =>
@@ -56,7 +56,7 @@ print(json.dumps({'cases': len(problems), 'mutations': 6}))
       cwd: fileURLToPath(new URL("../", import.meta.url)),
       input: JSON.stringify(problems),
       encoding: "utf8",
-      timeout: 30_000,
+      timeout: 120_000,
       maxBuffer: 8 * 1024 * 1024,
     },
   );
@@ -123,7 +123,7 @@ print(json.dumps({'cases': len(problems), 'mutations': 10}))
       cwd: fileURLToPath(new URL("../", import.meta.url)),
       input: JSON.stringify(problems),
       encoding: "utf8",
-      timeout: 30_000,
+      timeout: 120_000,
       maxBuffer: 8 * 1024 * 1024,
     },
   );

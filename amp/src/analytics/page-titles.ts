@@ -62,7 +62,7 @@ export const publicAppPageTitles: Readonly<Record<string, string>> = {
   "/purchase/arkansas-efa": "Pay with Arkansas EFA | AMP",
   "/purchase/arizona-esa": "Pay with Arizona ESA | AMP",
   "/purchase/new-hampshire-efa": "Pay with New Hampshire EFA | AMP",
-  "/try/plans": "Choose Your Plan | AMP",
+  "/try-it": "Try AMP Free | AMP",
   "/start/plan": "Choose Your Plan | AMP",
   "/start/purchase": "Complete Your Purchase | AMP",
   "/invoice/arkansas-efa": "Request an Arkansas EFA Invoice | AMP",
@@ -71,19 +71,39 @@ export const publicAppPageTitles: Readonly<Record<string, string>> = {
   "/schools": "AMP for Schools: a complete math curriculum",
   "/schools/scope-and-sequence": "Scope and Sequence | AMP for Schools",
   "/schools/trust": "Student Data | AMP for Schools",
+  "/schools/study": "Join the AMP Study | AMP for Schools",
+  "/research": "The Research Behind AMP: ESSA Tier 4 Logic Model | AMP",
+  "/research/pilot": "Join the AMP Pilot Study | AMP",
 };
+
+/** Public pages that title themselves: the comparisons (`/versus` and
+ * `/versus/<slug>`), whose titles come from their own content, loaded with
+ * their screens and never with the app's entry. Their screens write the
+ * document title and hand the same title to GA (features/versus). The slug
+ * is a file's name: lower-case letters, digits and hyphens, nothing else. */
+export const selfTitledPath = /^\/versus(?:\/[a-z0-9-]+)?$/;
 
 /** The signed-in home at `/`: a private screen, so GA never receives it. */
 const appHomeTitle = "AMP · Adaptive Math Pathways";
 
 const appScreenTitles: Readonly<Record<string, string>> = {
-  "/try": "Start Adaptive Practice | AMP",
-  "/try/practice": "Adaptive Practice | AMP",
-  "/try/map": "Your Math Map | AMP",
   "/reset-password": "Reset Your Password | AMP",
   "/sign-in/forgot": "Reset Your Password | AMP",
   "/sign-in/check-email": "Check Your Email | AMP",
   "/sign-in/two-factor": "Two-Step Verification | AMP",
+  // "What brings you to AMP?", then each step by its own question.
+  "/start": "What Brings You to AMP? | AMP",
+  "/start/myself": "What Year Were You Born? | AMP",
+  "/start/parent": "Add Your Kids | AMP",
+  "/start/parent/name": "Your Name | AMP",
+  "/start/parent/ready": "Who’s Practicing First? | AMP",
+  "/start/tutor": "Your Students | AMP",
+  "/start/tutor/name": "Your Name | AMP",
+  "/start/tutor/join": "How They Join | AMP",
+  "/start/tutor/ready": "Start | AMP",
+  "/start/teacher": "Set Up Your Class | AMP",
+  "/start/school": "AMP for Your School | AMP",
+  "/start/keep": "Who Answered These? | AMP",
   "/start/name": "Set Up Your Learner | AMP",
   "/start/birth-year": "Choose Your Learner’s Birth Year | AMP",
   "/start/consent": "Parent Consent | AMP",
@@ -91,7 +111,34 @@ const appScreenTitles: Readonly<Record<string, string>> = {
   "/account/ready": "Your Account Is Ready | AMP",
   "/access": "Your Access | AMP",
   "/p": "Progress from School | AMP",
+  "/design": "Components | AMP",
 };
+
+/** A family's own screens (`/family/<family>/…`), named as its tabs and its
+ * screens are, from the path alone (never a family's or a child's name). */
+const familyScreens: Readonly<Record<string, string>> = {
+  "": "Today",
+  map: "Map",
+  workbooks: "Workbooks",
+  time: "Time",
+  reports: "Report Cards",
+  people: "People",
+  settings: "Settings",
+  cards: "Sign-In Cards",
+  group: "Tutoring Group",
+};
+export function familyScreenTitle(path: string): string | undefined {
+  const found =
+    /^\/family\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:\/(.*))?$/i.exec(
+      path,
+    );
+  if (!found) return;
+  const leaf = found[1] ?? "";
+  // A child's page and its records: whose they are is the screen's to say.
+  if (/^kids\/[^/]+$/.test(leaf)) return "Your Child";
+  if (/^kids\/[^/]+\/inventory$/.test(leaf)) return "Inventory";
+  return familyScreens[leaf.split("/")[0]!];
+}
 
 /** A path with optional query and fragment, as a normalized path and its query. */
 export function splitLocation(location: string): {
@@ -148,24 +195,35 @@ export function appPageTitle(
   home: HomeScreen = "pitch",
 ): string | undefined {
   const { path: clean } = splitLocation(location);
-  // The public catalog owns its richer skill-specific metadata.
-  if (clean === "/pathways" || clean.startsWith("/pathways/")) return;
+  // The public catalog owns its richer skill-specific metadata, on a
+  // family's child's map as on /pathways: the same screen, one owner.
+  if (
+    clean === "/pathways" ||
+    clean.startsWith("/pathways/") ||
+    /^\/family\/[^/]+\/kids\/[^/]+\/pathways$/.test(clean)
+  )
+    return;
+  // So do the comparisons.
+  if (selfTitledPath.test(clean)) return;
   if (clean === "/" && home === "app") return appHomeTitle;
   const title = publicAppPageTitle(location, home);
   if (title) return title;
   if (Object.hasOwn(appScreenTitles, clean)) return appScreenTitles[clean];
+  const family = familyScreenTitle(clean);
+  if (family) return `${family} | AMP`;
   const category = [
     [/^\/sign-in(?:\/|$)/, "Sign In"],
-    [/^\/family(?:\/|$)/, "Your Learners"],
+    [/^\/family(?:\/|$)/, "Your Family"],
     [/^\/account(?:\/|$)/, "Your Account"],
     [/^\/practice(?:\/|$)/, "Math Practice"],
     [/^\/(?:lesson|lessons)(?:\/|$)/, "Math Lessons"],
     [/^\/(?:book|books)(?:\/|$)/, "Math Worksheets"],
     [/^\/start(?:\/|$)/, "Learner Setup"],
     [/^\/purchase(?:\/|$)/, "Purchase"],
+    [/^\/continue(?:\/|$)/, "Continue with AMP"],
     [/^\/invoice(?:\/|$)/, "Your Invoice"],
     [/^\/consent(?:\/|$)/, "Parent Consent"],
-    [/^\/(?:join|c)(?:\/|$)/, "Join Your Class"],
+    [/^\/(?:join|c)(?:\/|$)/, "Join"],
     [/^\/school(?:\/|$)/, "AMP for Schools"],
   ] as const;
   return `${category.find(([pattern]) => pattern.test(clean))?.[1] ?? "Adaptive Math Pathways"} | AMP`;

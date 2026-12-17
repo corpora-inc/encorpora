@@ -2,10 +2,13 @@ import type { TemplateMetadata } from "./contracts";
 import { defineAxis } from "./variation/axes";
 import { chainFamily, choiceSurface, dispatch, pick } from "./chain-kit";
 import { draw } from "./elementary-gap-kit";
+import { clauseAxis, judgeSurface } from "./fraction-clause-variants";
+import { drawQuarterInterval } from "./benchmark-quarter-interval";
 
 export const benchmarkEstimateTemplate: TemplateMetadata = {
   id: "benchmark-fraction-estimate",
-  version: 1,
+  version: 3,
+  reprintsFrom: 1,
   requiredResponseCapability: "single-choice-v1",
   title: "Estimate with 0, one half and 1",
   skillId: "fraction-addition",
@@ -59,9 +62,20 @@ const benchName = (b2: number) =>
 
 const axes = {
   ask: defineAxis("ask", ["sum", "difference", "left"] as const),
+  task: clauseAxis("benchmark-fraction-estimate"),
+  /** Quarter-benchmark interval for the amount left. Silent before version 3. */
+  span: defineAxis("span", ["legacy", "left-interval"] as const, {
+    silentLegacy: true,
+    since: 3,
+    weights: [4, 1],
+  }),
 };
 interface Model {
   ask: "sum" | "difference" | "left";
+  /** Clause variant. The estimate path leaves this unset. */
+  judge?: boolean;
+  /** Quarter-benchmark interval for the amount left. */
+  interval?: ReturnType<typeof drawQuarterInterval>;
   x: Frac;
   y: Frac;
   /** The estimate in halves. */
@@ -71,8 +85,19 @@ interface Model {
 }
 function model(
   r: (lo: number, hi: number) => number,
-  a: { ask: Model["ask"] },
+  a: { ask: Model["ask"]; task: string; span: string },
 ): Model {
+  if (a.task === "judge")
+    return { ask: "sum", x: pool[0]!, y: pool[1]!, est: 0, wording: 0, judge: true };
+  if (a.span === "left-interval")
+    return {
+      ask: "left",
+      x: pool[0]!,
+      y: pool[1]!,
+      est: 0,
+      wording: 0,
+      interval: drawQuarterInterval(r),
+    };
   const x = pick(r, pool);
   const y = pick(r, pool);
   if (x.n === y.n && x.d === y.d) throw new Error("Need three retries");
@@ -147,12 +172,20 @@ const nearWhy = (f: Frac) =>
       ? `${tex(f)} is close to $\\frac{1}{2}$, because ${f.n} is about half of ${f.d}.`
       : `${tex(f)} is close to 1, because ${f.n} is almost all of ${f.d}.`;
 
-export const benchmarkEstimate = chainFamily({
+const benchmarkEstimateFamily = chainFamily({
   template: benchmarkEstimateTemplate,
   axes,
   model,
-  variant: (m) => m.ask,
+  variant: (m) => (m.judge ? "judge" : m.interval ? "left-interval" : m.ask),
   render: (m, _a, r) => {
+    if (m.judge) return judgeSurface(r);
+    if (m.interval)
+      return choiceSurface(r, {
+        prompt: m.interval.prompt,
+        options: m.interval.options,
+        hint: m.interval.hint,
+        explanation: m.interval.explanation,
+      });
     const { x, y, est } = m;
     const prompt = wordings[m.ask][m.wording]!(x, y);
     // Options: the estimate and three other multiples of one half.
@@ -200,6 +233,8 @@ export const benchmarkEstimate = chainFamily({
     });
   },
 });
+
+export const benchmarkEstimate = benchmarkEstimateFamily;
 
 export const benchmarkEstimateTemplates = [benchmarkEstimateTemplate] as const;
 export const benchmarkEstimateGenerate = dispatch(benchmarkEstimateTemplates, {

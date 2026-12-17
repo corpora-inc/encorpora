@@ -1,0 +1,257 @@
+/* A family's Today as its dashboard (Today.tsx, Dashboard.tsx): one column,
+   the children. What needs a parent today sits above them; the family's
+   week and past sessions follow. No cards: blocks part by a hairline. */
+.layout {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  .layout {
+    gap: var(--space-5);
+  }
+}
+.kids {
+  display: grid;
+  min-width: 0;
+}
+/* The session bar (FamilyLive) is one of the column's parts: the column's
+   gap parts it from what follows, not a margin of its own. */
+.layout > [data-family-live] {
+  margin-bottom: 0;
+}
+.kidsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  margin-bottom: var(--space-3);
+}
+.kidsTitle {
+  margin: 0;
+}
+
+.list,
+.heroKids {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The list decides by its own width whether a child's row is one line or
+   two (LearnerRow.module.css `learner-rows`). */
+.list {
+  container: learner-rows / inline-size;
+}
+/* Every block starts the same distance under its hairline, the first too:
+   a row's button never sits on the line. */
+.block {
+  display: grid;
+  min-width: 0;
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-5);
+  border-top: 1px solid var(--color-border-strong);
+}
+
+/* A child's week on their row. */
+.facts {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.figures {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 359px) {
+  .facts {
+    gap: var(--space-2);
+  }
+}
+.figures strong {
+  color: var(--color-on-surface);
+  font-weight: 600;
+}
+
+/* Access and its link, one quiet line under the row. */
+.access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  min-height: 32px;
+  margin: calc(-1 * var(--space-1)) 0 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-table-small);
+}
+.access > a {
+  margin-block: calc(-1 * var(--space-2));
+}
+
+.child {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  padding-top: var(--space-2);
+}
+.notYet {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-table);
+}
+/* A skill in the sheet of a child's last problems: the row is the link. */
+.sheetSkill {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  padding-block: var(--space-2);
+  color: inherit;
+  font-size: var(--text-table);
+  line-height: 1.35;
+  text-decoration: none;
+}
+.sheetSkill:hover {
+  color: var(--color-primary);
+}
+.sheetSkill:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+/* An area's skills not asked yet: a quiet link to the sheet. */
+.notAsked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  margin-inline-end: calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--text-table);
+  font-variant-numeric: var(--numeric);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.notAsked:hover {
+  background: var(--color-surface-hover);
+}
+.notAsked:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.notAsked svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+/* What else is a child's, the last line of their block: the same quiet
+   links, in a row that wraps whole, on the column's edge. */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: var(--space-1) 0 0 calc(-1 * var(--space-2));
+}
+.more {
+  margin: 0;
+  text-decoration: none;
+}
+/* For all the children at once, the list's last block: its buttons start a
+   step under the hairline, as a row's does. */
+.all {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-strong);
+}
+.allAsked {
+  color: var(--color-muted-text);
+  font-size: var(--text-table-small);
+  white-space: nowrap;
+}
+
+.failed {
+  margin: 0 0 var(--space-3);
+  color: var(--color-muted-text);
+  font-size: var(--text-table);
+}
+
+/* The sheet of skills not asked yet. */
+.sheet {
+  display: grid;
+  gap: var(--space-3);
+}
+.skills {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skillRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 56px;
+  border-top: 1px solid var(--color-border);
+}
+.sheetNote {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-table-small);
+}
+
+/* Day 0: one centred column (ia.md rule 7). */
+.hero {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--width-form);
+  margin: var(--space-5) auto 0;
+  text-align: center;
+}
+.hero h2 {
+  margin: 0;
+}
+.heroScale {
+  display: block;
+  width: 100%;
+  height: 44px;
+}
+.heroLead {
+  margin: 0;
+  color: var(--color-muted-text);
+}
+.hero .heroKids {
+  width: 100%;
+  margin-top: var(--space-2);
+  text-align: start;
+}
+/* A row's button fills the row's first 44 px line, so a row under a
+   hairline starts a step below it, as `.block` does on the list: the button
+   never sits on the line. */
+.heroKids > li + li {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+/* A child's own access line under their row: room below it, so its link's
+   target never reaches the next row. */
+.heroKids > li:has(> p) {
+  padding-bottom: var(--space-3);
+}
+/* Practice on another device, one quiet button under the children. */
+.heroMore {
+  justify-self: start;
+  margin-inline-start: calc(-1 * var(--space-3));
+}

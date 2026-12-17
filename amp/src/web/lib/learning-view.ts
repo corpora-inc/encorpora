@@ -1,22 +1,50 @@
-import { useEffect } from "react";
-import { useQuery, queryOptions } from "@tanstack/react-query";
-import { useLocation, useSearch } from "@tanstack/react-router";
-import { meOptions, sessionOptions } from "./query";
-import { useLearnerStore } from "../learner-store";
-import { adultLearner, practicingAsAdult } from "./adult-learner";
-import { request } from "./api";
-import { trialSessionOptions, progressOptions } from "../features/trial/api";
-import { trialEvidenceOptions } from "../features/pathways/queries";
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import { meOptions, queryClient, sessionOptions } from "./query";
+import { qk } from "./keys";
+import { forSession, useSessionQuery } from "./session";
+import { currentLearner, useCurrentLearner } from "../learner-store";
 import {
-  catalogSchema,
-  progressSchema,
-  frontierSchema,
-} from "../features/pathways/model";
+  learningIdentity,
+  practicePath,
+  type AddressedIdentity,
+} from "../features/spaces/identity";
+import {
+  useAddressedIdentity,
+  useAddressedRecordsReadable,
+} from "../features/spaces/useAddressed";
+import {
+  adultLearner,
+  practiceProfile,
+  practicingAsAdult,
+  profileLearner,
+} from "./adult-learner";
+import { request } from "./api";
+import { AppError } from "./AppError";
+import { catalogSchema, progressSchema } from "../features/pathways/model";
 import type { AuthSession } from "../auth";
+import { studentSkillResponse } from "../../schools/skill-contracts";
+import {
+  secondParentChild,
+  secondParentChildren,
+} from "../features/second-parent/api";
+import { logAhead } from "./ahead";
+import { learnerFrontierOptions } from "./frontier-query";
 
+export { learnerFrontierOptions };
+
+/** The curriculum as the map reads it: skills and problem types, without
+ * the lessons' text (1.17 MB compressed in the full `/catalog`). An API from
+ * before `/catalog/map` existed answers 404; the full catalog still serves. */
 export const skillCatalogOptions = queryOptions({
-  queryKey: ["pathways-catalog"],
-  queryFn: ({ signal }) => request("/catalog", catalogSchema, { signal }),
+  queryKey: qk.pathwaysCatalog(),
+  queryFn: ({ signal }) =>
+    request("/catalog/map", catalogSchema, { signal }).catch(
+      (error: unknown) => {
+        if (error instanceof AppError && error.status === 404)
+          return request("/catalog", catalogSchema, { signal });
+        throw error;
+      },
+    ),
   staleTime: 60_000,
 });
 export const learnerEvidenceOptions = (
@@ -24,7 +52,7 @@ export const learnerEvidenceOptions = (
   learnerId: string,
 ) =>
   queryOptions({
-    queryKey: ["account", session.accountId, "pathways", learnerId],
+    queryKey: qk.account(session.accountId, "pathways", learnerId),
     queryFn: ({ signal }) =>
       request(
         `/learners/${encodeURIComponent(learnerId)}/progress`,
@@ -32,161 +60,285 @@ export const learnerEvidenceOptions = (
         { token: session.token, signal },
       ),
   });
-export const learnerFrontierOptions = (
+/** A learner on one skill (the skill layer over Pathways): the engine's
+ * counts and their latest answers on it, as a teacher reads a student's. */
+export const learnerSkillOptions = (
   session: AuthSession,
   learnerId: string,
+  skillId: string,
 ) =>
   queryOptions({
-    queryKey: ["account", session.accountId, "pathways-frontier", learnerId],
+    queryKey: qk.account(
+      session.accountId,
+      "pathways",
+      learnerId,
+      "skill",
+      skillId,
+    ),
     queryFn: ({ signal }) =>
       request(
-        `/learners/${encodeURIComponent(learnerId)}/frontier`,
-        frontierSchema,
+        `/learners/${encodeURIComponent(learnerId)}/skills/${encodeURIComponent(skillId)}`,
+        studentSkillResponse,
         { token: session.token, signal },
       ),
   });
 
-/** One explicit learning context for navigation and inventory. Account identity
- * never silently replaces the anonymous assessment currently on screen.
+type SignedIn = Extract<
+  Awaited<ReturnType<NonNullable<ReturnType<typeof meOptions>["queryFn"]>>>,
+  { signedIn: true }
+>;
+
+/** Whose record a learning screen shows, from the account and the learner this
+ * device chose: the adult's own (or one of their profiles), the chosen child
+ * (theirs or a second parent's family's), else the first child. Pure, so a
+ * route can load that record before its screen renders. */
+export function chooseLearner(
+  account: SignedIn | null,
+  selectedId: string | null,
+  /** The learner or profile the screen's address names: when present it is
+   * the only answer, and one this account doesn't read is nobody (no
+   * fallback to the device's choice or the first child). */
+  addressed: AddressedIdentity | null = null,
+) {
+  if (addressed) {
+    const learners = account?.learners ?? [];
+    const shared = secondParentChildren(account);
+    const solo =
+      !learners.length && !shared.length ? adultLearner(account) : null;
+    const id = addressed.id;
+    const profile =
+      addressed.kind === "profile" ? practiceProfile(account, id) : null;
+    const own = profile
+      ? profileLearner(account, id)
+      : addressed.kind === "learner" && practicingAsAdult(account, id)
+        ? adultLearner(account)
+        : null;
+    const learner =
+      own ??
+      (addressed.kind === "learner"
+        ? (learners.find((l) => l.id === id) ?? shared.find((l) => l.id === id))
+        : undefined);
+    return {
+      learners,
+      shared,
+      profile,
+      solo,
+      own,
+      learner,
+      unavailable: !learner,
+    };
+  }
+  const learners = account?.learners ?? [];
+  const shared = secondParentChildren(account);
+  const profile = practiceProfile(account, selectedId);
+  const solo =
+    !learners.length && !shared.length ? adultLearner(account) : null;
+  const own = practicingAsAdult(account, selectedId)
+    ? adultLearner(account)
+    : profile
+      ? profileLearner(account, selectedId)
+      : solo;
+  const learner =
+    own ??
+    learners.find((l) => l.id === selectedId) ??
+    shared.find((l) => l.id === selectedId) ??
+    learners[0];
+  return { learners, shared, profile, solo, own, learner, unavailable: false };
+}
+
+/** A preload's failure is logged and left for the screen, which asks again
+ * and shows it in place. */
+const quiet = <T>(promise: Promise<T>, what: string) =>
+  promise.catch((error: unknown) => {
+    logAhead(`${what} did not preload`, error, "error");
+    return undefined;
+  });
+
+/** A learning screen's data (who, the curriculum, and the chosen learner's
+ * record and level), loaded before it renders so it paints once, whole
+ * (docs/design/ia.md, "Smoothness"). A failure is left for the screen to
+ * show in place. */
+/** The Overview's level only, before it paints: its layout (a learner's
+ * first day, or their record) depends on it. Its areas hold their rows while
+ * the catalog loads, so the catalog is not needed first. */
+export async function preloadOverviewLevel(location?: {
+  pathname: string;
+  search: Record<string, unknown>;
+}) {
+  const session = await quiet(
+    queryClient.ensureQueryData(sessionOptions),
+    "The session",
+  );
+  if (!session) return;
+  const me = await quiet(
+    queryClient.ensureQueryData(meOptions(session)),
+    "The account",
+  );
+  const account =
+    me?.signedIn && me.account.id === session.accountId ? me : null;
+  // The address being loaded names its learner; a load never changes this
+  // device's choice.
+  const { learner } = chooseLearner(
+    account as SignedIn | null,
+    currentLearner(),
+    location
+      ? learningIdentity(
+          location.pathname,
+          location.search,
+          account?.adultPractice?.learner?.id,
+        )
+      : null,
+  );
+  if (learner)
+    await queryClient
+      .ensureQueryData(learnerFrontierOptions(session, learner.id))
+      .catch((error: unknown) =>
+        logAhead("The level did not preload", error, "error"),
+      );
+}
+
+export async function preloadLearningView(location?: {
+  pathname: string;
+  search: Record<string, unknown>;
+}) {
+  const catalog = quiet(
+    queryClient.ensureQueryData(skillCatalogOptions),
+    "The curriculum",
+  );
+  const session = await quiet(
+    queryClient.ensureQueryData(sessionOptions),
+    "The session",
+  );
+  if (!session) return void (await catalog);
+  const me = await quiet(
+    queryClient.ensureQueryData(meOptions(session)),
+    "The account",
+  );
+  const account =
+    me?.signedIn && me.account.id === session.accountId ? me : null;
+  // The address being loaded names its learner; a load never changes this
+  // device's choice.
+  const { learner } = chooseLearner(
+    account as SignedIn | null,
+    currentLearner(),
+    location
+      ? learningIdentity(
+          location.pathname,
+          location.search,
+          account?.adultPractice?.learner?.id,
+        )
+      : null,
+  );
+  await Promise.all([
+    catalog,
+    learner &&
+      quiet(
+        queryClient.ensureQueryData(
+          learnerEvidenceOptions(session, learner.id),
+        ),
+        "The record",
+      ),
+    learner &&
+      quiet(
+        queryClient.ensureQueryData(
+          learnerFrontierOptions(session, learner.id),
+        ),
+        "The level",
+      ),
+  ]);
+}
+
+/** One explicit learning context for navigation and inventory: the chosen
+ * learner of the signed-in account, or the adult's own.
  * `records: false` (the drawer) asks only who and where, never the learner's
  * evidence, so opening it fetches nothing the screen behind it hasn't. */
 export function useLearningView({
   records = true,
 }: { records?: boolean } = {}) {
-  const location = useLocation();
-  const search = useSearch({ strict: false });
-  const session = useQuery(sessionOptions);
-  const me = useQuery({
-    ...meOptions(session.data ?? { accountId: "", token: "" }),
-    enabled: !!session.data,
-  });
+  const session = useSessionQuery();
+  const me = useQuery(forSession(session.data ?? null, meOptions));
   const account =
     me.data?.signedIn && me.data.account.id === session.data?.accountId
       ? me.data
       : null;
-  const learners = account?.learners ?? [];
-  const selectedId = useLearnerStore((s) => s.learnerId);
-  // The adult's own learner, when it's the one chosen: their own practice.
-  const own = practicingAsAdult(account, selectedId)
-    ? adultLearner(account)
-    : null;
-  const learner =
-    own ??
-    learners.find((l) => l.id === selectedId) ??
-    (learners.length === 1 ? learners[0] : undefined);
-  useEffect(() => {
-    if (own) return;
-    if (learners.length === 1 && selectedId !== learners[0]?.id)
-      useLearnerStore.getState().select(learners[0]!.id);
-  }, [account, selectedId]);
-  const explicitTrial =
-    location.pathname.startsWith("/try") || search.context === "trial";
-  const trial = useQuery(trialSessionOptions);
+  const selectedId = useCurrentLearner();
+  // The displayed screen's address names whose it is; otherwise the adult's
+  // own (or a profile of theirs), the chosen child, a second parent's
+  // family's child (read-only), else the first child, as practice
+  // (LegacyApp) takes it, so every screen and the drawer agree.
+  const addressed = useAddressedIdentity();
+  // A family's child's records only where that family shows them (CP-5 #6).
+  const readable = useAddressedRecordsReadable();
+  const { learners, shared, profile, own, learner, unavailable } =
+    chooseLearner(account, selectedId, addressed);
+  const viewOnly = !own && !!secondParentChild(account, learner?.id);
   const loadingIdentity = session.isPending || (!!session.data && me.isPending);
-  const trialMode =
-    explicitTrial ||
-    (!loadingIdentity &&
-      !session.error &&
-      !me.error &&
-      !learners.length &&
-      !own &&
-      !!trial.data);
-  const activeLearner = trialMode ? undefined : learner;
-  const trialSession = trial.data ?? { token: "", learnerId: "" };
-  const trialProgress = useQuery({
-    ...progressOptions(trialSession),
-    enabled: trialMode && !!trial.data,
-  });
-  const trialEvidence = useQuery({
-    ...trialEvidenceOptions(trialSession),
-    enabled: records && trialMode && !!trial.data,
-    refetchInterval: false,
-  });
-  const accountEvidence = useQuery({
-    ...learnerEvidenceOptions(
-      session.data ?? { accountId: "", token: "" },
-      activeLearner?.id ?? "",
+  // Without records (the drawer), these observe nothing, on the signed-out
+  // key that never asks: a disabled observer of the learner's level would
+  // still be its last, and unmounting it (the drawer closing on its way to
+  // the Overview) cancels the level refresh the Overview is waiting for.
+  const asked = records ? (session.data ?? null) : null;
+  const evidence = useQuery({
+    ...forSession(asked, (signedIn) =>
+      learnerEvidenceOptions(signedIn, learner?.id ?? ""),
     ),
-    enabled: records && !!session.data && !!activeLearner,
+    enabled: !!learner && readable,
   });
-  const accountFrontier = useQuery({
-    ...learnerFrontierOptions(
-      session.data ?? { accountId: "", token: "" },
-      activeLearner?.id ?? "",
+  const frontier = useQuery({
+    ...forSession(asked, (signedIn) =>
+      learnerFrontierOptions(signedIn, learner?.id ?? ""),
     ),
-    enabled: records && !!session.data && !!activeLearner,
+    enabled: !!learner && readable,
   });
-  const evidence = trialMode ? trialEvidence : accountEvidence;
-  const frontier = trialMode
-    ? trialProgress.data?.frontier.current
-    : accountFrontier.data;
-  const active = trialMode ? !!trial.data : !!activeLearner;
-  const canPractice = trialMode
-    ? !!trialProgress.data && trialProgress.data.remaining > 0
-    : !!activeLearner &&
-      !!account?.family.learners.find((l) => l.id === activeLearner.id)
-        ?.canPractice &&
-      // An adult learns on their own terms; a child on the family's consent.
-      (!!own ||
-        ["active", "development"].includes(
-          account?.family.consent.status ?? "",
-        ));
+  const active = !!learner;
+  const canPractice =
+    !!learner &&
+    !viewOnly &&
+    !!account?.family.learners.find((l) => l.id === learner.id)?.canPractice;
   const identityError = session.error || (session.data && me.error);
   const loading =
-    (!explicitTrial && loadingIdentity) ||
-    ((explicitTrial || !learners.length) && trial.isPending) ||
-    (active &&
-      ((records && evidence.isPending) ||
-        (trialMode
-          ? trialProgress.isPending
-          : records && accountFrontier.isPending)));
+    loadingIdentity ||
+    (active && records && (evidence.isPending || frontier.isPending));
   const error =
-    (!explicitTrial && identityError) ||
-    ((explicitTrial || !learners.length) && trial.error) ||
-    (active &&
-      ((records && evidence.error) ||
-        (trialMode ? trialProgress.error : records && accountFrontier.error)));
+    identityError || (active && records && (evidence.error || frontier.error));
   return {
     session,
     identityLoading: loadingIdentity,
     identityError,
     account,
-    learners,
-    learner: activeLearner,
-    /** The chosen learner is the adult's own: their own practice. */
-    ownPractice: !trialMode && !!own,
-    trial,
-    trialMode,
-    trialProgress: trialMode ? trialProgress.data : undefined,
-    /** The assessment's budget is on its way: the lookup or its progress. */
-    trialProgressLoading:
-      trialMode &&
-      (trial.isPending || (!!trial.data && trialProgress.isPending)),
+    /** The learners to choose between: the family's, then those of a family
+     * this account is the second parent of. */
+    learners: [...learners, ...shared],
+    learner,
+    /** The chosen child is a second parent's family's: their progress is
+     * read here, and practice is the family's class. */
+    viewOnly,
+    /** The chosen learner is the adult's own: their own practice, or one of
+     * their practice profiles. */
+    ownPractice: !!own,
+    /** The adult is practicing as this profile of theirs. */
+    profile,
     active,
     canPractice,
     evidence: active ? evidence.data : undefined,
-    frontier: active ? frontier : undefined,
+    frontier: active ? frontier.data : undefined,
     loading,
     error,
-    contextSearch: trialMode ? { context: "trial" as const } : {},
-    practiceHref: trialMode
-      ? trialProgress.data?.remaining === 0
-        ? "/try/plans"
-        : trial.data
-          ? "/try/practice"
-          : "/try"
-      : activeLearner
-        ? canPractice
-          ? "/practice"
-          : "/start"
-        : "/try",
+    // A second parent's family's child practises from the family's class.
+    // Otherwise practice, or the pause in practice when the free problems
+    // are used; with no learner yet, the starter.
+    practiceHref:
+      learner && viewOnly
+        ? `/${secondParentChild(account, learner.id)!.classPath}`
+        : learner
+          ? practicePath(learner.id)
+          : "/start",
     retry: () => {
       void session.refetch();
       if (session.data) void me.refetch();
-      void trial.refetch();
       if (active) {
         void evidence.refetch();
-        void (trialMode ? trialProgress.refetch() : accountFrontier.refetch());
+        void frontier.refetch();
       }
     },
   };

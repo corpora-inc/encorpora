@@ -1,6 +1,8 @@
 import katex from "katex";
 import { useContext } from "react";
 import { segments } from "../content/math-segments";
+import { trailingDisplayMath } from "../content/prompt-structure";
+import { DisplayMath } from "../content/DisplayMath";
 import { linkProse } from "../glossary/scan";
 import type { TermId } from "../glossary/types";
 import { GlossaryBlockContext, GlossaryContext } from "./ui/glossary-context";
@@ -12,13 +14,26 @@ export { segments, toTex } from "../content/math-segments";
  * runs of numbers, single-letter variables and operators that contain an
  * operation (=, +, −, ×, ÷, /, ^, …) are converted to TeX. Prose is untouched,
  * and anything KaTeX cannot parse falls back to the original text. */
-export function MathText({ text }: { text: string }) {
-  const parts = segments(text);
+export function MathText({
+  text,
+  sourceText = text,
+  displayLead = false,
+  inline = false,
+}: {
+  text: string;
+  sourceText?: string;
+  /** The text introduces a displayed formula (set by MathText itself). */
+  displayLead?: boolean;
+  /** One run of text, never a displayed formula (a list row's problem). */
+  inline?: boolean;
+}) {
+  const parts = segments(text, displayLead);
   const glossary = useContext(GlossaryContext);
   const block = useContext(GlossaryBlockContext);
+  const display = inline ? null : trailingDisplayMath(text);
   // Inside a glossary block, prose links the block's first use of each term
   // to its card; formulas are never linked. Elsewhere, text is unchanged.
-  const index = glossary && block ? block.texts.indexOf(text) : -1;
+  const index = glossary && block ? block.texts.indexOf(sourceText) : -1;
   const linked = new Set<TermId>();
   // `run` is the segment as the server's linker read it; the first `cut`
   // characters (punctuation set with the formula before) are not shown.
@@ -41,6 +56,23 @@ export function MathText({ text }: { text: string }) {
       return <Term key={j} id={id} text={piece.text} />;
     });
   };
+  if (display)
+    return (
+      <>
+        {display.lead && (
+          <>
+            <MathText
+              text={display.lead}
+              sourceText={sourceText}
+              // In the whole sentence, a letter before the colon shares a
+              // formula run only with plain notation, never with $…$ TeX.
+              displayLead={!/^(?:\$|\\\()/.test(display.source)}
+            />{" "}
+          </>
+        )}
+        <DisplayMath tex={display.tex} source={display.source} />
+      </>
+    );
   return (
     <>
       {parts.map((segment, i) => {
@@ -94,13 +126,19 @@ const SHORT = 20;
 // operand.
 const BARE_SYMBOL = /(?:[<>=+\-]|\\(?:le|ge|neq|times|div|cdot))\s*$/;
 
+/** TeX that didn't render, logged once each: it shows as its source. */
+const unrendered = new Set<string>();
 function render(tex: string) {
   try {
     return katex.renderToString(tex, {
       throwOnError: true,
       output: "htmlAndMathml",
     });
-  } catch {
+  } catch (error) {
+    if (!unrendered.has(tex)) {
+      unrendered.add(tex);
+      console.warn("AMP: TeX shown as its source", error);
+    }
     return escape(tex);
   }
 }
@@ -129,13 +167,43 @@ const SPOKEN: Record<string, string> = {
   circ: "°",
   angle: "∠",
 };
+/** A fraction that is one number over another, inside TeX. */
+const FRACTION = /\\[td]?frac\{([^{}]*)\}\{([^{}]*)\}/g;
+/** A whole number, a decimal or a single letter, signed or not: a fraction's
+ * part that needs no brackets on one line. */
+const ATOM = /^[-−]?(?:\d+(?:\.\d+)?|[A-Za-z]|\\[A-Za-z]+)$/;
+/**
+ * TeX fractions as plain text that reads only one way: a mixed number keeps
+ * its space ("3 1/4", never "31/4"), and a part that is itself a fraction or
+ * an expression is bracketed, innermost first ("(−5/4)/(1/6)", never
+ * "−5/41/6").
+ */
+function plainFractions(tex: string): string {
+  let text = tex.replace(
+    /(\d)\s*\\[td]?frac\{(\d+)\}\{(\d+)\}/g,
+    "$1\u00a0$2/$3",
+  );
+  const part = (value: string) => {
+    const trimmed = value.trim();
+    return ATOM.test(trimmed) ? trimmed : `(${trimmed})`;
+  };
+  // Innermost first: each pass turns the fractions with no fraction inside.
+  for (let pass = 0; pass < 8 && FRACTION.test(text); pass++) {
+    FRACTION.lastIndex = 0;
+    text = text.replace(
+      FRACTION,
+      (_, top: string, bottom: string) => `${part(top)}/${part(bottom)}`,
+    );
+  }
+  return text;
+}
+
 /** Plain reading text for an accessible name: each `$…$` span becomes its
  * source without TeX markup ("Exact coefficient $a$" → "Exact coefficient a",
  * "$\frac{3}{4}\pi$" → "3/4π"). Text without TeX is returned unchanged. */
 export function spokenMath(text: string): string {
   return text.replace(/\$([^$]+)\$/g, (_, tex: string) =>
-    tex
-      .replace(/\\[td]?frac\{([^{}]*)\}\{([^{}]*)\}/g, "$1/$2")
+    plainFractions(tex)
       .replace(/\\sqrt\{([^{}]*)\}/g, "√$1")
       .replace(/\\(?:text|mathrm)\{([^{}]*)\}/g, "$1")
       .replace(/\\([A-Za-z]+)\s*/g, (m, name: string) => SPOKEN[name] ?? "")

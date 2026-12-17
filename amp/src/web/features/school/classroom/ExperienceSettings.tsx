@@ -1,3 +1,6 @@
+import { useSession } from "../../../lib/session";
+import { Reveal } from "../../../ui/Reveal";
+import { LockMark, SettingMeta } from "./SettingMeta";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
@@ -14,6 +17,7 @@ import {
 import { Button } from "../../../ui/Button";
 import { Chips } from "../../../ui/Chips";
 import { Segmented } from "../../../ui/Segmented";
+import { Switch } from "../../../ui/Switch";
 import { Toast } from "../../../ui/Toast";
 import type { AuthSession } from "../../../auth";
 import {
@@ -24,6 +28,7 @@ import {
   useTeacherShown,
   type ExperienceScope,
 } from "./api";
+import { orgOptions } from "../api";
 import styles from "./Experience.module.css";
 
 const presets: Record<ExperiencePreset, { title: string; detail: string }> = {
@@ -42,9 +47,24 @@ const presets: Record<ExperiencePreset, { title: string; detail: string }> = {
   },
 };
 
+/** A setting that only means something while another one is on: its row
+ * shows only then (and folds away, its value kept, when that one is off). */
+type DependsOn = { key: ExperienceKey; on: (value: string) => boolean };
+/** Boards exist only while Standings is on, for a class or the school. */
+const STANDINGS_ON: DependsOn = {
+  key: "standings",
+  on: (value) => value !== "off",
+};
+/** Whether a row that depends on another shows, from the value in effect
+ * here (a Standings locked Off from above hides its dependents too). */
+const shows = (dependsOn: DependsOn | undefined, experience: Experience) =>
+  !dependsOn ||
+  dependsOn.on(experience.settings[dependsOn.key].value as string);
+
 type Row<K extends ExperienceKey> = {
   key: K;
   title: string;
+  dependsOn?: DependsOn;
   options: { value: Experience["settings"][K]["value"]; label: string }[];
   describe: Record<Experience["settings"][K]["value"], string>;
 };
@@ -53,12 +73,13 @@ const levelsRow: Row<"levels"> = {
   title: "Show levels to students",
   options: [
     { value: "hidden", label: "Hidden" },
-    { value: "choice", label: "Choice" },
     { value: "shown", label: "Shown" },
   ],
+  // "Choice" was a student's own device toggle; it is gone, and a stored
+  // choice reads as shown (schools/student-me.ts `studentLevels`).
   describe: {
     hidden: "Students never see a grade level.",
-    choice: "Each student decides whether to see theirs.",
+    choice: "Every student sees their own working level.",
     shown: "Every student sees their own working level.",
   },
 };
@@ -73,14 +94,14 @@ const standingsRow: Row<"standings"> = {
   ],
   describe: {
     off: "No boards. Students see only their own work.",
-    class: "A top-10 board for the class, with names.",
-    school: "A top-10 board by grade across the school, with made-up names.",
-    district:
-      "A top-10 board by grade across the district, with made-up names.",
+    class: "Top 10 in the class.",
+    school: "Top 10 per grade across the school.",
+    district: "Top 10 per grade across the district.",
   },
 };
 const measureRow: Row<"measure"> = {
   key: "measure",
+  dependsOn: STANDINGS_ON,
   title: "What a board counts",
   options: [
     { value: "growth", label: "Growth" },
@@ -96,7 +117,7 @@ const measureRow: Row<"measure"> = {
 
 /** What each does, in one line: a teacher is choosing between the two. */
 const DEVICE_LINE =
-  "Shared signs a student out after 30 idle minutes, for a cart of devices. Personal keeps them signed in for 90 days, for a student’s own device.";
+  "Shared: signed out after 30 idle minutes. Personal: signed in for 90 days.";
 const deviceRow: Row<"deviceMode"> = {
   key: "deviceMode",
   title: "Devices",
@@ -106,35 +127,50 @@ const deviceRow: Row<"deviceMode"> = {
   ],
   describe: { shared: DEVICE_LINE, personal: DEVICE_LINE },
 };
-const rowOf: { [K in ExperienceKey]: Row<K> } = {
+/** The settings that are a choice between values, each a row. The look is
+ * not one: it is one switch, "Allow Colorful" (`AllowColorful`, below). */
+type ChoiceKey = Exclude<ExperienceKey, "look">;
+const rowOf: { [K in ChoiceKey]: Row<K> } = {
   levels: levelsRow,
   standings: standingsRow,
   measure: measureRow,
   deviceMode: deviceRow,
 };
 
-const whoSet = (setting: {
-  setBy: NamedScope | null;
-  lockedBy: NamedScope | null;
-}) =>
-  setting.lockedBy
-    ? `Locked by ${setting.lockedBy.name}`
-    : setting.setBy
-      ? `Set by ${setting.setBy.name}`
-      : "AMP’s starting point";
-
-function LockMark({ open = false }: { open?: boolean }) {
+/**
+ * Whether the students here may practice in Colorful: one switch, on unless
+ * an adult turns it off. On, each student has the Look choice in their own
+ * menu and starts where they chose, else by their age. Off, they are in Calm
+ * and their menu has no Look at all. Off at a place above shows here as off
+ * and says who set it; it can't be turned on below. One line whatever it's
+ * set to, so flipping it moves nothing.
+ */
+function AllowColorful({
+  experience,
+  onChange,
+}: {
+  experience: Experience;
+  onChange: (allowed: boolean) => void;
+}) {
+  const { lockedBy } = experience.settings.look;
+  const above = !!lockedBy && lockedBy.id !== experience.scope.id;
   return (
-    <svg viewBox="0 0 16 16" aria-hidden="true" className={styles.lockMark}>
-      <rect x="3" y="7" width="10" height="7" rx="1.6" />
-      <path
-        d={open ? "M5 7V4.8a3 3 0 0 1 5.6-1.4" : "M5 7V4.8a3 3 0 0 1 6 0V7"}
+    <section
+      className={`${styles.row} ${styles.switchRow}`}
+      data-setting="look"
+    >
+      <Switch
+        label="Allow Colorful"
+        checked={!lockedBy}
+        disabled={!experience.canEdit || above}
+        detail={above ? `Set by ${lockedBy.name}` : undefined}
+        onChange={onChange}
       />
-    </svg>
+    </section>
   );
 }
 
-function SettingRow<K extends ExperienceKey>({
+function SettingRow<K extends ChoiceKey>({
   row,
   experience,
   disabled,
@@ -165,11 +201,12 @@ function SettingRow<K extends ExperienceKey>({
       option.value === value,
   );
   const describe = row.describe as Record<string, string>;
+  const said = note ?? describe[value];
   return (
     <section className={styles.row} aria-labelledby={`setting-${row.key}`}>
       <div className={styles.rowText}>
         <h2 id={`setting-${row.key}`}>{row.title}</h2>
-        <p>{note ?? describe[value]}</p>
+        {said && <p>{said}</p>}
       </div>
       <div className={styles.rowControl}>
         <Segmented
@@ -183,19 +220,31 @@ function SettingRow<K extends ExperienceKey>({
             if (next !== value) onValue(next);
           }}
         />
-        <div className={styles.rowMeta}>
-          <span className={styles.who} data-locked={lockedAbove || undefined}>
-            {lockedAbove && <LockMark />}
-            {whoSet(setting)}
-          </span>
-          {!fixed && setting.own && experience.scope.kind === "class" && (
-            <Button variant="quiet" disabled={disabled} onClick={onFollow}>
-              {setting.inherited.from
-                ? `Follow ${setting.inherited.from.name}`
-                : "Use AMP’s starting point"}
-            </Button>
-          )}
-          {experience.canLock && !lockedAbove && (
+        <SettingMeta
+          scope={experience.scope.kind === "class" ? "class" : "org"}
+          own={setting.own}
+          setBy={setting.setBy?.name ?? null}
+          lockedAbove={lockedAbove ? (setting.lockedBy?.name ?? null) : null}
+          disabled={disabled}
+          reset={
+            !fixed && setting.own
+              ? {
+                  label: `Use ${
+                    options.find(
+                      (option) =>
+                        option.value === (setting.inherited.value as string),
+                    )?.label ?? "the default"
+                  }`,
+                  onClick: onFollow,
+                }
+              : undefined
+          }
+        />
+        {/* The lock on a line of its own, always there for whoever can
+            lock: beside "Use …" it would not fit the action column, and a
+            label that wraps or a row that grows moves the controls. */}
+        {experience.lockable.includes(row.key) && !lockedAbove && (
+          <div className={styles.lockRow}>
             <Button
               variant="quiet"
               className={styles.lock}
@@ -204,12 +253,14 @@ function SettingRow<K extends ExperienceKey>({
               onClick={() => onLock(!lockedHere)}
             >
               <LockMark open={!lockedHere} />
-              {lockedHere
-                ? "Locked for everyone below"
-                : "Lock for everyone below"}
+              {/* A class has only its students below it. */}
+              {lockedHere ? "Locked" : "Lock"} for{" "}
+              {experience.scope.kind === "class"
+                ? "students"
+                : "everyone below"}
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -218,15 +269,20 @@ function SettingRow<K extends ExperienceKey>({
 /** One screen at any scope: what students see, who decided, and what this person
  * can change. A choice shows at once and saves itself. */
 export function ExperienceSettings({
-  session,
   scope,
   experience,
 }: {
-  session: AuthSession | null;
   scope: ExperienceScope;
   experience: Experience;
 }) {
+  const session = useSession();
   const write = useExperienceWrite(session, scope);
+  const solo =
+    useQuery({
+      ...orgOptions(session ?? { accountId: "", token: "" }, scope.id),
+      enabled: !!session && scope.kind === "org",
+      refetchOnMount: false,
+    }).data?.solo === true;
   const leaveOff = useLeaveOff(session, scope.id);
   const teacherShown = useTeacherShown(session, scope.id);
   const [error, setError] = useState("");
@@ -251,6 +307,7 @@ export function ExperienceSettings({
     lockedKeys.find(
       (key) =>
         key !== "deviceMode" &&
+        key !== "look" &&
         settings[key].value !== experienceValues[preset][key],
     );
   const choose = (preset: ExperiencePreset) => {
@@ -264,30 +321,40 @@ export function ExperienceSettings({
     });
   };
   const levelsShown = settings.levels.value === "shown";
-  const row = (key: ExperienceKey) => (
-    <SettingRow
-      key={key}
-      row={rowOf[key] as Row<ExperienceKey>}
-      experience={experience}
-      disabled={false}
-      {...(key === "measure" &&
-      settings.measure.value === "level" &&
-      !levelsShown
-        ? { note: "Levels aren’t shown here, so boards count growth." }
-        : {})}
-      onValue={(value) => send({ values: { [key]: value } })}
-      onFollow={() => send({ values: { [key]: null } })}
-      onLock={(locked) =>
-        send({
-          locks: { [key]: locked },
-          // A lock holds this scope's own choice, whatever it's showing.
-          ...(locked && !settings[key].own
-            ? { values: { [key]: settings[key].value } }
-            : {}),
-        })
-      }
-    />
-  );
+  const row = (key: ChoiceKey) => {
+    const dependsOn = (rowOf[key] as Row<ChoiceKey>).dependsOn;
+    const setting = (
+      <SettingRow
+        key={key}
+        row={rowOf[key] as Row<ChoiceKey>}
+        experience={experience}
+        disabled={false}
+        {...(key === "measure" &&
+        settings.measure.value === "level" &&
+        !levelsShown
+          ? { note: "Levels aren’t shown here, so boards count growth." }
+          : {})}
+        onValue={(value) => send({ values: { [key]: value } })}
+        onFollow={() => send({ values: { [key]: null } })}
+        onLock={(locked) =>
+          send({
+            locks: { [key]: locked },
+            // A lock holds this scope's own choice, whatever it's showing.
+            ...(locked && !settings[key].own
+              ? { values: { [key]: settings[key].value } }
+              : {}),
+          })
+        }
+      />
+    );
+    return dependsOn ? (
+      <Reveal key={key} open={shows(dependsOn, experience)}>
+        {setting}
+      </Reveal>
+    ) : (
+      setting
+    );
+  };
   /** One line whatever it's set to, so switching never moves what's below. */
   const teacherRow = experience.teacherLine && (
     <section
@@ -296,16 +363,15 @@ export function ExperienceSettings({
       aria-labelledby="setting-teacher-line"
     >
       <div className={styles.rowText}>
-        <h2 id="setting-teacher-line">Show me in my class</h2>
+        <h2 id="setting-teacher-line">Show me in this class</h2>
         <p>
-          Shows your own practice as a line on this class’s map and board,
-          marked Teacher and never ranked, so students can pass you. Grades and
-          the roster never count it.
+          Your practice shows on the map and board, marked Teacher and never
+          ranked. Grades never count it.
         </p>
       </div>
       <div className={styles.rowControl}>
         <Segmented
-          label="Show me in my class"
+          label="Show me in this class"
           options={[
             { value: "shown", label: "Shown" },
             { value: "hidden", label: "Hidden" },
@@ -330,7 +396,11 @@ export function ExperienceSettings({
       {experience.canEdit ? null : (
         <p className={styles.readOnly}>
           {experience.scope.kind === "org"
-            ? "A school admin changes these. Each class can choose its own from its Student experience tab, unless it’s locked here."
+            ? // A teacher's own school has no admin to point to: each class
+              // chooses for itself.
+              solo
+              ? "Each class chooses its own from its Student experience tab."
+              : "A school admin changes these. Each class can choose its own from its Student experience tab, unless it’s locked here."
             : "This class’s teacher changes these."}
         </p>
       )}
@@ -365,49 +435,63 @@ export function ExperienceSettings({
         {row("standings")}
         {row("measure")}
         {teacherRow}
+        <AllowColorful
+          experience={experience}
+          onChange={(allowed) =>
+            // Off is Calm, held, for everyone below; on keeps nothing here
+            // (schools/settings.ts `storedLook`).
+            send(
+              allowed
+                ? { values: { look: null }, locks: { look: false } }
+                : { values: { look: "calm" }, locks: { look: true } },
+            )
+          }
+        />
         {row("deviceMode")}
       </div>
       {experience.students && (
-        <section className={styles.leftOff} aria-labelledby="left-off">
-          <div className={styles.rowText}>
-            <h2 id="left-off">Leave off standings</h2>
-            <p>
-              A student left off isn’t on any board and doesn’t see one. Their
-              practice and grades don’t change.
-            </p>
-          </div>
-          {experience.students.length ? (
-            <Chips
-              label="Students left off standings"
-              disabled={!experience.canEdit}
-              options={experience.students.map((student) => ({
-                value: student.id,
-                label: student.name,
-              }))}
-              value={experience.students
-                .filter((student) => student.leftOff)
-                .map((student) => student.id)}
-              onChange={(next) => {
-                const chosen = new Set(next);
-                const changed = experience.students!.find(
-                  (student) => student.leftOff !== chosen.has(student.id),
-                );
-                if (changed)
-                  leaveOff.mutate(
-                    { id: changed.id, leftOff: chosen.has(changed.id) },
-                    {
-                      onError: (failure) =>
-                        setError(say(failure, "That change didn’t save.")),
-                    },
+        <Reveal open={shows(STANDINGS_ON, experience)}>
+          <section className={styles.leftOff} aria-labelledby="left-off">
+            <div className={styles.rowText}>
+              <h2 id="left-off">Leave off standings</h2>
+              <p>
+                Students left off see no board and appear on none. Practice and
+                grades don’t change.
+              </p>
+            </div>
+            {experience.students.length ? (
+              <Chips
+                label="Students left off standings"
+                disabled={!experience.canEdit}
+                options={experience.students.map((student) => ({
+                  value: student.id,
+                  label: student.name,
+                }))}
+                value={experience.students
+                  .filter((student) => student.leftOff)
+                  .map((student) => student.id)}
+                onChange={(next) => {
+                  const chosen = new Set(next);
+                  const changed = experience.students!.find(
+                    (student) => student.leftOff !== chosen.has(student.id),
                   );
-              }}
-            />
-          ) : (
-            <p className={styles.none}>
-              Students added to this class show here.
-            </p>
-          )}
-        </section>
+                  if (changed)
+                    leaveOff.mutate(
+                      { id: changed.id, leftOff: chosen.has(changed.id) },
+                      {
+                        onError: (failure) =>
+                          setError(say(failure, "That change didn’t save.")),
+                      },
+                    );
+                }}
+              />
+            ) : (
+              <p className={styles.none}>
+                Students added to this class show here.
+              </p>
+            )}
+          </section>
+        </Reveal>
       )}
       <Toast message={error} onDismiss={() => setError("")} />
     </div>

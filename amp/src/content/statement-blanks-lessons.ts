@@ -446,7 +446,7 @@ const entries: FormatLessonEntry[] = [
       "On a number line, smaller numbers are to the left. A number is less than another when it lies farther left.",
     objectives: [
       "Decide whether a positive or negative decimal or fraction is less than or greater than another.",
-      "Pick the one number from a list that makes each inequality true.",
+      "Pick the one number from a list that makes each inequality true, including a chain with a number on both sides.",
     ],
     intuition:
       "An inequality compares two numbers. The sign $<$ means “is less than”, and $>$ means “is greater than”. A number line puts numbers in order, smaller to the left and larger to the right. Negative numbers are numbers below 0, and they sit to the left of 0. The box $\\square$ is a blank for the number you choose. So $\\square<-\\frac{1}{2}$ asks for a number to the left of $-\\frac{1}{2}$. To compare a decimal with a fraction, write both as decimals: $-\\frac{1}{2}=-0.5$, because 1 divided by 2 is 0.5. Of two negative numbers, the one farther from 0 is the smaller. For example, $-1.2<-0.5$. Once the numbers are in order, the one that fits each statement stands out.",
@@ -455,6 +455,7 @@ const entries: FormatLessonEntry[] = [
       "Write every number as a decimal. For a fraction, divide the top number by the bottom number.",
       "Put the numbers in order from least to greatest, as on a number line.",
       "For $\\square<t$, choose the number left of $t$. For $\\square>t$, choose the number right of $t$.",
+      "For $a < \\square < b$, the number must be to the right of $a$ and to the left of $b$.",
     ],
     watch:
       "A number equal to the one in the statement does not make $<$ or $>$ true.",
@@ -480,6 +481,7 @@ const entries: FormatLessonEntry[] = [
     pitfalls: [
       "Do not pick the number equal to the one in the statement.",
       "Do not compare negative numbers by their digits as if they were positive: $-1.2$ is less than $-0.5$, even though 1.2 is more than 0.5.",
+      "Do not use the absolute value in a chain. $-1.6$ is not between $1$ and $2$, even though $1.6$ is.",
     ],
     parentGuide:
       "Write each number on a card, line them up in order, and read each inequality aloud.",
@@ -492,60 +494,20 @@ export const statementBlanksLessons = built.lessons;
 export const statementBlanksMethods = built.methods;
 export const statementBlanksPrinciples = built.principles;
 
-const partial = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({ templateId, facetId, extent: "partial", rationale });
+const partial = (templateId: string, facetId: string): FacetMapping => ({
+  templateId,
+  facetId,
+  extent: "partial",
+});
 export const statementBlanksFacetMappings: readonly FacetMapping[] = [
-  partial(
-    "fixed-variable-expense-table",
-    "money-values.core",
-    "Mark four expenses as varying or staying the same, from three months of amounts or from the kind of expense, in a match table. Does not assess budgets, percent of income, or giving a reason in words.",
-  ),
-  partial(
-    "pythagorean-sort-table",
-    "pythagorean-theorem.integer-converse",
-    "Mark four or five sets of whole-number side lengths as right or not right using the converse of the Pythagorean theorem, with scaled triples and near misses. Does not assess non-integer sides, drawn triangles, or justifying the converse.",
-  ),
-  partial(
-    "congruence-claims-table",
-    "transformation-invariants.core",
-    "Mark four or five coordinate rules (translations, reflections, rotations, dilations, stretches, shears) as preserving congruence or not. Does not assess compositions, rules with a center other than the origin, or proofs.",
-  ),
-  partial(
-    "equivalent-expressions-table",
-    "expression-properties.core",
-    "Mark four or five expressions as equivalent or not to an expression that uses the identity or the associative property, with exactly two equivalent. Does not assess the distributive property, selecting equivalent expressions without a given one, or justifying a claim.",
-  ),
-  partial(
-    "gross-net-sentence",
-    "decimal-arithmetic.core",
-    "Complete the statement relating gross pay, taxes, deductions and take-home pay in words or with whole-dollar amounts. Does not assess percent tax rates, hourly wages, or pay stubs.",
-  ),
-  partial(
-    "coordinate-terms-slots",
-    "coordinate-first-quadrant.core",
-    "Match three or four descriptions to the terms axis, origin, ordered pair and coordinate without a drawn plane. Does not assess labeling a drawn plane, plotting points, or quadrants.",
-  ),
-  partial(
-    "point-on-axis-sentence",
-    "coordinate-first-quadrant.ordered-pairs",
-    "Complete a statement about a first-quadrant point with one coordinate 0: its axis, the zero coordinate, the number of units and the direction. Does not assess points off the axes, negative coordinates, or plotting.",
-  ),
-  partial(
-    "times-as-many-counts",
-    "multiplicative-comparison.core",
-    "From a table of three counts, complete a times-as-many sentence with exactly one whole-number pair. Does not assess additive comparison, probability, comparisons with fractions, or tally marks.",
-  ),
-  partial(
-    "compare-fractions-reason-blanks",
-    "fraction-comparison.core",
-    "Choose the greater of two fractions that share a numerator or a denominator and the reason, or recognize that fractions of different-sized wholes cannot be compared from the fractions alone. Does not assess benchmark reasoning or a free-text explanation.",
-  ),
-  partial(
-    "inequality-number-blanks",
-    "absolute-value.core",
-    "From a bank of four signed decimals and fractions, choose the one number that satisfies each of two inequalities. Does not assess chained inequalities, algebraic inequalities, or number-line graphs.",
-  ),
+  partial("fixed-variable-expense-table", "money-values.core"),
+  partial("pythagorean-sort-table", "pythagorean-theorem.integer-converse"),
+  partial("congruence-claims-table", "transformation-invariants.core"),
+  partial("equivalent-expressions-table", "expression-properties.core"),
+  partial("gross-net-sentence", "decimal-arithmetic.core"),
+  partial("coordinate-terms-slots", "coordinate-first-quadrant.core"),
+  partial("point-on-axis-sentence", "coordinate-first-quadrant.ordered-pairs"),
+  partial("times-as-many-counts", "multiplicative-comparison.core"),
+  partial("compare-fractions-reason-blanks", "fraction-comparison.core"),
+  partial("inequality-number-blanks", "absolute-value.core"),
 ];

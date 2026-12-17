@@ -1,0 +1,179 @@
+/* `/research/pilot`: one centred column in the research pages' frame
+   (ResearchFrame): the title, what taking part means, then the form in a
+   card, one field to a row. */
+.column {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--space-6);
+  width: min(100%, var(--width-content));
+  margin-inline: auto;
+  padding-block: clamp(var(--space-5), 5vw, 72px) var(--space-5);
+}
+
+.intro {
+  display: grid;
+  gap: var(--space-3);
+}
+.title {
+  margin: 0;
+  color: var(--color-on-surface);
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(36px, 3vw + 24px, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.lede {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: clamp(18px, 0.4vw + 16px, 20px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.status {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.5;
+}
+.status a,
+.section a {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+/* What taking part means: two short lists, one under the other. */
+.section {
+  display: grid;
+  gap: var(--space-4);
+  color: var(--color-muted-text);
+  line-height: 1.55;
+}
+.section h2,
+.card h2 {
+  margin: 0;
+  color: var(--color-on-surface);
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.2;
+}
+.section p {
+  margin: 0;
+}
+.side {
+  display: grid;
+  gap: var(--space-2);
+}
+.side h3 {
+  margin: 0;
+  color: var(--color-on-surface);
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+.side ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+/* The form, in a card. */
+.card {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+}
+@media (min-width: 720px) {
+  .card {
+    padding: var(--space-6);
+  }
+}
+.form {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--color-on-surface);
+}
+.form > *,
+.form :global(input) {
+  min-width: 0;
+}
+.send {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.send button {
+  width: 100%;
+}
+.failure {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--color-danger-accent);
+  font-size: var(--text-label);
+}
+.sent {
+  display: grid;
+  gap: var(--space-2);
+  outline: none;
+}
+.sent h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-heading-2);
+  color: var(--color-on-surface);
+}
+.sent p {
+  margin: 0;
+  color: var(--color-muted-text);
+  overflow-wrap: anywhere;
+}
+.privacy {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.5;
+}
+
+/* Under the button: what comes after it, or why a learner can't go on. */
+.next,
+.minor {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.5;
+}
+.minor {
+  color: var(--color-on-surface);
+  font-size: var(--text-body);
+}
+
+/* The data-sharing choice: its words, the box, the button. */
+.agree {
+  display: grid;
+  gap: var(--space-4);
+}
+.words {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--color-on-surface);
+  line-height: 1.55;
+}
+.words p {
+  margin: 0;
+}
+
+/* A signed-in account being read: the card keeps a form's height, so
+   nothing below it moves when the step arrives. */
+.reading {
+  min-height: 420px;
+  border-radius: var(--radius-control, 8px);
+}

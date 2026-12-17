@@ -6,6 +6,12 @@ from rational_equation_math_oracle import RATIONAL_EQUATION, RATIONAL_EQUATION_C
 from geometry_proof_math_oracle import GEOMETRY_PROOF, solve_geometry_proof, review_geometry_proof_fixtures, review_geometry_proof_problem
 from radical_equation_math_oracle import RADICAL_EQUATION, RADICAL_EQUATION_CHOICE, solve_radical_equation, review_radical_equation_fixtures, review_radical_equation_problem
 import decimal
+import clause_coverage_oracle
+import circle_gap_math_oracle
+import congruence_arc_math_oracle
+import parts_gap_math_oracle
+import clock_skill_oracle
+import fraction_clause_math_oracle
 import importlib
 import json
 import math
@@ -14,8 +20,24 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+import clause_variants_oracle
+from clause_variants_oracle import self_test as review_clause_fixtures
 from collections import Counter
 from fractions import Fraction
+import clause_place_value_math_oracle as clause_place_value
+import clause_transformation_math_oracle as clause_transformation
+
+
+def slot_key(public, labels):
+    """Canonical multi-part answer: blank id to the option whose label matches."""
+    key = {}
+    blanks = public['response']['blanks']
+    require(len(blanks) == len(labels), 'Slot count')
+    for blank, label in zip(blanks, labels):
+        hits = [option['id'] for option in blank['options'] if option['label'] == label]
+        require(len(hits) == 1, f'Slot {blank["id"]} should show {label} once')
+        key[blank['id']] = hits[0]
+    return json.dumps(key, separators=(',', ':'))
 from rational_expression_math_oracle import RATIONAL_EXPRESSION, solve_rational_expression, review_rational_expression_fixtures, review_rational_expression_problem
 from nonlinear_system_math_oracle import NONLINEAR_SYSTEM, solve_nonlinear_system, review_nonlinear_system_fixtures, review_nonlinear_system_problem
 from elementary_math_oracle import ELEMENTARY, solve_elementary
@@ -80,6 +102,42 @@ from attribute_math_oracle import ATTRIBUTE, ATTRIBUTE_CHOICE, solve_attribute, 
 from comparison_math_oracle import COMPARISON, COMPARISON_CHOICE, solve_comparison, review_comparison_fixtures, ComparisonCorpus
 from data_display_math_oracle import DATA_DISPLAY, DATA_DISPLAY_CHOICE, solve_data_display, review_data_display_fixtures
 from rational_content_oracle import check_problem as review_rational_problem, review_rational_content
+import clause_variants_math_oracle
+import advanced_algebra_gap_math_oracle
+import lettered_part_oracle
+import standard_parts_oracle
+
+
+def clause_oracle(public):
+    if congruence_arc_math_oracle.handles(public):
+        return congruence_arc_math_oracle
+    if advanced_algebra_gap_math_oracle.handles(public):
+        return advanced_algebra_gap_math_oracle
+    if standard_parts_oracle.handles(public):
+        return standard_parts_oracle
+    if lettered_part_oracle.handles(public):
+        return lettered_part_oracle
+    if parts_gap_math_oracle.handles(public):
+        return parts_gap_math_oracle
+    if circle_gap_math_oracle.handles(public):
+        return circle_gap_math_oracle
+    if clause_variants_math_oracle.handles_public(public):
+        return clause_variants_math_oracle
+    if clause_variants_oracle.matches(public):
+        return clause_variants_oracle
+    return None
+
+
+def is_clause_variant(public):
+    return clause_oracle(public) is not None
+
+
+def solve_clause_variant(public):
+    return clause_oracle(public).solve(public)
+
+
+def review_clause_variant(problem):
+    return clause_oracle(problem['public']).review_problem(problem)
 
 # Add an independently derived solver here before adding a generated family.
 SUPPORTED = frozenset({
@@ -106,6 +164,7 @@ SUPPORTED |= QUADRATIC_STRUCTURE
 SUPPORTED |= FUNCTION_TOOLKIT
 SUPPORTED |= EXPONENTIAL
 SUPPORTED |= TWO_VARIABLE
+SUPPORTED |= {"two-column-triangle-proof"}
 
 
 def require(condition, message):
@@ -136,8 +195,7 @@ def plain_span(match):
 
 
 def plain_reading(value):
-    """The learner-facing text with each $…$ span that holds no other TeX
-    command read as its text: $x$ as x, $A'$ as A′, $\\angle ABC$ as ∠ABC."""
+    """Read typeset names as text without changing formulas or sentence marks."""
     if isinstance(value, str):
         return PLAIN_MATH.sub(plain_span, value)
     if isinstance(value, list):
@@ -146,24 +204,58 @@ def plain_reading(value):
         return {key: plain_reading(item) for key, item in value.items()}
     return value
 
+
+def sentence_reading(value, sentence=False):
+    """Give display math a terminal sentence mark for legacy prose parsers.
+
+    Only sentence fields qualify. Answers, options, identifiers, operands and
+    operators are unchanged. This reading is tried only after the original.
+    """
+    if isinstance(value, str):
+        if (sentence and value and not re.search(r'[.!?;]\s*$', value)
+                and re.search(r'(?:\$|[\d)\]□a-zA-Z²³])\s*$', value)):
+            mark = '?' if re.match(r'(?:Which|What|How)\b', value) else '.'
+            return value.rstrip() + mark
+        return value
+    if isinstance(value, list):
+        return [sentence_reading(item, sentence) for item in value]
+    if isinstance(value, dict):
+        return {key: sentence_reading(item, key in {'prompt', 'hint', 'explanation'})
+                for key, item in value.items()}
+    return value
+
+
+def equivalent_readings(value):
+    yield value
+    punctuated = sentence_reading(value)
+    seen = [value]
+    for reading in (punctuated, plain_reading(value), plain_reading(punctuated)):
+        if reading not in seen:
+            seen.append(reading)
+            yield reading
+
+
+READING_ERRORS = (ValueError, TypeError, KeyError, AttributeError, StopIteration, IndexError)
+
+
 def read_plainly(check):
-    """A family check that retries once with the plain reading of a problem,
-    lesson or record whose variables are typeset ($x$ read as x)."""
+    """Try original wording, display punctuation and typeset-name readings.
+
+    Keep the original error if none passes; never repair mathematical content.
+    """
     def check_typeset(*args, **kwargs):
-        readings = [plain_reading(arg) for arg in args]
-        retry = readings != list(args)
-        try:
-            result = check(*args, **kwargs)
-            if result is not False or not retry:
-                return result
-        except (ValueError, TypeError, KeyError, AttributeError, StopIteration) as original:
-            if not retry:
-                raise
+        first_error = None
+        for reading in equivalent_readings(list(args)):
             try:
-                return check(*readings, **kwargs)
-            except (ValueError, TypeError, KeyError, AttributeError, StopIteration) as fallback:
-                raise original from fallback
-        return check(*readings, **kwargs)
+                result = check(*reading, **kwargs)
+                if result is not False:
+                    return result
+            except READING_ERRORS as error:
+                if first_error is None:
+                    first_error = error
+        if first_error is not None:
+            raise first_error
+        return False
     check_typeset.__wrapped__ = check
     return check_typeset
 
@@ -243,23 +335,87 @@ for _module in list(sys.modules.values()):
                 setattr(_module, _name, read_plainly(_value))
 
 
+def rename_steps_key(public):
+    """The three numerators after renaming over the stated common denominator."""
+    response = public['response']
+    text = ''.join(part['text'] if 'text' in part else '' for part in response['sentence'])
+    fracs = [(int(top), int(bottom)) for top, bottom in re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', text)]
+    require(len(fracs) == 2, 'Two fractions to rename')
+    denominator = int(re.search(r'denominator (\d+)', public['prompt']).group(1))
+    mixed = re.match(r'(\d+) ', text)
+    whole = int(mixed.group(1)) if mixed else 0
+    (top_a, den_a), (top_c, den_c) = fracs
+    require(den_a and den_c and denominator % den_a == 0 and denominator % den_c == 0, 'Common denominator')
+    renamed_a = (whole * den_a + top_a) * (denominator // den_a)
+    renamed_c = top_c * (denominator // den_c)
+    difference = '−' in text
+    require(not difference or renamed_a > renamed_c, 'Positive difference')
+    total = renamed_a - renamed_c if difference else renamed_a + renamed_c
+
+    def option_id(blank_id, value):
+        blank = next(item for item in response['blanks'] if item['id'] == blank_id)
+        hits = [option['id'] for option in blank['options'] if option['label'] == str(value)]
+        require(len(hits) == 1, f'{blank_id} needs {value}')
+        return hits[0]
+
+    return json.dumps({
+        'left': option_id('left', renamed_a),
+        'right': option_id('right', renamed_c),
+        'sum': option_id('sum', total),
+    }, separators=(',', ':'))
+
+
+def area_rectangle_choice(public):
+    """Both sides are proper fractions. The keyed area is their product, in lowest terms."""
+    found = re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', public['prompt'])
+    require(len(found) == 2, 'Two side fractions')
+    (a, b), (c, d) = ((int(n), int(den)) for n, den in found)
+    require(0 < a < b and 0 < c < d, 'Proper sides')
+    key = Fraction(a * c, b * d)
+    options = public['response']['options']
+    require(len(options) == 4, 'Four areas')
+    hits = []
+    for option in options:
+        body = option['label'].replace('$', '')
+        match = re.fullmatch(r'\\frac\{(\d+)\}\{(\d+)\} square inch', body)
+        require(match is not None, 'Area choice form')
+        value = Fraction(int(match[1]), int(match[2]))
+        require(value.numerator == int(match[1]) and value.denominator == int(match[2]), 'Lowest terms')
+        if value == key:
+            hits.append(option['id'])
+    require(len(hits) == 1, 'One matching area')
+    return hits[0]
+
+
+def rectangle_width(public):
+    """Width = area ÷ length for a rectangle named in the prompt."""
+    found = re.fullmatch(
+        r'A rectangle has area (\d+)/(\d+) square (mile|meter) and length (?:(\d+) )?(\d+)/(\d+) \3\. How wide is it\?',
+        public['prompt'])
+    require(found is not None, 'Rectangle prompt')
+    area = Fraction(int(found[1]), int(found[2]))
+    whole = int(found[4]) if found[4] else 0
+    length = whole + Fraction(int(found[5]), int(found[6]))
+    require(length > 0, 'Length')
+    return area / length
+
+
 def solve(public):
-    """Only public prompt/figure givens enter this function, never generated
-    answers. A family oracle that does not read the typeset wording retries
-    with its plain reading (see plain_reading)."""
-    try:
-        return solve_family(public)
-    except ValueError as original:
-        reading = plain_reading(public)
-        if reading == public:
-            raise
-        try:
-            return solve_family(reading)
-        except ValueError as fallback:
-            raise original from fallback
+    """Solve public givens with equivalent prose/display readings only."""
+    return read_plainly(solve_family)(public)
 
 
 def solve_family(public):
+    for clause in (clause_place_value, clause_transformation):
+        if clause.handles(public):
+            return clause.solve(public)
+    if clause_coverage_oracle.recognizes(public):
+        return clause_coverage_oracle.solve(public)
+    clause_answer = fraction_clause_math_oracle.solve_clause(public)
+    if clause_answer is not None:
+        return clause_answer
+    if is_clause_variant(public):
+        return solve_clause_variant(public)
     oracle = FAMILY_ORACLE_FOR.get(public["templateId"])
     if oracle is not None:
         return oracle.solve(public)
@@ -419,8 +575,15 @@ def solve_family(public):
                     for point in points), 'Drawn line does not pass through marked points')
         return slope
     if template in {'bar-chart-total', 'bar-chart-difference'}:
-        require(figure['kind'] == 'bar-chart' and figure['valueLabel'] == 'Trees', 'Wrong chart representation')
+        require(figure['kind'] == 'bar-chart', 'Wrong chart representation')
         categories, values = figure['categories'], figure['values']
+        if template == 'bar-chart-total' and 'not drawn yet' in prompt:
+            total = int(re.search(r'of (\d+) students', prompt).group(1))
+            require(figure['valueLabel'] == 'Pets' and 2 <= len(values) <= 3, 'A missing bar leaves the drawn pets')
+            require(all(type(value) is int and value > 0 for value in values), 'Drawn bars are positive')
+            require(sum(values) < total <= 20, 'The missing bar is part of a total at most 20')
+            return total - sum(values)
+        require(figure['valueLabel'] == 'Trees', 'Wrong chart representation')
         require(len(categories) == len(values) == 3 and len(set(categories)) == 3 and
                 all(type(value) is int and value >= 0 for value in values), 'Invalid category counts')
         counts = dict(zip(categories, values))
@@ -432,6 +595,19 @@ def solve_family(public):
         require(difference > 0, 'More-than prompt names the wrong larger category')
         return difference
     if template == 'clock-elapsed-minutes':
+        if 'whole trip' in prompt:
+            parts = [int(n) for n in re.findall(r'(\d+) minutes', prompt)]
+            require(len(parts) >= 2, 'A trip needs its parts')
+            return sum(parts)
+        if 'minutes' in prompt and 'clock' not in prompt and ':' not in prompt:
+            counts = [int(n) for n in re.findall(r'(\d+)', prompt)]
+            require(len(counts) == 2 and counts[0] != counts[1], 'A difference of two times')
+            return abs(counts[0] - counts[1])
+        if prompt.startswith('Reading club starts'):
+            start_h, start_m, end_h, end_m = map(int, re.search(
+                r'(\d{1,2}):(\d{2}).*ends at (\d{1,2}):(\d{2})', prompt).groups())
+            require(figure['kind'] == 'clock' and figure['hour'] == start_h and figure['minute'] == start_m, 'Clock matches the start')
+            return (end_h * 60 + end_m) - (start_h * 60 + start_m)
         require(figure['kind'] == 'clock' and 1 <= figure['hour'] <= 12 and
                 0 <= figure['minute'] < 60, 'Invalid clock')
         end_time = re.search(r'ends at ([0-9]+):([0-9]{2}) later that same morning', prompt)
@@ -449,8 +625,49 @@ def solve_family(public):
         require(left != right, 'Distance question needs distinct points')
         return abs(right-left)
     if template == 'count-objects':
-        require(figure['kind'] == 'collection' and 1 <= figure['count'] <= 10, 'Invalid counting representation')
-        return figure['count']
+        def drawn_count(scene_figure):
+            require(scene_figure['kind'] == 'scene', 'Scene required')
+            total = 0
+            found = False
+            for element in scene_figure['scene']['elements']:
+                if element['type'] == 'array':
+                    total += element['rows'] * element['columns']
+                    found = True
+                elif element['type'] == 'tenFrame':
+                    total += sum(group['count'] for group in element['groups'])
+                    found = True
+            require(found and 1 <= total <= 20, 'No counted objects')
+            return total
+        if figure['kind'] == 'collection':
+            require(prompt == 'How many dots are shown?' and 1 <= figure['count'] <= 10, 'Invalid counting representation')
+            return figure['count']
+        require(figure['kind'] == 'scene', 'Count objects are a collection or a scene')
+        settled = re.search(r'There (?:is|are) (\d+)', prompt)
+        if 'One more' in prompt:
+            require(settled is not None, 'The settled count is missing')
+            n = int(settled.group(1))
+            require(1 <= n <= 19 and drawn_count(figure) == n + 1, 'One more is not drawn')
+            return n + 1
+        if '. Count back one. ' in prompt:
+            require(settled is not None, 'The settled count is missing')
+            n = int(settled.group(1))
+            require(2 <= n <= 20 and drawn_count(figure) == n, 'The group counted back from is not drawn')
+            return n - 1
+        if prompt.startswith('Ana counted'):
+            labels = re.search(r'Her labels are ([0-9, ]+)\.', prompt)
+            require(labels is not None, 'Ana\'s labels are missing')
+            count = len([part for part in labels.group(1).split(',') if part.strip()])
+            require(drawn_count(figure) == count and 6 <= count <= 10, 'The row and the labels disagree')
+            return count
+        require(prompt.startswith('How many ') and prompt.endswith(' are shown?') and 'dots' not in prompt,
+                'Unexpected count prompt')
+        return drawn_count(figure)
+    if template == 'add-within-20' and public['response']['kind'] != 'number':
+        found = re.search(r'double (\d+) \+ \1, and what is (\d+) \+ (\d+)\?', prompt)
+        require(found is not None, 'Near-double wording')
+        double = 2 * int(found[1])
+        total = int(found[2]) + int(found[3])
+        return slot_key(public, [str(double), str(total)])
     if template == 'add-within-20':
         require(len(numbers) == 2 and min(numbers) >= 0 and sum(numbers) <= 20, 'Addition bounds')
         # The scene: a 0–20 number line marked at the greater addend, with
@@ -475,6 +692,12 @@ def solve_family(public):
         require(figure['kind'] == 'fraction' and 0 < figure['selected'] < figure['parts'], 'Invalid fraction representation')
         return f(figure['selected'], figure['parts'])
     if template in {'add-fractions', 'compare-fractions', 'multiply-fractions', 'divide-fractions'}:
+        if template == 'add-fractions' and public['response']['kind'] == 'multi-part-choice':
+            return rename_steps_key(public)
+        if template == 'divide-fractions' and public['prompt'].startswith('A rectangle has area'):
+            return rectangle_width(public)
+        if template == 'multiply-fractions' and public['response']['kind'] == 'choice':
+            return area_rectangle_choice(public)
         a, b, c, d = numbers
         left, right = f(a, b), f(c, d)
         if template == 'add-fractions':
@@ -570,6 +793,20 @@ def solve_family(public):
         # Cramer's rule, distinct from generated elimination explanations.
         return f(e*d-b*total, a*d-b*c)
     if template == 'simple-probability':
+        if 'equal sections labeled' in prompt:
+            labels = [part.strip() for part in re.search(r'labeled ([A-D, ]+)\.', prompt)[1].split(',')]
+            asked = re.search(r'landing on ([A-D])\?', prompt)[1]
+            require(labels and len(labels) == numbers[0] and asked in labels, 'Spinner sections')
+            return f(labels.count(asked), len(labels))
+        if prompt.startswith('A class has'):
+            size, girls = numbers[:2]
+            require(18 <= size <= 32 and 7 <= girls <= size - 7, 'Class size')
+            if 'Jane is chosen' in prompt:
+                return f(1, size)
+            if 'not a girl' in prompt:
+                return f(size - girls, size)
+            require('is a girl' in prompt, 'Class event')
+            return f(girls, size)
         red, blue = numbers
         return f(red, red+blue)
     if template == 'arithmetic-term':
@@ -580,6 +817,8 @@ def solve_family(public):
             result += difference
         return result
     if template == 'function-evaluation':
+        if not public['prompt'].startswith('If f(x) ='):
+            return solve_function_rule(public['prompt'])
         a, b, c, x = numbers
         return a*x*x + b*x + c
     if template == 'unit-price':
@@ -591,27 +830,45 @@ def solve_family(public):
     raise ValueError(f'No independent solver for {template}')
 
 
+def solve_function_rule(prompt):
+    """Evaluate a displayed nonlinear rule at its displayed input."""
+    import ast
+
+    from function_toolkit_math_oracle import python_source, run
+
+    found = re.search(
+        r'\$f\(x\)=(.+?)\$\. What is \$f(?:\\left)?\((.+?)(?:\\right)?\)\$\?$',
+        prompt,
+    )
+    require(found is not None, 'Unrecognized function rule')
+    rule, raw = found.group(1), found.group(2)
+
+    def ev(tex, env):
+        return run(ast.parse(python_source(tex), mode='eval').body, env)
+
+    return ev(rule, {'x': ev(raw, {})})
+
+
 def check_generated_case(problem, check):
     """Record once after validation; retain the original error if both readings fail."""
     public = problem['public']
     try:
-        try:
-            check(problem, record=False)
-        except (ValueError, TypeError, KeyError, AttributeError, StopIteration) as original:
-            reading = plain_reading(problem)
-            if reading == problem:
-                raise
+        first_error = None
+        for reading in equivalent_readings(problem):
             try:
                 check(reading, record=False)
-            except (ValueError, TypeError, KeyError, AttributeError, StopIteration) as fallback:
-                raise original from fallback
-            problem = reading
-        check(problem)
-    except (ValueError, TypeError, KeyError, AttributeError, StopIteration, ZeroDivisionError, OverflowError) as error:
+            except READING_ERRORS as error:
+                if first_error is None:
+                    first_error = error
+                continue
+            check(reading)
+            return
+        raise first_error
+    except (*READING_ERRORS, ZeroDivisionError, OverflowError) as error:
         raise ValueError(f"{public['templateId']}/{public['seed']}: {error}") from error
 
 
-def review(stream):
+def review(stream, publications=True):
     first_line = next(stream, None)
     require(first_line is not None, 'Missing manifest')
     manifest = json.loads(first_line)
@@ -632,6 +889,7 @@ def review(stream):
     completing_square_review = CompletingSquareReview()
     right_triangles = RightTriangleCorpusReview()
     rational_corpus = RationalCorpus()
+    clause_counts = Counter()
     comparison_corpus = ComparisonCorpus()
     number_sense_corpus = NumberSenseCorpus()
     multiply_divide_corpus = MultiplyDivideCorpus()
@@ -645,6 +903,24 @@ def review(stream):
         nonlocal area_volume_equalities
         public = problem['public']
         template, seed = public['templateId'], public['seed']
+        # Every clock-skill case, whichever oracle solves it: the time fits the skill.
+        clock_skill_oracle.review_problem(problem)
+        for clause in (clause_place_value, clause_transformation):
+            if clause.handles(public):
+                clause.review_problem(problem)
+                return
+        if clause_coverage_oracle.recognizes(public):
+            clause_coverage_oracle.review_problem(problem)
+            return
+        clause_answer = fraction_clause_math_oracle.solve_clause(public)
+        if clause_answer is not None:
+            require(problem['answer'] == clause_answer, f'Mismatch {template}/{seed}: {public["prompt"]!r}; got {problem["answer"]}, expected {clause_answer}')
+            return
+        if is_clause_variant(public):
+            review_clause_variant(problem)
+            if record:
+                clause_counts[template] += 1
+            return
         solved = solve_family(public)
         family = FAMILY_ORACLE_FOR.get(template)
         if family is not None and not family.returns_answer:
@@ -756,6 +1032,19 @@ def review(stream):
             expected = solved
             actual = problem['answer']
             require(isinstance(actual, str), 'Choice answer must be an option ID')
+        elif public['response']['kind'] not in ('number', 'fraction'):
+            expected = solved
+            actual = problem['answer']
+            require(isinstance(expected, str) and isinstance(actual, str), 'Non-numeric answer must be text')
+        elif isinstance(solved, str):
+            # A string solution is text when it is not a number. A fraction
+            # string such as 27/2 still matches a decimal answer such as 13.5.
+            try:
+                expected = Fraction(solved)
+                actual = Fraction(problem['answer'])
+            except (ValueError, ZeroDivisionError):
+                expected = solved
+                actual = problem['answer']
         else:
             expected = Fraction(solved)
             actual = Fraction(problem['answer'])
@@ -800,6 +1089,9 @@ def review(stream):
     # successful review still runs the full fixture and mutation inventory.
     for oracle in FAMILY_ORACLES:
         oracle.self_test()
+    clause_coverage_oracle.self_test()
+    clock_skill_oracle.self_test()
+    review_clause_fixtures()
     review_fraction_expression_fixtures()
     review_hierarchy_multiselect_fixtures()
     review_variation_axes_fixtures()
@@ -889,7 +1181,7 @@ def review(stream):
     print('Independent Algebra 1 function content: ' + json.dumps(review_linear_function_content()), file=sys.stderr)
     print('Independent quadratic-structure content: ' + json.dumps(review_quadratic_structure_content()), file=sys.stderr)
     print('Independent function-toolkit content: ' + json.dumps(review_function_toolkit_content()), file=sys.stderr)
-    print('Independent pattern/function content: ' + json.dumps(review_pattern_function_content()), file=sys.stderr)
+    print('Independent pattern/function content: ' + json.dumps(review_pattern_function_content(solve=solve_family)), file=sys.stderr)
     print('Independent equation content: ' + json.dumps(review_equation_content()), file=sys.stderr)
     print('Independent add-subtract coverage: ' + json.dumps(add_subtract_corpus.finish()), file=sys.stderr)
     print('Independent facts coverage: ' + json.dumps(facts_corpus.finish()), file=sys.stderr)
@@ -900,46 +1192,66 @@ def review(stream):
     print('Independent combinatorics content: ' + json.dumps(review_combinatorics_content()), file=sys.stderr)
     print('Independent circle review: ' + json.dumps(review_circle_content()), file=sys.stderr)
     print('Independent radical content: ' + json.dumps(review_radical_content()), file=sys.stderr)
-    print('Independent rational coverage: ' + json.dumps(rational_corpus.finish(count)), file=sys.stderr)
-    print('Independent rational content: ' + json.dumps(review_rational_content()), file=sys.stderr)
-    print('Independent integer-exponent coverage: ' + json.dumps(exponent_review.finish(count)), file=sys.stderr)
+    legacy_counts = {template: count - clause_counts[template] for template in SUPPORTED}
+    print('Independent clause coverage: ' + json.dumps(dict(clause_counts)), file=sys.stderr)
+    print('Independent rational coverage: ' + json.dumps(rational_corpus.finish(count, legacy_counts)), file=sys.stderr)
+    print('Independent rational content: ' + json.dumps(review_rational_content(review_variant=review_clause_variant)), file=sys.stderr)
+    print('Independent integer-exponent coverage: ' + json.dumps(exponent_review.finish(legacy_counts)), file=sys.stderr)
     print('Independent integer-exponent content: ' + json.dumps(review_integer_exponent_content()), file=sys.stderr)
     print('Independent statistics content: '+json.dumps(review_descriptive_statistics_content()),file=sys.stderr)
     print('Independent percent-change review: ' + json.dumps(review_percent_change_content()), file=sys.stderr)
     print('Independent inequality worksheet/registry review: ' + json.dumps(review_inequality_content()), file=sys.stderr)
     print('Independent inequality coverage: ' + json.dumps(inequality_review.finish(count)), file=sys.stderr)
-    print('Independent linear-system coverage: ' + json.dumps(system_review.finish(count)), file=sys.stderr)
+    print('Independent linear-system coverage: ' + json.dumps(system_review.finish(count, legacy_counts)), file=sys.stderr)
     print('Independent linear-system worksheet/figure review: ' + json.dumps(review_linear_system_content()), file=sys.stderr)
-    print('Independent right-triangle coverage: ' + json.dumps(right_triangles.finish(count)), file=sys.stderr)
+    print('Independent right-triangle coverage: ' + json.dumps(right_triangles.finish(count, legacy_counts)), file=sys.stderr)
     print('Known polynomial choice shortcuts: ' + json.dumps(polynomial_shortcuts.finish(count)), file=sys.stderr)
     print('Independent factoring breadth and named choice shortcuts: ' + json.dumps(factoring_review.finish(count)), file=sys.stderr)
     print('Independent factoring content: ' + json.dumps(review_factoring_content()), file=sys.stderr)
     print('Independent absolute-value content: '+json.dumps(review_absolute_value_content()),file=sys.stderr)
     print('Independent right-triangle teaching geometry: ' + json.dumps(review_right_triangle_figures()), file=sys.stderr)
     print('Independent print notation review: ' + json.dumps(review_print_math()), file=sys.stderr)
-    # `npm run review:math` rebuilds artifacts/publications first, so the print
-    # review sees current output. Unit tests point this at an absent directory
-    # so their result never depends on whatever happens to be on disk.
-    amp_root = Path(__file__).resolve().parent.parent
-    publications = Path(os.environ.get('AMP_PUBLICATIONS_DIR') or amp_root / 'artifacts/publications')
-    if publications.exists():
-        reader = subprocess.run(
-            ['node', '--import', 'tsx', 'scripts/verify-reader-typesetting.ts'],
-            cwd=amp_root,
-            env={**os.environ, 'READER_REVIEW_OUT': str(amp_root / 'artifacts/reader-typesetting-review')},
-            capture_output=True, text=True, timeout=120)
-        require(reader.returncode == 0, f'Reader typesetting review failed: {reader.stderr}')
-        print('Independent reader typesetting review: ' + reader.stdout.strip(), file=sys.stderr)
-        print('Independent PDF bounds review: ' + json.dumps(review_print_pdfs(publications)), file=sys.stderr)
-    else:
-        print(f'Reader typesetting and print layout/PDF review not run: no publication export directory at {publications}; npm run review:math builds it.', file=sys.stderr)
+    if publications:
+        review_publications()
     return {'cases': sum(counts.values()), 'families': len(counts), 'seedsPerFamily': count,
             'seedStart': start, 'mismatches': 0}
 
 
+def review_publications(required=False):
+    """Reader typesetting and the print layout/PDF review of the exported
+    publications. `npm run review:math` rebuilds artifacts/publications first,
+    so the print review sees current output. Unit tests point
+    AMP_PUBLICATIONS_DIR at an absent directory so their result never depends
+    on whatever happens to be on disk; `--publications-only` (the deep checks'
+    publications lane, beside a cases-only lane) requires the export."""
+    amp_root = Path(__file__).resolve().parent.parent
+    publications = Path(os.environ.get('AMP_PUBLICATIONS_DIR') or amp_root / 'artifacts/publications')
+    if not publications.exists():
+        require(not required, f'No publication export directory at {publications}; run npm run publications first')
+        print(f'Reader typesetting and print layout/PDF review not run: no publication export directory at {publications}; npm run review:math builds it.', file=sys.stderr)
+        return None
+    reader = subprocess.run(
+        ['node', '--import', 'tsx', 'scripts/verify-reader-typesetting.ts'],
+        cwd=amp_root,
+        env={**os.environ, 'READER_REVIEW_OUT': str(amp_root / 'artifacts/reader-typesetting-review')},
+        capture_output=True, text=True, timeout=120)
+    require(reader.returncode == 0, f'Reader typesetting review failed: {reader.stderr}')
+    print('Independent reader typesetting review: ' + reader.stdout.strip(), file=sys.stderr)
+    pdfs = review_print_pdfs(publications)
+    print('Independent PDF bounds review: ' + json.dumps(pdfs), file=sys.stderr)
+    return pdfs
+
+
 if __name__ == '__main__':
     try:
-        print(json.dumps(review(iter(sys.stdin))))
+        # The deep checks run the two halves in parallel lanes: the cases
+        # (`--cases-only`) and the export's print review (`--publications-only`).
+        if sys.argv[1:] == ['--publications-only']:
+            print(json.dumps(review_publications(required=True)))
+        else:
+            require(sys.argv[1:] in ([], ['--cases-only']),
+                    'Usage: independent-math-review.py [--cases-only | --publications-only] < cases.jsonl')
+            print(json.dumps(review(iter(sys.stdin), publications=sys.argv[1:] != ['--cases-only'])))
     except (ValueError, KeyError, TypeError, ZeroDivisionError, OverflowError) as error:
         print(f'Independent math review failed: {error}', file=sys.stderr)
         sys.exit(1)

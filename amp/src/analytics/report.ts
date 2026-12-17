@@ -2,8 +2,37 @@ import type { Pool } from "pg";
 import { FILM_MIXES, type FilmMix, type FunnelEvent } from "./events.js";
 import { funnelDay } from "./repository.js";
 
-/** The ordered path from first visit to paid practice. */
+/** The one-product path from the pitch to paid practice. */
 export const FUNNEL_STEPS = [
+  "landing_view",
+  "account_session",
+  "starter_choice",
+  "problem_rendered",
+  "practice_answer",
+  "allowance_pause_view",
+  "continue_click",
+  "checkout_start",
+  "checkout_return",
+  "purchase",
+  "paid_practice_first",
+] as const satisfies readonly FunnelEvent[];
+const FUNNEL_LABELS = {
+  landing_view: "landing",
+  account_session: "signed up",
+  starter_choice: "starter choice",
+  problem_rendered: "first problem",
+  practice_answer: "first answer",
+  allowance_pause_view: "pause shown",
+  continue_click: "Continue",
+  checkout_start: "checkout start",
+  checkout_return: "checkout return",
+  purchase: "purchase",
+  paid_practice_first: "paid practice",
+} as const satisfies Record<(typeof FUNNEL_STEPS)[number], string>;
+/** The retired free-trial path. Printed only when the cohort still has one
+ * of its trial-only steps, with the shared later steps kept so an older
+ * range reads as it did before. */
+export const LEGACY_FUNNEL_STEPS = [
   "landing_view",
   "try_click",
   "placement_answer",
@@ -18,6 +47,16 @@ export const FUNNEL_STEPS = [
   "purchase",
   "learner_added",
   "paid_practice_first",
+] as const satisfies readonly FunnelEvent[];
+const LEGACY_MARKERS = [
+  "try_click",
+  "placement_answer",
+  "placement_done",
+  "map_view",
+  "paywall_view",
+  "plan_view",
+  "plan_select",
+  "learner_added",
 ] as const satisfies readonly FunnelEvent[];
 
 /** The signed-out pitch at `/`, then each way in. Buy splits by route; the
@@ -65,6 +104,35 @@ export const TRIAL_BUY_STEPS = [
   "checkout_start",
   "purchase",
 ] as const;
+/** After an ask to buy (features/ask), by event day rather than first
+ * visit (an ask comes days into a trial): each step a visitor shown an ask
+ * reached in the window. `pay_open:*` is "Choose your plan" opened on that
+ * tab; `pay_step:name` its education-funds wizard's last step reached.
+ * `invoice` is an education-funds invoice made or used; its settlement is
+ * the acquisition report's (funded purchases). */
+export const ASK_STEPS = [
+  "ask_view",
+  "ask_click",
+  "pay_open:card",
+  "pay_open:esa",
+  "pay_step:name",
+  "checkout_start",
+  "invoice",
+  "purchase",
+] as const;
+export type AskStep = {
+  step: (typeof ASK_STEPS)[number];
+  visitors: number;
+  /** Share of visitors shown an ask who also reached this step. */
+  fromAsk: number | null;
+};
+/** Per moment: visitors shown it, who clicked, who set it aside. */
+export type AskMomentRow = {
+  moment: string;
+  viewed: number;
+  clicked: number;
+  dismissed: number;
+};
 export type TrialBuyStep = {
   step: (typeof TRIAL_BUY_STEPS)[number];
   visitors: number;
@@ -79,7 +147,8 @@ export type PitchStep = {
 };
 
 export type FunnelStep = {
-  event: (typeof FUNNEL_STEPS)[number];
+  event: string;
+  label: string;
   visitors: number;
   /** Share of the previous step's visitors who also reached this one. */
   fromPrevious: number | null;
@@ -90,7 +159,8 @@ export type FunnelStep = {
 export type Breakdown = {
   key: string;
   visitors: number;
-  tried: number;
+  signedUp: number;
+  firstProblem: number;
   purchased: number;
   conversion: number | null;
 };
@@ -99,9 +169,13 @@ export type FunnelReport = {
   to: string;
   visitors: number;
   steps: FunnelStep[];
+  /** The retired trial path, or null when this range has none of its events. */
+  legacy: FunnelStep[] | null;
   pitch: PitchStep[];
   filmMixes: FilmMixResult[];
   trialBuy: TrialBuyStep[];
+  /** `sheetViews`: visitors who opened "Choose your plan", by any way. */
+  ask: { steps: AskStep[]; moments: AskMomentRow[]; sheetViews: number };
   unattributedPurchases: number;
   breakdowns: Record<
     "source" | "device" | "ageBand" | "gradeBand",
@@ -164,27 +238,42 @@ export async function funnelReport(
   const paths = visitorPaths.map((r) => new Set(r.events));
   const reachedCount = (...events: string[]) =>
     paths.filter((path) => events.every((e) => path.has(e))).length;
-  const first = reachedCount(FUNNEL_STEPS[0]);
-  const steps: FunnelStep[] = FUNNEL_STEPS.map((event, i) => {
-    const count = reachedCount(event);
-    if (i === 0)
+  const stepsFor = (
+    events: readonly string[],
+    labelOf: (event: string) => string,
+  ): FunnelStep[] => {
+    const first = reachedCount(events[0]);
+    return events.map((event, i) => {
+      const count = reachedCount(event);
+      const label = labelOf(event);
+      if (i === 0)
+        return {
+          event,
+          label,
+          visitors: count,
+          fromPrevious: null,
+          fromFirst: ratio(count, first),
+          dropOff: 0,
+        };
+      const previous = reachedCount(events[i - 1]);
+      const continued = reachedCount(events[i - 1], event);
       return {
         event,
+        label,
         visitors: count,
-        fromPrevious: null,
+        fromPrevious: ratio(continued, previous),
         fromFirst: ratio(count, first),
-        dropOff: 0,
+        dropOff: previous - continued,
       };
-    const previous = reachedCount(FUNNEL_STEPS[i - 1]);
-    const continued = reachedCount(FUNNEL_STEPS[i - 1], event);
-    return {
-      event,
-      visitors: count,
-      fromPrevious: ratio(continued, previous),
-      fromFirst: ratio(count, first),
-      dropOff: previous - continued,
-    };
-  });
+    });
+  };
+  const steps = stepsFor(
+    FUNNEL_STEPS,
+    (event) => FUNNEL_LABELS[event as (typeof FUNNEL_STEPS)[number]],
+  );
+  const legacy = LEGACY_MARKERS.some((event) => reachedCount(event) > 0)
+    ? stepsFor(LEGACY_FUNNEL_STEPS, (event) => event)
+    : null;
   // A browser that cleared its storage can hear two mixes; it counts for neither.
   const filmMixes: FilmMixResult[] = FILM_MIXES.map((mix) => {
     const heard = visitorPaths
@@ -198,7 +287,7 @@ export async function funnelReport(
       played: heard.length,
       watchedHalf: did("video_progress:50"),
       finished: did("video_progress:100"),
-      triedFree: did("try_click"),
+      triedFree: did("try_click", "problem_rendered"),
       signedUp: did("account_session"),
       buyClicks: did(
         "buy_click:card",
@@ -222,6 +311,7 @@ export async function funnelReport(
     visitors: reachedCount("try_click", step),
     fromTrial: ratio(reachedCount("try_click", step), trialStarters),
   }));
+  const ask = await askReport(q);
   const [{ unattributed }] = await q<{ unattributed: number }>(
     `SELECT count(*)::int AS unattributed FROM amp_funnel_events
      WHERE event='purchase' AND visitor_id IS NULL AND occurred_on>=$1 AND occurred_on<$2`,
@@ -231,17 +321,29 @@ export async function funnelReport(
       await q<{
         key: string;
         visitors: number;
-        tried: number;
+        signed_up: number;
+        first_problem: number;
         purchased: number;
       }>(
         `SELECT COALESCE(${column},'unknown') AS key,count(*)::int AS visitors,
            count(*) FILTER (WHERE EXISTS(SELECT 1 FROM amp_funnel_events e
-             WHERE e.visitor_id=v.visitor_id AND e.event='try_click'))::int AS tried,
+             WHERE e.visitor_id=v.visitor_id
+               AND e.event='account_session'))::int AS signed_up,
+           count(*) FILTER (WHERE EXISTS(SELECT 1 FROM amp_funnel_events e
+             WHERE e.visitor_id=v.visitor_id
+               AND e.event='problem_rendered'))::int AS first_problem,
            count(*) FILTER (WHERE v.converted_on IS NOT NULL)::int AS purchased
          FROM amp_funnel_visitors v WHERE ${cohort}
          GROUP BY 1 ORDER BY visitors DESC,key`,
       )
-    ).map((r) => ({ ...r, conversion: ratio(r.purchased, r.visitors) }));
+    ).map((r) => ({
+      key: r.key,
+      visitors: r.visitors,
+      signedUp: r.signed_up,
+      firstProblem: r.first_problem,
+      purchased: r.purchased,
+      conversion: ratio(r.purchased, r.visitors),
+    }));
   const breakdowns = {
     source: await breakdown("COALESCE(v.utm_source,v.referrer)"),
     device: await breakdown("v.device"),
@@ -309,9 +411,11 @@ export async function funnelReport(
     to: range[1],
     visitors,
     steps,
+    legacy,
     pitch,
     filmMixes,
     trialBuy,
+    ask,
     unattributedPurchases: unattributed,
     breakdowns,
     daysToPurchase: {
@@ -366,7 +470,7 @@ export function formatFunnelReport(report: FunnelReport): string {
     table(
       ["Step", "Visitors", "From previous", "From landing", "Lost"],
       report.steps.map((s) => [
-        s.event,
+        s.label,
         s.visitors,
         percent(s.fromPrevious),
         percent(s.fromFirst),
@@ -374,6 +478,21 @@ export function formatFunnelReport(report: FunnelReport): string {
       ]),
     ),
   ];
+  if (report.legacy)
+    out.push(
+      "",
+      "Legacy free trial (retired)",
+      table(
+        ["Step", "Visitors", "From previous", "From landing", "Lost"],
+        report.legacy.map((s) => [
+          s.event,
+          s.visitors,
+          percent(s.fromPrevious),
+          percent(s.fromFirst),
+          s.dropOff,
+        ]),
+      ),
+    );
   if (report.pitch[0]?.visitors)
     out.push(
       "",
@@ -418,6 +537,25 @@ export function formatFunnelReport(report: FunnelReport): string {
         report.trialBuy.map((s) => [s.step, s.visitors, percent(s.fromTrial)]),
       ),
     );
+  if (report.ask.steps[0]?.visitors || report.ask.sheetViews)
+    out.push(
+      "",
+      `Asks to buy, by event day ("Choose your plan" opened by ${report.ask.sheetViews} visitors; funded settlement: the acquisition report)`,
+      table(
+        ["Ask step", "Visitors", "From ask"],
+        report.ask.steps.map((s) => [s.step, s.visitors, percent(s.fromAsk)]),
+      ),
+      "",
+      table(
+        ["Ask moment", "Shown", "Clicked", "Not now"],
+        report.ask.moments.map((m) => [
+          m.moment,
+          m.viewed,
+          m.clicked,
+          m.dismissed,
+        ]),
+      ),
+    );
   if (report.unattributedPurchases)
     out.push(
       `Unattributed verified purchases: ${report.unattributedPurchases}`,
@@ -435,14 +573,16 @@ export function formatFunnelReport(report: FunnelReport): string {
         [
           titles[key as keyof typeof titles],
           "Visitors",
-          "Tried",
+          "Signed up",
+          "First problem",
           "Purchased",
           "Conversion",
         ],
         rows.map((r) => [
           r.key,
           r.visitors,
-          r.tried,
+          r.signedUp,
+          r.firstProblem,
           r.purchased,
           percent(r.conversion),
         ]),
@@ -479,4 +619,57 @@ export function formatFunnelReport(report: FunnelReport): string {
       ),
     );
   return out.join("\n");
+}
+
+/** The asks' block (ASK_STEPS): visitors shown an ask in the window, what
+ * they went on to do in it, and each moment's views, clicks and dismissals.
+ * Counts only. */
+async function askReport(
+  q: <T extends Record<string, unknown>>(sql: string) => Promise<T[]>,
+): Promise<FunnelReport["ask"]> {
+  // A customer's events in the window (never internal or automated traffic).
+  const inWindow = `e.occurred_on>=$1 AND e.occurred_on<$2
+    AND e.visitor_id IN (SELECT visitor_id FROM amp_funnel_visitors
+      WHERE traffic_kind NOT IN ('internal','automated'))`;
+  const rows = await q<{ events: string[] }>(
+    `SELECT array_agg(DISTINCT CASE
+           WHEN e.event='pay_open' THEN 'pay_open:'||(e.props->>'method')
+           WHEN e.event='pay_step' THEN 'pay_step:'||(e.props->>'step')
+           WHEN e.event='purchase_attempt' THEN 'invoice'
+           ELSE e.event END) AS events
+       FROM amp_funnel_events e
+       WHERE ${inWindow} AND e.visitor_id IS NOT NULL
+         AND (e.event IN ('ask_view','ask_click','pay_open','pay_step','checkout_start','purchase')
+           OR (e.event='purchase_attempt'
+             AND e.props->>'stage' IN ('funded_invoice','funded_claim')
+             AND e.props->>'outcome'='succeeded'))
+       GROUP BY e.visitor_id`,
+  );
+  const shown = rows
+    .map((r) => new Set(r.events))
+    .filter((path) => path.has("ask_view"));
+  const viewers = shown.length;
+  const steps = ASK_STEPS.map((step) => {
+    const visitors = shown.filter((path) => path.has(step)).length;
+    return { step, visitors, fromAsk: ratio(visitors, viewers) };
+  });
+  const moments = await q<{
+    moment: string;
+    viewed: number;
+    clicked: number;
+    dismissed: number;
+  }>(
+    `SELECT e.props->>'moment' AS moment,
+       count(DISTINCT e.visitor_id) FILTER (WHERE e.event='ask_view')::int AS viewed,
+       count(DISTINCT e.visitor_id) FILTER (WHERE e.event='ask_click')::int AS clicked,
+       count(DISTINCT e.visitor_id) FILTER (WHERE e.event='ask_dismiss')::int AS dismissed
+     FROM amp_funnel_events e
+     WHERE ${inWindow} AND e.event IN ('ask_view','ask_click','ask_dismiss')
+     GROUP BY 1 ORDER BY 1`,
+  );
+  const [{ sheet }] = await q<{ sheet: number }>(
+    `SELECT count(DISTINCT e.visitor_id)::int AS sheet FROM amp_funnel_events e
+     WHERE ${inWindow} AND e.event='pay_open'`,
+  );
+  return { steps, moments, sheetViews: sheet };
 }

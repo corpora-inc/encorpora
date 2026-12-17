@@ -5,14 +5,18 @@
 
    Anatomy, top to bottom, in every layout:
      head        result mark, the answer or "Correct", one quiet line
-     steps       the worked explanation (scrolls when long)
+     steps       the worked explanation
      progress    skill, XP, strength, Builds on / Leads to (AnswerFeedback)
      next row    [Mixed practice] Next →
      tools       See why · Lesson · Try easier · flag
 
    Stacked (phones, portrait tablets), the sheet rises over the answer dock it
-   replaces, sized to what it says; the problem above never moves. Side by
-   side (landscape tablets and desktops), it fills the answer column. */
+   replaces, sized to what it says. The problem never moves: the stage
+   scrolls it clear of the sheet (PracticeWorkspace), so what was solved
+   stays in view, and the sheet stops below it. Head and steps share one
+   body that scrolls as a whole when long (no part of it scrolls on its
+   own); progress, Next and the tools stay whole below it. Side by side (landscape tablets and desktops), it fills the
+   answer column. */
 
 /* ── Surface ─────────────────────────────────────────────────────────────── */
 .feedback {
@@ -27,9 +31,14 @@
   width: min(calc(100% - 24px), 620px);
   /* Sized to what it says, anchored at the bottom where Check was: Next
      stays in the thumb zone and no empty band opens above it when the dock
-     it replaces was taller (multi-select, keypad). */
+     it replaces was taller (multi-select, keypad). It may rise as far as
+     the problem, scrolled to the stage's top, leaves room
+     (`--problem-room`), so a long explanation reads whole where it can. */
   min-height: 0;
-  max-height: max(min(72%, 440px), var(--dock-height, 0px));
+  max-height: max(
+    var(--dock-height, 0px),
+    min(78%, max(var(--problem-room, 440px), 26rem))
+  );
   margin: 0 auto;
   padding: var(--space-4);
   border: 1px solid var(--color-border);
@@ -60,6 +69,16 @@
 }
 .feedback.incorrect {
   background: var(--color-danger);
+  /* Dark: the theme's own raised surface, barely warmed, so a miss reads
+     from the red mark and edge instead of a brown block. */
+  background: light-dark(
+    var(--color-danger),
+    color-mix(
+      in srgb,
+      var(--color-danger-accent) 7%,
+      var(--color-surface-raised)
+    )
+  );
   border-color: color-mix(
     in srgb,
     var(--color-danger-accent) 35%,
@@ -134,7 +153,35 @@
   font-weight: 700;
 }
 .feedback.correct .result-mark {
+  position: relative;
   background: var(--color-success-accent);
+}
+/* The win lands on the sheet's own mark: it pops, and one ring spreads
+   from it. Nothing is drawn over the problem. */
+@media (prefers-reduced-motion: no-preference) {
+  .feedback.correct .result-mark {
+    animation: mastery-pop 520ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  .feedback.correct .result-mark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--color-success-accent);
+    pointer-events: none;
+    opacity: 0;
+    animation: result-ring 900ms ease-out 120ms both;
+  }
+}
+@keyframes result-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
 }
 .feedback.incorrect .result-mark {
   background: var(--color-danger-accent);
@@ -166,6 +213,11 @@
   font-size: 17px;
   line-height: 1.35;
 }
+/* Stacked fractions in an answer that wraps: lines far enough apart that a
+   denominator never touches the numerator under it (Q-4). */
+.feedback-title .solution-answer:has(.mfrac) {
+  line-height: 1.75;
+}
 .feedback-title .solution-answer[data-long] strong {
   font-weight: 600;
 }
@@ -175,9 +227,20 @@
   /* Top-aligned, so an answer taller than the head starts at its first line. */
   align-items: flex-start;
   flex: 0 1 auto;
-  min-height: 4.5em;
+  /* It reaches 4px up and left, as the body reaches into the sheet's
+     padding: the result mark sits in this scroller's top left corner, and
+     the ring Colorful draws around the disc was cut flat on both sides. */
+  min-height: calc(4.5em + 4px);
+  margin: -4px 0 0 -4px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Like the steps: a cut last line fades, so it reads as more below. */
+  padding: 4px 0 var(--space-2) 4px;
+  mask-image: linear-gradient(
+    to bottom,
+    var(--color-on-surface) calc(100% - var(--space-2)),
+    transparent
+  );
 }
 .solution-rows {
   margin: var(--space-1) 0 0;
@@ -229,15 +292,25 @@
 }
 
 /* ── Steps: the worked explanation ───────────────────────────────────────── */
+/* A long explanation scrolls in place. Its edges fade over its own block
+   padding, so a line cut by the edge reads as "more below" and a short
+   explanation, which never reaches the padding, never fades. */
 .feedback-steps {
   flex: 0 1 auto;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  margin: 0;
-  padding: 0 0 0 26px;
+  margin: calc(-1 * var(--space-2)) 0;
+  padding: var(--space-2) 0 var(--space-2) 26px;
   font-size: 15px;
   line-height: 1.55;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    var(--color-on-surface) var(--space-2),
+    var(--color-on-surface) calc(100% - var(--space-2)),
+    transparent
+  );
 }
 .feedback-steps li {
   margin: 0;
@@ -250,6 +323,60 @@
   color: var(--color-muted-text);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+/* ── Body (stacked): head and steps scroll as one ──────────────────────── */
+/* Sized to its content until the sheet's limit, then it alone scrolls. It
+   reaches into the sheet's padding (12px each side and above), so the
+   check mark's ring and every focus outline draw whole inside it. Its foot
+   fades over the last of its bottom padding, below any focus outline: a
+   cut line reads as "more below" and content that fits never fades. */
+.feedback-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: -12px -12px -10px;
+  padding: 12px 12px var(--space-4);
+  mask-image: linear-gradient(
+    to bottom,
+    var(--color-on-surface) calc(100% - var(--space-2)),
+    transparent
+  );
+}
+.feedback-body > * {
+  flex: none;
+}
+.feedback-body .feedback-steps,
+.feedback-body .feedback-head:has(.solution-answer[data-long]) {
+  /* Never shrunk: the body scrolls instead. A long answer's head may shrink
+     in the side-by-side sheet (above); here, with no minimum, it collapsed
+     to nothing at the sheet's limit and the steps drew over it. */
+  flex: none;
+  min-height: 0;
+  overflow: visible;
+  margin-block: 0;
+  padding-block: 0;
+  mask-image: none;
+}
+/* The body has the room for the mark's ring; the head needs none of its own. */
+.feedback-body .feedback-head:has(.solution-answer[data-long]) {
+  margin-left: 0;
+  padding-left: 0;
+}
+
+/* ── Details (beside an editor): head and steps scroll as one ──────────── */
+/* Where it scrolls (the side-by-side sheet beside a work or figure editor,
+   a landscape line plot), it reaches 6px into the sheet's padding above and
+   at each side, as the body does. Hugging its content, it cut the result
+   mark's ring (Colorful draws one around the disc) flat at its top and left
+   edges, and the focus outline of anything at its edge with it. */
+.feedback-details {
+  margin: -6px -6px 0;
+  padding: 6px 6px 0;
 }
 
 /* ── Progress: a mastery moment (AnswerFeedback styles its own block) ────── */
@@ -318,16 +445,19 @@
   flex: 0 1 auto;
   min-width: 0;
   padding-inline: var(--space-4);
-  border: 1px solid var(--color-border-strong);
-  background: var(--color-surface-raised);
-  color: var(--color-on-surface-raised);
+  /* The shared secondary button: Next stays the one primary action. */
+  border: 1px solid var(--button-secondary-edge);
+  background: var(--button-secondary);
+  color: var(--button-on-secondary);
   font-size: 15px;
-  font-weight: 650;
+  font-weight: var(--button-weight);
 }
 @media (hover: hover) {
   .mixed-action:hover:not(:disabled) {
-    background: var(--color-secondary);
-    color: var(--color-on-secondary);
+    background: var(--button-secondary-hover);
+    border-color: var(--button-secondary-edge-hover);
+    color: var(--button-on-secondary);
+    filter: none;
   }
 }
 
@@ -383,12 +513,14 @@
     padding: var(--space-3);
   }
   /* Practice is full screen: the sheet meets the screen's edges. */
-  /* The sheet rises over the figure but stops below the question's words
-     (`--question-room`, measured with the dock), so the question stays
-     whole; a long explanation scrolls inside the sheet. It always keeps
-     room for its own controls (26rem: head, Next and the tools), which on
-     the smallest phones wins over the question. Never smaller than the
-     dock it replaces, so its top edge never jumps. */
+  /* The sheet stops below the problem, question and figure both, as the
+     stage scrolls it to rest at its top (`--problem-room`, measured with the
+     dock), so what was solved and the figure the explanation talks about
+     stay in view; a long body scrolls inside the sheet. It always keeps
+     room for its controls and a readable body (26rem: a whole correct
+     result), which wins over the problem's lower edge when a tall problem
+     leaves less; the stage then scrolls the rest of it. Never smaller than the dock it replaces, so its
+     top edge never jumps. */
   .shell.immersive .feedback {
     left: 0;
     right: 0;
@@ -396,7 +528,7 @@
     width: 100%;
     max-height: max(
       var(--dock-height, 0px),
-      min(78%, max(var(--question-room, 78%), 26rem))
+      min(78%, max(var(--problem-room, 78%), 26rem))
     );
     padding: var(--space-4) var(--space-4)
       calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
@@ -444,8 +576,12 @@
   /* The sheet itself scrolls here, so the explanation keeps its full height
      instead of shrinking to a clipped sliver between head and progress. */
   .feedback > .feedback-steps,
-  .feedback > .feedback-head {
+  .feedback > .feedback-head,
+  .feedback > .feedback-body {
     flex-shrink: 0;
+  }
+  .feedback > .feedback-body {
+    overflow: visible;
   }
 }
 
@@ -458,9 +594,15 @@
 
 /* ── Side by side: the answer column ─────────────────────────────────────── */
 @media (orientation: landscape) and (min-width: 900px) and (min-height: 500px) {
-  /* Absolutely placed in the answer column's grid area: the sheet covers the
-     column it replaces, whatever the answer form's height. Both lines are
-     explicit; an auto end line would mean the card's padding edge. */
+  /* Absolutely placed in the answer column's grid area: the panel covers the
+     column it replaces, flush to the screen's right and bottom edges and to
+     the bar above, whatever the answer form's height. Its tone and the rule
+     on its left divide it from the problem; no card or shadow. Its one free
+     corner, under the bar beside the problem, is rounded: a sheet resting
+     in the column, never a hard right angle against the bar's rule. The
+     rule tapers into the curve (no top border), so the bar keeps its one
+     line. Both grid lines are explicit; an auto end line would mean the
+     padding edge. */
   .practice-surface > .feedback {
     grid-column: 2 / 3;
     grid-row: 2 / 3;
@@ -469,10 +611,11 @@
     max-height: none;
     margin: 0;
     overflow: hidden;
-  }
-  /* The sheet's rounded corners would show the rule beside it. */
-  .practice-surface:has(> .feedback) > .answer-dock {
-    border-left-color: transparent;
+    padding: var(--space-5) var(--space-5)
+      calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+    border-width: 0 0 0 1px;
+    border-radius: var(--radius-panel) 0 0 0;
+    box-shadow: none;
   }
   /* The column's full height: the result reads at the top, the worked
      explanation fills the middle (scrolling when long) between two hairlines,
@@ -513,21 +656,43 @@
   .practice-surface > .feedback > [data-answer-feedback] {
     margin-top: auto;
   }
+  /* A replay's facts (help, source, lesson) read whole: when the column is
+     short they scroll in their own place above Previous and Next, which
+     never shrink, rather than slipping under them. */
+  .practice-surface > .feedback > [data-replay-facts] {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .practice-surface > .feedback .review-actions {
+    flex-shrink: 0;
+  }
 
   /* Beside a work or figure editor, the sheet keeps the editor's footer
      height; its details scroll and Next stays put. */
+  /* The footer's 184 px plus the column's bottom inset, so the sheet's top
+     meets the footer's top and never covers the editor above it. */
   .practice-surface:has(> .editor-dock) > .feedback {
     top: auto;
-    height: 184px;
-    max-height: 184px;
+    height: calc(184px + var(--space-5) + env(safe-area-inset-bottom, 0px));
+    max-height: calc(184px + var(--space-5) + env(safe-area-inset-bottom, 0px));
     overflow: auto;
     gap: 6px;
-    padding: 10px;
+    padding: 10px var(--space-5)
+      calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+    border-top-width: 1px;
   }
   .practice-surface:has(> .editor-dock) > .feedback .feedback-head {
     flex-direction: row;
     text-align: left;
     margin-block: 0;
+  }
+  /* A long answer's head keeps its reach for the mark's ring (above). */
+  .practice-surface:has(> .editor-dock)
+    > .feedback
+    .feedback-head:has(.solution-answer[data-long]) {
+    margin-top: -4px;
   }
   .practice-surface:has(> .editor-dock) > .feedback .feedback-title {
     align-items: flex-start;

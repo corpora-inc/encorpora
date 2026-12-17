@@ -10,6 +10,7 @@ import { clearStandingsCache } from "../src/schools/standings.js";
 import { buildApp } from "../src/server/app.js";
 import { refuseStudentTokens } from "../src/server/auth.js";
 import { ApiError, PostgresRepository } from "../src/server/repository.js";
+import { alignGrowthStart } from "./helpers/growth-window.js";
 import { schoolDay } from "./helpers/school-day.js";
 
 /* The teacher in their class (docs/families.md): each teacher of a class who
@@ -131,6 +132,8 @@ test(
     const rivera = await staff("Elena", "Rivera", "teacher", period.id);
     await db.query(
       "UPDATE amp_people SET display_name='Ms. Rivera' WHERE account_id=$1",
+      // A roster name never stands in for the adult's own (family-api.md):
+      // every line below names her "Elena Rivera".
       [rivera],
     );
     await db.query(
@@ -211,6 +214,7 @@ test(
          ON CONFLICT(learner_id,day) DO UPDATE SET frontier=EXCLUDED.frontier`,
         [learnerId, day(3), estimate(from), day(0), estimate(to)],
       );
+      await alignGrowthStart(db, learnerId, day(3), period.id);
     };
 
     // 24 students, growth 5 to 120 points; one alone in the club.
@@ -230,6 +234,8 @@ test(
       `UPDATE amp_enrollments SET begin_on=begin_on-30 WHERE role='student';
        UPDATE amp_org_roles SET begin_on=begin_on-30 WHERE role='student'`,
     );
+    for (const student of roster)
+      await alignGrowthStart(db, student.learnerId, day(3), period.id);
     const first = roster[23]!;
     const last = roster[0]!;
     const alone = await enroll(club.id, "Solo");
@@ -337,11 +343,11 @@ test(
           read.teachers.map((line) => [line.name, line.you]),
           [
             ["Daniel Chen", false],
-            ["Ms. Rivera", true],
+            ["Elena Rivera", true],
           ],
           "both teachers, not the aide or another class's teacher",
         );
-        const own = read.teachers.find((line) => line.name === "Ms. Rivera")!;
+        const own = read.teachers.find((line) => line.name === "Elena Rivera")!;
         assert.equal(own.level?.overall.level, 9.92);
         // Not started on any work yet: a line with no level.
         assert.equal(
@@ -399,8 +405,18 @@ test(
         assert.equal(top.you.rank, 1);
         // 92 points sits in the list; 40 is below it.
         assert.deepEqual(top.teachers, [
-          { name: "Ms. Rivera", value: 92, inList: true },
-          { name: "Daniel Chen", value: 40, inList: false },
+          {
+            name: "Elena Rivera",
+            adultName: "Elena Rivera",
+            value: 92,
+            inList: true,
+          },
+          {
+            name: "Daniel Chen",
+            adultName: "Daniel Chen",
+            value: 40,
+            inList: false,
+          },
         ]);
         // Off the list, a student's own line has no rank, as before.
         const low = await standings(last);
@@ -441,7 +457,8 @@ test(
           [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
         );
         assert.deepEqual(practice.teachers[0], {
-          name: "Ms. Rivera",
+          name: "Elena Rivera",
+          adultName: "Elena Rivera",
           value: 400,
           inList: true,
         });
@@ -450,7 +467,8 @@ test(
         });
         const level = await standings(first);
         assert.deepEqual(level.teachers[0], {
-          name: "Ms. Rivera",
+          name: "Elena Rivera",
+          adultName: "Elena Rivera",
           value: 9.9,
           inList: true,
         });
@@ -464,7 +482,12 @@ test(
         const solo = await standings(alone, club.id);
         assert.deepEqual(solo.top, []);
         assert.deepEqual(solo.teachers, [
-          { name: "Ms. Rivera", value: 92, inList: false },
+          {
+            name: "Elena Rivera",
+            adultName: "Elena Rivera",
+            value: 92,
+            inList: false,
+          },
         ]);
         // A wider board, by grade with made-up names: the class's own
         // teachers, and the students' places as they were.
@@ -480,7 +503,7 @@ test(
         );
         assert.deepEqual(
           wide.teachers.map((line) => line.name),
-          ["Ms. Rivera", "Daniel Chen"],
+          ["Elena Rivera", "Daniel Chen"],
         );
         await post(`${CLASS}/experience`, rivera, {
           values: { standings: "class" },
@@ -488,7 +511,7 @@ test(
       },
     );
 
-    await t.test("the teacher's switch: Show me in my class", async () => {
+    await t.test("the teacher's switch: Show me in this class", async () => {
       const experience = (account: string) =>
         ok(get(`${CLASS}/experience`, account));
       assert.deepEqual((await experience(rivera)).teacherLine, {
@@ -513,7 +536,7 @@ test(
       // Only in this class: the club still shows her.
       assert.deepEqual(
         (await standings(alone, club.id)).teachers.map((line) => line.name),
-        ["Ms. Rivera"],
+        ["Elena Rivera"],
       );
       // A settings change keeps her choice.
       await post(`${CLASS}/experience`, rivera, {
@@ -561,7 +584,7 @@ test(
       assert.deepEqual(show.json().teacherLine, { shown: true });
       assert.deepEqual(
         (await map(rivera)).teachers.map((line) => line.name),
-        ["Daniel Chen", "Ms. Rivera"],
+        ["Daniel Chen", "Elena Rivera"],
       );
       const stored = await db.query(
         `SELECT "values" FROM amp_scope_settings WHERE scope_kind='class' AND scope_id=$1`,
@@ -587,9 +610,9 @@ test(
         assert.deepEqual(after.seats, before.seats);
         for (const learner of [riveraLearner, chenLearner])
           assert.ok(!after.oneRoster.includes(learner));
-        // The class's practice median is the students' alone: no weekly
-        // target is set, so the gradebook's practice score stands on it.
-        assert.equal(after.gradebook.weeklyTargetMinutes, null);
+        // No target is set here, so the class counts against the school's
+        // default; the teacher's own line changes no student's suggestion.
+        assert.equal(after.gradebook.weeklyTargetMinutes, 60);
         assert.ok(
           after.gradebook.students.every(
             (row: { suggestion: { status: string } }) =>

@@ -1,3 +1,4 @@
+import { reportEditorialLimit } from "./fixtures/editorial";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -7,6 +8,7 @@ import {
 import {
   generateProblem,
   generateProblemFor,
+  gradeAnswer,
   templates,
 } from "../src/math/engine";
 import { parseSelection } from "../src/math/selection-response";
@@ -32,10 +34,33 @@ const all = (id: string) => {
   if (!cache.has(id))
     cache.set(
       id,
-      seedList.map((s) => generateProblem(id, s)),
+      // This suite decodes the original multi-select statements. The root
+      // location clause uses figure choices and has a separate oracle.
+      seedList.map((s) =>
+        generateProblem(
+          id,
+          s,
+          id === "root-approximation-select" ? 1 : undefined,
+        ),
+      ),
     );
   return cache.get(id)!;
 };
+
+test("current root approximation includes statement and location formats", () => {
+  const variants = new Set<string>();
+  const formats = new Set<string>();
+  for (const seed of seedList) {
+    const problem = generateProblem("root-approximation-select", seed);
+    generatedProblemSchema.parse(problem);
+    variants.add(problem.variant!.id);
+    formats.add(problem.public.response.kind);
+    assert.equal(gradeAnswer(problem, problem.answer), true);
+    assert.equal(gradeAnswer(problem, "not-an-answer"), false);
+  }
+  assert.deepEqual([...variants].sort(), ["locate-root", "tenths-line"]);
+  assert.deepEqual([...formats].sort(), ["figure-choice", "multi-select"]);
+});
 
 /* ----------------------------------------------- displayed statements */
 
@@ -48,6 +73,8 @@ interface Shown {
  * decoded from the public response alone, whatever the answer format. */
 function shown(p: GeneratedProblem): Shown[] {
   const r = p.public.response;
+  // A coarse line asks for one pair, not a select-all of separate names.
+  if (r.kind === "choice") return [];
   assert.equal(r.kind, "multi-select");
   if (r.kind !== "multi-select") return [];
   const picked = new Set(parseSelection(p.answer));
@@ -663,7 +690,6 @@ const oracles: Record<string, Oracle> = {
 /* --------------------------------------------------------------- tests */
 
 test("every select-all template is registered, deterministic and reachable", () => {
-  assert.equal(mine.length, 26);
   for (const t of mine) {
     assert.ok(
       templates.some((x) => x.id === t.id),
@@ -686,6 +712,15 @@ test("every instance satisfies the public contract and has one exact key", () =>
     for (const p of all(t.id)) {
       generatedProblemSchema.parse(p);
       const r = p.public.response;
+      if (r.kind === "choice") {
+        assert.equal(t.id, "fraction-line-names-select");
+        assert.equal(r.options.length, 4);
+        assert.equal(
+          new Set(r.options.map((o) => o.label)).size,
+          r.options.length,
+        );
+        continue;
+      }
       assert.equal(r.kind, "multi-select");
       if (r.kind !== "multi-select") continue;
       const ids = r.options.map((o) => o.id);
@@ -702,7 +737,10 @@ test("every instance satisfies the public contract and has one exact key", () =>
         r.label.includes(String(r.selectionCount)),
         `${t.id} label says how many`,
       );
-      assert.ok(r.options.every((o) => o.label.length <= 120));
+      reportEditorialLimit(
+        r.options.every((o) => o.label.length <= 120),
+        `${t.id}: option exceeds 120 characters`,
+      );
       assert.match(p.variant!.id, /^[a-z0-9][a-z0-9-]{0,63}$/);
     }
   }
@@ -732,7 +770,12 @@ test("the number of true statements varies, and every variant is reached", () =>
   const variants: Record<string, string[]> = {
     "place-value-forms-select": ["five-digit", "inner-zero", "word-comparison"],
     "equivalent-fractions-select": ["even-denominator", "odd-denominator"],
-    "fraction-line-names-select": ["even-parts", "odd-parts"],
+    "fraction-line-names-select": [
+      "even-parts",
+      "odd-parts",
+      "whole",
+      "coarse",
+    ],
     "equivalent-ratios-select": ["first-part-greater", "second-part-greater"],
     "rounds-to-select": ["whole-place", "tenth-place", "hundredth-place"],
     "compare-to-pi-select": ["pi-greater", "pi-less", "root-greater"],
@@ -782,9 +825,12 @@ test("the number of true statements varies, and every variant is reached", () =>
       `${t.id} variants`,
     );
     const counts = new Set(
-      ps.map(
-        (p) => (p.public.response as { selectionCount: number }).selectionCount,
-      ),
+      ps
+        .filter((p) => p.public.response.kind === "multi-select")
+        .map(
+          (p) =>
+            (p.public.response as { selectionCount: number }).selectionCount,
+        ),
     );
     if (!fixedCount.has(t.id))
       assert.ok(

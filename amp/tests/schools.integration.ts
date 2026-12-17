@@ -9,8 +9,8 @@ import { registerAnalyticsRoutes } from "../src/analytics/routes.js";
 import { registerUnavailableBilling } from "../src/billing/stripe/routes.js";
 import { FamilyRepository } from "../src/family/repository.js";
 import { registerFamilyRoutes } from "../src/family/routes.js";
+import { skills } from "../src/curriculum/catalog.js";
 import { initialLevel } from "../src/learning/frontier.js";
-import { generateProblem } from "../src/math/engine.js";
 import { purgeInactiveLearners } from "../src/privacy/retention.js";
 import { recordEvent } from "../src/schools/events.js";
 import { can, loadActor } from "../src/schools/authz.js";
@@ -171,13 +171,21 @@ test(
           const batch = await post(`${path}/batches`, as(student.token), {
             templateId: "add-within-20",
             count: 1,
+            figureCapabilities: ["scenes-v1"],
           });
-          assert.equal(batch.statusCode, 200);
+          assert.equal(batch.statusCode, 200, batch.body);
           const problem = batch.json().problems[0];
+          const stored = await learning.transaction(
+            schoolAccountId(student.personId),
+            student.learnerId,
+            (tx) => tx.problem(problem.id),
+          );
+          assert.ok(stored);
+          assert.deepEqual(stored.public, problem);
           const attempt = await post(`${path}/attempts`, as(student.token), {
             problemId: problem.id,
             requestId: randomUUID(),
-            response: generateProblem(problem.templateId, problem.seed).answer,
+            response: stored.answer,
           });
           assert.equal(attempt.statusCode, 200);
           assert.equal(attempt.json().correct, true);
@@ -277,8 +285,7 @@ test(
               ["GET", "/api/v1/billing/offer"],
               ["GET", "/api/v1/billing/enrollment"],
               ["GET", "/api/v1/session"],
-              ["POST", "/api/v1/trials/current"],
-              ["POST", "/api/v1/trials/adopt"],
+              ["POST", "/api/v1/start"],
               ["GET", "/api/v1/school/orgs"],
             ] as const) {
               const response = await app.inject({
@@ -446,6 +453,11 @@ test(
             seats: 5,
             endsAt: YEAR_AHEAD,
           });
+          // With no agreement anywhere up the path, a named student can't be
+          // enrolled: naming needs the agreement.
+          await assert.rejects(enrolled(campus.id), /agreement_required/);
+          // The district's agreement reaches the campus.
+          await schools.recordDataAgreement(district.id, agreement);
           const student = await enrolled(campus.id);
           assert.equal(student.seated, true);
           const path = `/api/v1/learners/${student.learnerId}`;
@@ -453,11 +465,6 @@ test(
           const canPractice = async () =>
             (await get("/api/v1/me", as(student.token))).json().family
               .learners[0].canPractice;
-          // No agreement anywhere up the path yet.
-          assert.equal((await batch()).statusCode, 403);
-          assert.equal(await canPractice(), false);
-          // The district's agreement reaches the campus.
-          await schools.recordDataAgreement(district.id, agreement);
           assert.equal((await batch()).statusCode, 200);
           assert.equal(await canPractice(), true);
           // The campus's own ended agreement is the nearest, and it wins.
@@ -517,16 +524,25 @@ test(
             personId: waiting.personId,
             mode: "personal",
           });
+          // Real school learners need pilot or paid coverage. A missing seat
+          // never silently consumes the family's individual free allowance.
           const me = (await get("/api/v1/me", as(token))).json();
+          assert.equal(me.learners[0].entitlement.licensed, false);
           assert.equal(me.learners[0].entitlement.active, false);
+          const waitingBatch = () =>
+            post(`/api/v1/learners/${waiting.learnerId}/batches`, as(token));
+          assert.equal((await waitingBatch()).statusCode, 402);
+          await db.query(
+            "UPDATE amp_learners SET free_online_used=100 WHERE id=$1",
+            [waiting.learnerId],
+          );
+          const spent = await waitingBatch();
+          assert.equal(spent.statusCode, 402);
+          assert.equal(spent.json().error, "free-allowance-complete");
           assert.equal(
-            (
-              await post(
-                `/api/v1/learners/${waiting.learnerId}/batches`,
-                as(token),
-              )
-            ).statusCode,
-            403,
+            (await get("/api/v1/me", as(token))).json().learners[0].entitlement
+              .active,
+            false,
           );
 
           await assert.rejects(
@@ -634,8 +650,10 @@ test(
           assert.equal(await levels(), "hidden");
           await set("org", orgId, { levels: "shown" });
           assert.equal(await levels(), "shown");
+          // A student's own screens show or hide grades; a stored "choice"
+          // shows them (e2ac70597: the device toggle behind it is gone).
           await set("class", a.id, { levels: "choice" });
-          assert.equal(await levels(), "choice");
+          assert.equal(await levels(), "shown");
           await set("class", b.id, { levels: "hidden" });
           assert.equal(await levels(), "hidden");
           await set("class", b.id, {});
@@ -730,14 +748,39 @@ test(
             accountId: strangerAdmin,
           });
           const parent = `amp|parent-${randomUUID()}`;
+          // A real skill the first student has practised (a skill layer's
+          // counts come from amp_skill_evidence).
+          const skill = skills[0]!.id;
+          const learnerOf = async (personId: string) =>
+            (
+              await db.query("SELECT learner_id FROM amp_people WHERE id=$1", [
+                personId,
+              ])
+            ).rows[0].learner_id as string;
+          await db.query(
+            `INSERT INTO amp_skill_evidence(learner_id,skill_id,state)
+             VALUES($1,$2,jsonb_build_object('version',1,'skillId',$2::text,
+               'attempts',3,'independentCorrect',2,'status','practicing'))`,
+            [await learnerOf(student1.personId), skill],
+          );
 
           const fixtures: Record<string, string> = {
             org: home.orgId,
+            orgId: home.orgId,
             class: period1.id,
+            classId: period1.id,
             student: student1.personId,
             person: randomUUID(),
             session: randomUUID(),
             workbook: randomUUID(),
+            // A recent-work replay: another tenant's student's attempt.
+            attempt: randomUUID(),
+            // Another class's LMS assignment, or none at all.
+            assignment: randomUUID(),
+            // A live signal that does not exist: resolving it must 404 for
+            // everyone outside the class.
+            signal: randomUUID(),
+            skill,
           };
           const known = new Set(Object.keys(fixtures));
           assert.ok(schoolRoutes.length >= 6);
@@ -826,6 +869,37 @@ test(
               [period1.id],
             );
           }
+          // A skill layer: the teacher reads their own class's student and
+          // class on a skill, never another class's.
+          const studentSkill = (personId: string) =>
+            get(
+              `/api/v1/school/students/${personId}/skills/${skill}`,
+              as(teacher),
+            );
+          const classSkill = (classId: string) =>
+            get(
+              `/api/v1/school/classes/${classId}/skills/${skill}`,
+              as(teacher),
+            );
+          const own = await studentSkill(student1.personId);
+          assert.equal(own.statusCode, 200);
+          assert.equal(own.json().evidence.attempts, 3);
+          assert.equal(own.json().evidence.independentCorrect, 2);
+          assert.equal((await studentSkill(student2.personId)).statusCode, 404);
+          const mine = await classSkill(period1.id);
+          assert.equal(mine.statusCode, 200);
+          assert.deepEqual(
+            mine
+              .json()
+              .students.map(
+                (row: { id: string; evidence: { attempts: number } }) => [
+                  row.id,
+                  row.evidence.attempts,
+                ],
+              ),
+            [[student1.personId, 3]],
+          );
+          assert.equal((await classSkill(period2.id)).statusCode, 404);
           assert.deepEqual((await rosterOf(teacher))[0]!.classIds, [
             period1.id,
           ]);
@@ -864,6 +938,8 @@ test(
             name: "Walk District",
             timezone: "America/Denver",
           });
+          // The district's data agreement lets its schools add named students.
+          await schools.recordDataAgreement(district.id, agreement);
           const north = await schools.createOrg({
             kind: "school",
             name: "North",

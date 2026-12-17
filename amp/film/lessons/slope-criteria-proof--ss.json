@@ -1,0 +1,5533 @@
+{
+  "id": "slope-criteria-proof--ss",
+  "title": "Slopes of parallel and perpendicular lines",
+  "skill": "slope-proofs",
+  "teaches": [
+    "perpendicular-slopes",
+    "geo-line-point-slope-choice",
+    "geo-line-pair-relationship"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -4.2,
+          -4.6,
+          4.2,
+          4.6
+        ],
+        "points": {
+          "A": [
+            0,
+            1.4
+          ],
+          "Aa": [
+            -3.3,
+            0.3
+          ],
+          "Ab": [
+            3.3,
+            2.5
+          ],
+          "B": [
+            0,
+            3
+          ],
+          "Ba": [
+            -3.3,
+            1.9
+          ],
+          "Bb": [
+            3.3,
+            4.1
+          ],
+          "O": [
+            0,
+            -2.2
+          ],
+          "Ha": [
+            -3.3,
+            -3.3
+          ],
+          "Hb": [
+            3.3,
+            -1.1
+          ],
+          "Va": [
+            -0.7,
+            -0.1
+          ],
+          "Vb": [
+            0.7,
+            -4.3
+          ],
+          "pL": [
+            2.4,
+            0.9
+          ],
+          "qL": [
+            -2.7,
+            -1.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "a1",
+            "group": "par",
+            "vector": [
+              "A",
+              "Aa"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "a2",
+            "group": "par",
+            "vector": [
+              "A",
+              "Ab"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "b1",
+            "group": "par",
+            "vector": [
+              "B",
+              "Ba"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "b2",
+            "group": "par",
+            "vector": [
+              "B",
+              "Bb"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "parL",
+            "label": "\\text{parallel}",
+            "at": "pL",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "h1",
+            "group": "flat",
+            "vector": [
+              "O",
+              "Ha"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "h2",
+            "group": "flat",
+            "vector": [
+              "O",
+              "Hb"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "v1",
+            "group": "up",
+            "vector": [
+              "O",
+              "Va"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "v2",
+            "group": "up",
+            "vector": [
+              "O",
+              "Vb"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "Hb",
+              "O",
+              "Va"
+            ],
+            "right": true,
+            "ink": "ink",
+            "r": 36
+          },
+          {
+            "id": "perL",
+            "label": "\\text{perpendicular}",
+            "at": "qL",
+            "dir": "c",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This lesson is about two special ways straight lines can be related. These two are parallel: different lines in the same flat plane that never meet, however far you extend them.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Two special pairs of lines"
+            },
+            {
+              "do": "draw",
+              "target": "par",
+              "at": "straight",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "parL",
+              "at": "parallel"
+            },
+            {
+              "do": "term",
+              "word": "parallel",
+              "meaning": "different lines in the same plane that never meet",
+              "at": "parallel"
+            },
+            {
+              "do": "highlight",
+              "target": "par",
+              "at": "never"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And these two are perpendicular: they cross at a right angle, exactly ninety degrees, like the corner of a page.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "flat",
+              "at": "these"
+            },
+            {
+              "do": "draw",
+              "target": "up",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "perL",
+              "at": "perpendicular"
+            },
+            {
+              "do": "term",
+              "word": "perpendicular",
+              "meaning": "lines that cross at $90^\\circ$",
+              "at": "perpendicular"
+            },
+            {
+              "do": "show",
+              "target": "sq",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "ninety"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We will learn to tell, and prove, which is which, using one number for each line: its slope.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "How do the slopes tell us which?"
+            },
+            {
+              "do": "highlight",
+              "target": "par",
+              "at": "tell",
+              "until": "prove"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "h1",
+                "h2",
+                "v1",
+                "v2",
+                "sq"
+              ],
+              "at": "prove",
+              "until": "number"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          -3.4,
+          6.4,
+          5.4
+        ],
+        "points": {
+          "G": [
+            -4,
+            5
+          ],
+          "M": [
+            0,
+            1
+          ],
+          "La": [
+            -4,
+            -1.6667
+          ],
+          "Lb": [
+            5.4,
+            4.6
+          ],
+          "R": [
+            3,
+            1
+          ],
+          "T": [
+            3,
+            3
+          ],
+          "U": [
+            -2.18,
+            3.61
+          ],
+          "W": [
+            2.18,
+            -1.61
+          ],
+          "rn": [
+            1.95,
+            1.42
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              10,
+              8
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              -4,
+              6
+            ],
+            "yrange": [
+              -3,
+              5
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "la",
+            "group": "L",
+            "vector": [
+              "M",
+              "La"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "lb",
+            "group": "L",
+            "vector": [
+              "M",
+              "Lb"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "pa",
+            "group": "pivot",
+            "vector": [
+              "M",
+              "U"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "pb",
+            "group": "pivot",
+            "vector": [
+              "M",
+              "W"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "run",
+            "vector": [
+              "M",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "rise",
+            "vector": [
+              "R",
+              "T"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "runL",
+            "label": "\\text{run } 3",
+            "at": "rn",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "riseL",
+            "label": "\\text{rise } 2",
+            "at": "rise",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "pt",
+            "dot": "M",
+            "ink": "ink",
+            "r": 11
+          },
+          {
+            "id": "bL",
+            "label": "(0,1)",
+            "at": "M",
+            "dir": "w",
+            "size": "m",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a tilted line. Using only the grid, can you draw a second line that makes a perfect square corner with it?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Using only the grid, draw a line that makes an exact square corner with this one."
+            },
+            {
+              "do": "draw",
+              "target": "L",
+              "at": "Here"
+            },
+            {
+              "do": "highlight",
+              "target": "L",
+              "at": "tilted",
+              "until": "second"
+            },
+            {
+              "do": "draw",
+              "target": "pivot",
+              "at": "second"
+            },
+            {
+              "do": "show",
+              "target": "pt",
+              "at": "second"
+            },
+            {
+              "do": "highlight",
+              "target": "pivot",
+              "at": "square"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This one looks about right. So does this one. Or this one. Eyes cannot settle it, so we measure the tilt.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "U": [
+                  -1.58,
+                  4.01
+                ],
+                "W": [
+                  1.58,
+                  -2.01
+                ]
+              },
+              "at": "So",
+              "dur": 1.1
+            },
+            {
+              "do": "move",
+              "points": {
+                "U": [
+                  -1.89,
+                  3.83
+                ],
+                "W": [
+                  1.89,
+                  -1.83
+                ]
+              },
+              "at": "Or",
+              "dur": 1.1
+            },
+            {
+              "do": "highlight",
+              "target": "pivot",
+              "at": "Eyes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That measure is called slope. From this point, go three right, then two up, and you are on the line again.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": "pivot",
+              "at": "called"
+            },
+            {
+              "do": "term",
+              "word": "slope",
+              "meaning": "how steeply a line climbs or falls"
+            },
+            {
+              "do": "draw",
+              "target": "run",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "runL",
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": "rise",
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": "riseL",
+              "at": "up"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The sideways change is the run. The up or down change is the rise. Slope is rise over run: here, two thirds. Right and up are positive; left and down are negative.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "run",
+              "at": "run",
+              "until": "up"
+            },
+            {
+              "do": "highlight",
+              "target": "rise",
+              "at": "rise",
+              "until": "Slope"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{\\text{rise}}{\\text{run}}=\\frac{2}{3}",
+              "fresh": true,
+              "at": "Slope"
+            },
+            {
+              "do": "text",
+              "text": "Right, up: $+$. Left, down: $-$.",
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A line is often written *y* equals *m* *x* plus *b*: *m* is the slope, and *b* is the *y*-intercept, where the line crosses the *y* axis. Ours crosses at one, so it is *y* equals two thirds *x* plus one.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "equals"
+            },
+            {
+              "do": "write",
+              "tex": "y=mx+b",
+              "fresh": true,
+              "at": "equals"
+            },
+            {
+              "do": "text",
+              "text": "$m$: slope. $b$: $y$-intercept.",
+              "at": "slope"
+            },
+            {
+              "do": "show",
+              "target": "bL",
+              "at": "crosses"
+            },
+            {
+              "do": "highlight",
+              "target": "pt",
+              "at": "crosses"
+            },
+            {
+              "do": "write",
+              "tex": "y=\\frac{2}{3}x+1",
+              "at": "so"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So what slope makes a square corner with a slope of two thirds?",
+          "pause": 1.89,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Our line $y=\\tfrac{2}{3}x+1$ has slope $\\tfrac{2}{3}$. What slope makes a right angle with it?"
+            },
+            {
+              "do": "highlight",
+              "target": "pt",
+              "at": "square",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "L",
+                "run",
+                "rise"
+              ],
+              "at": "two"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.2,
+          -4.2,
+          6.2,
+          5.2
+        ],
+        "points": {
+          "G": [
+            -4,
+            5
+          ],
+          "C": [
+            0,
+            1
+          ],
+          "La": [
+            -3,
+            -1
+          ],
+          "Lb": [
+            4.5,
+            4
+          ],
+          "R": [
+            3,
+            1
+          ],
+          "T": [
+            3,
+            3
+          ],
+          "V": [
+            2,
+            -2
+          ],
+          "n3": [
+            1.5,
+            0.5
+          ],
+          "n2": [
+            3.5,
+            2
+          ],
+          "d3": [
+            -1.4,
+            -1.15
+          ],
+          "d2": [
+            1,
+            -2.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              10,
+              9
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "la",
+            "group": "L",
+            "vector": [
+              "C",
+              "La"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "lb",
+            "group": "L",
+            "vector": [
+              "C",
+              "Lb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "run",
+            "group": "tri",
+            "vector": [
+              "C",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "rise",
+            "group": "tri",
+            "vector": [
+              "R",
+              "T"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "l3",
+            "label": "3",
+            "at": "n3",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l2",
+            "label": "2",
+            "at": "n2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "ca",
+            "group": "copy",
+            "vector": [
+              "C",
+              "La"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "cb",
+            "group": "copy",
+            "vector": [
+              "C",
+              "Lb"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "crun",
+            "group": "copy",
+            "vector": [
+              "C",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "crise",
+            "group": "copy",
+            "vector": [
+              "R",
+              "T"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "c3",
+            "group": "copy",
+            "label": "3",
+            "at": "n3",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "c2",
+            "group": "copy",
+            "label": "2",
+            "at": "n2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "w3",
+            "label": "3\\text{ down}",
+            "at": "d3",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "w2",
+            "label": "2\\text{ right}",
+            "at": "d2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "T",
+              "C",
+              "V"
+            ],
+            "right": true,
+            "ink": "ink",
+            "r": 34
+          },
+          {
+            "id": "vdot",
+            "dot": "V",
+            "ink": "violet",
+            "r": 12
+          },
+          {
+            "id": "pt",
+            "dot": "C",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Don't guess the right angle. Make one. Take a copy of the line, with its run and rise attached.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{old slope}=\\frac{2}{3}",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "L",
+              "at": "guess",
+              "until": "copy"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ca",
+                "cb",
+                "crun",
+                "crise"
+              ],
+              "at": "copy"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ca",
+                "cb"
+              ],
+              "at": "copy",
+              "until": "run"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "crun",
+                "crise"
+              ],
+              "at": "run"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now give the copy a quarter turn, clockwise, around this point. Watch where the blue run and the red rise go.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "pt",
+              "at": "point",
+              "until": "Watch"
+            },
+            {
+              "do": "turn",
+              "target": "copy",
+              "about": "C",
+              "deg": -90,
+              "at": "clockwise",
+              "dur": 5
+            },
+            {
+              "do": "show",
+              "target": [
+                "c3",
+                "c2"
+              ],
+              "at": "Watch"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The whole copy swung ninety degrees, so it meets the old line at an exact right angle.",
+          "pause": 2.32,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ca",
+                "cb"
+              ],
+              "at": "copy",
+              "until": "meets"
+            },
+            {
+              "do": "show",
+              "target": "sq",
+              "at": "meets"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "exact"
+            },
+            {
+              "do": "text",
+              "text": "A quarter turn: an exact $90^\\circ$.",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The run that went three to the right now goes three down.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{old slope}=\\frac{2}{3}",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "run",
+              "at": "right",
+              "until": "now"
+            },
+            {
+              "do": "highlight",
+              "target": "crun",
+              "at": "down"
+            },
+            {
+              "do": "hide",
+              "target": "c3",
+              "at": "down"
+            },
+            {
+              "do": "show",
+              "target": "w3",
+              "at": "down"
+            },
+            {
+              "do": "write",
+              "tex": "3\\text{ right}\\ \\to\\ 3\\text{ down}",
+              "fresh": true,
+              "at": "down"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The rise that went two up now goes two to the right.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rise",
+              "at": "up",
+              "until": "now"
+            },
+            {
+              "do": "highlight",
+              "target": "crise",
+              "at": "right"
+            },
+            {
+              "do": "hide",
+              "target": "c2",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "w2",
+              "at": "right"
+            },
+            {
+              "do": "write",
+              "tex": "2\\text{ up}\\ \\to\\ 2\\text{ right}",
+              "fresh": true,
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the new run is two, the new rise is negative three, and the slope is negative three over two.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "crise",
+              "at": "run",
+              "until": "rise"
+            },
+            {
+              "do": "highlight",
+              "target": "crun",
+              "at": "rise"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{new slope}=\\frac{-3}{2}",
+              "fresh": true,
+              "at": "slope"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That answers the opening challenge, with no protractor. From the point, count three down and two right, then draw the line through where you land. A perfect square corner.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "Grid only: 3 down, 2 right, draw.",
+              "at": "count"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ca",
+                "cb"
+              ],
+              "at": "challenge",
+              "until": "point"
+            },
+            {
+              "do": "highlight",
+              "target": "pt",
+              "at": "point",
+              "until": "count"
+            },
+            {
+              "do": "highlight",
+              "target": "crun",
+              "at": "three",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "crise",
+              "at": "two",
+              "until": "then"
+            },
+            {
+              "do": "show",
+              "target": "vdot",
+              "at": "land"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ca",
+                "cb",
+                "vdot"
+              ],
+              "at": "draw",
+              "until": "perfect"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "perfect"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Compare the slopes. The fraction is flipped, because run and rise traded places. The sign changed, because one arrow now points down.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{2}{3}\\ \\longrightarrow\\ -\\frac{3}{2}",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Flipped: run and rise traded places.",
+              "at": "flipped"
+            },
+            {
+              "do": "text",
+              "text": "Sign changed: one arrow points down.",
+              "at": "sign"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "crun",
+                "crise"
+              ],
+              "at": "traded",
+              "until": "sign"
+            },
+            {
+              "do": "highlight",
+              "target": "crun",
+              "at": "down"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Such numbers are called negative reciprocals, or opposite reciprocals. People remember it as: flip it and switch the sign.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{2}{3}\\ \\longrightarrow\\ -\\frac{3}{2}",
+              "fresh": true
+            },
+            {
+              "do": "term",
+              "word": "negative reciprocal",
+              "meaning": "or opposite reciprocal: flip it and switch the sign",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "crun",
+                "crise"
+              ],
+              "at": "People"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And when you multiply them, two thirds times negative three halves is exactly negative one.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "L",
+              "at": "multiply",
+              "until": "times"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{2}{3}\\cdot\\left(-\\frac{3}{2}\\right)=-1",
+              "fresh": true,
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ca",
+                "cb"
+              ],
+              "at": "times"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.3,
+          -4.2,
+          5.7,
+          5.3
+        ],
+        "points": {
+          "G": [
+            -4,
+            5
+          ],
+          "C": [
+            0,
+            1
+          ],
+          "La": [
+            -3,
+            -1
+          ],
+          "Lb": [
+            4.5,
+            4
+          ],
+          "R": [
+            3,
+            1
+          ],
+          "T": [
+            3,
+            3
+          ],
+          "V": [
+            2,
+            -2
+          ],
+          "Qa": [
+            -3.2,
+            3.9
+          ],
+          "Qb": [
+            3.6,
+            -2.25
+          ],
+          "na": [
+            1.5,
+            0.45
+          ],
+          "nb": [
+            3.65,
+            2
+          ],
+          "ma": [
+            -0.9,
+            -1.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "la",
+            "group": "L",
+            "vector": [
+              "C",
+              "La"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "lb",
+            "group": "L",
+            "vector": [
+              "C",
+              "Lb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "run",
+            "vector": [
+              "C",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "rise",
+            "vector": [
+              "R",
+              "T"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "a1",
+            "label": "p",
+            "at": "na",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "b1",
+            "label": "q",
+            "at": "nb",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "ca",
+            "group": "copy",
+            "vector": [
+              "C",
+              "La"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "cb",
+            "group": "copy",
+            "vector": [
+              "C",
+              "Lb"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "crun",
+            "group": "copy",
+            "vector": [
+              "C",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "crise",
+            "group": "copy",
+            "vector": [
+              "R",
+              "T"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "a2",
+            "group": "copy",
+            "label": "p",
+            "at": "na",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "b2",
+            "group": "copy",
+            "label": "q",
+            "at": "nb",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "neg",
+            "label": "-p",
+            "at": "ma",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "T",
+              "C",
+              "V"
+            ],
+            "right": true,
+            "ink": "ink",
+            "r": 34
+          },
+          {
+            "id": "ga",
+            "group": "other",
+            "vector": [
+              "C",
+              "Qa"
+            ],
+            "ink": "gold",
+            "w": 8,
+            "dash": true
+          },
+          {
+            "id": "gb",
+            "group": "other",
+            "vector": [
+              "C",
+              "Qb"
+            ],
+            "ink": "gold",
+            "w": 8,
+            "dash": true
+          },
+          {
+            "id": "pt",
+            "dot": "C",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One example is not a proof. Call the run *p* and the rise *q*: positive or negative, but not zero.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Proof for any tilted line"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{old slope}=\\frac{q}{p}",
+              "fresh": true,
+              "at": "Call"
+            },
+            {
+              "do": "highlight",
+              "target": "run",
+              "at": "run",
+              "until": "rise"
+            },
+            {
+              "do": "highlight",
+              "target": "rise",
+              "at": "rise"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A clockwise quarter turn always sends right to down, up to right, left to up, and down to left.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "ca",
+                "cb",
+                "crun",
+                "crise"
+              ]
+            },
+            {
+              "do": "turn",
+              "target": "copy",
+              "about": "C",
+              "deg": -90,
+              "at": "sends",
+              "dur": 3.5
+            },
+            {
+              "do": "show",
+              "target": [
+                "a2",
+                "b2"
+              ],
+              "at": "down"
+            },
+            {
+              "do": "text",
+              "text": "Right $\\to$ down. Up $\\to$ right.",
+              "at": "down"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the old rise, *q*, becomes the new run. And the old run, *p*, becomes a rise of negative *p*.",
+          "pause": 1.45,
+          "do": [
+            {
+              "do": "show",
+              "target": "sq"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "crise",
+                "b2"
+              ],
+              "at": "rise",
+              "until": "run"
+            },
+            {
+              "do": "highlight",
+              "target": "crun",
+              "at": "run",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "a2",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "neg",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{new slope}=\\frac{-p}{q}",
+              "fresh": true,
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply the slopes. The *q*'s cancel, the *p*'s cancel, and negative one is left. Every time, rising line or falling.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{q}{p}\\cdot\\frac{-p}{q}=-1",
+              "fresh": true,
+              "at": "Multiply"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rise",
+                "crise",
+                "b1",
+                "b2"
+              ],
+              "at": "q's",
+              "until": "p's"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "run",
+                "crun",
+                "a1",
+                "neg"
+              ],
+              "at": "p's",
+              "until": "Every"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "Every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It works backwards too. Suppose a second line's slope times ours is negative one. Then the two slopes have opposite signs, so the lines are not parallel: they cross.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Backwards: start from the product."
+            },
+            {
+              "do": "draw",
+              "target": "other",
+              "at": "second"
+            },
+            {
+              "do": "highlight",
+              "target": "L",
+              "at": "ours",
+              "until": "Then"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{q}{p}\\cdot m=-1",
+              "fresh": true,
+              "at": "ours"
+            },
+            {
+              "do": "text",
+              "text": "Opposite signs: the lines cross.",
+              "at": "opposite"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "other",
+                "pt"
+              ],
+              "at": "cross"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Solve, and you get negative *p* over *q* for the second slope. Through one point only one line has that slope: our turned line. So the corner is square.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "m=\\frac{-p}{q}",
+              "at": "get"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Qa": [
+                  -2,
+                  4
+                ],
+                "Qb": [
+                  3,
+                  -3.5
+                ]
+              },
+              "at": "only",
+              "dur": 2.2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ca",
+                "cb"
+              ],
+              "at": "turned"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "square"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the first rule. Two lines, neither one horizontal or vertical, are perpendicular exactly when their slopes multiply to negative one.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Perpendicular, exactly when"
+            },
+            {
+              "do": "highlight",
+              "target": "L",
+              "at": "Two",
+              "until": "perpendicular"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "perpendicular"
+            },
+            {
+              "do": "answer",
+              "tex": "m_1\\cdot m_2=-1",
+              "at": "multiply"
+            },
+            {
+              "do": "text",
+              "text": "(neither line horizontal or vertical)",
+              "tone": "muted",
+              "at": "multiply"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          -1.7,
+          4.6,
+          4.7
+        ],
+        "points": {
+          "Z": [
+            0,
+            0
+          ],
+          "Hl": [
+            -4.2,
+            0
+          ],
+          "Hr": [
+            4.4,
+            0
+          ],
+          "A1": [
+            -2.9,
+            0
+          ],
+          "B1": [
+            -0.9,
+            0
+          ],
+          "C1": [
+            -0.9,
+            3
+          ],
+          "A2": [
+            0.9,
+            0
+          ],
+          "B2": [
+            2.9,
+            0
+          ],
+          "C2": [
+            2.9,
+            3
+          ],
+          "E1": [
+            -3.7,
+            -1.2
+          ],
+          "F1": [
+            0.033,
+            4.4
+          ],
+          "E2": [
+            0.1,
+            -1.2
+          ],
+          "F2": [
+            3.833,
+            4.4
+          ],
+          "D1": [
+            -0.3,
+            3.9
+          ],
+          "D2": [
+            3.5,
+            3.9
+          ],
+          "k1": [
+            -0.9,
+            2.3
+          ],
+          "k2": [
+            2.9,
+            2.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A1",
+              "B1",
+              "C1"
+            ],
+            "fill": "blue-fill",
+            "sheer": true,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "ha",
+            "group": "H",
+            "vector": [
+              "Z",
+              "Hl"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "hb",
+            "group": "H",
+            "vector": [
+              "Z",
+              "Hr"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "p1a",
+            "group": "L",
+            "vector": [
+              "A1",
+              "E1"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "p1b",
+            "group": "L",
+            "vector": [
+              "A1",
+              "F1"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "p2a",
+            "group": "L",
+            "vector": [
+              "A2",
+              "E2"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "p2b",
+            "group": "L",
+            "vector": [
+              "A2",
+              "F2"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "m1",
+            "group": "marks",
+            "seg": [
+              "C1",
+              "D1"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "arrows": 1,
+            "start": true
+          },
+          {
+            "id": "m2",
+            "group": "marks",
+            "seg": [
+              "C2",
+              "D2"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "arrows": 1,
+            "start": true
+          },
+          {
+            "id": "r1",
+            "group": "runs",
+            "seg": [
+              "A1",
+              "B1"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "ticks": 1
+          },
+          {
+            "id": "r2",
+            "group": "runs",
+            "seg": [
+              "A2",
+              "B2"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "ticks": 1
+          },
+          {
+            "id": "s1",
+            "group": "rises",
+            "seg": [
+              "B1",
+              "C1"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "s2",
+            "group": "rises",
+            "seg": [
+              "B2",
+              "C2"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "t1",
+            "group": "rises2",
+            "seg": [
+              "B1",
+              "C1"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "ticks": 2
+          },
+          {
+            "id": "t2",
+            "group": "rises2",
+            "seg": [
+              "B2",
+              "C2"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "ticks": 2
+          },
+          {
+            "id": "g1",
+            "group": "angs",
+            "angle": [
+              "B1",
+              "A1",
+              "C1"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 56
+          },
+          {
+            "id": "g2",
+            "group": "angs",
+            "angle": [
+              "B2",
+              "A2",
+              "C2"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 56
+          },
+          {
+            "id": "q1",
+            "group": "sqs",
+            "angle": [
+              "A1",
+              "B1",
+              "C1"
+            ],
+            "right": true,
+            "ink": "ink"
+          },
+          {
+            "id": "q2",
+            "group": "sqs",
+            "angle": [
+              "A2",
+              "B2",
+              "C2"
+            ],
+            "right": true,
+            "ink": "ink"
+          },
+          {
+            "id": "rl1",
+            "group": "runL",
+            "label": "\\text{run}",
+            "at": "r1",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "rl2",
+            "group": "runL",
+            "label": "\\text{run}",
+            "at": "r2",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "u1",
+            "group": "qL",
+            "label": "?",
+            "at": "s1",
+            "dir": "e",
+            "size": "xl",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "u2",
+            "group": "qL",
+            "label": "?",
+            "at": "s2",
+            "dir": "e",
+            "size": "xl",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "v1",
+            "group": "riseL",
+            "label": "\\text{rise}",
+            "at": "k1",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "v2",
+            "group": "riseL",
+            "label": "\\text{rise}",
+            "at": "k2",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the claim that parallel lines have the same slope. Here are two parallel lines, and a horizontal line crossing both.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Parallel lines $\\Rightarrow$ equal slopes?"
+            },
+            {
+              "do": "highlight",
+              "target": "L",
+              "at": "two",
+              "until": "horizontal"
+            },
+            {
+              "do": "highlight",
+              "target": "H",
+              "at": "horizontal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From each crossing, go the same distance to the right, then straight up to the line. That makes two slope triangles. Are their rises equal?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "runs",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "runL",
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": "rises",
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": "qL",
+              "at": "rises"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A line crossing parallel lines makes equal angles in matching positions, called corresponding angles.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "marks",
+              "at": "parallel",
+              "until": "equal"
+            },
+            {
+              "do": "show",
+              "target": "angs",
+              "at": "equal"
+            },
+            {
+              "do": "highlight",
+              "target": "angs",
+              "at": "equal"
+            },
+            {
+              "do": "text",
+              "text": "A: angles (parallel lines)",
+              "at": "equal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The runs are equal, because we chose them that way. And each corner between run and rise is a right angle.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "runs",
+              "at": "runs",
+              "until": "And"
+            },
+            {
+              "do": "text",
+              "text": "S: runs (we chose them)",
+              "at": "equal"
+            },
+            {
+              "do": "show",
+              "target": "sqs",
+              "at": "corner"
+            },
+            {
+              "do": "highlight",
+              "target": "sqs",
+              "at": "corner"
+            },
+            {
+              "do": "text",
+              "text": "A: right angles",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Angle, side, angle: *A* *S* *A*. Two angles and the side between them pin a triangle down completely. So these triangles are congruent: same shape, same size.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "angs",
+              "at": "Angle",
+              "until": "side"
+            },
+            {
+              "do": "highlight",
+              "target": "runs",
+              "at": "side",
+              "until": "angle",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "sqs",
+              "at": "angle",
+              "nth": 2,
+              "until": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": "angs",
+              "at": "angles",
+              "until": "side",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "runs",
+              "at": "side",
+              "nth": 2,
+              "until": "pin"
+            },
+            {
+              "do": "highlight",
+              "target": "L",
+              "at": "pin",
+              "until": "triangles"
+            },
+            {
+              "do": "show",
+              "target": "tri",
+              "at": "triangles"
+            },
+            {
+              "do": "text",
+              "text": "ASA: congruent triangles",
+              "at": "congruent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide one onto the other, and watch it fit.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "slide",
+              "target": "tri",
+              "by": [
+                3.8,
+                0
+              ],
+              "at": "Slide",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The rises match. Equal rises over equal runs: the two lines have the same slope.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "qL",
+                "rises"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "rises2",
+                "riseL"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "rises2"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{equal slopes}",
+              "at": "Equal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          -1.7,
+          4.6,
+          4.7
+        ],
+        "points": {
+          "Z": [
+            0,
+            0
+          ],
+          "Hl": [
+            -4.2,
+            0
+          ],
+          "Hr": [
+            4.4,
+            0
+          ],
+          "A1": [
+            -2.9,
+            0
+          ],
+          "B1": [
+            -0.9,
+            0
+          ],
+          "C1": [
+            -0.9,
+            3
+          ],
+          "A2": [
+            0.9,
+            0
+          ],
+          "B2": [
+            2.9,
+            0
+          ],
+          "C2": [
+            2.9,
+            3
+          ],
+          "E1": [
+            -3.7,
+            -1.2
+          ],
+          "F1": [
+            0.033,
+            4.4
+          ],
+          "E2": [
+            0.1,
+            -1.2
+          ],
+          "F2": [
+            3.833,
+            4.4
+          ],
+          "D1": [
+            -0.3,
+            3.9
+          ],
+          "D2": [
+            3.5,
+            3.9
+          ],
+          "k1": [
+            -0.9,
+            2.3
+          ],
+          "k2": [
+            2.9,
+            2.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A1",
+              "B1",
+              "C1"
+            ],
+            "fill": "blue-fill",
+            "sheer": true,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "ha",
+            "group": "H",
+            "vector": [
+              "Z",
+              "Hl"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "hb",
+            "group": "H",
+            "vector": [
+              "Z",
+              "Hr"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "p1a",
+            "group": "L",
+            "vector": [
+              "A1",
+              "E1"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "p1b",
+            "group": "L",
+            "vector": [
+              "A1",
+              "F1"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "p2a",
+            "group": "L",
+            "vector": [
+              "A2",
+              "E2"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "p2b",
+            "group": "L",
+            "vector": [
+              "A2",
+              "F2"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "m1",
+            "group": "marks",
+            "seg": [
+              "C1",
+              "D1"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "arrows": 1
+          },
+          {
+            "id": "m2",
+            "group": "marks",
+            "seg": [
+              "C2",
+              "D2"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "arrows": 1
+          },
+          {
+            "id": "r1",
+            "group": "runs",
+            "seg": [
+              "A1",
+              "B1"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "ticks": 1
+          },
+          {
+            "id": "r2",
+            "group": "runs",
+            "seg": [
+              "A2",
+              "B2"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "ticks": 1
+          },
+          {
+            "id": "t1",
+            "group": "rises",
+            "seg": [
+              "B1",
+              "C1"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "ticks": 2
+          },
+          {
+            "id": "t2",
+            "group": "rises",
+            "seg": [
+              "B2",
+              "C2"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "ticks": 2
+          },
+          {
+            "id": "g1",
+            "group": "angs",
+            "angle": [
+              "B1",
+              "A1",
+              "C1"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 56
+          },
+          {
+            "id": "g2",
+            "group": "angs",
+            "angle": [
+              "B2",
+              "A2",
+              "C2"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 56
+          },
+          {
+            "id": "q1",
+            "group": "sqs",
+            "angle": [
+              "A1",
+              "B1",
+              "C1"
+            ],
+            "right": true,
+            "ink": "ink"
+          },
+          {
+            "id": "q2",
+            "group": "sqs",
+            "angle": [
+              "A2",
+              "B2",
+              "C2"
+            ],
+            "right": true,
+            "ink": "ink"
+          },
+          {
+            "id": "rl1",
+            "group": "runL",
+            "label": "\\text{run}",
+            "at": "r1",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "rl2",
+            "group": "runL",
+            "label": "\\text{run}",
+            "at": "r2",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "v1",
+            "group": "riseL",
+            "label": "\\text{rise}",
+            "at": "k1",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "v2",
+            "group": "riseL",
+            "label": "\\text{rise}",
+            "at": "k2",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now backwards. All we know is that two different lines have the same slope. Must they be parallel?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Equal slopes $\\Rightarrow$ parallel lines?"
+            },
+            {
+              "do": "highlight",
+              "target": "L",
+              "at": "different"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Choose equal runs again. Rise is slope times run, so the same slope and the same run force the same rise.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "runs",
+              "at": "runs"
+            },
+            {
+              "do": "show",
+              "target": "runL",
+              "at": "runs"
+            },
+            {
+              "do": "text",
+              "text": "S: runs (we chose them)",
+              "at": "runs"
+            },
+            {
+              "do": "draw",
+              "target": "rises",
+              "at": "force"
+            },
+            {
+              "do": "show",
+              "target": "riseL",
+              "at": "force"
+            },
+            {
+              "do": "text",
+              "text": "S: rises (slope $\\times$ run)",
+              "at": "force"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now each triangle has two matching sides, with a right angle between them. Side, angle, side: *S* *A* *S*. The triangles are congruent.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "sqs",
+              "at": "right"
+            },
+            {
+              "do": "text",
+              "text": "A: the right angle between",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "runs",
+              "at": "Side",
+              "until": "angle",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "sqs",
+              "at": "angle",
+              "nth": 2,
+              "until": "side",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "rises",
+              "at": "side",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "tri",
+              "at": "congruent"
+            },
+            {
+              "do": "text",
+              "text": "SAS: congruent triangles",
+              "at": "congruent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Congruent triangles have equal matching angles. So both lines leave the horizontal at the same angle.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "slide",
+              "target": "tri",
+              "by": [
+                3.8,
+                0
+              ],
+              "at": "Congruent",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "angs",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "angs",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Equal corresponding angles mean the lines are parallel.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "marks",
+              "at": "parallel"
+            },
+            {
+              "do": "highlight",
+              "target": "L",
+              "at": "parallel"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          -4.7,
+          4.6,
+          1.7
+        ],
+        "points": {
+          "Z": [
+            0,
+            0
+          ],
+          "Hl": [
+            -4.2,
+            0
+          ],
+          "Hr": [
+            4.4,
+            0
+          ],
+          "A1": [
+            -2.9,
+            0
+          ],
+          "B1": [
+            -0.9,
+            0
+          ],
+          "C1": [
+            -0.9,
+            -3
+          ],
+          "A2": [
+            0.9,
+            0
+          ],
+          "B2": [
+            2.9,
+            0
+          ],
+          "C2": [
+            2.9,
+            -3
+          ],
+          "E1": [
+            -3.7,
+            1.2
+          ],
+          "F1": [
+            0.033,
+            -4.4
+          ],
+          "E2": [
+            0.1,
+            1.2
+          ],
+          "F2": [
+            3.833,
+            -4.4
+          ],
+          "D1": [
+            -0.3,
+            -3.9
+          ],
+          "D2": [
+            3.5,
+            -3.9
+          ],
+          "k1": [
+            -0.9,
+            -2.3
+          ],
+          "k2": [
+            2.9,
+            -2.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A1",
+              "B1",
+              "C1"
+            ],
+            "fill": "blue-fill",
+            "sheer": true,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "ha",
+            "group": "H",
+            "vector": [
+              "Z",
+              "Hl"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "hb",
+            "group": "H",
+            "vector": [
+              "Z",
+              "Hr"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "p1a",
+            "group": "L",
+            "vector": [
+              "A1",
+              "E1"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "p1b",
+            "group": "L",
+            "vector": [
+              "A1",
+              "F1"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "p2a",
+            "group": "L",
+            "vector": [
+              "A2",
+              "E2"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "p2b",
+            "group": "L",
+            "vector": [
+              "A2",
+              "F2"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "m1",
+            "group": "marks",
+            "seg": [
+              "C1",
+              "D1"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "arrows": 1,
+            "start": true
+          },
+          {
+            "id": "m2",
+            "group": "marks",
+            "seg": [
+              "C2",
+              "D2"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "arrows": 1,
+            "start": true
+          },
+          {
+            "id": "r1",
+            "group": "runs",
+            "seg": [
+              "A1",
+              "B1"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "ticks": 1
+          },
+          {
+            "id": "r2",
+            "group": "runs",
+            "seg": [
+              "A2",
+              "B2"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "ticks": 1
+          },
+          {
+            "id": "t1",
+            "group": "rises",
+            "seg": [
+              "B1",
+              "C1"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "ticks": 2
+          },
+          {
+            "id": "t2",
+            "group": "rises",
+            "seg": [
+              "B2",
+              "C2"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "ticks": 2
+          },
+          {
+            "id": "g1",
+            "group": "angs",
+            "angle": [
+              "B1",
+              "A1",
+              "C1"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 56
+          },
+          {
+            "id": "g2",
+            "group": "angs",
+            "angle": [
+              "B2",
+              "A2",
+              "C2"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 56
+          },
+          {
+            "id": "q1",
+            "group": "sqs",
+            "angle": [
+              "A1",
+              "B1",
+              "C1"
+            ],
+            "right": true,
+            "ink": "ink"
+          },
+          {
+            "id": "q2",
+            "group": "sqs",
+            "angle": [
+              "A2",
+              "B2",
+              "C2"
+            ],
+            "right": true,
+            "ink": "ink"
+          },
+          {
+            "id": "v1",
+            "group": "riseL",
+            "label": "\\text{rise}<0",
+            "at": "k1",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "v2",
+            "group": "riseL",
+            "label": "\\text{rise}<0",
+            "at": "k2",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Both proofs work the same way for falling lines. Go the same distance right, then straight down to the line. The triangles still match: same angles, same runs, right angles.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Falling lines too"
+            },
+            {
+              "do": "highlight",
+              "target": "L",
+              "at": "falling",
+              "until": "Go"
+            },
+            {
+              "do": "draw",
+              "target": "runs",
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": "rises",
+              "at": "down"
+            },
+            {
+              "do": "show",
+              "target": "tri",
+              "at": "match"
+            },
+            {
+              "do": "slide",
+              "target": "tri",
+              "by": [
+                3.8,
+                0
+              ],
+              "at": "match",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "angs",
+              "at": "angles"
+            },
+            {
+              "do": "highlight",
+              "target": "runs",
+              "at": "runs",
+              "until": "right",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": "sqs",
+              "at": "right",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now each rise is a drop, a negative number, and the two drops are equal. So falling parallel lines have equal slopes too, both negative.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "riseL",
+              "at": "drop"
+            },
+            {
+              "do": "highlight",
+              "target": "rises",
+              "at": "drops",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "L",
+              "at": "So"
+            },
+            {
+              "do": "text",
+              "text": "Falling: equal drops, equal slopes.",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the second rule. Two different lines, neither one vertical, are parallel exactly when their slopes are equal.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Parallel, exactly when"
+            },
+            {
+              "do": "highlight",
+              "target": "L",
+              "at": "Two"
+            },
+            {
+              "do": "answer",
+              "tex": "m_1=m_2",
+              "at": "slopes"
+            },
+            {
+              "do": "text",
+              "text": "(different lines, neither vertical)",
+              "tone": "muted",
+              "at": "slopes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.2,
+          -3.3,
+          6,
+          6.1
+        ],
+        "points": {
+          "G": [
+            -5,
+            6
+          ],
+          "M": [
+            0,
+            1
+          ],
+          "La": [
+            -4.5,
+            -2
+          ],
+          "Lb": [
+            5.4,
+            4.6
+          ],
+          "P": [
+            -2,
+            1
+          ],
+          "Q": [
+            4,
+            5
+          ],
+          "R": [
+            4,
+            1
+          ],
+          "T1": [
+            1,
+            1
+          ],
+          "T2": [
+            1,
+            3
+          ],
+          "E": [
+            0,
+            -2
+          ],
+          "X": [
+            -1.3846,
+            0.0769
+          ],
+          "Na": [
+            -4,
+            4
+          ],
+          "Nb": [
+            0.8,
+            -3.2
+          ],
+          "n3": [
+            0.25,
+            0.45
+          ],
+          "n2": [
+            1.45,
+            2
+          ],
+          "xn": [
+            2.5,
+            0.52
+          ],
+          "eqL": [
+            3.7,
+            -1.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              11,
+              9
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              -5,
+              6
+            ],
+            "yrange": [
+              -3,
+              6
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "eq",
+            "label": "y=\\tfrac{2}{3}x+1",
+            "at": "eqL",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "la",
+            "group": "L",
+            "vector": [
+              "M",
+              "La"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "lb",
+            "group": "L",
+            "vector": [
+              "M",
+              "Lb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "sa",
+            "group": "par",
+            "vector": [
+              "M",
+              "La"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "sb",
+            "group": "par",
+            "vector": [
+              "M",
+              "Lb"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "qrun",
+            "group": "gen",
+            "vector": [
+              "P",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "qrise",
+            "group": "gen",
+            "vector": [
+              "R",
+              "Q"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "qr",
+            "label": "x+2",
+            "at": "xn",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "qs",
+            "label": "y-1",
+            "at": "qrise",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "qdot",
+            "dot": "Q",
+            "ink": "ink",
+            "r": 12
+          },
+          {
+            "id": "ql",
+            "label": "(x,y)",
+            "at": "Q",
+            "dir": "nw",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "pdot",
+            "dot": "P",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "pl",
+            "label": "P(-2,1)",
+            "at": "P",
+            "dir": "w",
+            "far": 1.2,
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "na",
+            "group": "perp",
+            "vector": [
+              "P",
+              "Na"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "nb",
+            "group": "perp",
+            "vector": [
+              "P",
+              "Nb"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "trun",
+            "group": "turner",
+            "vector": [
+              "P",
+              "T1"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "trise",
+            "group": "turner",
+            "vector": [
+              "T1",
+              "T2"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "t3",
+            "group": "turner",
+            "label": "3",
+            "at": "n3",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "t2l",
+            "group": "turner",
+            "label": "2",
+            "at": "n2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "T2",
+              "P",
+              "E"
+            ],
+            "right": true,
+            "ink": "ink",
+            "r": 30
+          },
+          {
+            "id": "sq2",
+            "angle": [
+              "Lb",
+              "X",
+              "E"
+            ],
+            "right": true,
+            "ink": "ink",
+            "r": 30
+          },
+          {
+            "id": "edot",
+            "dot": "E",
+            "ink": "violet",
+            "r": 12
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now use the rules. Here is point *P*, at negative two, one. Find the line through *P* parallel to our line.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Find the line through $P(-2,1)$ parallel to $y=\\tfrac{2}{3}x+1$."
+            },
+            {
+              "do": "show",
+              "target": [
+                "pdot",
+                "pl"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "highlight",
+              "target": "pdot",
+              "at": "negative",
+              "until": "Find"
+            },
+            {
+              "do": "highlight",
+              "target": "L",
+              "at": "parallel"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Parallel means the same slope. So slide a copy of the line, without turning it, until it passes through *P*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "L",
+              "at": "same",
+              "until": "slide"
+            },
+            {
+              "do": "show",
+              "target": "par",
+              "at": "slide"
+            },
+            {
+              "do": "slide",
+              "target": "par",
+              "by": [
+                0,
+                1.33333
+              ],
+              "at": "copy",
+              "dur": 2.8
+            },
+            {
+              "do": "highlight",
+              "target": "pdot",
+              "at": "passes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To write its equation, pick any point on the new line and call it *x*, *y*. It could be here, or here.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "par",
+              "at": "equation",
+              "until": "call"
+            },
+            {
+              "do": "show",
+              "target": [
+                "qdot",
+                "ql"
+              ],
+              "at": "call"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q": [
+                  1,
+                  3
+                ],
+                "R": [
+                  1,
+                  1
+                ]
+              },
+              "at": "here",
+              "dur": 1
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q": [
+                  4,
+                  5
+                ],
+                "R": [
+                  4,
+                  1
+                ]
+              },
+              "at": "here",
+              "nth": 2,
+              "dur": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From *P* to that point, the run is *x* minus negative two, which is *x* plus two. The rise is *y* minus one.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "qrun",
+              "at": "run"
+            },
+            {
+              "do": "show",
+              "target": "qr",
+              "at": "plus"
+            },
+            {
+              "do": "draw",
+              "target": "qrise",
+              "at": "rise"
+            },
+            {
+              "do": "show",
+              "target": "qs",
+              "at": "rise"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Rise over run must equal two thirds. Multiply both sides by *x* plus two.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{y-1}{x+2}=\\frac{2}{3}",
+              "fresh": true,
+              "at": "Rise"
+            },
+            {
+              "do": "write",
+              "tex": "y-1=\\frac{2}{3}(x+2)",
+              "at": "Multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is point-slope form: *y* minus *y* one equals *m* times *x* minus *x* one, where *x* one, *y* one is the point you know. Subtracting negative two gives plus two.",
+          "pause": 1.63,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "point-slope form",
+              "meaning": "$y-y_1=m(x-x_1)$"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "qrise",
+                "qs"
+              ],
+              "at": "minus",
+              "until": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": "par",
+              "at": "equals",
+              "until": "times"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "qrun",
+                "qr"
+              ],
+              "at": "times",
+              "until": "where"
+            },
+            {
+              "do": "highlight",
+              "target": "pdot",
+              "at": "point",
+              "until": "Subtracting"
+            },
+            {
+              "do": "write",
+              "tex": "y-1=\\tfrac{2}{3}\\big(x-(-2)\\big)",
+              "fresh": true,
+              "at": "Subtracting"
+            },
+            {
+              "do": "write",
+              "tex": "y-1=\\tfrac{2}{3}(x+2)",
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the perpendicular line through *P*. Put the slope triangle at *P*, and give it the quarter turn.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Find the line through $P(-2,1)$ perpendicular to $y=\\tfrac{2}{3}x+1$."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "gen",
+                "qr",
+                "qs",
+                "qdot",
+                "ql",
+                "par"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "trun",
+                "trise"
+              ],
+              "at": "triangle"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t3",
+                "t2l"
+              ],
+              "at": "triangle"
+            },
+            {
+              "do": "turn",
+              "target": "turner",
+              "about": "P",
+              "deg": -90,
+              "at": "quarter",
+              "dur": 2.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Down three, right two: the slope is negative three halves. Point-slope form gives the equation.",
+          "pause": 1.7,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "trun",
+              "at": "Down",
+              "until": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "trise",
+              "at": "right",
+              "until": "slope"
+            },
+            {
+              "do": "show",
+              "target": "edot",
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": "perp",
+              "at": "slope"
+            },
+            {
+              "do": "show",
+              "target": "sq2",
+              "at": "slope"
+            },
+            {
+              "do": "write",
+              "tex": "y-1=-\\tfrac{3}{2}(x+2)",
+              "fresh": true,
+              "at": "equation"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For *y* equals *m* *x* plus *b*, multiply negative three halves into both terms in the parentheses, then add one to both sides.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "y-1=-\\tfrac{3}{2}(x+2)",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "y-1=-\\tfrac{3}{2}x-3",
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "y=-\\tfrac{3}{2}x-2",
+              "at": "add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check it. At *x* equals negative two, we get three minus two, which is one. That is *P*. And it crosses the *y* axis at negative two, as drawn.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "-\\tfrac{3}{2}(-2)-2=1",
+              "fresh": true,
+              "at": "get"
+            },
+            {
+              "do": "highlight",
+              "target": "pdot",
+              "at": "That",
+              "until": "And"
+            },
+            {
+              "do": "highlight",
+              "target": "edot",
+              "at": "crosses"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.4,
+          -3.6,
+          6.1,
+          6.1
+        ],
+        "points": {
+          "G": [
+            -5,
+            6
+          ],
+          "M": [
+            0,
+            1
+          ],
+          "La": [
+            -4.5,
+            -2
+          ],
+          "Lb": [
+            4.5,
+            4
+          ],
+          "Na": [
+            -4.5,
+            4
+          ],
+          "Nb": [
+            5.1,
+            -2.4
+          ],
+          "Qa": [
+            -3,
+            5.5
+          ],
+          "Qb": [
+            2.5,
+            -2.75
+          ],
+          "eqL": [
+            3.9,
+            2.1
+          ],
+          "Va": [
+            2,
+            -2
+          ],
+          "Ta": [
+            3,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              11,
+              9
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              -5,
+              6
+            ],
+            "yrange": [
+              -3,
+              6
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "eq",
+            "label": "y=\\tfrac{2}{3}x+1",
+            "at": "eqL",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "la",
+            "group": "L",
+            "vector": [
+              "M",
+              "La"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "lb",
+            "group": "L",
+            "vector": [
+              "M",
+              "Lb"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "da",
+            "group": "two",
+            "vector": [
+              "M",
+              "La"
+            ],
+            "ink": "violet",
+            "w": 8,
+            "dash": true
+          },
+          {
+            "id": "db",
+            "group": "two",
+            "vector": [
+              "M",
+              "Lb"
+            ],
+            "ink": "violet",
+            "w": 8,
+            "dash": true
+          },
+          {
+            "id": "pt",
+            "dot": "M",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "na",
+            "group": "neg",
+            "vector": [
+              "M",
+              "Na"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "nb",
+            "group": "neg",
+            "vector": [
+              "M",
+              "Nb"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "qa",
+            "group": "true",
+            "vector": [
+              "M",
+              "Qa"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "qb",
+            "group": "true",
+            "vector": [
+              "M",
+              "Qb"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "Ta",
+              "M",
+              "Va"
+            ],
+            "right": true,
+            "ink": "violet",
+            "r": 36
+          },
+          {
+            "id": "tl",
+            "label": "\\text{quarter turn}",
+            "at": "Qb",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Given two equations, how are the lines related? Compare our line with two *x* minus three *y* equals negative three.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "How is $2x-3y=-3$ related to $y=\\tfrac{2}{3}x+1$?"
+            },
+            {
+              "do": "highlight",
+              "target": "eq",
+              "at": "two",
+              "until": "related"
+            },
+            {
+              "do": "highlight",
+              "target": "pt",
+              "at": "related",
+              "until": "Compare"
+            },
+            {
+              "do": "highlight",
+              "target": "L",
+              "at": "Compare",
+              "until": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": "eq",
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The slope is hiding, so get *y* alone. Subtract two *x* from both sides. Then divide every term by negative three.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "L",
+              "at": "hiding",
+              "until": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "-3y=-2x-3",
+              "fresh": true,
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "y=\\tfrac{2}{3}x+1",
+              "at": "divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same slope and same *y*-intercept, so it lands right on top of our line. Not parallel: one line, written two ways.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "pt",
+              "at": "and",
+              "until": "lands"
+            },
+            {
+              "do": "draw",
+              "target": "two",
+              "at": "lands"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{the same line}",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Change only the right side, to negative nine. The same two steps give two thirds *x* plus three.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Now change it to $2x-3y=-9$."
+            },
+            {
+              "do": "highlight",
+              "target": "two",
+              "at": "side",
+              "until": "steps"
+            },
+            {
+              "do": "write",
+              "tex": "-3y=-2x-9",
+              "fresh": true,
+              "at": "steps"
+            },
+            {
+              "do": "write",
+              "tex": "y=\\tfrac{2}{3}x+3",
+              "at": "give"
+            },
+            {
+              "do": "slide",
+              "target": "two",
+              "by": [
+                0,
+                2
+              ],
+              "at": "give",
+              "dur": 2.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same slope, but now a different *y*-intercept. So these two lines are parallel.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "L",
+                "two"
+              ],
+              "at": "slope",
+              "until": "different"
+            },
+            {
+              "do": "highlight",
+              "target": "pt",
+              "at": "different",
+              "until": "So"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{parallel}",
+              "at": "these"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Compare our line with *y* equals negative two thirds *x* plus one. Only the slope's sign is different. Is it perpendicular?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Perpendicular to ours? $y=-\\tfrac{2}{3}x+1$"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "two",
+                "eq"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "neg",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "neg",
+              "at": "sign"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay the real quarter turn beside it. It does not match. Two thirds times negative two thirds is negative four ninths, not negative one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "true",
+              "at": "quarter"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sq",
+                "tl"
+              ],
+              "at": "quarter"
+            },
+            {
+              "do": "highlight",
+              "target": "neg",
+              "at": "match",
+              "until": "Two"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{2}{3}\\cdot\\left(-\\tfrac{2}{3}\\right)=-\\tfrac{4}{9}",
+              "fresh": true,
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "true",
+                "sq"
+              ],
+              "at": "not",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Neither parallel nor perpendicular. Switching the sign without flipping is not enough.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{neither}",
+              "at": "neither"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The routine: first get *y* alone in each equation. If the slopes are equal, compare the *y*-intercepts. Different intercepts mean parallel lines; equal ones mean the same line. If the slopes multiply to negative one, the lines are perpendicular. Anything else is neither.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "First, get $y$ alone."
+            },
+            {
+              "do": "text",
+              "text": "Equal $m$: compare $b$.",
+              "at": "compare"
+            },
+            {
+              "do": "text",
+              "text": "Other $b$: parallel",
+              "at": "parallel"
+            },
+            {
+              "do": "text",
+              "text": "Same $b$: same line",
+              "at": "same"
+            },
+            {
+              "do": "text",
+              "text": "$m_1 m_2=-1$: perpendicular",
+              "at": "multiply"
+            },
+            {
+              "do": "text",
+              "text": "Otherwise: neither",
+              "at": "Anything"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.3,
+          -3.8,
+          5.3,
+          5.9
+        ],
+        "points": {
+          "G": [
+            -6,
+            6
+          ],
+          "M": [
+            0,
+            1
+          ],
+          "La": [
+            -4.5,
+            -2
+          ],
+          "Lb": [
+            4.5,
+            4
+          ],
+          "P": [
+            -2,
+            1
+          ],
+          "H": [
+            -4,
+            1
+          ],
+          "Q": [
+            -4,
+            2
+          ],
+          "Ja": {
+            "along": [
+              "P",
+              "Q"
+            ],
+            "t": -1.5
+          },
+          "Jb": {
+            "along": [
+              "P",
+              "Q"
+            ],
+            "t": 1.2
+          },
+          "eqL": [
+            3.6,
+            -2.6
+          ],
+          "rn": [
+            -3,
+            0.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              11,
+              10
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              -6,
+              5
+            ],
+            "yrange": [
+              -4,
+              6
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "eq",
+            "label": "y=\\tfrac{2}{3}x+1",
+            "at": "eqL",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "la",
+            "group": "L",
+            "vector": [
+              "M",
+              "La"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "lb",
+            "group": "L",
+            "vector": [
+              "M",
+              "Lb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "ja",
+            "group": "j",
+            "vector": [
+              "P",
+              "Ja"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "jb",
+            "group": "j",
+            "vector": [
+              "P",
+              "Jb"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "run",
+            "vector": [
+              "P",
+              "H"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "rise",
+            "vector": [
+              "H",
+              "Q"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "runL",
+            "label": "-2",
+            "at": "rn",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "riseL",
+            "label": "k-1",
+            "at": "rise",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "riseL2",
+            "label": "3",
+            "at": "rise",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "pdot",
+            "dot": "P",
+            "ink": "ink",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "pl",
+            "label": "P",
+            "at": "P",
+            "dir": "e",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "qdot",
+            "dot": "Q",
+            "ink": "violet",
+            "r": 14
+          },
+          {
+            "id": "ql",
+            "label": "Q(-4,k)",
+            "at": "Q",
+            "dir": "ne",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "ql2",
+            "label": "Q(-4,4)",
+            "at": "Q",
+            "dir": "ne",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a missing coordinate. The line through *P* and the point *Q*, negative four, *k*, is perpendicular to our line. What is *k*?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Line $PQ$, through $P(-2,1)$ and $Q(-4,k)$, is perpendicular to $y=\\tfrac{2}{3}x+1$. Find $k$."
+            },
+            {
+              "do": "highlight",
+              "target": "pdot",
+              "at": "through",
+              "until": "point"
+            },
+            {
+              "do": "show",
+              "target": [
+                "qdot",
+                "ql"
+              ],
+              "at": "point",
+              "nth": 1
+            },
+            {
+              "do": "draw",
+              "target": "j",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "L",
+              "at": "perpendicular"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*Q* is somewhere on the vertical line *x* equals negative four. Move it, and the line tilts. Only one height can make a right angle.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "qdot",
+              "at": "somewhere",
+              "until": "Move"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q": [
+                  -4,
+                  0.5
+                ]
+              },
+              "at": "Move",
+              "dur": 1.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q": [
+                  -4,
+                  2.5
+                ]
+              },
+              "at": "Only",
+              "dur": 1.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From *P* to *Q*, the run is negative two, two to the left, and the rise is *k* minus one. Their ratio must be negative three halves.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "run",
+              "at": "run"
+            },
+            {
+              "do": "show",
+              "target": "runL",
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": "rise",
+              "at": "rise"
+            },
+            {
+              "do": "show",
+              "target": "riseL",
+              "at": "rise"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{k-1}{-2}=-\\tfrac{3}{2}",
+              "fresh": true,
+              "at": "ratio"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply both sides by negative two: *k* minus one is three. So *k* is four.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "k-1=3",
+              "note": "\\times(-2)",
+              "at": "minus"
+            },
+            {
+              "do": "answer",
+              "tex": "k=4",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And *Q* rises into place. Left two, up three: the turned triangle again, walked the other way.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ql",
+                "riseL"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q": [
+                  -4,
+                  4
+                ]
+              },
+              "at": "rises",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "ql2",
+              "at": "Left"
+            },
+            {
+              "do": "show",
+              "target": "riseL2",
+              "at": "up"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "run",
+                "runL"
+              ],
+              "at": "Left",
+              "until": "up"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rise",
+                "riseL2"
+              ],
+              "at": "up"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.4,
+          -3.8,
+          6.1,
+          5.4
+        ],
+        "points": {
+          "G": [
+            -5,
+            5
+          ],
+          "P": [
+            -2,
+            1
+          ],
+          "Ha": [
+            -5,
+            -1
+          ],
+          "Hb": [
+            2,
+            3.6667
+          ],
+          "Fa": [
+            -5,
+            1
+          ],
+          "Fb": [
+            2,
+            1
+          ],
+          "Kc": [
+            0,
+            -3
+          ],
+          "Ka": [
+            -5,
+            -3
+          ],
+          "Kb": [
+            6,
+            -3
+          ],
+          "Wc": [
+            3,
+            1
+          ],
+          "Wa": [
+            3,
+            -3.6
+          ],
+          "Wb": [
+            3,
+            5
+          ],
+          "yl": [
+            1.2,
+            1.55
+          ],
+          "xl": [
+            -3.6,
+            3.55
+          ],
+          "N": [
+            -2,
+            3
+          ],
+          "E": [
+            0,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              11,
+              9
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              -5,
+              6
+            ],
+            "yrange": [
+              -4,
+              5
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ha",
+            "group": "h",
+            "vector": [
+              "P",
+              "Ha"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "hb",
+            "group": "h",
+            "vector": [
+              "P",
+              "Hb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "va",
+            "group": "v",
+            "vector": [
+              "P",
+              "Fa"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "vb",
+            "group": "v",
+            "vector": [
+              "P",
+              "Fb"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "E",
+              "P",
+              "N"
+            ],
+            "right": true,
+            "ink": "ink",
+            "r": 30
+          },
+          {
+            "id": "ka",
+            "group": "k",
+            "vector": [
+              "Kc",
+              "Ka"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "kb",
+            "group": "k",
+            "vector": [
+              "Kc",
+              "Kb"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "wa",
+            "group": "w",
+            "vector": [
+              "Wc",
+              "Wa"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "wb",
+            "group": "w",
+            "vector": [
+              "Wc",
+              "Wb"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "yeq",
+            "label": "y=1",
+            "at": "yl",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "xeq",
+            "label": "x=-2",
+            "at": "xl",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "pdot",
+            "dot": "P",
+            "ink": "ink",
+            "r": 13,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two kinds of line were left out. Flatten a line until it is horizontal. It rises zero, so its slope is zero.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Horizontal and vertical lines"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Ha": [
+                  -5,
+                  1
+                ],
+                "Hb": [
+                  2,
+                  1
+                ]
+              },
+              "at": "flatten",
+              "dur": 2
+            },
+            {
+              "do": "highlight",
+              "target": "h",
+              "at": "horizontal",
+              "until": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{flat: }\\tfrac{0}{\\text{run}}=0",
+              "fresh": true,
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now give a copy the quarter turn. It stands straight up. Its run is zero, and we cannot divide by zero, so a vertical line's slope is undefined.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "v"
+            },
+            {
+              "do": "turn",
+              "target": "v",
+              "about": "P",
+              "deg": -90,
+              "at": "quarter",
+              "dur": 2.6
+            },
+            {
+              "do": "highlight",
+              "target": "v",
+              "at": "stands",
+              "until": "run"
+            },
+            {
+              "do": "highlight",
+              "target": "pdot",
+              "at": "run",
+              "until": "divide"
+            },
+            {
+              "do": "highlight",
+              "target": "v",
+              "at": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{upright: undefined}",
+              "fresh": true,
+              "at": "undefined"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two still meet at a right angle. There is just no product to multiply.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "h",
+                "v"
+              ],
+              "at": "two",
+              "until": "right"
+            },
+            {
+              "do": "show",
+              "target": "sq",
+              "at": "right"
+            },
+            {
+              "do": "text",
+              "text": "Still perpendicular.",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "product"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every point on the flat line has *y* equal to one. Every point on the upright line has *x* equal to negative two.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "yeq",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "xeq",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And two different horizontal lines are parallel, as are two different vertical lines.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "k",
+              "at": "horizontal"
+            },
+            {
+              "do": "draw",
+              "target": "w",
+              "at": "vertical"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Students remember these as Hoy Vux. *H* *O* *Y*: horizontal, zero slope, *y* equals a number. *V* *U* *X*: vertical, undefined slope, *x* equals a number.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "term",
+              "word": "HOY",
+              "meaning": "Horizontal, 0 slope, $y=$ a number"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ha",
+                "hb",
+                "yeq"
+              ],
+              "at": "horizontal",
+              "until": "vertical"
+            },
+            {
+              "do": "term",
+              "word": "VUX",
+              "meaning": "Vertical, Undefined slope, $x=$ a number",
+              "at": "vertical"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "va",
+                "vb",
+                "xeq"
+              ],
+              "at": "vertical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.2,
+          -4.2,
+          6.2,
+          6.2
+        ],
+        "points": {
+          "G": [
+            -5,
+            6
+          ],
+          "C": [
+            0,
+            1
+          ],
+          "La": [
+            -3,
+            -1
+          ],
+          "Lb": [
+            4.5,
+            4
+          ],
+          "R": [
+            3,
+            1
+          ],
+          "T": [
+            3,
+            3
+          ],
+          "V": [
+            2,
+            -2
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              11,
+              10
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "la",
+            "group": "L",
+            "vector": [
+              "C",
+              "La"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "lb",
+            "group": "L",
+            "vector": [
+              "C",
+              "Lb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "run",
+            "vector": [
+              "C",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "rise",
+            "vector": [
+              "R",
+              "T"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sa",
+            "group": "par",
+            "vector": [
+              "C",
+              "La"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "sb",
+            "group": "par",
+            "vector": [
+              "C",
+              "Lb"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "srun",
+            "group": "par",
+            "vector": [
+              "C",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "srise",
+            "group": "par",
+            "vector": [
+              "R",
+              "T"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "ca",
+            "group": "copy",
+            "vector": [
+              "C",
+              "La"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "cb",
+            "group": "copy",
+            "vector": [
+              "C",
+              "Lb"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "crun",
+            "group": "copy",
+            "vector": [
+              "C",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "crise",
+            "group": "copy",
+            "vector": [
+              "R",
+              "T"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "T",
+              "C",
+              "V"
+            ],
+            "right": true,
+            "ink": "ink",
+            "r": 34
+          },
+          {
+            "id": "pt",
+            "dot": "C",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Slide a line, and its run and rise come along unchanged, so parallel slopes are equal.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Slide $\\to$ parallel: $m_1=m_2$"
+            },
+            {
+              "do": "show",
+              "target": "par",
+              "at": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": "par",
+              "by": [
+                -2,
+                2
+              ],
+              "at": "line",
+              "dur": 2.8
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "srun",
+                "srise",
+                "run",
+                "rise"
+              ],
+              "at": "unchanged",
+              "until": "Parallel"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sa",
+                "sb",
+                "la",
+                "lb"
+              ],
+              "at": "Parallel"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Give it a quarter turn, and run and rise trade places, with one direction reversed. Perpendicular slopes are negative reciprocals: they multiply to negative one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "copy"
+            },
+            {
+              "do": "turn",
+              "target": "copy",
+              "about": "C",
+              "deg": -90,
+              "at": "quarter",
+              "dur": 3
+            },
+            {
+              "do": "text",
+              "text": "Quarter turn $\\to$ perpendicular:",
+              "at": "quarter"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "crun",
+                "crise"
+              ],
+              "at": "trade",
+              "until": "reversed"
+            },
+            {
+              "do": "highlight",
+              "target": "crun",
+              "at": "reversed",
+              "until": "Perpendicular"
+            },
+            {
+              "do": "show",
+              "target": "sq",
+              "at": "Perpendicular"
+            },
+            {
+              "do": "write",
+              "tex": "m_1\\cdot m_2=-1",
+              "fresh": true,
+              "at": "multiply"
+            },
+            {
+              "do": "text",
+              "text": "Flip it and switch the sign.",
+              "at": "multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "When you meet two lines, you do not have to trust your eyes. Find the slopes.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "meet",
+              "until": "slopes"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "run",
+                "rise",
+                "srun",
+                "srise",
+                "crun",
+                "crise"
+              ],
+              "at": "slopes"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

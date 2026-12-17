@@ -1,8 +1,8 @@
 # Corpora website
 
-The Corpora site introduces AMP Mathematics with actual problem figures, worked solutions, a lesson excerpt, and a printable sample. It includes product coverage, education-fund guidance, parent questions, support, and draft Terms, Privacy, Refund, and Accessibility pages.
+The Corpora site introduces AMP Mathematics through grade and course guides, comparison pages, learning-science explanations, product screenshots, written lessons, captioned videos and free printable workbooks. Families, tutors, adult learners and schools can explore the mathematics and find the appropriate access or education-fund route.
 
-The output is static HTML and local assets. It needs no running AMP server or database to build or preview. There is no client framework bundle, analytics, ad integration, or external font request. A small first-party script opens the browser print dialog on the printable page; native disclosure controls work without JavaScript.
+The output is static HTML and local assets. It needs no running AMP server or database to build or preview. There is no client framework bundle or external font request. Production pages use the existing AMP first-party engagement and Google Analytics integrations. A small first-party script opens the browser print dialog on the printable page; native disclosure controls work without JavaScript.
 
 ## Build and preview
 
@@ -45,9 +45,9 @@ The strict schema in `src/config.ts` rejects unknown keys. Its fields are:
 | `plans`             | At most one annual and one monthly entry, each with `interval` (`year`/`month`), `amountMinor`, two-decimal ISO `currency`, and explicit `renews` |
 | `funding`           | State guidance: `state`, `program`, `kind` (`marketplace`/`reimbursement`/`tax-benefit`/`school-purchase`/`information`), `instructions`, official `sourceUrl`, and `reviewedUntil` (ISO date)  |
 
-Production mode requires the two URLs, operator contacts, privacy details, and the legal acknowledgement. The configured prices are presentation data, not checkout authority: keep them synchronized with the merchant's active offer. AMP checkout is authoritative. Missing prices send visitors to AMP to review plans. Guidance with an expired review date fails the build. Schedule rebuilds before review expiry; static output does not update itself. An empty funding list states that guidance is unavailable and makes no eligibility claim.
+Production mode requires the two URLs, operator contacts, privacy details, and the legal acknowledgement. The configured prices are presentation data, not checkout authority: keep them synchronized with the merchant's active offer. AMP checkout is authoritative. Missing prices send visitors to AMP to review plans. An expired review date never stops the build: it prints one warning per entry (a GitHub `::warning::` annotation in Actions), and that entry's pages say when its guide was last reviewed (an entry without a guide shows no date) instead of how long it is valid. A `reviewedOn` after the build date is a data error and fails the build. Renew review dates in the configuration; static output does not update itself. An empty funding list states that guidance is unavailable and makes no eligibility claim.
 
-No analytics or advertising capability is enabled by configuration. Adding either requires implementation, data-flow review, and a matching privacy notice. Do not inject scripts around the built site and assume its privacy statement remains accurate.
+Production engagement uses fixed page categories and actions, with a build-compiled allowlist of public page paths and titles for Google Analytics. Workbook downloads and video starts/completions are measured without learner records or form contents. Browser validation uses Zod Mini to keep server validation machinery out of the public bundle.
 
 ## Validation
 
@@ -56,7 +56,7 @@ node ../amp/scripts/install-browser.mjs
 npm run test:ui
 ```
 
-The browser suite starts its own ephemeral loopback server. It checks every page at 320, 390, and 1280 pixels for overflow, automated accessibility violations, broken internal links, and JavaScript errors. It checks keyboard disclosure and skip-link access, produces screenshots and a printable PDF, and records mobile Lighthouse reports for the home and AMP pages. Lighthouse scores are advisory because shared-runner timing varies; deterministic layout, accessibility, and link checks are required. The product target is at least 95 in each Lighthouse category. Lighthouse uses a separate production build with synthetic configuration; this checks indexing without publishing real merchant data. Actual production indexing needs separate deployment verification. Reports are written to ignored `artifacts/`.
+The browser suite starts its own ephemeral loopback server. It checks every page at 320, 390, 768 and 1280 pixels for overflow, broken internal links and JavaScript errors. It scans every page for automated accessibility violations at 320 pixels and repeats representative page families at the other widths. It checks keyboard disclosure and skip-link access, produces screenshots and a printable PDF, and records mobile Lighthouse reports for the home and AMP pages. Lighthouse scores are advisory because shared-runner timing varies; deterministic layout, accessibility, and link checks are required. The product target is at least 95 in each Lighthouse category. Lighthouse uses a separate production build with synthetic configuration; this checks indexing without publishing real merchant data. Actual production indexing needs separate deployment verification. Reports are written to ignored `artifacts/`.
 
 Automated checks are not an accessibility certification. Review screen-reader math, browser zoom, print output, and the deployed app separately.
 
@@ -83,3 +83,31 @@ A funding entry may include a `page` object to publish `/esa/<slug>/`. Entries w
 Use program-specific facts and distinguish tax benefits from reimbursement or direct payment. Do not publish a purchase recommendation while eligibility is unresolved. Omit unsupported outcomes and approval claims. All text is rendered as plain text, not HTML. Program pages include canonical URLs, descriptive titles, WebPage and breadcrumb structured data, and sitemap entries. This makes the information accessible to readers and crawlers; it does not guarantee indexing or search placement.
 
 The funding directory groups program cards by state and displays the number of published parent guides separately from AMP purchase-status text. Inclusion in the directory does not imply vendor approval. Each card repeats its guide’s purchase status so readers see unresolved eligibility before following a purchase route. State navigation and program links work without JavaScript.
+
+## Resource library and media
+
+`src/resources/catalog.ts` connects the public routes to AMP’s curriculum and lesson sources. Grade labels through Grade 8 map to the curriculum’s grade bands. High-school grade guides offer course choices; they do not assert that a grade has one universal course. Written lessons reuse AMP’s source text and illustrations. Comparisons keep their official sources and review dates in `comparisons.json`.
+
+The public workbook manifest records the edition date, grade/course, actual duration estimate, page counts and SHA-256 for each Letter/A4 PDF. Downloads are anonymous and include a blank name line plus worked answers. Date-stamped URLs identify an immutable edition. The initial files live under `public/workbooks/`; they are actual outputs from the same composer and renderer used by AMP. To prepare another edition, run from `amp/`:
+
+```sh
+npx tsx --tsconfig tsconfig.json scripts/regenerate-free-workbooks.ts --out /path/to/output --date YYYY-MM-DD --minutes 45
+```
+
+The generator validates pagination, prompt/answer correspondence and named-grade coverage before recording a PDF. Review representative output when changing its sources; routine daily editions use the same validation checks. It uses no learner accounts or database.
+
+`src/resources/videos.json` records the published native MP4, poster, captions, transcript, actual website upload timestamp and content hashes. A watch page publishes VideoObject metadata for that playable asset. Retain a film’s verified narration provenance in the private media records; do not substitute a voice while refreshing a website asset.
+
+Product screenshots use synthetic data. `amp/scripts/capture-public-site-assets.ts` captures actual AMP components with a local fixture and no live account. The public image manifest records dimensions and source revision. Operational media paths, storage access and publication receipts stay outside this repository.
+
+## Daily editions and discovery
+
+The website publisher checks for a complete UTC-dated workbook edition on each hourly run. `scripts/refresh-workbooks.ts` generates all thirteen levels through AMP’s composer, validates both paper formats and their worked keys, and captures the actual cover and practice pages. It uploads content-addressed files, verifies their CDN bytes, publishes an immutable manifest, and advances `latest.json` last. A failed refresh retains the last verified edition, with its original date; the workflow reports the failure after publishing the retained edition. The reviewed repository PDFs are the initial fallback.
+
+`CORPORA_WORKBOOK_MANIFEST` selects a schema-validated edition file for a build. Deployment credentials and storage configuration belong in the publisher’s external configuration. No learner account or database participates in public workbook generation. Changes to the composer or public grade mapping should be checked across all thirteen levels before publication; failed pagination or answer correspondence prevents that daily release.
+
+Production builds publish `/sitemap.xml`, `/video-sitemap.xml`, `/resource-catalog.json`, `/workbook-editions.json` and `/llms.txt`. These describe the same visible resources and canonical pages. The text index is an optional reading aid, not a requirement for AI search or a ranking promise. Google’s [AI search guidance](https://developers.google.com/search/docs/appearance/ai-features) uses ordinary crawling, indexing and content-quality requirements. Public crawler access remains open in `robots.txt`; account information lives in the separate application.
+
+Optional `discovery` configuration accepts `indexNowKey`, `googleSiteVerification` and `bingSiteVerification`. Verification values come from the respective webmaster account. The public IndexNow ownership file is generated at the site root. After a successful deployment, `scripts/submit-indexnow.mjs` compares live document hashes with the preceding submission and sends only changed or removed URLs. Its HTTP 200/202 receipt records submission to participating engines; it does not assert that a URL is indexed. [IndexNow documentation](https://www.indexnow.org/documentation) describes those responses.
+
+`404.html` provides useful resource links, a noindex directive and no canonical; GitHub Pages serves it with HTTP 404. It is excluded from the sitemap and submission catalog.

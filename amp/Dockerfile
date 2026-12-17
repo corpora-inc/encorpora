@@ -9,6 +9,11 @@ ARG NODE_IMAGE=node:22.23.4-bookworm-slim@sha256:4b150b48b4116e2a22f2c39cc27025f
 # of each document's print HTML and the renderer; see scripts/publication-cache.ts).
 # The deploy pipeline passes the previous release; empty by default.
 ARG PDF_SEED=pdf-seed-none
+# The live `web` image, whose hashed files this one keeps serving for a few
+# releases (scripts/carry-web-assets.mjs), so a tab opened before a deploy, or
+# a page from an old pod mid-rollout, never asks for a file that is gone. The
+# deploy pipeline passes the release it replaces; empty by default.
+ARG WEB_SEED=web-seed-none
 
 FROM ${NODE_IMAGE} AS node-base
 # Node's bundled roots are independent of Debian's trust store. Install the
@@ -24,15 +29,31 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 
+# The lesson search model (src/search/model.json): fetched once and verified by
+# SHA-256 in its own stage, so the layer is reused until a pin changes. The
+# API never downloads it.
+FROM node-base AS search-model
+WORKDIR /app
+COPY src/search/model.json ./src/search/model.json
+COPY scripts/fetch-search-model.mjs ./scripts/fetch-search-model.mjs
+RUN node scripts/fetch-search-model.mjs /app/models/search/all-minilm-l6-v2
+
 FROM dependencies AS build
 COPY . .
+COPY --from=search-model /app/models ./models
 # Public browser OIDC settings (never a client secret), baked per environment.
 ARG VITE_AMP_AUTHORITY=""
 ARG VITE_AMP_CLIENT_ID=""
 ARG VITE_AMP_SCOPES=""
 ARG VITE_AMP_RESOURCE=""
 # Type checking is CI's job; the image only bundles.
-RUN npx vite build && npm run build:public-pathways && npm run build:server
+# build:search embeds every search document with the vendored model (no
+# network), so the API serves nearest neighbours from its first request.
+# It runs first: the library's search index (build-library.tsx) reuses
+# those vectors for each word's nearest pages, and must have the model.
+RUN npm run build:search && npx vite build \
+    && AMP_LIBRARY_SEARCH_SEMANTIC=required npm run build:public-pathways \
+    && npm run build:server
 # The release this image is: the full source commit and the UTC build time,
 # passed by the deploy pipeline (public; see src/server/build-info.ts).
 # Declared after the bundle, so a new commit reuses every layer above. The web
@@ -102,7 +123,12 @@ FROM node-base AS api
 ENV NODE_ENV=production AMP_HOST=0.0.0.0 AMP_PORT=8080
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+# onnxruntime-node ships every platform's runtime; keep this one's.
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force \
+    && arch="$(node -p process.arch)" \
+    && find node_modules/onnxruntime-node/bin -mindepth 3 -maxdepth 3 -type d \
+         ! -path "*/linux/${arch}" -exec rm -rf {} + \
+    && test -f "node_modules/onnxruntime-node/bin/napi-v6/linux/${arch}/onnxruntime_binding.node"
 COPY --from=build /app/browser-security.mjs ./browser-security.mjs
 COPY --from=build /app/src ./src
 COPY --from=build /app/scripts ./scripts
@@ -110,6 +136,8 @@ COPY --from=build /app/scripts ./scripts
 COPY --from=build /app/infra ./infra
 COPY --from=build /app/migrations ./migrations
 COPY --from=build /app/books ./books
+# The search model and document vectors (npm run build:search).
+COPY --from=build /app/models ./models
 COPY --from=pdf-build /app/pdf-release ./artifacts
 COPY --from=build /app/tsconfig.json ./
 ARG SOURCE_COMMIT=""
@@ -118,6 +146,8 @@ ENV AMP_BUILD_COMMIT=${SOURCE_COMMIT} AMP_BUILD_TIME=${BUILT_AT}
 USER 65532:65532
 # Verify default delivery paths and access guards as the actual runtime user.
 RUN --network=none node_modules/.bin/tsx scripts/verify-pdf-delivery.ts
+# Search loads its model and vectors offline, and answers within budget.
+RUN --network=none node_modules/.bin/tsx scripts/verify-search.ts
 EXPOSE 8080
 # The compiled server: no TypeScript compiling in production. It stays in
 # src/server so the source's relative paths (artifacts, styles) still resolve.
@@ -125,9 +155,40 @@ EXPOSE 8080
 # for the next parent.
 CMD ["node", "--no-flush-bytecode", "src/server/main.mjs"]
 
+# No seed: nothing earlier to keep. This stage is part of the PDF renderer's
+# fingerprint (its name is in the preamble), so it names nothing the web
+# image serves: with no earlier files, the carry finds none and keeps none.
+FROM node-base AS web-seed-none
+RUN mkdir -p /usr/share/amp-web
+FROM ${WEB_SEED} AS web-seed
+
+# This build's files plus the earlier releases' still within the window.
+FROM node-base AS web-assets
+WORKDIR /app
+ARG BUILT_AT=""
+COPY scripts/carry-web-assets.mjs ./scripts/carry-web-assets.mjs
+COPY --from=build /app/dist/assets ./assets
+RUN --mount=type=bind,from=web-seed,source=/usr/share,target=/seed \
+    BUILT_AT="$BUILT_AT" node scripts/carry-web-assets.mjs ./assets \
+      /seed/nginx/html/assets /seed/amp-web/releases.json ./releases.json
+# Each public page's sitemap date: the previous image's while the page says
+# the same, else this build's (scripts/sitemap-dates.mjs, docs/seo.md).
+COPY scripts/sitemap-dates.mjs ./scripts/sitemap-dates.mjs
+COPY --from=build /app/dist/sitemap-pages.xml ./sitemap-pages.built.xml
+COPY --from=build /app/artifacts/page-digests.json ./page-digests.json
+RUN --mount=type=bind,from=web-seed,source=/usr/share,target=/seed \
+    BUILT_AT="$BUILT_AT" node scripts/sitemap-dates.mjs date \
+      ./sitemap-pages.built.xml ./page-digests.json \
+      /seed/amp-web/page-dates.json ./sitemap-pages.xml ./page-dates.json
+
 # 1.27 is end of life and misses the October 2026 stable fixes (1.30.6).
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03 AS web
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/security-headers.conf /etc/nginx/amp-security-headers.conf
 COPY --from=build /app/artifacts/pathways-nginx-map.conf /etc/nginx/conf.d/00-pathways-map.conf
+COPY --from=build /app/artifacts/document-routes-nginx-map.conf /etc/nginx/conf.d/01-document-routes-map.conf
 COPY --from=build /app/dist /usr/share/nginx/html
+COPY --from=web-assets /app/assets /usr/share/nginx/html/assets
+COPY --from=web-assets /app/releases.json /usr/share/amp-web/releases.json
+COPY --from=web-assets /app/sitemap-pages.xml /usr/share/nginx/html/sitemap-pages.xml
+COPY --from=web-assets /app/page-dates.json /usr/share/amp-web/page-dates.json

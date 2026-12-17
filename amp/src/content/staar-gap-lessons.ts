@@ -68,6 +68,7 @@ export const staarGapMethods: Record<string, ProblemMethod> = {
       "Add the numbers in the expanded form to write the number in digits. Put a 0 in any place that is missing.",
       "Read the digits in groups of three from the right. Say the thousands group, then “thousand”, then the ones group.",
       "For a decimal, say the whole part, then “and”. Then say the digits after the point as a whole number, with the name of the last place.",
+      "Read a decimal that is already in digits the same way. 4.06 is four and six hundredths.",
       "For counts such as 36 hundreds, change each count to its value: 36 hundreds is 3,600. Then add.",
     ],
     watch:

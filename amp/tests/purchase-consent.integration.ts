@@ -93,6 +93,18 @@ async function setup(pool: Pool) {
     return { id: `cs_${id}`, url: `https://checkout.stripe.test/${id}` };
   };
   gateway.checkoutStatus = async (id) => sessions.get(id)!;
+  gateway.client.checkout.sessions.expire = async (id) => {
+    const session = sessions.get(id)!;
+    assert.equal(session.status, "open");
+    assert.equal(session.subscriptionId, undefined);
+    sessions.set(id, { status: "expired", url: null });
+    return {
+      id,
+      status: "expired",
+      livemode: false,
+      subscription: null,
+    } as never;
+  };
   gateway.annualPayment = async (id) => {
     const p = payments.get(id);
     if (!p) throw new Error("unsettled");
@@ -233,6 +245,108 @@ async function setup(pool: Pool) {
   };
 }
 
+for (const enrollment of [true, false])
+  test(
+    `switching an abandoned ${enrollment ? "enrollment" : "learner"} checkout expires its old session, preserving completed payments and retry safety`,
+    enabled,
+    () =>
+      fixture(async (f) => {
+        async function open(
+          account: string,
+          interval: "year" | "month",
+          requestId = randomUUID(),
+        ) {
+          const learnerId = enrollment ? null : `${account}-adult`;
+          if (learnerId)
+            await f.pool.query(
+              "INSERT INTO amp_learners(id,account_id,name,adult) VALUES($1,$2,'Adult',true) ON CONFLICT DO NOTHING",
+              [learnerId, account],
+            );
+          await f.billing.checkout(
+            account,
+            learnerId,
+            requestId,
+            interval,
+            enrollment ? f.acknowledge : undefined,
+            undefined,
+            undefined,
+            annualOffer(f.config, interval).id,
+          );
+          return (
+            await f.pool.query(
+              "SELECT * FROM amp_stripe_checkouts WHERE account_id=$1 AND NOT closed",
+              [account],
+            )
+          ).rows[0];
+        }
+        const originalRequest = randomUUID();
+        const original = await open("switch", "year", originalRequest);
+        const [monthly, same] = await Promise.all([
+          open("switch", "month"),
+          open("switch", "month"),
+        ]);
+        assert.equal(monthly.id, same.id);
+        assert.notEqual(monthly.id, original.id);
+        assert.equal(f.sessions.get(original.session_id)?.status, "expired");
+        assert.equal(
+          f.created(),
+          2,
+          "simultaneous plan changes share one replacement",
+        );
+        const annual = await open("switch", "year");
+        assert.equal(f.sessions.get(monthly.session_id)?.status, "expired");
+        assert.equal(f.created(), 3);
+        await assert.rejects(
+          open("switch", "year", originalRequest),
+          /checkout_request_conflict/,
+        );
+        f.settle(annual);
+        await assert.rejects(
+          open("switch", "month"),
+          /subscription_already_started/,
+        );
+        assert.equal(f.created(), 3, "completed payment is never replaced");
+
+        const race = await open("race", "year");
+        const expire = f.gateway.client.checkout.sessions.expire;
+        f.gateway.client.checkout.sessions.expire = async () => {
+          f.settle(race);
+          throw new Error("provider says payment completed during expiry");
+        };
+        await assert.rejects(
+          open("race", "month"),
+          /payment completed during expiry/,
+        );
+        assert.equal(
+          (
+            await f.pool.query(
+              "SELECT closed FROM amp_stripe_checkouts WHERE id=$1",
+              [race.id],
+            )
+          ).rows[0].closed,
+          false,
+        );
+        assert.equal(f.created(), 4);
+
+        f.gateway.client.checkout.sessions.expire = expire;
+        const ambiguous = await open("retry", "year");
+        f.gateway.client.checkout.sessions.expire = async (...args) => {
+          await expire(...args);
+          throw new Error("expiry response lost");
+        };
+        await assert.rejects(open("retry", "month"), /expiry response lost/);
+        assert.equal(f.sessions.get(ambiguous.session_id)?.status, "expired");
+        f.gateway.client.checkout.sessions.expire = expire;
+        const recovered = await open("retry", "month");
+        assert.notEqual(recovered.id, ambiguous.id);
+        assert.equal(
+          f.created(),
+          6,
+          "retry replaces only the provider-expired session",
+        );
+      }),
+  );
+
 test(
   "adult-only purchase: concurrent checkout, no child before settlement, immediate consent, race-safe assignment, replay and monthly contracts",
   enabled,
@@ -318,6 +432,72 @@ test(
         ).rows[0].duration,
         30 * 86400,
       );
+    }),
+);
+
+test(
+  "a verified purchase covers the existing child in place, and their name leaves the restricted basis",
+  enabled,
+  async () =>
+    fixture(async (f) => {
+      const id = randomUUID();
+      await f.pool.query(
+        `INSERT INTO amp_learners(id,account_id,name,birth_year,name_pending,label_number,identity_scope,free_online_used,free_workbooks_used)
+      VALUES($1,'parent','Child 1',2016,true,1,'family:parent',37,2)`,
+        [id],
+      );
+      // The parent names their own child before consent; the child stays
+      // on the restricted basis.
+      await f.family.rename("parent", id, "Rowan");
+      assert.deepEqual(
+        (
+          await f.pool.query(
+            "SELECT name,name_pending,name_basis FROM amp_learners WHERE id=$1",
+            [id],
+          )
+        ).rows[0],
+        { name: "Rowan", name_pending: true, name_basis: "parent_entry" },
+      );
+      await f.checkout();
+      const checkout = (
+        await f.pool.query("SELECT * FROM amp_stripe_checkouts")
+      ).rows[0];
+      await f.deliver(f.settle(checkout));
+      const me = await accountSummary(
+        f.pool,
+        f.family,
+        "parent",
+        f.repository.namespace,
+      );
+      assert.equal(me.learners[0].entitlement.active, true);
+      assert.equal(me.learners[0].entitlement.licensed, false);
+      assert.equal(me.unassignedPurchase?.id, checkout.id);
+      await claimEnrollment(f.billing, "parent", checkout.id, id);
+      await f.family.rename("parent", id, "Rowan Fixture");
+      assert.deepEqual(
+        (
+          await f.pool.query(
+            "SELECT id,name,name_pending,free_online_used,free_workbooks_used FROM amp_learners WHERE id=$1",
+            [id],
+          )
+        ).rows[0],
+        {
+          id,
+          name: "Rowan Fixture",
+          name_pending: false,
+          free_online_used: 37,
+          free_workbooks_used: 2,
+        },
+      );
+      const after = await accountSummary(
+        f.pool,
+        f.family,
+        "parent",
+        f.repository.namespace,
+      );
+      assert.equal(after.learners.length, 1);
+      assert.equal(after.learners[0].entitlement.licensed, true);
+      assert.equal(after.unassignedPurchase, undefined);
     }),
 );
 
@@ -1063,16 +1243,16 @@ test(
 );
 
 test(
-  "account next step follows purchase-first enrollment: free trial, then learner after verified payment, then claim",
+  "account next step follows purchase-first enrollment: the starter, then learner after verified payment, then claim",
   enabled,
   async () =>
     fixture(async (f) => {
       const next = async () =>
         accountSummary(f.pool, f.family, "parent", f.repository.namespace);
-      // Without a purchase or consent, the parent gets the free trial.
-      assert.equal((await next()).next, "try");
+      // Without a place, the parent answers the starter.
+      assert.equal((await next()).next, "start");
       const row = await f.checkout();
-      assert.equal((await next()).next, "try");
+      assert.equal((await next()).next, "start");
       assert.equal((await next()).unassignedPurchase, undefined);
       assert.deepEqual(await f.deliver(f.settle(row)), {
         processed: 1,
@@ -1093,6 +1273,12 @@ test(
       const unclaimed = await next();
       assert.equal(unclaimed.next, "add-learner");
       assert.equal(unclaimed.unassignedPurchase?.id, row.id);
+      // The paid plan is that learner's to claim: a second checkout for them
+      // is refused, so nobody pays twice.
+      await assert.rejects(
+        f.billing.checkout("parent", "child", randomUUID(), "year"),
+        /license_ready_for_assignment/,
+      );
       await claimEnrollment(f.billing, "parent", row.id, "child");
       const assigned = await next();
       assert.equal(assigned.next, "practice");
@@ -1225,29 +1411,19 @@ test(
 );
 
 test(
-  "an AMP parent must confirm the account email before purchase-backed enrollment",
+  "an unconfirmed passkey parent can open card checkout: the card transaction notifies the account holder (16 CFR 312.5(b)(2)(ii))",
   enabled,
   async () =>
     fixture(async (f) => {
       await f.pool.query(
         `INSERT INTO amp_auth_users (id,name,email,"emailVerified") VALUES ('passkey-parent','','parent@example.com',false)`,
       );
-      await assert.rejects(
-        f.checkout("amp|passkey-parent"),
-        (error: { code?: string; statusCode?: number }) =>
-          error.code === "email_unconfirmed" && error.statusCode === 403,
-      );
-      assert.equal(f.created(), 0, "no Stripe checkout was opened");
-      assert.equal(
-        (await f.pool.query("SELECT count(*)::int n FROM amp_stripe_checkouts"))
-          .rows[0].n,
-        0,
-      );
-      await f.pool.query(
-        `UPDATE amp_auth_users SET "emailVerified"=true WHERE id='passkey-parent'`,
-      );
       const row = await f.checkout("amp|passkey-parent");
       assert.equal(row.learner_id, null);
-      assert.equal(f.created(), 1);
+      assert.equal(
+        f.created(),
+        1,
+        "Stripe checkout opened without a confirmation link",
+      );
     }),
 );

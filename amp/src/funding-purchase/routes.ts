@@ -1,4 +1,7 @@
+import { AccessGiftError } from "../access-grants/contracts.js";
+import { rememberInvoiceProgram } from "../account/program.js";
 import { funnelVisitor } from "../analytics/visitor-header.js";
+import { secondParentOwner } from "../family/second-parent.js";
 import {
   FundingInvoiceRepository,
   invoiceDocument,
@@ -48,7 +51,10 @@ export async function registerFundingPurchaseRoutes(
       reply.header("X-Content-Type-Options", "nosniff");
     });
     scope.setErrorHandler((error, _request, reply) => {
-      if (error instanceof FundingPurchaseError)
+      if (
+        error instanceof FundingPurchaseError ||
+        error instanceof AccessGiftError
+      )
         return reply.code(error.statusCode).send({ error: error.code });
       if (error instanceof z.ZodError)
         return reply.code(400).send({ error: "invalid_funding_request" });
@@ -63,12 +69,17 @@ export async function registerFundingPurchaseRoutes(
     });
     scope.get("/api/v1/funding/invoice-offers", async (request) => {
       const { program } = z
-        .strictObject({ program: z.string().regex(/^[a-z0-9-]{1,80}$/) })
+        .strictObject({
+          program: z
+            .string()
+            .regex(/^[a-z0-9-]{1,80}$/)
+            .optional(),
+        })
         .parse(request.query);
       return {
         offers: invoices
           .offers()
-          .filter((o) => o.programId === program)
+          .filter((o) => !program || o.programId === program)
           .map(presentOffer),
       };
     });
@@ -95,6 +106,8 @@ export async function registerFundingPurchaseRoutes(
         );
         return {
           invoiceId: intent.id,
+          accessStatus: "funded-pending",
+          emailStatus: "queued",
           totalMinor: intent.offer.subtotalMinor + intent.offer.taxMinor,
           merchantName: intent.offer.merchant.legalName,
           pdfBase64: Buffer.from(
@@ -123,11 +136,14 @@ export async function registerFundingPurchaseRoutes(
       );
       return { discarded: true };
     });
-    scope.post("/api/v1/funding/invoices/:id/claim", async (request) => {
+    scope.post("/api/v1/funding/invoices/:id/claim", async (request, reply) => {
       const account = await options.authenticate(request);
       const { learnerId } = z
         .strictObject({ learnerId: z.string().min(1).max(500) })
         .parse(request.body);
+      // A family's purchases are its account holder's (docs/families.md).
+      if (await secondParentOwner(options.pool, account, learnerId))
+        return reply.code(403).send({ error: "family_holder_only" });
       const invoiceId = params.parse(request.params).id;
       const claimed = await invoices.claim(
         account,
@@ -135,6 +151,18 @@ export async function registerFundingPurchaseRoutes(
         learnerId,
         new Date(),
         !advertisingOptOut(request.headers),
+      );
+      // The program the account pays with, from now on (account/program.ts).
+      // The claim has happened: a failure here is logged, never the claim's.
+      await rememberInvoiceProgram(
+        options.pool,
+        account,
+        claimed.offer.programId,
+      ).catch((error: unknown) =>
+        request.log.error(
+          { err: error },
+          "The claimed invoice's program wasn't kept for the account",
+        ),
       );
       if (!advertisingOptOut(request.headers))
         await linkPurchaseAcquisition(
@@ -168,11 +196,11 @@ export async function registerFundingPurchaseRoutes(
     scope.get("/api/v1/funding/requests", async (request) => ({
       requests: await repository.list(await options.authenticate(request)),
     }));
-    scope.post("/api/v1/funding/requests", async (request) => {
+    scope.post("/api/v1/funding/requests", async (request, reply) => {
       const account = await options.authenticate(request);
       let body = request.body;
       if (
-        (request.headers["sec-gpc"] === "1" || request.headers.dnt === "1") &&
+        request.headers["sec-gpc"] === "1" &&
         body !== null &&
         typeof body === "object" &&
         !Array.isArray(body)
@@ -184,6 +212,9 @@ export async function registerFundingPurchaseRoutes(
         body = purchase;
       }
       const input = createFundingRequestSchema.parse(body);
+      // A family's purchases are its account holder's (docs/families.md).
+      if (await secondParentOwner(options.pool, account, input.learnerId))
+        return reply.code(403).send({ error: "family_holder_only" });
       const fundingRequest = await repository.create(
         account,
         input,
@@ -239,9 +270,13 @@ export async function registerFundingPurchaseRoutes(
         const invoice = record.offer.documentPolicy === "named-student-invoice";
         if (documentParams.document !== (invoice ? "invoice" : "quote"))
           throw new FundingPurchaseError(404, "request_not_found");
-        // Retain the original invoice for a verified order even after offer expiry.
+        // A retained submitted invoice is a billing record, even while the
+        // program is still processing payment. Downloading it grants no access.
         if (
-          !(invoice && record.orderId) &&
+          !(
+            invoice &&
+            (record.orderId || record.status === "parent-reported-submitted")
+          ) &&
           (!repository.offerAvailable(record) ||
             record.orderId ||
             record.status === "cancelled" ||

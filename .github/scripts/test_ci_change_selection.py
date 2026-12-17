@@ -19,7 +19,7 @@ CHANGES = WORKFLOW['jobs']['changes']
 SCRIPT = next(step['run'] for step in CHANGES['steps'] if step.get('id') == 'filter')
 AREAS = set(re.findall(r'^\s*set_output (\w+) ', SCRIPT, re.M))
 # Areas that are not AMP and must stay off for an AMP-only change.
-OTHER = AREAS - {'amp_native', 'corpora_site'}
+OTHER = AREAS - {'amp_native', 'amp_film', 'corpora_site'}
 
 # The shape of a typical AMP content PR (#1618 and its neighbours), using
 # files that exist so the planner can follow their consumers.
@@ -83,16 +83,34 @@ def on(values):
 
 
 @pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
-def test_amp_content_change_runs_only_amp_core_build_and_the_site_that_imports_it(tmp_path, repo, event):
+def test_amp_content_change_runs_amp_and_its_film_and_site_consumers(tmp_path, repo, event):
     base = repo.git('rev-parse', 'HEAD')
     head = repo.commit(CONTENT_PR)
     values = repo.select(tmp_path, event, base, head)
     assert values['native'] == 'false'
     assert values['amp_native'] == 'false'
     assert not on(values) & OTHER
-    assert {'amp', 'amp_core', 'amp_build', 'corpora_site'} <= on(values)
+    assert {'amp', 'amp_core', 'amp_build', 'amp_film', 'corpora_site'} <= on(values)
     if event != 'push':
         assert values['amp_database'] == 'false'
+
+
+@pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
+def test_film_only_change_runs_only_film_unit_tests(tmp_path, repo, event):
+    base = repo.git('rev-parse', 'HEAD')
+    head = repo.commit(['amp/film/make.ts', 'amp/film/lessons/rectangle-area.json'])
+    values = repo.select(tmp_path, event, base, head)
+    assert on(values) == {'amp_film'}
+
+
+@pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
+def test_a_film_file_the_app_bundles_also_runs_the_build_and_its_budget(tmp_path, repo, event):
+    # The film player and what it draws with are in the web app's bundle.
+    base = repo.git('rev-parse', 'HEAD')
+    head = repo.commit(['amp/film/cast.ts'])
+    values = repo.select(tmp_path, event, base, head)
+    # At most the planner's smoke tests besides; no database, browser or content work.
+    assert {'amp', 'amp_build', 'amp_film'} <= on(values) <= {'amp', 'amp_core', 'amp_build', 'amp_film'}
 
 
 def test_oracle_only_change_runs_its_consumer_tests_without_build_or_database(tmp_path, repo):
@@ -129,7 +147,8 @@ def test_pull_request_behind_main_is_compared_from_its_fork_point(tmp_path, repo
     repo.git('checkout', '-q', 'main')
     main_tip = repo.commit(['corpan/plugins/tauri-plugin-tts/src/lib.rs', 'corpan/dja/app.py'])
     values = repo.select(tmp_path, 'pull_request', main_tip, head)
-    assert on(values) == {'amp'}, 'main\'s own changes leaked into the PR selection'
+    # Every AMP PR, including documentation changes, runs completeness in core.
+    assert on(values) == {'amp', 'amp_core'}, 'main\'s own changes leaked into the PR selection'
     assert fork != main_tip
 
 
@@ -147,6 +166,84 @@ def test_workflow_change_runs_every_job(tmp_path, repo, event):
     head = repo.commit(['.github/workflows/ci.yml'])
     values = repo.select(tmp_path, event, base, head)
     # `shared_ts` has no job and deliberately ignores workflow edits.
+    assert on(values) >= (AREAS - {'shared_ts'}) | {'amp_core', 'amp_database', 'amp_build'}
+
+
+WORKFLOW_TEXT = (ROOT / '.github/workflows/ci.yml').read_text()
+
+
+def edit_job(text, job, old, new):
+    """`text` with `old` replaced by `new` inside one job's block only."""
+    start = text.index(f'\n  {job}:\n')
+    end = re.compile(r'^  [A-Za-z0-9_-]+:\s*$', re.M).search(text, start + 2 + len(job) + 2)
+    end = end.start() if end else len(text)
+    block = text[start:end]
+    assert block.count(old) == 1, (job, old)
+    return text[:start] + block.replace(old, new) + text[end:]
+
+
+def commit_workflow(repo, text):
+    path = repo.path / '.github/workflows/ci.yml'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    repo.git('add', '-A')
+    repo.git('commit', '-q', '-m', 'workflow')
+    return repo.git('rev-parse', 'HEAD')
+
+
+@pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
+def test_editing_one_job_runs_that_job_and_the_workflow_tests(tmp_path, repo, event):
+    base = commit_workflow(repo, WORKFLOW_TEXT)
+    head = commit_workflow(repo, edit_job(WORKFLOW_TEXT, 'dja', 'runs-on: ubuntu-24.04',
+                                          'runs-on: ubuntu-24.04\n    env:\n      PROBE: "1"'))
+    values = repo.select(tmp_path, event, base, head)
+    assert on(values) == {'dja', 'ci_scripts'}
+
+
+def test_a_job_selects_every_area_it_reads(tmp_path, repo):
+    base = commit_workflow(repo, WORKFLOW_TEXT)
+    # web-io reads `web` in its `if:` and `amp_ads` in two steps.
+    head = commit_workflow(repo, edit_job(WORKFLOW_TEXT, 'web-io', 'runs-on: ubuntu-24.04',
+                                          'runs-on: ubuntu-24.04\n    env:\n      PROBE: "1"'))
+    values = repo.select(tmp_path, 'pull_request', base, head)
+    assert on(values) == {'web', 'amp_ads', 'ci_scripts'}
+
+
+def test_editing_an_area_filter_runs_that_area(tmp_path, repo):
+    base = commit_workflow(repo, WORKFLOW_TEXT)
+    head = commit_workflow(repo, edit_job(WORKFLOW_TEXT, 'changes', "set_output dja '^(corpan/dja/",
+                                          "set_output dja '^(corpan/dja/|corpan/dja-next/"))
+    values = repo.select(tmp_path, 'merge_group', base, head)
+    assert on(values) == {'dja', 'ci_scripts'}
+
+
+def test_a_comment_in_the_detection_step_runs_only_the_workflow_tests(tmp_path, repo):
+    base = commit_workflow(repo, WORKFLOW_TEXT)
+    head = commit_workflow(repo, edit_job(WORKFLOW_TEXT, 'changes', "          set_output dja '",
+                                          "          # A note.\n          set_output dja '"))
+    values = repo.select(tmp_path, 'pull_request', base, head)
+    assert on(values) == {'ci_scripts'}
+
+
+@pytest.mark.parametrize('event', ['pull_request', 'merge_group'])
+def test_editing_an_amp_job_keeps_full_amp_validation(tmp_path, repo, event):
+    base = commit_workflow(repo, WORKFLOW_TEXT)
+    head = commit_workflow(repo, edit_job(WORKFLOW_TEXT, 'amp-database', 'runs-on: ubuntu-24.04',
+                                          'runs-on: ubuntu-24.04\n    concurrency: probe'))
+    values = repo.select(tmp_path, event, base, head)
+    assert {'amp', 'amp_core', 'amp_database', 'amp_build', 'ci_scripts'} <= on(values)
+    assert not on(values) & (OTHER - {'ci_scripts'})
+
+
+@pytest.mark.parametrize('old, new', [
+    ("npm_config_fetch_retries: '2'", "npm_config_fetch_retries: '3'"),  # workflow env
+    ('          plan_args=(--github)', '          plan_args=(--github --full)'),  # detection logic
+])
+def test_editing_shared_workflow_parts_runs_every_job(tmp_path, repo, old, new):
+    base = commit_workflow(repo, WORKFLOW_TEXT)
+    assert WORKFLOW_TEXT.count(old) == 1
+    head = commit_workflow(repo, WORKFLOW_TEXT.replace(old, new))
+    values = repo.select(tmp_path, 'pull_request', base, head)
     assert on(values) >= (AREAS - {'shared_ts'}) | {'amp_core', 'amp_database', 'amp_build'}
 
 

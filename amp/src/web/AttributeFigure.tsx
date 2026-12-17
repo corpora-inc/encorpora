@@ -1,3 +1,5 @@
+import { withArticle } from "../math/agreement";
+import { PanelFrame } from "./PanelFrame";
 import type { AttributeFigure as Data } from "../math/attribute-models";
 
 const ink = "var(--color-figure-ink)",
@@ -146,6 +148,15 @@ export function UnitMeasureFigure({ figure }: { figure: Units }) {
         const y = 8 + i * panelHeight;
         return (
           <g key={i} data-panel={panel.label ?? i}>
+            {figure.panels.length > 1 && (
+              <PanelFrame
+                label={panel.label}
+                x={2}
+                y={y - 3}
+                width={356}
+                height={panelHeight - 1}
+              />
+            )}
             {panel.label && (
               <text
                 x="22"
@@ -369,7 +380,7 @@ function describeBalance(f: Balance) {
   const side = (item: Balance["right"]) =>
     "grams" in item
       ? `standard masses of ${item.grams.map((g) => `${g} grams`).join(", ")}`
-      : `${item.label ? `${item.label}, ` : ""}a ${["small", "medium", "large"][item.size - 1]} ${item.shape}`;
+      : `${item.label ? `${item.label}, ` : ""}${withArticle(["small", "medium", "large"][item.size - 1]!)} ${item.shape}`;
   return `A balance. Left pan: ${side(f.left)}. Right pan: ${side(f.right)}. The beam ${f.tilt === "level" ? "is level" : `is lower on the ${f.tilt}`}.`;
 }
 

@@ -77,7 +77,6 @@ export function buildSelectContent(specs: readonly SelectContentSpec[]) {
       templateId: s.id,
       facetId: s.facet ?? `${s.skillId}.core`,
       extent: "partial",
-      rationale: `${s.assessed} Select-all response: the learner must choose exactly the stated number of true statements. ${s.notAssessed}`,
     });
   }
   return { methods, principles, lessons, facetMappings };

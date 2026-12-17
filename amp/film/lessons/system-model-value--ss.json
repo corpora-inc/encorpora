@@ -1,0 +1,5529 @@
+{
+  "id": "system-model-value--ss",
+  "title": "Systems that model two constraints",
+  "skill": "systems-modeling",
+  "teaches": [
+    "system-equation-choice",
+    "total-and-cost-equation",
+    "constraint-feasible"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Ten coins, quarters or dimes, total one dollar sixty. How many of each?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "10 coins, all quarters or dimes, are worth $1.60."
+            },
+            {
+              "do": "text",
+              "text": "How many of each?",
+              "at": "How"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Work in cents: one dollar sixty equals one hundred sixty cents.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\$1.60=160\\text{ cents}",
+              "at": "one"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.1,
+          -3.8,
+          9.1,
+          6
+        ],
+        "points": {
+          "K": [
+            4,
+            4.05
+          ],
+          "V": [
+            4,
+            -1.9
+          ],
+          "Legend": [
+            4,
+            -3.2
+          ],
+          "U": [
+            4,
+            5.4
+          ],
+          "dP1": [
+            0,
+            2
+          ],
+          "qP1": [
+            0,
+            2
+          ],
+          "dP2": [
+            2,
+            2
+          ],
+          "qP2": [
+            2,
+            2
+          ],
+          "dP3": [
+            4,
+            2
+          ],
+          "qP3": [
+            4,
+            2
+          ],
+          "dP4": [
+            6,
+            2
+          ],
+          "qP4": [
+            6,
+            2
+          ],
+          "dP5": [
+            8,
+            2
+          ],
+          "qP5": [
+            8,
+            2
+          ],
+          "dP6": [
+            0,
+            0
+          ],
+          "qP6": [
+            0,
+            0
+          ],
+          "dP7": [
+            2,
+            0
+          ],
+          "qP7": [
+            2,
+            0
+          ],
+          "dP8": [
+            4,
+            0
+          ],
+          "qP8": [
+            4,
+            0
+          ],
+          "dP9": [
+            6,
+            0
+          ],
+          "qP9": [
+            6,
+            0
+          ],
+          "dP10": [
+            8,
+            0
+          ],
+          "qP10": [
+            8,
+            0
+          ],
+          "RoomA": [
+            -0.84,
+            0.95
+          ],
+          "RoomB": [
+            8.84,
+            0.95
+          ],
+          "RoomC": [
+            8.84,
+            1.05
+          ],
+          "RoomD": [
+            -0.84,
+            1.05
+          ]
+        },
+        "parts": [
+          {
+            "id": "room",
+            "poly": [
+              "RoomA",
+              "RoomB",
+              "RoomC",
+              "RoomD"
+            ],
+            "fill": "paper",
+            "ink": "paper",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "count",
+            "label": "\\text{Count: }10\\text{ coins}",
+            "at": "K",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "legend",
+            "label": "\\text{Dime: }10\\text{¢}\\qquad\\text{Quarter: }25\\text{¢}",
+            "at": "Legend",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "target",
+            "label": "\\text{Target: }160\\text{ cents}",
+            "at": "U",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "v0",
+            "label": "\\text{Value: }100\\text{ cents}",
+            "at": "V",
+            "dir": "c",
+            "size": "l",
+            "start": false,
+            "ink": "ink"
+          },
+          {
+            "id": "v1",
+            "label": "\\text{Value: }115\\text{ cents}",
+            "at": "V",
+            "dir": "c",
+            "size": "l",
+            "start": false,
+            "ink": "ink"
+          },
+          {
+            "id": "v2",
+            "label": "\\text{Value: }130\\text{ cents}",
+            "at": "V",
+            "dir": "c",
+            "size": "l",
+            "start": false,
+            "ink": "ink"
+          },
+          {
+            "id": "v3",
+            "label": "\\text{Value: }145\\text{ cents}",
+            "at": "V",
+            "dir": "c",
+            "size": "l",
+            "start": false,
+            "ink": "ink"
+          },
+          {
+            "id": "v4",
+            "label": "\\text{Value: }160\\text{ cents}",
+            "at": "V",
+            "dir": "c",
+            "size": "l",
+            "start": false,
+            "ink": "accent"
+          },
+          {
+            "id": "d1rim",
+            "group": "d1",
+            "circle": "dP1",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "d1inner",
+            "group": "d1",
+            "circle": "dP1",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "d1label",
+            "label": "10",
+            "at": "dP1",
+            "dir": "c",
+            "size": "m",
+            "group": "d1",
+            "start": false,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q1rim",
+            "group": "q1",
+            "circle": "qP1",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q1inner",
+            "group": "q1",
+            "circle": "qP1",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q1label",
+            "label": "25",
+            "at": "qP1",
+            "dir": "c",
+            "size": "m",
+            "group": "q1",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d2rim",
+            "group": "d2",
+            "circle": "dP2",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "d2inner",
+            "group": "d2",
+            "circle": "dP2",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "d2label",
+            "label": "10",
+            "at": "dP2",
+            "dir": "c",
+            "size": "m",
+            "group": "d2",
+            "start": false,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q2rim",
+            "group": "q2",
+            "circle": "qP2",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q2inner",
+            "group": "q2",
+            "circle": "qP2",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q2label",
+            "label": "25",
+            "at": "qP2",
+            "dir": "c",
+            "size": "m",
+            "group": "q2",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d3rim",
+            "group": "d3",
+            "circle": "dP3",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "d3inner",
+            "group": "d3",
+            "circle": "dP3",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "d3label",
+            "label": "10",
+            "at": "dP3",
+            "dir": "c",
+            "size": "m",
+            "group": "d3",
+            "start": false,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q3rim",
+            "group": "q3",
+            "circle": "qP3",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q3inner",
+            "group": "q3",
+            "circle": "qP3",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q3label",
+            "label": "25",
+            "at": "qP3",
+            "dir": "c",
+            "size": "m",
+            "group": "q3",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d4rim",
+            "group": "d4",
+            "circle": "dP4",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "d4inner",
+            "group": "d4",
+            "circle": "dP4",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "d4label",
+            "label": "10",
+            "at": "dP4",
+            "dir": "c",
+            "size": "m",
+            "group": "d4",
+            "start": false,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q4rim",
+            "group": "q4",
+            "circle": "qP4",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q4inner",
+            "group": "q4",
+            "circle": "qP4",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q4label",
+            "label": "25",
+            "at": "qP4",
+            "dir": "c",
+            "size": "m",
+            "group": "q4",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d5rim",
+            "group": "d5",
+            "circle": "dP5",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "d5inner",
+            "group": "d5",
+            "circle": "dP5",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "d5label",
+            "label": "10",
+            "at": "dP5",
+            "dir": "c",
+            "size": "m",
+            "group": "d5",
+            "start": false,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q5rim",
+            "group": "q5",
+            "circle": "qP5",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q5inner",
+            "group": "q5",
+            "circle": "qP5",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q5label",
+            "label": "25",
+            "at": "qP5",
+            "dir": "c",
+            "size": "m",
+            "group": "q5",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d6rim",
+            "group": "d6",
+            "circle": "dP6",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "d6inner",
+            "group": "d6",
+            "circle": "dP6",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "d6label",
+            "label": "10",
+            "at": "dP6",
+            "dir": "c",
+            "size": "m",
+            "group": "d6",
+            "start": false,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q6rim",
+            "group": "q6",
+            "circle": "qP6",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q6inner",
+            "group": "q6",
+            "circle": "qP6",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q6label",
+            "label": "25",
+            "at": "qP6",
+            "dir": "c",
+            "size": "m",
+            "group": "q6",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d7rim",
+            "group": "d7",
+            "circle": "dP7",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "d7inner",
+            "group": "d7",
+            "circle": "dP7",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "d7label",
+            "label": "10",
+            "at": "dP7",
+            "dir": "c",
+            "size": "m",
+            "group": "d7",
+            "start": false,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q7rim",
+            "group": "q7",
+            "circle": "qP7",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q7inner",
+            "group": "q7",
+            "circle": "qP7",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q7label",
+            "label": "25",
+            "at": "qP7",
+            "dir": "c",
+            "size": "m",
+            "group": "q7",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d8rim",
+            "group": "d8",
+            "circle": "dP8",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "d8inner",
+            "group": "d8",
+            "circle": "dP8",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "d8label",
+            "label": "10",
+            "at": "dP8",
+            "dir": "c",
+            "size": "m",
+            "group": "d8",
+            "start": false,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q8rim",
+            "group": "q8",
+            "circle": "qP8",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q8inner",
+            "group": "q8",
+            "circle": "qP8",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q8label",
+            "label": "25",
+            "at": "qP8",
+            "dir": "c",
+            "size": "m",
+            "group": "q8",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d9rim",
+            "group": "d9",
+            "circle": "dP9",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "d9inner",
+            "group": "d9",
+            "circle": "dP9",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "d9label",
+            "label": "10",
+            "at": "dP9",
+            "dir": "c",
+            "size": "m",
+            "group": "d9",
+            "start": false,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q9rim",
+            "group": "q9",
+            "circle": "qP9",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q9inner",
+            "group": "q9",
+            "circle": "qP9",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q9label",
+            "label": "25",
+            "at": "qP9",
+            "dir": "c",
+            "size": "m",
+            "group": "q9",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d10rim",
+            "group": "d10",
+            "circle": "dP10",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "d10inner",
+            "group": "d10",
+            "circle": "dP10",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "d10label",
+            "label": "10",
+            "at": "dP10",
+            "dir": "c",
+            "size": "m",
+            "group": "d10",
+            "start": false,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q10rim",
+            "group": "q10",
+            "circle": "qP10",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q10inner",
+            "group": "q10",
+            "circle": "qP10",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q10label",
+            "label": "25",
+            "at": "qP10",
+            "dir": "c",
+            "size": "m",
+            "group": "q10",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A dime is ten cents; a quarter is twenty-five. Start with ten dimes: one hundred cents.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "10 coins; 160 cents"
+            },
+            {
+              "do": "write",
+              "tex": "10\\times10=100\\text{ cents}",
+              "at": "Start"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "d7",
+                "d8",
+                "d9",
+                "d10"
+              ],
+              "at": "Start"
+            },
+            {
+              "do": "show",
+              "target": "v0",
+              "at": "hundred"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The count fits, but the value is too low. Each constraint is a condition the answer must meet.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "count",
+              "at": "count",
+              "until": "value"
+            },
+            {
+              "do": "highlight",
+              "target": "v0",
+              "at": "value",
+              "until": "Each"
+            },
+            {
+              "do": "text",
+              "text": "Constraint: a condition to meet.",
+              "at": "constraint"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let *q* count quarters and *d* count dimes. These letters count coins.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "text",
+              "text": "$q$: quarters; $d$: dimes.",
+              "at": "Let"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The count condition is *q* plus *d* equals ten.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Count coins; add their values"
+            },
+            {
+              "do": "text",
+              "text": "$q$: quarters; $d$: dimes."
+            },
+            {
+              "do": "write",
+              "tex": "q+d=10",
+              "at": "count"
+            },
+            {
+              "do": "highlight",
+              "target": "count",
+              "at": "count"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For the value, multiply cents per coin by the number of that coin: twenty-five *q* plus ten *d* equals one hundred sixty.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\ca{25q}+\\cb{10d}=160",
+              "at": "twenty-five"
+            },
+            {
+              "do": "highlight",
+              "target": "legend",
+              "at": "cents",
+              "until": "twenty-five"
+            },
+            {
+              "do": "highlight",
+              "target": "target",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These equations form a system: conditions on the same unknowns. A solution makes both equations true at once.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "System: shared unknowns"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{cases}q+d=10\\\\25q+10d=160\\end{cases}"
+            },
+            {
+              "do": "text",
+              "text": "Solution: makes both true.",
+              "at": "solution"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.1,
+          -3.8,
+          9.1,
+          6
+        ],
+        "points": {
+          "K": [
+            4,
+            4.05
+          ],
+          "V": [
+            4,
+            -1.9
+          ],
+          "Legend": [
+            4,
+            -3.2
+          ],
+          "U": [
+            4,
+            5.4
+          ],
+          "dP1": [
+            0,
+            2
+          ],
+          "qP1": [
+            0,
+            2.9
+          ],
+          "dP2": [
+            2,
+            2
+          ],
+          "qP2": [
+            2,
+            2.9
+          ],
+          "dP3": [
+            4,
+            2
+          ],
+          "qP3": [
+            4,
+            2.9
+          ],
+          "dP4": [
+            6,
+            2
+          ],
+          "qP4": [
+            6,
+            2.9
+          ],
+          "dP5": [
+            8,
+            2
+          ],
+          "qP5": [
+            8,
+            2.9
+          ],
+          "dP6": [
+            0,
+            0
+          ],
+          "qP6": [
+            0,
+            0.9
+          ],
+          "dP7": [
+            2,
+            0
+          ],
+          "qP7": [
+            2,
+            0.9
+          ],
+          "dP8": [
+            4,
+            0
+          ],
+          "qP8": [
+            4,
+            0.9
+          ],
+          "dP9": [
+            6,
+            0
+          ],
+          "qP9": [
+            6,
+            0.9
+          ],
+          "dP10": [
+            8,
+            0
+          ],
+          "qP10": [
+            8,
+            0.9
+          ],
+          "RoomA": [
+            -0.84,
+            0.95
+          ],
+          "RoomB": [
+            8.84,
+            0.95
+          ],
+          "RoomC": [
+            8.84,
+            1.05
+          ],
+          "RoomD": [
+            -0.84,
+            1.05
+          ]
+        },
+        "parts": [
+          {
+            "id": "room",
+            "poly": [
+              "RoomA",
+              "RoomB",
+              "RoomC",
+              "RoomD"
+            ],
+            "fill": "paper",
+            "ink": "paper",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "count",
+            "label": "\\text{Count: }10\\text{ coins}",
+            "at": "K",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "legend",
+            "label": "\\text{Dime: }10\\text{¢}\\qquad\\text{Quarter: }25\\text{¢}",
+            "at": "Legend",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "target",
+            "label": "\\text{Target: }160\\text{ cents}",
+            "at": "U",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "v0",
+            "label": "\\text{Value: }100\\text{ cents}",
+            "at": "V",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "ink": "ink"
+          },
+          {
+            "id": "v1",
+            "label": "\\text{Value: }115\\text{ cents}",
+            "at": "V",
+            "dir": "c",
+            "size": "l",
+            "start": false,
+            "ink": "ink"
+          },
+          {
+            "id": "v2",
+            "label": "\\text{Value: }130\\text{ cents}",
+            "at": "V",
+            "dir": "c",
+            "size": "l",
+            "start": false,
+            "ink": "ink"
+          },
+          {
+            "id": "v3",
+            "label": "\\text{Value: }145\\text{ cents}",
+            "at": "V",
+            "dir": "c",
+            "size": "l",
+            "start": false,
+            "ink": "ink"
+          },
+          {
+            "id": "v4",
+            "label": "\\text{Value: }160\\text{ cents}",
+            "at": "V",
+            "dir": "c",
+            "size": "l",
+            "start": false,
+            "ink": "accent"
+          },
+          {
+            "id": "d1rim",
+            "group": "d1",
+            "circle": "dP1",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d1inner",
+            "group": "d1",
+            "circle": "dP1",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d1label",
+            "label": "10",
+            "at": "dP1",
+            "dir": "c",
+            "size": "m",
+            "group": "d1",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q1rim",
+            "group": "q1",
+            "circle": "qP1",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q1inner",
+            "group": "q1",
+            "circle": "qP1",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q1label",
+            "label": "25",
+            "at": "qP1",
+            "dir": "c",
+            "size": "m",
+            "group": "q1",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d2rim",
+            "group": "d2",
+            "circle": "dP2",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d2inner",
+            "group": "d2",
+            "circle": "dP2",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d2label",
+            "label": "10",
+            "at": "dP2",
+            "dir": "c",
+            "size": "m",
+            "group": "d2",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q2rim",
+            "group": "q2",
+            "circle": "qP2",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q2inner",
+            "group": "q2",
+            "circle": "qP2",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q2label",
+            "label": "25",
+            "at": "qP2",
+            "dir": "c",
+            "size": "m",
+            "group": "q2",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d3rim",
+            "group": "d3",
+            "circle": "dP3",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d3inner",
+            "group": "d3",
+            "circle": "dP3",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d3label",
+            "label": "10",
+            "at": "dP3",
+            "dir": "c",
+            "size": "m",
+            "group": "d3",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q3rim",
+            "group": "q3",
+            "circle": "qP3",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q3inner",
+            "group": "q3",
+            "circle": "qP3",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q3label",
+            "label": "25",
+            "at": "qP3",
+            "dir": "c",
+            "size": "m",
+            "group": "q3",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d4rim",
+            "group": "d4",
+            "circle": "dP4",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d4inner",
+            "group": "d4",
+            "circle": "dP4",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d4label",
+            "label": "10",
+            "at": "dP4",
+            "dir": "c",
+            "size": "m",
+            "group": "d4",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q4rim",
+            "group": "q4",
+            "circle": "qP4",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q4inner",
+            "group": "q4",
+            "circle": "qP4",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q4label",
+            "label": "25",
+            "at": "qP4",
+            "dir": "c",
+            "size": "m",
+            "group": "q4",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d5rim",
+            "group": "d5",
+            "circle": "dP5",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d5inner",
+            "group": "d5",
+            "circle": "dP5",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d5label",
+            "label": "10",
+            "at": "dP5",
+            "dir": "c",
+            "size": "m",
+            "group": "d5",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q5rim",
+            "group": "q5",
+            "circle": "qP5",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q5inner",
+            "group": "q5",
+            "circle": "qP5",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q5label",
+            "label": "25",
+            "at": "qP5",
+            "dir": "c",
+            "size": "m",
+            "group": "q5",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d6rim",
+            "group": "d6",
+            "circle": "dP6",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d6inner",
+            "group": "d6",
+            "circle": "dP6",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d6label",
+            "label": "10",
+            "at": "dP6",
+            "dir": "c",
+            "size": "m",
+            "group": "d6",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q6rim",
+            "group": "q6",
+            "circle": "qP6",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q6inner",
+            "group": "q6",
+            "circle": "qP6",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q6label",
+            "label": "25",
+            "at": "qP6",
+            "dir": "c",
+            "size": "m",
+            "group": "q6",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d7rim",
+            "group": "d7",
+            "circle": "dP7",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d7inner",
+            "group": "d7",
+            "circle": "dP7",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d7label",
+            "label": "10",
+            "at": "dP7",
+            "dir": "c",
+            "size": "m",
+            "group": "d7",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q7rim",
+            "group": "q7",
+            "circle": "qP7",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q7inner",
+            "group": "q7",
+            "circle": "qP7",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q7label",
+            "label": "25",
+            "at": "qP7",
+            "dir": "c",
+            "size": "m",
+            "group": "q7",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d8rim",
+            "group": "d8",
+            "circle": "dP8",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d8inner",
+            "group": "d8",
+            "circle": "dP8",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d8label",
+            "label": "10",
+            "at": "dP8",
+            "dir": "c",
+            "size": "m",
+            "group": "d8",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q8rim",
+            "group": "q8",
+            "circle": "qP8",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q8inner",
+            "group": "q8",
+            "circle": "qP8",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q8label",
+            "label": "25",
+            "at": "qP8",
+            "dir": "c",
+            "size": "m",
+            "group": "q8",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d9rim",
+            "group": "d9",
+            "circle": "dP9",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d9inner",
+            "group": "d9",
+            "circle": "dP9",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d9label",
+            "label": "10",
+            "at": "dP9",
+            "dir": "c",
+            "size": "m",
+            "group": "d9",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q9rim",
+            "group": "q9",
+            "circle": "qP9",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q9inner",
+            "group": "q9",
+            "circle": "qP9",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q9label",
+            "label": "25",
+            "at": "qP9",
+            "dir": "c",
+            "size": "m",
+            "group": "q9",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d10rim",
+            "group": "d10",
+            "circle": "dP10",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d10inner",
+            "group": "d10",
+            "circle": "dP10",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d10label",
+            "label": "10",
+            "at": "dP10",
+            "dir": "c",
+            "size": "m",
+            "group": "d10",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q10rim",
+            "group": "q10",
+            "circle": "qP10",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q10inner",
+            "group": "q10",
+            "circle": "qP10",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q10label",
+            "label": "25",
+            "at": "qP10",
+            "dir": "c",
+            "size": "m",
+            "group": "q10",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Replace one dime with a quarter. Still ten coins. Why does the value rise by fifteen cents?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Same count; a different value"
+            },
+            {
+              "do": "slide",
+              "target": "d1",
+              "by": [
+                0,
+                -0.85
+              ],
+              "at": "Replace",
+              "dur": 0.8
+            },
+            {
+              "do": "hide",
+              "target": "d1",
+              "at": "Replace",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "q1",
+              "at": "Replace",
+              "dur": 0.8
+            },
+            {
+              "do": "move",
+              "points": {
+                "qP1": [
+                  0,
+                  2
+                ]
+              },
+              "at": "Replace",
+              "dur": 0.8
+            },
+            {
+              "do": "hide",
+              "target": "v0",
+              "at": "cents"
+            },
+            {
+              "do": "show",
+              "target": "v1",
+              "at": "cents"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "You remove ten cents and add twenty-five. Each replacement adds fifteen cents.",
+          "pause": 1.1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "25-10=15\\text{ cents}",
+              "at": "remove"
+            },
+            {
+              "do": "highlight",
+              "target": "q1",
+              "at": "replacement"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.1,
+          -3.8,
+          9.1,
+          6
+        ],
+        "points": {
+          "K": [
+            4,
+            4.05
+          ],
+          "V": [
+            4,
+            -1.9
+          ],
+          "Legend": [
+            4,
+            -3.2
+          ],
+          "U": [
+            4,
+            5.4
+          ],
+          "dP1": [
+            0,
+            2
+          ],
+          "qP1": [
+            0,
+            2
+          ],
+          "dP2": [
+            2,
+            2
+          ],
+          "qP2": [
+            2,
+            2.9
+          ],
+          "dP3": [
+            4,
+            2
+          ],
+          "qP3": [
+            4,
+            2.9
+          ],
+          "dP4": [
+            6,
+            2
+          ],
+          "qP4": [
+            6,
+            2.9
+          ],
+          "dP5": [
+            8,
+            2
+          ],
+          "qP5": [
+            8,
+            2.9
+          ],
+          "dP6": [
+            0,
+            0
+          ],
+          "qP6": [
+            0,
+            0.9
+          ],
+          "dP7": [
+            2,
+            0
+          ],
+          "qP7": [
+            2,
+            0.9
+          ],
+          "dP8": [
+            4,
+            0
+          ],
+          "qP8": [
+            4,
+            0.9
+          ],
+          "dP9": [
+            6,
+            0
+          ],
+          "qP9": [
+            6,
+            0.9
+          ],
+          "dP10": [
+            8,
+            0
+          ],
+          "qP10": [
+            8,
+            0.9
+          ],
+          "RoomA": [
+            -0.84,
+            0.95
+          ],
+          "RoomB": [
+            8.84,
+            0.95
+          ],
+          "RoomC": [
+            8.84,
+            1.05
+          ],
+          "RoomD": [
+            -0.84,
+            1.05
+          ]
+        },
+        "parts": [
+          {
+            "id": "room",
+            "poly": [
+              "RoomA",
+              "RoomB",
+              "RoomC",
+              "RoomD"
+            ],
+            "fill": "paper",
+            "ink": "paper",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "count",
+            "label": "\\text{Count: }10\\text{ coins}",
+            "at": "K",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "legend",
+            "label": "\\text{Dime: }10\\text{¢}\\qquad\\text{Quarter: }25\\text{¢}",
+            "at": "Legend",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "target",
+            "label": "\\text{Target: }160\\text{ cents}",
+            "at": "U",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "v0",
+            "label": "\\text{Value: }100\\text{ cents}",
+            "at": "V",
+            "dir": "c",
+            "size": "l",
+            "start": false,
+            "ink": "ink"
+          },
+          {
+            "id": "v1",
+            "label": "\\text{Value: }115\\text{ cents}",
+            "at": "V",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "ink": "ink"
+          },
+          {
+            "id": "v2",
+            "label": "\\text{Value: }130\\text{ cents}",
+            "at": "V",
+            "dir": "c",
+            "size": "l",
+            "start": false,
+            "ink": "ink"
+          },
+          {
+            "id": "v3",
+            "label": "\\text{Value: }145\\text{ cents}",
+            "at": "V",
+            "dir": "c",
+            "size": "l",
+            "start": false,
+            "ink": "ink"
+          },
+          {
+            "id": "v4",
+            "label": "\\text{Value: }160\\text{ cents}",
+            "at": "V",
+            "dir": "c",
+            "size": "l",
+            "start": false,
+            "ink": "accent"
+          },
+          {
+            "id": "vg",
+            "label": "\\text{Value: }25q+10d\\text{ cents}",
+            "at": "V",
+            "dir": "c",
+            "size": "l",
+            "start": false,
+            "ink": "ink"
+          },
+          {
+            "id": "vq",
+            "label": "\\text{Value: }100+15q\\text{ cents}",
+            "at": "V",
+            "dir": "c",
+            "size": "l",
+            "start": false,
+            "ink": "ink"
+          },
+          {
+            "id": "d1rim",
+            "group": "d1",
+            "circle": "dP1",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "d1inner",
+            "group": "d1",
+            "circle": "dP1",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "d1label",
+            "label": "10",
+            "at": "dP1",
+            "dir": "c",
+            "size": "m",
+            "group": "d1",
+            "start": false,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q1rim",
+            "group": "q1",
+            "circle": "qP1",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "q1inner",
+            "group": "q1",
+            "circle": "qP1",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "q1label",
+            "label": "25",
+            "at": "qP1",
+            "dir": "c",
+            "size": "m",
+            "group": "q1",
+            "start": true,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d2rim",
+            "group": "d2",
+            "circle": "dP2",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d2inner",
+            "group": "d2",
+            "circle": "dP2",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d2label",
+            "label": "10",
+            "at": "dP2",
+            "dir": "c",
+            "size": "m",
+            "group": "d2",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q2rim",
+            "group": "q2",
+            "circle": "qP2",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q2inner",
+            "group": "q2",
+            "circle": "qP2",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q2label",
+            "label": "25",
+            "at": "qP2",
+            "dir": "c",
+            "size": "m",
+            "group": "q2",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d3rim",
+            "group": "d3",
+            "circle": "dP3",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d3inner",
+            "group": "d3",
+            "circle": "dP3",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d3label",
+            "label": "10",
+            "at": "dP3",
+            "dir": "c",
+            "size": "m",
+            "group": "d3",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q3rim",
+            "group": "q3",
+            "circle": "qP3",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q3inner",
+            "group": "q3",
+            "circle": "qP3",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q3label",
+            "label": "25",
+            "at": "qP3",
+            "dir": "c",
+            "size": "m",
+            "group": "q3",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d4rim",
+            "group": "d4",
+            "circle": "dP4",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d4inner",
+            "group": "d4",
+            "circle": "dP4",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d4label",
+            "label": "10",
+            "at": "dP4",
+            "dir": "c",
+            "size": "m",
+            "group": "d4",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q4rim",
+            "group": "q4",
+            "circle": "qP4",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q4inner",
+            "group": "q4",
+            "circle": "qP4",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q4label",
+            "label": "25",
+            "at": "qP4",
+            "dir": "c",
+            "size": "m",
+            "group": "q4",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d5rim",
+            "group": "d5",
+            "circle": "dP5",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d5inner",
+            "group": "d5",
+            "circle": "dP5",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d5label",
+            "label": "10",
+            "at": "dP5",
+            "dir": "c",
+            "size": "m",
+            "group": "d5",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q5rim",
+            "group": "q5",
+            "circle": "qP5",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q5inner",
+            "group": "q5",
+            "circle": "qP5",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q5label",
+            "label": "25",
+            "at": "qP5",
+            "dir": "c",
+            "size": "m",
+            "group": "q5",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d6rim",
+            "group": "d6",
+            "circle": "dP6",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d6inner",
+            "group": "d6",
+            "circle": "dP6",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d6label",
+            "label": "10",
+            "at": "dP6",
+            "dir": "c",
+            "size": "m",
+            "group": "d6",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q6rim",
+            "group": "q6",
+            "circle": "qP6",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q6inner",
+            "group": "q6",
+            "circle": "qP6",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q6label",
+            "label": "25",
+            "at": "qP6",
+            "dir": "c",
+            "size": "m",
+            "group": "q6",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d7rim",
+            "group": "d7",
+            "circle": "dP7",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d7inner",
+            "group": "d7",
+            "circle": "dP7",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d7label",
+            "label": "10",
+            "at": "dP7",
+            "dir": "c",
+            "size": "m",
+            "group": "d7",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q7rim",
+            "group": "q7",
+            "circle": "qP7",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q7inner",
+            "group": "q7",
+            "circle": "qP7",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q7label",
+            "label": "25",
+            "at": "qP7",
+            "dir": "c",
+            "size": "m",
+            "group": "q7",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d8rim",
+            "group": "d8",
+            "circle": "dP8",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d8inner",
+            "group": "d8",
+            "circle": "dP8",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d8label",
+            "label": "10",
+            "at": "dP8",
+            "dir": "c",
+            "size": "m",
+            "group": "d8",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q8rim",
+            "group": "q8",
+            "circle": "qP8",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q8inner",
+            "group": "q8",
+            "circle": "qP8",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q8label",
+            "label": "25",
+            "at": "qP8",
+            "dir": "c",
+            "size": "m",
+            "group": "q8",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d9rim",
+            "group": "d9",
+            "circle": "dP9",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d9inner",
+            "group": "d9",
+            "circle": "dP9",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d9label",
+            "label": "10",
+            "at": "dP9",
+            "dir": "c",
+            "size": "m",
+            "group": "d9",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q9rim",
+            "group": "q9",
+            "circle": "qP9",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q9inner",
+            "group": "q9",
+            "circle": "qP9",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q9label",
+            "label": "25",
+            "at": "qP9",
+            "dir": "c",
+            "size": "m",
+            "group": "q9",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "d10rim",
+            "group": "d10",
+            "circle": "dP10",
+            "r": 0.58,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d10inner",
+            "group": "d10",
+            "circle": "dP10",
+            "r": 0.49,
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d10label",
+            "label": "10",
+            "at": "dP10",
+            "dir": "c",
+            "size": "m",
+            "group": "d10",
+            "start": true,
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "q10rim",
+            "group": "q10",
+            "circle": "qP10",
+            "r": 0.73,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "q10inner",
+            "group": "q10",
+            "circle": "qP10",
+            "r": 0.64,
+            "ink": "accent",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "q10label",
+            "label": "25",
+            "at": "qP10",
+            "dir": "c",
+            "size": "m",
+            "group": "q10",
+            "start": false,
+            "ink": "accent",
+            "flies": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Substitute means replace with an equal expression. With *q* quarters, there are ten minus *q* dimes.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": "v1"
+            },
+            {
+              "do": "show",
+              "target": "vg"
+            },
+            {
+              "do": "header",
+              "text": "Substitute an equal expression"
+            },
+            {
+              "do": "write",
+              "tex": "q+d=10"
+            },
+            {
+              "do": "write",
+              "tex": "d=10-q",
+              "at": "there"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put ten minus *q* in place of *d* in the value equation.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "write",
+              "tex": "25q+10(10-q)=160",
+              "at": "Put"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply ten by each term: ten times ten is one hundred; ten times negative *q* is negative ten *q*.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Keep each price with its count"
+            },
+            {
+              "do": "write",
+              "tex": "25q+10(10-q)=160"
+            },
+            {
+              "do": "write",
+              "tex": "25q+100-10q=160",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty-five *q* minus ten *q* is fifteen *q*. So the value is one hundred plus fifteen *q*.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "write",
+              "tex": "25q-10q=15q",
+              "at": "Twenty-five",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{100}+\\ca{15q}=160",
+              "at": "So",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "vq",
+              "at": "So"
+            },
+            {
+              "do": "hide",
+              "target": "vg",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The one hundred is the all-dime value. Fifteen *q* is the extra from replacing *q* dimes with quarters.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Starting value + extra value"
+            },
+            {
+              "do": "write",
+              "tex": "\\underbrace{\\cb{100}\\vphantom{q}}_{\\text{all dimes}}+\\underbrace{\\ca{15q}}_{\\text{extra}\\vphantom{d}}=160"
+            },
+            {
+              "do": "highlight",
+              "target": "q1",
+              "at": "extra"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract one hundred from both sides. That leaves sixty cents to gain through replacements.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "write",
+              "tex": "15q=160-100",
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "15q=60",
+              "at": "sixty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide both sides by fifteen. Four replacements: four quarters, leaving six dimes.",
+          "pause": 1.7,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find the two counts"
+            },
+            {
+              "do": "write",
+              "tex": "15q=60"
+            },
+            {
+              "do": "write",
+              "tex": "q=\\frac{60}{15}=4",
+              "at": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "d=10-4=6",
+              "at": "six"
+            },
+            {
+              "do": "slide",
+              "target": "d2",
+              "by": [
+                0,
+                -0.85
+              ],
+              "dur": 0.8,
+              "at": "Four"
+            },
+            {
+              "do": "hide",
+              "target": "d2",
+              "dur": 0.8,
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": "q2",
+              "dur": 0.8,
+              "at": "Four"
+            },
+            {
+              "do": "move",
+              "points": {
+                "qP2": [
+                  2,
+                  2
+                ]
+              },
+              "dur": 0.8,
+              "at": "Four"
+            },
+            {
+              "do": "slide",
+              "target": "d3",
+              "by": [
+                0,
+                -0.85
+              ],
+              "dur": 0.8,
+              "at": "Four"
+            },
+            {
+              "do": "hide",
+              "target": "d3",
+              "dur": 0.8,
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": "q3",
+              "dur": 0.8,
+              "at": "Four"
+            },
+            {
+              "do": "move",
+              "points": {
+                "qP3": [
+                  4,
+                  2
+                ]
+              },
+              "dur": 0.8,
+              "at": "Four"
+            },
+            {
+              "do": "slide",
+              "target": "d4",
+              "by": [
+                0,
+                -0.85
+              ],
+              "dur": 0.8,
+              "at": "Four"
+            },
+            {
+              "do": "hide",
+              "target": "d4",
+              "dur": 0.8,
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": "q4",
+              "dur": 0.8,
+              "at": "Four"
+            },
+            {
+              "do": "move",
+              "points": {
+                "qP4": [
+                  6,
+                  2
+                ]
+              },
+              "dur": 0.8,
+              "at": "Four"
+            },
+            {
+              "do": "hide",
+              "target": "vq",
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": "v4",
+              "at": "Four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check both facts: four plus six is ten coins. One hundred plus sixty is one hundred sixty cents.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Check both original conditions"
+            },
+            {
+              "do": "write",
+              "tex": "4+6=10",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "25(4)+10(6)=160",
+              "at": "One"
+            },
+            {
+              "do": "highlight",
+              "target": "count",
+              "at": "ten",
+              "until": "One"
+            },
+            {
+              "do": "highlight",
+              "target": "v4",
+              "at": "sixty",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Elimination is a second way: make one unknown's terms match, then subtract the equations to remove it. Multiply the count equation by ten, so both equations have ten *d*.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Elimination: remove one unknown"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{cases}q+d=10\\\\25q+\\cb{10d}=160\\end{cases}"
+            },
+            {
+              "do": "text",
+              "text": "Match one unknown's terms, then subtract.",
+              "at": "match"
+            },
+            {
+              "do": "write",
+              "tex": "10(q+d)=10(10)",
+              "at": "Multiply",
+              "note": "\\times10"
+            },
+            {
+              "do": "write",
+              "tex": "10q+\\cb{10d}=100",
+              "at": "both"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract equal amounts from equal amounts. The dime terms cancel, leaving fifteen *q* equals sixty.",
+          "pause": 1.96,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{aligned}25q+10d&=160\\\\-(10q+10d)&=-100\\end{aligned}"
+            },
+            {
+              "do": "write",
+              "tex": "15q=160-100",
+              "at": "cancel"
+            },
+            {
+              "do": "write",
+              "tex": "15q=60",
+              "at": "sixty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Again, fifteen cents extra per quarter. Divide by fifteen to get four quarters; ten minus four gives six dimes.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "15q=60",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "q=60\\div15=4",
+              "at": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "d=10-4=6",
+              "at": "six"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -3,
+          6.65,
+          12
+        ],
+        "points": {
+          "X": [
+            3,
+            -2.45
+          ],
+          "Y": [
+            2.6,
+            11.85
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "CapY": [
+            0,
+            10
+          ],
+          "CapX": [
+            6,
+            4
+          ],
+          "MoneyY": [
+            0,
+            7.857142857142857
+          ],
+          "MoneyX": [
+            6,
+            5.285714285714286
+          ],
+          "Cross": [
+            3.75,
+            6.25
+          ],
+          "Roof": [
+            6,
+            11
+          ],
+          "LeftTop": [
+            0,
+            11
+          ],
+          "P": [
+            1,
+            8
+          ],
+          "Q": [
+            1,
+            5
+          ],
+          "R": [
+            5,
+            7
+          ],
+          "Z": [
+            3,
+            7
+          ],
+          "dot0a8P": [
+            0,
+            8
+          ],
+          "dot0a9P": [
+            0,
+            9
+          ],
+          "dot0a10P": [
+            0,
+            10
+          ],
+          "dot1a8P": [
+            1,
+            8
+          ],
+          "dot1a9P": [
+            1,
+            9
+          ],
+          "dot2a7P": [
+            2,
+            7
+          ],
+          "dot2a8P": [
+            2,
+            8
+          ],
+          "dot3a7P": [
+            3,
+            7
+          ],
+          "LowerRight": [
+            6,
+            0
+          ],
+          "CapLeft": [
+            0,
+            10
+          ],
+          "CapRight": [
+            6.1,
+            3.9
+          ],
+          "MoneyLeft": [
+            0,
+            7.857142857142857
+          ],
+          "MoneyRight": [
+            6.1,
+            5.242857142857143
+          ],
+          "CapLab": [
+            4.2,
+            3.0
+          ],
+          "MoneyLab": [
+            5.0,
+            8.7
+          ],
+          "CapE1": [
+            0,
+            10
+          ],
+          "CapE2": [
+            6,
+            4
+          ],
+          "MonE1": [
+            0,
+            7.857142857142857
+          ],
+          "MonE2": [
+            2,
+            7
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              0,
+              6
+            ],
+            "yrange": [
+              0,
+              11
+            ],
+            "size": "l",
+            "start": true,
+            "yevery": 1
+          },
+          {
+            "id": "xn",
+            "label": "\\text{Small boxes }x",
+            "at": "X",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "\\text{Large boxes }y",
+            "at": "Y",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "under",
+            "poly": [
+              "O",
+              "LowerRight",
+              "CapX",
+              "CapY"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "sheer": true
+          },
+          {
+            "id": "over",
+            "poly": [
+              "MoneyY",
+              "MoneyX",
+              "Roof",
+              "LeftTop"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1,
+            "sheer": true
+          },
+          {
+            "id": "region",
+            "poly": [
+              "MoneyY",
+              "Cross",
+              "CapY"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "cap",
+            "ink": "blue",
+            "w": 4,
+            "vector": [
+              "CapLeft",
+              "CapRight"
+            ]
+          },
+          {
+            "id": "money",
+            "ink": "warm",
+            "w": 4,
+            "vector": [
+              "MoneyLeft",
+              "MoneyRight"
+            ]
+          },
+          {
+            "id": "dot0a8",
+            "dot": "dot0a8P",
+            "ink": "accent",
+            "r": 22
+          },
+          {
+            "id": "dot0a9",
+            "dot": "dot0a9P",
+            "ink": "accent",
+            "r": 22
+          },
+          {
+            "id": "dot0a10",
+            "dot": "dot0a10P",
+            "ink": "accent",
+            "r": 22
+          },
+          {
+            "id": "dot1a8",
+            "dot": "dot1a8P",
+            "ink": "accent",
+            "r": 22
+          },
+          {
+            "id": "dot1a9",
+            "dot": "dot1a9P",
+            "ink": "accent",
+            "r": 22
+          },
+          {
+            "id": "dot2a7",
+            "dot": "dot2a7P",
+            "ink": "accent",
+            "r": 22
+          },
+          {
+            "id": "dot2a8",
+            "dot": "dot2a8P",
+            "ink": "accent",
+            "r": 22
+          },
+          {
+            "id": "dot3a7",
+            "dot": "dot3a7P",
+            "ink": "accent",
+            "r": 22
+          },
+          {
+            "id": "p",
+            "dot": "P",
+            "ink": "accent",
+            "r": 24
+          },
+          {
+            "id": "q",
+            "dot": "Q",
+            "ink": "warm",
+            "r": 24
+          },
+          {
+            "id": "r",
+            "dot": "R",
+            "ink": "warm",
+            "r": 24
+          },
+          {
+            "id": "z",
+            "dot": "Z",
+            "ink": "accent",
+            "r": 24
+          },
+          {
+            "id": "capL",
+            "label": "x+y=10",
+            "at": "CapLab",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "moneyL",
+            "label": "3x+7y=55",
+            "at": "MoneyLab",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "capE1",
+            "dot": "CapE1",
+            "ink": "blue",
+            "r": 15
+          },
+          {
+            "id": "capE2",
+            "dot": "CapE2",
+            "ink": "blue",
+            "r": 15
+          },
+          {
+            "id": "monE1",
+            "dot": "MonE1",
+            "ink": "warm",
+            "r": 15
+          },
+          {
+            "id": "monE2",
+            "dot": "MonE2",
+            "ink": "warm",
+            "r": 15
+          }
+        ],
+        "stretch": true
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Small boxes sell for three dollars; large boxes for seven. Which whole-number counts allow at most ten boxes and at least fifty-five dollars?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "At most 10 boxes; at least $55"
+            },
+            {
+              "do": "text",
+              "text": "$x$: small boxes at $3."
+            },
+            {
+              "do": "text",
+              "text": "$y$: large boxes at $7.",
+              "at": "large"
+            },
+            {
+              "do": "text",
+              "text": "Whole boxes only.",
+              "at": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At most ten means ten or fewer. The count inequality is *x* plus *y* less than or equal to ten.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{x+y\\le10}"
+            },
+            {
+              "do": "text",
+              "text": "Edge through $(0,10)$ and $(6,4)$.",
+              "at": "equal"
+            },
+            {
+              "do": "show",
+              "target": [
+                "capE1",
+                "capE2"
+              ],
+              "at": "equal"
+            },
+            {
+              "do": "draw",
+              "target": "cap",
+              "at": "ten",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": "capL",
+              "at": "ten",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At least fifty-five means fifty-five or more. The money condition is three *x* plus seven *y* greater than or equal to fifty-five.",
+          "pause": 1.97,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cw{3x+7y\\ge55}",
+              "at": "money"
+            },
+            {
+              "do": "text",
+              "text": "Edge through $(0,7\\frac67)$ and $(2,7)$.",
+              "at": "equal"
+            },
+            {
+              "do": "show",
+              "target": [
+                "monE1",
+                "monE2"
+              ],
+              "at": "equal"
+            },
+            {
+              "do": "draw",
+              "target": "money",
+              "at": "fifty-five",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": "moneyL",
+              "at": "fifty-five",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On or below the blue boundary meets the box limit. On or above the rust boundary meets the money target.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "under",
+              "at": "below"
+            },
+            {
+              "do": "show",
+              "target": "over",
+              "at": "above"
+            },
+            {
+              "do": "highlight",
+              "target": "cap",
+              "at": "blue",
+              "until": "On",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "money",
+              "at": "rust"
+            },
+            {
+              "do": "clear",
+              "at": "below"
+            },
+            {
+              "do": "text",
+              "text": "Which side? Test $(0,0)$:",
+              "at": "below"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{0+0\\le10}\\ \\text{ true}",
+              "at": "below"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{0+0\\ge55}\\ \\text{ false}",
+              "at": "above"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The overlap satisfies both inequalities. But boxes must be whole: only whole-number points in this region are possible sales.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "overlap"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{cases}\\cb{x+y\\le10}\\\\\\cw{3x+7y\\ge55}\\end{cases}",
+              "at": "overlap"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "under",
+                "over",
+                "capE1",
+                "capE2",
+                "monE1",
+                "monE2"
+              ],
+              "at": "overlap"
+            },
+            {
+              "do": "show",
+              "target": "region",
+              "at": "overlap"
+            },
+            {
+              "do": "text",
+              "text": "Whole numbers, $x\\ge0$ and $y\\ge0$.",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "There are eight possible pairs. Solid boundaries count, because both limits allow equality.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(0,8),\\ (0,9),\\ (0,10),\\ (1,8)",
+              "at": "There"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dot0a8",
+                "dot0a9",
+                "dot0a10",
+                "dot1a8"
+              ],
+              "at": "There"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dot0a8",
+                "dot0a9",
+                "dot0a10",
+                "dot1a8"
+              ],
+              "at": "There",
+              "until": "possible"
+            },
+            {
+              "do": "write",
+              "tex": "(1,9),\\ (2,7),\\ (2,8),\\ (3,7)",
+              "at": "possible"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dot1a9",
+                "dot2a7",
+                "dot2a8",
+                "dot3a7"
+              ],
+              "at": "possible"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dot1a9",
+                "dot2a7",
+                "dot2a8",
+                "dot3a7"
+              ],
+              "at": "possible",
+              "until": "Solid"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cap",
+                "money"
+              ],
+              "at": "Solid"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test one small and eight large: nine boxes, fifty-nine dollars. Both limits are met.",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Test (1, 8)"
+            },
+            {
+              "do": "show",
+              "target": "p"
+            },
+            {
+              "do": "write",
+              "tex": "1+8=9\\text{ boxes}",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "3(1)+7(8)=\\$59",
+              "at": "fifty-nine"
+            },
+            {
+              "do": "write",
+              "tex": "9\\le10\\ \\text{and}\\ \\$59\\ge\\$55",
+              "at": "Both"
+            },
+            {
+              "do": "highlight",
+              "target": "p",
+              "at": "large"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One small and five large gives six boxes but only thirty-eight dollars. It misses the money target.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Test (1, 5)"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "p"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "q"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "(1,5):\\quad 6\\le10\\text{ boxes}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\$38<\\$55\\quad\\text{fails}",
+              "at": "thirty-eight",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "q",
+              "at": "large"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five small and seven large earns sixty-four dollars, but twelve boxes exceeds capacity.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Test (5, 7)"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "q"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "r"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "(5,7):\\quad \\$64\\ge\\$55",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "12>10\\text{ boxes}\\quad\\text{fails}",
+              "at": "twelve",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "r",
+              "at": "large"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three small and seven large gives ten boxes and fifty-eight dollars. Exactly ten is allowed: this boundary point works too.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Test (3, 7)"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "r"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "z"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "(3,7):\\quad 10\\le10\\text{ boxes}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\$58\\ge\\$55",
+              "at": "fifty-eight",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "z",
+              "at": "large"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "T": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "T",
+            "corner": "$t$ (min)",
+            "head": [
+              "$A$ (L)",
+              "$B$ (L)"
+            ],
+            "rows": [
+              {
+                "label": "0",
+                "cells": [
+                  "8",
+                  "3"
+                ]
+              },
+              {
+                "label": "1",
+                "cells": [
+                  "10",
+                  "8"
+                ]
+              },
+              {
+                "label": "2",
+                "cells": [
+                  "12",
+                  "13"
+                ]
+              }
+            ],
+            "cell": [
+              3,
+              1.2
+            ],
+            "labelW": 2.5,
+            "size": "m",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The table records two tanks filling at constant rates. When are their volumes equal?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "When are the volumes equal?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.row.0",
+                "t.row.2"
+              ]
+            },
+            {
+              "do": "text",
+              "text": "$t$: time in minutes."
+            },
+            {
+              "do": "text",
+              "text": "$V$: volume in liters.",
+              "at": "volumes"
+            },
+            {
+              "do": "show",
+              "target": "t.row.3",
+              "at": "rates"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From one minute to two, tank *A* gains two liters; tank *B* gains five liters.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "clear",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{12-10=2\\text{ L/min}}",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "A",
+              "until": "tank",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{13-8=5\\text{ L/min}}",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "B"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One minute earlier, tank *A* held two liters less: ten minus two is eight. Tank *B* held five less: eight minus five is three.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.cell.1.0",
+              "at": "earlier"
+            },
+            {
+              "do": "clear",
+              "at": "ten"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{10-2=8\\text{ L}}",
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.1",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{8-5=3\\text{ L}}",
+              "at": "eight",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.2",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Volume equals starting volume plus rate times time. Tank *A*: two *t* plus eight. Tank *B*: five *t* plus three.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "A"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{V=2t+8}",
+              "at": "A"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{V=5t+3}",
+              "at": "B"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -0.65,
+          -4,
+          3.7,
+          21
+        ],
+        "points": {
+          "X": [
+            1.6,
+            -3
+          ],
+          "Y": [
+            0.9,
+            20
+          ],
+          "PA": {
+            "on": "a",
+            "x": 0
+          },
+          "PB": {
+            "on": "b",
+            "x": 0
+          },
+          "A": [
+            0,
+            8
+          ],
+          "AK": [
+            1,
+            8
+          ],
+          "AE": [
+            1,
+            10
+          ],
+          "B": [
+            0,
+            3
+          ],
+          "BK": [
+            1,
+            3
+          ],
+          "BE": [
+            1,
+            8
+          ],
+          "I": [
+            1.6666666666666667,
+            11.333333333333334
+          ],
+          "F": [
+            1.6666666666666667,
+            0
+          ],
+          "G": [
+            0,
+            11.333333333333334
+          ],
+          "AL": [
+            2.65,
+            12
+          ],
+          "BL": [
+            2.65,
+            18.8
+          ],
+          "AT": [
+            3.1,
+            14.2
+          ],
+          "BT": [
+            3.1,
+            18.5
+          ],
+          "B0": [
+            0,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 5,
+            "yevery": 5,
+            "xrange": [
+              0,
+              3.2
+            ],
+            "yrange": [
+              0,
+              19
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "\\text{Time }t\\text{ (minutes)}",
+            "at": "X",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "\\text{Volume }V\\text{ (liters)}",
+            "at": "Y",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "a",
+            "plot": "2*x+8",
+            "from": 0,
+            "to": 3,
+            "ink": "blue",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "b",
+            "plot": "5*x+3",
+            "from": 0,
+            "to": 3,
+            "ink": "warm",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "al",
+            "label": "A",
+            "at": "AL",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "bl",
+            "label": "B",
+            "at": "BL",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "aStart",
+            "label": "8",
+            "at": "A",
+            "dir": "w",
+            "size": "l",
+            "ink": "blue",
+            "far": 0.6
+          },
+          {
+            "id": "bStart",
+            "label": "3",
+            "at": "B",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm",
+            "far": 0.6
+          },
+          {
+            "id": "arun",
+            "vector": [
+              "A",
+              "AK"
+            ],
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "arise",
+            "vector": [
+              "AK",
+              "AE"
+            ],
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "ar",
+            "label": "2",
+            "at": "arise",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "brun",
+            "vector": [
+              "B",
+              "BK"
+            ],
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "brise",
+            "vector": [
+              "BK",
+              "BE"
+            ],
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "br",
+            "label": "5",
+            "at": "brise",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "vertical",
+            "seg": [
+              "I",
+              "F"
+            ],
+            "dash": true,
+            "ink": "accent"
+          },
+          {
+            "id": "horizontal",
+            "seg": [
+              "I",
+              "G"
+            ],
+            "dash": true,
+            "ink": "accent"
+          },
+          {
+            "id": "coords",
+            "label": "\\approx(1.7,\\ 11.3)",
+            "at": "I",
+            "dir": "se",
+            "size": "l",
+            "halo": true,
+            "ink": "accent",
+            "far": 2.2
+          },
+          {
+            "id": "aRay",
+            "vector": [
+              "A",
+              "AT"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "bRay",
+            "vector": [
+              "B0",
+              "BT"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "pa",
+            "dot": "PA",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "pb",
+            "dot": "PB",
+            "ink": "warm",
+            "r": 12
+          },
+          {
+            "id": "meet",
+            "dot": "I",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "a0",
+            "dot": "A",
+            "ink": "blue",
+            "r": 10,
+            "start": false
+          },
+          {
+            "id": "b0",
+            "dot": "B0",
+            "ink": "warm",
+            "r": 10,
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "On the graph, the vertical intercepts give the starts: eight and three liters at time zero.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Same time; same volume?"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{cases}\\cb{V=2t+8}\\\\\\cw{V=5t+3}\\end{cases}"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pa",
+                "a0",
+                "aStart"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pb",
+                "b0",
+                "bStart"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "Vertical intercept: $V$ at $t=0$.",
+              "at": "intercepts"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Move right one minute. Tank *A* rises two liters; tank *B* rises five.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "arun",
+                "brun"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "arise",
+              "at": "rises"
+            },
+            {
+              "do": "glide",
+              "point": "PA",
+              "x": 1,
+              "dur": 1.4,
+              "at": "rises"
+            },
+            {
+              "do": "show",
+              "target": "ar",
+              "at": "two"
+            },
+            {
+              "do": "glide",
+              "point": "PB",
+              "x": 1,
+              "dur": 1.4,
+              "at": "rises",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "brise",
+              "at": "rises",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "br",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw a straight line through each tank's points. Follow both volumes: they meet near one point seven minutes and eleven point three liters.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "arun",
+                "brun",
+                "arise",
+                "brise",
+                "ar",
+                "br"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": [
+                "aRay",
+                "bRay"
+              ],
+              "at": "Draw",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "al",
+                "bl"
+              ],
+              "at": "each"
+            },
+            {
+              "do": "glide",
+              "point": "PA",
+              "x": 1.6666666666666667,
+              "at": "Follow",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "PB",
+              "x": 1.6666666666666667,
+              "at": "Follow",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "meet",
+                "vertical",
+                "horizontal",
+                "coords"
+              ],
+              "at": "near"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The crossing lies on both graphs, so its time and volume make both equations true. That makes it a solution.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "meet",
+              "at": "crossing"
+            },
+            {
+              "do": "text",
+              "text": "On both graphs: both true.",
+              "at": "equations"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For the exact time, set the two expressions for the shared volume equal.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "2t+8=5t+3",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract two *t* from both sides. Then subtract three.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "8=3t+3",
+              "note": "-2t"
+            },
+            {
+              "do": "write",
+              "tex": "5=3t",
+              "at": "Then",
+              "note": "-3"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide both sides by three: five thirds, or one and two-thirds minutes. That is exactly one minute forty seconds.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "5=3t",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "t=\\frac53=1\\frac23",
+              "at": "five"
+            },
+            {
+              "do": "text",
+              "text": "1 minute 40 seconds",
+              "at": "exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Substitute into tank *A*: ten thirds plus eight equals thirty-four thirds liters.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Check the shared volume"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{V=2\\cdot\\frac53+8}"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{V=\\frac{10}{3}+\\frac{24}{3}}",
+              "at": "plus",
+              "note": "8=\\frac{24}{3}"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{V=\\frac{34}{3}\\text{ L}}",
+              "at": "thirty-four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Tank *B* gives the same volume: twenty-five thirds plus nine thirds is thirty-four thirds liters.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{V=5\\cdot\\frac53+3}"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{V=\\frac{25}{3}+\\frac93}",
+              "at": "twenty-five"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{V=\\frac{34}{3}\\text{ L}}",
+              "at": "thirty-four"
+            },
+            {
+              "do": "highlight",
+              "target": "meet",
+              "at": "same"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -0.65,
+          -4,
+          3.7,
+          21
+        ],
+        "points": {
+          "X": [
+            1.6,
+            -3
+          ],
+          "Y": [
+            0.9,
+            20
+          ],
+          "PA": {
+            "on": "a",
+            "x": 0
+          },
+          "PB": {
+            "on": "b",
+            "x": 0
+          },
+          "A": [
+            0,
+            8
+          ],
+          "AK": [
+            1,
+            8
+          ],
+          "AE": [
+            1,
+            10
+          ],
+          "B": [
+            0,
+            3
+          ],
+          "BK": [
+            1,
+            3
+          ],
+          "BE": [
+            1,
+            8
+          ],
+          "I": [
+            1.6666666666666667,
+            11.333333333333334
+          ],
+          "F": [
+            1.6666666666666667,
+            0
+          ],
+          "G": [
+            0,
+            11.333333333333334
+          ],
+          "AL": [
+            2.65,
+            15.5
+          ],
+          "BL": [
+            2.65,
+            6.5
+          ],
+          "Low": [
+            1.5,
+            6
+          ],
+          "High": [
+            1.5,
+            11
+          ],
+          "AT": [
+            3.1,
+            14.2
+          ],
+          "BT": [
+            3.1,
+            9.2
+          ],
+          "B0": [
+            0,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 5,
+            "yevery": 5,
+            "xrange": [
+              0,
+              3.2
+            ],
+            "yrange": [
+              0,
+              19
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "\\text{Time }t\\text{ (minutes)}",
+            "at": "X",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "\\text{Volume }V\\text{ (liters)}",
+            "at": "Y",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "a",
+            "plot": "2*x+8",
+            "from": 0,
+            "to": 3,
+            "ink": "blue",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "b",
+            "plot": "2*x+3",
+            "from": 0,
+            "to": 3,
+            "ink": "warm",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "al",
+            "label": "A",
+            "at": "AL",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "bl",
+            "label": "B",
+            "at": "BL",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "gap",
+            "dim": [
+              "Low",
+              "High"
+            ],
+            "side": "e",
+            "tex": "5\\text{ L}",
+            "ink": "accent"
+          },
+          {
+            "id": "aRay",
+            "vector": [
+              "A",
+              "AT"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "bRay",
+            "vector": [
+              "B0",
+              "BT"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "pa",
+            "dot": "PA",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "pb",
+            "dot": "PB",
+            "ink": "warm",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "a0",
+            "dot": "A",
+            "ink": "blue",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "b0",
+            "dot": "B0",
+            "ink": "warm",
+            "r": 10,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two conditions need not select one answer. Change tank *B* to two liters per minute, keeping its three-liter start.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Same rate, different starts"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{V=2t+8}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{V=2t+3}",
+              "fresh": true,
+              "at": "Change"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both rise together. The five-liter gap never closes, so these parallel graphs never meet. Set the two expressions equal: eight equals three, which is false. Equal volume is impossible.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "glide",
+              "point": "PA",
+              "x": 1.5,
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "PB",
+              "x": 1.5,
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "gap",
+              "at": "gap"
+            },
+            {
+              "do": "text",
+              "text": "Same rate; always 5 liters apart.",
+              "at": "five-liter"
+            },
+            {
+              "do": "clear",
+              "at": "Set"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{2t+8}=\\cw{2t+3}",
+              "at": "Set"
+            },
+            {
+              "do": "write",
+              "tex": "8=3\\quad\\text{false}",
+              "at": "false",
+              "note": "-2t\\text{ each side}"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{No solution}",
+              "at": "impossible"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -0.65,
+          -4,
+          3.7,
+          21
+        ],
+        "points": {
+          "X": [
+            1.6,
+            -3
+          ],
+          "Y": [
+            0.9,
+            20
+          ],
+          "PA": {
+            "on": "a",
+            "x": 0
+          },
+          "PB": {
+            "on": "b",
+            "x": 0
+          },
+          "A": [
+            0,
+            8
+          ],
+          "AK": [
+            1,
+            8
+          ],
+          "AE": [
+            1,
+            10
+          ],
+          "B": [
+            0,
+            3
+          ],
+          "BK": [
+            1,
+            3
+          ],
+          "BE": [
+            1,
+            8
+          ],
+          "I": [
+            1.6666666666666667,
+            11.333333333333334
+          ],
+          "F": [
+            1.6666666666666667,
+            0
+          ],
+          "G": [
+            0,
+            11.333333333333334
+          ],
+          "AL": [
+            2.65,
+            16.6
+          ],
+          "BL": [
+            2.65,
+            10.2
+          ],
+          "AT": [
+            3.1,
+            14.2
+          ],
+          "BT": [
+            3.1,
+            14.2
+          ],
+          "B0": [
+            0,
+            8
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 5,
+            "yevery": 5,
+            "xrange": [
+              0,
+              3.2
+            ],
+            "yrange": [
+              0,
+              19
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "\\text{Time }t\\text{ (minutes)}",
+            "at": "X",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "\\text{Volume }V\\text{ (liters)}",
+            "at": "Y",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "a",
+            "plot": "2*x+8",
+            "from": 0,
+            "to": 3,
+            "ink": "blue",
+            "w": 7,
+            "start": false
+          },
+          {
+            "id": "b",
+            "plot": "2*x+8",
+            "from": 0,
+            "to": 3,
+            "ink": "warm",
+            "w": 2,
+            "start": false
+          },
+          {
+            "id": "aRay",
+            "vector": [
+              "A",
+              "AT"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "bRay",
+            "vector": [
+              "B0",
+              "BT"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "al",
+            "label": "A",
+            "at": "AL",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "bl",
+            "label": "B",
+            "at": "BL",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "pa",
+            "dot": "PA",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "pb",
+            "dot": "PB",
+            "ink": "warm",
+            "r": 6,
+            "start": true
+          },
+          {
+            "id": "a0",
+            "dot": "A",
+            "ink": "blue",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "b0",
+            "dot": "B0",
+            "ink": "warm",
+            "r": 5,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Give tank *B* the same eight-liter start too. The equations are identical. The two colored graphs lie exactly on top of each other.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Same rate and same start"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{V=2t+8}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{V=2t+8}",
+              "fresh": true,
+              "at": "equations"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aRay",
+                "bRay"
+              ],
+              "at": "identical"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Set them equal: eight equals eight, which is true for every time. Every time from zero onward works: infinitely many solutions. The arrows show that these models continue beyond the picture.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "glide",
+              "point": "PA",
+              "x": 2.3,
+              "dur": 2.5
+            },
+            {
+              "do": "glide",
+              "point": "PB",
+              "x": 2.3,
+              "dur": 2.5
+            },
+            {
+              "do": "clear",
+              "at": "Set"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{2t+8}=\\cw{2t+8}",
+              "at": "Set"
+            },
+            {
+              "do": "write",
+              "tex": "8=8\\quad\\text{true}",
+              "at": "true",
+              "note": "-2t\\text{ each side}"
+            },
+            {
+              "do": "text",
+              "text": "Infinitely many: every $t\\ge0$.",
+              "at": "infinitely"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -1,
+          8.2,
+          10.8
+        ],
+        "points": {
+          "oneL": [
+            0,
+            7.3
+          ],
+          "oneR": [
+            2.5,
+            8.7
+          ],
+          "oneM": [
+            1.25,
+            8
+          ],
+          "oneN": [
+            3.3,
+            8
+          ],
+          "oneBL": [
+            0,
+            8.7
+          ],
+          "oneBR": [
+            2.5,
+            7.3
+          ],
+          "noneL": [
+            0,
+            4.2
+          ],
+          "noneR": [
+            2.5,
+            5.6
+          ],
+          "noneM": [
+            1.25,
+            4.9
+          ],
+          "noneN": [
+            3.3,
+            4.5
+          ],
+          "noneBL": [
+            0,
+            3.4
+          ],
+          "noneBR": [
+            2.5,
+            4.8
+          ],
+          "manyL": [
+            0,
+            0.30000000000000004
+          ],
+          "manyR": [
+            2.5,
+            1.7
+          ],
+          "manyM": [
+            1.25,
+            1
+          ],
+          "manyN": [
+            3.3,
+            1
+          ],
+          "manyBL": [
+            0,
+            0.30000000000000004
+          ],
+          "manyBR": [
+            2.5,
+            1.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "oneA",
+            "vector": [
+              "oneL",
+              "oneR"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "one"
+          },
+          {
+            "id": "oneB",
+            "vector": [
+              "oneBL",
+              "oneBR"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "one"
+          },
+          {
+            "id": "onelabel",
+            "label": "\\text{One solution}",
+            "at": "oneN",
+            "dir": "e",
+            "size": "l",
+            "group": "one"
+          },
+          {
+            "id": "noneA",
+            "vector": [
+              "noneL",
+              "noneR"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "none"
+          },
+          {
+            "id": "noneB",
+            "vector": [
+              "noneBL",
+              "noneBR"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "none"
+          },
+          {
+            "id": "nonelabel",
+            "label": "\\text{No solution}",
+            "at": "noneN",
+            "dir": "e",
+            "size": "l",
+            "group": "none"
+          },
+          {
+            "id": "manyA",
+            "vector": [
+              "manyL",
+              "manyR"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "many"
+          },
+          {
+            "id": "manyB",
+            "vector": [
+              "manyBL",
+              "manyBR"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "group": "many"
+          },
+          {
+            "id": "manylabel",
+            "label": "\\text{Infinitely many}",
+            "at": "manyN",
+            "dir": "e",
+            "size": "l",
+            "group": "many"
+          },
+          {
+            "id": "oneABack",
+            "vector": [
+              "oneR",
+              "oneL"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "one"
+          },
+          {
+            "id": "oneBBack",
+            "vector": [
+              "oneBR",
+              "oneBL"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "one"
+          },
+          {
+            "id": "noneABack",
+            "vector": [
+              "noneR",
+              "noneL"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "none"
+          },
+          {
+            "id": "noneBBack",
+            "vector": [
+              "noneBR",
+              "noneBL"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "none"
+          },
+          {
+            "id": "manyABack",
+            "vector": [
+              "manyR",
+              "manyL"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "many"
+          },
+          {
+            "id": "manyBBack",
+            "vector": [
+              "manyBR",
+              "manyBL"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "group": "many"
+          },
+          {
+            "id": "cross",
+            "dot": "oneM",
+            "ink": "accent",
+            "r": 12,
+            "group": "one"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "For two straight-line equations: one crossing gives one solution. Parallel, separate lines give none. The same line gives infinitely many.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Solution: every equation true"
+            },
+            {
+              "do": "show",
+              "target": "one",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "none",
+              "at": "Parallel"
+            },
+            {
+              "do": "show",
+              "target": "many",
+              "at": "same"
+            },
+            {
+              "do": "text",
+              "text": "Crossing, separate, or identical.",
+              "at": "crossing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For inequalities, keep the overlap. In every model, check the original conditions and the allowed values, such as whole numbers of boxes.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Inequalities: keep the overlap.",
+              "at": "inequalities"
+            },
+            {
+              "do": "text",
+              "text": "Check conditions and limits.",
+              "at": "check"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

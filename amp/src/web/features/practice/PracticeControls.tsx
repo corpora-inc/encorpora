@@ -1,35 +1,57 @@
 import { CheckboxControl } from "../../ui/Checkbox";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Dialog } from "../../ui/Dialog";
-import { Button } from "../../ui/Button";
 import {
   practiceSettingsOptions,
   type PracticeIntent,
   type PracticeScope,
 } from "./practice-settings";
+import { levelName } from "../../../learning/practice-profiles";
+import { isStudentDevice } from "../../lib/student-device";
+import { useCurriculumDetails } from "../curriculum/CurriculumDetails";
 import styles from "./PracticeControls.module.css";
 import settings from "./DrawerSettings.module.css";
 
+/** What the drawer says about the practice on view: never the practice
+ * bar, which stays the learner's (nothing there to distract them). */
+export type Practicing = {
+  /** Whose practice it is; left out where the drawer already names them
+   * (a student's "Signed in as"). */
+  name?: string;
+  /** The address's filter, named ("Fractions", a skill): null is none. */
+  filter: string | null;
+  /** A skill's title, for the practice settings' focus. */
+  skillTitle: (skillId: string) => string | undefined;
+  /** The learner's estimated level, once answers measure it. */
+  level: number | null;
+};
+
 /** Lives only in the navigation sheet; the open problem gains no extra copy. */
 export function PracticeControls({
+  practicing,
   scope,
   problemId,
   apply,
   busy,
   close,
-  canReset = true,
+  together = true,
+  reset,
 }: {
+  practicing?: Practicing;
   scope: PracticeScope;
   problemId?: string;
   apply: (change: PracticeIntent) => Promise<void>;
   busy: boolean;
   close?: () => void;
-  /** False for a school student, whose school manages the practice level. */
-  canReset?: boolean;
+  /** "Working together" is a grown-up helping a child; an adult practicing
+   * on their own isn't offered it (unless it is already on). */
+  together?: boolean;
+  /** "Reset practice level" (ResetPracticeLevel), where whoever is signed
+   * in may reset it: never a child's own session, whose grown-up or school
+   * manages the level. */
+  reset?: ReactNode;
 }) {
   const state = useQuery(practiceSettingsOptions(scope));
-  const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   async function save(change: PracticeIntent) {
@@ -37,11 +59,12 @@ export function PracticeControls({
     setSaving(true);
     try {
       await apply(change);
-      if (change.kind !== "together") {
-        setConfirm(false);
-        close?.();
-      }
+      if (change.kind !== "together") close?.();
     } catch (failure) {
+      console.error("AMP couldn’t change practice", {
+        change: change.kind,
+        error: failure,
+      });
       setError(
         failure instanceof Error
           ? failure.message
@@ -52,9 +75,45 @@ export function PracticeControls({
     }
   }
   const disabled = busy || saving || !state.data;
+  const focus = state.data?.focusSkillId;
+  // Mixed, or the area or skill it is held to (the address's, else a focus).
+  const problems =
+    practicing?.filter ??
+    (focus ? (practicing?.skillTitle(focus) ?? null) : null) ??
+    "Mixed";
+  // Grade levels show only where they are on: on a student's own device,
+  // as `/me` says (their grown-up's switch and their school); elsewhere, as
+  // this learner's switch says (hidden for a child until a grown-up turns
+  // it on).
+  const { shown: levelsShown } = useCurriculumDetails();
+  const levelOn = isStudentDevice()
+    ? levelsShown
+    : state.data?.gradeLevelShown === true;
+  const level =
+    practicing?.level != null && levelOn ? levelName(practicing.level) : null;
   return (
     <fieldset className={settings.section} disabled={busy || saving}>
       <legend>Practice</legend>
+      {practicing && (
+        <dl className={styles.practicing} data-practicing>
+          {practicing.name && (
+            <div>
+              <dt>Who</dt>
+              <dd>{practicing.name}</dd>
+            </div>
+          )}
+          <div>
+            <dt>Problems</dt>
+            <dd>{problems}</dd>
+          </div>
+          {level && (
+            <div>
+              <dt>Level</dt>
+              <dd>{level}</dd>
+            </div>
+          )}
+        </dl>
+      )}
       {state.isError ? (
         <p className={settings.error} role="alert">
           Practice settings could not load.{" "}
@@ -62,9 +121,9 @@ export function PracticeControls({
             Retry
           </button>
         </p>
-      ) : (
+      ) : !together && !state.data?.workingTogether ? null : (
         <label className={settings.toggle}>
-          <span>Working together</span>
+          <span className={settings.toggleText}>Working together</span>
           <CheckboxControl
             disabled={disabled}
             checked={state.data?.workingTogether ?? false}
@@ -80,7 +139,7 @@ export function PracticeControls({
       )}
       {state.data?.workingTogether && (
         <p className={settings.note}>
-          Helped answers count as practice, not independent assessment.
+          Helped answers count as practice, not assessment.
         </p>
       )}
       {state.data?.focusSkillId && (
@@ -99,57 +158,12 @@ export function PracticeControls({
           Return to mixed practice
         </button>
       )}
-      {canReset && (
-        <button
-          type="button"
-          className={settings.action}
-          disabled={disabled}
-          onClick={() => {
-            setError("");
-            setConfirm(true);
-          }}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4 9.4" />
-            <path d="M4 4.5v4.9h4.9" />
-          </svg>
-          Reset practice level
-        </button>
-      )}
-      {!confirm && error && (
+      {reset}
+      {error && (
         <p className={settings.error} role="alert">
           {error}
         </p>
       )}
-      <Dialog
-        aboveNavigation
-        open={confirm}
-        title="Reset practice level?"
-        onOpenChange={(open) => {
-          if (!saving) setConfirm(open);
-        }}
-      >
-        <p>
-          Start from the learner’s birth year. Keep all XP and skill history.
-        </p>
-        {error && <p role="alert">{error}</p>}
-        <div className={styles.actions}>
-          <Button
-            variant="secondary"
-            disabled={saving}
-            onClick={() => setConfirm(false)}
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="primary"
-            disabled={saving}
-            onClick={() => void save({ kind: "reset" })}
-          >
-            {saving ? "Resetting…" : "Reset level"}
-          </Button>
-        </div>
-      </Dialog>
     </fieldset>
   );
 }

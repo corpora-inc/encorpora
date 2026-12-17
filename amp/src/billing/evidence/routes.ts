@@ -2,10 +2,11 @@ import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
 import type { Authenticator } from "../../server/auth.js";
-import { paymentHistory } from "./repository.js";
+import { paymentHistory, recordStudentName } from "./repository.js";
 import { paymentPdf } from "./pdf.js";
 import {
   receiptRequestSchema,
+  studentNameSchema,
   type ReimbursementProgram,
 } from "./reimbursement.js";
 import { BillingError } from "../stripe/config.js";
@@ -63,19 +64,17 @@ export async function registerPaymentEvidenceRoutes(
           throw new BillingError("reimbursement_program_unavailable", 400);
         if (
           program?.requiredFields.includes("learnerName") &&
-          !parsed.data.learnerName
+          !record.studentName
         )
-          throw new BillingError("receipt_learner_name_required", 400);
+          throw new BillingError("receipt_student_name_required", 400);
         if (
           program?.requiredFields.includes("paymentMethod") &&
           !record.baseline?.paymentMethod
         )
           throw new BillingError("receipt_payment_method_unavailable", 409);
-        const pdf = await paymentPdf(
-          record,
-          undefined,
-          parsed.data.learnerName,
-        );
+        // The same document as record.pdf: a program only checks it has
+        // what the program requires.
+        const pdf = await paymentPdf(record);
         return reply
           .type("application/pdf")
           .header(
@@ -83,6 +82,28 @@ export async function registerPaymentEvidenceRoutes(
             `attachment; filename="payment-${request.params.id}.pdf"`,
           )
           .send(Buffer.from(pdf));
+      },
+    );
+    // The student's name for one payment, saved once (repository.ts).
+    scope.put<{ Params: { id: string } }>(
+      "/api/v1/payments/:id/student-name",
+      async (request) => {
+        const accountId = await options.authenticate(request);
+        if (!z.uuid().safeParse(request.params.id).success)
+          throw new BillingError("payment_not_found", 404);
+        const parsed = z
+          .strictObject({ studentName: studentNameSchema })
+          .safeParse(request.body);
+        if (!parsed.success)
+          throw new BillingError("invalid_student_name", 400);
+        const saved = await recordStudentName(
+          options.pool,
+          accountId,
+          request.params.id,
+          parsed.data.studentName,
+        );
+        if (!saved) throw new BillingError("payment_not_found", 404);
+        return saved;
       },
     );
     scope.get<{ Querystring: { cursor?: string } }>(
@@ -125,6 +146,7 @@ export async function registerPaymentEvidenceRoutes(
           records: records.map((item) => ({
             id: item.id,
             learnerReference: item.learnerReference,
+            studentName: item.studentName,
             status: item.status,
             productTitle: item.baseline?.profile.product.title ?? null,
             paidAt: item.baseline?.paidAt ?? null,

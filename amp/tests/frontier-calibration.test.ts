@@ -38,16 +38,19 @@ const nodes = new Map(skills.map((skill) => [skill.id, skill]));
  * entry. When a generator changes, re-review its entry: update this pin if
  * the assumption still holds, otherwise drop or revise the entry. */
 const reviewedGenerators: Record<string, string> = {
-  "count-objects@1": "7e5de62b8040118a",
-  "linear-equation@1": "7343048ca8611071",
-  "divide-fractions@1": "8dc12761cc00635b",
+  // "One leaves" reworded as counting back one (#18): the same counts and
+  // answers, so the reviewed offset still holds.
+  "count-objects@2": "4d353b147228c503",
+  // Display punctuation only; coefficients, responses and calibration are unchanged.
+  "linear-equation@1": "97c9e894118dd543",
+  "divide-fractions@2": "d82f1d261b1533eb",
 };
-const generatorOutput = (id: string) =>
+const generatorOutput = (id: string, version: number) =>
   createHash("sha256")
     .update(
       JSON.stringify(
         Array.from({ length: 8 }, (_, i) => {
-          const problem = generateProblem(id, `calibration:${i}`);
+          const problem = generateProblem(id, `calibration:${i}`, version);
           return [
             problem.public.prompt,
             problem.public.response,
@@ -64,12 +67,19 @@ test("calibration covers every active template and future IDs without modifying 
     Object.keys(reviewedGenerators).sort(),
   );
   for (const key of Object.keys(editorialCalibration)) {
+    const [id, revision] = key.split("@");
+    const version = Number(revision);
+    // Calibration belongs to its reviewed version. A later response surface
+    // must neither inherit that review nor invalidate the historical pin.
     const template = templates.find(
-      (template) => `${template.id}@${template.version}` === key,
+      (template) =>
+        template.id === id &&
+        template.version >= version &&
+        (template.reprintsFrom ?? template.version) <= version,
     );
     assert.ok(template, key);
     assert.equal(
-      generatorOutput(template.id),
+      generatorOutput(template.id, version),
       reviewedGenerators[key],
       `${key}: the generator changed since its editorial calibration was reviewed`,
     );

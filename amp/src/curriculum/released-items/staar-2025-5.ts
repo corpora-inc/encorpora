@@ -76,11 +76,11 @@ export const staarGrade5 = defineLedger(
       standards: ["TEKS.5.2.3.H"],
       archetypeIds: ["fractions.add-subtract-unlike"],
       demand:
-        "Subtract two fractions of one whole shown as models, one in eighths and one in fourths",
-      status: "partial",
-      templateIds: ["unlike-fraction-difference", "fraction-model"],
+        "Subtract the shaded amounts of two equal bars cut into different numbers of equal parts",
+      status: "covered",
+      templateIds: ["unlike-fraction-difference"],
       limitations:
-        "unlike-fraction-difference subtracts bare fractions; fraction-model reads one model. Reading two models and then subtracting is not practiced.",
+        "unlike-fraction-difference reads two bars of the same length, cut into different numbers of equal parts, including denominators that are not multiples, and subtracts the shaded amounts. Fraction entry accepts an equivalent fraction.",
     },
     {
       item: {
@@ -205,10 +205,10 @@ export const staarGrade5 = defineLedger(
       archetypeIds: ["number.decimal-model-operation"],
       demand:
         "Complete the division equation shown by a shaded decimal grid split into two equal groups",
-      status: "partial",
-      templateIds: ["decimal-grid-read", "multidigit-decimal-quotient"],
+      status: "covered",
+      templateIds: ["decimal-model-written-method"],
       limitations:
-        "STAAR interaction: drag and drop, 1 point. decimal-grid-read names a shaded decimal and multidigit-decimal-quotient divides decimals by decimals; reading a division from a model and dragging values into the equation are not practiced.",
+        "decimal-model-written-method grid-groups reads a hundredths grid shaded in 2 to 6 equal groups and completes dividend ÷ divisor = quotient. Each blank takes one choice from its own list, the picker form of placing a value by dragging.",
     },
     {
       item: {
@@ -318,10 +318,10 @@ export const staarGrade5 = defineLedger(
       standards: ["TEKS.5.2.3.D"],
       archetypeIds: ["number.decimal-model-operation"],
       demand: "Pick every hundredths model that shows a product of two tenths",
-      status: "partial",
-      templateIds: ["decimal-grid-read", "decimal-multiplication"],
+      status: "covered",
+      templateIds: ["decimal-product-models-select"],
       limitations:
-        "STAAR interaction: multiselect, 2 points. decimal-multiplication multiplies tenths by entry; matching a model to the equation with two correct selections is not practiced.",
+        "decimal-product-models-select (multi-select-v1) selects both orientations of a product of two different tenths, among a same-size product of different tenths, the factors added, and the columns plus extra squares.",
     },
     {
       item: {
@@ -371,10 +371,10 @@ export const staarGrade5 = defineLedger(
       archetypeIds: ["money.budget"],
       demand:
         "Find the entertainment amount that makes a monthly budget equal income",
-      status: "partial",
-      templateIds: ["budget-category-balance", "gross-net-pay"],
+      status: "covered",
+      templateIds: ["budget-category-balance"],
       limitations:
-        "STAAR interaction: equation editor, 1 point. budget-category-balance is a choice family that picks a balancing change; the item needs typed entry of the missing category.",
+        "budget-category-balance asks for the missing category by number entry. Income is 1,000 to 4,000 dollars and the known categories are amounts in cents.",
     },
     {
       item: {

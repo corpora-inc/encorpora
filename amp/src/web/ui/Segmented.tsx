@@ -20,7 +20,6 @@ export function Segmented<T extends string>({
   disabled = false,
   compact = false,
   dense = false,
-  stacked = false,
 }: {
   label: string;
   options: SegmentedOption<T>[];
@@ -33,16 +32,13 @@ export function Segmented<T extends string>({
   compact?: boolean;
   /** With `compact`, for a toolbar: one 44 px line per segment. */
   dense?: boolean;
-  /** Many named choices, such as a ladder of courses: one segment per row,
-   * in order, at every width. */
-  stacked?: boolean;
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   // Four or more longer names can't share a phone's width in one row: below
-  // 480 px they take two rows instead of spilling over each other.
+  // 480 px they take two rows instead of spilling over each other, in a
+  // dense toolbar group as much as anywhere.
   const crowded =
     compact &&
-    !dense &&
     options.length >= 4 &&
     options.length * Math.max(...options.map((o) => o.label.length)) > 32;
   const current = Math.max(
@@ -67,7 +63,7 @@ export function Segmented<T extends string>({
       role="radiogroup"
       aria-label={label}
       aria-disabled={disabled || undefined}
-      className={`${styles.group} ${compact ? styles.compact : ""} ${dense ? styles.dense : ""} ${crowded ? styles.crowded : ""} ${stacked ? styles.stacked : ""}`}
+      className={`${styles.group} ${compact ? styles.compact : ""} ${dense ? styles.dense : ""} ${crowded ? styles.crowded : ""}`}
       style={{ "--segments": options.length } as CSSProperties}
     >
       {options.map((option, index) => {

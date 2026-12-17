@@ -99,10 +99,10 @@ export const staarGrade6 = defineLedger(
       archetypeIds: ["finance.credit-concept"],
       demand:
         "Decide for each statement whether it describes a debit card or a credit card",
-      status: "partial",
-      templateIds: ["credit-cost-concepts"],
+      status: "covered",
+      templateIds: ["financial-terms-classify"],
       limitations:
-        "credit-cost-concepts practices what a debit card and a credit card cost and how the monthly rate follows from the APR, by single choice with computed amounts; deciding for each statement whether it describes a debit card or a credit card, a match table grid worth 2 points, is not practiced.",
+        "financial-terms-classify marks each of four statements as a debit card or a credit card, in a match table whose columns are those two cards.",
       labeledBy: "agent:stale-shown-work-relabel",
       labeledAt: "2026-10-27",
     },
@@ -204,7 +204,7 @@ export const staarGrade6 = defineLedger(
         "compare-decimals-thousandths",
       ],
       limitations:
-        "STAAR interaction: drag and drop, 2 points. inequality-number-blanks chooses numbers for two separate inequalities from a bank of signed decimals and fractions; the chained form of two inequalities in one statement is not practiced.",
+        "STAAR interaction: drag and drop, 2 points. inequality-number-blanks (chain) places one bank card into each of two chains, but its bounds are integers or halves and each chain lies on one side of 0. The item's bounds are signed decimals and fractions, one chain spans 0 and the two chains share a bound, so a placement compares two close non-integers.",
     },
     {
       item: {
@@ -309,10 +309,10 @@ export const staarGrade6 = defineLedger(
       standards: ["TEKS.6.1.2.B"],
       archetypeIds: ["rational.order-absolute"],
       demand: "Evaluate the absolute value of a positive decimal",
-      status: "partial",
+      status: "covered",
       templateIds: ["signed-context-order"],
       limitations:
-        "signed-context-order uses absolute value as a size in statements; evaluating |x| directly is not practiced.",
+        "signed-context-order evaluates the absolute value of a positive or negative decimal or mixed number by choice.",
     },
     {
       item: {

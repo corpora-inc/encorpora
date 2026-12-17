@@ -1,0 +1,6209 @@
+{
+  "id": "add-fractions--sa",
+  "title": "Adding and subtracting unlike fractions",
+  "skill": "fraction-addition",
+  "teaches": [
+    "unlike-fraction-difference",
+    "benchmark-fraction-estimate",
+    "fraction-total-minus-parts"
+  ],
+  "cast": {
+    "teacher": {},
+    "learner": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.4,
+          -0.4,
+          12.6,
+          14.2
+        ],
+        "points": {
+          "Ab0": [
+            0,
+            11
+          ],
+          "Ab2": [
+            2,
+            11
+          ],
+          "Ab4": [
+            4,
+            11
+          ],
+          "Ab6": [
+            6,
+            11
+          ],
+          "Ab8": [
+            8,
+            11
+          ],
+          "Ab10": [
+            10,
+            11
+          ],
+          "Ab12": [
+            12,
+            11
+          ],
+          "At0": [
+            0,
+            13
+          ],
+          "At2": [
+            2,
+            13
+          ],
+          "At4": [
+            4,
+            13
+          ],
+          "At6": [
+            6,
+            13
+          ],
+          "At8": [
+            8,
+            13
+          ],
+          "At10": [
+            10,
+            13
+          ],
+          "At12": [
+            12,
+            13
+          ],
+          "Bb0": [
+            0,
+            6.4
+          ],
+          "Bb2": [
+            2,
+            6.4
+          ],
+          "Bb4": [
+            4,
+            6.4
+          ],
+          "Bb6": [
+            6,
+            6.4
+          ],
+          "Bb8": [
+            8,
+            6.4
+          ],
+          "Bb10": [
+            10,
+            6.4
+          ],
+          "Bb12": [
+            12,
+            6.4
+          ],
+          "Bt0": [
+            0,
+            8.4
+          ],
+          "Bt2": [
+            2,
+            8.4
+          ],
+          "Bt4": [
+            4,
+            8.4
+          ],
+          "Bt6": [
+            6,
+            8.4
+          ],
+          "Bt8": [
+            8,
+            8.4
+          ],
+          "Bt10": [
+            10,
+            8.4
+          ],
+          "Bt12": [
+            12,
+            8.4
+          ],
+          "Cb0": [
+            0,
+            1.8
+          ],
+          "Cb2": [
+            2,
+            1.8
+          ],
+          "Cb4": [
+            4,
+            1.8
+          ],
+          "Cb6": [
+            6,
+            1.8
+          ],
+          "Cb8": [
+            8,
+            1.8
+          ],
+          "Cb10": [
+            10,
+            1.8
+          ],
+          "Cb12": [
+            12,
+            1.8
+          ],
+          "Ct0": [
+            0,
+            3.8
+          ],
+          "Ct2": [
+            2,
+            3.8
+          ],
+          "Ct4": [
+            4,
+            3.8
+          ],
+          "Ct6": [
+            6,
+            3.8
+          ],
+          "Ct8": [
+            8,
+            3.8
+          ],
+          "Ct10": [
+            10,
+            3.8
+          ],
+          "Ct12": [
+            12,
+            3.8
+          ],
+          "Cb2p4": [
+            2.4,
+            1.8
+          ],
+          "Ct2p4": [
+            2.4,
+            3.8
+          ],
+          "Cb4p8": [
+            4.8,
+            1.8
+          ],
+          "Ct4p8": [
+            4.8,
+            3.8
+          ],
+          "Cb7p2": [
+            7.2,
+            1.8
+          ],
+          "Ct7p2": [
+            7.2,
+            3.8
+          ],
+          "Cb9p6": [
+            9.6,
+            1.8
+          ],
+          "Ct9p6": [
+            9.6,
+            3.8
+          ],
+          "Cg6": [
+            6,
+            4.9
+          ],
+          "Ab5p99": [
+            5.99,
+            11
+          ],
+          "At5p99": [
+            5.99,
+            13
+          ],
+          "G4b": [
+            4,
+            6.4
+          ],
+          "G4t": [
+            4,
+            8.4
+          ],
+          "G8b": [
+            8,
+            6.4
+          ],
+          "G8t": [
+            8,
+            8.4
+          ],
+          "H6b": [
+            6,
+            11
+          ],
+          "H6t": [
+            6,
+            13
+          ],
+          "PA0": [
+            0,
+            11
+          ],
+          "PA1": [
+            6,
+            11
+          ],
+          "PA2": [
+            6,
+            13
+          ],
+          "PA3": [
+            0,
+            13
+          ],
+          "PB0": [
+            0,
+            6.4
+          ],
+          "PB1": [
+            4,
+            6.4
+          ],
+          "PB2": [
+            4,
+            8.4
+          ],
+          "PB3": [
+            0,
+            8.4
+          ],
+          "LA": [
+            -1.3,
+            12
+          ],
+          "LB": [
+            -1.3,
+            7.4
+          ],
+          "LC": [
+            -1.3,
+            2.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "barA",
+            "poly": [
+              "Ab0",
+              "Ab12",
+              "At12",
+              "At0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "barB",
+            "poly": [
+              "Bb0",
+              "Bb12",
+              "Bt12",
+              "Bt0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "barC",
+            "poly": [
+              "Cb0",
+              "Cb12",
+              "Ct12",
+              "Ct0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "Ash",
+            "poly": [
+              "Ab0",
+              "Ab5p99",
+              "At5p99",
+              "At0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "n1",
+            "poly": [
+              "Ab0",
+              "Ab2",
+              "At2",
+              "At0"
+            ],
+            "fill": "none",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "n2",
+            "poly": [
+              "Ab2",
+              "Ab4",
+              "At4",
+              "At2"
+            ],
+            "fill": "none",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "n3",
+            "poly": [
+              "Ab4",
+              "Ab5p99",
+              "At5p99",
+              "At4"
+            ],
+            "fill": "none",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "Bsh",
+            "poly": [
+              "Bb0",
+              "Bb4",
+              "Bt4",
+              "Bt0"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "C25",
+            "poly": [
+              "Cb0",
+              "Cb4p8",
+              "Ct4p8",
+              "Ct0"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "cpA",
+            "poly": [
+              "PA0",
+              "PA1",
+              "PA2",
+              "PA3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "cpB",
+            "poly": [
+              "PB0",
+              "PB1",
+              "PB2",
+              "PB3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "Acut6",
+            "seg": [
+              "Ab6",
+              "At6"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "Bcut4",
+            "seg": [
+              "Bb4",
+              "Bt4"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "Bcut8",
+            "seg": [
+              "Bb8",
+              "Bt8"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "Cf1",
+            "seg": [
+              "Cb2p4",
+              "Ct2p4"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "Cf2",
+            "seg": [
+              "Cb4p8",
+              "Ct4p8"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "Cf3",
+            "seg": [
+              "Cb7p2",
+              "Ct7p2"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "Cf4",
+            "seg": [
+              "Cb9p6",
+              "Ct9p6"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "Cb6",
+              "Cg6"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "gB4",
+            "seg": [
+              "G4b",
+              "G4t"
+            ],
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "gB8",
+            "seg": [
+              "G8b",
+              "G8t"
+            ],
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "gA6",
+            "seg": [
+              "H6b",
+              "H6t"
+            ],
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "vA2",
+            "seg": [
+              "Ab2",
+              "At2"
+            ],
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "vA10",
+            "seg": [
+              "Ab10",
+              "At10"
+            ],
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "vB2",
+            "seg": [
+              "Bb2",
+              "Bt2"
+            ],
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "vB10",
+            "seg": [
+              "Bb10",
+              "Bt10"
+            ],
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "vC2",
+            "seg": [
+              "Cb2",
+              "Ct2"
+            ],
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "vC4",
+            "seg": [
+              "Cb4",
+              "Ct4"
+            ],
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "vC6",
+            "seg": [
+              "Cb6",
+              "Ct6"
+            ],
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "vC8",
+            "seg": [
+              "Cb8",
+              "Ct8"
+            ],
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "vC10",
+            "seg": [
+              "Cb10",
+              "Ct10"
+            ],
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "lA",
+            "label": "\\frac12",
+            "at": "LA",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lA6",
+            "label": "\\frac36",
+            "at": "LA",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lB",
+            "label": "\\frac13",
+            "at": "LB",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "lB6",
+            "label": "\\frac26",
+            "at": "LB",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "lC",
+            "label": "\\frac25",
+            "at": "LC",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lC6",
+            "label": "\\frac56",
+            "at": "LC",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lG",
+            "label": "\\text{one half}",
+            "at": "Cg6",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "dA",
+            "dim": [
+              "Ab0",
+              "Ab6"
+            ],
+            "side": "s",
+            "tex": "3\\text{ sixths}",
+            "ink": "accent"
+          },
+          {
+            "id": "dB",
+            "dim": [
+              "Bb0",
+              "Bb4"
+            ],
+            "side": "s",
+            "tex": "2\\text{ sixths}",
+            "ink": "gold"
+          },
+          {
+            "id": "dC",
+            "dim": [
+              "Cb0",
+              "Cb10"
+            ],
+            "side": "s",
+            "tex": "5\\text{ sixths}",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a bar cut in halves, with one half shaded. And here is a bar of the same length, cut in thirds, with one third shaded.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Two bars, the same whole",
+              "at": "Here"
+            },
+            {
+              "do": "draw",
+              "target": "barA",
+              "at": "bar"
+            },
+            {
+              "do": "draw",
+              "target": "Acut6",
+              "at": "halves"
+            },
+            {
+              "do": "show",
+              "target": "Ash",
+              "at": "shaded"
+            },
+            {
+              "do": "show",
+              "target": "lA",
+              "at": "half"
+            },
+            {
+              "do": "draw",
+              "target": "barB",
+              "at": "bar",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "Bcut4",
+                "Bcut8"
+              ],
+              "at": "thirds"
+            },
+            {
+              "do": "show",
+              "target": "Bsh",
+              "at": "shaded",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "lB",
+              "at": "third"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put them together. How much is one half plus one third, Champ?",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Put"
+            },
+            {
+              "do": "problem",
+              "text": "How much is $\\frac12+\\frac13$?",
+              "at": "How"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Ash",
+                "Bsh"
+              ],
+              "at": "together",
+              "until": "How"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Easy! One plus one on top, two plus three on the bottom. Two fifths!",
+          "do": [
+            {
+              "do": "write",
+              "tex": "1+1=2",
+              "at": "One"
+            },
+            {
+              "do": "write",
+              "tex": "2+3=5",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac12+\\frac13=\\frac25",
+              "id": "slip",
+              "at": "fifths"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let's look at two fifths. A bar cut into five equal pieces, with two shaded.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "barC",
+              "at": "bar"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "Cf1",
+                "Cf2",
+                "Cf3",
+                "Cf4"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "C25",
+                "lC"
+              ],
+              "at": "shaded"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Mark where one half reaches, right here. Two fifths does not get that far.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "guide",
+              "at": "Mark"
+            },
+            {
+              "do": "show",
+              "target": "lG",
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": "C25",
+              "at": "fifths"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Wait. We started with a half and added more, and the answer is smaller than the half?",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "Ash",
+              "at": "half",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "Bsh",
+              "at": "added",
+              "until": "and",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "C25",
+              "at": "answer"
+            },
+            {
+              "do": "highlight",
+              "target": "guide",
+              "at": "half",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Right. Adding more can never give you less. Two fifths cannot be the answer.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "slip",
+              "at": "Adding",
+              "until": "Two"
+            },
+            {
+              "do": "strike",
+              "target": "slip",
+              "at": "cannot"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What went wrong? A half and a third are different sized pieces. We can only count pieces that are the same size.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "Ash",
+              "at": "half",
+              "until": "different"
+            },
+            {
+              "do": "highlight",
+              "target": "Bsh",
+              "at": "third",
+              "until": "sized"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Ash",
+                "Bsh"
+              ],
+              "at": "only"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So let's cut them the same size. Watch the cut lines.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "Cf1",
+                "Cf2",
+                "Cf3",
+                "Cf4",
+                "C25",
+                "lC",
+                "guide",
+                "lG",
+                "barC"
+              ],
+              "at": "So"
+            },
+            {
+              "do": "text",
+              "text": "Cut both into equal pieces",
+              "at": "cut"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The third bar has two cut lines. Slide them up onto the half bar.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "Bcut4",
+                "Bcut8"
+              ],
+              "at": "two",
+              "until": "Slide"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gB4",
+                "gB8"
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "gB4",
+                "gB8"
+              ],
+              "by": [
+                0,
+                4.6
+              ],
+              "at": "Slide",
+              "dur": 1.8
+            },
+            {
+              "do": "text",
+              "text": "The third's cuts go up",
+              "at": "Slide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The half bar has one cut line. Slide it down onto the third bar.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "Acut6",
+              "at": "one",
+              "until": "Slide"
+            },
+            {
+              "do": "show",
+              "target": "gA6",
+              "at": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": "gA6",
+              "by": [
+                0,
+                -4.6
+              ],
+              "at": "Slide",
+              "dur": 1.8
+            },
+            {
+              "do": "text",
+              "text": "The half's cut goes down",
+              "at": "Slide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add one more line near each end of both bars, and every piece matches.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "vA2",
+                "vA10",
+                "vB2",
+                "vB10"
+              ],
+              "at": "each"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "vA2",
+                "vA10",
+                "vB2",
+                "vB10"
+              ],
+              "at": "every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both bars are now cut into six equal pieces. Sixths.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "barA",
+                "barB"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "text",
+              "text": "Six equal pieces: sixths",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Whoa. The shaded parts did not move at all!",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "Ash",
+                "Bsh"
+              ],
+              "at": "shaded"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nothing moved. The half is exactly where it was. But now we can count it in sixths: one, two, three.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "Ash",
+              "at": "half",
+              "until": "But"
+            },
+            {
+              "do": "show",
+              "target": "n1",
+              "at": "one",
+              "dur": 0.05
+            },
+            {
+              "do": "highlight",
+              "target": "n1",
+              "at": "one",
+              "until": "two"
+            },
+            {
+              "do": "hide",
+              "target": "n1",
+              "at": "two",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "n2",
+              "at": "two",
+              "dur": 0.05
+            },
+            {
+              "do": "highlight",
+              "target": "n2",
+              "at": "two",
+              "until": "three"
+            },
+            {
+              "do": "hide",
+              "target": "n2",
+              "at": "three",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "three",
+              "dur": 0.05
+            },
+            {
+              "do": "highlight",
+              "target": "n3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "dA",
+              "at": "three"
+            },
+            {
+              "do": "hide",
+              "target": "lA",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "lA6",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the third is two sixths.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "n3",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "dB",
+              "at": "two"
+            },
+            {
+              "do": "hide",
+              "target": "lB",
+              "at": "sixths"
+            },
+            {
+              "do": "show",
+              "target": "lB6",
+              "at": "sixths"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "So one half is three sixths. The same amount, just cut into smaller pieces!",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "Ash",
+              "at": "half"
+            },
+            {
+              "do": "text",
+              "text": "$\\frac12$ and $\\frac36$ are the same amount",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the whole idea. Renaming a fraction never changes how much it is. It only changes the size of the pieces we count in.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "Ash",
+                "Bsh"
+              ],
+              "at": "never",
+              "until": "only"
+            },
+            {
+              "do": "text",
+              "text": "Renaming keeps the amount",
+              "at": "Renaming"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "barA",
+                "barB"
+              ],
+              "at": "size"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the pieces match, so we can put them together. Slide the shaded pieces down into one bar.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "barC",
+                "vC2",
+                "vC4",
+                "vC6",
+                "vC8",
+                "vC10"
+              ],
+              "at": "together"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cpA",
+                "cpB"
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": "cpA",
+              "by": [
+                0,
+                -9.2
+              ],
+              "at": "Slide",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "cpB",
+              "by": [
+                6,
+                -4.6
+              ],
+              "at": "shaded",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Three and two make five. Five sixths!",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cpA",
+              "at": "Three",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "cpB",
+              "at": "two",
+              "until": "make"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cpA",
+                "cpB"
+              ],
+              "at": "make"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dC",
+                "lC6"
+              ],
+              "at": "Five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five sixths. And that makes sense: it is bigger than one half, the way a sum should be.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "guide",
+              "at": "bigger"
+            },
+            {
+              "do": "show",
+              "target": "lG",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now in numbers, with the same colors. One half is three sixths: multiply the top and the bottom by three.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "One"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\frac12}=\\ca{\\frac{1\\times3}{2\\times3}}=\\ca{\\frac36}",
+              "at": "One"
+            },
+            {
+              "do": "highlight",
+              "target": "Ash",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "Times 3 on top and bottom",
+              "at": "multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One third is two sixths: multiply the top and the bottom by two.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cg{\\frac13}=\\cg{\\frac{1\\times2}{3\\times2}}=\\cg{\\frac26}",
+              "at": "One"
+            },
+            {
+              "do": "highlight",
+              "target": "Bsh",
+              "at": "two"
+            },
+            {
+              "do": "text",
+              "text": "Times 2 on top and bottom",
+              "at": "multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same size pieces now, so we can count them: three sixths plus two sixths is five sixths.",
+          "pause": 1.37,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cpA",
+              "at": "three",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "cpB",
+              "at": "two",
+              "until": "is"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cpA",
+                "cpB"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "clear",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\frac36}+\\cg{\\frac26}=\\cb{\\frac56}",
+              "at": "three"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cb{\\frac56}",
+              "at": "five"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.4,
+          -0.4,
+          12.6,
+          14.2
+        ],
+        "points": {
+          "Ab0": [
+            0,
+            11
+          ],
+          "Ab3": [
+            3,
+            11
+          ],
+          "Ab6": [
+            6,
+            11
+          ],
+          "Ab9": [
+            9,
+            11
+          ],
+          "Ab12": [
+            12,
+            11
+          ],
+          "At0": [
+            0,
+            13
+          ],
+          "At3": [
+            3,
+            13
+          ],
+          "At6": [
+            6,
+            13
+          ],
+          "At9": [
+            9,
+            13
+          ],
+          "At12": [
+            12,
+            13
+          ],
+          "Bb0": [
+            0,
+            6.4
+          ],
+          "Bb2": [
+            2,
+            6.4
+          ],
+          "Bb4": [
+            4,
+            6.4
+          ],
+          "Bb6": [
+            6,
+            6.4
+          ],
+          "Bb8": [
+            8,
+            6.4
+          ],
+          "Bb10": [
+            10,
+            6.4
+          ],
+          "Bb12": [
+            12,
+            6.4
+          ],
+          "Bt0": [
+            0,
+            8.4
+          ],
+          "Bt2": [
+            2,
+            8.4
+          ],
+          "Bt4": [
+            4,
+            8.4
+          ],
+          "Bt6": [
+            6,
+            8.4
+          ],
+          "Bt8": [
+            8,
+            8.4
+          ],
+          "Bt10": [
+            10,
+            8.4
+          ],
+          "Bt12": [
+            12,
+            8.4
+          ],
+          "Cb0": [
+            0,
+            1.8
+          ],
+          "Cb5": [
+            5,
+            1.8
+          ],
+          "Cb12": [
+            12,
+            1.8
+          ],
+          "Ct0": [
+            0,
+            3.8
+          ],
+          "Ct12": [
+            12,
+            3.8
+          ],
+          "GA": [
+            0,
+            13
+          ],
+          "GB": [
+            0,
+            8.4
+          ],
+          "GC": [
+            0,
+            3.8
+          ],
+          "PA0": [
+            0,
+            11
+          ],
+          "PA1": [
+            3,
+            11
+          ],
+          "PA2": [
+            3,
+            13
+          ],
+          "PA3": [
+            0,
+            13
+          ],
+          "PB0": [
+            0,
+            6.4
+          ],
+          "PB1": [
+            2,
+            6.4
+          ],
+          "PB2": [
+            2,
+            8.4
+          ],
+          "PB3": [
+            0,
+            8.4
+          ],
+          "LA": [
+            -1.8,
+            12
+          ],
+          "LB": [
+            -1.8,
+            7.4
+          ],
+          "LC": [
+            -1.8,
+            2.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "barA",
+            "poly": [
+              "Ab0",
+              "Ab12",
+              "At12",
+              "At0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "barB",
+            "poly": [
+              "Bb0",
+              "Bb12",
+              "Bt12",
+              "Bt0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "barC",
+            "poly": [
+              "Cb0",
+              "Cb12",
+              "Ct12",
+              "Ct0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "Ash",
+            "poly": [
+              "Ab0",
+              "Ab3",
+              "At3",
+              "At0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "Bsh",
+            "poly": [
+              "Bb0",
+              "Bb2",
+              "Bt2",
+              "Bt0"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "cpA",
+            "poly": [
+              "PA0",
+              "PA1",
+              "PA2",
+              "PA3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "cpB",
+            "poly": [
+              "PB0",
+              "PB1",
+              "PB2",
+              "PB3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "qa3",
+            "seg": [
+              "Ab3",
+              "At3"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "qa6",
+            "seg": [
+              "Ab6",
+              "At6"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "qa9",
+            "seg": [
+              "Ab9",
+              "At9"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "sx2",
+            "seg": [
+              "Bb2",
+              "Bt2"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "sx4",
+            "seg": [
+              "Bb4",
+              "Bt4"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "sx6",
+            "seg": [
+              "Bb6",
+              "Bt6"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "sx8",
+            "seg": [
+              "Bb8",
+              "Bt8"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "sx10",
+            "seg": [
+              "Bb10",
+              "Bt10"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "gridA",
+            "grid": [
+              12,
+              1
+            ],
+            "at": "GA",
+            "size": [
+              1,
+              2
+            ],
+            "fill": "none",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "gridB",
+            "grid": [
+              12,
+              1
+            ],
+            "at": "GB",
+            "size": [
+              1,
+              2
+            ],
+            "fill": "none",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "gridC",
+            "grid": [
+              12,
+              1
+            ],
+            "at": "GC",
+            "size": [
+              1,
+              2
+            ],
+            "fill": "none",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "lQ",
+            "label": "\\frac14",
+            "at": "LA",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lQ12",
+            "label": "\\frac3{12}",
+            "at": "LA",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lS",
+            "label": "\\frac16",
+            "at": "LB",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "lS12",
+            "label": "\\frac2{12}",
+            "at": "LB",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "lT",
+            "label": "\\frac5{12}",
+            "at": "LC",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "dA",
+            "dim": [
+              "Ab0",
+              "Ab3"
+            ],
+            "side": "s",
+            "tex": "3\\text{ twelfths}",
+            "ink": "accent"
+          },
+          {
+            "id": "dB",
+            "dim": [
+              "Bb0",
+              "Bb2"
+            ],
+            "side": "s",
+            "tex": "2\\text{ twelfths}",
+            "ink": "gold"
+          },
+          {
+            "id": "dC",
+            "dim": [
+              "Cb0",
+              "Cb5"
+            ],
+            "side": "s",
+            "tex": "5\\text{ twelfths}",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is another one. One fourth plus one sixth. Two bars, the same length.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "How much is $\\frac14+\\frac16$?",
+              "at": "Here"
+            },
+            {
+              "do": "draw",
+              "target": "barA",
+              "at": "fourth"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "qa3",
+                "qa6",
+                "qa9"
+              ],
+              "at": "fourth"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Ash",
+                "lQ"
+              ],
+              "at": "fourth"
+            },
+            {
+              "do": "draw",
+              "target": "barB",
+              "at": "sixth"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sx2",
+                "sx4",
+                "sx6",
+                "sx8",
+                "sx10"
+              ],
+              "at": "sixth"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Bsh",
+                "lS"
+              ],
+              "at": "sixth"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "I will multiply the bottoms. Four times six is twenty-four. Twenty-fourths!",
+          "do": [
+            {
+              "do": "write",
+              "tex": "4\\times6=24",
+              "at": "Four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "barA",
+                "barB"
+              ],
+              "at": "Twenty-fourths"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That works. But there may be a smaller size that fits both. Count up by sixes: six, twelve. Does four go into twelve? Yes, three times. So twelfths fit both bars.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "barA",
+                "barB"
+              ],
+              "at": "smaller",
+              "until": "Count"
+            },
+            {
+              "do": "text",
+              "text": "Count by 6: 6, 12",
+              "at": "six"
+            },
+            {
+              "do": "text",
+              "text": "4 goes into 12: $12\\div4=3$",
+              "at": "Does"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "gridA",
+                "gridB"
+              ],
+              "at": "twelfths"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A fourth is three twelfths. A sixth is two twelfths. Nothing shaded moved, we only renamed.",
+          "do": [
+            {
+              "do": "show",
+              "target": "dA",
+              "at": "three"
+            },
+            {
+              "do": "hide",
+              "target": "lQ",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "lQ12",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "dB",
+              "at": "two"
+            },
+            {
+              "do": "hide",
+              "target": "lS",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "lS12",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Ash",
+                "Bsh"
+              ],
+              "at": "renamed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the pieces match. Slide the shaded pieces into one bar. Three twelfths and two twelfths make five twelfths.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "barC",
+                "gridC"
+              ],
+              "at": "Now"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cpA",
+                "cpB"
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": "cpA",
+              "by": [
+                0,
+                -9.2
+              ],
+              "at": "Slide",
+              "dur": 1.6
+            },
+            {
+              "do": "slide",
+              "target": "cpB",
+              "by": [
+                3,
+                -4.6
+              ],
+              "at": "shaded",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "dC",
+                "lT"
+              ],
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In numbers: one fourth is three twelfths. One sixth is two twelfths. Add them, and five twelfths is the sum.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "In"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\frac14}=\\ca{\\frac{1\\times3}{4\\times3}}=\\ca{\\frac3{12}}",
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{\\frac16}=\\cg{\\frac{1\\times2}{6\\times2}}=\\cg{\\frac2{12}}",
+              "at": "One"
+            },
+            {
+              "do": "clear",
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\frac3{12}}+\\cg{\\frac2{12}}=\\cb{\\frac5{12}}",
+              "at": "Add"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cb{\\frac5{12}}",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "And my twenty-fourths? Six twenty-fourths plus four twenty-fourths is ten twenty-fourths. That is five twelfths too!",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Six"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac6{24}+\\frac4{24}=\\frac{10}{24}=\\frac5{12}",
+              "at": "Six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Yes. Any size that fits both will do. A smaller size just saves you the simplifying.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "barA",
+                "barB"
+              ],
+              "at": "Yes",
+              "until": "smaller"
+            },
+            {
+              "do": "highlight",
+              "target": "barC",
+              "at": "smaller"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.4,
+          -0.4,
+          12.6,
+          14.2
+        ],
+        "points": {
+          "Ab0": [
+            0,
+            11
+          ],
+          "Ab2": [
+            2,
+            11
+          ],
+          "Ab4": [
+            4,
+            11
+          ],
+          "Ab6": [
+            6,
+            11
+          ],
+          "Ab7": [
+            7,
+            11
+          ],
+          "Ab8": [
+            8,
+            11
+          ],
+          "Ab10": [
+            10,
+            11
+          ],
+          "Ab12": [
+            12,
+            11
+          ],
+          "At0": [
+            0,
+            13
+          ],
+          "At2": [
+            2,
+            13
+          ],
+          "At4": [
+            4,
+            13
+          ],
+          "At6": [
+            6,
+            13
+          ],
+          "At7": [
+            7,
+            13
+          ],
+          "At8": [
+            8,
+            13
+          ],
+          "At10": [
+            10,
+            13
+          ],
+          "At12": [
+            12,
+            13
+          ],
+          "Bb0": [
+            0,
+            6.4
+          ],
+          "Bb3": [
+            3,
+            6.4
+          ],
+          "Bb6": [
+            6,
+            6.4
+          ],
+          "Bb9": [
+            9,
+            6.4
+          ],
+          "Bb12": [
+            12,
+            6.4
+          ],
+          "Bt0": [
+            0,
+            8.4
+          ],
+          "Bt3": [
+            3,
+            8.4
+          ],
+          "Bt6": [
+            6,
+            8.4
+          ],
+          "Bt9": [
+            9,
+            8.4
+          ],
+          "Bt12": [
+            12,
+            8.4
+          ],
+          "Cb0": [
+            0,
+            1.8
+          ],
+          "Cb7": [
+            7,
+            1.8
+          ],
+          "Cb12": [
+            12,
+            1.8
+          ],
+          "Ct0": [
+            0,
+            3.8
+          ],
+          "Ct12": [
+            12,
+            3.8
+          ],
+          "GA": [
+            0,
+            13
+          ],
+          "GB": [
+            0,
+            8.4
+          ],
+          "TA0": [
+            0,
+            6.4
+          ],
+          "TA1": [
+            3,
+            6.4
+          ],
+          "TA2": [
+            3,
+            8.4
+          ],
+          "TA3": [
+            0,
+            8.4
+          ],
+          "RA0": [
+            0,
+            11
+          ],
+          "RA1": [
+            7,
+            11
+          ],
+          "RA2": [
+            7,
+            13
+          ],
+          "RA3": [
+            0,
+            13
+          ],
+          "LA": [
+            -1.3,
+            12
+          ],
+          "LB": [
+            -1.3,
+            7.4
+          ],
+          "LC": [
+            -1.3,
+            2.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "barA",
+            "poly": [
+              "Ab0",
+              "Ab12",
+              "At12",
+              "At0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "barB",
+            "poly": [
+              "Bb0",
+              "Bb12",
+              "Bt12",
+              "Bt0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "barC",
+            "poly": [
+              "Cb0",
+              "Cb12",
+              "Ct12",
+              "Ct0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "Ash",
+            "poly": [
+              "Ab0",
+              "Ab10",
+              "At10",
+              "At0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "Bsh",
+            "poly": [
+              "Bb0",
+              "Bb3",
+              "Bt3",
+              "Bt0"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "pT",
+            "poly": [
+              "TA0",
+              "TA1",
+              "TA2",
+              "TA3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "pR",
+            "poly": [
+              "RA0",
+              "RA1",
+              "RA2",
+              "RA3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "sx2",
+            "seg": [
+              "Ab2",
+              "At2"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "sx4",
+            "seg": [
+              "Ab4",
+              "At4"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "sx6",
+            "seg": [
+              "Ab6",
+              "At6"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "sx8",
+            "seg": [
+              "Ab8",
+              "At8"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "sx10",
+            "seg": [
+              "Ab10",
+              "At10"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "qb3",
+            "seg": [
+              "Bb3",
+              "Bt3"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "qb6",
+            "seg": [
+              "Bb6",
+              "Bt6"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "qb9",
+            "seg": [
+              "Bb9",
+              "Bt9"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "gridA",
+            "grid": [
+              12,
+              1
+            ],
+            "at": "GA",
+            "size": [
+              1,
+              2
+            ],
+            "fill": "none",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "gridB",
+            "grid": [
+              12,
+              1
+            ],
+            "at": "GB",
+            "size": [
+              1,
+              2
+            ],
+            "fill": "none",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "lA",
+            "label": "\\frac56",
+            "at": "LA",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lA12",
+            "label": "\\frac{10}{12}",
+            "at": "LA",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lB",
+            "label": "\\frac14",
+            "at": "LB",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "lB12",
+            "label": "\\frac3{12}",
+            "at": "LB",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "lC",
+            "label": "\\frac7{12}",
+            "at": "LC",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "dA",
+            "dim": [
+              "Ab0",
+              "Ab10"
+            ],
+            "side": "s",
+            "tex": "10\\text{ twelfths}",
+            "ink": "accent"
+          },
+          {
+            "id": "dB",
+            "dim": [
+              "Bb0",
+              "Bb3"
+            ],
+            "side": "s",
+            "tex": "3\\text{ twelfths}",
+            "ink": "gold"
+          },
+          {
+            "id": "dC",
+            "dim": [
+              "Cb0",
+              "Cb7"
+            ],
+            "side": "s",
+            "tex": "7\\text{ twelfths left}",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Subtracting is the very same move. Five sixths, take away one fourth.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "How much is $\\frac56-\\frac14$?",
+              "at": "Subtracting"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "barA",
+                "sx2",
+                "sx4",
+                "sx6",
+                "sx8",
+                "sx10"
+              ],
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Ash",
+                "lA"
+              ],
+              "at": "Five"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "barB",
+                "qb3",
+                "qb6",
+                "qb9"
+              ],
+              "at": "fourth"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Bsh",
+                "lB"
+              ],
+              "at": "fourth"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Sixths and fourths. Different sizes again. Twelfths will work here!",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "barA",
+              "at": "Sixths",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "barB",
+              "at": "fourths",
+              "until": "Different"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "barA",
+                "barB"
+              ],
+              "at": "Different",
+              "until": "Twelfths"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "gridA",
+                "gridB"
+              ],
+              "at": "Twelfths"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five sixths is ten twelfths. One fourth is three twelfths.",
+          "do": [
+            {
+              "do": "show",
+              "target": "dA",
+              "at": "ten"
+            },
+            {
+              "do": "hide",
+              "target": "lA",
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "lA12",
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "dB",
+              "at": "three"
+            },
+            {
+              "do": "hide",
+              "target": "lB",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "lB12",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\frac56}=\\ca{\\frac{5\\times2}{6\\times2}}=\\ca{\\frac{10}{12}}",
+              "at": "Five"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{\\frac14}=\\cg{\\frac{1\\times3}{4\\times3}}=\\cg{\\frac3{12}}",
+              "at": "One"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now take away. The three twelfths slide up and cover three of the ten.",
+          "do": [
+            {
+              "do": "show",
+              "target": "pT",
+              "at": "slide"
+            },
+            {
+              "do": "slide",
+              "target": "pT",
+              "by": [
+                7,
+                4.6
+              ],
+              "at": "slide",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What is left? Ten twelfths minus three twelfths is seven twelfths.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "barC",
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": "pR",
+              "at": "Ten"
+            },
+            {
+              "do": "slide",
+              "target": "pR",
+              "by": [
+                0,
+                -9.2
+              ],
+              "at": "Ten",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "dC",
+                "lC"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "clear",
+              "at": "Ten"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\frac{10}{12}}-\\cg{\\frac3{12}}=\\cb{\\frac7{12}}",
+              "at": "Ten"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cb{\\frac7{12}}",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Does that make sense? Five sixths is almost one. Take away a quarter, and a little more than a half is left. Seven twelfths is exactly that.",
+          "pause": 1.55,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "Ash",
+              "at": "almost",
+              "until": "Take"
+            },
+            {
+              "do": "highlight",
+              "target": "pR",
+              "at": "half"
+            },
+            {
+              "do": "text",
+              "text": "$\\frac7{12}$ is a little more than $\\frac12$. It fits.",
+              "at": "Seven"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.0,
+          -1.6,
+          12.6,
+          11.4
+        ],
+        "points": {
+          "Ab0": [
+            0,
+            9
+          ],
+          "Ab2p4": [
+            2.4,
+            9
+          ],
+          "Ab4p8": [
+            4.8,
+            9
+          ],
+          "Ab6": [
+            6,
+            9
+          ],
+          "Ab7p2": [
+            7.2,
+            9
+          ],
+          "At0": [
+            0,
+            10.8
+          ],
+          "At2p4": [
+            2.4,
+            10.8
+          ],
+          "At4p8": [
+            4.8,
+            10.8
+          ],
+          "At6": [
+            6,
+            10.8
+          ],
+          "At7p2": [
+            7.2,
+            10.8
+          ],
+          "Bb0": [
+            0,
+            4.8
+          ],
+          "Bb2p4": [
+            2.4,
+            4.8
+          ],
+          "Bb3p2": [
+            3.2,
+            4.8
+          ],
+          "Bb4": [
+            4,
+            4.8
+          ],
+          "Bb4p8": [
+            4.8,
+            4.8
+          ],
+          "Bt0": [
+            0,
+            6.6
+          ],
+          "Bt2p4": [
+            2.4,
+            6.6
+          ],
+          "Bt3p2": [
+            3.2,
+            6.6
+          ],
+          "Bt4": [
+            4,
+            6.6
+          ],
+          "Bt4p8": [
+            4.8,
+            6.6
+          ],
+          "Rb0": [
+            0,
+            0.6
+          ],
+          "Rb2p4": [
+            2.4,
+            0.6
+          ],
+          "Rb4p8": [
+            4.8,
+            0.6
+          ],
+          "Rb7p2": [
+            7.2,
+            0.6
+          ],
+          "Rb9p6": [
+            9.6,
+            0.6
+          ],
+          "Rb10": [
+            10,
+            0.6
+          ],
+          "Rb12": [
+            12,
+            0.6
+          ],
+          "Rt0": [
+            0,
+            2.4
+          ],
+          "Rt2p4": [
+            2.4,
+            2.4
+          ],
+          "Rt4p8": [
+            4.8,
+            2.4
+          ],
+          "Rt7p2": [
+            7.2,
+            2.4
+          ],
+          "Rt9p6": [
+            9.6,
+            2.4
+          ],
+          "Rt12": [
+            12,
+            2.4
+          ],
+          "Ab5p2": [
+            5.2,
+            9
+          ],
+          "At5p2": [
+            5.2,
+            10.8
+          ],
+          "Ab5p6": [
+            5.6,
+            9
+          ],
+          "At5p6": [
+            5.6,
+            10.8
+          ],
+          "Ab6p4": [
+            6.4,
+            9
+          ],
+          "At6p4": [
+            6.4,
+            10.8
+          ],
+          "Ab6p8": [
+            6.8,
+            9
+          ],
+          "At6p8": [
+            6.8,
+            10.8
+          ],
+          "Bb2p8": [
+            2.8,
+            4.8
+          ],
+          "Bt2p8": [
+            2.8,
+            6.6
+          ],
+          "Bb3p6": [
+            3.6,
+            4.8
+          ],
+          "Bt3p6": [
+            3.6,
+            6.6
+          ],
+          "Bb4p4": [
+            4.4,
+            4.8
+          ],
+          "Bt4p4": [
+            4.4,
+            6.6
+          ],
+          "Rb7p6": [
+            7.6,
+            0.6
+          ],
+          "Rt7p6": [
+            7.6,
+            2.4
+          ],
+          "Rb8": [
+            8,
+            0.6
+          ],
+          "Rt8": [
+            8,
+            2.4
+          ],
+          "Rb8p4": [
+            8.4,
+            0.6
+          ],
+          "Rt8p4": [
+            8.4,
+            2.4
+          ],
+          "Rb8p8": [
+            8.8,
+            0.6
+          ],
+          "Rt8p8": [
+            8.8,
+            2.4
+          ],
+          "Rb9p2": [
+            9.2,
+            0.6
+          ],
+          "Rt9p2": [
+            9.2,
+            2.4
+          ],
+          "Rb10p4": [
+            10.4,
+            0.6
+          ],
+          "Rt10p4": [
+            10.4,
+            2.4
+          ],
+          "Rb10p8": [
+            10.8,
+            0.6
+          ],
+          "Rt10p8": [
+            10.8,
+            2.4
+          ],
+          "Rb11p2": [
+            11.2,
+            0.6
+          ],
+          "Rt11p2": [
+            11.2,
+            2.4
+          ],
+          "Rb11p6": [
+            11.6,
+            0.6
+          ],
+          "Rt11p6": [
+            11.6,
+            2.4
+          ],
+          "Rt10": [
+            10,
+            2.4
+          ],
+          "W1a": [
+            0,
+            9
+          ],
+          "W1b": [
+            2.4,
+            9
+          ],
+          "W1c": [
+            2.4,
+            10.8
+          ],
+          "W1d": [
+            0,
+            10.8
+          ],
+          "W2a": [
+            2.4,
+            9
+          ],
+          "W2b": [
+            4.8,
+            9
+          ],
+          "W2c": [
+            4.8,
+            10.8
+          ],
+          "W2d": [
+            2.4,
+            10.8
+          ],
+          "V1a": [
+            0,
+            4.8
+          ],
+          "V1b": [
+            2.4,
+            4.8
+          ],
+          "V1c": [
+            2.4,
+            6.6
+          ],
+          "V1d": [
+            0,
+            6.6
+          ],
+          "FAa": [
+            4.8,
+            9
+          ],
+          "FAb": [
+            6,
+            9
+          ],
+          "FAc": [
+            6,
+            10.8
+          ],
+          "FAd": [
+            4.8,
+            10.8
+          ],
+          "FBa": [
+            2.4,
+            4.8
+          ],
+          "FBb": [
+            3.6,
+            4.8
+          ],
+          "FBc": [
+            3.6,
+            6.6
+          ],
+          "FBd": [
+            2.4,
+            6.6
+          ],
+          "FCa": [
+            3.6,
+            4.8
+          ],
+          "FCb": [
+            4,
+            4.8
+          ],
+          "FCc": [
+            4,
+            6.6
+          ],
+          "FCd": [
+            3.6,
+            6.6
+          ],
+          "LA": [
+            -1.5,
+            9.9
+          ],
+          "LB": [
+            -1.5,
+            5.7
+          ],
+          "LC": [
+            -1.5,
+            1.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "oW1",
+            "poly": [
+              "Ab0",
+              "Ab2p4",
+              "At2p4",
+              "At0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "oW2",
+            "poly": [
+              "Ab2p4",
+              "Ab4p8",
+              "At4p8",
+              "At2p4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "oP3",
+            "poly": [
+              "Ab4p8",
+              "Ab7p2",
+              "At7p2",
+              "At4p8"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "aHalf",
+            "poly": [
+              "Ab4p8",
+              "Ab6",
+              "At6",
+              "At4p8"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "aCut",
+            "seg": [
+              "Ab6",
+              "At6"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "oV1",
+            "poly": [
+              "Bb0",
+              "Bb2p4",
+              "Bt2p4",
+              "Bt0"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "oP2",
+            "poly": [
+              "Bb2p4",
+              "Bb4p8",
+              "Bt4p8",
+              "Bt2p4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "bTwo",
+            "poly": [
+              "Bb2p4",
+              "Bb4",
+              "Bt4",
+              "Bt2p4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "bCut1",
+            "seg": [
+              "Bb3p2",
+              "Bt3p2"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "bCut2",
+            "seg": [
+              "Bb4",
+              "Bt4"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "rBox1",
+            "poly": [
+              "Rb0",
+              "Rb2p4",
+              "Rt2p4",
+              "Rt0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "rBox2",
+            "poly": [
+              "Rb2p4",
+              "Rb4p8",
+              "Rt4p8",
+              "Rt2p4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "rBox3",
+            "poly": [
+              "Rb4p8",
+              "Rb7p2",
+              "Rt7p2",
+              "Rt4p8"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "rBox4",
+            "poly": [
+              "Rb7p2",
+              "Rb9p6",
+              "Rt9p6",
+              "Rt7p2"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "rBox5",
+            "poly": [
+              "Rb9p6",
+              "Rb12",
+              "Rt12",
+              "Rt9p6"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "cW1",
+            "poly": [
+              "W1a",
+              "W1b",
+              "W1c",
+              "W1d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "cW2",
+            "poly": [
+              "W2a",
+              "W2b",
+              "W2c",
+              "W2d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "cV1",
+            "poly": [
+              "V1a",
+              "V1b",
+              "V1c",
+              "V1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "cFA",
+            "poly": [
+              "FAa",
+              "FAb",
+              "FAc",
+              "FAd"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "cFB",
+            "poly": [
+              "FBa",
+              "FBb",
+              "FBc",
+              "FBd"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "cFC",
+            "poly": [
+              "FCa",
+              "FCb",
+              "FCc",
+              "FCd"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "xa1",
+            "seg": [
+              "Ab5p2",
+              "At5p2"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "gA"
+          },
+          {
+            "id": "xa2",
+            "seg": [
+              "Ab5p6",
+              "At5p6"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "gA"
+          },
+          {
+            "id": "xa3",
+            "seg": [
+              "Ab6p4",
+              "At6p4"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "gA"
+          },
+          {
+            "id": "xa4",
+            "seg": [
+              "Ab6p8",
+              "At6p8"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "gA"
+          },
+          {
+            "id": "xb1",
+            "seg": [
+              "Bb2p8",
+              "Bt2p8"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "gB"
+          },
+          {
+            "id": "xb2",
+            "seg": [
+              "Bb3p6",
+              "Bt3p6"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "gB"
+          },
+          {
+            "id": "xb3",
+            "seg": [
+              "Bb4p4",
+              "Bt4p4"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "gB"
+          },
+          {
+            "id": "xr1",
+            "seg": [
+              "Rb7p6",
+              "Rt7p6"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "gR4"
+          },
+          {
+            "id": "xr2",
+            "seg": [
+              "Rb8",
+              "Rt8"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "gR4"
+          },
+          {
+            "id": "xr3",
+            "seg": [
+              "Rb8p4",
+              "Rt8p4"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "gR4"
+          },
+          {
+            "id": "xr4",
+            "seg": [
+              "Rb8p8",
+              "Rt8p8"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "gR4"
+          },
+          {
+            "id": "xr5",
+            "seg": [
+              "Rb9p2",
+              "Rt9p2"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "gR4"
+          },
+          {
+            "id": "xs1",
+            "seg": [
+              "Rb10",
+              "Rt10"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "gR5"
+          },
+          {
+            "id": "xs2",
+            "seg": [
+              "Rb10p4",
+              "Rt10p4"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "gR5"
+          },
+          {
+            "id": "xs3",
+            "seg": [
+              "Rb10p8",
+              "Rt10p8"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "gR5"
+          },
+          {
+            "id": "xs4",
+            "seg": [
+              "Rb11p2",
+              "Rt11p2"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "gR5"
+          },
+          {
+            "id": "xs5",
+            "seg": [
+              "Rb11p6",
+              "Rt11p6"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "gR5"
+          },
+          {
+            "id": "lA",
+            "label": "2\\tfrac12",
+            "at": "LA",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lB",
+            "label": "1\\tfrac23",
+            "at": "LB",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "lC",
+            "label": "4\\tfrac16",
+            "at": "LC",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "dW",
+            "dim": [
+              "Rb0",
+              "Rb7p2"
+            ],
+            "side": "s",
+            "tex": "2+1=3\\text{ wholes}",
+            "ink": "ink"
+          },
+          {
+            "id": "dF",
+            "dim": [
+              "Rb7p2",
+              "Rb10"
+            ],
+            "side": "s",
+            "tex": "1\\tfrac16",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Mixed numbers work the same way. Two and a half, plus one and two thirds.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "What is $2\\tfrac12+1\\tfrac23$?",
+              "at": "Mixed"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "oW1",
+                "oW2",
+                "oP3",
+                "aHalf",
+                "aCut"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "lA",
+              "at": "Two"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "oV1",
+                "oP2",
+                "bTwo",
+                "bCut1",
+                "bCut2"
+              ],
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": "lB",
+              "at": "thirds"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Wholes first. Two wholes and one whole make three wholes.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "rBox1",
+                "rBox2",
+                "rBox3"
+              ],
+              "at": "Wholes"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cW1",
+                "cW2",
+                "cV1"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "slide",
+              "target": "cW1",
+              "by": [
+                0,
+                -8.4
+              ],
+              "at": "Two",
+              "dur": 1.4
+            },
+            {
+              "do": "slide",
+              "target": "cW2",
+              "by": [
+                0,
+                -8.4
+              ],
+              "at": "wholes",
+              "dur": 1.4
+            },
+            {
+              "do": "slide",
+              "target": "cV1",
+              "by": [
+                4.8,
+                -4.2
+              ],
+              "at": "one",
+              "dur": 1.4
+            },
+            {
+              "do": "write",
+              "tex": "2+1=3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "dW",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Now the fractions. A half and two thirds. Different sizes again!",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "aHalf",
+              "at": "half",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "bTwo",
+              "at": "thirds",
+              "until": "Different"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aHalf",
+                "bTwo"
+              ],
+              "at": "Different"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut both into sixths. A half is three sixths. Two thirds is four sixths.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "gA",
+                "gB"
+              ],
+              "at": "sixths"
+            },
+            {
+              "do": "highlight",
+              "target": "aHalf",
+              "at": "three",
+              "until": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": "bTwo",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\frac12}+\\cg{\\frac23}=\\ca{\\frac36}+\\cg{\\frac46}",
+              "at": "three",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide them together. Three sixths, then four sixths. That is seven sixths.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "rBox4",
+                "rBox5",
+                "gR4",
+                "gR5"
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cFA",
+                "cFB",
+                "cFC"
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": "cFA",
+              "by": [
+                2.4,
+                -8.4
+              ],
+              "at": "Three",
+              "dur": 1.4
+            },
+            {
+              "do": "slide",
+              "target": [
+                "cFB",
+                "cFC"
+              ],
+              "by": [
+                6,
+                -4.2
+              ],
+              "at": "four",
+              "dur": 1.6
+            },
+            {
+              "do": "clear",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\frac36}+\\cg{\\frac46}=\\frac76",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven sixths is more than a whole. Six sixths fill one whole, and one sixth is left over. So seven sixths is one and one sixth.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rBox4",
+              "at": "Six",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "cFC",
+              "at": "one",
+              "nth": 2,
+              "until": "So"
+            },
+            {
+              "do": "show",
+              "target": "dF",
+              "at": "one",
+              "nth": 3
+            },
+            {
+              "do": "text",
+              "text": "$\\frac76=1\\tfrac16$",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three wholes, plus one and one sixth. Four and one sixth.",
+          "pause": 0.89,
+          "do": [
+            {
+              "do": "show",
+              "target": "lC",
+              "at": "Four"
+            },
+            {
+              "do": "text",
+              "text": "$3+1\\tfrac16=4\\tfrac16$",
+              "at": "Three"
+            },
+            {
+              "do": "answer",
+              "tex": "4\\tfrac16",
+              "at": "Four"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          0.4,
+          13.4,
+          9.6
+        ],
+        "points": {
+          "Mb0": [
+            0,
+            3.8
+          ],
+          "Mb3": [
+            3,
+            3.8
+          ],
+          "Mb4": [
+            4,
+            3.8
+          ],
+          "Mb6": [
+            6,
+            3.8
+          ],
+          "Mb8": [
+            8,
+            3.8
+          ],
+          "Mb9": [
+            9,
+            3.8
+          ],
+          "Mb12": [
+            12,
+            3.8
+          ],
+          "Mt0": [
+            0,
+            6.4
+          ],
+          "Mt3": [
+            3,
+            6.4
+          ],
+          "Mt4": [
+            4,
+            6.4
+          ],
+          "Mt6": [
+            6,
+            6.4
+          ],
+          "Mt8": [
+            8,
+            6.4
+          ],
+          "Mt9": [
+            9,
+            6.4
+          ],
+          "Mt12": [
+            12,
+            6.4
+          ],
+          "GM": [
+            0,
+            6.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "mile",
+            "poly": [
+              "Mb0",
+              "Mb12",
+              "Mt12",
+              "Mt0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "walk",
+            "poly": [
+              "Mb0",
+              "Mb9",
+              "Mt9",
+              "Mt0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "gone",
+            "poly": [
+              "Mb0",
+              "Mb4",
+              "Mt4",
+              "Mt0"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "left",
+            "poly": [
+              "Mb4",
+              "Mb9",
+              "Mt9",
+              "Mt4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "q3",
+            "seg": [
+              "Mb3",
+              "Mt3"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "q6",
+            "seg": [
+              "Mb6",
+              "Mt6"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "q9",
+            "seg": [
+              "Mb9",
+              "Mt9"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "t4",
+            "seg": [
+              "Mb4",
+              "Mt4"
+            ],
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "t8",
+            "seg": [
+              "Mb8",
+              "Mt8"
+            ],
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "gridM",
+            "grid": [
+              12,
+              1
+            ],
+            "at": "GM",
+            "size": [
+              1,
+              2.6
+            ],
+            "fill": "none",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "dMile",
+            "dim": [
+              "Mt0",
+              "Mt12"
+            ],
+            "side": "n",
+            "tex": "1\\text{ mile}",
+            "ink": "ink"
+          },
+          {
+            "id": "dWalk",
+            "dim": [
+              "Mt0",
+              "Mt9"
+            ],
+            "side": "n",
+            "tex": "\\frac34\\text{ mile}",
+            "ink": "accent"
+          },
+          {
+            "id": "dWalk12",
+            "dim": [
+              "Mt0",
+              "Mt9"
+            ],
+            "side": "n",
+            "tex": "\\frac9{12}\\text{ mile}",
+            "ink": "accent"
+          },
+          {
+            "id": "dGone",
+            "dim": [
+              "Mb0",
+              "Mb4"
+            ],
+            "side": "s",
+            "tex": "\\frac13\\text{ mile}",
+            "ink": "gold"
+          },
+          {
+            "id": "dGone12",
+            "dim": [
+              "Mb0",
+              "Mb4"
+            ],
+            "side": "s",
+            "tex": "\\frac4{12}\\text{ mile}",
+            "ink": "gold"
+          },
+          {
+            "id": "dLeft",
+            "dim": [
+              "Mb4",
+              "Mb9"
+            ],
+            "side": "s",
+            "tex": "\\frac5{12}\\text{ mile}",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a story. A walk is three fourths of a mile. Sam has gone one third of a mile. How far is left?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A walk is $\\tfrac34$ mile. Sam has gone $\\tfrac13$ mile. How far is left?",
+              "at": "Now"
+            },
+            {
+              "do": "draw",
+              "target": "mile",
+              "at": "walk"
+            },
+            {
+              "do": "show",
+              "target": "dMile",
+              "at": "mile"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This whole bar is one mile, cut into fourths. The walk is three of them.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "mile",
+              "at": "whole",
+              "until": "cut"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "q3",
+                "q6",
+                "q9"
+              ],
+              "at": "fourths"
+            },
+            {
+              "do": "hide",
+              "target": "dMile",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "walk",
+                "dWalk"
+              ],
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sam's one third of a mile has a different cut. Thirds of the mile land here.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "t4",
+                "t8"
+              ],
+              "at": "third"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gone",
+                "dGone"
+              ],
+              "at": "third"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Fourths and thirds. I cannot just subtract the tops!",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "q3",
+                "q6",
+                "q9"
+              ],
+              "at": "Fourths",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t4",
+                "t8"
+              ],
+              "at": "thirds",
+              "until": "I"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Right. Cut the whole mile into twelfths. Four and three both fit into twelve.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "gridM",
+              "at": "twelfths"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q3",
+                "q6",
+                "q9"
+              ],
+              "at": "Four",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t4",
+                "t8"
+              ],
+              "at": "three",
+              "until": "both"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three fourths is nine twelfths. One third is four twelfths.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "dWalk",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": "dWalk12",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\frac34}=\\ca{\\frac9{12}}",
+              "at": "nine"
+            },
+            {
+              "do": "hide",
+              "target": "dGone",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "dGone12",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{\\frac13}=\\cg{\\frac4{12}}",
+              "at": "four"
+            }
+          ],
+          "pause": 0.38
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine twelfths, take away four twelfths. Five twelfths of a mile are left.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "left",
+                "dLeft"
+              ],
+              "at": "Nine"
+            },
+            {
+              "do": "clear",
+              "at": "take"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\frac9{12}}-\\cg{\\frac4{12}}=\\cb{\\frac5{12}}",
+              "at": "take"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cb{\\frac5{12}}\\text{ mile}",
+              "at": "Five"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          0.4,
+          13.4,
+          9.6
+        ],
+        "points": {
+          "Mb0": [
+            0,
+            3.4
+          ],
+          "Mb3": [
+            3,
+            3.4
+          ],
+          "Mb5": [
+            5,
+            3.4
+          ],
+          "Mb12": [
+            12,
+            3.4
+          ],
+          "Mt0": [
+            0,
+            6.4
+          ],
+          "Mt3": [
+            3,
+            6.4
+          ],
+          "Mt5": [
+            5,
+            6.4
+          ],
+          "Mt12": [
+            12,
+            6.4
+          ],
+          "GM": [
+            0,
+            6.4
+          ],
+          "K1b0": [
+            0,
+            6.6
+          ],
+          "K1b12": [
+            12,
+            6.6
+          ],
+          "K1t0": [
+            0,
+            8.1
+          ],
+          "K1t12": [
+            12,
+            8.1
+          ],
+          "K2b0": [
+            0,
+            4.6
+          ],
+          "K2b12": [
+            12,
+            4.6
+          ],
+          "K2t0": [
+            0,
+            6.1
+          ],
+          "K2t12": [
+            12,
+            6.1
+          ],
+          "K3b0": [
+            0,
+            2.5999999999999996
+          ],
+          "K3b12": [
+            12,
+            2.5999999999999996
+          ],
+          "K3t0": [
+            0,
+            4.1
+          ],
+          "K3t12": [
+            12,
+            4.1
+          ],
+          "K4b0": [
+            0,
+            0.6000000000000001
+          ],
+          "K4b12": [
+            12,
+            0.6000000000000001
+          ],
+          "K4t0": [
+            0,
+            2.1
+          ],
+          "K4t12": [
+            12,
+            2.1
+          ],
+          "K1b3": [
+            3,
+            6.6
+          ],
+          "K1t3": [
+            3,
+            8.1
+          ],
+          "K1b5": [
+            5,
+            6.6
+          ],
+          "K1t5": [
+            5,
+            8.1
+          ],
+          "KT": [
+            6,
+            9.05
+          ]
+        },
+        "parts": [
+          {
+            "id": "cup",
+            "poly": [
+              "Mb0",
+              "Mb12",
+              "Mt12",
+              "Mt0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "pQ",
+            "poly": [
+              "Mb0",
+              "Mb3",
+              "Mt3",
+              "Mt0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "pS",
+            "poly": [
+              "Mb3",
+              "Mb5",
+              "Mt5",
+              "Mt3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "pL",
+            "poly": [
+              "Mb5",
+              "Mb12",
+              "Mt12",
+              "Mt5"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "gridM",
+            "grid": [
+              12,
+              1
+            ],
+            "at": "GM",
+            "size": [
+              1,
+              3
+            ],
+            "fill": "none",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "dWhole",
+            "dim": [
+              "Mt0",
+              "Mt12"
+            ],
+            "side": "n",
+            "tex": "1\\text{ cup}=\\frac{12}{12}",
+            "ink": "ink"
+          },
+          {
+            "id": "dQ",
+            "dim": [
+              "Mb0",
+              "Mb3"
+            ],
+            "side": "s",
+            "tex": "\\frac3{12}",
+            "ink": "accent"
+          },
+          {
+            "id": "dS",
+            "dim": [
+              "Mb3",
+              "Mb5"
+            ],
+            "side": "s",
+            "tex": "\\frac2{12}",
+            "ink": "gold"
+          },
+          {
+            "id": "dL",
+            "dim": [
+              "Mb5",
+              "Mb12"
+            ],
+            "side": "s",
+            "tex": "\\frac7{12}\\text{ left}",
+            "ink": "blue"
+          },
+          {
+            "id": "kup1",
+            "poly": [
+              "K1b0",
+              "K1b12",
+              "K1t12",
+              "K1t0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "kup2",
+            "poly": [
+              "K2b0",
+              "K2b12",
+              "K2t12",
+              "K2t0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "kup3",
+            "poly": [
+              "K3b0",
+              "K3b12",
+              "K3t12",
+              "K3t0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "kup4",
+            "poly": [
+              "K4b0",
+              "K4b12",
+              "K4t12",
+              "K4t0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "kQ",
+            "poly": [
+              "K1b0",
+              "K1b3",
+              "K1t3",
+              "K1t0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "kS",
+            "poly": [
+              "K1b3",
+              "K1b5",
+              "K1t5",
+              "K1t3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "kL1",
+            "poly": [
+              "K1b5",
+              "K1b12",
+              "K1t12",
+              "K1t5"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "kL2",
+            "poly": [
+              "K2b0",
+              "K2b12",
+              "K2t12",
+              "K2t0"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "kL3",
+            "poly": [
+              "K3b0",
+              "K3b12",
+              "K3t12",
+              "K3t0"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "kL4",
+            "poly": [
+              "K4b0",
+              "K4b12",
+              "K4t12",
+              "K4t0"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "kG1",
+            "grid": [
+              12,
+              1
+            ],
+            "at": "K1t0",
+            "size": [
+              1,
+              1.5
+            ],
+            "fill": "none",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "kG2",
+            "grid": [
+              12,
+              1
+            ],
+            "at": "K2t0",
+            "size": [
+              1,
+              1.5
+            ],
+            "fill": "none",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "kG3",
+            "grid": [
+              12,
+              1
+            ],
+            "at": "K3t0",
+            "size": [
+              1,
+              1.5
+            ],
+            "fill": "none",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "kG4",
+            "grid": [
+              12,
+              1
+            ],
+            "at": "K4t0",
+            "size": [
+              1,
+              1.5
+            ],
+            "fill": "none",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "kT48",
+            "label": "4\\text{ cups}=\\tfrac{48}{12}",
+            "at": "KT",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "kT43",
+            "label": "\\tfrac{43}{12}=3\\tfrac7{12}\\text{ cups left}",
+            "at": "KT",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more kind: a whole, with pieces taken out.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "A whole, with pieces taken out",
+              "at": "One"
+            },
+            {
+              "do": "draw",
+              "target": "cup",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A bag holds one cup of flour. Mia uses one fourth of a cup, and Leo uses one sixth. How much is left?",
+          "do": [
+            {
+              "do": "problem",
+              "text": "A bag holds 1 cup of flour. Mia uses $\\tfrac14$ cup and Leo uses $\\tfrac16$ cup. How much is left?",
+              "at": "bag"
+            },
+            {
+              "do": "show",
+              "target": "dWhole",
+              "at": "cup"
+            },
+            {
+              "do": "highlight",
+              "target": "cup",
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fourths and sixths again, so cut the whole cup into twelfths. The whole is twelve twelfths.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "gridM",
+              "at": "twelfths"
+            },
+            {
+              "do": "highlight",
+              "target": "dWhole",
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Mia's fourth is three twelfths. Leo's sixth is two twelfths.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "pQ",
+                "dQ"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pS",
+                "dS"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start with all twelve twelfths. Take away three, take away two. Seven twelfths remain.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "pQ",
+              "at": "three",
+              "until": "take",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "pS",
+              "at": "two",
+              "until": "Seven"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pL",
+                "dL"
+              ],
+              "at": "Seven"
+            },
+            {
+              "do": "clear",
+              "at": "Start"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{\\frac{12}{12}}-\\ca{\\frac3{12}}-\\cg{\\frac2{12}}=\\cb{\\frac7{12}}",
+              "at": "Start"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cb{\\frac7{12}}\\text{ cup}",
+              "at": "Seven"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "What if the bag held four cups? Four is not a fraction.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "pL",
+                "dL"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every whole number is a fraction in disguise. Four cups is forty-eight twelfths. Take away three and two, and forty-three twelfths are left. That is three and seven twelfths.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Every"
+            },
+            {
+              "do": "text",
+              "text": "Every whole number is a fraction",
+              "at": "Every"
+            },
+            {
+              "do": "write",
+              "tex": "4=\\frac{48}{12}",
+              "at": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{48}{12}-\\frac3{12}-\\frac2{12}=\\frac{43}{12}",
+              "at": "Take"
+            },
+            {
+              "do": "text",
+              "text": "$\\frac{43}{12}=3\\tfrac7{12}$",
+              "at": "That"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "cup",
+                "pQ",
+                "pS",
+                "gridM",
+                "dWhole",
+                "dQ",
+                "dS"
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "kup1",
+                "kup2",
+                "kup3",
+                "kup4",
+                "kG1",
+                "kG2",
+                "kG3",
+                "kG4",
+                "kT48"
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "kQ",
+                "kS"
+              ],
+              "at": "Take"
+            },
+            {
+              "do": "show",
+              "target": [
+                "kL1",
+                "kL2",
+                "kL3",
+                "kL4"
+              ],
+              "at": "left"
+            },
+            {
+              "do": "hide",
+              "target": "kT48",
+              "at": "That"
+            },
+            {
+              "do": "show",
+              "target": "kT43",
+              "at": "That"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          0.0,
+          13.4,
+          10.4
+        ],
+        "points": {
+          "N0": [
+            0,
+            4.6
+          ],
+          "N12": [
+            12,
+            4.6
+          ],
+          "T0a": [
+            0,
+            4
+          ],
+          "T0b": [
+            0,
+            5.2
+          ],
+          "T6a": [
+            6,
+            4
+          ],
+          "T6b": [
+            6,
+            5.2
+          ],
+          "T12a": [
+            12,
+            4
+          ],
+          "T12b": [
+            12,
+            5.2
+          ],
+          "L0": [
+            0,
+            2.4
+          ],
+          "L6": [
+            6,
+            2.4
+          ],
+          "L12": [
+            12,
+            2.4
+          ],
+          "P6": [
+            6,
+            4.6
+          ],
+          "P37": [
+            5.14,
+            4.6
+          ],
+          "P910": [
+            10.8,
+            4.6
+          ],
+          "V1": [
+            6,
+            8.0
+          ],
+          "V2": [
+            10.8,
+            8.0
+          ],
+          "Vm": [
+            8.4,
+            9.2
+          ],
+          "P59": [
+            6.67,
+            4.6
+          ],
+          "P112": [
+            1,
+            4.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "nl",
+            "seg": [
+              "N0",
+              "N12"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "tk0",
+            "seg": [
+              "T0a",
+              "T0b"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "tk6",
+            "seg": [
+              "T6a",
+              "T6b"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "tk12",
+            "seg": [
+              "T12a",
+              "T12b"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "n0",
+            "label": "0",
+            "at": "L0",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "n6",
+            "label": "\\frac12",
+            "at": "L6",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "n12",
+            "label": "1",
+            "at": "L12",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "dH",
+            "dot": "P6",
+            "ink": "accent",
+            "r": 9
+          },
+          {
+            "id": "arrow",
+            "vector": [
+              "V1",
+              "V2"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "lArrow",
+            "label": "+\\frac25",
+            "at": "Vm",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "d910",
+            "dot": "P910",
+            "ink": "blue",
+            "r": 9
+          },
+          {
+            "id": "l910",
+            "label": "\\frac9{10}",
+            "at": "P910",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "d37",
+            "dot": "P37",
+            "ink": "warm",
+            "r": 9
+          },
+          {
+            "id": "l37",
+            "label": "\\frac37",
+            "at": "P37",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "d59",
+            "dot": "P59",
+            "ink": "accent",
+            "r": 9
+          },
+          {
+            "id": "l59",
+            "label": "\\frac59",
+            "at": "P59",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "d112",
+            "dot": "P112",
+            "ink": "gold",
+            "r": 9
+          },
+          {
+            "id": "l112",
+            "label": "\\frac1{12}",
+            "at": "P112",
+            "dir": "n",
+            "size": "m",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, a way to catch mistakes before they happen. Rio says two fifths plus one half equals three sevenths. Is that believable?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Rio says $\\frac25+\\frac12=\\frac37$ Can that be right?",
+              "at": "Last"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "nl",
+                "tk0",
+                "tk6",
+                "tk12"
+              ],
+              "at": "Rio"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n0",
+                "n6",
+                "n12"
+              ],
+              "at": "Rio"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No calculating. Just benchmarks: zero, one half, and one. Start the sum at one half.",
+          "do": [
+            {
+              "do": "text",
+              "text": "No calculating: use benchmarks",
+              "at": "No"
+            },
+            {
+              "do": "highlight",
+              "target": "n0",
+              "at": "zero",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "n6",
+              "at": "half",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "n12",
+              "at": "one",
+              "nth": 2,
+              "until": "Start"
+            },
+            {
+              "do": "show",
+              "target": "dH",
+              "at": "Start"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now add two fifths. Adding moves us to the right, never back.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "arrow",
+              "at": "add"
+            },
+            {
+              "do": "show",
+              "target": "lArrow",
+              "at": "add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But three sevenths sits to the left of one half. Less than where we started. That cannot be right.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "d37",
+                "l37"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "dH",
+              "at": "started",
+              "until": "That"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac25+\\frac12=\\frac37",
+              "id": "claim",
+              "at": "three"
+            },
+            {
+              "do": "strike",
+              "target": "claim",
+              "at": "cannot"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Done properly, in tenths, the sum is nine tenths. It lands right of one half, just under one.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "d910",
+                "l910"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "d910",
+              "at": "lands"
+            },
+            {
+              "do": "clear",
+              "at": "tenths"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac4{10}+\\frac5{10}=\\frac9{10}",
+              "at": "tenths"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "So this is the same check we did at the start, when two fifths was smaller than the half.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dH",
+                "n6"
+              ],
+              "at": "check"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Yes. Now estimate. Five ninths plus one twelfth. Round each to its nearest benchmark.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "arrow",
+                "lArrow",
+                "d37",
+                "l37",
+                "d910",
+                "l910",
+                "dH"
+              ],
+              "at": "Now"
+            },
+            {
+              "do": "clear",
+              "at": "Five"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac59+\\frac1{12}",
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d59",
+                "l59"
+              ],
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d112",
+                "l112"
+              ],
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five ninths is close to one half. One twelfth is close to zero.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d59",
+                "n6"
+              ],
+              "at": "close",
+              "until": "One"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d112",
+                "n0"
+              ],
+              "at": "close",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the sum is about one half plus nothing. About one half.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\approx\\frac12+0=\\frac12",
+              "at": "So"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{about }\\frac12",
+              "at": "About"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.4,
+          -0.4,
+          12.6,
+          14.2
+        ],
+        "points": {
+          "Ab0": [
+            0,
+            11
+          ],
+          "Ab2": [
+            2,
+            11
+          ],
+          "Ab4": [
+            4,
+            11
+          ],
+          "Ab6": [
+            6,
+            11
+          ],
+          "Ab8": [
+            8,
+            11
+          ],
+          "Ab10": [
+            10,
+            11
+          ],
+          "Ab12": [
+            12,
+            11
+          ],
+          "At0": [
+            0,
+            13
+          ],
+          "At2": [
+            2,
+            13
+          ],
+          "At4": [
+            4,
+            13
+          ],
+          "At6": [
+            6,
+            13
+          ],
+          "At8": [
+            8,
+            13
+          ],
+          "At10": [
+            10,
+            13
+          ],
+          "At12": [
+            12,
+            13
+          ],
+          "Bb0": [
+            0,
+            6.4
+          ],
+          "Bb2": [
+            2,
+            6.4
+          ],
+          "Bb4": [
+            4,
+            6.4
+          ],
+          "Bb6": [
+            6,
+            6.4
+          ],
+          "Bb8": [
+            8,
+            6.4
+          ],
+          "Bb10": [
+            10,
+            6.4
+          ],
+          "Bb12": [
+            12,
+            6.4
+          ],
+          "Bt0": [
+            0,
+            8.4
+          ],
+          "Bt2": [
+            2,
+            8.4
+          ],
+          "Bt4": [
+            4,
+            8.4
+          ],
+          "Bt6": [
+            6,
+            8.4
+          ],
+          "Bt8": [
+            8,
+            8.4
+          ],
+          "Bt10": [
+            10,
+            8.4
+          ],
+          "Bt12": [
+            12,
+            8.4
+          ],
+          "Cb0": [
+            0,
+            1.8
+          ],
+          "Cb2": [
+            2,
+            1.8
+          ],
+          "Cb4": [
+            4,
+            1.8
+          ],
+          "Cb6": [
+            6,
+            1.8
+          ],
+          "Cb8": [
+            8,
+            1.8
+          ],
+          "Cb10": [
+            10,
+            1.8
+          ],
+          "Cb12": [
+            12,
+            1.8
+          ],
+          "Ct0": [
+            0,
+            3.8
+          ],
+          "Ct2": [
+            2,
+            3.8
+          ],
+          "Ct4": [
+            4,
+            3.8
+          ],
+          "Ct6": [
+            6,
+            3.8
+          ],
+          "Ct8": [
+            8,
+            3.8
+          ],
+          "Ct10": [
+            10,
+            3.8
+          ],
+          "Ct12": [
+            12,
+            3.8
+          ],
+          "PA0": [
+            0,
+            11
+          ],
+          "PA1": [
+            6,
+            11
+          ],
+          "PA2": [
+            6,
+            13
+          ],
+          "PA3": [
+            0,
+            13
+          ],
+          "PB0": [
+            0,
+            6.4
+          ],
+          "PB1": [
+            4,
+            6.4
+          ],
+          "PB2": [
+            4,
+            8.4
+          ],
+          "PB3": [
+            0,
+            8.4
+          ],
+          "LA": [
+            -1.3,
+            12
+          ],
+          "LB": [
+            -1.3,
+            7.4
+          ],
+          "LC": [
+            -1.3,
+            2.8
+          ],
+          "Ab5p99": [
+            5.99,
+            11
+          ],
+          "At5p99": [
+            5.99,
+            13
+          ]
+        },
+        "parts": [
+          {
+            "id": "barA",
+            "poly": [
+              "Ab0",
+              "Ab12",
+              "At12",
+              "At0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "barB",
+            "poly": [
+              "Bb0",
+              "Bb12",
+              "Bt12",
+              "Bt0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "barC",
+            "poly": [
+              "Cb0",
+              "Cb12",
+              "Ct12",
+              "Ct0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "Ash",
+            "poly": [
+              "Ab0",
+              "Ab5p99",
+              "At5p99",
+              "At0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "Bsh",
+            "poly": [
+              "Bb0",
+              "Bb4",
+              "Bt4",
+              "Bt0"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "cpA",
+            "poly": [
+              "PA0",
+              "PA1",
+              "PA2",
+              "PA3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "cpB",
+            "poly": [
+              "PB0",
+              "PB1",
+              "PB2",
+              "PB3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "sA2",
+            "seg": [
+              "Ab2",
+              "At2"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sA4",
+            "seg": [
+              "Ab4",
+              "At4"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sA6",
+            "seg": [
+              "Ab6",
+              "At6"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sA8",
+            "seg": [
+              "Ab8",
+              "At8"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sA10",
+            "seg": [
+              "Ab10",
+              "At10"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sB2",
+            "seg": [
+              "Bb2",
+              "Bt2"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sB4",
+            "seg": [
+              "Bb4",
+              "Bt4"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sB6",
+            "seg": [
+              "Bb6",
+              "Bt6"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sB8",
+            "seg": [
+              "Bb8",
+              "Bt8"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sB10",
+            "seg": [
+              "Bb10",
+              "Bt10"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sC2",
+            "seg": [
+              "Cb2",
+              "Ct2"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sC4",
+            "seg": [
+              "Cb4",
+              "Ct4"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sC6",
+            "seg": [
+              "Cb6",
+              "Ct6"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sC8",
+            "seg": [
+              "Cb8",
+              "Ct8"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sC10",
+            "seg": [
+              "Cb10",
+              "Ct10"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "lA6",
+            "label": "\\frac36",
+            "at": "LA",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lB6",
+            "label": "\\frac26",
+            "at": "LB",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "lC6",
+            "label": "\\frac56",
+            "at": "LC",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "dA",
+            "dim": [
+              "Ab0",
+              "Ab6"
+            ],
+            "side": "s",
+            "tex": "3\\text{ sixths}",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dim": [
+              "Bb0",
+              "Bb4"
+            ],
+            "side": "s",
+            "tex": "2\\text{ sixths}",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dim": [
+              "Cb0",
+              "Cb10"
+            ],
+            "side": "s",
+            "tex": "5\\text{ sixths}",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to our two bars, cut into sixths. A half, and a third, in pieces of the same size.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac12+\\frac13",
+              "at": "Back"
+            },
+            {
+              "do": "highlight",
+              "target": "Ash",
+              "at": "half",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "Bsh",
+              "at": "third",
+              "until": "in"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "barA",
+                "barB"
+              ],
+              "at": "pieces"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Side by side, three sixths and two sixths. Slide them together, and there they are. Five sixths.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "cpA",
+                "cpB"
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": "cpA",
+              "by": [
+                0,
+                -9.2
+              ],
+              "at": "Slide",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "cpB",
+              "by": [
+                6,
+                -4.6
+              ],
+              "at": "together",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "dC",
+                "lC6"
+              ],
+              "at": "Five"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac36+\\frac26=\\frac56",
+              "at": "Five"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "So the hard part was never the adding. It was making the pieces match!",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sA2",
+                "sA4",
+                "sA8",
+                "sA10",
+                "sB2",
+                "sB6",
+                "sB10"
+              ],
+              "at": "making"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Exactly. Cut both into pieces of one size. Rename each fraction in those pieces. Count them, adding or taking away. Then check the answer against an estimate.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Exactly"
+            },
+            {
+              "do": "recap",
+              "text": "Cut both into pieces of one size",
+              "at": "Cut"
+            },
+            {
+              "do": "recap",
+              "text": "Rename each fraction in those pieces",
+              "at": "Rename"
+            },
+            {
+              "do": "recap",
+              "text": "Count: add or take away the pieces",
+              "at": "Count"
+            },
+            {
+              "do": "recap",
+              "text": "Check the answer against an estimate",
+              "at": "check"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To add or subtract unlike fractions, cut both into pieces of the same size, then count them. A quick estimate tells you if the answer makes sense.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "barA",
+                "barB"
+              ],
+              "at": "cut",
+              "until": "then"
+            },
+            {
+              "do": "highlight",
+              "target": "barC",
+              "at": "count"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

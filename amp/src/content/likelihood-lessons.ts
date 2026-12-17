@@ -196,21 +196,15 @@ export const likelihoodFacetMappings: FacetMapping[] = [
     templateId: "likelihood-in-words",
     facetId: "probability.core",
     extent: "partial",
-    rationale:
-      "Single choice of the likelihood word for an event from a bag of 4 to 10 marbles, a spinner with equal sections or one roll of a number cube. Does not assess unequal outcomes, probabilities as numbers, experimental frequencies, or compound events.",
   },
   {
     templateId: "probability-on-number-line",
     facetId: "probability.core",
     extent: "partial",
-    rationale:
-      "Single choice of the lettered point on a zero to one number line showing the chance of an event with 4 to 10 equally likely outcomes. Does not assess placing a point by dragging, chances with unequal outcomes, or probability notation.",
   },
   {
     templateId: "equal-chance-choice",
     facetId: "probability.core",
     extent: "partial",
-    rationale:
-      "Single choice of the bag or spinner of 6 to 10 equal parts with equal chances for two colors, the greatest chance for one color or the least chance for one color. Does not assess building the set by dragging cards, choosing a spinner by its unequal section sizes, or numeric probabilities.",
   },
 ];

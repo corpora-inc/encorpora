@@ -1,0 +1,5372 @@
+{
+  "id": "compass-straightedge-reasoning--sc",
+  "title": "Why a compass and straightedge construction must work",
+  "skill": "geometric-constructions",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -8.5,
+          -6.2,
+          8.5,
+          6.2
+        ],
+        "points": {
+          "A": [
+            -3,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "PA": {
+            "on": "cA",
+            "deg": 90
+          },
+          "a1": {
+            "on": "cA",
+            "deg": 20
+          },
+          "a2": {
+            "on": "cA",
+            "deg": 35
+          },
+          "a3": {
+            "on": "cA",
+            "deg": 50
+          },
+          "a4": {
+            "on": "cA",
+            "deg": 65
+          },
+          "a5": {
+            "on": "cA",
+            "deg": 80
+          },
+          "k1": [
+            -6,
+            3.4
+          ],
+          "k2": [
+            6,
+            3.4
+          ],
+          "k3": [
+            6,
+            4.6
+          ],
+          "k4": [
+            -6,
+            4.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "cA",
+            "circle": "A",
+            "r": 5,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "segAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "A",
+              "PA"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "arc",
+            "curve": [
+              "a1",
+              "a2",
+              "a3",
+              "a4",
+              "a5"
+            ],
+            "ink": "accent",
+            "w": 9
+          },
+          {
+            "id": "ruler",
+            "poly": [
+              "k1",
+              "k2",
+              "k3",
+              "k4"
+            ],
+            "fill": "wood",
+            "ink": "wood",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dPA",
+            "dot": "PA",
+            "ink": "gold",
+            "r": 9
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "nw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lrad",
+            "label": "\\text{radius}",
+            "at": "rad",
+            "dir": "w",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "larc",
+            "label": "\\text{arc}",
+            "at": "a3",
+            "dir": "ne",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a segment, *A* *B*, and our only two tools: a compass, and a straightedge with no markings.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Compass and straightedge only"
+            },
+            {
+              "do": "problem",
+              "text": "With only a compass and an unmarked straightedge, find the exact middle of $\\overline{AB}$ and a square corner there."
+            },
+            {
+              "do": "highlight",
+              "target": "segAB",
+              "at": "segment"
+            },
+            {
+              "do": "show",
+              "target": "ruler",
+              "at": "straightedge"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Can they find its exact middle, and a perfect square corner there, without reading a single measurement?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "ruler"
+            },
+            {
+              "do": "highlight",
+              "target": "segAB",
+              "at": "find"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "reading"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The compass has a sharp point that stays put, and a pencil that stays a fixed distance away. Put the point on *A* and swing the pencil around.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "rad",
+              "at": "point"
+            },
+            {
+              "do": "show",
+              "target": "dPA",
+              "at": "pencil"
+            },
+            {
+              "do": "draw",
+              "target": "cA",
+              "at": "swing",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "PA",
+              "deg": -270,
+              "at": "swing",
+              "dur": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That fixed distance is the radius. The curve is a circle: every point on it is one radius from the center.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rad"
+            },
+            {
+              "do": "show",
+              "target": "lrad"
+            },
+            {
+              "do": "highlight",
+              "target": "cA",
+              "at": "circle"
+            },
+            {
+              "do": "text",
+              "text": "Circle: every point is one radius from the center."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Any connected piece of a circle is an arc.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "arc"
+            },
+            {
+              "do": "show",
+              "target": "larc"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The straightedge has no markings, so it cannot measure. It only joins points we already have with a straight line. So the compass keeps a distance, and the straightedge joins points.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "cA",
+                "rad",
+                "dPA",
+                "lrad",
+                "arc",
+                "larc"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "ruler"
+            },
+            {
+              "do": "slide",
+              "target": "ruler",
+              "by": [
+                0,
+                -4.85
+              ],
+              "at": "joins"
+            },
+            {
+              "do": "highlight",
+              "target": "segAB",
+              "at": "straight"
+            },
+            {
+              "do": "text",
+              "text": "Compass keeps a distance. Straightedge joins points.",
+              "at": "So"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.5,
+          -6.2,
+          5.5,
+          6.2
+        ],
+        "points": {
+          "A": [
+            -3,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "M": [
+            0,
+            0
+          ],
+          "T": [
+            0,
+            5.2
+          ],
+          "U": [
+            0,
+            -5.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "segAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "hAM",
+            "seg": [
+              "A",
+              "M"
+            ],
+            "ink": "gold",
+            "w": 9,
+            "ticks": 1
+          },
+          {
+            "id": "hMB",
+            "seg": [
+              "M",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 9,
+            "ticks": 1
+          },
+          {
+            "id": "perpUp",
+            "vector": [
+              "M",
+              "T"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "dash": true
+          },
+          {
+            "id": "perpDn",
+            "vector": [
+              "M",
+              "U"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "dash": true
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "B",
+              "M",
+              "T"
+            ],
+            "right": true,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dM",
+            "dot": "M",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lM",
+            "label": "M",
+            "at": "M",
+            "dir": "sw",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "First, four words, on this same segment. To bisect is to cut into two equal parts: bi means two, sect means cut.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "What is the perpendicular bisector of $\\overline{AB}$?"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "hAM",
+                "hMB"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "text",
+              "text": "Bisect: cut into two equal parts.",
+              "at": "bisect"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The midpoint is the point halfway along. Call it *M*: *A* *M* equals *M* *B*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dM",
+                "lM"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "AM = MB",
+              "fresh": true,
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Perpendicular means meeting at ninety degrees, a square corner.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "perpUp",
+                "perpDn"
+              ],
+              "at": "meeting"
+            },
+            {
+              "do": "show",
+              "target": "sq",
+              "at": "ninety"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "square"
+            },
+            {
+              "do": "text",
+              "text": "Perpendicular: meeting at $90^\\circ$.",
+              "at": "ninety"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A line that does both jobs, through the midpoint at a square corner, is the perpendicular bisector. That is the line we will build.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "hAM",
+                "hMB"
+              ],
+              "at": "midpoint"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "square"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "perpUp",
+                "perpDn"
+              ],
+              "at": "perpendicular"
+            },
+            {
+              "do": "text",
+              "text": "Perpendicular bisector: through the midpoint, at $90^\\circ$.",
+              "at": "bisector"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.5,
+          -6.2,
+          8.5,
+          6.2
+        ],
+        "points": {
+          "A": [
+            -3,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "M": [
+            0,
+            0
+          ],
+          "X": [
+            0,
+            4
+          ],
+          "Y": [
+            0,
+            -4
+          ],
+          "PA": {
+            "on": "cA",
+            "deg": 90
+          },
+          "PB": {
+            "on": "cB",
+            "deg": 90
+          },
+          "T": [
+            0,
+            5.6
+          ],
+          "U": [
+            0,
+            -5.6
+          ],
+          "S6": [
+            -1.1,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "cA",
+            "circle": "A",
+            "r": 5,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "cB",
+            "circle": "B",
+            "r": 5,
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "segAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "radA",
+            "seg": [
+              "A",
+              "PA"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "radB",
+            "seg": [
+              "B",
+              "PB"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "XA",
+            "seg": [
+              "X",
+              "A"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "XB",
+            "seg": [
+              "X",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "YA",
+            "seg": [
+              "Y",
+              "A"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "YB",
+            "seg": [
+              "Y",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "lineXY",
+            "seg": [
+              "X",
+              "Y"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "vT",
+            "vector": [
+              "X",
+              "T"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "vU",
+            "vector": [
+              "Y",
+              "U"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dPA",
+            "dot": "PA",
+            "ink": "gold",
+            "r": 9
+          },
+          {
+            "id": "dPB",
+            "dot": "PB",
+            "ink": "gold",
+            "r": 9
+          },
+          {
+            "id": "dX",
+            "dot": "X",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "dY",
+            "dot": "Y",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lX",
+            "label": "X",
+            "at": "X",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lY",
+            "label": "Y",
+            "at": "Y",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "l6",
+            "label": "6",
+            "at": "S6",
+            "dir": "s",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Say *A* *B* is six units long. Open the compass to five units, more than half of *A* *B*. The numbers are only for talking; the construction never measures. Put the point on *A* and draw a circle.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Same opening, same distance"
+            },
+            {
+              "do": "problem",
+              "text": "Construct the perpendicular bisector of $\\overline{AB}$."
+            },
+            {
+              "do": "show",
+              "target": "l6",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "radA",
+                "dPA"
+              ],
+              "at": "Open"
+            },
+            {
+              "do": "text",
+              "text": "Radius $5$ for both circles.",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "segAB",
+              "at": "numbers"
+            },
+            {
+              "do": "draw",
+              "target": "cA",
+              "at": "draw",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "PA",
+              "deg": -270,
+              "at": "draw",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Do not change the opening. Move the point to *B* and draw a second circle.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "radA",
+                "dPA"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "radB",
+                "dPB"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "cB",
+              "at": "draw",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "PB",
+              "deg": -270,
+              "at": "draw",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The circles cross at two new points. Mark them *X* and *Y*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "radB",
+                "dPB"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "dX",
+                "dY",
+                "lX",
+                "lY"
+              ]
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at *X*. It is on the circle around *A*, so *X* *A* is a radius: five. It is also on the circle around *B*, so *X* *B* is five too.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "XA",
+              "at": "radius"
+            },
+            {
+              "do": "draw",
+              "target": "XB",
+              "at": "also"
+            },
+            {
+              "do": "write",
+              "tex": "XA = XB = 5"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *X* is five from *A* and five from *B* at the same time. *Y* does the same: *Y* *A* and *Y* *B* are both five.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dX",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "XA",
+                "XB"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "YA",
+                "YB"
+              ],
+              "at": "Y"
+            },
+            {
+              "do": "write",
+              "tex": "YA = YB = 5"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *X* and *Y* are each exactly as far from *A* as from *B*. Join them with the straightedge.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "$X$ and $Y$: each equally far from $A$ and $B$."
+            },
+            {
+              "do": "draw",
+              "target": "lineXY",
+              "at": "Join"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "vT",
+                "vU"
+              ],
+              "at": "straightedge"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Claim: this line cuts *A* *B* at its midpoint, at ninety degrees. Why must it?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lineXY",
+                "vT",
+                "vU"
+              ]
+            },
+            {
+              "do": "text",
+              "text": "Claim: line $XY$ is the perpendicular bisector of $\\overline{AB}$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -9,
+          -6.4,
+          9,
+          6.4
+        ],
+        "points": {
+          "A": [
+            -3,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "X": [
+            0,
+            4
+          ],
+          "Y": [
+            0,
+            -4
+          ],
+          "T": [
+            0,
+            5.9
+          ],
+          "U": [
+            0,
+            -5.9
+          ],
+          "p1u": [
+            0,
+            1.803
+          ],
+          "p1d": [
+            0,
+            -1.803
+          ],
+          "p2u": [
+            0,
+            3.354
+          ],
+          "p2d": [
+            0,
+            -3.354
+          ],
+          "p3u": [
+            0,
+            4.61
+          ],
+          "p3d": [
+            0,
+            -4.61
+          ]
+        },
+        "parts": [
+          {
+            "id": "c0A",
+            "circle": "A",
+            "r": 5,
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "c0B",
+            "circle": "B",
+            "r": 5,
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "c1A",
+            "circle": "A",
+            "r": 3.5,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "c1B",
+            "circle": "B",
+            "r": 3.5,
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "c2A",
+            "circle": "A",
+            "r": 4.5,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "c2B",
+            "circle": "B",
+            "r": 4.5,
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "c3A",
+            "circle": "A",
+            "r": 5.5,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "c3B",
+            "circle": "B",
+            "r": 5.5,
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "segAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "trail",
+            "seg": [
+              "p3d",
+              "p3u"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "vT",
+            "vector": [
+              "p3u",
+              "T"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "vU",
+            "vector": [
+              "p3d",
+              "U"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "s3A",
+            "seg": [
+              "p3u",
+              "A"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "s3B",
+            "seg": [
+              "p3u",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dX",
+            "dot": "X",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dY",
+            "dot": "Y",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "d1u",
+            "dot": "p1u",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d1d",
+            "dot": "p1d",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d2u",
+            "dot": "p2u",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d2d",
+            "dot": "p2d",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d3u",
+            "dot": "p3u",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d3d",
+            "dot": "p3d",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Does the radius have to be five? If both circles shrink together, where will the crossings go?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Whenever equal circles cross"
+            },
+            {
+              "do": "problem",
+              "text": "Where do the crossings go when both radii change together?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dX",
+                "dY"
+              ],
+              "at": "crossings"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Shrink them, and leave a dot at each crossing. Now grow them, and grow them again.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "c0A",
+                "c0B"
+              ],
+              "at": "Shrink"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "c1A",
+                "c1B"
+              ],
+              "at": "Shrink"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d1u",
+                "d1d"
+              ],
+              "at": "dot"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "c1A",
+                "c1B"
+              ],
+              "at": "grow"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "c2A",
+                "c2B"
+              ],
+              "at": "grow"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d2u",
+                "d2d"
+              ],
+              "at": "grow"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "c2A",
+                "c2B"
+              ],
+              "at": "again"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "c3A",
+                "c3B"
+              ],
+              "at": "again"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d3u",
+                "d3d"
+              ],
+              "at": "again"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at the dots. Every crossing lies on one straight line.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d1u",
+                "d1d",
+                "d2u",
+                "d2d",
+                "d3u",
+                "d3d",
+                "dX",
+                "dY"
+              ],
+              "at": "dots"
+            },
+            {
+              "do": "draw",
+              "target": "trail",
+              "at": "straight"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "vT",
+                "vU"
+              ],
+              "at": "line"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The circles change; the line stays put.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "trail",
+                "vT",
+                "vU"
+              ],
+              "at": "line"
+            },
+            {
+              "do": "text",
+              "text": "The circles change. The line stays put.",
+              "at": "line"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why? Each crossing is on two circles of the same radius, so it is exactly as far from *A* as from *B*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "s3A",
+              "at": "Each"
+            },
+            {
+              "do": "draw",
+              "target": "s3B",
+              "at": "exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Points equally far from two points are called equidistant. Every crossing is equidistant from *A* and *B*, and every crossing lands on this line.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "c3A",
+                "c3B",
+                "s3A",
+                "s3B"
+              ],
+              "at": "equally"
+            },
+            {
+              "do": "text",
+              "text": "Equidistant: the same distance from two points.",
+              "at": "called"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1u",
+                "d1d",
+                "d2u",
+                "d2d",
+                "d3u",
+                "d3d",
+                "dX",
+                "dY"
+              ],
+              "at": "Every"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "trail",
+                "vT",
+                "vU"
+              ],
+              "at": "lands"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.6,
+          -6.2,
+          8.6,
+          6.2
+        ],
+        "points": {
+          "A": [
+            -3,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "M": [
+            0,
+            0
+          ],
+          "X": [
+            0,
+            4
+          ],
+          "Y": [
+            0,
+            -4
+          ],
+          "T": [
+            0,
+            5.2
+          ],
+          "U": [
+            0,
+            -5.2
+          ],
+          "p1": [
+            -8.2,
+            -5.9
+          ],
+          "p2": [
+            0,
+            -5.9
+          ],
+          "p3": [
+            0,
+            5.9
+          ],
+          "p4": [
+            -8.2,
+            5.9
+          ],
+          "q1": [
+            0,
+            -5.9
+          ],
+          "q2": [
+            8.2,
+            -5.9
+          ],
+          "q3": [
+            8.2,
+            5.9
+          ],
+          "q4": [
+            0,
+            5.9
+          ],
+          "gA": [
+            -0.5,
+            0.45
+          ],
+          "gB": [
+            0.5,
+            0.45
+          ]
+        },
+        "parts": [
+          {
+            "id": "paperR",
+            "poly": [
+              "q1",
+              "q2",
+              "q3",
+              "q4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "paperL",
+            "poly": [
+              "p1",
+              "p2",
+              "p3",
+              "p4"
+            ],
+            "fill": "paper",
+            "back": "gold-fill",
+            "ink": "muted",
+            "w": 3,
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "cA",
+            "circle": "A",
+            "r": 5,
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "cB",
+            "circle": "B",
+            "r": 5,
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "segAM",
+            "seg": [
+              "A",
+              "M"
+            ],
+            "ink": "gold",
+            "w": 8,
+            "ticks": 1,
+            "start": true
+          },
+          {
+            "id": "segMB",
+            "seg": [
+              "M",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 8,
+            "ticks": 1,
+            "start": true
+          },
+          {
+            "id": "crease",
+            "seg": [
+              "X",
+              "Y"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "vT",
+            "vector": [
+              "X",
+              "T"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "vU",
+            "vector": [
+              "Y",
+              "U"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "XA",
+            "seg": [
+              "X",
+              "A"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "YA",
+            "seg": [
+              "Y",
+              "A"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "XB",
+            "seg": [
+              "X",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "YB",
+            "seg": [
+              "Y",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "angL",
+            "angle": [
+              "A",
+              "M",
+              "X"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "angR",
+            "angle": [
+              "X",
+              "M",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dM",
+            "dot": "M",
+            "ink": "accent",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dX",
+            "dot": "X",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dY",
+            "dot": "Y",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "n",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lX",
+            "label": "X",
+            "at": "X",
+            "dir": "ne",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lY",
+            "label": "Y",
+            "at": "Y",
+            "dir": "se",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lM",
+            "label": "M",
+            "at": "M",
+            "dir": "se",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "xL",
+            "label": "x",
+            "at": "gA",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "xR",
+            "label": "x",
+            "at": "gB",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now draw this on a sheet of paper and fold it along line *X* *Y*. Where does *A* land?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Fold along the line"
+            },
+            {
+              "do": "problem",
+              "text": "Fold along line $XY$. Where does $A$ land? What happens to the angles at $M$?"
+            },
+            {
+              "do": "highlight",
+              "target": "paperL",
+              "at": "paper"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "crease",
+                "vT",
+                "vU"
+              ],
+              "at": "line"
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "land"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Points on the crease do not move, so *X* and *Y* stay put. *A* is five from *X* and five from *Y*, and folding keeps every distance.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "crease",
+                "vT",
+                "vU"
+              ],
+              "at": "crease"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dX",
+                "dY"
+              ],
+              "at": "stay"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "XA",
+                "YA"
+              ],
+              "at": "keeps"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "XA",
+                "YA"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "XA = YA = 5",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the other side of the crease, the only point five from both is *B*. So *A* must land exactly on *B*, and the circles coincide.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "XB",
+                "YB"
+              ],
+              "at": "only"
+            },
+            {
+              "do": "flip",
+              "target": [
+                "paperL",
+                "cA",
+                "dA",
+                "lA",
+                "segAM",
+                "XA",
+                "YA"
+              ],
+              "over": [
+                "X",
+                "Y"
+              ],
+              "at": "must",
+              "dur": 2.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cA",
+                "cB"
+              ],
+              "at": "coincide"
+            },
+            {
+              "do": "write",
+              "tex": "XB = YB = 5",
+              "fresh": true,
+              "at": "only"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Unfold. Half of *A* *B* landed on the other half, so *A* *M* equals *M* *B*: the crease passes through the midpoint.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "flip",
+              "target": [
+                "paperL",
+                "cA",
+                "dA",
+                "lA",
+                "segAM",
+                "XA",
+                "YA"
+              ],
+              "over": [
+                "X",
+                "Y"
+              ],
+              "at": "Unfold",
+              "dur": 2.6
+            },
+            {
+              "do": "hide",
+              "target": [
+                "XA",
+                "YA",
+                "XB",
+                "YB"
+              ],
+              "at": "Half"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "segAM",
+                "segMB"
+              ],
+              "at": "Half"
+            },
+            {
+              "do": "write",
+              "tex": "AM = MB",
+              "fresh": true,
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two angles at *M*, beside the crease, also landed on each other, so they are equal. Call each one *x*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The fold lays the two angles at $M$ on each other, so they are equal."
+            },
+            {
+              "do": "show",
+              "target": [
+                "angL",
+                "angR"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "xL",
+                "xR"
+              ],
+              "at": "Call"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Together they make a straight angle: a flat line, one hundred eighty degrees. Two equal angles totaling one hundred eighty are each ninety.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x + x = 180^\\circ",
+              "at": "Together"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "angL",
+                "angR"
+              ],
+              "at": "straight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "xL",
+                "xR"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "answer",
+              "tex": "x = 90^\\circ",
+              "at": "each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the crease halves *A* *B* and meets it squarely. Folding builds the same line.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "crease",
+                "vT",
+                "vU"
+              ]
+            },
+            {
+              "do": "text",
+              "text": "Compass distances or a fold: the same line.",
+              "at": "Folding"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.4,
+          -5.8,
+          8.4,
+          5.8
+        ],
+        "points": {
+          "A": [
+            -3,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "M": [
+            0,
+            0
+          ],
+          "X": [
+            0,
+            4
+          ],
+          "Y": [
+            0,
+            -4
+          ],
+          "G1": [
+            -1,
+            0
+          ],
+          "G2": [
+            1,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "c5A",
+            "circle": "A",
+            "r": 5,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "c5B",
+            "circle": "B",
+            "r": 5,
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "c3A",
+            "circle": "A",
+            "r": 3,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "c3B",
+            "circle": "B",
+            "r": 3,
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "c2A",
+            "circle": "A",
+            "r": 2,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "c2B",
+            "circle": "B",
+            "r": 2,
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "segAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "G1",
+              "G2"
+            ],
+            "ink": "accent",
+            "w": 9
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dX",
+            "dot": "X",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "dY",
+            "dot": "Y",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "dM",
+            "dot": "M",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "w",
+            "far": 0.6,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "e",
+            "far": 0.6,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lgap",
+            "label": "\\text{gap}",
+            "at": "gap",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "How small can the radius be? At five units, the circles cross twice.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The circles must reach"
+            },
+            {
+              "do": "problem",
+              "text": "How small can both radii be, and still cross?"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "c5A",
+                "c5B"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "dX",
+                "dY"
+              ],
+              "at": "twice"
+            },
+            {
+              "do": "text",
+              "text": "Radius $5$: $5+5=10$. Two crossings."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At three, each circle reaches just halfway along *A* *B*. They only touch, at the midpoint.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "c5A",
+                "c5B",
+                "dX",
+                "dY"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": [
+                "c3A",
+                "c3B"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "dM",
+              "at": "touch"
+            },
+            {
+              "do": "text",
+              "text": "Radius $3$: $3+3=6$. They touch."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At two, two plus two is four, shorter than six. A gap opens, and there are no crossings.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "c3A",
+                "c3B",
+                "dM"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "c2A",
+                "c2B"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "text",
+              "text": "Radius $2$: $2+2=4 < 6$. A gap.",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gap",
+                "lgap"
+              ],
+              "at": "gap"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the two radii added together must be longer than *A* *B*: each radius must be more than half of *A* *B*, more than three units. At five, the circles cross again.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "gap",
+                "lgap"
+              ],
+              "at": "radii"
+            },
+            {
+              "do": "highlight",
+              "target": "segAB",
+              "at": "longer"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "c2A",
+                "c2B",
+                "gap",
+                "lgap"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "c5A",
+                "c5B"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dX",
+                "dY"
+              ],
+              "at": "cross"
+            },
+            {
+              "do": "answer",
+              "tex": "r > \\tfrac{AB}{2} = 3",
+              "at": "half"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.5,
+          -4.6,
+          14.2,
+          8.2
+        ],
+        "points": {
+          "A": [
+            -5,
+            2.5
+          ],
+          "B": [
+            -1.143,
+            7.096
+          ],
+          "OA": [
+            -5,
+            2.5
+          ],
+          "OB": [
+            -1.143,
+            7.096
+          ],
+          "P": [
+            0,
+            -2
+          ],
+          "Q": [
+            6,
+            -2
+          ],
+          "R": [
+            12,
+            -2
+          ],
+          "E": [
+            13.6,
+            -2
+          ],
+          "pa1": {
+            "on": "cP",
+            "deg": 50
+          },
+          "pa2": {
+            "on": "cP",
+            "deg": 30
+          },
+          "pa3": {
+            "on": "cP",
+            "deg": 10
+          },
+          "pa4": {
+            "on": "cP",
+            "deg": 0
+          },
+          "pa5": {
+            "on": "cP",
+            "deg": -15
+          },
+          "qa1": {
+            "on": "cQ",
+            "deg": 50
+          },
+          "qa2": {
+            "on": "cQ",
+            "deg": 30
+          },
+          "qa3": {
+            "on": "cQ",
+            "deg": 10
+          },
+          "qa4": {
+            "on": "cQ",
+            "deg": 0
+          },
+          "qa5": {
+            "on": "cQ",
+            "deg": -15
+          }
+        },
+        "parts": [
+          {
+            "id": "cP",
+            "circle": "P",
+            "r": 6,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "cQ",
+            "circle": "Q",
+            "r": 6,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "segAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "ticks": 1,
+            "start": true
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "P",
+              "E"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "op",
+            "seg": [
+              "OA",
+              "OB"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "dOA",
+            "dot": "OA",
+            "ink": "gold",
+            "r": 10
+          },
+          {
+            "id": "dOB",
+            "dot": "OB",
+            "ink": "gold",
+            "r": 10
+          },
+          {
+            "id": "arcP",
+            "curve": [
+              "pa1",
+              "pa2",
+              "pa3",
+              "pa4",
+              "pa5"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "arcQ",
+            "curve": [
+              "qa1",
+              "qa2",
+              "qa3",
+              "qa4",
+              "qa5"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "segPQ",
+            "seg": [
+              "P",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 9,
+            "ticks": 1
+          },
+          {
+            "id": "segQR",
+            "seg": [
+              "Q",
+              "R"
+            ],
+            "ink": "gold",
+            "w": 9,
+            "ticks": 1
+          },
+          {
+            "id": "dimPR",
+            "dim": [
+              "P",
+              "R"
+            ],
+            "side": "s",
+            "tex": "12",
+            "far": 1.6
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "r": 10
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "dR",
+            "dot": "R",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lP",
+            "label": "P",
+            "at": "P",
+            "dir": "nw",
+            "size": "l"
+          },
+          {
+            "id": "lQ",
+            "label": "Q",
+            "at": "Q",
+            "dir": "ne",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lR",
+            "label": "R",
+            "at": "R",
+            "dir": "ne",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "l6",
+            "label": "6",
+            "at": "segAB",
+            "dir": "nw",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To copy a segment, build another of exactly the same length. Here is *A* *B*, six units long, and a ray from *P*. A ray starts at a point and runs on forever one way, so it has one dot and one arrow.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Copy a length"
+            },
+            {
+              "do": "problem",
+              "text": "Copy $\\overline{AB}$ onto the ray from $P$."
+            },
+            {
+              "do": "highlight",
+              "target": "segAB",
+              "at": "Here"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l6"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "ray"
+            },
+            {
+              "do": "draw",
+              "target": "ray",
+              "at": "ray"
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "dot"
+            },
+            {
+              "do": "highlight",
+              "target": "ray",
+              "at": "arrow"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Set the compass to *A* *B*. Keep that opening, put the point on *P*, and swing an arc across the ray.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "op",
+                "dOA",
+                "dOB"
+              ]
+            },
+            {
+              "do": "slide",
+              "target": [
+                "op",
+                "dOA",
+                "dOB"
+              ],
+              "by": [
+                5,
+                -4.5
+              ],
+              "at": "put"
+            },
+            {
+              "do": "turn",
+              "target": [
+                "op",
+                "dOA",
+                "dOB"
+              ],
+              "about": "P",
+              "deg": -50,
+              "at": "swing",
+              "dur": 2
+            },
+            {
+              "do": "draw",
+              "target": "arcP",
+              "at": "swing",
+              "dur": 2
+            },
+            {
+              "do": "text",
+              "text": "Compass opening: $AB = 6$."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It crosses at *Q*. Every point of the arc is that opening from *P*, so *P* *Q* equals *A* *B*.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dQ",
+                "lQ"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "segPQ",
+              "at": "equals"
+            },
+            {
+              "do": "write",
+              "tex": "PQ = AB = 6",
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep the same opening again: point on *Q*, swing, and it crosses at *R*. Six plus six: *P* *R* is twelve.",
+          "pause": 1.79,
+          "do": [
+            {
+              "do": "slide",
+              "target": [
+                "op",
+                "dOA",
+                "dOB"
+              ],
+              "by": [
+                6,
+                0
+              ],
+              "at": "Keep"
+            },
+            {
+              "do": "turn",
+              "target": [
+                "op",
+                "dOA",
+                "dOB"
+              ],
+              "about": "Q",
+              "deg": 50,
+              "at": "point",
+              "dur": 0.8
+            },
+            {
+              "do": "turn",
+              "target": [
+                "op",
+                "dOA",
+                "dOB"
+              ],
+              "about": "Q",
+              "deg": -50,
+              "at": "swing",
+              "dur": 2
+            },
+            {
+              "do": "draw",
+              "target": "arcQ",
+              "at": "swing",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "dR",
+                "lR"
+              ],
+              "at": "crosses"
+            },
+            {
+              "do": "draw",
+              "target": "segQR",
+              "at": "Six"
+            },
+            {
+              "do": "write",
+              "tex": "PR = 6 + 6 = 12",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "dimPR",
+              "at": "twelve"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.4,
+          -3.4,
+          6.6,
+          10.4
+        ],
+        "points": {
+          "O": [
+            0,
+            5.2
+          ],
+          "S": [
+            4.6,
+            5.2
+          ],
+          "W": [
+            -1.723,
+            9.465
+          ],
+          "U": [
+            2.6,
+            5.2
+          ],
+          "V": [
+            -0.974,
+            7.611
+          ],
+          "P": [
+            0,
+            -0.6
+          ],
+          "Rq": [
+            4.6,
+            -0.6
+          ],
+          "Q": [
+            2.6,
+            -0.6
+          ],
+          "Wp": [
+            -1.723,
+            3.665
+          ],
+          "R": {
+            "on": "cP",
+            "deg": 112
+          },
+          "Rm": [
+            -0.974,
+            -3.011
+          ],
+          "qm1": {
+            "on": "cQ",
+            "deg": -141
+          },
+          "qm2": {
+            "on": "cQ",
+            "deg": -143.5
+          },
+          "qm3": {
+            "on": "cQ",
+            "deg": -146
+          },
+          "qm4": {
+            "on": "cQ",
+            "deg": -148.5
+          },
+          "qm5": {
+            "on": "cQ",
+            "deg": -151
+          },
+          "labO": [
+            1.845,
+            7.935
+          ],
+          "labP": [
+            1.845,
+            2.136
+          ],
+          "oa1": {
+            "on": "cO",
+            "deg": -8
+          },
+          "oa2": {
+            "on": "cO",
+            "deg": 25
+          },
+          "oa3": {
+            "on": "cO",
+            "deg": 56
+          },
+          "oa4": {
+            "on": "cO",
+            "deg": 87
+          },
+          "oa5": {
+            "on": "cO",
+            "deg": 120
+          },
+          "pa1": {
+            "on": "cP",
+            "deg": -8
+          },
+          "pa2": {
+            "on": "cP",
+            "deg": 22
+          },
+          "pa3": {
+            "on": "cP",
+            "deg": 52
+          },
+          "pa4": {
+            "on": "cP",
+            "deg": 82
+          },
+          "pa5": {
+            "on": "cP",
+            "deg": 112
+          },
+          "pa6": {
+            "on": "cP",
+            "deg": 142
+          },
+          "qa1": {
+            "on": "cQ",
+            "deg": 128
+          },
+          "qa2": {
+            "on": "cQ",
+            "deg": 137
+          },
+          "qa3": {
+            "on": "cQ",
+            "deg": 146
+          },
+          "qa4": {
+            "on": "cQ",
+            "deg": 155
+          },
+          "qa5": {
+            "on": "cQ",
+            "deg": 164
+          }
+        },
+        "parts": [
+          {
+            "id": "cO",
+            "circle": "O",
+            "r": 2.6
+          },
+          {
+            "id": "cP",
+            "circle": "P",
+            "r": 2.6
+          },
+          {
+            "id": "cQ",
+            "circle": "Q",
+            "r": 4.311
+          },
+          {
+            "id": "angO",
+            "angle": [
+              "S",
+              "O",
+              "W"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "angP",
+            "angle": [
+              "Q",
+              "P",
+              "R"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "wedge",
+            "angle": [
+              "Q",
+              "P",
+              "R"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "armS",
+            "vector": [
+              "O",
+              "S"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "armW",
+            "vector": [
+              "O",
+              "W"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "P",
+              "Rq"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "wob",
+            "vector": [
+              "P",
+              "R"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "rayR",
+            "vector": [
+              "P",
+              "Wp"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "arcO",
+            "curve": [
+              "oa1",
+              "oa2",
+              "oa3",
+              "oa4",
+              "oa5"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "arcP",
+            "curve": [
+              "pa1",
+              "pa2",
+              "pa3",
+              "pa4",
+              "pa5",
+              "pa6"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "arcR",
+            "curve": [
+              "qa1",
+              "qa2",
+              "qa3",
+              "qa4",
+              "qa5"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "arcRm",
+            "curve": [
+              "qm1",
+              "qm2",
+              "qm3",
+              "qm4",
+              "qm5"
+            ],
+            "ink": "muted",
+            "w": 5
+          },
+          {
+            "id": "dRm",
+            "dot": "Rm",
+            "ink": "muted",
+            "r": 10
+          },
+          {
+            "id": "chord",
+            "seg": [
+              "U",
+              "V"
+            ],
+            "ink": "gold",
+            "w": 7,
+            "ticks": 2
+          },
+          {
+            "id": "chordQR",
+            "seg": [
+              "Q",
+              "R"
+            ],
+            "ink": "gold",
+            "w": 7,
+            "ticks": 2
+          },
+          {
+            "id": "sOU",
+            "seg": [
+              "O",
+              "U"
+            ],
+            "ink": "gold",
+            "w": 7,
+            "ticks": 1
+          },
+          {
+            "id": "sOV",
+            "seg": [
+              "O",
+              "V"
+            ],
+            "ink": "gold",
+            "w": 7,
+            "ticks": 1
+          },
+          {
+            "id": "sPQ",
+            "seg": [
+              "P",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 7,
+            "ticks": 1
+          },
+          {
+            "id": "sPR",
+            "seg": [
+              "P",
+              "R"
+            ],
+            "ink": "gold",
+            "w": 7,
+            "ticks": 1
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dU",
+            "dot": "U",
+            "ink": "warm",
+            "r": 10
+          },
+          {
+            "id": "dV",
+            "dot": "V",
+            "ink": "warm",
+            "r": 10
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "ink": "warm",
+            "r": 10
+          },
+          {
+            "id": "dR",
+            "dot": "R",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "lO",
+            "label": "O",
+            "at": "O",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lP",
+            "label": "P",
+            "at": "P",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lU",
+            "label": "U",
+            "at": "U",
+            "dir": "se",
+            "size": "l"
+          },
+          {
+            "id": "lV",
+            "label": "V",
+            "at": "V",
+            "dir": "w",
+            "size": "l"
+          },
+          {
+            "id": "lQ",
+            "label": "Q",
+            "at": "Q",
+            "dir": "se",
+            "size": "l"
+          },
+          {
+            "id": "lR",
+            "label": "R",
+            "at": "R",
+            "dir": "w",
+            "far": 1.5,
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "l112",
+            "label": "112^\\circ",
+            "at": "labO",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "l112P",
+            "label": "112^\\circ",
+            "at": "labP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To copy an angle, build one the same size at a new corner, or vertex. Here is one hundred twelve degrees at *O*; we build it at *P*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Copy an angle"
+            },
+            {
+              "do": "problem",
+              "text": "Copy the $112^\\circ$ angle at $O$ to the ray from $P$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "angO",
+                "l112"
+              ],
+              "at": "Here"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "ray"
+              ],
+              "at": "build",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "With any opening, swing an arc from *O*; it cuts the arms at *U* and *V*. Keep that opening, and swing from *P*; it meets the ray at *Q*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "arcO",
+              "at": "swing",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "dU",
+                "dV",
+                "lU",
+                "lV"
+              ],
+              "at": "cuts"
+            },
+            {
+              "do": "draw",
+              "target": "arcP",
+              "at": "Keep",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "dQ",
+                "lQ"
+              ],
+              "at": "meets"
+            },
+            {
+              "do": "text",
+              "text": "One opening: $OU = OV = PQ$."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Equal radii alone cannot place the other side of the angle: slide a point along this arc, and the angle swings freely.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "wob",
+                "wedge"
+              ]
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "deg": 142,
+              "at": "slide",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "deg": 82,
+              "at": "swings",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A second distance pins it: the distance from *U* to *V*. A straight segment joining two points of an arc is called a chord.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "wob",
+                "wedge"
+              ],
+              "at": "second"
+            },
+            {
+              "do": "draw",
+              "target": "chord",
+              "at": "distance",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "chord",
+              "at": "chord"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Set the compass to *U* *V*, put the point on *Q*, and swing. Above the ray, the arcs cross at *R*. They would cross again below the ray, building the angle flipped over; take the crossing on the same side as at *O*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "arcR",
+              "at": "swing",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "deg": 112,
+              "at": "Above",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "dR",
+                "lR",
+                "chordQR"
+              ],
+              "at": "cross"
+            },
+            {
+              "do": "draw",
+              "target": "arcRm",
+              "at": "below"
+            },
+            {
+              "do": "show",
+              "target": "dRm",
+              "at": "flipped"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "arcRm",
+                "dRm"
+              ],
+              "at": "take"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dR",
+                "lR"
+              ],
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw ray *P* *R*, and compare triangles *O* *U* *V* and *P* *Q* *R*. *O* *U* equals *P* *Q*, *O* *V* equals *P* *R*, and *U* *V* equals *Q* *R*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "rayR",
+              "at": "Draw"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dO",
+                "dU",
+                "dV"
+              ],
+              "at": "O"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "dQ",
+                "dR"
+              ],
+              "at": "P",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "sOU",
+                "sPQ"
+              ],
+              "at": "equals"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sOV",
+                "sPR"
+              ],
+              "at": "equals",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "chord",
+                "chordQR"
+              ],
+              "at": "equals",
+              "nth": 3
+            },
+            {
+              "do": "write",
+              "tex": "OU = PQ,\\ OV = PR,\\ UV = QR",
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three pairs of equal sides, so the triangles match, and matching triangles have matching angles. The angle at *P* is also one hundred twelve degrees.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sOU",
+                "sPQ",
+                "sOV",
+                "sPR",
+                "chord",
+                "chordQR"
+              ],
+              "at": "match"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "angO",
+                "l112"
+              ],
+              "at": "angles"
+            },
+            {
+              "do": "show",
+              "target": [
+                "angP",
+                "l112P"
+              ],
+              "at": "P"
+            },
+            {
+              "do": "answer",
+              "tex": "\\angle P = \\angle O = 112^\\circ",
+              "at": "twelve"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.8,
+          -1.8,
+          7.6,
+          6.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "S": [
+            6,
+            0
+          ],
+          "W": [
+            -2.248,
+            5.563
+          ],
+          "U": [
+            3.5,
+            0
+          ],
+          "V": [
+            -1.311,
+            3.245
+          ],
+          "D": [
+            2.466,
+            3.657
+          ],
+          "E": [
+            3.914,
+            5.804
+          ],
+          "w1": [
+            1.325,
+            0.704
+          ],
+          "w2": [
+            0.157,
+            1.492
+          ],
+          "u1": {
+            "on": "cU",
+            "deg": 78
+          },
+          "u2": {
+            "on": "cU",
+            "deg": 92
+          },
+          "u3": {
+            "on": "cU",
+            "deg": 106
+          },
+          "u4": {
+            "on": "cU",
+            "deg": 120
+          },
+          "u5": {
+            "on": "cU",
+            "deg": 134
+          },
+          "v1": {
+            "on": "cV",
+            "deg": -22
+          },
+          "v2": {
+            "on": "cV",
+            "deg": -8
+          },
+          "v3": {
+            "on": "cV",
+            "deg": 6
+          },
+          "v4": {
+            "on": "cV",
+            "deg": 20
+          },
+          "v5": {
+            "on": "cV",
+            "deg": 34
+          }
+        },
+        "parts": [
+          {
+            "id": "cU",
+            "circle": "U",
+            "r": 3.8
+          },
+          {
+            "id": "cV",
+            "circle": "V",
+            "r": 3.8
+          },
+          {
+            "id": "angUD",
+            "angle": [
+              "U",
+              "O",
+              "D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "angDV",
+            "angle": [
+              "D",
+              "O",
+              "V"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "armS",
+            "vector": [
+              "O",
+              "S"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "armW",
+            "vector": [
+              "O",
+              "W"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rayOD",
+            "vector": [
+              "O",
+              "E"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "uArc",
+            "curve": [
+              "u1",
+              "u2",
+              "u3",
+              "u4",
+              "u5"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "vArc",
+            "curve": [
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "sOU",
+            "seg": [
+              "O",
+              "U"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "sOV",
+            "seg": [
+              "O",
+              "V"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "sUD",
+            "seg": [
+              "U",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 2
+          },
+          {
+            "id": "sVD",
+            "seg": [
+              "V",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 2
+          },
+          {
+            "id": "sOD",
+            "seg": [
+              "O",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 3
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dU",
+            "dot": "U",
+            "ink": "blue",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dV",
+            "dot": "V",
+            "ink": "warm",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "lO",
+            "label": "O",
+            "at": "O",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lU",
+            "label": "U",
+            "at": "U",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lV",
+            "label": "V",
+            "at": "V",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "nw",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "x1",
+            "label": "56^\\circ",
+            "at": "w1",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "x2",
+            "label": "56^\\circ",
+            "at": "w2",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To bisect that angle, use *U* and *V*, equally far from *O*. With one new opening, wide enough for the arcs to cross, swing an arc from each; they cross at *D* inside the angle. Draw ray *O* *D*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Bisect an angle"
+            },
+            {
+              "do": "problem",
+              "text": "Bisect the $112^\\circ$ angle at $O$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dU",
+                "dV"
+              ],
+              "at": "use"
+            },
+            {
+              "do": "highlight",
+              "target": "dO",
+              "at": "far"
+            },
+            {
+              "do": "draw",
+              "target": "uArc",
+              "at": "swing",
+              "dur": 1.4
+            },
+            {
+              "do": "draw",
+              "target": "vArc",
+              "at": "each",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "dD",
+                "lD"
+              ],
+              "at": "inside"
+            },
+            {
+              "do": "draw",
+              "target": "rayOD",
+              "at": "Draw"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Compare triangles *O* *U* *D* and *O* *V* *D*. *O* *U* equals *O* *V*; *U* *D* equals *V* *D*; and *O* *D* is shared. Three pairs of equal sides, so the triangles match, and matching triangles have matching angles: the angle splits into fifty-six and fifty-six.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "sOU",
+                "sOV"
+              ],
+              "at": "equals"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sUD",
+                "sVD"
+              ],
+              "at": "equals",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "sOD",
+              "at": "shared"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sOU",
+                "sOV",
+                "sUD",
+                "sVD",
+                "sOD"
+              ],
+              "at": "match"
+            },
+            {
+              "do": "write",
+              "tex": "OU = OV,\\ UD = VD,\\ OD = OD",
+              "at": "equals"
+            },
+            {
+              "do": "show",
+              "target": [
+                "angUD",
+                "angDV",
+                "x1",
+                "x2"
+              ],
+              "at": "splits"
+            },
+            {
+              "do": "answer",
+              "tex": "56^\\circ + 56^\\circ = 112^\\circ",
+              "at": "fifty-six"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.6,
+          -6,
+          10.6,
+          6
+        ],
+        "points": {
+          "P1": [
+            0,
+            0
+          ],
+          "X": [
+            -3,
+            0
+          ],
+          "Y": [
+            3,
+            0
+          ],
+          "Z1": [
+            0,
+            4
+          ],
+          "L1": [
+            -8.2,
+            0
+          ],
+          "L2": [
+            10.2,
+            0
+          ],
+          "lm": [
+            -6,
+            -0.3
+          ],
+          "P2": [
+            1,
+            3
+          ],
+          "Y2": [
+            5,
+            0
+          ],
+          "Z2": [
+            1,
+            -3
+          ],
+          "F": [
+            1,
+            0
+          ],
+          "e1": {
+            "on": "cP2",
+            "deg": 210
+          },
+          "e2": {
+            "on": "cP2",
+            "deg": 235
+          },
+          "e3": {
+            "on": "cP2",
+            "deg": 270
+          },
+          "e4": {
+            "on": "cP2",
+            "deg": 305
+          },
+          "e5": {
+            "on": "cP2",
+            "deg": 330
+          }
+        },
+        "parts": [
+          {
+            "id": "cP1",
+            "circle": "P1",
+            "r": 3,
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "cX",
+            "circle": "X",
+            "r": 5,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "cY",
+            "circle": "Y",
+            "r": 5,
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "cY2",
+            "circle": "Y2",
+            "r": 5,
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "cP2",
+            "circle": "P2",
+            "r": 5
+          },
+          {
+            "id": "arcP2",
+            "curve": [
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e5"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "lineL",
+            "vector": [
+              "P1",
+              "L1"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "P1",
+              "L2"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "segPZ",
+            "seg": [
+              "P1",
+              "Z1"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "segPZ2",
+            "seg": [
+              "P2",
+              "Z2"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "sq1",
+            "angle": [
+              "Y",
+              "P1",
+              "Z1"
+            ],
+            "right": true,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "sq2",
+            "angle": [
+              "Y2",
+              "F",
+              "P2"
+            ],
+            "right": true,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "dP1",
+            "dot": "P1",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dX",
+            "dot": "X",
+            "ink": "blue",
+            "r": 10
+          },
+          {
+            "id": "dY",
+            "dot": "Y",
+            "ink": "warm",
+            "r": 10
+          },
+          {
+            "id": "dY2",
+            "dot": "Y2",
+            "ink": "warm",
+            "r": 10
+          },
+          {
+            "id": "dZ1",
+            "dot": "Z1",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "dP2",
+            "dot": "P2",
+            "r": 10
+          },
+          {
+            "id": "dZ2",
+            "dot": "Z2",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "lP1",
+            "label": "P",
+            "at": "P1",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lX",
+            "label": "X",
+            "at": "X",
+            "dir": "sw",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lY",
+            "label": "Y",
+            "at": "Y",
+            "dir": "se",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lY2",
+            "label": "Y",
+            "at": "Y2",
+            "dir": "se",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lZ1",
+            "label": "Z",
+            "at": "Z1",
+            "dir": "n",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lP2",
+            "label": "P",
+            "at": "P2",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "lZ2",
+            "label": "Z",
+            "at": "Z2",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lell",
+            "label": "\\ell",
+            "at": "lm",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To make a perpendicular at a point *P* on a line: swing a circle from *P* to mark *X* and *Y*. Then open wider, more than half of *X* *Y*, so the circles can cross, and swing equal circles from *X* and *Y*; they cross at *Z*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Perpendicular through a point"
+            },
+            {
+              "do": "problem",
+              "text": "Construct a line through $P$ perpendicular to line $\\ell$."
+            },
+            {
+              "do": "draw",
+              "target": "cP1",
+              "at": "swing"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dX",
+                "dY",
+                "lX",
+                "lY"
+              ],
+              "at": "mark"
+            },
+            {
+              "do": "hide",
+              "target": "cP1",
+              "at": "Then"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "cX",
+                "cY"
+              ],
+              "at": "wider"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dZ1",
+                "lZ1"
+              ],
+              "at": "cross"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*P* *Z* is the perpendicular. It is the same picture as before: *P* is one radius from *X* and from *Y*, so *P* is their midpoint, and *P* and *Z* are both equally far from *X* and *Y*.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "segPZ"
+            },
+            {
+              "do": "show",
+              "target": "sq1",
+              "at": "perpendicular"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dX",
+                "dY"
+              ],
+              "at": "radius"
+            },
+            {
+              "do": "highlight",
+              "target": "dP1",
+              "at": "midpoint"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dZ1",
+                "dP1"
+              ],
+              "at": "both"
+            },
+            {
+              "do": "text",
+              "text": "$P$ and $Z$ are equally far from $X$ and $Y$."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "With *P* off the line, a circle from *P* cuts the line at *X* and *Y*. Circles from *X* and *Y*, through *P*, meet again at *Z*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "cX",
+                "cY",
+                "dZ1",
+                "lZ1",
+                "segPZ",
+                "sq1",
+                "dP1",
+                "lP1",
+                "dY",
+                "lY"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "dP2",
+                "lP2"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "arcP2",
+              "at": "cuts"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dY2",
+                "lY2"
+              ],
+              "at": "cuts"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "cX",
+                "cY2"
+              ],
+              "at": "Circles"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dZ2",
+                "lZ2"
+              ],
+              "at": "again"
+            },
+            {
+              "do": "problem",
+              "text": "Now $P$ is off the line. Construct the perpendicular through $P$."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Once more, *P* and *Z* are equally far from *X* and *Y*, so *P* *Z* is their perpendicular bisector.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "segPZ2"
+            },
+            {
+              "do": "show",
+              "target": "sq2",
+              "at": "perpendicular"
+            },
+            {
+              "do": "text",
+              "text": "$PZ$ is the perpendicular bisector of $\\overline{XY}$, so $PZ \\perp \\ell$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.4,
+          -5.6,
+          10.8,
+          9.6
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            5,
+            0
+          ],
+          "P": [
+            3,
+            4
+          ],
+          "Q": [
+            8,
+            4
+          ],
+          "l1": [
+            -5.8,
+            0
+          ],
+          "l2": [
+            10.6,
+            0
+          ],
+          "m1": [
+            -2.8,
+            4
+          ],
+          "m2": [
+            10.6,
+            4
+          ],
+          "ln": [
+            -4.6,
+            -0.3
+          ],
+          "mn": [
+            9.6,
+            4.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "rhombus",
+            "poly": [
+              "A",
+              "B",
+              "Q",
+              "P"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "sheer": true
+          },
+          {
+            "id": "cA",
+            "circle": "A",
+            "r": 5,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "cP",
+            "circle": "P",
+            "r": 5,
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "cB",
+            "circle": "B",
+            "r": 5,
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "lineL",
+            "vector": [
+              "A",
+              "l1"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "B",
+              "l2"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "segAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "PA",
+            "seg": [
+              "P",
+              "A"
+            ],
+            "ink": "gold",
+            "w": 7,
+            "ticks": 1
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 7,
+            "ticks": 1
+          },
+          {
+            "id": "BQ",
+            "seg": [
+              "B",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 7,
+            "ticks": 1
+          },
+          {
+            "id": "QP",
+            "seg": [
+              "Q",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "ticks": 1
+          },
+          {
+            "id": "diag",
+            "seg": [
+              "P",
+              "B"
+            ],
+            "ink": "muted",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "angB",
+            "angle": [
+              "A",
+              "B",
+              "P"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "angPb",
+            "angle": [
+              "Q",
+              "P",
+              "B"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "mL",
+            "vector": [
+              "P",
+              "m1"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "mR",
+            "vector": [
+              "Q",
+              "m2"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 10
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "warm",
+            "r": 10
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "l"
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lP",
+            "label": "P",
+            "at": "P",
+            "dir": "nw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lQ",
+            "label": "Q",
+            "at": "Q",
+            "dir": "ne",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lell",
+            "label": "\\ell",
+            "at": "ln",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To draw a parallel through *P*, pick *A* on the line. The opening stays *P* *A* for every step.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Parallel through a point"
+            },
+            {
+              "do": "problem",
+              "text": "Construct a line through $P$ parallel to line $\\ell$."
+            },
+            {
+              "do": "show",
+              "target": [
+                "dA",
+                "lA"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "PA",
+              "at": "opening"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swing from *A* to mark *B* on the line. Then, with the same opening, swing from *P* and from *B*. They cross at *A* and at a second point, *Q*. We can center at *B* only because *B* now exists.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": "cA",
+              "at": "Swing"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dB",
+                "lB"
+              ],
+              "at": "mark"
+            },
+            {
+              "do": "hide",
+              "target": "cA",
+              "at": "Then"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "cP",
+                "cB"
+              ],
+              "at": "swing"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dQ",
+                "lQ"
+              ],
+              "at": "second"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Join *P* to *Q*. *P* *A*, *A* *B*, *B* *Q* and *Q* *P* are all one opening. A shape with four equal sides is a rhombus.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "cP",
+                "cB"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "QP",
+              "at": "Join"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "AB",
+                "BQ"
+              ],
+              "at": "all"
+            },
+            {
+              "do": "text",
+              "text": "$PA = AB = BQ = QP$",
+              "at": "all"
+            },
+            {
+              "do": "show",
+              "target": "rhombus",
+              "at": "rhombus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why is *P* *Q* parallel to the line? Draw the diagonal *P* *B*. Triangles *P* *A* *B* and *B* *Q* *P* have three pairs of equal sides, so they match.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "diag",
+              "at": "diagonal"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "PA",
+                "BQ"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "AB",
+                "QP"
+              ],
+              "at": "pairs"
+            },
+            {
+              "do": "highlight",
+              "target": "diag",
+              "at": "equal"
+            },
+            {
+              "do": "write",
+              "tex": "\\triangle PAB \\cong \\triangle BQP",
+              "fresh": true,
+              "at": "match"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the angle at *B* and the angle at *P* are equal. They sit on opposite sides of the diagonal, one on each line, and when such angles are equal the lines never meet.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": "angB",
+              "at": "B"
+            },
+            {
+              "do": "show",
+              "target": "angPb",
+              "at": "P"
+            },
+            {
+              "do": "highlight",
+              "target": "diag",
+              "at": "diagonal"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "QP",
+                "AB"
+              ],
+              "at": "line"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "mL",
+                "mR"
+              ],
+              "at": "never"
+            },
+            {
+              "do": "answer",
+              "tex": "PQ \\parallel AB",
+              "at": "meet"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -9,
+          -6.4,
+          9,
+          6.4
+        ],
+        "points": {
+          "A": [
+            -3,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "M": [
+            0,
+            0
+          ],
+          "X": [
+            0,
+            4
+          ],
+          "Y": [
+            0,
+            -4
+          ],
+          "T": [
+            0,
+            5.9
+          ],
+          "U": [
+            0,
+            -5.9
+          ],
+          "p1u": [
+            0,
+            1.803
+          ],
+          "p1d": [
+            0,
+            -1.803
+          ],
+          "p3u": [
+            0,
+            4.61
+          ],
+          "p3d": [
+            0,
+            -4.61
+          ],
+          "p1": [
+            -8.2,
+            -5.9
+          ],
+          "p2": [
+            0,
+            -5.9
+          ],
+          "p3": [
+            0,
+            5.9
+          ],
+          "p4": [
+            -8.2,
+            5.9
+          ],
+          "q1": [
+            0,
+            -5.9
+          ],
+          "q2": [
+            8.2,
+            -5.9
+          ],
+          "q3": [
+            8.2,
+            5.9
+          ],
+          "q4": [
+            0,
+            5.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "paperR",
+            "poly": [
+              "q1",
+              "q2",
+              "q3",
+              "q4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "paperL",
+            "poly": [
+              "p1",
+              "p2",
+              "p3",
+              "p4"
+            ],
+            "fill": "paper",
+            "back": "gold-fill",
+            "ink": "muted",
+            "w": 3,
+            "sheer": true
+          },
+          {
+            "id": "c0A",
+            "circle": "A",
+            "r": 5,
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "c0B",
+            "circle": "B",
+            "r": 5,
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "c1A",
+            "circle": "A",
+            "r": 3.5,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "c1B",
+            "circle": "B",
+            "r": 3.5,
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "c3A",
+            "circle": "A",
+            "r": 5.5,
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "c3B",
+            "circle": "B",
+            "r": 5.5,
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "segAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "segAM",
+            "seg": [
+              "A",
+              "M"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "trail",
+            "seg": [
+              "p3d",
+              "p3u"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "vT",
+            "vector": [
+              "p3u",
+              "T"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "vU",
+            "vector": [
+              "p3d",
+              "U"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dX",
+            "dot": "X",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dY",
+            "dot": "Y",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "d1u",
+            "dot": "p1u",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d1d",
+            "dot": "p1d",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d3u",
+            "dot": "p3u",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d3d",
+            "dot": "p3d",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "nw",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Look back. Circles of one opening cross at points equally far from *A* and *B*, and the straightedge joins them.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Why constructions work"
+            },
+            {
+              "do": "problem",
+              "text": "Why must a construction work?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dX",
+                "dY"
+              ],
+              "at": "equally"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "trail",
+                "vT",
+                "vU"
+              ],
+              "at": "joins"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every step of a construction makes distances equal. Points equally far from two points lie on their perpendicular bisector: that gave the exact middle and the square corners. Three pairs of equal sides make triangles match: that copied, halved and carried the angles. No step reads a measurement, so each construction must work.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "c0A",
+                "c0B"
+              ],
+              "at": "Every"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dX",
+                "dY",
+                "dA",
+                "dB"
+              ],
+              "at": "equally"
+            },
+            {
+              "do": "text",
+              "text": "Equally far from two points $\\Rightarrow$ on their perpendicular bisector.",
+              "at": "equally"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "trail",
+                "vT",
+                "vU"
+              ],
+              "at": "perpendicular"
+            },
+            {
+              "do": "draw",
+              "target": "segAM",
+              "at": "middle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "segAB",
+                "dX"
+              ],
+              "at": "Three"
+            },
+            {
+              "do": "text",
+              "text": "Three equal sides $\\Rightarrow$ matching triangles, equal angles.",
+              "at": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "angles"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "trail",
+                "vT",
+                "vU"
+              ],
+              "at": "measurement"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

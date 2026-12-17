@@ -1,31 +1,60 @@
-import { skipToken, useQuery } from "@tanstack/react-query";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { InAppFrame } from "../ui/app-frame";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useRouter } from "@tanstack/react-router";
 import {
   Component,
+  Fragment,
   lazy,
   Suspense,
   useEffect,
   useRef,
+  useState,
   type CSSProperties,
   type ReactNode,
+  type RefObject,
 } from "react";
 import type { SignedInMe } from "../../account/contracts";
 import { nativeRuntime } from "../native-runtime";
-import { meOptions, sessionOptions } from "../lib/query";
-import { useLearnerStore } from "../learner-store";
-import { practicingAsAdult } from "../lib/adult-learner";
+import { meOptions } from "../lib/query";
+import { forSession, useSessionOrNull } from "../lib/session";
+import { useCurrentLearner } from "../learner-store";
+import { practicePath } from "../features/spaces/identity";
 import { useShellSlots } from "../lib/shell-slots";
+import { usePlaces } from "../features/navigation/PlaceSwitcher";
+import type { SpaceDescriptor } from "../features/spaces/resolve";
 import {
-  accountTabs,
-  progressTabs,
-  shellFrame,
-  type ProgressContext,
-  type ShellFrame,
-} from "../features/navigation/shell-frame";
+  blockedBy,
+  holdFrame,
+  nextHeld,
+  sessionIdentity,
+  type Held,
+} from "../features/spaces/hold";
+import { useSettledMatch, useSpace } from "../features/spaces/useSpace";
+import { DemoMark } from "../features/school/demo/DemoMark";
+import { DemoSetupAction } from "../features/school/demo/DemoSetupAction";
+import {
+  ProfileBackAction,
+  ProfileMark,
+} from "../features/profiles/ProfileBar";
+import { SessionMark } from "../features/navigation/SessionMark";
+import {
+  useClassSessionAction,
+  type ClassSessionActionProps,
+} from "../features/school/classes/session-action-slot";
+import { FamilyReturn } from "../features/family/FamilyReturn";
+import { InsightsEntry } from "../features/family/insights/Entry";
 import { Tabs } from "../ui/Tabs";
+import { Toast } from "../ui/Toast";
+import { Button, buttonClass } from "../ui/Button";
+import { EmptyState } from "../ui/EmptyState";
+import { RootLink } from "../nav/root";
 import { AppLogo } from "../ui/AppLogo";
+import { PlaceName } from "../ui/PlaceName";
 import bar from "../ui/AppBar.module.css";
 import styles from "./AppShell.module.css";
+import { secondParentChild } from "../features/second-parent/api";
+import { LookHost } from "../features/practice/LookHost";
+import { logAhead } from "../lib/ahead";
 
 const loadDrawer = () => import("../features/navigation/ShellDrawer");
 const ShellDrawer = lazy(loadDrawer);
@@ -37,7 +66,7 @@ const preloadScreens = () =>
     import("./LegacyApp"),
     import("../features/pathways/PathwaysScreen"),
     import("../features/inventory/InventoryScreen"),
-  ]).catch((error) => console.warn("Screens did not load ahead", error));
+  ]).catch((error) => logAhead("Screens did not load ahead", error));
 
 /**
  * The one frame around every signed-in app screen, mounted once at the root:
@@ -53,56 +82,81 @@ const preloadScreens = () =>
  * remounts because of it.
  */
 export function AppShell({ children }: { children: ReactNode }) {
-  const session = useQuery(sessionOptions);
-  const settled = useRouterState({
-    select: (state) => {
-      const leaf = state.matches.at(-1);
-      if (!leaf || leaf.status !== "success") return null;
-      const trial =
-        (leaf.search as { context?: unknown }).context === "trial" ||
-        leaf.pathname === "/try" ||
-        leaf.pathname.startsWith("/try/");
-      return `${trial ? "trial" : "app"} ${leaf.pathname}`;
-    },
-  });
-  const last = useRef<string | null>(null);
-  if (settled !== null) last.current = settled;
-  const shown = settled ?? last.current;
-  const space = shown?.indexOf(" ") ?? -1;
-  const pathname = shown ? shown.slice(space + 1) : "";
-  const explicitTrial = shown?.startsWith("trial ") ?? false;
-  const frame =
-    !nativeRuntime && session.data && shown ? shellFrame(pathname) : null;
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const session = useSessionOrNull();
+  const match = useSettledMatch();
+  // The space of the screen on view (features/spaces): its bar, tabs,
+  // actions, drawer and words all come from this one description.
+  const resolved = useSpace(nativeRuntime ? null : match);
+  // A signed-in student's own screens (practice, their record, standings)
+  // wear the look they chose; an adult's places never do, and signing the
+  // student out takes it away (features/practice/look.ts).
+  const student = resolved?.space === "student" ? resolved.learner : null;
+  // The same place asked again for the same account keeps its frame while
+  // it answers (features/spaces/hold.ts).
+  const held = useRef<Held>(null);
+  const identity = sessionIdentity(session ?? undefined);
+  const steady = holdFrame(held.current, resolved, identity);
+  const refusedHere =
+    !!steady && "status" in steady && steady.status === "unavailable";
+  held.current = refusedHere
+    ? null
+    : (nextHeld(steady, identity) ?? held.current);
+  if (!identity || (held.current && held.current.session !== identity))
+    held.current = null;
+  const space = session && steady?.bar ? steady : null;
+  // A place this person can no longer open, or one that didn't load, shows
+  // that in place of the screen: nothing of it renders or asks the server.
+  const blocked = session ? blockedBy(resolved) : null;
   const setDrawerOpen = useShellSlots((state) => state.setDrawerOpen);
-  // A screen change closes the drawer (a link inside it, or Back).
-  useEffect(() => setDrawerOpen(false), [pathname, setDrawerOpen]);
+  // Going to another screen closes the drawer as the navigation starts (a
+  // link inside it, Back). A drawer opened after that, while the new screen
+  // still loads, stays open when it arrives: closing it on arrival took the
+  // menu away from under the person who had just opened it.
+  const router = useRouter();
+  useEffect(
+    () =>
+      router.subscribe("onBeforeNavigate", ({ pathChanged }) => {
+        if (pathChanged) setDrawerOpen(false);
+      }),
+    [router, setDrawerOpen],
+  );
   const framed = useRef(false);
-  if (frame) framed.current = true;
+  if (space) framed.current = true;
   useEffect(() => {
-    if (frame) void preloadScreens();
-  }, [!!frame]);
-  const context = useProgressContext(!!frame, explicitTrial);
+    if (space) void preloadScreens();
+  }, [!!space]);
   return (
     <div
-      className={frame ? styles.frame : styles.bare}
-      data-app-frame={frame?.kind}
-      data-tabs={
-        frame?.kind === "progress" || frame?.kind === "account" ? "" : undefined
+      className={space ? styles.frame : styles.bare}
+      data-app-frame={space?.space}
+      data-tabs={space?.bar === "tabs" ? "" : undefined}
+      data-compact-tabs={
+        space?.bar === "tabs" && space.tabs.length <= 3 ? "" : undefined
       }
     >
-      {frame && (
-        <ShellBar frame={frame} context={context.kind} me={context.me} />
+      {session && student && (
+        <LookHost
+          scope={{
+            identity: session.accountId,
+            learnerId: student.id,
+            token: session.token,
+          }}
+        />
       )}
+      {space && <ShellBar space={space} triggerRef={triggerRef} />}
       <div
-        className={frame ? styles.content : styles.bare}
-        data-shell-content={frame ? "" : undefined}
+        className={space ? styles.content : styles.bare}
+        data-shell-content={space ? "" : undefined}
       >
-        {children}
+        <InAppFrame.Provider value={!!space}>
+          {blocked ? <SpaceBlocked failed={blocked === "failed"} /> : children}
+        </InAppFrame.Provider>
       </div>
       {framed.current && (
         <DrawerRecovery>
           <Suspense fallback={null}>
-            <ShellDrawer frame={frame} />
+            <ShellDrawer space={space} triggerRef={triggerRef} />
           </Suspense>
         </DrawerRecovery>
       )}
@@ -110,111 +164,233 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-/** Whose progress the Progress group shows, from what is already known: the
- * account and the chosen learner. */
-function useProgressContext(active: boolean, explicitTrial: boolean) {
-  const session = useQuery(sessionOptions);
-  const me = useQuery({
-    ...meOptions(session.data ?? { accountId: "", token: "" }),
-    enabled: active && !!session.data,
-  });
-  const learnerId = useLearnerStore((state) => state.learnerId);
-  const account =
-    me.data?.signedIn && me.data.account.id === session.data?.accountId
-      ? me.data
-      : null;
-  const own = practicingAsAdult(account, learnerId);
-  const kind: ProgressContext =
-    explicitTrial ||
-    (!!account && !account.learners.length && !own && !!account.trial)
-      ? "trial"
-      : own
-        ? "own"
-        : "learner";
-  return { kind, me: account };
-}
-
 function ShellBar({
-  frame,
-  context,
-  me,
+  triggerRef,
+  space,
 }: {
-  frame: ShellFrame;
-  context: ProgressContext;
-  me: SignedInMe | null;
+  space: SpaceDescriptor;
+  triggerRef: RefObject<HTMLButtonElement | null>;
 }) {
   const open = useShellSlots((state) => state.drawerOpen);
   const setDrawerOpen = useShellSlots((state) => state.setDrawerOpen);
   const setTools = useShellSlots((state) => state.setTools);
+  const me = useAccount();
+  // Prepare every place before opening the menu: a later answer must not
+  // insert places under the pointer. The logo keeps its fixed box.
+  const { loading: placesLoading } = usePlaces(me);
+  const [pending, setPending] = useState<string | null>(null);
+  const key = `${space.space}:${space.place ?? ""}`;
+  const opening = pending === key;
+  useEffect(() => {
+    if (pending && (!opening || !placesLoading)) {
+      setPending(null);
+      if (opening) setDrawerOpen(true);
+    }
+  }, [pending, opening, placesLoading, setDrawerOpen]);
+  const practice = space.bar === "practice";
+  // A school session names itself, with its way out, at the end of every
+  // bar but a problem's: that bar holds only the problem's tools, and the
+  // name and Sign out are the menu's first and last rows, one tap away.
+  const sessionMark = practice ? null : (
+    <SessionMark named={space.label ?? null} />
+  );
+  const demo =
+    (space.space === "classroom" || space.space === "school") && space.org.demo;
   const tabs =
-    frame.kind === "progress" ? (
+    space.bar === "tabs" ? (
       <Tabs
-        label="Progress"
-        items={progressTabs(context)}
-        active={frame.active}
+        label={space.words.tabs}
+        items={space.tabs}
+        // A tab of another row (a child's workbooks under Overview) keeps
+        // its row's first tab marked.
+        active={
+          space.tabs.some((tab) => tab.id === space.active)
+            ? space.active
+            : (space.tabs[0]?.id ?? null)
+        }
       />
-    ) : frame.kind === "account" ? (
-      <Tabs label="Account" items={accountTabs} active={frame.active} />
     ) : null;
   return (
     <header
       className={bar.bar}
       data-tabs={tabs ? "" : undefined}
-      data-app-bar={frame.kind}
+      data-compact-tabs={tabs && space.tabs.length <= 3 ? "" : undefined}
+      data-app-bar={space.space}
+      data-space={space.space}
+      data-bar={space.bar ?? undefined}
     >
       <div className={bar.logoCell}>
         <AppLogo
+          ref={triggerRef}
           aria-label={open ? "Close AMP menu" : "Open AMP menu"}
           aria-expanded={open}
           aria-haspopup="dialog"
           title="AMP menu"
           data-navigation-trigger
-          onClick={() => setDrawerOpen(!open)}
+          aria-busy={opening || undefined}
+          onClick={() => {
+            if (opening) setPending(null);
+            else if (!open && placesLoading) setPending(key);
+            else setDrawerOpen(!open);
+          }}
         />
+        {space.label && !practice && (
+          <PlaceName name={space.label} short={space.shortLabel} />
+        )}
+        {demo && <DemoMark />}
+        {practice && <ProfileMark />}
       </div>
       {tabs && <div className={bar.tabsCell}>{tabs}</div>}
       {/* A screen's own tools (practice's topic and calculator) portal here. */}
       <div
         className={bar.tools}
-        ref={frame.kind === "practice" ? setTools : undefined}
-        data-shell-tools={frame.kind === "practice" ? "" : undefined}
+        ref={practice ? setTools : undefined}
+        data-shell-tools={practice ? "" : undefined}
       />
       <div className={bar.action}>
-        {frame.kind === "progress" && (
-          <ProgressAction context={context} me={me} />
-        )}
+        {space.actions.map((action) => {
+          switch (action) {
+            case "demo-setup":
+              return (
+                <DemoSetupAction
+                  key={action}
+                  school={
+                    space.space === "school" || space.space === "classroom"
+                      ? !space.org.lone
+                      : false
+                  }
+                />
+              );
+            case "start-class":
+              return space.space === "classroom" ? (
+                <ClassAction
+                  key={action}
+                  org={space.org.id}
+                  classId={space.class.id}
+                  // Today's own control (and its board) start class there.
+                  today={space.active === "today"}
+                />
+              ) : null;
+            case "practice":
+              return (
+                <ProgressAction
+                  key={action}
+                  own={space.space === "me"}
+                  me={me}
+                />
+              );
+            case "sign-out":
+              return (
+                sessionMark && <Fragment key={action}>{sessionMark}</Fragment>
+              );
+            case "profile-back":
+              return <ProfileBackAction key={action} />;
+            case "family-back":
+              return <FamilyReturn key={action} />;
+            case "ask":
+              return space.space === "family" && space.family.id ? (
+                <InsightsEntry key={action} family={space.family.id} />
+              ) : null;
+          }
+        })}
+        {!space.actions.includes("sign-out") && sessionMark}
       </div>
     </header>
+  );
+}
+
+/** A class's Start class (#2465): its code comes with the class's route;
+ * until it is here the bar holds the action's place, unseen. */
+function ClassAction(props: ClassSessionActionProps) {
+  const Action = useClassSessionAction();
+  if (Action) return <Action {...props} />;
+  return (
+    <span
+      className={bar.actionLink}
+      aria-hidden="true"
+      data-class-action=""
+      style={{ visibility: "hidden" }}
+    >
+      <span className={bar.actionLabel}>Start class</span>
+    </span>
+  );
+}
+
+/** This account's `/me`, once loaded, and never another account's. A
+ * screen without account context (public information, sign-in) never asks
+ * for it (lib/account-page.ts). */
+function useAccount(): SignedInMe | null {
+  const session = useSessionOrNull();
+  const me = useQuery(forSession(session, meOptions)).data;
+  return me?.signedIn && me.account.id === session?.accountId ? me : null;
+}
+
+/** In place of a screen this person can't open, or one that didn't load:
+ * what happened and the one way on. */
+function SpaceBlocked({ failed }: { failed: boolean }) {
+  const queries = useQueryClient();
+  // A read that failed is said here and logged once, never in silence.
+  useEffect(() => {
+    if (failed)
+      console.error(
+        "The screen's account or place didn't load",
+        queries
+          .getQueryCache()
+          .findAll({ type: "active" })
+          .filter((query) => query.state.status === "error")
+          .map((query) => ({
+            key: query.queryKey,
+            error: String(query.state.error),
+          })),
+      );
+  }, [failed, queries]);
+  return (
+    <main className={styles.blocked} data-space-blocked>
+      <EmptyState
+        title={
+          failed ? "This didn’t load" : "This isn’t available to your account"
+        }
+        action={
+          failed ? (
+            <Button
+              variant="primary"
+              onClick={() => void queries.refetchQueries({ type: "active" })}
+            >
+              Try again
+            </Button>
+          ) : (
+            <RootLink className={buttonClass("primary")}>
+              Go to your places
+            </RootLink>
+          )
+        }
+      >
+        {failed ? (
+          // Said as it happens, beside its one recovery.
+          <span role="alert">Check your connection, then try again.</span>
+        ) : (
+          "If someone sent you this link, ask them to share it with this account."
+        )}
+      </EmptyState>
+    </main>
   );
 }
 
 /** One way to practice from every Progress tab, decided from the account
  * already loaded: it holds its place, unlabelled, until that is known. */
 function ProgressAction({
-  context,
+  own,
   me,
 }: {
-  context: ProgressContext;
+  /** The adult's own practice, rather than a child's. */
+  own: boolean;
   me: SignedInMe | null;
 }) {
-  const learnerId = useLearnerStore((state) => state.learnerId);
-  // The assessment's budget, as the screen behind the bar loaded it (the
-  // trial's own queries, features/trial/api.ts): read, never fetched here.
-  const trialSession = useQuery<{ learnerId: string } | null>({
-    queryKey: ["trial", "session"],
-    queryFn: skipToken,
-    enabled: context === "trial",
-  });
-  const trialProgress = useQuery<{ remaining: number }>({
-    queryKey: ["trial", trialSession.data?.learnerId ?? "", "progress"],
-    queryFn: skipToken,
-    enabled: context === "trial" && !!trialSession.data,
-  });
-  const target =
-    context === "trial" && trialProgress.data?.remaining === 0
-      ? { path: "/try/plans", label: "See plans" }
-      : practiceTarget(context, me, learnerId);
-  if (target === undefined)
+  const learnerId = useCurrentLearner();
+  // A day-0 hero on the screen is its one Practice; the bar's holds its place.
+  const hero = useShellSlots((state) => state.heroAction);
+  const target = practiceTarget(own, me, learnerId);
+  if (target === undefined || (hero && target))
     return (
       <span
         className={bar.actionLink}
@@ -234,7 +410,7 @@ function ProgressAction({
       data-shell-action
     >
       <svg viewBox="0 0 16 16" aria-hidden="true">
-        {target.path !== "/practice" && target.path !== "/try/practice" ? (
+        {!target.path.startsWith("/practice/") ? (
           <path
             d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"
             fill="none"
@@ -255,31 +431,38 @@ function ProgressAction({
 /** Where practice is for this context: `undefined` while the account loads,
  * `null` when there is no next step from here. */
 function practiceTarget(
-  context: ProgressContext,
+  own: boolean,
   me: SignedInMe | null,
   learnerId: string | null,
 ): { path: string; label: string } | null | undefined {
-  if (context === "trial") return { path: "/try/practice", label: "Practice" };
   if (!me) return undefined;
-  if (context === "own")
-    return me.adultPractice?.learner?.active
-      ? { path: "/practice", label: "Practice" }
+  // Practice, where the one pause shows once the free problems are used.
+  if (own)
+    return me.adultPractice?.learner
+      ? { path: practicePath(me.adultPractice.learner.id), label: "Practice" }
       : null;
+  // A second parent's family's child practices from its class.
+  if (secondParentChild(me, learnerId)) return null;
   const learners = me.family.learners.filter(
     (learner) => !learner.adult && !learner.deletedAt,
   );
   const learner =
     learners.find((entry) => entry.id === learnerId) ?? learners[0];
-  const consented = ["active", "development"].includes(
-    me.family.consent.status,
-  );
-  if (learner?.canPractice && (consented || me.account.kind === "student"))
-    return { path: "/practice", label: "Practice" };
+  if (learner && learner.learningAllowed !== false)
+    return { path: practicePath(learner.id), label: "Practice" };
+  // An adult with no child, before this device has chosen a learner (a
+  // shared lesson link): their own practice, never "Get started" again.
+  if (!learner && me.adultPractice?.learner)
+    return {
+      path: practicePath(me.adultPractice.learner.id),
+      label: "Practice",
+    };
   if (me.account.kind === "student") return null;
-  return { path: "/start", label: "Continue setup" };
+  return learner ? null : { path: "/start", label: "Get started" };
 }
 
-/** A drawer that fails to load leaves the screen and its bar working. */
+/** A drawer that fails to load leaves the screen and its bar working, and
+ * the menu button says why it cannot open. */
 class DrawerRecovery extends Component<
   { children: ReactNode },
   { failed: boolean }
@@ -292,6 +475,18 @@ class DrawerRecovery extends Component<
     console.error("The menu could not be loaded", error.name);
   }
   render() {
-    return this.state.failed ? null : this.props.children;
+    return this.state.failed ? <MenuUnavailable /> : this.props.children;
   }
+}
+function MenuUnavailable() {
+  const open = useShellSlots((state) => state.drawerOpen);
+  const setOpen = useShellSlots((state) => state.setDrawerOpen);
+  return (
+    <Toast
+      message={
+        open ? "The menu didn’t load. Reload the page to try again." : ""
+      }
+      onDismiss={() => setOpen(false)}
+    />
+  );
 }

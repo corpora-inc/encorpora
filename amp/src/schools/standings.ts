@@ -10,9 +10,7 @@ import {
   type SchoolSettings,
   type SettingsScope,
 } from "./settings.js";
-import { STUDENT_NAME } from "./sign-in.js";
-import { PLACEMENT_ATTEMPTS } from "../learning/placement.js";
-import { startLevelSql } from "./start-level.js";
+import { growthArraySql } from "./growth.js";
 import { shownTeachers } from "./teacher-line.js";
 
 /** Standings read from `amp_skill_days` and `amp_level_days`, independent work
@@ -24,6 +22,10 @@ type Measure = SchoolSettings["measure"];
 type Roster = { personId: string; learnerId: string };
 type Term = { from: string; to: string };
 type Row = { personId: string; name: string; value: number };
+
+/** The name a student goes by, with a family initial, at every board scope.
+ * Equal names stay equal; ranked lines expose no student identifier. */
+const BOARD_NAME = `COALESCE(p.display_name,p.given_name)||COALESCE(' '||left(p.family_name,1)||'.','')`;
 
 const LEFT_OFF_SQL = `"values"->'leftOff' ? $2`;
 const scopeRank: Record<SchoolSettings["standings"], number> = {
@@ -55,7 +57,6 @@ type Place = {
   person: {
     id: string;
     learner_id: string;
-    handle: string;
     name: string;
     grade_level: number | null;
   };
@@ -71,7 +72,7 @@ async function studentPlace(
 ): Promise<Place | null> {
   const person = (
     await db.query(
-      `SELECT p.id,p.learner_id,p.handle,p.grade_level,${STUDENT_NAME} AS name FROM amp_people p
+      `SELECT p.id,p.learner_id,p.grade_level,${BOARD_NAME} AS name FROM amp_people p
        WHERE p.id=$1 AND p.deleted_at IS NULL AND p.learner_id IS NOT NULL`,
       [personId],
     )
@@ -183,10 +184,47 @@ const shiftDays = (day: string, days: number) =>
     .toISOString()
     .slice(0, 10);
 
+/** Where a learner's term growth starts: the term's start, or the day they
+ * joined as a student if later. SQL expressions in, a date out. */
+const termStartSql = (learner: string, from: string, to: string) =>
+  `GREATEST(${from}::date, COALESCE((
+     SELECT min(r.begin_on) FROM amp_org_roles r
+     JOIN amp_people p ON p.id=r.person_id
+     WHERE p.learner_id=${learner} AND r.role='student' AND r.begin_on<=${to}::date
+   ), ${from}::date))`;
+
+/** The term a class's boards read today (see `termFor`). */
+export async function classTerm(db: Database, classId: string): Promise<Term> {
+  const klass = (
+    await db.query(
+      "SELECT id,name,org_id,session_id,grading_kind,ARRAY[]::text[] AS path FROM amp_classes WHERE id=$1",
+      [classId],
+    )
+  ).rows[0] as StudentClass;
+  return termFor(db, klass);
+}
+
+/** The first day of a learner's growth window on a class's term board: the
+ * term's start, or the day they joined as a student if later (`measured`). */
+export async function growthWindowStart(
+  db: Database,
+  learnerId: string,
+  classId: string,
+): Promise<string> {
+  const term = await classTerm(db, classId);
+  return (
+    await db.query(`SELECT ${termStartSql("$1", "$2", "$3")}::text AS day`, [
+      learnerId,
+      term.from,
+      term.to,
+    ])
+  ).rows[0].day as string;
+}
+
 /** One number per student, for students with something to show. Growth is a
  * hundredth of a grade per point, so it reads as a whole number and says nothing
- * of the level itself. A term's growth starts where the teacher's does
- * (`start-level.ts`); a week's runs from the last settled level before it. */
+ * of the level itself. A term and a week both use the shared pace (`growth.ts`)
+ * over that window. No settled pace is absent, not a zero. */
 async function measured(
   db: Database,
   roster: Roster[],
@@ -229,29 +267,21 @@ async function measured(
   const worked = new Set(independent.rows.map((row) => row.learner_id));
   const ends = await db.query(
     `SELECT l.learner_id,
-       (SELECT d.overall_level::float8 FROM amp_level_days d
-        WHERE d.learner_id=l.learner_id AND d.day<=$3::date ORDER BY d.day DESC LIMIT 1) AS latest,
-       ${
-         span === "term"
-           ? startLevelSql({
-               select: "d.overall_level::float8",
-               learner: "l.learner_id",
-               from: "$2::date",
-               to: "$3::date",
-             })
-           : `COALESCE(
-         (SELECT d.overall_level::float8 FROM amp_level_days d
-          WHERE d.learner_id=l.learner_id AND d.day<$2::date AND d.overall_answered>=${PLACEMENT_ATTEMPTS} ORDER BY d.day DESC LIMIT 1),
-         ${startLevelSql({ select: "d.overall_level::float8", learner: "l.learner_id", from: "$2::date", to: "$3::date" })}
-       )`
-       } AS start
+       ${growthArraySql({
+         learner: "l.learner_id",
+         from:
+           span === "term"
+             ? termStartSql("l.learner_id", "$2", "$3")
+             : "$2::date",
+         to: "$3::date",
+       })} AS growth
      FROM unnest($1::text[]) AS l(learner_id)`,
     [[...worked], from, to],
   );
   for (const row of ends.rows) {
-    // Still placing: no start, so nothing to show rather than a zero.
-    if (row.start === null || row.latest === null) continue;
-    const points = Math.round((row.latest - row.start) * 100);
+    const pair = row.growth as [number, number] | null;
+    if (!pair) continue;
+    const points = Math.round(Number(pair[0]) * 100);
     if (points > 0) values.set(person.get(row.learner_id)!, points);
   }
   return values;
@@ -295,7 +325,7 @@ async function loadWide(
 ): Promise<WideBoard> {
   const people = (
     await db.query(
-      `SELECT DISTINCT p.id,p.learner_id,p.handle,p.grade_level
+      `SELECT DISTINCT p.id,p.learner_id,p.grade_level,${BOARD_NAME} AS name
        FROM amp_org_roles r JOIN amp_orgs o ON o.id=r.org_id
        JOIN amp_people p ON p.id=r.person_id AND p.deleted_at IS NULL AND p.learner_id IS NOT NULL
        WHERE r.role='student' AND o.path @> ARRAY[$1]::uuid[] AND ${activeToday("r", "o")}`,
@@ -304,7 +334,7 @@ async function loadWide(
   ).rows as {
     id: string;
     learner_id: string;
-    handle: string;
+    name: string;
     grade_level: number | null;
   }[];
   const enrolled = (
@@ -361,7 +391,7 @@ async function loadWide(
     const value = values.get(person.id);
     if (value === undefined) continue;
     const group = byGrade.get(person.grade_level) ?? [];
-    group.push({ personId: person.id, name: person.handle, value });
+    group.push({ personId: person.id, name: person.name, value });
     byGrade.set(person.grade_level, group);
   }
   for (const group of byGrade.values()) sorted(group);
@@ -376,7 +406,7 @@ async function classBoardRows(
 ): Promise<Row[]> {
   const rows = (
     await db.query(
-      `SELECT p.id AS "personId",p.learner_id AS "learnerId",${STUDENT_NAME} AS name
+      `SELECT p.id AS "personId",p.learner_id AS "learnerId",${BOARD_NAME} AS name
        FROM amp_enrollments e JOIN amp_classes c ON c.id=e.class_id JOIN amp_orgs o ON o.id=c.org_id
        JOIN amp_people p ON p.id=e.person_id AND p.deleted_at IS NULL AND p.learner_id IS NOT NULL
        WHERE e.class_id=$1 AND e.role='student' AND ${activeToday("e", "o")}
@@ -420,6 +450,7 @@ async function teacherLines(
         : [
             {
               name: teacher.name,
+              adultName: teacher.adultName,
               value,
               inList: lowest !== undefined && value >= lowest,
             },
@@ -501,7 +532,7 @@ export async function studentBoard(
     },
     top,
     you: {
-      name: scope === "class" ? place.person.name : place.person.handle,
+      name: place.person.name,
       value: own.get(personId) ?? 0,
       thisWeek: week.get(personId) ?? 0,
       rank: listed?.rank ?? null,

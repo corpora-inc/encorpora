@@ -1,70 +1,140 @@
-import { levelRange } from "../../../../learning/level-check";
+import { EntityLink } from "../../../nav/links";
+import { measured } from "../../../../learning/level-check";
+import type { Entity } from "../../../nav/entities";
 import type {
   ProgressRecord,
   StudentTimeResponse,
+  WorkItem,
 } from "../../../../schools/teacher-contracts";
-import { levelScale, LevelTrack } from "../../../ui/LevelChart";
+import {
+  byArea,
+  fitScale,
+  foundLevel,
+  LevelRows,
+  WHOLE_SCALE,
+  type RowLink,
+} from "../../../ui/level-range";
 import { StatRow, StatTile } from "../../../ui/StatTile";
-import { fullDay, number, shortDay, TipZone, WorkList } from "./teacher-shared";
+import {
+  fullDay,
+  number,
+  shortDay,
+  TipZone,
+  WorkList,
+  type RecordReader,
+} from "./teacher-shared";
 import styles from "./Teacher.module.css";
 
 /* One learner's progress, as a record shows it. A teacher's student record and
    an adult's own record are the same parts on the same facts; only who reads
    them differs. */
 
-/** Levels on every strand: overall first, then each strand by the work in it. */
+/** Each row of a level opens its area as a layer over the page
+ * (`?open=area:<strand>`, nav/AreaLayer.tsx): the one row link every level
+ * view shares. */
+export const areaRowLink: RowLink = (area, { children, ...props }) => (
+  <EntityLink entity={{ kind: "area", id: area }} {...props}>
+    {children}
+  </EntityLink>
+);
+
+/** Levels on every strand: overall first, then each strand under its area
+ * of math, the five in order, as error bars on one fitted scale (ui/level-range), over the
+ * student's own grade when there is one. Before any work, the overall row
+ * is not measured yet: the whole scale, searching, with one line under it,
+ * and nothing opens. With `openAreas`, each measured row opens its area. */
 export function RecordLevels({
   record,
   empty,
+  openAreas = false,
+  holdFirst = false,
+  crossCutting = false,
+  plain = false,
 }: {
   record: ProgressRecord;
-  /** What shows before there's any work to read a level from. */
+  /** A teacher's record: modeling and reasoning too, after the five areas
+   * (ui/level-range `byArea`). A family's leaves them out. */
+  crossCutting?: boolean;
+  /** Each row’s range in grade words ("Gr 7–Geom"), not decimals. */
+  plain?: boolean;
+  /** The line under the level before there's any work to read it from. */
   empty: string;
+  /** Each row opens its area over the page (the page hosts the layer). */
+  openAreas?: boolean;
+  /** The page opened before the first answer (CP-5 r2 #2): when the level
+   * arrives the same overall bar glides from the whole scale to it, in
+   * place, and the line under it says what was found. The whole record
+   * shows on the next visit. */
+  holdFirst?: boolean;
 }) {
   const { level, reference } = record;
-  if (!level) return <p className={styles.quietLine}>{empty}</p>;
-  const center = reference
-    ? (reference.from + reference.to) / 2
-    : level.overall.level;
-  const scale = levelScale(center, [
-    level.overall,
-    ...Object.values(level.strands),
-  ]);
-  const row = (id: string, label: string, strand?: string) => {
-    const estimate = strand ? level.strands[strand]! : level.overall;
-    const [from, to] = levelRange(estimate);
+  const isMeasured = !!level && measured(level.overall);
+  if (!isMeasured || holdFirst) {
     return (
-      <li key={id} className={styles.levelRow} data-strand={strand}>
-        <span className={styles.levelName}>{label}</span>
-        <span
-          className={styles.levelTrack}
-          role="img"
-          aria-label={`${label}: likely grade ${from.toFixed(1)} to ${to.toFixed(1)}`}
-        >
-          <LevelTrack
-            estimate={estimate}
-            scale={scale}
-            reference={!!reference}
-          />
-        </span>
-        <span className={styles.levelNumbers}>
-          {from.toFixed(1)}–{to.toFixed(1)}
-        </span>
-      </li>
+      <div className={styles.levelsNotYet} data-levels-not-yet>
+        <LevelRows
+          overall={isMeasured ? level!.overall : null}
+          areas={[]}
+          scale={WHOLE_SCALE}
+          moving
+        />
+        {/* Both lines share one cell, so the change moves nothing. */}
+        <div className={styles.levelsLines}>
+          <p
+            className={styles.quietLine}
+            aria-hidden={isMeasured || undefined}
+            data-hidden={isMeasured || undefined}
+          >
+            {empty}
+          </p>
+          {isMeasured && (
+            <p className={styles.quietLine} data-levels-found>
+              {foundLevel(level!.overall)}
+            </p>
+          )}
+        </div>
+      </div>
     );
-  };
+  }
+  // Every strand under its area of math, in the five areas' order.
+  const areas = byArea(
+    record.strands.flatMap((strand) => {
+      const estimate = level!.strands[strand.id];
+      return estimate ? [{ id: strand.id, label: strand.label, estimate }] : [];
+    }),
+    { crossCutting },
+  );
+  const grade = reference ? ([reference.from, reference.to] as const) : null;
+  const scale = fitScale(
+    [level!.overall, ...areas.map((area) => area.estimate)],
+    { minSpan: 5, include: grade ? [...grade] : [] },
+  );
   return (
-    <ul className={styles.levelRows}>
-      {row("overall", "Overall")}
-      {record.strands.map((strand) => row(strand.id, strand.label, strand.id))}
-    </ul>
+    <LevelRows
+      overall={level!.overall}
+      areas={areas}
+      scale={scale}
+      grade={grade}
+      wordRanges={plain}
+      rowLink={openAreas ? areaRowLink : undefined}
+    />
   );
 }
 
 /** Active minutes for each of the last 12 weeks. */
 export function RecordWeeks({ record }: { record: ProgressRecord }) {
   const largest = Math.max(1, ...record.weeks.map((week) => week.minutes));
-  const total = record.weeks.reduce((sum, week) => sum + week.minutes, 0);
+  // The record's minutes are exact; these words count whole ones.
+  const total = Math.round(
+    record.weeks.reduce((sum, week) => sum + week.minutes, 0),
+  );
+  // No practice in these weeks: say so, never an empty chart.
+  if (record.weeks.every((week) => week.minutes === 0))
+    return (
+      <p className={styles.quietLine}>
+        No active minutes in the last {record.weeks.length} weeks.
+      </p>
+    );
   return (
     <TipZone>
       <div
@@ -76,7 +146,7 @@ export function RecordWeeks({ record }: { record: ProgressRecord }) {
           <span
             key={week.week}
             className={styles.dayColumn}
-            data-tip={`Week of ${shortDay(week.week)}: ${number(week.minutes)} active minutes`}
+            data-tip={`Week of ${shortDay(week.week)}: ${number(Math.round(week.minutes))} active minutes`}
           >
             <span
               className={styles.dayBar}
@@ -97,28 +167,102 @@ export function RecordWeeks({ record }: { record: ProgressRecord }) {
   );
 }
 
-/** Objectives gained over the last year, newest first. */
-export function RecordObjectives({ record }: { record: ProgressRecord }) {
+/** Skills gained, newest first: on a record that lists every one earned
+ * (a family's child, an adult's own: `record.earned`), how many, as
+ * Pathways counts them, then the latest; on a teacher's, the objectives a
+ * grade counts over the last year. */
+export function RecordObjectives({
+  record,
+  openSkills = false,
+}: {
+  record: ProgressRecord;
+  /** Each skill opens over the page (a staff reader's record). */
+  openSkills?: boolean;
+}) {
+  const earned = record.earned;
   if (record.objectives.length === 0)
-    return <p className={styles.quietLine}>None yet this year.</p>;
+    return (
+      <p className={styles.quietLine}>
+        {earned === undefined ? "None yet this year." : "None yet."}
+      </p>
+    );
+  return (
+    <>
+      {earned !== undefined && (
+        <p className={styles.quietLine} data-skills-earned={earned}>
+          {earned === 1 ? "1 skill earned" : `${number(earned)} skills earned`}
+        </p>
+      )}
+      <ObjectiveList record={record} openSkills={openSkills} />
+    </>
+  );
+}
+
+function ObjectiveList({
+  record,
+  openSkills,
+}: {
+  record: ProgressRecord;
+  openSkills: boolean;
+}) {
   return (
     <ul className={styles.objectives}>
       {record.objectives.map((objective) => (
         <li key={objective.skillId} data-strand={objective.strand}>
           <span className={styles.when}>{shortDay(objective.day)}</span>
           <span className={styles.strandDot} aria-hidden="true" />
-          <span>{objective.title}</span>
+          {openSkills ? (
+            <EntityLink
+              entity={{ kind: "skill", id: objective.skillId }}
+              className={styles.objectiveLink}
+            >
+              {objective.title}
+            </EntityLink>
+          ) : (
+            <span>{objective.title}</span>
+          )}
         </li>
       ))}
     </ul>
   );
 }
 
-/** The latest problems and how each went. */
-export function RecordWork({ record }: { record: ProgressRecord }) {
+/** The latest problems and how each went. `reader="self"` when the learner
+ * reads their own record. */
+export function RecordWork({
+  record,
+  reader = "other",
+  workPath,
+}: {
+  record: ProgressRecord;
+  reader?: RecordReader;
+  /** Where a row opens: a path, a layer over this page, or (undefined)
+   * nowhere. */
+  workPath?: (attempt: string, item: WorkItem) => string | Entity | undefined;
+}) {
   if (record.work.length === 0)
-    return <p className={styles.quietLine}>No problems yet.</p>;
-  return <WorkList work={record.work} />;
+    return (
+      <p className={`${styles.quietLine} ${styles.workEmpty}`}>
+        No problems yet.
+      </p>
+    );
+  return (
+    <WorkList
+      work={record.work}
+      reader={reader}
+      href={
+        workPath &&
+        ((item) => {
+          const target = workPath(item.id, item);
+          return target === undefined
+            ? undefined
+            : typeof target === "string"
+              ? { path: target }
+              : { entity: target };
+        })
+      }
+    />
+  );
 }
 
 const DAY = 86_400_000;
@@ -150,9 +294,18 @@ export function TimeDetail({
     },
     (_, index) => addDays(time.range.from, index),
   ).slice(-42);
-  // Where the time went: skills with measured time, not answers alone.
-  const skills = time.skills.filter((skill) => skill.minutes > 0);
+  // Where the time went: every skill worked, by its time; a skill with a
+  // few quick answers still shows, as under a minute or as its problems.
+  const skills = time.skills.filter(
+    (skill) => skill.minutes > 0 || skill.problems > 0,
+  );
   const largestSkill = Math.max(1, ...skills.map((s) => s.minutes));
+  const spent = (skill: (typeof skills)[number]) =>
+    skill.minutes >= 1
+      ? `${number(Math.round(skill.minutes))} min`
+      : skill.minutes > 0
+        ? "under 1 min"
+        : `${number(skill.problems)} ${skill.problems === 1 ? "problem" : "problems"}`;
   // Its parts sit in the caller's own stack, as the sheet's did.
   return (
     <>
@@ -202,14 +355,12 @@ export function TimeDetail({
             {skills.map((skill) => (
               <li key={skill.skillId}>
                 <span className={styles.skillName}>{skill.title}</span>
-                <span className={styles.skillValue}>
-                  {number(skill.minutes)} min
-                </span>
+                <span className={styles.skillValue}>{spent(skill)}</span>
                 <span className={styles.skillTrack}>
                   <span
                     className={styles.skillFill}
                     style={{
-                      width: `${(skill.minutes / largestSkill) * 100}%`,
+                      width: `${Math.max(2, (skill.minutes / largestSkill) * 100)}%`,
                     }}
                   />
                 </span>

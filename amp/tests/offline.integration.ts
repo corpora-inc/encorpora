@@ -1,3 +1,4 @@
+import { startAdultPractice } from "../src/account/adult.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -12,18 +13,31 @@ import {
   verifyPack,
   assertPackAuthorization,
 } from "../src/offline/signing.js";
+import { issueSchema } from "../src/offline/contracts.js";
 import { registerOfflineRoutes } from "../src/offline/routes.js";
-import { OfflineRepository } from "../src/offline/repository.js";
+import { satTasks } from "../src/curriculum/sat-tasks.js";
+import { satPracticeConfiguration } from "../src/learning/assessment-profile.js";
+import {
+  createPracticePolicy,
+  practiceParameters,
+  type PracticePolicy,
+} from "../src/learning/practice-policy.js";
+import {
+  OfflineRepository,
+  supportedOfflineTemplates,
+} from "../src/offline/repository.js";
 import { FamilyRepository } from "../src/family/repository.js";
 import { purgeOfflinePacks } from "../src/offline/retention.js";
 const enabled = { skip: !process.env.AMP_TEST_DATABASE_URL };
-async function fixture() {
+async function fixture(practicePolicy?: PracticePolicy) {
   const url = process.env.AMP_TEST_DATABASE_URL!;
   const schema = `amp_offline_${randomUUID().replaceAll("-", "")}`;
   const admin = new Pool({ connectionString: url, max: 1 });
   await admin.query(`CREATE SCHEMA ${schema}`);
   const scoped = new URL(url);
   scoped.searchParams.set("options", `-c search_path=${schema}`);
+  // Lock-wait probes below look only at this file's own sessions.
+  scoped.searchParams.set("application_name", schema);
   await migrate(scoped.href);
   const repo = new PostgresRepository(scoped.href);
   const keys = await generateKeyPair("EdDSA", { extractable: true });
@@ -34,11 +48,16 @@ async function fixture() {
     "https://offline.example.test/amp",
     new Uint8Array(32).fill(3),
   );
-  const offline = new OfflineRepository(repo.pool, signer);
+  const offline = new OfflineRepository(repo.pool, signer, practicePolicy);
   const authenticate = async (req: { headers: Record<string, unknown> }) =>
     String(req.headers["x-parent"] ?? "parent-a");
-  const app = buildApp({ repository: repo, authenticate });
-  await registerOfflineRoutes(app, { pool: repo.pool, authenticate, signer });
+  const app = buildApp({ repository: repo, authenticate, practicePolicy });
+  await registerOfflineRoutes(app, {
+    pool: repo.pool,
+    authenticate,
+    signer,
+    practicePolicy,
+  });
   const family = new FamilyRepository(repo.pool);
   async function learner(account = "parent-a") {
     await repo.pool.query(
@@ -445,7 +464,9 @@ test(
       for (let i = 0; i < 100; i++) {
         waiting = !!(
           await blocker.query(
-            "SELECT 1 FROM pg_locks WHERE locktype='advisory' AND NOT granted",
+            `SELECT 1 FROM pg_locks JOIN pg_stat_activity USING (pid)
+             WHERE locktype='advisory' AND NOT granted
+               AND application_name=current_setting('application_name')`,
           )
         ).rowCount;
         if (waiting) break;
@@ -807,50 +828,246 @@ test(
 );
 
 test(
-  "new offline packs respect SAT focus without rewriting an existing pack",
+  "SAT offline packs use the configured mapped pool at its floor and preserve existing packs and learner level",
   enabled,
   async () => {
-    const f = await fixture();
+    const parameters = practiceParameters();
+    parameters.version = "offline-sat-custom";
+    parameters.target.levelOffset = -0.75;
+    const basePolicy = createPracticePolicy(parameters);
+    const f = await fixture(basePolicy);
     try {
       const learner = await f.learner();
+      const before = await f.repo.transaction(
+        "parent-a",
+        learner,
+        async (tx) => {
+          await tx.setStartingPoint("K–2");
+          return tx.frontier();
+        },
+      );
+      const path = `/api/v1/learners/${learner}/offline-packs`;
+      const mapped = new Set(satTasks.flatMap((task) => task.templateIds));
+      async function issue(requestId = randomUUID()) {
+        const payload = { requestId };
+        const response = await f.app.inject({
+          method: "POST",
+          url: path,
+          payload,
+        });
+        assert.equal(response.statusCode, 200, response.body);
+        const result = response.json<{ packId: string; signedPack: string }>();
+        const pack = await verifyPack(
+          result.signedPack,
+          f.keys.publicKey,
+          "test-only",
+        );
+        const originals = await f.repo.pool.query(
+          "SELECT content FROM amp_offline_instances WHERE pack_id=$1 ORDER BY ordinal",
+          [pack.packId],
+        );
+        return { ...result, pack, originals: originals.rows, payload };
+      }
+      const general = await issue();
+      assert(
+        general.pack.items.some((item) => !mapped.has(item.problem.templateId)),
+      );
+      assert(
+        general.originals.every(
+          (row) =>
+            row.content.selection.practiceFingerprint ===
+            basePolicy.fingerprint,
+        ),
+      );
       await f.repo.transaction("parent-a", learner, async (tx) =>
         tx.setSatMathFocus(true),
       );
-      const path = `/api/v1/learners/${learner}/offline-packs`;
-      const payload = { requestId: randomUUID() };
-      const issued = await f.app.inject({ method: "POST", url: path, payload });
-      assert.equal(issued.statusCode, 200, "Offline pack issue succeeds");
-      const { satPracticeEligible } = await import("../src/curriculum/sat");
-      const { templates } = await import("../src/math/engine");
-      const { signedPack } = issued.json();
-      const verified = await verifyPack(
-        signedPack,
-        f.keys.publicKey,
-        "test-only",
+      const focused = await issue();
+      const config = satPracticeConfiguration(
+        supportedOfflineTemplates(issueSchema.parse(focused.payload)),
+        basePolicy,
       );
-      assert(verified.items.length > 0);
-      for (const entry of verified.items)
-        assert(
-          satPracticeEligible(
-            templates.find((t) => t.id === entry.problem.templateId)!,
-          ),
+      assert(
+        focused.pack.items.length > 0,
+        "A learner below the SAT pool receives its easiest mapped work",
+      );
+      for (const entry of focused.pack.items)
+        assert(mapped.has(entry.problem.templateId), entry.problem.templateId);
+      for (const row of focused.originals) {
+        assert.equal(
+          row.content.selection.practiceFingerprint,
+          config.policy.fingerprint,
         );
-      await f.repo.transaction("parent-a", learner, async (tx) =>
-        tx.setSatMathFocus(false),
-      );
-      const repeated = await f.app.inject({
-        method: "POST",
-        url: path,
-        payload,
+        assert.equal(
+          row.content.selection.trace.policyFingerprint,
+          config.policy.fingerprint,
+        );
+      }
+      await f.repo.transaction("parent-a", learner, async (tx) => {
+        assert.deepEqual(
+          await tx.frontier(),
+          before,
+          "Serving a focused pack does not change the learner's level",
+        );
+        await tx.setSatMathFocus(false);
       });
-      assert.equal(
-        repeated.statusCode,
-        200,
-        "An idempotent reissue returns the saved pack",
+      const repeated = await issue(focused.payload.requestId);
+      assert.equal(repeated.signedPack, focused.signedPack);
+      const original = await issue(general.payload.requestId);
+      assert.equal(original.signedPack, general.signedPack);
+      // Renew access to release the two active-pack slots before another issue.
+      await f.repo.pool.query(
+        "UPDATE amp_grants SET ends_at=ends_at+interval '1 year' WHERE learner_id=$1",
+        [learner],
       );
-      assert.equal(repeated.json().signedPack, signedPack);
+      const off = await issue();
+      assert(
+        off.pack.items.some((item) => !mapped.has(item.problem.templateId)),
+      );
+      assert(
+        off.originals.every(
+          (row) =>
+            row.content.selection.practiceFingerprint ===
+            basePolicy.fingerprint,
+        ),
+      );
     } finally {
       await f.close();
     }
   },
 );
+
+for (const scenario of ["missing", "expired", "extended", "revoked"] as const) {
+  test(
+    `derived adult access agrees online/offline when ${scenario}`,
+    enabled,
+    async () => {
+      const f = await fixture();
+      try {
+        const account = "parent-a";
+        // Start the adult before the child's payment, leaving no derived grant.
+        const { learnerId: adult } = await startAdultPractice(
+          f.family,
+          account,
+          { timezone: "America/New_York" },
+        );
+        const child = await f.learner(account);
+        const input = {
+          requestId: randomUUID(),
+          responseCapabilities: [],
+          figureCapabilities: [],
+        };
+        const online = async () => {
+          let answer = false;
+          const rollback = new Error("probe rollback");
+          await assert.rejects(
+            f.repo.transaction(account, adult, async (tx) => {
+              answer = await tx.hasAccess();
+              throw rollback;
+            }),
+            (error) => error === rollback,
+          );
+          return answer;
+        };
+        if (scenario === "missing" || scenario === "expired") {
+          if (scenario === "expired")
+            await f.repo.pool.query(
+              `INSERT INTO amp_grants(id,learner_id,channel,external_order_id,status,starts_at,ends_at)
+           VALUES($1,$2,'pilot',$1,'active',now()-interval '2 days',now()-interval '1 day')`,
+              [`adult:${adult}`, adult],
+            );
+          assert.equal(await online(), true);
+          const summary = await f.family.summary(account);
+          assert.equal(
+            summary.learners.find((l) => l.id === adult)?.hasAccess,
+            true,
+          );
+          const issued = await f.offline.issue(account, adult, input);
+          assert.ok(issued.packId);
+          const grant = (
+            await f.repo.pool.query(
+              "SELECT ends_at FROM amp_grants WHERE id=$1",
+              [`adult:${adult}`],
+            )
+          ).rows[0];
+          const paid = (
+            await f.repo.pool.query(
+              "SELECT ends_at FROM amp_grants WHERE learner_id=$1",
+              [child],
+            )
+          ).rows[0];
+          assert.equal(grant.ends_at.toISOString(), paid.ends_at.toISOString());
+          assert.equal(
+            (await f.offline.issue(account, adult, input)).signedPack,
+            issued.signedPack,
+          );
+          await f.offline.preflight(account, adult, issued.packId);
+        } else {
+          // Materialize an initial pack, then change only its qualifying source.
+          await f.repo.transaction(account, adult, (tx) => tx.hasAccess());
+          const issued = await f.offline.issue(account, adult, input);
+          if (scenario === "extended")
+            await f.repo.pool.query(
+              "UPDATE amp_grants SET ends_at=ends_at+interval '1 year' WHERE learner_id=$1",
+              [child],
+            );
+          else
+            await f.repo.pool.query(
+              "UPDATE amp_grants SET status='revoked' WHERE learner_id=$1",
+              [child],
+            );
+          const allowed = scenario === "extended";
+          assert.equal(await online(), allowed);
+          assert.equal(
+            (await f.family.summary(account)).learners.find(
+              (l) => l.id === adult,
+            )?.hasAccess,
+            allowed,
+          );
+          // Each failing operation rolls its refresh back, so every path must
+          // independently reject the original stale grant/pack binding.
+          await assert.rejects(
+            f.offline.preflight(account, adult, issued.packId),
+            /offline_pack_no_longer_eligible/,
+          );
+          await assert.rejects(
+            f.offline.issue(account, adult, input),
+            /offline_pack_no_longer_eligible/,
+          );
+          await assert.rejects(
+            f.offline.reconcile(account, adult, issued.packId, {
+              attempts: [],
+            }),
+            /offline_pack_no_longer_eligible/,
+          );
+          const fresh = { ...input, requestId: randomUUID() };
+          if (allowed) {
+            await f.offline.issue(account, adult, fresh);
+            const grant = (
+              await f.repo.pool.query(
+                "SELECT ends_at FROM amp_grants WHERE id=$1",
+                [`adult:${adult}`],
+              )
+            ).rows[0];
+            const paid = (
+              await f.repo.pool.query(
+                "SELECT ends_at FROM amp_grants WHERE learner_id=$1",
+                [child],
+              )
+            ).rows[0];
+            assert.equal(
+              grant.ends_at.toISOString(),
+              paid.ends_at.toISOString(),
+            );
+          } else
+            await assert.rejects(
+              f.offline.issue(account, adult, fresh),
+              /offline_license_required/,
+            );
+        }
+      } finally {
+        await f.close();
+      }
+    },
+  );
+}

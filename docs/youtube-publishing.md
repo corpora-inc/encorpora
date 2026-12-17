@@ -1,5 +1,7 @@
 # AMP YouTube operating policy
 
+**The only rule for films (Skylar, 2026-11-17): make incredible, amazing, viral films that people love.** This policy covers publishing, platform settings and campaigns, never how a film is made.
+
 This is the shared production and publishing policy for AMP ads, mathematical
 explanations, and recorded tutoring sessions. Every agent reads it before
 creating, uploading, scheduling, or editing a video. Use the same policy for
@@ -16,26 +18,24 @@ daily workflow, start with the [AMP media pipeline](amp-media-pipeline.md).
 
 ## Standing decisions
 
-- Upload **private**. Target public release about **24 hours after upload**;
-  **12–36 hours** is the normal review window. A render approval is not a request
-  for immediate publication. Processing, caption checks, packaging, and a final
-  watch-through happen during this window. It is a production standard, not a
-  claim that private aging itself boosts ranking.
+- **Publish when ready.** Upload, let YouTube finish processing, and release in
+  the next free cadence slot. There is no private hold: YouTube requires none,
+  and private aging does not help ranking (minimum compliance, founder
+  2026-11-14). The only platform rules are the made-for-kids setting, the
+  altered/synthetic content disclosure where YouTube requires it, and its
+  community and copyright policies.
 - Use YouTube's native scheduling for approved organic releases. Keep an
   existing public video public unless Skylar specifically requests otherwise.
   Correct editable mistakes in place. Preserve its URL, views, and engagement.
 - **Comments on, everyone may comment, Basic moderation.** Never silently use
   Off, Pause, Hold all, subscriber-only, or members-only. Allow visible like
   counts, embedding, and subscription-feed delivery for organic releases.
-- Prepare a useful **pinned comment for every organic video**. Default CTA:
-  “Try Adaptive Math Pathways free: https://amp.corpora.inc”. Add one natural,
-  topic-specific question when it invites a useful answer. Publish and pin it
-  after the video becomes public, then verify it from a viewer's page.
-- Generated narration uses only Madeline Brousseaux
-  (`XescS24CsOySAkKrLAO3`) or Paul (`J3Ei0Lj6fAobhIqY5ySH`), selected by exact ID.
-  Coach Champ, the cheetah host of the grade speedruns, speaks only as Coach Cap
-  (`SYXbTJsLE7zmSjr1DchT`); it is a character voice, not a narrator preset.
-  Keep natural tutoring audio when it belongs to the recording.
+- Prepare a useful **pinned comment for every organic video**. For a Short
+  (vertical, up to 3 minutes) it is one short question about the video, with
+  no URL: links are not clickable there. The plan's `format` field is `short`
+  (default) or `long`; the release policy rejects a URL in a Short's comment.
+  A long-form comment may link to AMP. Publish and pin it after the video
+  becomes public, then verify it from a viewer's page.
 - Target **one video every four hours** and **two Community posts per day**.
   Use one calendar, prepare a buffer, and skip weak material. These are AMP's
   starting operating targets, not platform guarantees.
@@ -104,17 +104,11 @@ Paid-promotion disclosure follows the actual relationship and current policy.
 
 ## Three content lanes
 
-| Lane | Job in the funnel | Production and packaging |
-| --- | --- | --- |
-| Explanations | Earn search traffic and trust by solving one recognizable problem | State the problem immediately; show the quantities and why each step works; finish when the explanation is complete. No duration quota. Reuse the clean teaching master in AMP; export a separately composed vertical edition |
-| Tutoring sessions | Show how real practice, feedback, and teaching work together | Open with a representative learning moment, then supply context. Keep authentic reasoning and useful mistakes. Cut setup/dead time, protect student/account details, add accurate chapters to longer recordings, and extract standalone teaching clips |
-| Ads/product demonstrations | Turn demonstrated value into a free trial or an ESA purchase | Show the real product and a specific benefit or supported funding route. Match the spoken promise, landing page, and current offer. Produce a distinct organic cut when useful; keep paid-only variants out of the organic release queue |
-
-Create a brief containing the lane, intended viewer, single promise, exact
-problem/benefit, search intent, hook, script/outline, visual model, CTA, audience
-rationale, AI-disclosure rationale, formats, playlist, and source rights.
-Use an independent reviewer for new mathematical explanations. A render passing
-technical checks does not establish clarity or persuasive value.
+| Lane | Job in the funnel |
+| --- | --- |
+| Explanations | Earn search traffic and trust by solving one recognizable problem |
+| Tutoring sessions | Show how real practice, feedback, and teaching work together |
+| Ads/product demonstrations | Turn demonstrated value into a free trial or an ESA purchase |
 
 ## Release cadence and production buffer
 
@@ -146,9 +140,9 @@ Check the rolling window across midnight and daylight-saving changes, not just
 calendar-day counts. The notification ceiling does not set the publishing cap.
 
 Batch production by visual model and content lane. Maintain a seven-day buffer
-of reviewed, rendered packages. Upload each package about a day before its
-reserved release; if uploading a batch farther ahead, keep it private and spread
-the scheduled releases. Quality failures may extend the private hold. A single
+of reviewed, rendered packages. Upload each package when it is ready; it takes
+the next free slot. If uploading a batch ahead, schedule the releases across
+the free slots. A single
 channel calendar owns all formats and all agents; check existing public and
 scheduled videos before reserving a slot. Record UTC and the named timezone so
 daylight-saving changes do not shift the intended local hour.
@@ -176,9 +170,6 @@ outcomes decide whether to sustain this cadence.
   meaningful product detail, or authentic tutoring moment. Avoid tiny full-screen
   UI captures and text that merely repeats the entire title. Design the thumbnail
   while planning the video, not after upload.
-- Deliver the title/thumbnail promise immediately. Start with the problem,
-  insight, or demonstration; omit long logos and generic introductions. Keep
-  captions and labels out of platform controls and away from the math they explain.
 - First description lines: the precise value and a useful AMP CTA. Then include
   the worked example or topics, the relevant lesson/program link, chapters when
   useful, and necessary credits/disclosures. Correct automated captions.
@@ -196,13 +187,11 @@ search relevance, and retention.
 
 ## Engagement and the ESA funnel
 
-Provide one clear next action. The default pinned comment is:
+Provide one clear next action. A Short's pinned comment is a topical question
+with no link, for example “Which step would you check first?”. The free-trial
+link lives in the channel profile links and in long-form descriptions.
 
-> Try Adaptive Math Pathways free: https://amp.corpora.inc
->
-> Which step would you like to see explained next?
-
-Adapt the question to the video. In a funding-specific video, add the verified
+In a funding-specific long-form video, add the verified
 program route and a concise reason to use it. Do not imply universal ESA approval,
 invent a funding benefit, or send families to an unrelated generic checkout.
 Read the current AMP offer/program configuration before making program claims.
@@ -210,10 +199,11 @@ Check the landing page on a phone and preserve the intended free-trial or funded
 purchase route. Use consistent per-video campaign tags through AMP's supported
 attribution path; keep student or parent information out of URLs and analytics.
 
-For landscape videos, put clickable links in the description and pinned comment.
-Shorts description/comment URLs are not clickable: use the profile link and the
-Short's related-video link, with a clear spoken/on-screen instruction where useful.
-Do not promise “click the pinned link” on a Short.
+For long-form videos, put clickable links in the description; a link in the
+pinned comment is allowed but not required. Shorts description/comment URLs are
+not clickable: use the profile link and the Short's related-video link, with a
+clear spoken/on-screen instruction where useful. Do not promise “click the
+pinned link” on a Short.
 [Link behavior](https://support.google.com/youtube/answer/13748639).
 
 Use a short next-watch/subscribe end screen only where it helps; don't stretch a
@@ -268,22 +258,8 @@ playlist and assign them. Do not file every video into every playlist.
 
 ## Paid-video format and campaign requirements
 
-Every new paid video concept must include the complete Google Ads delivery set:
-
-| Format | Delivery size | Duration |
-| --- | --- | --- |
-| Landscape, 16:9 | 1920 × 1080 | At least 10 seconds |
-| Square, 1:1 | 1080 × 1080 | At least 10 seconds |
-| Portrait, 9:16 | 1080 × 1920 | 10–60 seconds for Shorts coverage |
-| Feed, 4:5 | 1080 × 1350 | Supplemental feed export; never a substitute for square |
-
-Compose and review each orientation independently from the same source concept.
-Keep essential math, product controls, captions and CTA readable at phone size.
-Do not satisfy coverage with distorted crops, padded postage-stamp pictures,
-or obsolete creative. Preserve exact approved voice IDs, source provenance,
-final hashes and per-format review evidence. Larger masters may use the same
-ratios; delivery exports must meet at least the sizes above. A short bumper is
-an additional placement-specific cut, not the complete delivery set.
+Make each paid concept in whatever shapes make it great. For reference, Google's video sizes are 16:9
+(1920 × 1080), 1:1 (1080 × 1080) and 9:16 (1080 × 1920); Shorts placements take portrait cuts up to 60 seconds.
 [Google Performance Max specifications](https://support.google.com/google-ads/answer/14528532).
 
 Before uploading a new paid concept, run the advertising workbench's
@@ -355,7 +331,7 @@ over a meaningful period; newly installed creative is not a proven winner.
 3. Upload private with the intended channel pinned by ID in private configuration.
    Save the returned video ID, upload time, hashes, and policy version immediately.
    Resume by video ID on retry; do not duplicate an upload after a partial failure.
-4. During the hold, verify processed quality, copyright/other platform checks,
+4. Before the slot, verify processed quality, copyright/other platform checks,
    audience, comments/moderation, notifications, caption timing, thumbnail, links,
    playlist, and disclosure decisions. Store a machine-readable check receipt.
    An unknown setting is not a passed check. Complete Studio-only operations in
@@ -373,8 +349,8 @@ over a meaningful period; newly installed creative is not a proven winner.
 The lesson uploader at `amp/scripts/publish-lesson-youtube.py` handles media,
 captions, thumbnail, receipt, and scheduling. The private release plan records
 the browser-verified Studio settings; the uploader cannot independently certify
-controls the Data API does not expose. Its tests reject immediate publication,
-early release, missing checks, and invalid voice IDs. Do not create an ad hoc
+controls the Data API does not expose. Its tests reject past release times,
+missing checks, and invalid voice IDs. Do not create an ad hoc
 publisher that bypasses this contract.
 
 ## Release clerk: the channel runs on a clock
@@ -395,7 +371,7 @@ upload) plus its media. On each tick the clerk does the next due step:
    embedding, license, the planned AI-disclosure value, playlist membership,
    captions, and that every link in the description and CTA loads.
 3. Schedule natively in the next compliant slot from `youtube_policy.py`:
-   the 12-hour hold, four-hour spacing, six per rolling 24 hours, related
+   the next free slot with four-hour spacing, six per rolling 24 hours, related
    editions 24 hours apart, and product offers (lane `ad`) 24 hours apart.
 4. At release, post the CTA comment once. Pinning has no API; the daily
    browser pass pins it.

@@ -1,0 +1,3483 @@
+{
+  "id": "rational-exponent-derivation--sr",
+  "title": "Rational exponents: one cube explains roots and powers",
+  "skill": "rational-exponents",
+  "teaches": [
+    "rational-power",
+    "symbolic-rational-exponent",
+    "radical-exponent-notation-reason",
+    "rational-exponent-product",
+    "simplify-square-root",
+    "combine-square-roots",
+    "combine-unlike-radicals",
+    "rationalize-radical-denominator"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -1.0,
+          5.7,
+          4.4
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "C": [
+            3,
+            3
+          ],
+          "D": [
+            0,
+            3
+          ],
+          "J": [
+            1.2,
+            1
+          ],
+          "K": [
+            4.2,
+            1
+          ],
+          "H": [
+            4.2,
+            4
+          ],
+          "G": [
+            1.2,
+            4
+          ],
+          "fL1": {
+            "along": [
+              "D",
+              "A"
+            ],
+            "t": 0.33333
+          },
+          "fL2": {
+            "along": [
+              "D",
+              "A"
+            ],
+            "t": 0.66667
+          },
+          "fR1": {
+            "along": [
+              "C",
+              "B"
+            ],
+            "t": 0.33333
+          },
+          "fR2": {
+            "along": [
+              "C",
+              "B"
+            ],
+            "t": 0.66667
+          },
+          "fT1": {
+            "along": [
+              "D",
+              "C"
+            ],
+            "t": 0.33333
+          },
+          "fT2": {
+            "along": [
+              "D",
+              "C"
+            ],
+            "t": 0.66667
+          },
+          "fB1": {
+            "along": [
+              "A",
+              "B"
+            ],
+            "t": 0.33333
+          },
+          "fB2": {
+            "along": [
+              "A",
+              "B"
+            ],
+            "t": 0.66667
+          },
+          "tL1": {
+            "along": [
+              "D",
+              "G"
+            ],
+            "t": 0.33333
+          },
+          "tL2": {
+            "along": [
+              "D",
+              "G"
+            ],
+            "t": 0.66667
+          },
+          "tR1": {
+            "along": [
+              "C",
+              "H"
+            ],
+            "t": 0.33333
+          },
+          "tR2": {
+            "along": [
+              "C",
+              "H"
+            ],
+            "t": 0.66667
+          },
+          "tK1": {
+            "along": [
+              "G",
+              "H"
+            ],
+            "t": 0.33333
+          },
+          "tK2": {
+            "along": [
+              "G",
+              "H"
+            ],
+            "t": 0.66667
+          },
+          "rB1": {
+            "along": [
+              "B",
+              "K"
+            ],
+            "t": 0.33333
+          },
+          "rB2": {
+            "along": [
+              "B",
+              "K"
+            ],
+            "t": 0.66667
+          },
+          "rF1": {
+            "along": [
+              "B",
+              "C"
+            ],
+            "t": 0.33333
+          },
+          "rF2": {
+            "along": [
+              "B",
+              "C"
+            ],
+            "t": 0.66667
+          },
+          "rK1": {
+            "along": [
+              "K",
+              "H"
+            ],
+            "t": 0.33333
+          },
+          "rK2": {
+            "along": [
+              "K",
+              "H"
+            ],
+            "t": 0.66667
+          },
+          "fcL": {
+            "mid": [
+              "A",
+              "D"
+            ]
+          },
+          "vcR": {
+            "mid": [
+              "K",
+              "H"
+            ]
+          }
+        },
+        "parts": [
+          {
+            "id": "hJK",
+            "seg": [
+              "J",
+              "K"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "group": "hid",
+            "start": true
+          },
+          {
+            "id": "hJG",
+            "seg": [
+              "J",
+              "G"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "group": "hid",
+            "start": true
+          },
+          {
+            "id": "hJA",
+            "seg": [
+              "J",
+              "A"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "group": "hid",
+            "start": true
+          },
+          {
+            "id": "top",
+            "poly": [
+              "D",
+              "C",
+              "H",
+              "G"
+            ],
+            "fill": "warm-fill",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "side",
+            "poly": [
+              "B",
+              "K",
+              "H",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "front",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "blue-fill",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "gf1",
+            "seg": [
+              "fL1",
+              "fR1"
+            ],
+            "ink": "muted",
+            "group": "gridF",
+            "start": true
+          },
+          {
+            "id": "gf2",
+            "seg": [
+              "fL2",
+              "fR2"
+            ],
+            "ink": "muted",
+            "group": "gridF",
+            "start": true
+          },
+          {
+            "id": "gf3",
+            "seg": [
+              "fT1",
+              "fB1"
+            ],
+            "ink": "muted",
+            "group": "gridF",
+            "start": true
+          },
+          {
+            "id": "gf4",
+            "seg": [
+              "fT2",
+              "fB2"
+            ],
+            "ink": "muted",
+            "group": "gridF",
+            "start": true
+          },
+          {
+            "id": "gt1",
+            "seg": [
+              "tL1",
+              "tR1"
+            ],
+            "ink": "muted",
+            "group": "gridT",
+            "start": true
+          },
+          {
+            "id": "gt2",
+            "seg": [
+              "tL2",
+              "tR2"
+            ],
+            "ink": "muted",
+            "group": "gridT",
+            "start": true
+          },
+          {
+            "id": "gt3",
+            "seg": [
+              "fT1",
+              "tK1"
+            ],
+            "ink": "muted",
+            "group": "gridT",
+            "start": true
+          },
+          {
+            "id": "gt4",
+            "seg": [
+              "fT2",
+              "tK2"
+            ],
+            "ink": "muted",
+            "group": "gridT",
+            "start": true
+          },
+          {
+            "id": "gs1",
+            "seg": [
+              "rB1",
+              "tR1"
+            ],
+            "ink": "muted",
+            "group": "gridS",
+            "start": true
+          },
+          {
+            "id": "gs2",
+            "seg": [
+              "rB2",
+              "tR2"
+            ],
+            "ink": "muted",
+            "group": "gridS",
+            "start": true
+          },
+          {
+            "id": "gs3",
+            "seg": [
+              "rF1",
+              "rK1"
+            ],
+            "ink": "muted",
+            "group": "gridS",
+            "start": true
+          },
+          {
+            "id": "gs4",
+            "seg": [
+              "rF2",
+              "rK2"
+            ],
+            "ink": "muted",
+            "group": "gridS",
+            "start": true
+          },
+          {
+            "id": "edge",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 9
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "edge",
+            "dir": "s",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "n9",
+            "label": "9",
+            "at": "fcL",
+            "dir": "w",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "n27",
+            "label": "27",
+            "at": "vcR",
+            "dir": "e",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "m1",
+            "label": "27^{1/3}=3",
+            "at": "edge",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "m2",
+            "label": "27^{2/3}=9",
+            "at": "fcL",
+            "dir": "w",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "m3",
+            "label": "27^{3/3}=27",
+            "at": "vcR",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "What could twenty-seven to the one third mean? We cannot multiply twenty-seven by itself one third of a time. A cube will answer it.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "27^{1/3}=\\,?",
+              "label": "What could this exponent mean?"
+            },
+            {
+              "do": "text",
+              "text": "Multiply 27 by itself $\\tfrac13$ of a time?",
+              "at": "cannot"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "side",
+                "front"
+              ],
+              "at": "cube"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is a transparent cube, built from twenty-seven unit cubes: three layers, with three rows of three in each layer.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "hid",
+              "at": "transparent",
+              "until": "built"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "side",
+                "front"
+              ],
+              "at": "twenty-seven",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "top",
+              "at": "layers",
+              "until": "with"
+            },
+            {
+              "do": "highlight",
+              "target": "front",
+              "at": "rows",
+              "until": "in"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three different measures live on this cube. Volume counts unit cubes: twenty-seven. The area of one face counts unit squares: three rows of three, nine. And an edge has a length: three units.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Volume"
+            },
+            {
+              "do": "text",
+              "text": "Volume: 27 unit cubes",
+              "at": "Volume"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "side",
+                "front"
+              ],
+              "at": "Volume",
+              "until": "area"
+            },
+            {
+              "do": "show",
+              "target": "n27",
+              "at": "twenty-seven"
+            },
+            {
+              "do": "text",
+              "text": "Area of one face: 9 unit squares",
+              "at": "area"
+            },
+            {
+              "do": "highlight",
+              "target": "front",
+              "at": "face",
+              "until": "And"
+            },
+            {
+              "do": "show",
+              "target": "n9",
+              "at": "nine"
+            },
+            {
+              "do": "text",
+              "text": "Edge length: 3 units",
+              "at": "edge"
+            },
+            {
+              "do": "show",
+              "target": [
+                "edge",
+                "n3"
+              ],
+              "at": "edge"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Volume is edge times edge times edge: three equal factors of three, written three cubed. The three on the line is the base. The raised three is the exponent: it counts how many copies of the base are multiplied.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "side",
+                "front"
+              ],
+              "at": "Volume",
+              "until": "edge"
+            },
+            {
+              "do": "highlight",
+              "target": "edge",
+              "at": "edge",
+              "until": "three"
+            },
+            {
+              "do": "clear",
+              "at": "factors"
+            },
+            {
+              "do": "write",
+              "tex": "3\\cdot3\\cdot3=3^{3}=27",
+              "at": "factors"
+            },
+            {
+              "do": "highlight",
+              "target": "edge",
+              "at": "base",
+              "until": "raised"
+            },
+            {
+              "do": "term",
+              "word": "Exponent",
+              "meaning": "How many copies of the base are multiplied. In $3^3$ the base is 3 and the exponent is 3.",
+              "at": "exponent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now take the cube apart. Pull the depth in, and the volume becomes one face. Then press the face down, and it becomes one edge.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "gridT",
+                "gridS",
+                "hid",
+                "n27"
+              ],
+              "at": "Pull"
+            },
+            {
+              "do": "move",
+              "points": {
+                "K": [
+                  3,
+                  0
+                ],
+                "H": [
+                  3,
+                  3
+                ],
+                "G": [
+                  0,
+                  3
+                ],
+                "J": [
+                  0,
+                  0
+                ]
+              },
+              "at": "Pull",
+              "dur": 1.8
+            },
+            {
+              "do": "hide",
+              "target": [
+                "gridF",
+                "n9"
+              ],
+              "at": "press"
+            },
+            {
+              "do": "move",
+              "points": {
+                "C": [
+                  3,
+                  0
+                ],
+                "D": [
+                  0,
+                  0
+                ],
+                "H": [
+                  3,
+                  0
+                ],
+                "G": [
+                  0,
+                  0
+                ]
+              },
+              "at": "press",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": "edge",
+              "at": "edge"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One edge, three units long. Now build it back up. Sweep the edge sideways, a distance equal to itself, and it traces a square face of nine unit squares.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Edge: one factor of 3. $3^1=3$",
+              "at": "edge"
+            },
+            {
+              "do": "move",
+              "points": {
+                "C": [
+                  3,
+                  3
+                ],
+                "D": [
+                  0,
+                  3
+                ],
+                "H": [
+                  3,
+                  3
+                ],
+                "G": [
+                  0,
+                  3
+                ]
+              },
+              "at": "Sweep",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "gridF",
+                "n9"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "text",
+              "text": "Face: two factors of 3. $3\\cdot3=3^2=9$",
+              "at": "square"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now sweep the face through the same distance, three units deeper. It fills the cube with twenty-seven unit cubes. One factor, two factors, three: each sweep multiplies in one more three.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "K": [
+                  4.2,
+                  1
+                ],
+                "J": [
+                  1.2,
+                  1
+                ],
+                "H": [
+                  4.2,
+                  4
+                ],
+                "G": [
+                  1.2,
+                  4
+                ]
+              },
+              "at": "sweep",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "gridT",
+                "gridS",
+                "hid",
+                "n27"
+              ],
+              "at": "fills"
+            },
+            {
+              "do": "text",
+              "text": "Volume: three factors of 3. $3^3=27$",
+              "at": "twenty-seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "side",
+                "front"
+              ],
+              "at": "multiplies"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Back to twenty-seven to the one third. A third of a copy makes no sense, so use an exponent law instead. A power of a power multiplies the exponents: three squared, then cubed, is three to the sixth.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "copy"
+            },
+            {
+              "do": "text",
+              "text": "A third of a copy? Use a law instead.",
+              "tone": "muted",
+              "at": "copy"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(a^{m}\\right)^{n}=a^{mn}",
+              "at": "power"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(3^{2}\\right)^{3}=3^{2\\cdot3}=3^{6}",
+              "at": "sixth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We want this law to keep working for fractions, so we choose the meaning of twenty-seven to the one third that makes it true. Cube the one-third power. The exponents multiply: one third times three is one. So we get twenty-seven to the first power: twenty-seven.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "choose"
+            },
+            {
+              "do": "text",
+              "text": "Choose the meaning that keeps the law true.",
+              "at": "choose"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(27^{1/3}\\right)^{3}",
+              "at": "Cube"
+            },
+            {
+              "do": "write",
+              "tex": "=27^{\\frac13\\cdot3}",
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "=27^{1}=27",
+              "at": "first"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So whatever twenty-seven to the one third is, cubing it gives back twenty-seven. And our cube already holds that number: its edge. Three cubed is twenty-seven.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "cubing"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(27^{1/3}\\right)^{3}=27",
+              "at": "cubing"
+            },
+            {
+              "do": "highlight",
+              "target": "edge",
+              "at": "cubing",
+              "until": "And"
+            },
+            {
+              "do": "highlight",
+              "target": "edge",
+              "at": "edge"
+            },
+            {
+              "do": "answer",
+              "tex": "27^{1/3}=3",
+              "at": "cubed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We call that number the cube root of twenty-seven, written with a root sign. The small three on the sign is the index.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "clear",
+              "at": "written"
+            },
+            {
+              "do": "write",
+              "tex": "27^{1/3}=\\sqrt[3]{27}=3",
+              "at": "written"
+            },
+            {
+              "do": "term",
+              "word": "Cube root",
+              "meaning": "The number whose cube is 27. The small 3 on the root sign is the index.",
+              "at": "small"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An expression with a root sign is a radical. An exponent written as a fraction is a rational exponent. They are two ways to write the same value.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "radical"
+            },
+            {
+              "do": "text",
+              "text": "Radical: $\\sqrt[3]{27}$, with a root sign",
+              "at": "radical"
+            },
+            {
+              "do": "text",
+              "text": "Rational exponent: $27^{1/3}$, a fraction as exponent",
+              "at": "rational"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Run the sweep again, with the new names. Fold the cube back down to its edge: twenty-seven to the one third. One copy of the cube root, which is three.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Same sweep, new names"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "gridT",
+                "gridS",
+                "hid",
+                "n27",
+                "n9",
+                "n3"
+              ],
+              "at": "Fold"
+            },
+            {
+              "do": "move",
+              "points": {
+                "K": [
+                  3,
+                  0
+                ],
+                "H": [
+                  3,
+                  3
+                ],
+                "G": [
+                  0,
+                  3
+                ],
+                "J": [
+                  0,
+                  0
+                ]
+              },
+              "at": "Fold",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": "gridF",
+              "at": "down"
+            },
+            {
+              "do": "move",
+              "points": {
+                "C": [
+                  3,
+                  0
+                ],
+                "D": [
+                  0,
+                  0
+                ],
+                "H": [
+                  3,
+                  0
+                ],
+                "G": [
+                  0,
+                  0
+                ]
+              },
+              "at": "down",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "m1",
+              "at": "edge"
+            },
+            {
+              "do": "write",
+              "tex": "27^{1/3}=3",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sweep it into the face: twenty-seven to the two thirds. By the same power law, that is the cube root squared, since one third times two is two thirds. Three times three: nine.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "C": [
+                  3,
+                  3
+                ],
+                "D": [
+                  0,
+                  3
+                ],
+                "H": [
+                  3,
+                  3
+                ],
+                "G": [
+                  0,
+                  3
+                ]
+              },
+              "at": "Sweep",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "gridF",
+                "m2"
+              ],
+              "at": "thirds"
+            },
+            {
+              "do": "write",
+              "tex": "27^{2/3}=\\left(27^{1/3}\\right)^{2}",
+              "at": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "=3\\cdot3=9",
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sweep the face through the cube: twenty-seven to the three thirds. Three copies of three. And three thirds is exactly one, so this is just twenty-seven itself.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "K": [
+                  4.2,
+                  1
+                ],
+                "J": [
+                  1.2,
+                  1
+                ],
+                "H": [
+                  4.2,
+                  4
+                ],
+                "G": [
+                  1.2,
+                  4
+                ]
+              },
+              "at": "Sweep",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "gridT",
+                "gridS",
+                "hid",
+                "m3"
+              ],
+              "at": "copies"
+            },
+            {
+              "do": "write",
+              "tex": "27^{3/3}=3\\cdot3\\cdot3=27",
+              "at": "itself"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Notice what the fraction does not mean. Taking one third of twenty-seven gives nine, but nine cubed is seven hundred twenty-nine, not twenty-seven. The denominator asks for a root, not a division.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "27\\div3=9,\\qquad 9^{3}=729\\neq27",
+              "at": "nine"
+            },
+            {
+              "do": "watch",
+              "text": "A denominator of 3 means the cube root. It does not mean divide by 3.",
+              "at": "denominator"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Nothing here is special to twenty-seven or to three. Take any positive number *a*, any integer *m*, and any positive integer *n*. The same reasoning works.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "a^{m/n}",
+              "label": "A rational exponent"
+            },
+            {
+              "do": "text",
+              "text": "A positive number $a$",
+              "at": "number"
+            },
+            {
+              "do": "text",
+              "text": "Any integer $m$",
+              "at": "integer"
+            },
+            {
+              "do": "text",
+              "text": "A positive integer $n$",
+              "at": "integer",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The nth root of *a* is the positive number whose nth power is *a*. Just as for twenty-seven, *a* to the one over *n*, raised to the *n*, is *a*. So *a* to the one over *n* is the nth root of *a*.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "nth root",
+              "meaning": "The positive number whose $n$th power is $a$.",
+              "at": "root"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(a^{1/n}\\right)^{n}=a^{1}=a",
+              "at": "Just"
+            },
+            {
+              "do": "write",
+              "tex": "a^{1/n}=\\sqrt[n]{a}",
+              "fresh": true,
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now raise that root to the mth power. The exponents multiply: one over *n*, times *m*, is *m* over *n*. So *a* to the *m* over *n* is the nth root of *a*, raised to the *m*.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(a^{1/n}\\right)^{m}=a^{\\frac1n\\cdot m}=a^{m/n}",
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "a^{m/n}=\\left(\\sqrt[n]{a}\\right)^{m}",
+              "fresh": true,
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Or raise first and then take the root. The two orders agree. Why? Raise *a* to the *m* over *n*, then to the *n*: the exponents multiply to *m*.",
+          "pause": 2.01,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "a^{m/n}=\\sqrt[n]{a^{m}}",
+              "at": "raise"
+            },
+            {
+              "do": "text",
+              "text": "Why do the two orders agree?",
+              "tone": "muted",
+              "at": "agree"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(a^{m/n}\\right)^{n}=a^{\\frac mn\\cdot n}=a^{m}",
+              "at": "multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *a* to the *m* over *n* is a number whose nth power is *a* to the *m*. That is the nth root of *a* to the *m*.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(a^{m/n}\\right)^{n}=a^{m}",
+              "at": "So"
+            },
+            {
+              "do": "text",
+              "text": "Its $n$th power is $a^m$.",
+              "at": "number"
+            },
+            {
+              "do": "text",
+              "text": "So $a^{m/n}$ is the $n$th root of $a^m$.",
+              "at": "That"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A square root is the case where *n* is two, with the little two left unwritten.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "unwritten"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{a}=\\sqrt[2]{a}=a^{1/2}",
+              "at": "unwritten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Where each job sits: power over root. The numerator of the exponent is the power, and the denominator of the exponent is the root.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "power"
+            },
+            {
+              "do": "write",
+              "tex": "a^{\\,\\text{power}/\\text{root}}",
+              "at": "power"
+            },
+            {
+              "do": "text",
+              "text": "Numerator of the exponent: the power",
+              "at": "numerator"
+            },
+            {
+              "do": "text",
+              "text": "Denominator of the exponent: the root",
+              "at": "denominator"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the order to work in: root first. Twenty-seven to the two thirds: take the cube root first, three, then square it, nine. Root first keeps the numbers small. Squaring first would give seven hundred twenty-nine, and then you would need its cube root.",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Twenty-seven"
+            },
+            {
+              "do": "write",
+              "tex": "27^{2/3}=\\left(\\sqrt[3]{27}\\right)^{2}",
+              "at": "Twenty-seven"
+            },
+            {
+              "do": "write",
+              "tex": "=3^{2}=9",
+              "at": "then"
+            },
+            {
+              "do": "text",
+              "text": "Root first keeps numbers small.",
+              "at": "small"
+            },
+            {
+              "do": "text",
+              "text": "Square first: $27^2=729$, then a cube root. Harder.",
+              "tone": "muted",
+              "at": "Squaring"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -1.6,
+          3.7,
+          4.0
+        ],
+        "points": {
+          "T": [
+            0,
+            3
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "p2": [
+            2,
+            0
+          ],
+          "p3": [
+            3,
+            0
+          ],
+          "q2": [
+            0,
+            2
+          ],
+          "s22": [
+            2,
+            2
+          ],
+          "cs": {
+            "mid": [
+              "O",
+              "s22"
+            ]
+          },
+          "tc": [
+            1.5,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "big",
+            "grid": [
+              3,
+              3
+            ],
+            "at": "T",
+            "size": 1,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "lbig",
+            "label": "\\text{one face of the 27-cube}",
+            "at": "tc",
+            "dir": "n",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "small",
+            "poly": [
+              "O",
+              "p2",
+              "s22",
+              "q2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "d3",
+            "dim": [
+              "O",
+              "p3"
+            ],
+            "side": "s",
+            "tex": "3",
+            "far": 0.9,
+            "ink": "warm"
+          },
+          {
+            "id": "d2",
+            "dim": [
+              "O",
+              "q2"
+            ],
+            "side": "w",
+            "tex": "2",
+            "far": 0.9,
+            "ink": "blue"
+          },
+          {
+            "id": "frac",
+            "label": "\\tfrac49",
+            "at": "cs",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Next: eight twenty-sevenths to the negative two thirds. Three separate jobs. The denominator of the exponent is a root, the numerator of the exponent is a power, and the minus sign asks for a reciprocal: the number that multiplies it to make one.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\left(\\tfrac{8}{27}\\right)^{-2/3}",
+              "label": "Three jobs: root, power, flip",
+              "at": "eight"
+            },
+            {
+              "do": "text",
+              "text": "Exponent's denominator 3: the cube root",
+              "at": "denominator"
+            },
+            {
+              "do": "text",
+              "text": "Exponent's numerator 2: the square",
+              "at": "numerator"
+            },
+            {
+              "do": "text",
+              "text": "Minus sign: the reciprocal",
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Root first. Eight is two cubed, and twenty-seven is three cubed.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "8=2^{3},\\qquad 27=3^{3}",
+              "at": "Eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the cube root of eight twenty-sevenths is two thirds. A cube of eight has edge two, and a cube of twenty-seven has edge three.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sqrt[3]{\\tfrac{8}{27}}=\\tfrac{2}{3}",
+              "at": "root"
+            },
+            {
+              "do": "show",
+              "target": "d2",
+              "at": "edge"
+            },
+            {
+              "do": "show",
+              "target": "d3",
+              "at": "edge",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then the power: square it. Two thirds squared is four ninths. On the faces, four of the nine unit squares.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "small",
+                "frac"
+              ],
+              "at": "four",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\left(\\tfrac23\\right)^{2}=\\tfrac49",
+              "at": "ninths"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Last, the minus sign. Why does it flip? Multiplying powers adds exponents, so *b* to the negative one, times *b*, is *b* to the zero, which is one. So *b* to the negative one is the reciprocal of *b*.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Why"
+            },
+            {
+              "do": "text",
+              "text": "Why a flip?",
+              "tone": "muted",
+              "at": "Why"
+            },
+            {
+              "do": "write",
+              "tex": "b^{-1}\\cdot b^{1}",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "=b^{0}=1",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "b^{-1}=\\tfrac1b",
+              "fresh": true,
+              "at": "reciprocal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For four ninths, the reciprocal is nine fourths, because four ninths times nine fourths is one.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(\\tfrac49\\right)^{-1}=\\tfrac94",
+              "fresh": true,
+              "at": "reciprocal"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac49\\cdot\\tfrac94=1",
+              "fresh": true,
+              "at": "because"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the answer is nine fourths. The minus sign flipped the fraction. It did not make the answer negative. That is the order to work in: root, power, flip.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "\\tfrac94",
+              "at": "answer"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "nine",
+              "until": "fourths"
+            },
+            {
+              "do": "highlight",
+              "target": "small",
+              "at": "fourths",
+              "until": "minus"
+            },
+            {
+              "do": "watch",
+              "text": "A negative exponent flips. It never makes the value negative.",
+              "at": "negative"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Different notation, same value. Here is one over the fourth root of *x* to the sixth.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\tfrac{1}{\\sqrt[4]{x^{6}}}",
+              "label": "Write as one power of x"
+            },
+            {
+              "do": "text",
+              "text": "Assume $x>0$.",
+              "tone": "muted",
+              "at": "sixth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The index becomes the denominator of the exponent, and the inner power its numerator: *x* to the six fourths.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "numerator"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt[4]{x^{6}}=x^{6/4}",
+              "fresh": true,
+              "at": "numerator"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One over a power is the power with a negative exponent: the flip, run backwards.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tfrac{1}{x^{6/4}}=x^{-6/4}",
+              "fresh": true,
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Reduce: six fourths is three halves, so the answer is *x* to the negative three halves.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "=x^{-3/2}",
+              "at": "answer"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Reducing explains why different roots can be equal. The fourth root of *x* to the sixth is *x* to the three halves, and so is the square root of *x* cubed.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "roots"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt[4]{x^{6}}=x^{6/4}",
+              "at": "roots"
+            },
+            {
+              "do": "write",
+              "tex": "=x^{3/2}",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "=\\sqrt{x^{3}}",
+              "at": "cubed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test it with *x* equal to sixteen. Sixteen is two to the fourth.",
+          "pause": 1.96,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Test $x=16=2^{4}$",
+              "at": "Test"
+            },
+            {
+              "do": "write",
+              "tex": "16^{6}=2^{24}",
+              "at": "fourth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the fourth root of sixteen to the sixth is two to the sixth: sixty-four. One over that is one sixty-fourth.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt[4]{16^{6}}=\\sqrt[4]{2^{24}}",
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "=2^{6}=64",
+              "at": "sixty-four"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{1}{\\sqrt[4]{16^{6}}}=\\dfrac1{64}",
+              "at": "One"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And sixteen to the negative three halves: the square root is four, four cubed is sixty-four, and the negative sign flips it. One sixty-fourth again. The same.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear",
+              "at": "square"
+            },
+            {
+              "do": "write",
+              "tex": "16^{-3/2}=\\dfrac{1}{\\left(\\sqrt{16}\\right)^{3}}",
+              "at": "square"
+            },
+            {
+              "do": "write",
+              "tex": "=\\dfrac{1}{4^{3}}=\\dfrac1{64}",
+              "at": "cubed"
+            },
+            {
+              "do": "text",
+              "text": "Both ways: $\\tfrac1{64}$",
+              "at": "same"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more expression. It mixes a coefficient, a variable, a cube root and a power of one half.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\dfrac{2x\\sqrt[3]{27x}}{x^{1/2}}",
+              "label": "Simplify, for x > 0"
+            },
+            {
+              "do": "text",
+              "text": "Coefficient: 2. Variable: $x$.",
+              "at": "coefficient"
+            },
+            {
+              "do": "text",
+              "text": "A cube root and a power of $\\tfrac12$.",
+              "at": "cube"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First turn the radical into powers. The cube root of twenty-seven *x* is the cube root of twenty-seven, times the cube root of *x*: three, times *x* to the one third. The root reaches the coefficient too.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "powers"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt[3]{27x}=(27x)^{1/3}",
+              "at": "powers"
+            },
+            {
+              "do": "write",
+              "tex": "=27^{1/3}\\,x^{1/3}",
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "=3x^{1/3}",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply the coefficients: two times three is six. The lone *x* is *x* to the first. For the *x* factors, multiplying adds the exponents, and dividing subtracts them.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{2x\\cdot3x^{1/3}}{x^{1/2}}",
+              "at": "Multiply"
+            },
+            {
+              "do": "write",
+              "tex": "=6\\,x^{1+\\frac13-\\frac12}",
+              "at": "first"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why? Multiplying puts factors together: three to the first, times three squared, is three cubed, one factor and then two more. Dividing cancels factors: *x* cubed over *x* squared leaves one *x*, so the exponents subtract.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Why"
+            },
+            {
+              "do": "text",
+              "text": "Why do exponents add, and subtract?",
+              "tone": "muted",
+              "at": "Why"
+            },
+            {
+              "do": "write",
+              "tex": "3^{1}\\cdot3^{2}=3^{1+2}=3^{3}",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{x^{3}}{x^{2}}=x^{3-2}=x^{1}",
+              "fresh": true,
+              "at": "Dividing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now add the exponents. Count in sixths: six sixths, plus two sixths, minus three sixths, is five sixths.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "1+\\tfrac13-\\tfrac12",
+              "fresh": true,
+              "at": "add"
+            },
+            {
+              "do": "write",
+              "tex": "=\\tfrac66+\\tfrac26-\\tfrac36",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "=\\tfrac56",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five sixths. So the whole expression simplifies to six times *x* to the five sixths.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "6x^{5/6}",
+              "at": "six"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now sums of square roots. The number under a root sign is the radicand. Here the radicands are seventy-two, eight and three. Can these combine?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\sqrt{72}-2\\sqrt{8}+\\sqrt{3}",
+              "label": "Simplify"
+            },
+            {
+              "do": "term",
+              "word": "Radicand",
+              "meaning": "The number under the root sign.",
+              "at": "radicand"
+            },
+            {
+              "do": "text",
+              "text": "Radicands here: 72, 8 and 3.",
+              "at": "Here"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A root of a product is the product of the roots: *a* *b* to the one half is *a* to the one half times *b* to the one half.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "roots"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{ab}=\\sqrt a\\cdot\\sqrt b",
+              "fresh": true,
+              "at": "roots"
+            },
+            {
+              "do": "write",
+              "tex": "(ab)^{1/2}=a^{1/2}\\,b^{1/2}",
+              "fresh": true,
+              "at": "half",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is the same law that split the cube root of twenty-seven *x*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sqrt[3]{27x}=\\sqrt[3]{27}\\cdot\\sqrt[3]{x}",
+              "fresh": true,
+              "at": "cube"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So find the largest square factor. The squares: four, nine, sixteen, twenty-five, thirty-six, forty-nine.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "squares"
+            },
+            {
+              "do": "text",
+              "text": "Squares: 4, 9, 16, 25, 36, 49",
+              "tone": "muted",
+              "at": "squares"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seventy-two is thirty-six times two, so root seventy-two is root thirty-six times root two: six root two.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sqrt{72}=\\sqrt{36\\cdot2}",
+              "fresh": true,
+              "at": "Seventy-two"
+            },
+            {
+              "do": "write",
+              "tex": "=\\sqrt{36}\\cdot\\sqrt2",
+              "at": "times",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "=6\\sqrt2",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight is four times two, so root eight is two root two. Then two times that is four root two.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "2\\sqrt8=2\\sqrt{4\\cdot2}",
+              "at": "Eight"
+            },
+            {
+              "do": "write",
+              "tex": "=2\\cdot2\\sqrt2",
+              "at": "so"
+            },
+            {
+              "do": "write",
+              "tex": "=4\\sqrt2",
+              "at": "Then"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.5,
+          10.0,
+          4.3
+        ],
+        "points": {
+          "u0": [
+            0,
+            1.5
+          ],
+          "u1": [
+            1.41421,
+            1.5
+          ],
+          "u2": [
+            2.82843,
+            1.5
+          ],
+          "u3": [
+            4.24264,
+            1.5
+          ],
+          "u4": [
+            5.65685,
+            1.5
+          ],
+          "u5": [
+            7.07107,
+            1.5
+          ],
+          "u6": [
+            8.48528,
+            1.5
+          ],
+          "v0": [
+            0,
+            2.5
+          ],
+          "v1": [
+            1.41421,
+            2.5
+          ],
+          "v2": [
+            2.82843,
+            2.5
+          ],
+          "v3": [
+            4.24264,
+            2.5
+          ],
+          "v4": [
+            5.65685,
+            2.5
+          ],
+          "v5": [
+            7.07107,
+            2.5
+          ],
+          "v6": [
+            8.48528,
+            2.5
+          ],
+          "c1": {
+            "mid": [
+              "u0",
+              "v1"
+            ]
+          },
+          "c2": {
+            "mid": [
+              "u1",
+              "v2"
+            ]
+          },
+          "c3": {
+            "mid": [
+              "u2",
+              "v3"
+            ]
+          },
+          "c4": {
+            "mid": [
+              "u3",
+              "v4"
+            ]
+          },
+          "c5": {
+            "mid": [
+              "u4",
+              "v5"
+            ]
+          },
+          "c6": {
+            "mid": [
+              "u5",
+              "v6"
+            ]
+          },
+          "s0": [
+            0,
+            0
+          ],
+          "s1": [
+            1.73205,
+            0
+          ],
+          "s2": [
+            1.73205,
+            1
+          ],
+          "s3": [
+            0,
+            1
+          ],
+          "cs": {
+            "mid": [
+              "s0",
+              "s2"
+            ]
+          },
+          "tot": [
+            4.56048,
+            2.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "r1",
+            "poly": [
+              "u0",
+              "u1",
+              "v1",
+              "v0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "keep",
+            "start": true
+          },
+          {
+            "id": "r2",
+            "poly": [
+              "u1",
+              "u2",
+              "v2",
+              "v1"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "keep",
+            "start": true
+          },
+          {
+            "id": "r3",
+            "poly": [
+              "u2",
+              "u3",
+              "v3",
+              "v2"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "gone",
+            "start": true
+          },
+          {
+            "id": "r4",
+            "poly": [
+              "u3",
+              "u4",
+              "v4",
+              "v3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "gone",
+            "start": true
+          },
+          {
+            "id": "r5",
+            "poly": [
+              "u4",
+              "u5",
+              "v5",
+              "v4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "gone",
+            "start": true
+          },
+          {
+            "id": "r6",
+            "poly": [
+              "u5",
+              "u6",
+              "v6",
+              "v5"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "gone",
+            "start": true
+          },
+          {
+            "id": "k1",
+            "label": "\\sqrt2",
+            "at": "c1",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "keep",
+            "start": true
+          },
+          {
+            "id": "k2",
+            "label": "\\sqrt2",
+            "at": "c2",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "keep",
+            "start": true
+          },
+          {
+            "id": "k3",
+            "label": "\\sqrt2",
+            "at": "c3",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "gone",
+            "start": true
+          },
+          {
+            "id": "k4",
+            "label": "\\sqrt2",
+            "at": "c4",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "gone",
+            "start": true
+          },
+          {
+            "id": "k5",
+            "label": "\\sqrt2",
+            "at": "c5",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "gone",
+            "start": true
+          },
+          {
+            "id": "k6",
+            "label": "\\sqrt2",
+            "at": "c6",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "gone",
+            "start": true
+          },
+          {
+            "id": "d6",
+            "dim": [
+              "v0",
+              "v6"
+            ],
+            "side": "n",
+            "tex": "6\\sqrt2",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "r7",
+            "poly": [
+              "s0",
+              "s1",
+              "s2",
+              "s3"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "k7",
+            "label": "\\sqrt3",
+            "at": "cs",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dim": [
+              "v0",
+              "v2"
+            ],
+            "side": "n",
+            "tex": "2\\sqrt2",
+            "ink": "accent"
+          },
+          {
+            "id": "dtot",
+            "dim": [
+              "v0",
+              "tot"
+            ],
+            "side": "n",
+            "tex": "2\\sqrt2+\\sqrt3",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the matching radicand shows: six root twos, minus four root twos, plus root three. Here are six lengths of root two, and one length of root three below.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "6\\sqrt2-4\\sqrt2+\\sqrt3",
+              "label": "Like radicals combine"
+            },
+            {
+              "do": "text",
+              "text": "Like radicals: the same radicand."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2",
+                "r3",
+                "r4",
+                "r5",
+                "r6"
+              ],
+              "at": "six",
+              "until": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r3",
+                "r4",
+                "r5",
+                "r6"
+              ],
+              "at": "four",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "r7",
+              "at": "one",
+              "until": "below"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six lengths of root two, take away four. Two are left. These are like radicals, with the same radicand, so they combine the way six *x* minus four *x* is two *x*.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "gone",
+                "d6"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2"
+              ],
+              "at": "left",
+              "until": "These"
+            },
+            {
+              "do": "show",
+              "target": "d2",
+              "at": "left"
+            },
+            {
+              "do": "write",
+              "tex": "6\\sqrt2-4\\sqrt2=2\\sqrt2",
+              "at": "left"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2"
+              ],
+              "at": "radicals",
+              "until": "combine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Root three is a different length, so it cannot join the pile. Place it at the end: the total is two root two plus root three, and no simpler.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "r7",
+              "at": "Root",
+              "until": "Place"
+            },
+            {
+              "do": "move",
+              "points": {
+                "s0": [
+                  2.82843,
+                  1.5
+                ],
+                "s1": [
+                  4.56048,
+                  1.5
+                ],
+                "s2": [
+                  4.56048,
+                  2.5
+                ],
+                "s3": [
+                  2.82843,
+                  2.5
+                ]
+              },
+              "at": "Place",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": "d2",
+              "at": "total"
+            },
+            {
+              "do": "show",
+              "target": "dtot",
+              "at": "total"
+            },
+            {
+              "do": "answer",
+              "tex": "2\\sqrt2+\\sqrt3",
+              "at": "total"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This fraction is about negative zero point eight seven. Its standard form has no root in the denominator: one form for every answer, easy to compare and to add.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\dfrac{-6}{2\\sqrt{12}}",
+              "label": "Write with no root in the denominator"
+            },
+            {
+              "do": "text",
+              "text": "Value: about $-0.87$. Keep it.",
+              "at": "about"
+            },
+            {
+              "do": "text",
+              "text": "Goal: no root in the denominator.",
+              "at": "root"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Simplify first. Twelve is four times three, so root twelve is two root three.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{12}=\\sqrt{4\\cdot3}=2\\sqrt3",
+              "at": "Twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then the denominator is two times two root three: four root three. And negative six over four reduces to negative three over two.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Then"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{-6}{2\\sqrt{12}}=\\dfrac{-6}{2\\cdot2\\sqrt3}",
+              "at": "Then"
+            },
+            {
+              "do": "write",
+              "tex": "=\\dfrac{-6}{4\\sqrt3}=\\dfrac{-3}{2\\sqrt3}",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To clear the root from the bottom, multiply by root three over root three. That fraction equals one, so the value cannot change. This move is called rationalizing the denominator.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{-3}{2\\sqrt3}\\cdot\\dfrac{\\sqrt3}{\\sqrt3}",
+              "at": "multiply"
+            },
+            {
+              "do": "text",
+              "text": "$\\dfrac{\\sqrt3}{\\sqrt3}=1$: same value, new form.",
+              "at": "equals"
+            },
+            {
+              "do": "text",
+              "text": "Rationalizing: multiply by a form of 1.",
+              "tone": "muted",
+              "at": "rationalizing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Root three times root three is three. So the denominator becomes two times three: six.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$\\sqrt3\\cdot\\sqrt3=3$",
+              "at": "Root"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{-3\\sqrt3}{2\\cdot3}=\\dfrac{-3\\sqrt3}{6}",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three goes into six twice, and the fraction is negative root three over two. Root three is about one point seven three, so this is about negative zero point eight seven: the value we started with.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear",
+              "at": "fraction"
+            },
+            {
+              "do": "answer",
+              "tex": "-\\dfrac{\\sqrt3}{2}",
+              "at": "fraction"
+            },
+            {
+              "do": "text",
+              "text": "$\\sqrt3\\approx1.73$",
+              "tone": "muted",
+              "at": "about"
+            },
+            {
+              "do": "text",
+              "text": "So $-\\tfrac{\\sqrt3}{2}\\approx-0.87$, as at the start.",
+              "at": "about",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -4.8,
+          11.8,
+          4.8
+        ],
+        "points": {
+          "L3": [
+            0.4,
+            -3
+          ],
+          "R3": [
+            11,
+            -3
+          ],
+          "P9": [
+            9,
+            3
+          ],
+          "N9": [
+            9,
+            -3
+          ],
+          "lab": [
+            1.6,
+            2.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 3,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "root",
+            "plot": "sqrt(x)",
+            "from": 0,
+            "to": 11,
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "neg",
+            "seg": [
+              "L3",
+              "R3"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "lroot",
+            "label": "y=\\sqrt{x}",
+            "at": "lab",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lneg",
+            "label": "y=-3",
+            "at": "R3",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "P9",
+              "N9"
+            ],
+            "ink": "ink",
+            "dash": true
+          },
+          {
+            "id": "dP",
+            "dot": "P9",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "dN",
+            "dot": "N9",
+            "ink": "warm",
+            "r": 14
+          },
+          {
+            "id": "lP",
+            "label": "\\sqrt9=3",
+            "at": "P9",
+            "dir": "nw",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, a warning about equations. Solve *x* to the one half equals negative three. A power of one half is a square root, so this says root *x* equals negative three.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^{1/2}=-3",
+              "label": "Solve, then check"
+            },
+            {
+              "do": "text",
+              "text": "Left side: a power of $\\tfrac12$.",
+              "at": "warning"
+            },
+            {
+              "do": "show",
+              "target": [
+                "neg",
+                "lneg"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "root",
+              "at": "square",
+              "until": "so"
+            },
+            {
+              "do": "write",
+              "tex": "x^{1/2}=\\sqrt{x}=-3",
+              "at": "root",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The root sign means the nonnegative root. The graph of root *x* never dips below zero, so it never meets the line at negative three. There is no real solution.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "The root sign means the nonnegative root.",
+              "at": "means"
+            },
+            {
+              "do": "highlight",
+              "target": "root",
+              "at": "graph"
+            },
+            {
+              "do": "text",
+              "text": "$\\sqrt{x}\\ge0$, so it cannot equal $-3$.",
+              "at": "never"
+            },
+            {
+              "do": "highlight",
+              "target": "neg",
+              "at": "meets",
+              "until": "There"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Yet if we square both sides, we get *x* equals nine. Why did an answer appear? Three squared and negative three squared are both nine. Squaring erased the difference between them.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(\\sqrt{x}\\right)^{2}=(-3)^{2}",
+              "at": "Yet"
+            },
+            {
+              "do": "write",
+              "tex": "\\Rightarrow\\;x=9",
+              "at": "equals"
+            },
+            {
+              "do": "text",
+              "text": "Why did an answer appear?",
+              "tone": "muted",
+              "at": "Why"
+            },
+            {
+              "do": "write",
+              "tex": "3^{2}=(-3)^{2}=9",
+              "at": "Three"
+            },
+            {
+              "do": "text",
+              "text": "Squaring erased the sign.",
+              "at": "erased"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So always check a candidate in the original equation. At *x* equal to nine, the square root is three, and three is not negative three.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Check in the original equation.",
+              "at": "check"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dP",
+                "lP",
+                "gap",
+                "dN"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt9=3\\neq-3",
+              "at": "square"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the equation has no real solution. Nine is an extraneous solution: a candidate, made by a step like squaring, that fails the original equation. Squaring both sides can add answers the original equation does not have, so always check.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{No real solution}",
+              "at": "no"
+            },
+            {
+              "do": "text",
+              "text": "Extraneous: made by squaring, fails the original.",
+              "at": "extraneous"
+            },
+            {
+              "do": "highlight",
+              "target": "gap",
+              "at": "fails"
+            },
+            {
+              "do": "text",
+              "text": "Squaring can add answers: check.",
+              "at": "Squaring",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -1.0,
+          5.7,
+          4.4
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "C": [
+            3,
+            3
+          ],
+          "D": [
+            0,
+            3
+          ],
+          "J": [
+            1.2,
+            1
+          ],
+          "K": [
+            4.2,
+            1
+          ],
+          "H": [
+            4.2,
+            4
+          ],
+          "G": [
+            1.2,
+            4
+          ],
+          "fL1": {
+            "along": [
+              "D",
+              "A"
+            ],
+            "t": 0.33333
+          },
+          "fL2": {
+            "along": [
+              "D",
+              "A"
+            ],
+            "t": 0.66667
+          },
+          "fR1": {
+            "along": [
+              "C",
+              "B"
+            ],
+            "t": 0.33333
+          },
+          "fR2": {
+            "along": [
+              "C",
+              "B"
+            ],
+            "t": 0.66667
+          },
+          "fT1": {
+            "along": [
+              "D",
+              "C"
+            ],
+            "t": 0.33333
+          },
+          "fT2": {
+            "along": [
+              "D",
+              "C"
+            ],
+            "t": 0.66667
+          },
+          "fB1": {
+            "along": [
+              "A",
+              "B"
+            ],
+            "t": 0.33333
+          },
+          "fB2": {
+            "along": [
+              "A",
+              "B"
+            ],
+            "t": 0.66667
+          },
+          "tL1": {
+            "along": [
+              "D",
+              "G"
+            ],
+            "t": 0.33333
+          },
+          "tL2": {
+            "along": [
+              "D",
+              "G"
+            ],
+            "t": 0.66667
+          },
+          "tR1": {
+            "along": [
+              "C",
+              "H"
+            ],
+            "t": 0.33333
+          },
+          "tR2": {
+            "along": [
+              "C",
+              "H"
+            ],
+            "t": 0.66667
+          },
+          "tK1": {
+            "along": [
+              "G",
+              "H"
+            ],
+            "t": 0.33333
+          },
+          "tK2": {
+            "along": [
+              "G",
+              "H"
+            ],
+            "t": 0.66667
+          },
+          "rB1": {
+            "along": [
+              "B",
+              "K"
+            ],
+            "t": 0.33333
+          },
+          "rB2": {
+            "along": [
+              "B",
+              "K"
+            ],
+            "t": 0.66667
+          },
+          "rF1": {
+            "along": [
+              "B",
+              "C"
+            ],
+            "t": 0.33333
+          },
+          "rF2": {
+            "along": [
+              "B",
+              "C"
+            ],
+            "t": 0.66667
+          },
+          "rK1": {
+            "along": [
+              "K",
+              "H"
+            ],
+            "t": 0.33333
+          },
+          "rK2": {
+            "along": [
+              "K",
+              "H"
+            ],
+            "t": 0.66667
+          },
+          "fcL": {
+            "mid": [
+              "A",
+              "D"
+            ]
+          },
+          "vcR": {
+            "mid": [
+              "K",
+              "H"
+            ]
+          }
+        },
+        "parts": [
+          {
+            "id": "hJK",
+            "seg": [
+              "J",
+              "K"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "group": "hid",
+            "start": true
+          },
+          {
+            "id": "hJG",
+            "seg": [
+              "J",
+              "G"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "group": "hid",
+            "start": true
+          },
+          {
+            "id": "hJA",
+            "seg": [
+              "J",
+              "A"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "group": "hid",
+            "start": true
+          },
+          {
+            "id": "top",
+            "poly": [
+              "D",
+              "C",
+              "H",
+              "G"
+            ],
+            "fill": "warm-fill",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "side",
+            "poly": [
+              "B",
+              "K",
+              "H",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "front",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "blue-fill",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "gf1",
+            "seg": [
+              "fL1",
+              "fR1"
+            ],
+            "ink": "muted",
+            "group": "gridF",
+            "start": true
+          },
+          {
+            "id": "gf2",
+            "seg": [
+              "fL2",
+              "fR2"
+            ],
+            "ink": "muted",
+            "group": "gridF",
+            "start": true
+          },
+          {
+            "id": "gf3",
+            "seg": [
+              "fT1",
+              "fB1"
+            ],
+            "ink": "muted",
+            "group": "gridF",
+            "start": true
+          },
+          {
+            "id": "gf4",
+            "seg": [
+              "fT2",
+              "fB2"
+            ],
+            "ink": "muted",
+            "group": "gridF",
+            "start": true
+          },
+          {
+            "id": "gt1",
+            "seg": [
+              "tL1",
+              "tR1"
+            ],
+            "ink": "muted",
+            "group": "gridT",
+            "start": true
+          },
+          {
+            "id": "gt2",
+            "seg": [
+              "tL2",
+              "tR2"
+            ],
+            "ink": "muted",
+            "group": "gridT",
+            "start": true
+          },
+          {
+            "id": "gt3",
+            "seg": [
+              "fT1",
+              "tK1"
+            ],
+            "ink": "muted",
+            "group": "gridT",
+            "start": true
+          },
+          {
+            "id": "gt4",
+            "seg": [
+              "fT2",
+              "tK2"
+            ],
+            "ink": "muted",
+            "group": "gridT",
+            "start": true
+          },
+          {
+            "id": "gs1",
+            "seg": [
+              "rB1",
+              "tR1"
+            ],
+            "ink": "muted",
+            "group": "gridS",
+            "start": true
+          },
+          {
+            "id": "gs2",
+            "seg": [
+              "rB2",
+              "tR2"
+            ],
+            "ink": "muted",
+            "group": "gridS",
+            "start": true
+          },
+          {
+            "id": "gs3",
+            "seg": [
+              "rF1",
+              "rK1"
+            ],
+            "ink": "muted",
+            "group": "gridS",
+            "start": true
+          },
+          {
+            "id": "gs4",
+            "seg": [
+              "rF2",
+              "rK2"
+            ],
+            "ink": "muted",
+            "group": "gridS",
+            "start": true
+          },
+          {
+            "id": "edge",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "m1",
+            "label": "27^{1/3}=3",
+            "at": "edge",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "m2",
+            "label": "27^{2/3}=9",
+            "at": "fcL",
+            "dir": "w",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "m3",
+            "label": "27^{3/3}=27",
+            "at": "vcR",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to our cube. Its edge, its face and its volume are twenty-seven to the one third, to the two thirds and to the three thirds: each sweep multiplies in one more cube root.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Edge: $27^{1/3}=3$",
+              "at": "cube"
+            },
+            {
+              "do": "text",
+              "text": "Face: $27^{2/3}=9$",
+              "at": "face"
+            },
+            {
+              "do": "text",
+              "text": "Volume: $27^{3/3}=27$",
+              "at": "volume"
+            },
+            {
+              "do": "highlight",
+              "target": "edge",
+              "at": "edge",
+              "until": "face"
+            },
+            {
+              "do": "highlight",
+              "target": "front",
+              "at": "face",
+              "until": "volume"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "side",
+                "front"
+              ],
+              "at": "volume",
+              "until": "each"
+            },
+            {
+              "do": "write",
+              "tex": "27^{k/3}=\\left(\\sqrt[3]{27}\\right)^{k}",
+              "at": "each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For any positive *a*, *a* to the *m* over *n* is the nth root of *a*, raised to the *m*: one over *n* times *m* is *m* over *n*. The denominator of the exponent is the root, the numerator of the exponent is the power, and a minus sign means the reciprocal.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "a^{m/n}=\\left(\\sqrt[n]{a}\\right)^{m}",
+              "label": "Any rational exponent",
+              "at": "For"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(a^{1/n}\\right)^{m}=a^{m/n}",
+              "fresh": true,
+              "at": "raised"
+            },
+            {
+              "do": "text",
+              "text": "Exponent's denominator: the root",
+              "at": "denominator"
+            },
+            {
+              "do": "text",
+              "text": "Exponent's numerator: the power",
+              "at": "numerator"
+            },
+            {
+              "do": "text",
+              "text": "Minus sign: the reciprocal",
+              "at": "minus"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

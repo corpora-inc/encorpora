@@ -1,0 +1,25 @@
+/* "Start over", in the line under Try it free: a word of the sentence, its
+   tap area the full 44 px without moving the line (premium UI rules). */
+.startOver {
+  position: relative;
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.startOver::after {
+  content: "";
+  position: absolute;
+  inset: -12px -8px;
+}
+.startOver:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

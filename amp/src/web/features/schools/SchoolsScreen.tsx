@@ -1,27 +1,75 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link, useLoaderData } from "@tanstack/react-router";
+import { knownAuthConfig } from "../../auth-config";
+import { authConfigOptions } from "../../lib/query";
+import { useSessionOrNull } from "../../lib/session";
 import type { ReactNode } from "react";
 import { buttonClass } from "../../ui/Button";
 import { SCOPE_CSV, SCOPE_PDF } from "./api";
+import { CleverCertified } from "./CleverCertified";
+import { offersClever } from "./clever-offer";
 import { CurriculumRibbon } from "./CurriculumRibbon";
+import { Doors } from "./Doors";
 import { ProductShot } from "./ProductShot";
 import { PublicFrame } from "./PublicFrame";
+import { signInLink } from "./sign-in-link";
 import { TalkToUs } from "./TalkToUs";
+import { useKnownAnswers } from "../study/known";
 import { productScreens as screens } from "./screens";
 import styles from "./Schools.module.css";
 
 const count = (value: number) => value.toLocaleString("en-US");
 
 function Actions({ className = "" }: { className?: string }) {
+  const session = useSessionOrNull();
+  // Never awaited. The boot's session check has usually read the methods
+  // already, so the first paint knows them; if not, it is laid out with
+  // Clever, as production is, and on that path nothing moves.
+  const clever = offersClever(
+    useQuery(authConfigOptions).data ?? knownAuthConfig(),
+  );
   return (
     <div className={`${styles.actions} ${className}`}>
-      {/* Schools are set up with us: the conversation starts here. */}
-      <Link
-        to="/schools"
-        hash="talk"
-        className={buttonClass("primary", styles.action)}
-      >
-        Talk to us
-      </Link>
+      {/* A new teacher creates the account first; a signed-in one goes
+          straight to the class. */}
+      {session ? (
+        <Link
+          to="/school/start"
+          className={buttonClass("primary", styles.action)}
+        >
+          Start with your class
+        </Link>
+      ) : (
+        <Link
+          {...signInLink("/school/start", "/sign-up")}
+          className={buttonClass("primary", styles.action)}
+        >
+          Start with your class
+        </Link>
+      )}
+      {clever && (
+        <Link
+          to="/school/connect"
+          className={buttonClass("secondary", styles.action)}
+        >
+          Use Clever
+        </Link>
+      )}
+      {session ? (
+        <Link
+          to={"/school/start/school" as never}
+          className={buttonClass("quiet", styles.action)}
+        >
+          Set up your school
+        </Link>
+      ) : (
+        <Link
+          {...signInLink("/school/start/school", "/sign-up")}
+          className={buttonClass("quiet", styles.action)}
+        >
+          Set up your school
+        </Link>
+      )}
     </div>
   );
 }
@@ -41,6 +89,21 @@ function Question({
   );
 }
 
+/** "Talk to us", with what AMP knows of a signed-in teacher or leader in
+ * their fields (their name, address and school). */
+function SignedInTalk() {
+  const { known } = useKnownAnswers();
+  return (
+    <TalkToUs
+      prefill={{
+        ...(known.name ? { name: known.name } : {}),
+        ...(known.email ? { email: known.email } : {}),
+        ...(known.institution ? { school: known.institution } : {}),
+      }}
+    />
+  );
+}
+
 /** `/schools`: what a head of school or teacher lands on. The whole curriculum,
  * the product itself on real screens, and plain answers to what schools ask. */
 export function SchoolsScreen() {
@@ -54,15 +117,20 @@ export function SchoolsScreen() {
             precalculus.
           </h1>
           <div className={styles.heroBody}>
-            <p className={styles.lede}>
-              Every student works at their own level in every area of math, with
-              unlimited problems and unlimited personalized workbooks. Teachers
-              see who needs them today, and they decide every grade.
-            </p>
+            {/* The badge sits with the lede, above the actions on a phone and
+                beside them from 960 px: whatever the actions do, it stays put. */}
+            <div className={styles.heroText}>
+              <p className={styles.lede}>
+                Every student works at their own level in every area of math,
+                with unlimited problems and unlimited personalized workbooks.
+                Teachers see who needs them today, and they decide every grade.
+              </p>
+              <CleverCertified />
+            </div>
             <div className={styles.heroActions}>
               <Actions />
               <p className={styles.note}>
-                Guided setup in minutes, with nothing for IT to do.
+                30 days of free practice for your class.
               </p>
             </div>
           </div>
@@ -219,9 +287,10 @@ export function SchoolsScreen() {
               <a href={SCOPE_CSV}>CSV</a>.
             </Question>
             <Question question="Who does setup?">
-              A school admin or a single teacher, in one guided flow: school,
-              calendar, data agreement, students. Paste a spreadsheet or import
-              a OneRoster file, and AMP shows every change before it makes one.
+              A teacher or a school leader, on their own, in minutes: the
+              school, one tick for the data agreement, then students. Paste a
+              spreadsheet or import a OneRoster file, and AMP shows every change
+              before it makes one.
             </Question>
             <Question question="Who grades, and who sees student work?">
               Teachers see and grade their own classes. Admins see their whole
@@ -258,6 +327,8 @@ export function SchoolsScreen() {
           </dl>
         </section>
 
+        <Doors />
+
         <section
           id="talk"
           className={styles.closing}
@@ -266,11 +337,11 @@ export function SchoolsScreen() {
           <div className={styles.closingHead}>
             <h2 id="schools-talk">Talk to us.</h2>
             <p>
-              Tell us about your school, and we’ll set AMP up with you, from the
-              first class to every school in the district.
+              Seats for a whole school or every school in a district, a quote,
+              or any question.
             </p>
           </div>
-          <TalkToUs />
+          <SignedInTalk />
         </section>
       </main>
     </PublicFrame>

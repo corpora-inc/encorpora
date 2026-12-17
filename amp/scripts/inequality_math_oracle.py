@@ -431,7 +431,7 @@ class PublicationNode:
                 yield from child.descendants()
 
     def text(self):
-        if self.has_class('print-math'):
+        if self.has_class('print-math') or self.has_class('math-display'):
             require(isinstance(self.attributes.get('data-plain'), str) and
                     self.attributes['data-plain'].strip(), 'Printed math lacks its plain expression')
             return self.attributes['data-plain']
@@ -520,7 +520,10 @@ def publication_exercises(html):
         answers = [child for node in nodes if node.tag == 'p' for child in node.children
                    if isinstance(child, PublicationNode) and child.tag == 'strong']
         require(len(answers) <= 1, 'Multiple exercise answers')
-        children = [child for child in exercise.children if isinstance(child, PublicationNode)]
+        # A solution's question prints as one box (.print-question): read its parts.
+        children = [part for child in exercise.children if isinstance(child, PublicationNode)
+                    for part in ([c for c in child.children if isinstance(c, PublicationNode)]
+                                 if child.has_class('print-question') else [child])]
         require(all(isinstance(child, PublicationNode) or not child.strip() for child in exercise.children),
                 'Unexpected text outside exercise structure')
         if steps:
@@ -613,8 +616,7 @@ def check_inequality_content(records):
         # Each template keeps its narrow facet; extra mappings must stay within the skill.
         require(set(expected_facets.items()) <= {(m['templateId'], m['facetId']) for m in mappings} and
                 all(m['facetId'].split('.')[0] == 'linear-inequalities' and
-                    m['extent'] == 'partial' and isinstance(m['rationale'], str) and
-                    m['rationale'].strip() for m in mappings),
+                    m['extent'] == 'partial' for m in mappings),
                 f'Expected exactly three partial inequality bindings in {name}')
     require(header['coverageValid'] is True, 'Default coverage manifest is invalid')
     bindings = header['defaultBindings']

@@ -93,7 +93,5 @@ export const operationPropertyFacetMappings: FacetMapping[] = [
     templateId: "operation-property-identify",
     facetId: "operation-properties.core",
     extent: "partial",
-    rationale:
-      "Single choice among seven equations or names for the identity, commutative and associative properties of addition and multiplication and the distributive property of multiplication over addition, with whole numbers 2 to 9. Does not assess using a property to simplify a calculation, the zero property, or explaining why a property holds.",
   },
 ];

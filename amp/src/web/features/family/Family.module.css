@@ -1,0 +1,454 @@
+/* A family's screens (features/family): rows on the page, never cards;
+   tokens only. Every row of a list shares one grid, so the action column is
+   as wide as its widest button on every row and nothing moves between them. */
+/* Every family screen's column (FamilyFrame's Page): the dense type and
+   controls of a place's screens. Its width and gutters are the Page's. */
+.screen {
+  --target-size: 44px;
+  --grid-sticky-top: var(--shell-bar, 56px);
+  font-size: var(--text-dense);
+  line-height: 1.45;
+}
+.screen :global([data-scrolls]),
+.screen :global([data-virtual]) {
+  --grid-sticky-top: 0px;
+}
+:global(main[data-family-screen]) {
+  outline: none;
+}
+.page {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-6);
+  /* A child's nickname is one word of up to 30 letters, in headings, rows
+     and labels: it breaks inside its column, never widens a phone's page. */
+  overflow-wrap: anywhere;
+}
+
+.head {
+  display: grid;
+  gap: var(--space-1);
+}
+.head h1 {
+  line-height: 1.1;
+}
+.sub {
+  color: var(--color-muted-text);
+  font-size: var(--text-table);
+}
+
+.sectionTitle {
+  margin: 0 0 var(--space-3);
+}
+/* A label over a group of figures, as Today's week strip. */
+.label {
+  margin: 0 0 var(--space-2);
+  color: var(--color-muted-text);
+  font-family: inherit;
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* The children (Today): a ui/ColumnList, so each figure has its own column
+   and a row without one leaves the cell empty. */
+.kidName {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  justify-self: start;
+  min-width: 0;
+  max-width: 100%;
+  /* The highlight keeps the same room on every side of the name. Its box
+     steps out of the name's place by that room, so the name sits exactly
+     where it would with none and nothing moves on hover; above and below,
+     margin makes up the rest of the 44 px the row gives a name. */
+  margin: calc((44px - 1.25em - 2 * var(--space-2)) / 2)
+    calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--color-on-surface);
+  font-size: var(--text-heading-3);
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+/* 44 px to touch, whatever the highlight's height. */
+a.kidName::after,
+button.kidName::after {
+  content: "";
+  position: absolute;
+  inset: calc((1.25em + 2 * var(--space-2) - 44px) / 2) 0;
+}
+/* Only a name that opens something answers the pointer ("You" is words). */
+a.kidName:hover,
+button.kidName:hover {
+  background: var(--color-surface-hover);
+}
+.kidName:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.kidName svg {
+  width: 12px;
+  height: 12px;
+  margin-inline-start: var(--space-1);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  vertical-align: -1px;
+  opacity: 0.6;
+}
+.fact {
+  display: grid;
+  align-content: start;
+  gap: 1px;
+  min-width: 0;
+}
+.factValue {
+  font-size: var(--text-heading-4);
+  font-weight: 600;
+  font-variant-numeric: var(--numeric);
+  line-height: 1.25;
+}
+.factLabel {
+  color: var(--color-muted-text);
+  font-size: var(--text-table-small);
+  line-height: 1.3;
+  font-variant-numeric: var(--numeric);
+}
+.accessLink {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-small);
+  color: var(--color-primary);
+  font-size: var(--text-table-small);
+  line-height: 1.3;
+  text-underline-offset: 3px;
+}
+.accessLink:hover {
+  background: var(--color-surface-hover);
+}
+.accessLink:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+/* A child's action: the same width on every row, the column's (the widest
+   button's). */
+.action {
+  display: grid;
+  min-width: 0;
+}
+.action > * {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-table);
+  white-space: nowrap;
+}
+.action svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+.actionNote {
+  display: grid;
+  align-content: center;
+  color: var(--color-muted-text);
+  font-size: var(--text-table);
+  text-align: end;
+}
+/* A child's access and its link: one line, or the link under it. */
+.access {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+}
+/* Quiet rows under the children: their own devices, practicing yourself. */
+.quiet {
+  margin-top: var(--space-4);
+}
+
+/* A record's sections on a child's page. */
+.record {
+  display: grid;
+  gap: var(--space-6);
+}
+.section {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.sectionLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+/* A child's name and birth year on their own line, their actions under
+   them (ui/ActionRow): however many actions there are, at any width, they
+   wrap below and never over the name. */
+.childHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+/* A child's settings: label, value and change, one line each. */
+.settings {
+  display: grid;
+  margin: 0;
+}
+/* A child's reports: each a download, side by side, wrapping whole. */
+.reportActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+/* A child's settings: one folded section. Open, its rows' own lines
+   divide it, the last closing it, so the fold's lower line steps aside. */
+.childSettings[open] {
+  border-bottom-color: transparent;
+}
+.setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-height: 56px;
+  padding-block: var(--space-2);
+  box-shadow: inset 0 1px 0 var(--color-border);
+}
+.setting:last-child {
+  box-shadow:
+    inset 0 1px 0 var(--color-border),
+    inset 0 -1px 0 var(--color-border);
+}
+.setting dt {
+  font-weight: 600;
+}
+.setting dd {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-table);
+}
+.settingText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+/* A switch row is a padded button (ui/Switch): in a settings list its words
+   start where every other row's do, and its padding, hover and focus ring
+   hang outside the column; its track ends where the other rows' actions do. */
+.settingText > :is([role="switch"], [data-switch-wait]) {
+  width: calc(100% + 2 * var(--space-2));
+  margin-inline: calc(-1 * var(--space-2));
+}
+.settingAction {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.settingAction > * {
+  min-height: 44px;
+}
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* The devices sheet's children: name, what they have, their actions. */
+.devices {
+  display: grid;
+  gap: var(--space-5);
+}
+/* Under Other ways: who has a card, and printing them. */
+.cardsWay {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.cardsWay h3 {
+  margin: 0;
+  font-size: var(--text-heading-3);
+}
+.deviceRows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.deviceRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-height: 56px;
+  padding-block: var(--space-2);
+  box-shadow: inset 0 1px 0 var(--color-border);
+}
+.deviceName {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-weight: 600;
+}
+.deviceName small {
+  color: var(--color-muted-text);
+  font-size: var(--text-table-small);
+  font-weight: 400;
+}
+.footnote {
+  color: var(--color-muted-text);
+  font-size: var(--text-table);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* A child's week on their page: the same figures as Today's row. */
+/* A figure holding the two cells the week's figures take once there are
+   some, so the row never reflows at the first answer. */
+.factWide {
+  grid-column: span 2;
+}
+/* A fact on one line, its value then its label (under a child's row). */
+.factInline {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+.factInline .factValue {
+  font-size: var(--text-table-small);
+}
+.weekRow {
+  display: grid;
+  /* Fixed columns: a figure's width never moves the next one. */
+  grid-template-columns: repeat(3, minmax(0, 11rem));
+  gap: var(--space-3) var(--space-7);
+}
+@container (max-width: 399px) {
+  .weekRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+}
+
+/* A child's name heading their part of a record (the map, time): their page,
+   44 px to touch. */
+.recordName {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-small);
+}
+.recordOpen {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-primary);
+  font-family: system-ui, sans-serif;
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+.recordName:hover {
+  background: transparent;
+  color: var(--color-primary);
+}
+.recordName:hover .recordOpen {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.recordOpen svg {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.recordName:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+/* The map: its key beside the title, then each child whole. */
+.mapPage {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.mapHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+/* One access line for the whole family, under the children's heading. */
+.shared {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
+  color: var(--color-muted-text);
+  font-size: var(--text-table);
+}
+
+/* A setting whose saved value didn't load: what happened and the way on,
+   in its own place. */
+.readFailed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-height: 56px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-sunken);
+  color: var(--color-on-surface-sunken);
+  font-size: var(--text-table);
+}
+.readFailed > button {
+  min-height: 44px;
+}
+/* The family code in Settings: its one face, tabular with its dash. */
+.codeValue {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+/* Adding children in a sheet: the rows, then Done at their foot. */
+.addChildren {
+  display: grid;
+  gap: var(--space-4);
+}
+/* A child's name that opens their settings (family Settings): the same look
+   as the name that opens their page. */
+button.kidName {
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}

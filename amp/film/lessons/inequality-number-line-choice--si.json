@@ -1,0 +1,6072 @@
+{
+  "id": "inequality-number-line-choice--si",
+  "title": "Every number that works",
+  "skill": "simple-inequalities",
+  "teaches": [
+    "inequality-context-bound",
+    "inequality-from-number-line",
+    "inequality-solution-set",
+    "budget-inequality-slots"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -1.5,
+          7.3,
+          2.7
+        ],
+        "points": {
+          "aaxisRA": [
+            0.1,
+            0
+          ],
+          "aaxisRB": [
+            6.9,
+            0
+          ],
+          "aaxisLA": [
+            6.9,
+            0
+          ],
+          "aaxisLB": [
+            0.1,
+            0
+          ],
+          "atick0A": [
+            0.5,
+            -0.1
+          ],
+          "atick0B": [
+            0.5,
+            0.1
+          ],
+          "anum0P": [
+            0.5,
+            -0.55
+          ],
+          "atick1A": [
+            1.5,
+            -0.1
+          ],
+          "atick1B": [
+            1.5,
+            0.1
+          ],
+          "anum1P": [
+            1.5,
+            -0.55
+          ],
+          "atick2A": [
+            2.5,
+            -0.1
+          ],
+          "atick2B": [
+            2.5,
+            0.1
+          ],
+          "anum2P": [
+            2.5,
+            -0.55
+          ],
+          "atick3A": [
+            3.5,
+            -0.1
+          ],
+          "atick3B": [
+            3.5,
+            0.1
+          ],
+          "anum3P": [
+            3.5,
+            -0.55
+          ],
+          "atick4A": [
+            4.5,
+            -0.1
+          ],
+          "atick4B": [
+            4.5,
+            0.1
+          ],
+          "anum4P": [
+            4.5,
+            -0.55
+          ],
+          "atick5A": [
+            5.5,
+            -0.1
+          ],
+          "atick5B": [
+            5.5,
+            0.1
+          ],
+          "anum5P": [
+            5.5,
+            -0.55
+          ],
+          "atick6A": [
+            6.5,
+            -0.1
+          ],
+          "atick6B": [
+            6.5,
+            0.1
+          ],
+          "anum6P": [
+            6.5,
+            -0.55
+          ],
+          "fourP": [
+            4.5,
+            0
+          ],
+          "halfP": [
+            4,
+            0
+          ],
+          "halfLabelP": [
+            4,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "aaxisR",
+            "vector": [
+              "aaxisRA",
+              "aaxisRB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "aaxisL",
+            "vector": [
+              "aaxisLA",
+              "aaxisLB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "atick0",
+            "seg": [
+              "atick0A",
+              "atick0B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick1",
+            "seg": [
+              "atick1A",
+              "atick1B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick2",
+            "seg": [
+              "atick2A",
+              "atick2B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick3",
+            "seg": [
+              "atick3A",
+              "atick3B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick4",
+            "seg": [
+              "atick4A",
+              "atick4B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick5",
+            "seg": [
+              "atick5A",
+              "atick5B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick6",
+            "seg": [
+              "atick6A",
+              "atick6B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "four",
+            "dot": "fourP",
+            "ink": "accent",
+            "r": 18
+          },
+          {
+            "id": "half",
+            "dot": "halfP",
+            "ink": "accent",
+            "r": 18
+          },
+          {
+            "id": "anum0",
+            "label": "0",
+            "at": "anum0P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum1",
+            "label": "1",
+            "at": "anum1P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum2",
+            "label": "2",
+            "at": "anum2P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum3",
+            "label": "3",
+            "at": "anum3P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum4",
+            "label": "4",
+            "at": "anum4P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum5",
+            "label": "5",
+            "at": "anum5P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum6",
+            "label": "6",
+            "at": "anum6P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "halfLabel",
+            "label": "3\\frac12",
+            "at": "halfLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Name a number greater than three.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "header",
+              "tex": "x>3"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four works. So does three and a half. How could we show every one?",
+          "pause": 1.1,
+          "do": [
+            {
+              "do": "show",
+              "target": "four",
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "half",
+                "halfLabel"
+              ],
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A variable is a letter standing for a number. Here, *x* is the number we try.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "term",
+              "word": "Variable",
+              "meaning": "A letter standing for a number."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read this as: *x* is greater than three. This comparison is an inequality.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Inequality",
+              "meaning": "A comparison using $<$, $>$, $\\le$ or $\\ge$."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A solution makes the comparison true. Try four: four is greater than three. True.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Solution: a value that makes it true.",
+              "at": "solution"
+            },
+            {
+              "do": "write",
+              "tex": "4>3",
+              "at": "Try"
+            },
+            {
+              "do": "text",
+              "text": "True: 4 is a solution.",
+              "at": "True",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "four",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four is only one solution. Listing them will never finish. Let's picture all of them.",
+          "pause": 1.81,
+          "do": [
+            {
+              "do": "text",
+              "text": "How can we show every solution?",
+              "at": "all"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.85,
+          -1.5,
+          6.85,
+          2.4
+        ],
+        "points": {
+          "aaxisRA": [
+            -0.45,
+            0
+          ],
+          "aaxisRB": [
+            6.45,
+            0
+          ],
+          "aaxisLA": [
+            6.45,
+            0
+          ],
+          "aaxisLB": [
+            -0.45,
+            0
+          ],
+          "atick0A": [
+            0,
+            -0.1
+          ],
+          "atick0B": [
+            0,
+            0.1
+          ],
+          "anum0P": [
+            0,
+            -0.55
+          ],
+          "atick1A": [
+            1,
+            -0.1
+          ],
+          "atick1B": [
+            1,
+            0.1
+          ],
+          "anum1P": [
+            1,
+            -0.55
+          ],
+          "atick2A": [
+            2,
+            -0.1
+          ],
+          "atick2B": [
+            2,
+            0.1
+          ],
+          "anum2P": [
+            2,
+            -0.55
+          ],
+          "atick3A": [
+            3,
+            -0.1
+          ],
+          "atick3B": [
+            3,
+            0.1
+          ],
+          "anum3P": [
+            3,
+            -0.55
+          ],
+          "atick4A": [
+            4,
+            -0.1
+          ],
+          "atick4B": [
+            4,
+            0.1
+          ],
+          "anum4P": [
+            4,
+            -0.55
+          ],
+          "atick5A": [
+            5,
+            -0.1
+          ],
+          "atick5B": [
+            5,
+            0.1
+          ],
+          "anum5P": [
+            5,
+            -0.55
+          ],
+          "atick6A": [
+            6,
+            -0.1
+          ],
+          "atick6B": [
+            6,
+            0.1
+          ],
+          "anum6P": [
+            6,
+            -0.55
+          ],
+          "P": [
+            1,
+            0
+          ],
+          "C": [
+            3,
+            0
+          ],
+          "rayA": [
+            3,
+            0
+          ],
+          "rayB": [
+            6.45,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "aaxisR",
+            "vector": [
+              "aaxisRA",
+              "aaxisRB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "aaxisL",
+            "vector": [
+              "aaxisLA",
+              "aaxisLB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "atick0",
+            "seg": [
+              "atick0A",
+              "atick0B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick1",
+            "seg": [
+              "atick1A",
+              "atick1B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick2",
+            "seg": [
+              "atick2A",
+              "atick2B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick3",
+            "seg": [
+              "atick3A",
+              "atick3B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick4",
+            "seg": [
+              "atick4A",
+              "atick4B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick5",
+            "seg": [
+              "atick5A",
+              "atick5B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick6",
+            "seg": [
+              "atick6A",
+              "atick6B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "trail",
+            "seg": [
+              "C",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "rayA",
+              "rayB"
+            ],
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "traveler",
+            "dot": "P",
+            "r": 18,
+            "ink": "gold"
+          },
+          {
+            "id": "open",
+            "circle": "C",
+            "r": 0.15,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "closed",
+            "r": 20,
+            "ink": "accent",
+            "dot": "C"
+          },
+          {
+            "id": "anum0",
+            "label": "0",
+            "at": "anum0P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum1",
+            "label": "1",
+            "at": "anum1P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum2",
+            "label": "2",
+            "at": "anum2P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum3",
+            "label": "3",
+            "at": "anum3P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum4",
+            "label": "4",
+            "at": "anum4P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum5",
+            "label": "5",
+            "at": "anum5P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum6",
+            "label": "6",
+            "at": "anum6P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "travelerName",
+            "label": "x=@x",
+            "at": "P",
+            "dir": "n",
+            "far": 1.6,
+            "size": "l",
+            "ink": "gold",
+            "flies": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Numbers increase to the right. Watch *x* move, and test where it stops.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x>3"
+            },
+            {
+              "do": "show",
+              "target": [
+                "traveler",
+                "travelerName"
+              ]
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At two, two is greater than three is false.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  2,
+                  0
+                ]
+              },
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "2>3\\quad\\text{false}",
+              "at": "false"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At three, three is greater than three is false. Three equals three.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  3,
+                  0
+                ]
+              },
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "3>3\\quad\\text{false}",
+              "at": "false"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three is the boundary, where allowed numbers start or stop.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "term",
+              "word": "Boundary",
+              "meaning": "Where the allowed numbers start or stop."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Just beyond it, three point two is greater than three. True.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  3.2,
+                  0
+                ]
+              },
+              "at": "Just"
+            },
+            {
+              "do": "clear",
+              "at": "true"
+            },
+            {
+              "do": "write",
+              "tex": "3.2>3\\quad\\text{true}",
+              "at": "true"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep moving right. Every number along this path works. Color the whole path, with no gaps.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "trail",
+              "at": "Keep"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  6.2,
+                  0
+                ]
+              },
+              "at": "moving",
+              "dur": 3.2
+            },
+            {
+              "do": "text",
+              "text": "Every number along the path works.",
+              "at": "Every"
+            },
+            {
+              "do": "show",
+              "target": "open",
+              "at": "Keep"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The arrow continues forever. This shaded half-line is a ray. The open circle leaves out three.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "traveler",
+                "travelerName",
+                "trail"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "ray"
+            },
+            {
+              "do": "highlight",
+              "target": "open",
+              "at": "open"
+            },
+            {
+              "do": "text",
+              "text": "Open circle: 3 is excluded.",
+              "at": "open"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -1.6,
+          10,
+          2.5
+        ],
+        "points": {
+          "aaxisRA": [
+            0.5,
+            0
+          ],
+          "aaxisRB": [
+            9.5,
+            0
+          ],
+          "aaxisLA": [
+            9.5,
+            0
+          ],
+          "aaxisLB": [
+            0.5,
+            0
+          ],
+          "atick0A": [
+            1,
+            -0.1
+          ],
+          "atick0B": [
+            1,
+            0.1
+          ],
+          "anum0P": [
+            1,
+            -0.55
+          ],
+          "atick1A": [
+            9,
+            -0.1
+          ],
+          "atick1B": [
+            9,
+            0.1
+          ],
+          "anum1P": [
+            9,
+            -0.55
+          ],
+          "rayA": [
+            1,
+            0
+          ],
+          "rayB": [
+            9.5,
+            0
+          ],
+          "C": [
+            1,
+            0
+          ],
+          "P": [
+            9,
+            0
+          ],
+          "halfTickA": [
+            5,
+            -0.14
+          ],
+          "halfTickB": [
+            5,
+            0.14
+          ],
+          "halfLabelP": [
+            5,
+            1.4
+          ],
+          "quarterTickA": [
+            3,
+            -0.14
+          ],
+          "quarterTickB": [
+            3,
+            0.14
+          ],
+          "quarterLabelP": [
+            3,
+            1.4
+          ],
+          "eighthTickA": [
+            2,
+            -0.14
+          ],
+          "eighthTickB": [
+            2,
+            0.14
+          ],
+          "eighthLabelP": [
+            2,
+            1.4
+          ],
+          "sixteenthTickA": [
+            1.5,
+            -0.14
+          ],
+          "sixteenthTickB": [
+            1.5,
+            0.14
+          ],
+          "sixteenthLabelP": [
+            1.5,
+            1.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "aaxisR",
+            "vector": [
+              "aaxisRA",
+              "aaxisRB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "aaxisL",
+            "vector": [
+              "aaxisLA",
+              "aaxisLB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "atick0",
+            "seg": [
+              "atick0A",
+              "atick0B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick1",
+            "seg": [
+              "atick1A",
+              "atick1B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "rayA",
+              "rayB"
+            ],
+            "start": true,
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "halfTick",
+            "seg": [
+              "halfTickA",
+              "halfTickB"
+            ],
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "quarterTick",
+            "seg": [
+              "quarterTickA",
+              "quarterTickB"
+            ],
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "eighthTick",
+            "seg": [
+              "eighthTickA",
+              "eighthTickB"
+            ],
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "open",
+            "circle": "C",
+            "r": 0.13,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "closed",
+            "r": 20,
+            "ink": "accent",
+            "dot": "C"
+          },
+          {
+            "id": "traveler",
+            "dot": "P",
+            "r": 18,
+            "ink": "gold"
+          },
+          {
+            "id": "anum0",
+            "label": "3",
+            "at": "anum0P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum1",
+            "label": "4",
+            "at": "anum1P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "travelerName",
+            "label": "x",
+            "at": "P",
+            "dir": "n",
+            "far": 1.6,
+            "size": "l",
+            "ink": "gold",
+            "flies": true
+          },
+          {
+            "id": "halfLabel",
+            "label": "3\\frac12",
+            "at": "halfLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "quarterLabel",
+            "label": "3\\frac14",
+            "at": "quarterLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "eighthLabel",
+            "label": "3\\frac18",
+            "at": "eighthLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "sixteenthTick",
+            "seg": [
+              "sixteenthTickA",
+              "sixteenthTickB"
+            ],
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "sixteenthLabel",
+            "label": "3\\frac1{16}",
+            "at": "sixteenthLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Enlarge the space from three to four. Shading includes the numbers between ticks.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x>3",
+              "label": "Between 3 and 4"
+            },
+            {
+              "do": "highlight",
+              "target": "ray",
+              "at": "Shading"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Halfway is three and a half, or three point five. It works.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "traveler"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  5,
+                  0
+                ]
+              },
+              "at": "Halfway"
+            },
+            {
+              "do": "show",
+              "target": [
+                "halfTick",
+                "halfLabel"
+              ],
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "3\\frac12=3.5>3",
+              "at": "works"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Halfway from three to that point is three and a quarter. Three point two five also works.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "halfLabel"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  3,
+                  0
+                ]
+              },
+              "at": "Halfway"
+            },
+            {
+              "do": "show",
+              "target": [
+                "quarterTick",
+                "quarterLabel"
+              ],
+              "at": "quarter"
+            },
+            {
+              "do": "write",
+              "tex": "3\\frac14=3.25>3",
+              "at": "works"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Halfway again: three and an eighth, or three point one two five. Still greater than three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "quarterLabel"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  2,
+                  0
+                ]
+              },
+              "at": "Halfway"
+            },
+            {
+              "do": "show",
+              "target": [
+                "eighthTick",
+                "eighthLabel"
+              ],
+              "at": "eighth"
+            },
+            {
+              "do": "write",
+              "tex": "3\\frac18=3.125>3",
+              "at": "eighth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Halve the gap again: another solution. We can always do this, so even this interval contains infinitely many solutions.",
+          "pause": 1.1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "eighthLabel"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  1.5,
+                  0
+                ]
+              },
+              "at": "Halve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sixteenthTick",
+                "sixteenthLabel"
+              ],
+              "at": "gap"
+            },
+            {
+              "do": "highlight",
+              "target": "ray",
+              "at": "interval"
+            },
+            {
+              "do": "clear",
+              "at": "infinitely"
+            },
+            {
+              "do": "text",
+              "text": "Infinitely many solutions",
+              "at": "infinitely"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The ticks are labels. They are not the only numbers on the line.",
+          "pause": 1.25,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ray",
+              "at": "numbers"
+            },
+            {
+              "do": "text",
+              "text": "The shading includes fractions and decimals.",
+              "at": "numbers"
+            },
+            {
+              "do": "hide",
+              "target": "traveler",
+              "at": "numbers"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.85,
+          -1.5,
+          6.85,
+          3
+        ],
+        "points": {
+          "aaxisRA": [
+            -0.45,
+            0
+          ],
+          "aaxisRB": [
+            6.45,
+            0
+          ],
+          "aaxisLA": [
+            6.45,
+            0
+          ],
+          "aaxisLB": [
+            -0.45,
+            0
+          ],
+          "atick0A": [
+            0,
+            -0.1
+          ],
+          "atick0B": [
+            0,
+            0.1
+          ],
+          "anum0P": [
+            0,
+            -0.55
+          ],
+          "atick1A": [
+            1,
+            -0.1
+          ],
+          "atick1B": [
+            1,
+            0.1
+          ],
+          "anum1P": [
+            1,
+            -0.55
+          ],
+          "atick2A": [
+            2,
+            -0.1
+          ],
+          "atick2B": [
+            2,
+            0.1
+          ],
+          "anum2P": [
+            2,
+            -0.55
+          ],
+          "atick3A": [
+            3,
+            -0.1
+          ],
+          "atick3B": [
+            3,
+            0.1
+          ],
+          "anum3P": [
+            3,
+            -0.55
+          ],
+          "atick4A": [
+            4,
+            -0.1
+          ],
+          "atick4B": [
+            4,
+            0.1
+          ],
+          "anum4P": [
+            4,
+            -0.55
+          ],
+          "atick5A": [
+            5,
+            -0.1
+          ],
+          "atick5B": [
+            5,
+            0.1
+          ],
+          "anum5P": [
+            5,
+            -0.55
+          ],
+          "atick6A": [
+            6,
+            -0.1
+          ],
+          "atick6B": [
+            6,
+            0.1
+          ],
+          "anum6P": [
+            6,
+            -0.55
+          ],
+          "rightA": [
+            3,
+            0
+          ],
+          "rightB": [
+            6.45,
+            0
+          ],
+          "leftA": [
+            3,
+            0
+          ],
+          "leftB": [
+            -0.45,
+            0
+          ],
+          "C": [
+            3,
+            0
+          ],
+          "letterP": [
+            2.1,
+            1.8
+          ],
+          "boundP": [
+            4,
+            1.8
+          ],
+          "gtTopA": [
+            2.85,
+            2.06
+          ],
+          "gtTopB": [
+            3.3,
+            1.82
+          ],
+          "gtBottomA": [
+            3.3,
+            1.82
+          ],
+          "gtBottomB": [
+            2.85,
+            1.58
+          ],
+          "ltTopA": [
+            3.3,
+            2.06
+          ],
+          "ltTopB": [
+            2.85,
+            1.82
+          ],
+          "ltBottomA": [
+            2.85,
+            1.82
+          ],
+          "ltBottomB": [
+            3.3,
+            1.58
+          ],
+          "equalStrokeA": [
+            2.85,
+            1.38
+          ],
+          "equalStrokeB": [
+            3.3,
+            1.38
+          ]
+        },
+        "parts": [
+          {
+            "id": "aaxisR",
+            "vector": [
+              "aaxisRA",
+              "aaxisRB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "aaxisL",
+            "vector": [
+              "aaxisLA",
+              "aaxisLB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "atick0",
+            "seg": [
+              "atick0A",
+              "atick0B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick1",
+            "seg": [
+              "atick1A",
+              "atick1B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick2",
+            "seg": [
+              "atick2A",
+              "atick2B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick3",
+            "seg": [
+              "atick3A",
+              "atick3B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick4",
+            "seg": [
+              "atick4A",
+              "atick4B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick5",
+            "seg": [
+              "atick5A",
+              "atick5B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick6",
+            "seg": [
+              "atick6A",
+              "atick6B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "right",
+            "vector": [
+              "rightA",
+              "rightB"
+            ],
+            "start": true,
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "left",
+            "vector": [
+              "leftA",
+              "leftB"
+            ],
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "gtTop",
+            "seg": [
+              "gtTopA",
+              "gtTopB"
+            ],
+            "start": true,
+            "w": 3,
+            "ink": "ink",
+            "group": "greater"
+          },
+          {
+            "id": "gtBottom",
+            "seg": [
+              "gtBottomA",
+              "gtBottomB"
+            ],
+            "start": true,
+            "w": 3,
+            "ink": "ink",
+            "group": "greater"
+          },
+          {
+            "id": "ltTop",
+            "seg": [
+              "ltTopA",
+              "ltTopB"
+            ],
+            "w": 3,
+            "ink": "ink",
+            "group": "less"
+          },
+          {
+            "id": "ltBottom",
+            "seg": [
+              "ltBottomA",
+              "ltBottomB"
+            ],
+            "w": 3,
+            "ink": "ink",
+            "group": "less"
+          },
+          {
+            "id": "equalStroke",
+            "seg": [
+              "equalStrokeA",
+              "equalStrokeB"
+            ],
+            "w": 3,
+            "ink": "accent"
+          },
+          {
+            "id": "open",
+            "circle": "C",
+            "r": 0.15,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "closed",
+            "r": 20,
+            "ink": "accent",
+            "dot": "C"
+          },
+          {
+            "id": "anum0",
+            "label": "0",
+            "at": "anum0P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum1",
+            "label": "1",
+            "at": "anum1P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum2",
+            "label": "2",
+            "at": "anum2P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum3",
+            "label": "3",
+            "at": "anum3P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum4",
+            "label": "4",
+            "at": "anum4P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum5",
+            "label": "5",
+            "at": "anum5P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum6",
+            "label": "6",
+            "at": "anum6P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "letter",
+            "label": "x",
+            "at": "letterP",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "bound",
+            "label": "3",
+            "at": "boundP",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "At least three means greater than or equal to three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "At least 3"
+            },
+            {
+              "do": "draw",
+              "target": "equalStroke",
+              "at": "equal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test three again. Three is greater than or equal to three. True. Fill the circle.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3\\ge3\\quad\\text{true}",
+              "at": "True"
+            },
+            {
+              "do": "show",
+              "target": "closed",
+              "at": "Fill"
+            },
+            {
+              "do": "hide",
+              "target": "open",
+              "at": "Fill"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bar under the sign means three itself is allowed. It adds just one number. Every other answer stays the same. A filled circle is called closed.",
+          "pause": 1.63,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "equalStroke",
+              "at": "bar",
+              "until": "adds"
+            },
+            {
+              "do": "text",
+              "text": "$\\ge$ adds one number: 3.",
+              "at": "adds"
+            },
+            {
+              "do": "highlight",
+              "target": "closed",
+              "at": "three",
+              "until": "Every"
+            },
+            {
+              "do": "text",
+              "text": "Closed circle: include the boundary.",
+              "at": "closed"
+            },
+            {
+              "do": "highlight",
+              "target": "closed",
+              "at": "filled",
+              "until": "closed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What about less than three? Test two: true. The shaded ray goes left, and three is excluded.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Less than 3"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "greater",
+                "equalStroke",
+                "closed",
+                "right"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "less",
+                "open"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "2<3\\quad\\text{true}",
+              "at": "true"
+            },
+            {
+              "do": "draw",
+              "target": "left",
+              "at": "left"
+            },
+            {
+              "do": "write",
+              "tex": "3<3\\quad\\text{false}",
+              "at": "excluded"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At most three means less than or equal to three. Three works too, so the circle closes. The leftward ray stays.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "means"
+            },
+            {
+              "do": "header",
+              "text": "At most 3",
+              "at": "means"
+            },
+            {
+              "do": "draw",
+              "target": "equalStroke",
+              "at": "equal"
+            },
+            {
+              "do": "write",
+              "tex": "3\\le3\\quad\\text{true}",
+              "at": "works"
+            },
+            {
+              "do": "hide",
+              "target": "open",
+              "at": "closes"
+            },
+            {
+              "do": "show",
+              "target": "closed",
+              "at": "closes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two separate decisions: which side works, and does the boundary itself work?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "Which side?",
+              "at": "side"
+            },
+            {
+              "do": "text",
+              "text": "Include the boundary?",
+              "at": "boundary"
+            },
+            {
+              "do": "highlight",
+              "target": "left",
+              "at": "side",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "closed",
+              "at": "boundary"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.35,
+          -1.7,
+          8.35,
+          2.4
+        ],
+        "points": {
+          "aaxisRA": [
+            0.05,
+            0
+          ],
+          "aaxisRB": [
+            7.95,
+            0
+          ],
+          "aaxisLA": [
+            7.95,
+            0
+          ],
+          "aaxisLB": [
+            0.05,
+            0
+          ],
+          "atick0A": [
+            0.5,
+            -0.1
+          ],
+          "atick0B": [
+            0.5,
+            0.1
+          ],
+          "anum0P": [
+            0.5,
+            -0.55
+          ],
+          "atick1A": [
+            2.25,
+            -0.1
+          ],
+          "atick1B": [
+            2.25,
+            0.1
+          ],
+          "anum1P": [
+            2.25,
+            -0.55
+          ],
+          "atick2A": [
+            4,
+            -0.1
+          ],
+          "atick2B": [
+            4,
+            0.1
+          ],
+          "anum2P": [
+            4,
+            -0.55
+          ],
+          "atick3A": [
+            5.75,
+            -0.1
+          ],
+          "atick3B": [
+            5.75,
+            0.1
+          ],
+          "anum3P": [
+            5.75,
+            -0.55
+          ],
+          "atick4A": [
+            7.5,
+            -0.1
+          ],
+          "atick4B": [
+            7.5,
+            0.1
+          ],
+          "anum4P": [
+            7.5,
+            -0.55
+          ],
+          "rayA": [
+            2.25,
+            0
+          ],
+          "rayB": [
+            7.95,
+            0
+          ],
+          "C": [
+            2.25,
+            0
+          ],
+          "P": [
+            2.25,
+            0
+          ],
+          "middleP": [
+            3.125,
+            1.1
+          ],
+          "badP": [
+            2.0749999999999997,
+            1.1
+          ],
+          "middleDotP": [
+            3.125,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "aaxisR",
+            "vector": [
+              "aaxisRA",
+              "aaxisRB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "aaxisL",
+            "vector": [
+              "aaxisLA",
+              "aaxisLB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "atick0",
+            "seg": [
+              "atick0A",
+              "atick0B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick1",
+            "seg": [
+              "atick1A",
+              "atick1B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick2",
+            "seg": [
+              "atick2A",
+              "atick2B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick3",
+            "seg": [
+              "atick3A",
+              "atick3B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick4",
+            "seg": [
+              "atick4A",
+              "atick4B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "rayA",
+              "rayB"
+            ],
+            "start": true,
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "open",
+            "circle": "C",
+            "r": 0.13,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "closed",
+            "r": 20,
+            "ink": "accent",
+            "start": true,
+            "dot": "C"
+          },
+          {
+            "id": "traveler",
+            "dot": "P",
+            "r": 18,
+            "ink": "gold"
+          },
+          {
+            "id": "anum0",
+            "label": "-3",
+            "at": "anum0P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum1",
+            "label": "-2",
+            "at": "anum1P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum2",
+            "label": "-1",
+            "at": "anum2P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum3",
+            "label": "0",
+            "at": "anum3P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum4",
+            "label": "1",
+            "at": "anum4P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "travelerName",
+            "label": "x",
+            "at": "P",
+            "dir": "n",
+            "far": 1.6,
+            "size": "l",
+            "ink": "gold",
+            "flies": true
+          },
+          {
+            "id": "middle",
+            "label": "-1.5",
+            "at": "middleP",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "bad",
+            "label": "-2.1",
+            "at": "badP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "middleDot",
+            "dot": "middleDotP",
+            "r": 18,
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Read this graph. The boundary is negative two. The ray points right, toward greater numbers. The circle is closed.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Read the graph"
+            },
+            {
+              "do": "highlight",
+              "target": "closed",
+              "at": "boundary",
+              "until": "ray"
+            },
+            {
+              "do": "highlight",
+              "target": "ray",
+              "at": "right",
+              "until": "circle"
+            },
+            {
+              "do": "highlight",
+              "target": "closed",
+              "at": "closed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *x* is greater than or equal to negative two.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x\\ge-2",
+              "at": "greater"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Which of these are solutions: negative two, negative one point five, zero?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x\\ge-2"
+            },
+            {
+              "do": "text",
+              "text": "$-2,\\;-1.5,\\;0$",
+              "at": "solutions"
+            },
+            {
+              "do": "show",
+              "target": "traveler",
+              "at": "negative"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  3.125,
+                  0
+                ]
+              },
+              "at": "five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  5.75,
+                  0
+                ]
+              },
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative two equals the boundary: allowed. Negative one point five is greater. Zero is greater too. All three work.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  2.25,
+                  0
+                ]
+              }
+            },
+            {
+              "do": "write",
+              "tex": "-2\\ge-2\\quad\\text{true}",
+              "at": "allowed"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  3.125,
+                  0
+                ]
+              },
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "middle",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "-1.5\\ge-2\\quad\\text{true}",
+              "at": "greater"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  5.75,
+                  0
+                ]
+              },
+              "at": "Zero"
+            },
+            {
+              "do": "write",
+              "tex": "0\\ge-2\\quad\\text{true}",
+              "at": "Zero"
+            },
+            {
+              "do": "show",
+              "target": "middleDot",
+              "at": "Zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -1.5,
+          8,
+          2.4
+        ],
+        "points": {
+          "L": [
+            0.4,
+            0
+          ],
+          "R": [
+            7.6,
+            0
+          ],
+          "C": [
+            4,
+            0
+          ],
+          "P": [
+            4,
+            0
+          ],
+          "badP": [
+            2.8,
+            1.1
+          ],
+          "t0A": [
+            1.6,
+            -0.1
+          ],
+          "t0B": [
+            1.6,
+            0.1
+          ],
+          "n0": [
+            1.6,
+            -0.55
+          ],
+          "t1A": [
+            4,
+            -0.1
+          ],
+          "t1B": [
+            4,
+            0.1
+          ],
+          "n1": [
+            4,
+            -0.55
+          ],
+          "t2A": [
+            6.4,
+            -0.1
+          ],
+          "t2B": [
+            6.4,
+            0.1
+          ],
+          "n2": [
+            6.4,
+            -0.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "axisR",
+            "vector": [
+              "L",
+              "R"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "axisL",
+            "vector": [
+              "R",
+              "L"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "C",
+              "R"
+            ],
+            "start": true,
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "traveler",
+            "dot": "P",
+            "r": 18,
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "bad",
+            "label": "-2.1",
+            "at": "badP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "tick0",
+            "seg": [
+              "t0A",
+              "t0B"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "num0",
+            "label": "-2.2",
+            "at": "n0",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "tick1",
+            "seg": [
+              "t1A",
+              "t1B"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "num1",
+            "label": "-2",
+            "at": "n1",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "tick2",
+            "seg": [
+              "t2A",
+              "t2B"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "num2",
+            "label": "-1.8",
+            "at": "n2",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "closed",
+            "dot": "C",
+            "r": 20,
+            "ink": "accent",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Replace the middle entry with negative two point one. Look closer: it falls left of the boundary. That entry fails.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x\\ge-2",
+              "label": "Close view of the boundary"
+            },
+            {
+              "do": "text",
+              "text": "$-2,\\;-2.1,\\;0$"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  2.8,
+                  0
+                ]
+              },
+              "at": "Replace"
+            },
+            {
+              "do": "show",
+              "target": "bad",
+              "at": "closer"
+            },
+            {
+              "do": "write",
+              "tex": "-2.1\\ge-2\\quad\\text{false}",
+              "at": "fails"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A list containing only solutions must have every entry work.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Every entry must work.",
+              "at": "every"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.55,
+          -1.7,
+          9,
+          4.1
+        ],
+        "points": {
+          "aaxisRA": [
+            0.65,
+            2.2
+          ],
+          "aaxisRB": [
+            8.45,
+            2.2
+          ],
+          "aaxisLA": [
+            8.45,
+            2.2
+          ],
+          "aaxisLB": [
+            0.65,
+            2.2
+          ],
+          "atick0A": [
+            1.1,
+            2.1
+          ],
+          "atick0B": [
+            1.1,
+            2.3000000000000003
+          ],
+          "anum0P": [
+            1.1,
+            1.6500000000000001
+          ],
+          "atick1A": [
+            3.4,
+            2.1
+          ],
+          "atick1B": [
+            3.4,
+            2.3000000000000003
+          ],
+          "anum1P": [
+            3.4,
+            1.6500000000000001
+          ],
+          "atick2A": [
+            5.699999999999999,
+            2.1
+          ],
+          "atick2B": [
+            5.699999999999999,
+            2.3000000000000003
+          ],
+          "anum2P": [
+            5.699999999999999,
+            1.6500000000000001
+          ],
+          "atick3A": [
+            8,
+            2.1
+          ],
+          "atick3B": [
+            8,
+            2.3000000000000003
+          ],
+          "anum3P": [
+            8,
+            1.6500000000000001
+          ],
+          "arayA": [
+            4.550000000000001,
+            2.2
+          ],
+          "arayB": [
+            0.65,
+            2.2
+          ],
+          "aC": [
+            4.550000000000001,
+            2.2
+          ],
+          "aboundaryP": [
+            4.550000000000001,
+            2.85
+          ],
+          "aletterP": [
+            -0.1,
+            2.2
+          ],
+          "baxisRA": [
+            0.65,
+            0
+          ],
+          "baxisRB": [
+            8.45,
+            0
+          ],
+          "baxisLA": [
+            8.45,
+            0
+          ],
+          "baxisLB": [
+            0.65,
+            0
+          ],
+          "btick0A": [
+            1.1,
+            -0.1
+          ],
+          "btick0B": [
+            1.1,
+            0.1
+          ],
+          "bnum0P": [
+            1.1,
+            -0.55
+          ],
+          "btick1A": [
+            3.4,
+            -0.1
+          ],
+          "btick1B": [
+            3.4,
+            0.1
+          ],
+          "bnum1P": [
+            3.4,
+            -0.55
+          ],
+          "btick2A": [
+            5.699999999999999,
+            -0.1
+          ],
+          "btick2B": [
+            5.699999999999999,
+            0.1
+          ],
+          "bnum2P": [
+            5.699999999999999,
+            -0.55
+          ],
+          "btick3A": [
+            8,
+            -0.1
+          ],
+          "btick3B": [
+            8,
+            0.1
+          ],
+          "bnum3P": [
+            8,
+            -0.55
+          ],
+          "brayA": [
+            4.550000000000001,
+            0
+          ],
+          "brayB": [
+            0.65,
+            0
+          ],
+          "bC": [
+            4.550000000000001,
+            0
+          ],
+          "bboundaryP": [
+            4.550000000000001,
+            0.65
+          ],
+          "bletterP": [
+            -0.1,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "aaxisR",
+            "vector": [
+              "aaxisRA",
+              "aaxisRB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "group": "aGroup",
+            "w": 1.7
+          },
+          {
+            "id": "aaxisL",
+            "vector": [
+              "aaxisLA",
+              "aaxisLB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "group": "aGroup",
+            "w": 1.7
+          },
+          {
+            "id": "atick0",
+            "seg": [
+              "atick0A",
+              "atick0B"
+            ],
+            "start": true,
+            "ink": "muted",
+            "group": "aGroup"
+          },
+          {
+            "id": "atick1",
+            "seg": [
+              "atick1A",
+              "atick1B"
+            ],
+            "start": true,
+            "ink": "muted",
+            "group": "aGroup"
+          },
+          {
+            "id": "atick2",
+            "seg": [
+              "atick2A",
+              "atick2B"
+            ],
+            "start": true,
+            "ink": "muted",
+            "group": "aGroup"
+          },
+          {
+            "id": "atick3",
+            "seg": [
+              "atick3A",
+              "atick3B"
+            ],
+            "start": true,
+            "ink": "muted",
+            "group": "aGroup"
+          },
+          {
+            "id": "aray",
+            "vector": [
+              "arayA",
+              "arayB"
+            ],
+            "start": true,
+            "ink": "accent",
+            "w": 10,
+            "group": "aGroup"
+          },
+          {
+            "id": "baxisR",
+            "vector": [
+              "baxisRA",
+              "baxisRB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "group": "bGroup",
+            "w": 1.7
+          },
+          {
+            "id": "baxisL",
+            "vector": [
+              "baxisLA",
+              "baxisLB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "group": "bGroup",
+            "w": 1.7
+          },
+          {
+            "id": "btick0",
+            "seg": [
+              "btick0A",
+              "btick0B"
+            ],
+            "start": true,
+            "ink": "muted",
+            "group": "bGroup"
+          },
+          {
+            "id": "btick1",
+            "seg": [
+              "btick1A",
+              "btick1B"
+            ],
+            "start": true,
+            "ink": "muted",
+            "group": "bGroup"
+          },
+          {
+            "id": "btick2",
+            "seg": [
+              "btick2A",
+              "btick2B"
+            ],
+            "start": true,
+            "ink": "muted",
+            "group": "bGroup"
+          },
+          {
+            "id": "btick3",
+            "seg": [
+              "btick3A",
+              "btick3B"
+            ],
+            "start": true,
+            "ink": "muted",
+            "group": "bGroup"
+          },
+          {
+            "id": "bray",
+            "vector": [
+              "brayA",
+              "brayB"
+            ],
+            "start": true,
+            "ink": "accent",
+            "w": 10,
+            "group": "bGroup"
+          },
+          {
+            "id": "acircle",
+            "circle": "aC",
+            "r": 0.2,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 3,
+            "start": true,
+            "group": "aGroup"
+          },
+          {
+            "id": "bcircle",
+            "r": 20,
+            "ink": "accent",
+            "start": true,
+            "group": "bGroup",
+            "dot": "bC"
+          },
+          {
+            "id": "anum0",
+            "label": "-3",
+            "at": "anum0P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted",
+            "group": "aGroup"
+          },
+          {
+            "id": "anum1",
+            "label": "-2",
+            "at": "anum1P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted",
+            "group": "aGroup"
+          },
+          {
+            "id": "anum2",
+            "label": "-1",
+            "at": "anum2P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted",
+            "group": "aGroup"
+          },
+          {
+            "id": "anum3",
+            "label": "0",
+            "at": "anum3P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted",
+            "group": "aGroup"
+          },
+          {
+            "id": "aboundary",
+            "label": "-1.5",
+            "at": "aboundaryP",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "group": "aGroup"
+          },
+          {
+            "id": "aletter",
+            "label": "A",
+            "at": "aletterP",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "group": "aGroup"
+          },
+          {
+            "id": "bnum0",
+            "label": "-3",
+            "at": "bnum0P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted",
+            "group": "bGroup"
+          },
+          {
+            "id": "bnum1",
+            "label": "-2",
+            "at": "bnum1P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted",
+            "group": "bGroup"
+          },
+          {
+            "id": "bnum2",
+            "label": "-1",
+            "at": "bnum2P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted",
+            "group": "bGroup"
+          },
+          {
+            "id": "bnum3",
+            "label": "0",
+            "at": "bnum3P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted",
+            "group": "bGroup"
+          },
+          {
+            "id": "bboundary",
+            "label": "-1.5",
+            "at": "bboundaryP",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "group": "bGroup"
+          },
+          {
+            "id": "bletter",
+            "label": "B",
+            "at": "bletterP",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "group": "bGroup"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Choose the graph of *x* less than negative one point five. Both point left. Which circle belongs?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x<-1.5"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aray",
+                "bray"
+              ],
+              "at": "left",
+              "until": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test the boundary. Negative one point five is not less than itself. Choose the open circle: graph *A*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "-1.5<-1.5\\quad\\text{false}",
+              "at": "boundary"
+            },
+            {
+              "do": "text",
+              "text": "False: exclude the boundary.",
+              "at": "not"
+            },
+            {
+              "do": "highlight",
+              "target": "acircle",
+              "at": "open"
+            },
+            {
+              "do": "hide",
+              "target": "bGroup",
+              "at": "A"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check direction with negative two. Negative two is less than negative one point five, so it belongs on the shaded side.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "-2<-1.5\\quad\\text{true}",
+              "at": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "aray",
+              "at": "shaded"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative numbers follow the same line: smaller left, greater right.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "A: open circle, shaded left."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -1,
+          10,
+          6.3
+        ],
+        "points": {
+          "ticketP0": [
+            0.7,
+            4.1
+          ],
+          "ticketP1": [
+            0.4,
+            4.4
+          ],
+          "ticketP2": [
+            0.4,
+            5.5
+          ],
+          "ticketP3": [
+            0.7,
+            5.8
+          ],
+          "ticketP4": [
+            3.2,
+            5.8
+          ],
+          "ticketP5": [
+            3.5,
+            5.5
+          ],
+          "ticketP6": [
+            3.5,
+            4.4
+          ],
+          "ticketP7": [
+            3.2,
+            4.1
+          ],
+          "perforationA": [
+            2.8,
+            4.15
+          ],
+          "perforationB": [
+            2.8,
+            5.75
+          ],
+          "ticketNameP": [
+            1.6,
+            5.35
+          ],
+          "priceP": [
+            1.6,
+            4.7
+          ],
+          "cashP0": [
+            6,
+            4.1
+          ],
+          "cashP1": [
+            9.6,
+            4.1
+          ],
+          "cashP2": [
+            9.6,
+            5.8
+          ],
+          "cashP3": [
+            6,
+            5.8
+          ],
+          "cashNameP": [
+            7.8,
+            5.35
+          ],
+          "cashValueP": [
+            7.8,
+            4.7
+          ],
+          "totalP0": [
+            0.4,
+            1
+          ],
+          "totalP1": [
+            9.6,
+            1
+          ],
+          "totalP2": [
+            9.6,
+            2.4
+          ],
+          "totalP3": [
+            0.4,
+            2.4
+          ],
+          "costP0": [
+            0.4,
+            1
+          ],
+          "costP1": [
+            3.6,
+            1
+          ],
+          "costP2": [
+            3.6,
+            2.4
+          ],
+          "costP3": [
+            0.4,
+            2.4
+          ],
+          "costValueP": [
+            2,
+            1.7
+          ],
+          "roomP0": [
+            3.6,
+            1
+          ],
+          "roomP1": [
+            9.6,
+            1
+          ],
+          "roomP2": [
+            9.6,
+            2.4
+          ],
+          "roomP3": [
+            3.6,
+            2.4
+          ],
+          "roomSP": [
+            6.6,
+            1.7
+          ],
+          "room15P": [
+            6.6,
+            1.7
+          ],
+          "budgetNameP": [
+            5,
+            3.05
+          ]
+        },
+        "parts": [
+          {
+            "id": "ticket",
+            "poly": [
+              "ticketP0",
+              "ticketP1",
+              "ticketP2",
+              "ticketP3",
+              "ticketP4",
+              "ticketP5",
+              "ticketP6",
+              "ticketP7"
+            ],
+            "start": true,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "group": "ticketGroup"
+          },
+          {
+            "id": "perforation",
+            "seg": [
+              "perforationA",
+              "perforationB"
+            ],
+            "start": true,
+            "dash": true,
+            "ink": "gold",
+            "group": "ticketGroup"
+          },
+          {
+            "id": "cash",
+            "poly": [
+              "cashP0",
+              "cashP1",
+              "cashP2",
+              "cashP3"
+            ],
+            "start": true,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "total",
+            "poly": [
+              "totalP0",
+              "totalP1",
+              "totalP2",
+              "totalP3"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "cost",
+            "poly": [
+              "costP0",
+              "costP1",
+              "costP2",
+              "costP3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "group": "costGroup"
+          },
+          {
+            "id": "room",
+            "poly": [
+              "roomP0",
+              "roomP1",
+              "roomP2",
+              "roomP3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "ticketName",
+            "label": "\\text{TICKET}",
+            "at": "ticketNameP",
+            "dir": "c",
+            "size": "s",
+            "start": true,
+            "group": "ticketGroup"
+          },
+          {
+            "id": "price",
+            "label": "\\$8",
+            "at": "priceP",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "group": "ticketGroup"
+          },
+          {
+            "id": "cashName",
+            "label": "\\text{CASH}",
+            "at": "cashNameP",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "cashValue",
+            "label": "\\$23",
+            "at": "cashValueP",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "costValue",
+            "label": "8",
+            "at": "costValueP",
+            "dir": "c",
+            "size": "l",
+            "group": "costGroup"
+          },
+          {
+            "id": "roomS",
+            "label": "s",
+            "at": "roomSP",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "room15",
+            "label": "15",
+            "at": "room15P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "budgetName",
+            "label": "\\text{Total budget: }\\$23",
+            "at": "budgetNameP",
+            "dir": "c",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Jo has twenty-three dollars. A ticket costs eight dollars. Let *s* be the dollars spent on snacks.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A spending limit"
+            },
+            {
+              "do": "text",
+              "text": "$s$ = snack spending in dollars.",
+              "at": "Let"
+            },
+            {
+              "do": "highlight",
+              "target": "cashValue",
+              "at": "twenty-three",
+              "until": "A"
+            },
+            {
+              "do": "highlight",
+              "target": "price",
+              "at": "eight",
+              "until": "Let"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The total is eight plus *s*. It must be at most twenty-three dollars: less than or equal to the budget.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "total",
+                "costGroup",
+                "roomS",
+                "budgetName"
+              ],
+              "at": "total"
+            },
+            {
+              "do": "write",
+              "tex": "8+s\\le23",
+              "at": "equal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight is the ticket price. Twenty-three is the total limit. Fifteen is the room left for snacks.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "costGroup",
+              "at": "Eight",
+              "until": "Twenty-three"
+            },
+            {
+              "do": "write",
+              "tex": "23-8=15",
+              "at": "Fifteen"
+            },
+            {
+              "do": "show",
+              "target": "room",
+              "at": "Fifteen"
+            },
+            {
+              "do": "hide",
+              "target": "roomS",
+              "at": "limit"
+            },
+            {
+              "do": "show",
+              "target": "room15",
+              "at": "Fifteen"
+            },
+            {
+              "do": "highlight",
+              "target": "budgetName",
+              "at": "Twenty-three",
+              "until": "Fifteen"
+            },
+            {
+              "do": "highlight",
+              "target": "room",
+              "at": "Fifteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Remove the ticket cost. Snack spending can be at most fifteen dollars.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "costGroup",
+              "at": "Remove"
+            },
+            {
+              "do": "write",
+              "tex": "s\\le15",
+              "at": "fifteen"
+            },
+            {
+              "do": "highlight",
+              "target": "room",
+              "at": "fifteen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -1.5,
+          9.35,
+          2.4
+        ],
+        "points": {
+          "aaxisRA": [
+            0.3,
+            0
+          ],
+          "aaxisRB": [
+            8.95,
+            0
+          ],
+          "aaxisLA": [
+            8.95,
+            0
+          ],
+          "aaxisLB": [
+            0.3,
+            0
+          ],
+          "atick0A": [
+            2.1,
+            -0.1
+          ],
+          "atick0B": [
+            2.1,
+            0.1
+          ],
+          "anum0P": [
+            2.1,
+            -0.55
+          ],
+          "atick1A": [
+            3.7,
+            -0.1
+          ],
+          "atick1B": [
+            3.7,
+            0.1
+          ],
+          "anum1P": [
+            3.7,
+            -0.55
+          ],
+          "atick2A": [
+            5.3,
+            -0.1
+          ],
+          "atick2B": [
+            5.3,
+            0.1
+          ],
+          "anum2P": [
+            5.3,
+            -0.55
+          ],
+          "atick3A": [
+            6.9,
+            -0.1
+          ],
+          "atick3B": [
+            6.9,
+            0.1
+          ],
+          "anum3P": [
+            6.9,
+            -0.55
+          ],
+          "atick4A": [
+            8.5,
+            -0.1
+          ],
+          "atick4B": [
+            8.5,
+            0.1
+          ],
+          "anum4P": [
+            8.5,
+            -0.55
+          ],
+          "rayA": [
+            6.9,
+            0
+          ],
+          "rayB": [
+            0.3,
+            0
+          ],
+          "C": [
+            6.9,
+            0
+          ],
+          "allowedA": [
+            2.1,
+            0
+          ],
+          "allowedB": [
+            6.9,
+            0
+          ],
+          "Z": [
+            2.1,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "aaxisR",
+            "vector": [
+              "aaxisRA",
+              "aaxisRB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "aaxisL",
+            "vector": [
+              "aaxisLA",
+              "aaxisLB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "atick0",
+            "seg": [
+              "atick0A",
+              "atick0B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick1",
+            "seg": [
+              "atick1A",
+              "atick1B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick2",
+            "seg": [
+              "atick2A",
+              "atick2B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick3",
+            "seg": [
+              "atick3A",
+              "atick3B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick4",
+            "seg": [
+              "atick4A",
+              "atick4B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "rayA",
+              "rayB"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "allowed",
+            "seg": [
+              "allowedA",
+              "allowedB"
+            ],
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "open",
+            "circle": "C",
+            "r": 0.2,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "closed",
+            "r": 20,
+            "ink": "accent",
+            "start": true,
+            "dot": "C"
+          },
+          {
+            "id": "zero",
+            "r": 20,
+            "ink": "accent",
+            "dot": "Z"
+          },
+          {
+            "id": "anum0",
+            "label": "0",
+            "at": "anum0P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum1",
+            "label": "5",
+            "at": "anum1P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum2",
+            "label": "10",
+            "at": "anum2P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum3",
+            "label": "15",
+            "at": "anum3P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum4",
+            "label": "20",
+            "at": "anum4P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Fifteen works: eight plus fifteen equals twenty-three. The circle is closed, with smaller values to the left.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "s\\le15"
+            },
+            {
+              "do": "write",
+              "tex": "8+15=23",
+              "at": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": "closed",
+              "at": "closed",
+              "until": "with"
+            },
+            {
+              "do": "highlight",
+              "target": "ray",
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Spending cannot be negative, and we spend in cents. Possible amounts run from zero through fifteen dollars.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "ray",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": [
+                "allowed",
+                "zero"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "text",
+              "text": "0 to 15 dollars, in cents.",
+              "at": "cents"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Change at most to less than twenty-three. Eight plus *s* is less than twenty-three, so *s* is less than fifteen.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "s<15"
+            },
+            {
+              "do": "write",
+              "tex": "8+s<23",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "s<15",
+              "at": "so"
+            },
+            {
+              "do": "hide",
+              "target": "closed",
+              "at": "fifteen"
+            },
+            {
+              "do": "show",
+              "target": "open",
+              "at": "fifteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The endpoint opens. Fifteen uses the whole budget. Fourteen dollars and ninety-nine cents fits the stricter limit.",
+          "pause": 1.03,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "open",
+              "at": "opens",
+              "until": "Fourteen"
+            },
+            {
+              "do": "write",
+              "tex": "8+14.99=22.99<23",
+              "at": "fits"
+            },
+            {
+              "do": "text",
+              "text": "Largest in cents: 14.99.",
+              "at": "stricter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.35,
+          -1.5,
+          9.4,
+          4
+        ],
+        "points": {
+          "aaxisRA": [
+            0.05,
+            0
+          ],
+          "aaxisRB": [
+            9,
+            0
+          ],
+          "aaxisLA": [
+            9,
+            0
+          ],
+          "aaxisLB": [
+            0.05,
+            0
+          ],
+          "atick0A": [
+            0.5,
+            -0.1
+          ],
+          "atick0B": [
+            0.5,
+            0.1
+          ],
+          "anum0P": [
+            0.5,
+            -0.55
+          ],
+          "atick1A": [
+            2.1,
+            -0.1
+          ],
+          "atick1B": [
+            2.1,
+            0.1
+          ],
+          "anum1P": [
+            2.1,
+            -0.55
+          ],
+          "atick2A": [
+            3.7,
+            -0.1
+          ],
+          "atick2B": [
+            3.7,
+            0.1
+          ],
+          "anum2P": [
+            3.7,
+            -0.55
+          ],
+          "atick3A": [
+            5.3,
+            -0.1
+          ],
+          "atick3B": [
+            5.3,
+            0.1
+          ],
+          "anum3P": [
+            5.3,
+            -0.55
+          ],
+          "atick4A": [
+            6.9,
+            -0.1
+          ],
+          "atick4B": [
+            6.9,
+            0.1
+          ],
+          "anum4P": [
+            6.9,
+            -0.55
+          ],
+          "atick5A": [
+            8.5,
+            -0.1
+          ],
+          "atick5B": [
+            8.5,
+            0.1
+          ],
+          "anum5P": [
+            8.5,
+            -0.55
+          ],
+          "rayA": [
+            5.3,
+            0
+          ],
+          "rayB": [
+            9,
+            0
+          ],
+          "C": [
+            5.3,
+            0
+          ],
+          "savedP0": [
+            0.5,
+            1.8
+          ],
+          "savedP1": [
+            3.06,
+            1.8
+          ],
+          "savedP2": [
+            3.06,
+            2.9
+          ],
+          "savedP3": [
+            0.5,
+            2.9
+          ],
+          "eightP": [
+            1.78,
+            2.35
+          ],
+          "neededP0": [
+            3.06,
+            1.8
+          ],
+          "neededP1": [
+            7.86,
+            1.8
+          ],
+          "neededP2": [
+            7.86,
+            2.9
+          ],
+          "neededP3": [
+            3.06,
+            2.9
+          ],
+          "fifteenP": [
+            5.46,
+            2.35
+          ],
+          "goalA": [
+            7.86,
+            1.6
+          ],
+          "goalB": [
+            7.86,
+            3.2
+          ],
+          "goalLabelP": [
+            7.86,
+            3.6
+          ],
+          "dLabelP": [
+            9.0,
+            0.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "aaxisR",
+            "vector": [
+              "aaxisRA",
+              "aaxisRB"
+            ],
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "aaxisL",
+            "vector": [
+              "aaxisLA",
+              "aaxisLB"
+            ],
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "atick0",
+            "seg": [
+              "atick0A",
+              "atick0B"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "atick1",
+            "seg": [
+              "atick1A",
+              "atick1B"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "atick2",
+            "seg": [
+              "atick2A",
+              "atick2B"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "atick3",
+            "seg": [
+              "atick3A",
+              "atick3B"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "atick4",
+            "seg": [
+              "atick4A",
+              "atick4B"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "atick5",
+            "seg": [
+              "atick5A",
+              "atick5B"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "rayA",
+              "rayB"
+            ],
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "saved",
+            "poly": [
+              "savedP0",
+              "savedP1",
+              "savedP2",
+              "savedP3"
+            ],
+            "start": true,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "needed",
+            "poly": [
+              "neededP0",
+              "neededP1",
+              "neededP2",
+              "neededP3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "goal",
+            "seg": [
+              "goalA",
+              "goalB"
+            ],
+            "start": true,
+            "ink": "ink",
+            "w": 2
+          },
+          {
+            "id": "open",
+            "circle": "C",
+            "r": 0.2,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "closed",
+            "r": 20,
+            "ink": "accent",
+            "dot": "C"
+          },
+          {
+            "id": "anum0",
+            "label": "0",
+            "at": "anum0P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "anum1",
+            "label": "5",
+            "at": "anum1P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "anum2",
+            "label": "10",
+            "at": "anum2P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "anum3",
+            "label": "15",
+            "at": "anum3P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "anum4",
+            "label": "20",
+            "at": "anum4P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "anum5",
+            "label": "25",
+            "at": "anum5P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "eight",
+            "label": "\\$8",
+            "at": "eightP",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "fifteen",
+            "label": "\\$15",
+            "at": "fifteenP",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "goalLabel",
+            "label": "\\$23",
+            "at": "goalLabelP",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "dLabel",
+            "label": "d",
+            "at": "dLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "You have eight dollars saved toward a twenty-three dollar purchase. Let *d* be additional savings, in dollars.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A savings goal"
+            },
+            {
+              "do": "text",
+              "text": "$d$ = additional savings in dollars.",
+              "at": "Let"
+            },
+            {
+              "do": "highlight",
+              "target": "eight",
+              "at": "eight",
+              "until": "twenty-three"
+            },
+            {
+              "do": "highlight",
+              "target": "goalLabel",
+              "at": "twenty-three",
+              "until": "Let"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "You want at least twenty-three dollars. Eight plus *d* must be greater than or equal to twenty-three.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "8+d\\ge23",
+              "at": "Eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fifteen more reaches the goal. Larger amounts work too: *d* is at least fifteen. Closed circle, shaded right.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "needed",
+                "fifteen"
+              ],
+              "at": "Fifteen"
+            },
+            {
+              "do": "write",
+              "tex": "23-8=15",
+              "at": "more"
+            },
+            {
+              "do": "write",
+              "tex": "d\\ge15",
+              "at": "least"
+            },
+            {
+              "do": "show",
+              "target": "closed",
+              "at": "least"
+            },
+            {
+              "do": "draw",
+              "target": "ray",
+              "at": "shaded"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "saved",
+                "needed",
+                "goal",
+                "eight",
+                "fifteen",
+                "goalLabel"
+              ],
+              "at": "least"
+            },
+            {
+              "do": "show",
+              "target": "dLabel",
+              "at": "least"
+            },
+            {
+              "do": "show",
+              "target": [
+                "aaxisL",
+                "aaxisR",
+                "anum0",
+                "anum1",
+                "anum2",
+                "anum3",
+                "anum4",
+                "anum5",
+                "atick0",
+                "atick1",
+                "atick2",
+                "atick3",
+                "atick4",
+                "atick5"
+              ],
+              "at": "least"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Want more than twenty-three dollars? The total must exceed twenty-three, so *d* must exceed fifteen. Exactly fifteen more is insufficient.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "d>15"
+            },
+            {
+              "do": "write",
+              "tex": "8+d>23",
+              "at": "total"
+            },
+            {
+              "do": "write",
+              "tex": "d>15",
+              "at": "so"
+            },
+            {
+              "do": "hide",
+              "target": "closed",
+              "at": "fifteen"
+            },
+            {
+              "do": "show",
+              "target": "open",
+              "at": "fifteen"
+            },
+            {
+              "do": "highlight",
+              "target": "open",
+              "at": "Exactly"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -1,
+          10,
+          5.6
+        ],
+        "points": {
+          "entryP": [
+            2,
+            4.8
+          ],
+          "gamepriceP": [
+            7.2,
+            4.8
+          ],
+          "admissionP0": [
+            0.5,
+            2
+          ],
+          "admissionP1": [
+            2.1,
+            2
+          ],
+          "admissionP2": [
+            2.1,
+            3.5
+          ],
+          "admissionP3": [
+            0.5,
+            3.5
+          ],
+          "fourP": [
+            1.3,
+            2.75
+          ],
+          "g0P0": [
+            2.1,
+            2
+          ],
+          "g0P1": [
+            3.3,
+            2
+          ],
+          "g0P2": [
+            3.3,
+            3.5
+          ],
+          "g0P3": [
+            2.1,
+            3.5
+          ],
+          "v0P": [
+            2.7,
+            2.75
+          ],
+          "g1P0": [
+            3.3,
+            2
+          ],
+          "g1P1": [
+            4.5,
+            2
+          ],
+          "g1P2": [
+            4.5,
+            3.5
+          ],
+          "g1P3": [
+            3.3,
+            3.5
+          ],
+          "v1P": [
+            3.9,
+            2.75
+          ],
+          "g2P0": [
+            4.5,
+            2
+          ],
+          "g2P1": [
+            5.7,
+            2
+          ],
+          "g2P2": [
+            5.7,
+            3.5
+          ],
+          "g2P3": [
+            4.5,
+            3.5
+          ],
+          "v2P": [
+            5.1,
+            2.75
+          ],
+          "g3P0": [
+            5.699999999999999,
+            2
+          ],
+          "g3P1": [
+            6.8999999999999995,
+            2
+          ],
+          "g3P2": [
+            6.8999999999999995,
+            3.5
+          ],
+          "g3P3": [
+            5.699999999999999,
+            3.5
+          ],
+          "v3P": [
+            6.299999999999999,
+            2.75
+          ],
+          "g4P0": [
+            6.9,
+            2
+          ],
+          "g4P1": [
+            8.1,
+            2
+          ],
+          "g4P2": [
+            8.1,
+            3.5
+          ],
+          "g4P3": [
+            6.9,
+            3.5
+          ],
+          "v4P": [
+            7.5,
+            2.75
+          ],
+          "g5P0": [
+            8.1,
+            2
+          ],
+          "g5P1": [
+            9.299999999999999,
+            2
+          ],
+          "g5P2": [
+            9.299999999999999,
+            3.5
+          ],
+          "g5P3": [
+            8.1,
+            3.5
+          ],
+          "v5P": [
+            8.9,
+            2.75
+          ],
+          "limitA": [
+            8.5,
+            1.6
+          ],
+          "limitB": [
+            8.5,
+            3.8
+          ],
+          "limitNameP": [
+            8.5,
+            1
+          ],
+          "roomA": [
+            2.1,
+            0.6
+          ],
+          "roomB": [
+            8.5,
+            0.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "admission",
+            "poly": [
+              "admissionP0",
+              "admissionP1",
+              "admissionP2",
+              "admissionP3"
+            ],
+            "start": true,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "g0",
+            "poly": [
+              "g0P0",
+              "g0P1",
+              "g0P2",
+              "g0P3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "game0"
+          },
+          {
+            "id": "g1",
+            "poly": [
+              "g1P0",
+              "g1P1",
+              "g1P2",
+              "g1P3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "game1"
+          },
+          {
+            "id": "g2",
+            "poly": [
+              "g2P0",
+              "g2P1",
+              "g2P2",
+              "g2P3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "game2"
+          },
+          {
+            "id": "g3",
+            "poly": [
+              "g3P0",
+              "g3P1",
+              "g3P2",
+              "g3P3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "game3"
+          },
+          {
+            "id": "g4",
+            "poly": [
+              "g4P0",
+              "g4P1",
+              "g4P2",
+              "g4P3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "game4"
+          },
+          {
+            "id": "g5",
+            "poly": [
+              "g5P0",
+              "g5P1",
+              "g5P2",
+              "g5P3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "game5"
+          },
+          {
+            "id": "limit",
+            "seg": [
+              "limitA",
+              "limitB"
+            ],
+            "start": true,
+            "dash": true,
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "entry",
+            "label": "\\text{Admission }\\$4",
+            "at": "entryP",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "ink": "gold"
+          },
+          {
+            "id": "gameprice",
+            "label": "\\$3\\text{ per game}",
+            "at": "gamepriceP",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "ink": "accent"
+          },
+          {
+            "id": "four",
+            "label": "4",
+            "at": "fourP",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "v0",
+            "label": "3",
+            "at": "v0P",
+            "dir": "c",
+            "size": "m",
+            "group": "game0"
+          },
+          {
+            "id": "v1",
+            "label": "3",
+            "at": "v1P",
+            "dir": "c",
+            "size": "m",
+            "group": "game1"
+          },
+          {
+            "id": "v2",
+            "label": "3",
+            "at": "v2P",
+            "dir": "c",
+            "size": "m",
+            "group": "game2"
+          },
+          {
+            "id": "v3",
+            "label": "3",
+            "at": "v3P",
+            "dir": "c",
+            "size": "m",
+            "group": "game3"
+          },
+          {
+            "id": "v4",
+            "label": "3",
+            "at": "v4P",
+            "dir": "c",
+            "size": "m",
+            "group": "game4"
+          },
+          {
+            "id": "v5",
+            "label": "3",
+            "at": "v5P",
+            "dir": "c",
+            "size": "m",
+            "group": "game5"
+          },
+          {
+            "id": "limitName",
+            "label": "\\$20",
+            "at": "limitNameP",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "gameRoom",
+            "dim": [
+              "roomA",
+              "roomB"
+            ],
+            "side": "s",
+            "tex": "16",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Admission costs four dollars; each game costs three dollars. Spend less than twenty dollars total. How many games are possible?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Whole games only"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "entry",
+                "admission"
+              ],
+              "at": "four",
+              "until": "each"
+            },
+            {
+              "do": "highlight",
+              "target": "gameprice",
+              "at": "three",
+              "until": "Spend"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "limit",
+                "limitName"
+              ],
+              "at": "twenty",
+              "until": "How"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let *n* count games. Three times *n* is their cost. Add admission: four plus three *n*, less than twenty.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "$n$ = number of games.",
+              "at": "Let"
+            },
+            {
+              "do": "write",
+              "tex": "4+3n<20",
+              "at": "Add"
+            },
+            {
+              "do": "highlight",
+              "target": "gameprice",
+              "at": "times",
+              "until": "Add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "After admission, less than sixteen dollars is available for games.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "admission",
+              "at": "admission",
+              "until": "sixteen"
+            },
+            {
+              "do": "show",
+              "target": "gameRoom",
+              "at": "sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "3n<20-4=16",
+              "at": "sixteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide by the positive game price, three. The count must be less than sixteen thirds, or five and one third.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "game0",
+              "at": "Divide"
+            },
+            {
+              "do": "show",
+              "target": "game1",
+              "at": "positive"
+            },
+            {
+              "do": "show",
+              "target": "game2",
+              "at": "game"
+            },
+            {
+              "do": "show",
+              "target": "game3",
+              "at": "price"
+            },
+            {
+              "do": "show",
+              "target": "game4",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "gameprice",
+              "at": "three",
+              "until": "The",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "n<16\\div3=\\frac{16}{3}=5\\frac13",
+              "at": "thirds"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five games cost fifteen dollars. With admission, nineteen dollars: below the limit.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "game0",
+                "game1",
+                "game2",
+                "game3",
+                "game4"
+              ],
+              "at": "Five"
+            },
+            {
+              "do": "clear",
+              "at": "nineteen"
+            },
+            {
+              "do": "write",
+              "tex": "4+3\\times5=19<20",
+              "at": "nineteen"
+            },
+            {
+              "do": "hide",
+              "target": "gameRoom",
+              "at": "Five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A sixth game pushes the total to twenty-two dollars. Too much.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "game5",
+              "at": "sixth"
+            },
+            {
+              "do": "write",
+              "tex": "4+3\\times6=22>20",
+              "at": "twenty-two"
+            },
+            {
+              "do": "highlight",
+              "target": "game5",
+              "at": "much"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -1.5,
+          9,
+          3
+        ],
+        "points": {
+          "aaxisRA": [
+            0.3,
+            0
+          ],
+          "aaxisRB": [
+            8.5,
+            0
+          ],
+          "aaxisLA": [
+            8.5,
+            0
+          ],
+          "aaxisLB": [
+            0.3,
+            0
+          ],
+          "atick0A": [
+            1.5,
+            -0.1
+          ],
+          "atick0B": [
+            1.5,
+            0.1
+          ],
+          "anum0P": [
+            1.5,
+            -0.55
+          ],
+          "atick1A": [
+            2.5,
+            -0.1
+          ],
+          "atick1B": [
+            2.5,
+            0.1
+          ],
+          "anum1P": [
+            2.5,
+            -0.55
+          ],
+          "atick2A": [
+            3.5,
+            -0.1
+          ],
+          "atick2B": [
+            3.5,
+            0.1
+          ],
+          "anum2P": [
+            3.5,
+            -0.55
+          ],
+          "atick3A": [
+            4.5,
+            -0.1
+          ],
+          "atick3B": [
+            4.5,
+            0.1
+          ],
+          "anum3P": [
+            4.5,
+            -0.55
+          ],
+          "atick4A": [
+            5.5,
+            -0.1
+          ],
+          "atick4B": [
+            5.5,
+            0.1
+          ],
+          "anum4P": [
+            5.5,
+            -0.55
+          ],
+          "atick5A": [
+            6.5,
+            -0.1
+          ],
+          "atick5B": [
+            6.5,
+            0.1
+          ],
+          "anum5P": [
+            6.5,
+            -0.55
+          ],
+          "atick6A": [
+            7.5,
+            -0.1
+          ],
+          "atick6B": [
+            7.5,
+            0.1
+          ],
+          "anum6P": [
+            7.5,
+            -0.55
+          ],
+          "rayA": [
+            6.833333333333333,
+            0
+          ],
+          "rayB": [
+            0.3,
+            0
+          ],
+          "C": [
+            6.833333333333333,
+            0
+          ],
+          "boundaryP": [
+            6.833333333333333,
+            1.05
+          ],
+          "p0": [
+            1.5,
+            0
+          ],
+          "p1": [
+            2.5,
+            0
+          ],
+          "p2": [
+            3.5,
+            0
+          ],
+          "p3": [
+            4.5,
+            0
+          ],
+          "p4": [
+            5.5,
+            0
+          ],
+          "p5": [
+            6.5,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "aaxisR",
+            "vector": [
+              "aaxisRA",
+              "aaxisRB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "aaxisL",
+            "vector": [
+              "aaxisLA",
+              "aaxisLB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "atick0",
+            "seg": [
+              "atick0A",
+              "atick0B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick1",
+            "seg": [
+              "atick1A",
+              "atick1B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick2",
+            "seg": [
+              "atick2A",
+              "atick2B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick3",
+            "seg": [
+              "atick3A",
+              "atick3B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick4",
+            "seg": [
+              "atick4A",
+              "atick4B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick5",
+            "seg": [
+              "atick5A",
+              "atick5B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick6",
+            "seg": [
+              "atick6A",
+              "atick6B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "rayA",
+              "rayB"
+            ],
+            "start": true,
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "open",
+            "circle": "C",
+            "r": 0.12,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "closed",
+            "r": 20,
+            "ink": "accent",
+            "dot": "C"
+          },
+          {
+            "id": "count0",
+            "dot": "p0",
+            "ink": "gold",
+            "r": 14
+          },
+          {
+            "id": "count1",
+            "dot": "p1",
+            "ink": "gold",
+            "r": 14
+          },
+          {
+            "id": "count2",
+            "dot": "p2",
+            "ink": "gold",
+            "r": 14
+          },
+          {
+            "id": "count3",
+            "dot": "p3",
+            "ink": "gold",
+            "r": 14
+          },
+          {
+            "id": "count4",
+            "dot": "p4",
+            "ink": "gold",
+            "r": 14
+          },
+          {
+            "id": "count5",
+            "dot": "p5",
+            "ink": "gold",
+            "r": 14
+          },
+          {
+            "id": "anum0",
+            "label": "0",
+            "at": "anum0P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum1",
+            "label": "1",
+            "at": "anum1P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum2",
+            "label": "2",
+            "at": "anum2P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum3",
+            "label": "3",
+            "at": "anum3P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum4",
+            "label": "4",
+            "at": "anum4P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum5",
+            "label": "5",
+            "at": "anum5P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum6",
+            "label": "6",
+            "at": "anum6P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "boundary",
+            "label": "5\\frac13",
+            "at": "boundaryP",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Open circle at five and one third, shaded left. But games need whole-number counts, starting at zero.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "n<5\\frac13"
+            },
+            {
+              "do": "highlight",
+              "target": "open",
+              "at": "circle",
+              "until": "shaded"
+            },
+            {
+              "do": "highlight",
+              "target": "ray",
+              "at": "left",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": "anum0",
+              "at": "zero"
+            },
+            {
+              "do": "hide",
+              "target": "ray",
+              "at": "counts"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Pick out the possible counts: zero, one, two, three, four, five.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "count0",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "count1",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "count2",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "count3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "count4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "count5",
+              "at": "five"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Games: }0,1,2,3,4,5",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The boundary locates the cutoff. The story determines which points can be answers.",
+          "pause": 1.19,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "open",
+                "boundary"
+              ],
+              "at": "boundary",
+              "until": "story"
+            },
+            {
+              "do": "text",
+              "text": "Boundary: cutoff.",
+              "at": "cutoff"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "count0",
+                "count1",
+                "count2",
+                "count3",
+                "count4",
+                "count5"
+              ],
+              "at": "points"
+            },
+            {
+              "do": "text",
+              "text": "Answers: allowed counts.",
+              "at": "answers"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.85,
+          -1.5,
+          6.85,
+          3
+        ],
+        "points": {
+          "aaxisRA": [
+            -0.45,
+            0
+          ],
+          "aaxisRB": [
+            6.45,
+            0
+          ],
+          "aaxisLA": [
+            6.45,
+            0
+          ],
+          "aaxisLB": [
+            -0.45,
+            0
+          ],
+          "atick0A": [
+            0,
+            -0.1
+          ],
+          "atick0B": [
+            0,
+            0.1
+          ],
+          "anum0P": [
+            0,
+            -0.55
+          ],
+          "atick1A": [
+            1,
+            -0.1
+          ],
+          "atick1B": [
+            1,
+            0.1
+          ],
+          "anum1P": [
+            1,
+            -0.55
+          ],
+          "atick2A": [
+            2,
+            -0.1
+          ],
+          "atick2B": [
+            2,
+            0.1
+          ],
+          "anum2P": [
+            2,
+            -0.55
+          ],
+          "atick3A": [
+            3,
+            -0.1
+          ],
+          "atick3B": [
+            3,
+            0.1
+          ],
+          "anum3P": [
+            3,
+            -0.55
+          ],
+          "atick4A": [
+            4,
+            -0.1
+          ],
+          "atick4B": [
+            4,
+            0.1
+          ],
+          "anum4P": [
+            4,
+            -0.55
+          ],
+          "atick5A": [
+            5,
+            -0.1
+          ],
+          "atick5B": [
+            5,
+            0.1
+          ],
+          "anum5P": [
+            5,
+            -0.55
+          ],
+          "atick6A": [
+            6,
+            -0.1
+          ],
+          "atick6B": [
+            6,
+            0.1
+          ],
+          "anum6P": [
+            6,
+            -0.55
+          ],
+          "letterP": [
+            2.1,
+            1.8
+          ],
+          "boundP": [
+            4,
+            1.8
+          ],
+          "gtTopA": [
+            2.85,
+            2.06
+          ],
+          "gtTopB": [
+            3.3,
+            1.82
+          ],
+          "gtBottomA": [
+            3.3,
+            1.82
+          ],
+          "gtBottomB": [
+            2.85,
+            1.58
+          ],
+          "ltTopA": [
+            3.3,
+            2.06
+          ],
+          "ltTopB": [
+            2.85,
+            1.82
+          ],
+          "ltBottomA": [
+            2.85,
+            1.82
+          ],
+          "ltBottomB": [
+            3.3,
+            1.58
+          ],
+          "equalStrokeA": [
+            2.85,
+            1.38
+          ],
+          "equalStrokeB": [
+            3.3,
+            1.38
+          ],
+          "rayA": [
+            3,
+            0
+          ],
+          "rayB": [
+            6.45,
+            0
+          ],
+          "C": [
+            3,
+            0
+          ],
+          "P": [
+            4,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "aaxisR",
+            "vector": [
+              "aaxisRA",
+              "aaxisRB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "aaxisL",
+            "vector": [
+              "aaxisLA",
+              "aaxisLB"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 1.7
+          },
+          {
+            "id": "atick0",
+            "seg": [
+              "atick0A",
+              "atick0B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick1",
+            "seg": [
+              "atick1A",
+              "atick1B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick2",
+            "seg": [
+              "atick2A",
+              "atick2B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick3",
+            "seg": [
+              "atick3A",
+              "atick3B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick4",
+            "seg": [
+              "atick4A",
+              "atick4B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick5",
+            "seg": [
+              "atick5A",
+              "atick5B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "atick6",
+            "seg": [
+              "atick6A",
+              "atick6B"
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "gtTop",
+            "seg": [
+              "gtTopA",
+              "gtTopB"
+            ],
+            "start": true,
+            "w": 3,
+            "ink": "ink",
+            "group": "greater"
+          },
+          {
+            "id": "gtBottom",
+            "seg": [
+              "gtBottomA",
+              "gtBottomB"
+            ],
+            "start": true,
+            "w": 3,
+            "ink": "ink",
+            "group": "greater"
+          },
+          {
+            "id": "ltTop",
+            "seg": [
+              "ltTopA",
+              "ltTopB"
+            ],
+            "w": 3,
+            "ink": "ink",
+            "group": "less"
+          },
+          {
+            "id": "ltBottom",
+            "seg": [
+              "ltBottomA",
+              "ltBottomB"
+            ],
+            "w": 3,
+            "ink": "ink",
+            "group": "less"
+          },
+          {
+            "id": "equalStroke",
+            "seg": [
+              "equalStrokeA",
+              "equalStrokeB"
+            ],
+            "w": 3,
+            "ink": "accent"
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "rayA",
+              "rayB"
+            ],
+            "start": true,
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "open",
+            "circle": "C",
+            "r": 0.15,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "closed",
+            "r": 20,
+            "ink": "accent",
+            "dot": "C"
+          },
+          {
+            "id": "traveler",
+            "dot": "P",
+            "r": 18,
+            "ink": "gold"
+          },
+          {
+            "id": "anum0",
+            "label": "0",
+            "at": "anum0P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum1",
+            "label": "1",
+            "at": "anum1P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum2",
+            "label": "2",
+            "at": "anum2P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum3",
+            "label": "3",
+            "at": "anum3P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum4",
+            "label": "4",
+            "at": "anum4P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum5",
+            "label": "5",
+            "at": "anum5P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "anum6",
+            "label": "6",
+            "at": "anum6P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "letter",
+            "label": "x",
+            "at": "letterP",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "bound",
+            "label": "3",
+            "at": "boundP",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "travelerName",
+            "label": "x=@x",
+            "at": "P",
+            "dir": "n",
+            "far": 1.6,
+            "size": "l",
+            "ink": "gold",
+            "flies": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "An inequality asks which numbers make a comparison true. The shaded part shows every number that works.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Every number that works"
+            },
+            {
+              "do": "show",
+              "target": [
+                "traveler",
+                "travelerName"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  5.5,
+                  0
+                ]
+              },
+              "at": "every",
+              "dur": 1.8
+            },
+            {
+              "do": "text",
+              "text": "An inequality asks: which numbers make it true?",
+              "at": "asks"
+            },
+            {
+              "do": "text",
+              "text": "The shading shows all of them.",
+              "at": "shaded"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The circle tells you whether the boundary works too.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "traveler",
+                "travelerName"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "equalStroke",
+              "at": "boundary"
+            },
+            {
+              "do": "hide",
+              "target": "open",
+              "at": "too"
+            },
+            {
+              "do": "show",
+              "target": "closed",
+              "at": "too"
+            },
+            {
+              "do": "text",
+              "text": "Which side? Include the boundary?",
+              "at": "circle"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

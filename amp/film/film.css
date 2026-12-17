@@ -1,0 +1,261 @@
+/* The film wears the app's own tokens; there is not one color literal for a surface here. */
+html:has(body > #film), body:has(> #film) { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--color-surface); }
+#film { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--color-surface); color: var(--color-on-surface); }
+.film-shot { position: absolute; inset: 0; }
+.film-figure {
+  position: absolute;
+  background: var(--color-figure-paper);
+  border: 1.5px solid var(--color-border);
+  border-radius: 28px;
+  box-shadow: 0 2px 4px var(--color-shadow), 0 18px 48px -18px var(--color-shadow);
+  overflow: hidden;
+}
+/* Visible, so a highlight may paint into the card's margin. A clip on the ink
+   group keeps everything else inside the shot's view; the clip opens around a light. */
+.film-geo { position: absolute; inset: 0; display: block; overflow: visible; }
+/* The drawn figure, scaled and shifted so its ink sits in the card with a margin. */
+.film-fit { position: absolute; inset: 0; transform-origin: 0 0; }
+.film-shadow { fill: #10231f; }
+.film-labels { position: absolute; inset: 0; pointer-events: none; }
+.film-label { position: absolute; left: 0; top: 0; white-space: nowrap; line-height: 1; transform-origin: center; will-change: transform; }
+.film-label .katex { font-size: inherit; }
+.film-label.size-s { font-size: 44px; }
+.film-label.size-m { font-size: 56px; }
+.film-label.size-l { font-size: 72px; }
+.film-label.size-xl { font-size: 116px; }
+.film-label.halo { text-shadow: 0 0 10px var(--color-figure-paper), 0 0 10px var(--color-figure-paper), 0 0 18px var(--color-figure-paper), 0 0 18px var(--color-figure-paper); }
+
+/* The whiteboard: a window onto one surface; the camera moves the surface. */
+.film-board {
+  position: absolute; overflow: hidden; z-index: 2;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+}
+/* A phone holds the figure, the notes and a card in separate bands, so a line is not faded across the edge of one. */
+#film[data-layout="tall"] .film-board { -webkit-mask-image: none; mask-image: none; }
+.film-surface { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.film-col {
+  position: absolute; top: 0;
+  display: flex; flex-direction: column; align-items: center;
+  /* the gap between stacked lines is wider than the leading inside a line */
+  gap: calc(var(--film-math) * 0.52);
+  --film-math: 84px;
+  font-size: calc(var(--film-math) * 0.66);
+  line-height: 1.45;
+}
+.film-line { position: relative; flex: none; max-width: var(--film-card, 1400px); }
+.film-line.write { align-self: stretch; max-width: none; display: block; }
+.film-line.answer { display: flex; align-items: center; justify-content: center; }
+.film-line.text { text-align: center; line-height: 1.45; }
+.film-math { display: inline-block; font-size: calc(var(--film-math) * var(--film-fit, 1)); line-height: 1.35; padding-block: 0.1em; white-space: nowrap; max-width: none; }
+.film-math .katex-display { margin: 0; text-align: left; }
+.film-math .katex-display > .katex { text-align: left; white-space: nowrap; }
+.film-math .katex { font-size: 1em; }
+.film-math .katex, .film-math .katex-html, .film-math .base { white-space: nowrap; }
+/* A line broken at its equals sign: the left side ends on the sign, the continuation starts there. */
+.film-math.film-eq { display: inline-grid; grid-template-columns: max-content max-content; row-gap: 0.15em; vertical-align: top; }
+.film-eq-lhs { grid-column: 1; grid-row: 1; justify-self: end; white-space: nowrap; }
+.film-eq-rhs { grid-column: 2; grid-row: 2; justify-self: start; white-space: nowrap; }
+.film-note {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  color: var(--color-muted-text);
+  font-size: calc(var(--film-math) * 0.62);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.film-note .katex { font-size: 1em; }
+.film-line .katex { font-size: 1.08em; }
+.film-line.text.muted { color: var(--color-muted-text); }
+/* A struck line: an X lies over the text and takes no room; each stroke is drawn from its start by its dash offset. */
+.film-struck { position: absolute; visibility: hidden; pointer-events: none; }
+.film-struck svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.film-struck path { fill: none; stroke: var(--color-figure-warm); stroke-linecap: round; }
+/* A header: pinned at the top of the board, its fine-print name over the formula
+   or the words, and a quiet rule under it. Its height is the band the board keeps for it. */
+.film-head {
+  position: absolute; left: 0; top: 0; z-index: 2; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 8px 32px 30px;
+  --film-math: 76px;
+  font-size: calc(var(--film-math) * 0.66); line-height: 1.35;
+  pointer-events: none;
+}
+.film-head::after {
+  content: ""; position: absolute; left: 48px; right: 48px; bottom: 10px; height: 2px;
+  border-radius: 999px; background: var(--color-border);
+}
+.film-head-label {
+  font-size: calc(var(--film-math) * 0.4); line-height: 1.2; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted-text);
+}
+.film-head-body { align-self: stretch; }
+.film-head-body .film-math { font-size: var(--film-math); }
+.film-head-body.words { text-wrap: balance; }
+.film-line.answer {
+  /* Half a line of the math inside, equal on every side. */
+  padding: calc(0.5 * 1.35 * var(--film-math));
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--color-success) calc(var(--film-box, 0) * 100%), transparent);
+  box-shadow: inset 0 0 0 calc(var(--film-box, 0) * 3px) var(--color-success-accent);
+  color: var(--color-on-success);
+}
+.film-line.problem {
+  width: var(--film-card, 1400px); box-sizing: border-box;
+  padding: max(52px, calc(0.5 * 1.48 * 0.74 * var(--film-math)));
+  background: var(--color-answer);
+  border: 2px solid var(--color-border);
+  border-radius: 22px;
+  font-size: calc(var(--film-math) * 0.74);
+  line-height: 1.48;
+}
+.film-line.term {
+  padding: max(48px, calc(0.5 * 1.48 * 0.7 * var(--film-math)));
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
+  border-radius: 22px;
+  font-size: calc(var(--film-math) * 0.7);
+  line-height: 1.48;
+}
+.film-line.term b { display: block; font-family: var(--font-display); font-size: 1.16em; line-height: 1.35; margin-bottom: 0.42em; }
+.film-line.watch {
+  padding: max(48px, calc(0.5 * 1.48 * 0.7 * var(--film-math)));
+  background: var(--color-warning);
+  color: var(--color-on-warning);
+  border-left: 10px solid var(--color-warning-accent);
+  border-radius: 16px;
+  font-size: calc(var(--film-math) * 0.7);
+  line-height: 1.48;
+}
+.film-line.problem.long { font-size: calc(var(--film-math) * 0.6); padding: max(46px, calc(0.5 * 1.48 * 0.6 * var(--film-math))); }
+.film-line.problem.long .film-display { font-size: calc(var(--film-math) * 0.8); margin: 20px 0 16px; }
+.film-line.problem.long .film-choices { gap: 16px 18px; margin-top: 22px; }
+.film-line.problem .film-display { font-size: calc(var(--film-math) * 0.95); margin: 28px 0 18px; text-align: center; }
+.film-line.problem .film-display .katex-display { margin: 0; }
+.film-line.problem .film-display .katex { font-size: 1em; }
+.film-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 22px; margin-top: 28px; font-size: 0.86em; }
+.film-choices > span {
+  padding: calc(0.5 * 1.4em); border-radius: 999px;
+  border: 2px solid var(--color-border); background: var(--color-surface);
+  /* a short choice stays on one line; a sentence-long one takes its own row and wraps inside its pill */
+  flex: 0 0 auto; max-width: 100%; box-sizing: border-box; text-align: center; line-height: 1.4;
+}
+
+.film-axis-num { font-size: 34px; color: var(--color-muted-text); }
+.film-axis-num.axis-m { font-size: 46px; }
+.film-axis-num.axis-l { font-size: 56px; }
+
+/* Base-ten blocks: the app's own look, solid accent with paper unit lines. */
+.film-block { stroke: var(--color-figure-ink); stroke-linejoin: round; }
+.film-block-lines { fill: none; stroke: var(--color-figure-paper); stroke-linecap: butt; }
+.film-block-overlay { fill: none; stroke: var(--color-figure-gold); stroke-width: 3.5; }
+.film-block-ring { fill: none; stroke: var(--color-figure-gold); stroke-linejoin: round; }
+.film-block-pointline { fill: none; stroke: var(--color-muted-text); stroke-width: 2.5; stroke-dasharray: 7 9; stroke-linecap: round; }
+.film-blocks-head { font-size: 30px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted-text); font-weight: 600; }
+.film-blocks-digit { color: var(--color-figure-ink); }
+.film-blocks-digit.pad { color: var(--color-figure-accent); }
+.film-blocks-count { color: var(--color-figure-accent); }
+
+/* Things to count: the app's drawings. A light grows the thing in place. A counted thing keeps a muted tick. The extent reserves every place a thing will use. */
+.film-thing-tick { fill: none; stroke: var(--color-muted-text); stroke-linecap: round; stroke-linejoin: round; }
+.film-things-extent { fill: transparent; stroke: none; pointer-events: none; }
+.film-things-count { color: var(--color-figure-accent); }
+
+/* The table: a light grid, a heavier rule before the totals, a gold band for the given row or column. */
+.film-table-grid { fill: none; stroke: var(--color-figure-ink); stroke-width: 2.5; stroke-linejoin: round; }
+.film-table-rule { fill: none; stroke: var(--color-figure-ink); stroke-width: 5; }
+.film-table-bg { stroke: none; }
+.film-table-band { fill: var(--color-figure-gold-fill); stroke: var(--color-figure-gold); stroke-width: 4; }
+.film-table-cell { color: var(--color-figure-ink); }
+.film-table-cell.head { font-weight: 600; }
+.film-table-cell.total { color: var(--color-muted-text); }
+/* The mosaic: slabs for the groups, a colored part for the event, a dashed guide at everyone's share. */
+.film-mosaic-base { stroke-width: 3; stroke-linejoin: round; }
+.film-mosaic-part { stroke-width: 2; stroke-linejoin: round; }
+.film-mosaic-edge { fill: none; stroke-linecap: round; }
+.film-mosaic-ring { fill: none; stroke: var(--color-figure-gold); stroke-width: 7; stroke-linejoin: round; }
+.film-mosaic-guide { fill: none; stroke: var(--color-figure-warm); stroke-dasharray: 18 14; stroke-linecap: round; }
+.film-mosaic-name { color: var(--color-figure-ink); }
+.film-mosaic-count.part { color: var(--color-figure-ink); }
+.film-mosaic-count.rest { color: var(--color-muted-text); }
+
+/* One whole, partitioned live; share and amount scales stay aligned. */
+.film-bar-base { fill: var(--color-figure-paper); stroke: var(--color-figure-ink); stroke-width: 3; }
+.film-bar-part { stroke: none; }
+.film-bar-cuts { fill: none; stroke: color-mix(in srgb, var(--color-muted-text) 45%, transparent); stroke-width: 1; }
+.film-bar-major { fill: none; stroke: var(--color-figure-ink); stroke-width: 2.5; }
+.film-bar-ring { fill: none; stroke: var(--color-figure-gold); stroke-width: 6; }
+.film-bar-unit { fill: var(--color-figure-gold-fill); stroke: var(--color-figure-gold); stroke-width: 3; }
+.film-bar-bracket, .film-bar-axis, .film-bar-tick { fill: none; stroke: var(--color-muted-text); stroke-width: 2.5; }
+.film-bar-guide { fill: none; stroke: var(--color-muted-text); stroke-width: 2; stroke-dasharray: 7 8; }
+.film-bar-leader { fill: none; stroke: var(--color-muted-text); stroke-width: 1.5; }
+.film-bar-title { color: var(--color-figure-ink); }
+.film-bar-caption { color: var(--color-muted-text); font-size: 30px; }
+
+/* Recap: numbered steps beside the overview of the whole board. */
+.film-recap {
+  position: absolute; z-index: 3; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.film-recap-list {
+  background: var(--color-figure-paper);
+  border: 1.5px solid var(--color-border);
+  border-radius: 28px;
+  box-shadow: 0 2px 4px var(--color-shadow), 0 18px 48px -18px var(--color-shadow);
+  padding: 56px; display: flex; flex-direction: column; gap: 40px;
+  font-size: 48px; line-height: 1.48;
+}
+.film-recap-item { display: grid; grid-template-columns: 64px 1fr; align-items: start; column-gap: 8px; }
+.film-recap-item b {
+  font-family: var(--font-display); color: var(--color-figure-accent); font-size: 1.15em; line-height: 1.35;
+}
+.film-recap-item .katex { font-size: 1.04em; }
+/* math and the punctuation that touches it never split across lines */
+.film-nowrap { white-space: nowrap; }
+/* an upright phone: the recap card sits under the notes, a little smaller, and nothing paints outside its band */
+.film-recap-tall .film-recap-list { font-size: 44px; }
+#film[data-layout="tall"] .film-recap { overflow: hidden; }
+/* a card that cannot fit any other way takes the screen, and the picture and the notes step aside */
+#film[data-card-takeover="1"] .film-shot,
+#film[data-card-takeover="1"] .film-board { visibility: hidden; }
+/* a column too narrow for a margin: every reason sits under the equations, on their shared left edge */
+.notes-below .film-line.has-note { padding-bottom: calc(var(--film-math) * 0.98); }
+.notes-below .film-note { top: auto; bottom: 0; transform: none; text-align: left; }
+/* column arithmetic: digits on a grid, carries and borrows above, a rule over the answer */
+.film-line.stack { display: flex; justify-content: center; }
+.film-stack {
+  display: grid; grid-auto-rows: auto; font-size: var(--film-math); line-height: 1.28; position: relative;
+  /* Half a line, equal on every side. The band grows into the padding and the gaps, so a digit, a place name and the rule stay off the shade. */
+  --film-region-margin: calc(0.5 * 1.28em + 4px);
+  padding: var(--film-region-margin);
+  column-gap: calc(2 * var(--film-region-margin));
+}
+/* Under place names every place is as wide as the widest, as in the chart. A chart too wide for the board even at the smallest type (five places on a phone) is snug: each place only as wide as its own name, the names set a little tighter (and, in a wide face, a step smaller: stage.ts layout). */
+.film-stack.headers { --film-stack-place: minmax(min-content, 1fr); }
+.film-stack.snug { --film-stack-place: min-content; }
+.film-stack.snug .film-stack-cell.head { letter-spacing: 0.04em; padding-inline: 0; }
+.film-stack .katex { font-size: 1em; }
+.film-stack-cell { position: relative; text-align: center; min-width: 0.62em; padding: 0.08em 0.12em; z-index: 1; }
+.film-stack-cell.point { min-width: 0.24em; }
+.film-stack-cell.op { padding-right: 0.22em; }
+.film-stack-cell.pad { color: var(--color-figure-accent); }
+.film-stack-cell.mark { font-size: 0.5em; line-height: 1.5; align-self: end; color: #9a5c12; font-weight: 600; }
+.film-stack-cell.mark.borrow { color: #9c4420; }
+.film-stack-cell.pre-rule { padding-bottom: var(--film-region-margin); }
+.film-stack-rule { border-top: 0.06em solid currentColor; align-self: start; z-index: 1; }
+.film-stack-cell.answer { color: var(--color-figure-accent); z-index: 1; padding-top: var(--film-region-margin); padding-bottom: 0.08em; }
+.film-stack-band {
+  background: color-mix(in srgb, var(--color-figure-accent) 12%, transparent);
+  border-radius: 0.16em;
+  margin: calc(-1 * var(--film-region-margin));
+  z-index: 0;
+}
+.film-strike { position: absolute; left: 8%; right: 8%; top: 50%; height: 0.06em; background: #9c4420; transform: rotate(-24deg); }
+
+/* a stack with headers is the place-value chart: place names on top, even columns, the point line through every row */
+.film-stack.headers .film-stack-cell { justify-self: center; }
+.film-stack-cell.head {
+  align-self: end; padding: 0 0.1em 0.3em; white-space: nowrap;
+  font-size: var(--film-stack-head, 0.34em); line-height: 1; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted-text);
+}
+.film-stack-pointline { justify-self: center; width: 0; border-left: 0.03em dashed var(--color-muted-text); opacity: 0.7; z-index: 0; }

@@ -1,10 +1,10 @@
+import { reportError } from "../../lib/report-error";
+import { useOpenSheet, useSheetNav } from "../../nav/sheet";
+import { useScreenView } from "./view-store";
+import { OrgFrame } from "./OrgFrame";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Link,
-  useNavigate,
-  useParams,
-  useSearch,
-} from "@tanstack/react-router";
+import { Link, useParams } from "@tanstack/react-router";
+import { ViewLink } from "./ViewLink";
 import { useState } from "react";
 import {
   divisionKinds,
@@ -13,36 +13,40 @@ import {
   type DivisionKind,
 } from "../../../schools/calendar";
 import type { SessionResource } from "../../../schools/setup-contracts";
-import { AppError } from "../../lib/AppError";
+import type { GradingKind } from "../../../schools/contracts";
 import { useLoggedError } from "../../feedback";
 import { Button, buttonClass } from "../../ui/Button";
 import { DatePicker } from "../../ui/DatePicker";
 import { EmptyState } from "../../ui/EmptyState";
 import { Segmented } from "../../ui/Segmented";
 import { Sheet } from "../../ui/Sheet";
+import { Toast } from "../../ui/Toast";
 import {
   calendarOptions,
   currentSession,
   orgOptions,
   refreshSchool,
   school,
+  schoolGradingOptions,
 } from "./api";
-import { OrgFrame } from "./OrgFrame";
 import { FormNote, PageHead } from "./parts";
 import { orgPath } from "./paths";
 import { YearRibbon } from "./YearRibbon";
+import { gradingChoices, gradingWords } from "../school-year/model";
 import styles from "./School.module.css";
 
-const message = (failure: unknown, fallback: string) =>
-  failure instanceof AppError ? failure.message : fallback;
+/** The term choice of a small class: None is the whole year, no terms. */
+const TERM_CHOICES = gradingChoices;
 
-function EditSheet({
+/** Changing one session's dates (the year, a term): a sheet of two days. */
+export function EditSheet({
   orgId,
-  session: entry,
+  period: entry,
   onClose,
 }: {
   orgId: string;
-  session: SessionResource;
+  /** The year or term whose dates change. */
+  period: SessionResource;
   onClose: () => void;
 }) {
   const session = currentSession();
@@ -84,7 +88,10 @@ function EditSheet({
               .then(onClose)
               .catch((failure) => {
                 setError(
-                  message(failure, "Those dates didn’t save. Try again."),
+                  reportError(failure, {
+                    doing: "save those dates",
+                    fallback: "Those dates didn’t save. Try again.",
+                  }),
                 );
                 setBusy(false);
               });
@@ -97,14 +104,34 @@ function EditSheet({
   );
 }
 
-/** Terms, as the bar and as a list: a class picks which of them it grades by. */
-export function CalendarScreen() {
-  const { org: orgId } = useParams({ strict: false }) as { org: string };
-  const search = useSearch({ strict: false }) as {
-    view?: unknown;
-    edit?: unknown;
+/** The school year and its terms: the dates, the kind of term, the year as a
+ * bar, and each term's dates. The school's Calendar screen shows it whole;
+ * a family's or a lone class's Settings shows it as one compact section
+ * (docs/design/ia.md), so a small place never opens a school-level page. */
+export function YearCalendar({
+  orgId,
+  compact = false,
+  section = false,
+  grading,
+}: {
+  orgId: string;
+  compact?: boolean;
+  /** In a small class's Settings, the class's own term choice drives the
+   * picker: None (the whole year) · Semesters · Trimesters · Quarters. */
+  grading?: {
+    value: GradingKind;
+    onChange: (kind: GradingKind) => void;
+    disabled?: boolean;
   };
-  const navigate = useNavigate();
+  /** A section of the school's Settings: the year and every set of terms its
+   * classes grade by, with nothing to choose (a class chooses its own). */
+  section?: boolean;
+}) {
+  // The set of terms shown: this screen's view (view-store.ts). One
+  // period's dates open in a sheet over it (nav/sheet.ts).
+  const [shownView, setShownView] = useScreenView<{ view: string }>();
+  const sheets = useSheetNav();
+  const openSheet = useOpenSheet();
   const session = currentSession();
   const org = useQuery(orgOptions(session, orgId)).data;
   const calendar = useQuery(calendarOptions(session, orgId));
@@ -115,8 +142,12 @@ export function CalendarScreen() {
       (entry) => entry.kind === kind && entry.parentId === year?.id,
     ),
   );
-  const asked = divisionKinds.find((kind) => kind === search.view);
-  const shown: DivisionKind | null = asked ?? kinds[0] ?? null;
+  const asked = divisionKinds.find((kind) => kind === shownView.view);
+  const shown: DivisionKind | null = grading
+    ? divisionKinds.includes(grading.value as DivisionKind)
+      ? (grading.value as DivisionKind)
+      : null
+    : (asked ?? kinds[0] ?? null);
   const parts = sessions.filter(
     (entry) => entry.kind === shown && entry.parentId === year?.id,
   );
@@ -124,18 +155,9 @@ export function CalendarScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useLoggedError(error);
-  const setSearch = (patch: Record<string, unknown>) =>
-    void navigate({
-      to: ".",
-      search: ((previous: Record<string, unknown>) => ({
-        ...previous,
-        ...patch,
-      })) as never,
-      resetScroll: false,
-    });
-  const editing = sessions.find((entry) => entry.id === search.edit);
+  const editing = sessions.find((entry) => openSheet === `edit:${entry.id}`);
   const pick = (kind: DivisionKind) => {
-    setSearch({ view: kind });
+    setShownView({ view: kind });
     if (kinds.includes(kind) || !canEdit) return;
     setBusy(true);
     setError("");
@@ -143,18 +165,238 @@ export function CalendarScreen() {
       .addDivision(session, orgId, kind)
       .then(() => refreshSchool(session))
       .catch((failure) =>
-        setError(message(failure, "Those terms didn’t save. Try again.")),
+        setError(
+          reportError(failure, {
+            doing: "save those terms",
+            fallback: "Those terms didn’t save. Try again.",
+          }),
+        ),
       )
       .finally(() => setBusy(false));
   };
+  const changeDates =
+    canEdit && year ? (
+      <Button
+        variant={compact ? "quiet" : "secondary"}
+        onClick={() => sheets.show(`edit:${year.id}`)}
+      >
+        Change year dates
+      </Button>
+    ) : null;
+  const body = calendar.isError ? (
+    <EmptyState
+      title="The calendar didn’t load"
+      action={
+        <Button variant="secondary" onClick={() => void calendar.refetch()}>
+          Try again
+        </Button>
+      }
+    />
+  ) : !year ? (
+    calendar.isPending ? null : (
+      <EmptyState title="No school year yet">
+        A default year appears when the first class is added.
+      </EmptyState>
+    )
+  ) : (
+    <div className={styles.calendarBody} data-compact={compact || undefined}>
+      <div className={styles.calendarControl}>
+        {grading ? (
+          <Segmented
+            label="Terms"
+            compact
+            dense
+            disabled={grading.disabled}
+            value={grading.value}
+            onChange={(kind) => grading.onChange(kind as GradingKind)}
+            options={TERM_CHOICES.map((kind) => ({
+              value: kind,
+              label: kind === "year" ? "None" : divisionLabels[kind].plural,
+            }))}
+          />
+        ) : (
+          <Segmented
+            label="Terms"
+            compact
+            dense={compact}
+            disabled={busy || (compact && !canEdit)}
+            value={shown}
+            onChange={pick}
+            options={divisionKinds.map((kind) => ({
+              value: kind,
+              label: divisionLabels[kind].plural,
+            }))}
+          />
+        )}
+        {!compact && (
+          <p className={styles.fieldHelp}>
+            Each class chooses which of these it grades by.
+          </p>
+        )}
+      </div>
+      <YearRibbon
+        startsOn={year.startsOn}
+        endsOn={year.endsOn}
+        division={shown}
+        sessions={parts.length ? parts : undefined}
+        list={!parts.length && !!shown}
+      />
+      {parts.length > 0 && !!shown && (
+        <ul className={styles.sessionList}>
+          {parts.map((part) => (
+            <li key={part.id}>
+              <span>
+                <strong>{part.name}</strong>
+                <span className={styles.quiet}>
+                  {formatDay(part.startsOn, false)} to{" "}
+                  {formatDay(part.endsOn, false)}
+                </span>
+              </span>
+              {canEdit && !part.inherited && (
+                <Button
+                  variant="quiet"
+                  onClick={() => sheets.show(`edit:${part.id}`)}
+                >
+                  Edit
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <FormNote error={error} />
+    </div>
+  );
+  if (section)
+    return (
+      <section className={styles.settingsSection} aria-labelledby="school-year">
+        <div className={styles.settingsHead}>
+          <div>
+            <h2 id="school-year">School year and terms</h2>
+            <p className={styles.quiet}>
+              {year
+                ? `${formatDay(year.startsOn)} to ${formatDay(year.endsOn)}`
+                : "\u00a0"}
+            </p>
+          </div>
+          {canEdit && year && (
+            <div className={styles.settingsActions}>
+              {org?.can?.includes("year.rollover") && (
+                <Link
+                  to="/$"
+                  params={{ _splat: orgPath(orgId, "year") }}
+                  className={buttonClass("quiet")}
+                >
+                  Start next year
+                </Link>
+              )}
+              {changeDates}
+            </div>
+          )}
+        </div>
+        {calendar.isError || !year ? (
+          body
+        ) : (
+          <div className={styles.calendarBody}>
+            {kinds.length === 0 ? (
+              <>
+                <YearRibbon
+                  startsOn={year.startsOn}
+                  endsOn={year.endsOn}
+                  division={null}
+                  list={false}
+                />
+                <p className={styles.quiet}>
+                  No terms: classes grade the whole year.
+                </p>
+              </>
+            ) : (
+              kinds.map((kind) => {
+                const terms = sessions.filter(
+                  (entry) => entry.kind === kind && entry.parentId === year.id,
+                );
+                return (
+                  <div key={kind} className={styles.termSet}>
+                    <h3>{divisionLabels[kind].plural}</h3>
+                    <YearRibbon
+                      startsOn={year.startsOn}
+                      endsOn={year.endsOn}
+                      division={kind}
+                      sessions={terms}
+                      list={false}
+                    />
+                    <ul className={styles.sessionList}>
+                      {terms.map((part) => (
+                        <li key={part.id}>
+                          <span>
+                            <strong>{part.name}</strong>
+                            <span className={styles.quiet}>
+                              {formatDay(part.startsOn, false)} to{" "}
+                              {formatDay(part.endsOn, false)}
+                            </span>
+                          </span>
+                          {canEdit && !part.inherited && (
+                            <Button
+                              variant="quiet"
+                              onClick={() => sheets.show(`edit:${part.id}`)}
+                            >
+                              Edit
+                            </Button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })
+            )}
+            {section && <SchoolGradingPicker orgId={orgId} />}
+          </div>
+        )}
+        {editing && (
+          <EditSheet
+            key={editing.id}
+            orgId={orgId}
+            period={editing}
+            onClose={() => sheets.close(`edit:${editing.id}`)}
+          />
+        )}
+      </section>
+    );
+  const sheet = editing && (
+    <EditSheet
+      key={editing.id}
+      orgId={orgId}
+      period={editing}
+      onClose={() => sheets.close(`edit:${editing.id}`)}
+    />
+  );
+  if (compact)
+    return (
+      <section className={styles.yearSection} aria-labelledby="school-year">
+        <div className={styles.yearHead}>
+          <div>
+            <h2 id="school-year">School year</h2>
+            <p className={styles.quiet}>
+              {year
+                ? `${formatDay(year.startsOn)} to ${formatDay(year.endsOn)}`
+                : "\u00a0"}
+            </p>
+          </div>
+          {changeDates}
+        </div>
+        {body}
+        {sheet}
+      </section>
+    );
   return (
-    <OrgFrame orgId={orgId} nav="calendar" title="Calendar">
+    <>
       <PageHead
         title="Calendar"
         detail={
           year
             ? `${formatDay(year.startsOn)} to ${formatDay(year.endsOn)}`
-            : " "
+            : " "
         }
         action={
           canEdit && year ? (
@@ -168,88 +410,87 @@ export function CalendarScreen() {
                   Start next year
                 </Link>
               )}
-              <Button
-                variant="secondary"
-                onClick={() => setSearch({ edit: year.id })}
-              >
-                Change year dates
-              </Button>
+              {changeDates}
             </>
           ) : undefined
         }
       />
-      {calendar.isError ? (
-        <EmptyState
-          title="The calendar didn’t load"
-          action={
-            <Button variant="secondary" onClick={() => void calendar.refetch()}>
-              Try again
-            </Button>
-          }
-        />
-      ) : !year ? (
-        <EmptyState title="No school year yet">
-          A default year appears when the first class is added.
-        </EmptyState>
-      ) : (
-        <div className={styles.calendarBody}>
-          <div className={styles.calendarControl}>
-            <Segmented
-              label="Terms"
-              compact
-              disabled={busy}
-              value={shown}
-              onChange={pick}
-              options={divisionKinds.map((kind) => ({
-                value: kind,
-                label: divisionLabels[kind].plural,
-              }))}
-            />
-            <p className={styles.fieldHelp}>
-              Each class chooses which of these it grades by.
-            </p>
-          </div>
-          <YearRibbon
-            startsOn={year.startsOn}
-            endsOn={year.endsOn}
-            division={shown}
-            sessions={parts.length ? parts : undefined}
-            list={!parts.length}
-          />
-          {parts.length > 0 && (
-            <ul className={styles.sessionList}>
-              {parts.map((part) => (
-                <li key={part.id}>
-                  <span>
-                    <strong>{part.name}</strong>
-                    <span className={styles.quiet}>
-                      {formatDay(part.startsOn, false)} to{" "}
-                      {formatDay(part.endsOn, false)}
-                    </span>
-                  </span>
-                  {canEdit && !part.inherited && (
-                    <Button
-                      variant="quiet"
-                      onClick={() => setSearch({ edit: part.id })}
-                    >
-                      Edit
-                    </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-          <FormNote error={error} />
-        </div>
-      )}
-      {editing && (
-        <EditSheet
-          key={editing.id}
-          orgId={orgId}
-          session={editing}
-          onClose={() => setSearch({ edit: undefined })}
-        />
-      )}
+      {body}
+      {sheet}
+    </>
+  );
+}
+
+/** The old Calendar address: the year now lives in Settings, the school's or,
+ * for a family or a lone class, the class's (docs/design/ia.md). */
+export function CalendarScreen() {
+  const { org: orgId } = useParams({ strict: false }) as { org: string };
+  const session = currentSession();
+  const org = useQuery(orgOptions(session, orgId)).data;
+  if (!org) return null;
+  // A school's year and terms are its Calendar tab. A family's open in its
+  // class's Settings from the route's guard (familyEquivalent); a one-class
+  // school's links go there directly, and its old Calendar address shows
+  // the same year here, in place, never a redirect from render.
+  return (
+    <OrgFrame orgId={orgId} nav="calendar" title="Calendar" narrow>
+      {/* The screen's one h1 (its tab names it, so it isn't shown again). */}
+      <PageHead title="Calendar" />
+      <div className={styles.settingsPage}>
+        <YearCalendar orgId={orgId} section />
+      </div>
     </OrgFrame>
   );
 }
+
+/** The school's grading periods, set once for every class, beside its year
+ * and terms (schools/grading-default.ts). A class follows them unless one is
+ * set differently; when any is, a count leads to those classes. */
+function SchoolGradingPicker({ orgId }: { orgId: string }) {
+  const session = currentSession();
+  const org = useQuery(orgOptions(session, orgId)).data;
+  const grading = useQuery(schoolGradingOptions(session, orgId));
+  const [error, setError] = useState("");
+  const canEdit = org?.can?.includes("calendar.write") === true;
+  const data = grading.data;
+  if (!data) return null;
+  const choose = (kind: GradingKind) => {
+    if (kind === "custom" || kind === data.kind) return;
+    void school
+      .setSchoolGrading(session, orgId, kind)
+      .then(() => refreshSchool(session))
+      .catch((failure: unknown) => {
+        console.error("The school's grading periods didn't save", failure);
+        setError("That change didn’t save. Try again.");
+      });
+  };
+  return (
+    <div className={styles.field} data-school-grading="">
+      <span className={styles.fieldLabel}>Grading periods</span>
+      <Segmented<GradingKind>
+        label="Grading periods"
+        compact
+        dense
+        disabled={!canEdit}
+        value={data.kind}
+        onChange={choose}
+        options={(["year", "semester", "trimester", "quarter"] as const).map(
+          (value) => ({ value, label: gradingWords(value) }),
+        )}
+      />
+      {data.own > 0 && (
+        <p className={styles.fieldHelp}>
+          <ViewLink to={orgPath(orgId, "classes")} view={{ periods: "own" }}>
+            {data.own === 1
+              ? "1 class uses its own periods"
+              : `${data.own} classes use their own periods`}
+          </ViewLink>
+        </p>
+      )}
+      <Toast message={error} onDismiss={() => setError("")} />
+    </div>
+  );
+}
+
+/** A grading choice in words (school-year/model.ts). */
+export { gradingWords };

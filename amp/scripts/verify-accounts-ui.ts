@@ -1,9 +1,10 @@
 import { secureChromium } from "../browser-security.mjs";
-import { leaveSettings } from "./ui-controls";
-import { exitPractice } from "./ui-practice";
+import { addChildInSheet } from "./lib/add-child";
+import { openMenu, returnToParent } from "./ui-controls";
 import { createOTP } from "@better-auth/utils/otp";
 import { base32 } from "@better-auth/utils/base32";
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium as rawChromium, type Page } from "playwright";
@@ -17,7 +18,9 @@ import {
   registerAccountRoutes,
 } from "../src/server/accounts";
 import { registerFamilyRoutes } from "../src/family/routes.js";
+import { registerSchoolRoutes } from "../src/schools/routes.js";
 import { migrate } from "./migrate";
+import { todayTitle } from "./today-title";
 
 /** AMP's own parent accounts in the browser: create an account, sign out,
  * sign in, recover a forgotten password. */
@@ -25,12 +28,14 @@ const url = process.env.AMP_TEST_DATABASE_URL;
 if (!url)
   throw new Error("AMP_TEST_DATABASE_URL is required for browser verification");
 await migrate(url);
-const origin = "http://localhost:4356";
+const webPort = Number(process.env.AMP_SHELL_WEB_PORT ?? 4356);
+const origin = `http://localhost:${webPort}`;
 const repository = new PostgresRepository(url, { development: true });
+const secret = randomBytes(32).toString("hex");
 async function startAccountsServer() {
   const accounts = await createAccounts(repository.pool, {
     baseURL: origin,
-    secret: "v".repeat(40),
+    secret,
     production: false,
     passwords: true,
     trustedOrigins: [],
@@ -43,7 +48,13 @@ async function startAccountsServer() {
     authenticate,
     development: true,
   });
-  await app.listen({ host: "127.0.0.1", port: 4357 });
+  // Returning parents land in their family's class, which uses these routes.
+  await registerSchoolRoutes(app, {
+    pool: repository.pool,
+    authenticate,
+    services: { secret: accounts.config.secret, origin },
+  });
+  await app.listen({ host: "127.0.0.1", port: webPort + 1 });
   return app;
 }
 let app = await startAccountsServer();
@@ -52,9 +63,9 @@ const vite = await createServer({
   configFile: new URL("../vite.config.ts", import.meta.url).pathname,
   server: {
     host: "127.0.0.1",
-    port: 4356,
+    port: webPort,
     strictPort: true,
-    proxy: { "/api": "http://127.0.0.1:4357" },
+    proxy: { "/api": `http://127.0.0.1:${webPort + 1}` },
   },
 });
 await vite.listen();
@@ -77,6 +88,19 @@ async function fits(page: Page, label: string, focus?: string) {
       () => document.documentElement.scrollWidth - innerWidth,
     );
     assert.ok(overflow <= 0, `${label} overflows at ${width}px`);
+    if (label === "security-stale") {
+      for (const scheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme: scheme });
+        const box = await page
+          .getByRole("link", { name: "Sign in again", exact: true })
+          .boundingBox();
+        assert.ok(
+          box && box.height >= 44,
+          `Sign in again is ${box?.height ?? 0}px at ${width}px ${scheme}`,
+        );
+      }
+      await page.emulateMedia({ colorScheme: "light" });
+    }
     await page.screenshot({
       path: new URL(`accounts-${label}-${width}.png`, shots).pathname,
       fullPage: true,
@@ -87,22 +111,63 @@ async function fits(page: Page, label: string, focus?: string) {
     });
   }
 }
+/** Adds a child the way a parent does, in this document (so with its
+ * in-memory session): the family's Today, its Settings, "Add a child". Children are the family's (docs/architecture/spaces.md). */
+async function addChild(page: Page, name: string) {
+  const drawer = await openMenu(page);
+  // In the family the drawer leads to Today; from Account, the place
+  // switcher leads to the family.
+  const today = drawer.getByRole("link", { name: "Today", exact: true });
+  if (await today.count()) await today.click();
+  else {
+    await drawer.getByRole("button", { name: /switch place$/ }).click();
+    await page.getByRole("menuitem", { name: /^Your family/ }).click();
+  }
+  await drawer.waitFor({ state: "detached" });
+  await page.waitForURL((url) => /^\/family\/[^/]+$/.test(url.pathname));
+  // On a phone the family's later tabs are under More (ui/Tabs.tsx).
+  const settings = page
+    .getByRole("link", { name: "Settings", exact: true })
+    .filter({ visible: true });
+  const more = page.getByRole("button", { name: /^More .*tabs$/ });
+  await settings.or(more).first().waitFor();
+  if (await settings.count()) await settings.first().click();
+  else {
+    await more.click();
+    await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
+  }
+  await page.waitForURL((url) => url.pathname.endsWith("/settings"));
+  await page.getByRole("button", { name: "Add a child", exact: true }).click();
+  await addChildInSheet(page, { name });
+}
 async function signedIn(page: Page, email: string) {
-  // The menu also exists on the sign-in screen. Wait for its replacement route
-  // and the authenticated identity before the next flow opens the drawer.
+  // The root is an intermediate redirect. Wait for this parent's actual
+  // destination before choosing its navigation controls.
+  // A parent lands in their family (spaces.md): its Today, or the page of
+  // the child this device last chose (`/overview` opens it).
   await page.waitForURL(
     (url) =>
       url.origin === origin &&
-      url.pathname === "/" &&
-      !url.searchParams.has("sign-in"),
+      /^\/family\/[^/]+(\/kids\/[^/]+)?$/.test(url.pathname),
   );
+  if (new URL(page.url()).pathname.includes("/kids/"))
+    await page.locator("[data-child-page]").waitFor();
+  else await todayTitle(page);
   await page
-    .locator(".shell > header")
     .getByRole("button", { name: "Open AMP menu" })
-    .click();
+    .click()
+    .catch(async (cause) => {
+      throw new Error(
+        `Signed-in menu missing at ${page.url()}; headings=${JSON.stringify(await page.getByRole("heading").allTextContents())}; alerts=${JSON.stringify(await page.getByRole("alert").allTextContents())}`,
+        { cause },
+      );
+    });
   const identity = page.getByRole("region", { name: "Current account" });
-  await identity.getByRole("button", { name: "Show email" }).click();
-  await identity.getByText(email, { exact: true }).waitFor();
+  // The drawer never shows the address; Account does.
+  assert(
+    !(await identity.innerHTML()).includes(email),
+    "email rendered in the drawer",
+  );
   const signOut = page.getByRole("button", { name: "Sign out", exact: true });
   await signOut.waitFor();
   await page.getByRole("button", { name: "Close AMP menu" }).click();
@@ -125,7 +190,8 @@ try {
   });
   page.on("pageerror", (error) => errors.push(error.message));
   const email = `parent-${Date.now()}@example.com`;
-  const password = "a long enough passphrase";
+  const password = randomBytes(24).toString("hex");
+  const securityPassword = randomBytes(24).toString("hex");
 
   // Create an account from the signed-out pitch.
   await page.goto(`${origin}/`);
@@ -139,13 +205,23 @@ try {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
-  await page.getByRole("heading", { name: "Your account is ready" }).waitFor();
-  await page.getByRole("link", { name: "Continue setup" }).click();
-  await page.getByLabel("Learner name").fill("Sample learner");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByRole("button", { name: "2016", exact: true }).click();
+  // A new account answers the starter (#2100); a parent gives a child's birth
+  // year and lands on the family class. verify-journeys-ui owns that path.
+  await page
+    .getByRole("heading", { name: "What brings you to AMP?" })
+    .waitFor();
+  await page.getByRole("link", { name: /^I’m a parent/ }).click();
+  await page.getByRole("button", { name: "Birth year, Child 1" }).click();
+  await page
+    .getByRole("listbox", { name: "Birth year, Child 1" })
+    .getByRole("option", { name: "2016", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  // One child goes straight into their first problem, on this device; the
+  // child's Sign out gives it back to the parent, on the family's Today.
+  await page.waitForURL((url) => /^\/practice\/[^/]+$/.test(url.pathname));
   await page.locator(".problem-stage").waitFor();
-  await exitPractice(page);
+  await returnToParent(page);
   await signedIn(page, email);
 
   // Sign out, then back in; a wrong password is reported in place.
@@ -171,13 +247,19 @@ try {
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Send reset link" }).click();
   await page.getByRole("status").waitFor();
-  const link = mail
-    .join("\n")
-    .match(/http:\/\/localhost:4356\/api\/auth\/reset-password\/\S+/)?.[0];
+  // The answer never waits on the mail (it reads the same for any address),
+  // so the link arrives shortly after it.
+  let link: string | undefined;
+  for (let wait = 0; wait < 50 && !link; wait++) {
+    link = mail
+      .join("\n")
+      .match(new RegExp(`${origin}/api/auth/reset-password/\\S+`))?.[0];
+    if (!link) await delay(200);
+  }
   assert.ok(link, "a reset link was emailed");
   await page.goto(link!);
   await page.getByRole("heading", { name: "Choose a new password" }).waitFor();
-  const changed = "a different long passphrase";
+  const changed = randomBytes(24).toString("hex");
   await page.getByLabel("New password").fill(changed);
   await page.getByRole("button", { name: "Change password" }).click();
   await page.getByText("Password changed.").waitFor();
@@ -204,10 +286,44 @@ try {
       },
     },
   );
-  async function openSecurity() {
-    await page.goto(`${origin}/family/security`);
-    await page.getByRole("heading", { name: "Sign-in & security" }).waitFor();
+  /** The Sign-in & security overlay and its methods. */
+  async function securityOverlay() {
+    await page
+      .getByRole("dialog", { name: "Sign-in & security" })
+      .getByRole("button", { name: /^Passkeys/ })
+      .waitFor();
+  }
+  /** Each sign-in method is a closed panel until opened (#2157). */
+  async function openPasskeys() {
+    await page.getByRole("button", { name: /^Passkeys/ }).click();
     await page.getByLabel("Name for this passkey").waitFor();
+  }
+  /** Ages this account's sessions past the security window and reads the
+   * page again, which then offers Sign in again. */
+  async function staleSecurity() {
+    await repository.pool.query(
+      `UPDATE amp_auth_sessions SET "createdAt"=now()-interval '6 minutes' WHERE "userId"=(SELECT id FROM amp_auth_users WHERE email=$1)`,
+      [email],
+    );
+    await page.goto(`${origin}/account/security`);
+    await page
+      .getByRole("link", { name: "Sign in again", exact: true })
+      .waitFor();
+  }
+  /** Sign-in & security, as a parent reaches it (IA v2): the drawer's
+   * Settings (their family's Settings, or /account without a family), then
+   * the Account section's row, which opens the overlay over it. */
+  async function openSecurity() {
+    await page.goto(`${origin}/`);
+    const drawer = await openMenu(page);
+    await drawer
+      .getByRole("link", { name: /^(Settings|Account)$/ })
+      .last()
+      .click();
+    await drawer.waitFor({ state: "detached" });
+    await page.locator("[data-settings-security]").click();
+    await securityOverlay();
+    await openPasskeys();
   }
   await openSecurity();
   await fits(page, "security");
@@ -249,17 +365,21 @@ try {
   await page.getByRole("button", { name: "I saved these codes" }).click();
   // Let the real per-address authentication rate window expire.
   await delay(11_000);
+  // Security changes need a sign-in in the last five minutes; past that, the
+  // page offers Sign in again (#2157).
+  await staleSecurity();
+  await fits(page, "security-stale");
   // Recent authentication must retain the return route through the TOTP step.
   await page.getByRole("link", { name: "Sign in again", exact: true }).click();
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("AMP password", { exact: true }).fill(changed);
+  await page.getByLabel("Password", { exact: true }).fill(changed);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.waitForURL("**/sign-in/two-factor?return=security");
   await page
     .getByLabel("Code from your authenticator app")
     .fill(await createOTP(rawSecret).totp());
   await page.getByRole("button", { name: "Verify", exact: true }).click();
-  await page.waitForURL(origin + "/family/security");
+  await page.waitForURL(origin + "/account/security");
   await page.getByRole("button", { name: "Authenticator On" }).click();
   await page.getByLabel("Current password").fill(changed);
   await page.getByRole("button", { name: "Disable authenticator" }).click();
@@ -274,9 +394,7 @@ try {
   );
   await page.getByRole("button", { name: "Password Set", exact: true }).click();
   await page.getByLabel("Current password").fill(changed);
-  await page
-    .getByLabel("New password", { exact: true })
-    .fill("A new security passphrase");
+  await page.getByLabel("New password", { exact: true }).fill(securityPassword);
   await page
     .getByRole("button", { name: "Change password", exact: true })
     .click();
@@ -287,34 +405,15 @@ try {
     .waitFor();
   await fits(page, "password-changed");
   assert.equal((await siblingRefresh).status(), 200);
-  await sibling.getByRole("button", { name: "Open AMP menu" }).click();
-  await sibling.getByRole("link", { name: "Account", exact: true }).click();
-  await sibling
-    .getByRole("navigation", { name: "Account" })
-    .getByRole("link", { name: "Family", exact: true })
-    .click();
-  await sibling
-    .getByRole("button", { name: "Add learner", exact: false })
-    .click();
-  await sibling
-    .getByRole("textbox", { name: "Name", exact: true })
-    .fill("Sibling");
-  await sibling
-    .getByRole("button", { name: "Add learner", exact: true })
-    .click();
-  await sibling.getByText("Sibling added.", { exact: true }).waitFor();
+  await addChild(sibling, "Sibling");
   await sibling.close();
 
-  // Session rotation must update AMP's in-memory API bearer token too.
-  await page
-    .getByRole("navigation", { name: "Account" })
-    .getByRole("link", { name: "Family", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Add learner", exact: false }).click();
-  await page.getByRole("textbox", { name: "Name", exact: true }).fill("Maya");
-  await page.getByRole("button", { name: "Add learner", exact: true }).click();
-  await page.getByText("Maya added.", { exact: true }).waitFor();
-  await leaveSettings(page);
+  // Session rotation must update AMP's in-memory API bearer token too. The
+  // parent closes Sign-in & security (an overlay over Settings) first.
+  const security = page.getByRole("dialog", { name: "Sign-in & security" });
+  await security.getByRole("button", { name: "Close", exact: true }).click();
+  await security.waitFor({ state: "detached" });
+  await addChild(page, "Maya");
   await page.getByRole("button", { name: "Open AMP menu" }).click();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   // Sign-out redirects asynchronously; finish it before starting another navigation.
@@ -323,15 +422,13 @@ try {
   await page.getByRole("button", { name: "Sign in with a passkey" }).click();
   await signedIn(page, email);
   await openSecurity();
-  await repository.pool.query(
-    `UPDATE amp_auth_sessions SET "createdAt"=now()-interval '6 minutes' WHERE "userId"=(SELECT id FROM amp_auth_users WHERE email=$1)`,
-    [email],
-  );
+  await staleSecurity();
   await page.getByRole("link", { name: "Sign in again", exact: true }).click();
   await page.getByRole("heading", { name: "Sign in", exact: true }).waitFor();
   await page.getByRole("button", { name: "Sign in with a passkey" }).click();
-  await page.waitForURL(origin + "/family/security");
-  await page.getByRole("heading", { name: "Sign-in & security" }).waitFor();
+  await page.waitForURL(origin + "/account/security");
+  await securityOverlay();
+  await openPasskeys();
   await page.getByRole("button", { name: "Remove", exact: true }).click();
   await page.getByRole("button", { name: "Confirm removal" }).click();
   await page
@@ -366,7 +463,7 @@ try {
     url: "/api/auth/sign-in/email",
     remoteAddress: "203.0.113.249",
     headers: { origin },
-    payload: { email, password: "A new security passphrase" },
+    payload: { email, password: securityPassword },
   });
   assert.equal(caregiver.statusCode, 200);
   const caregiverCookie = ([] as string[])
@@ -434,7 +531,7 @@ try {
     url: "/api/auth/sign-in/email",
     remoteAddress: "203.0.113.252",
     headers: { origin },
-    payload: { email, password: "A new security passphrase" },
+    payload: { email, password: securityPassword },
   });
   assert.equal(prepareLogin.statusCode, 200);
   await page.context().addCookies(
@@ -452,8 +549,11 @@ try {
   );
   const prepared = await page.evaluate(async () => {
     const modulePath = "/src/web/account-client.ts";
-    const { accountClient } = await import(modulePath);
-    const added = await accountClient.passkey.addPasskey({
+    // Passkeys are their own client, loaded when used (account-client.ts).
+    const { accountClient, passkeyAccountClient } = await import(modulePath);
+    const added = await (
+      await passkeyAccountClient()
+    ).passkey.addPasskey({
       name: "Authentication race key",
     });
     if (added.error)
@@ -476,8 +576,11 @@ try {
   );
   const authenticating = page.evaluate(async () => {
     const modulePath = "/src/web/account-client.ts";
-    const { accountClient } = await import(modulePath);
-    return (await accountClient.signIn.passkey()).error?.code ?? null;
+    const { passkeyAccountClient } = await import(modulePath);
+    return (
+      (await (await passkeyAccountClient()).signIn.passkey()).error?.code ??
+      null
+    );
   });
   let removingProof: Promise<{ statusCode: number }> | undefined;
   try {

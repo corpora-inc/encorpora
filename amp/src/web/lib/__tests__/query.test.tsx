@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { forgetRetiredSessions } from "../session-generation";
 import { act, render, cleanup, screen, waitFor } from "@testing-library/react";
 import { Providers } from "../../app/providers";
 import {
@@ -48,6 +49,9 @@ vi.mock("../analytics", async (importOriginal) => ({
 const parent = { token: "synthetic", accountId: "parent-a" };
 const signedOut = { signedIn: false, next: "sign-in" };
 afterEach(() => {
+  // Each test reuses one synthetic token: a session one retires is current
+  // again in the next (lib/session-generation.ts).
+  forgetRetiredSessions();
   cleanup();
   runtime.nativeRuntime = false;
   queryClient.clear();
@@ -99,6 +103,10 @@ test("session notifications preserve same-owner entry handoffs and erase them on
     expect(sessionStorage.getItem(purchaseReturnSlot)).not.toBeNull();
     await act(async () => events.update(next));
     expect(onAccountExit).toHaveBeenCalledTimes(exitsBefore + 1);
+    expect(onAccountExit).toHaveBeenLastCalledWith({
+      ...parent,
+      token: "renewed",
+    });
     expect(onAccountExit.mock.results.at(-1)?.value).toEqual(next);
     expect(hasInitialConsentChallenge()).toBe(false);
     expect(readOwnedPurchaseReturn(parent.accountId)).toBeNull();
@@ -212,36 +220,7 @@ test("privacy invalidation clears mounted disabled Family observers despite a fa
   expect(queryClient.getQueryData(meKey(parent.accountId))).toBeUndefined();
 });
 
-test("switching accounts unmounts the old trial view and clears its observed data", async () => {
-  const { useQuery } = await import("@tanstack/react-query");
-  queryClient.setQueryData(sessionOptions.queryKey, parent);
-  queryClient.setQueryData(["trial", "session"], { learnerId: "old-learner" });
-  function TrialView() {
-    const trial = useQuery({
-      queryKey: ["trial", "session"],
-      queryFn: async () => null,
-      enabled: false,
-    });
-    return (
-      <div>
-        {(trial.data as { learnerId?: string } | null)?.learnerId ?? "No trial"}
-      </div>
-    );
-  }
-  render(
-    <Providers>
-      <TrialView />
-    </Providers>,
-  );
-  expect(screen.getByText("old-learner")).toBeTruthy();
-  await act(async () =>
-    events.update({ token: "other", accountId: "parent-b" }),
-  );
-  expect(screen.queryByText("old-learner")).toBeNull();
-  expect(screen.getByText("No trial")).toBeTruthy();
-});
-
-test("signing out remounts an existing trial view even before a session notification", async () => {
+test("signing out remounts an existing view even before a session notification", async () => {
   const { useState } = await import("react");
   queryClient.setQueryData(sessionOptions.queryKey, parent);
   function TrialView() {
@@ -278,6 +257,46 @@ const signedIn = {
   },
   next: "add-learner",
 };
+
+test("late account consumers share the shell snapshot while focus and mutations refresh it", async () => {
+  const { focusManager, QueryClientProvider, useQuery } =
+    await import("@tanstack/react-query");
+  const fetcher = vi.fn(async () => new Response(JSON.stringify(signedIn)));
+  vi.stubGlobal("fetch", fetcher);
+  await queryClient.fetchQuery(meOptions(parent));
+  // A route chunk can finish long after the shell has loaded the account.
+  const loadedAt = Date.now();
+  vi.spyOn(Date, "now").mockImplementation(() => loadedAt + 10_000);
+  function AccountConsumer({ enabled = true }: { enabled?: boolean }) {
+    const me = useQuery({ ...meOptions(parent), enabled });
+    return <p>{me.data?.signedIn ? "Account ready" : "Loading account"}</p>;
+  }
+  const view = render(
+    <QueryClientProvider client={queryClient}>
+      <AccountConsumer enabled={false} />
+    </QueryClientProvider>,
+  );
+  view.rerender(
+    <QueryClientProvider client={queryClient}>
+      <AccountConsumer />
+      <AccountConsumer />
+    </QueryClientProvider>,
+  );
+  expect(screen.getAllByText("Account ready")).toHaveLength(2);
+  await act(async () => {});
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  await act(async () =>
+    queryClient.invalidateQueries({ queryKey: meKey(parent.accountId) }),
+  );
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  try {
+    focusManager.setFocused(false);
+    await act(async () => focusManager.setFocused(true));
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(3));
+  } finally {
+    focusManager.setFocused(undefined);
+  }
+});
 
 test("a passive Family projection cannot replace the active canonical fetch with null", async () => {
   const { useFamilyCache } = await import("../family-cache");

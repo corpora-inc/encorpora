@@ -1,0 +1,158 @@
+{
+  "slug": "sumdog",
+  "name": "Sumdog",
+  "category": "games",
+  "checked": "2026-11-22",
+  "benefit": "A course, not a game",
+  "line": "Sumdog is math practice inside games, pitched by a diagnostic test. AMP is a course that teaches, with no game world around the math.",
+  "description": "AMP vs Sumdog: Sumdog is math practice inside games, pitched by a diagnostic test. AMP is a course that teaches, with no game world around the math.",
+  "verdict": "Sumdog places a child with a diagnostic test at first login, then sets math questions inside games, pitched to the level the test found [2][3]. In AMP, assessment, teaching and review are continuous. Every answer updates the learner's level in that part of math and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
+  "reasons": [
+    {
+      "title": "Continuous assessment",
+      "body": "AMP has no separate test. It places a learner from their first answers, and every answer after updates the learner's level and sets the next problem: new work within reach, a gap to close, or an old skill due back. Sumdog starts with a diagnostic test at first login, in two parts that can run over several sessions, and pitches its game questions to the level the test finds [3][2].",
+      "research": [
+        "level"
+      ]
+    },
+    {
+      "title": "The problem is the unit",
+      "body": "In AMP, each problem carries what a learner needs: a hint that gives the first step and never the answer, a written lesson with a worked example, a video lesson, the worked answer after it is answered, and links to the skills it builds on and leads to. In Sumdog the unit is the game. Questions come inside games, and right answers earn coins for avatar costumes and a virtual house [2][7][9]. Its math page describes games and questions, and no lessons, hints or worked examples [2]. Across 55 studies, worked examples improve math performance, mostly on researchers' own tests [14].",
+      "research": [
+        "lessons",
+        "hints",
+        "films"
+      ]
+    },
+    {
+      "title": "The adult's part",
+      "body": "In AMP the adult does not plan, teach or grade. Parents and teachers see a level for each part of math and the actual problems behind every number, and each lesson has a guide for the adult. In Sumdog, teachers assign tasks on specific skills or let the questions adjust on their own [4], and parents can set work and monitor progress [5].",
+      "research": [
+        "progress"
+      ]
+    },
+    {
+      "title": "From counting through precalculus",
+      "body": "AMP is one program from counting through precalculus, on one map of skills. It keeps a separate level for each part of math, so a learner further along in one part than another gets work at both levels, and repeated misses send practice back to what a skill builds on. Sumdog is built for ages 5 to 14 [1], and its fluency program covers kindergarten to grade 5 [8].",
+      "research": [
+        "level",
+        "mastery"
+      ]
+    }
+  ],
+  "rows": {
+    "range": "Ages 5 to 14 [1]. Its fluency program covers kindergarten to grade 5 [8].",
+    "start": "A diagnostic test at first login, in two parts, which can run over several sessions [3].",
+    "teaching": "Questions inside games. Its math page describes no lessons, hints or worked examples [2].",
+    "next": "Game questions pitched to the level its diagnostic found [2][3]. Teachers can assign specific skills or let questions adjust [4].",
+    "mastery": "None found in the pages we read [2][3].",
+    "review": "None found in the pages we read [2][3].",
+    "print": "None found in the pages we read [2][5].",
+    "adult": "Parents set work and monitor progress [5]. Teachers assign skills or let questions adjust, and can enter class contests [4][6].",
+    "reports": "Diagnostic, intervention and activity reports that show gaps, for schools [4]. Progress reports for families [5].",
+    "evidence": "Its site cites a Glasgow study without a reference [10]. We found no entry in Evidence for ESSA [11]."
+  },
+  "theirs": [
+    "Sumdog is game-based practice in math, and in spelling and grammar, for ages 5 to 14 [1]. On first login a child starts a diagnostic test in two parts, which can run over several sessions [3]. After that the child plays math games, with questions pitched to the level the test found [2]. Right answers earn coins for avatar costumes and a virtual house [7][9].",
+    "In schools, teachers assign tasks on specific skills or let the questions adjust on their own [4], and classes can enter weekly contests with questions drawn from each student's diagnostic [6]. Sumdog also offers fluency practice: Fluency Booster for kindergarten to grade 5 [8], and a times-tables check with a time limit [7]."
+  ],
+  "credit": [
+    "A diagnostic places each child before practice begins [3].",
+    "Regular fact-fluency practice, including a timed times-tables check [7][8].",
+    "The What Works Clearinghouse rates regular timed fluency activities as strong evidence for elementary students who struggle in math [12]."
+  ],
+  "evidence": {
+    "theirs": [
+      "Sumdog's about page cites an \"independent study in Glasgow\" and says 30 minutes a week almost doubles a child's fluency progress [10]. The page names no researchers, design, sample or effect size and gives no reference, so we could not check it. Its math, fluency, times-tables and contest pages cite no other study [2][8][7][6].",
+      "We found no entry for Sumdog in the Evidence for ESSA search [11]. The pages we read link no outcome study of Sumdog."
+    ],
+    "ours": [
+      "Two findings bear on this comparison. Worked examples improve mathematics performance, with an average effect of g = 0.48 across 55 studies, mostly on researchers' own tests [14]. In a randomized trial with 787 seventh graders that meets What Works Clearinghouse standards without reservations, mixed, spaced practice scored 62% against 38% for practice in blocks, on the researchers' own test a month later [13]. AMP applies both at every problem.",
+      "AMP's own outcome studies are planned: growth on a national test against hours of use, then comparison groups, then randomized trials. Each will be registered before it starts and published whatever it finds. The research behind each part of AMP is in our report, and AMP is open source."
+    ]
+  },
+  "fit": {
+    "them": [
+      "You want timed fact-fluency practice inside games for a child in the early grades."
+    ],
+    "amp": [
+      "You want assessment, teaching and review in the same practice, with no separate tests.",
+      "You want a hint, a lesson and the worked answer at every problem.",
+      "You want learned skills to keep coming back in practice.",
+      "Your learner is at different levels in different parts of math, or past age 14.",
+      "You want printed practice made from your child's own record, with worked answer keys."
+    ]
+  },
+  "questions": [
+    {
+      "question": "How is AMP different from Sumdog?",
+      "answer": "Sumdog places a child with a diagnostic test, then sets questions inside games at that level [2][3]. AMP has no separate test: every answer sets the next problem in that part of math, each problem carries its own teaching, and learned skills return in ordinary practice."
+    },
+    {
+      "question": "Does Sumdog work?",
+      "answer": "Its about page cites a study in Glasgow but gives no reference [10]. We found no entry for Sumdog in the Evidence for ESSA search [11]. The pages we read link no outcome study."
+    },
+    {
+      "question": "Can a learner use both?",
+      "answer": "Yes. They are separate programs. AMP places a learner from their first answers and chooses practice from there."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Sumdog home page (US)",
+      "url": "https://learn.sumdog.com/en-us"
+    },
+    {
+      "title": "Mathematics (Sumdog)",
+      "url": "https://learn.sumdog.com/en-us/subjects/mathematics"
+    },
+    {
+      "title": "How does Sumdog know which questions to ask my child? (Sumdog help)",
+      "url": "https://support.sumdog.com/knowledge/how-does-sumdog-know-which-questions-to-ask-my-child"
+    },
+    {
+      "title": "Get started: schools (Sumdog)",
+      "url": "https://learn.sumdog.com/en-us/get-started-schools"
+    },
+    {
+      "title": "Sumdog Family (Sumdog)",
+      "url": "https://learn.sumdog.com/en-us/get-started/sumdog-family"
+    },
+    {
+      "title": "Math contests (Sumdog)",
+      "url": "https://learn.sumdog.com/en-us/how-it-works/engagement/maths-contests"
+    },
+    {
+      "title": "Times tables (Sumdog)",
+      "url": "https://learn.sumdog.com/en-us/how-it-works/fluency/times-tables"
+    },
+    {
+      "title": "Math fluency (Sumdog)",
+      "url": "https://learn.sumdog.com/en-us/how-it-works/maths-fluency"
+    },
+    {
+      "title": "Sumdog website review (Common Sense Media)",
+      "url": "https://www.commonsensemedia.org/website-reviews/sumdog"
+    },
+    {
+      "title": "About us (Sumdog)",
+      "url": "https://learn.sumdog.com/en-us/who-we-are/about-us"
+    },
+    {
+      "title": "Evidence for ESSA search: sumdog",
+      "url": "https://www.evidenceforessa.org/?s=sumdog"
+    },
+    {
+      "title": "What Works Clearinghouse (2021), Assisting students struggling with mathematics: Intervention in the elementary grades",
+      "url": "https://ies.ed.gov/ncee/wwc/PracticeGuide/26"
+    },
+    {
+      "title": "Rohrer, Dedrick, Hartwig & Cheung (2020), A randomized controlled trial of interleaved mathematics practice (What Works Clearinghouse review)",
+      "url": "https://ies.ed.gov/ncee/wwc/Study/88770"
+    },
+    {
+      "title": "Barbieri, Miller-Cotto, Clerjuste & Chawla (2023), A meta-analysis of the worked examples effect on mathematics performance",
+      "url": "https://doi.org/10.1007/s10648-023-09745-1"
+    }
+  ]
+}

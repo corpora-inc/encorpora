@@ -4,15 +4,19 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium as rawChromium, webkit, type Page } from "playwright";
+/** A learner's practice: `/practice`, or the learner's own address,
+ * `/practice/<learner>` (features/spaces/identity.ts practiceParams). */
+const practiceUrl = /\/practice(\/[^/?#]+)?$/;
 const chromium = secureChromium(rawChromium);
 import AxeBuilder from "@axe-core/playwright";
 import { createServer } from "vite";
 import { retentionNotice } from "../src/family/contracts";
+import { openHome } from "./launcher";
 
-const port = 4386,
+const port = Number(process.env.AMP_ACCESS_UI_PORT ?? 4386),
   origin = `http://127.0.0.1:${port}`;
 const authPath = fileURLToPath(new URL("../src/web/auth.ts", import.meta.url));
-const auth = `export async function accessSession(){const id=sessionStorage.getItem('fixture-account')||'amp|fixture';return id==='guest'?null:{token:id,accountId:id};}export function onSessionChanged(){return()=>{};}export async function signIn(){}export async function signOut(){sessionStorage.setItem('fixture-account','guest');location.assign('/access');}export function notifyAccountSessionChanged(){}export async function authConfig(){return {mode:'accounts',passwords:true,providers:[]};}`;
+const auth = `export async function accessSession(){const id=sessionStorage.getItem('fixture-account')||'amp|fixture';return id==='guest'?null:{token:id,accountId:id};}export function onSessionChanged(){return()=>{};}export async function signIn(){}export async function signOut(){sessionStorage.setItem('fixture-account','guest');location.assign('/access');}export function notifyAccountSessionChanged(){}export function notifyDeviceSessionChanged(){}export async function authConfig(){return {mode:'accounts',passwords:true,providers:[]};}`;
 const vite = await createServer({
   cacheDir: "node_modules/.vite-access-gifts",
   plugins: [
@@ -35,6 +39,7 @@ type State = {
   consent: boolean;
   reserved: boolean;
   months: 1 | 12;
+  covers: "learner" | "family";
   failMe: boolean;
   failClaim: boolean;
   paidSetup: boolean;
@@ -50,6 +55,7 @@ function fresh(): State {
     consent: true,
     reserved: true,
     months: 12,
+    covers: "learner",
     failMe: false,
     failClaim: false,
     paidSetup: false,
@@ -99,7 +105,12 @@ function me(s: State) {
     },
     ...(s.reserved && s.verified
       ? {
-          availableAccessGrant: { id: giftId, months: s.months, claimBy: null },
+          availableAccessGrant: {
+            id: giftId,
+            months: s.months,
+            claimBy: null,
+            covers: s.covers,
+          },
         }
       : {}),
     ...(s.paidSetup
@@ -115,9 +126,9 @@ function me(s: State) {
       ? "add-learner"
       : s.reserved && s.verified
         ? "accept-gift"
-        : learners.some((l) => l.active)
+        : learners.length
           ? "practice"
-          : "try",
+          : "start",
   };
 }
 async function serve(page: Page, s: State) {
@@ -129,8 +140,6 @@ async function serve(page: Page, s: State) {
   await page.route("**/api/v1/**", async (route) => {
     const req = route.request(),
       path = new URL(req.url()).pathname.replace("/api/v1", "");
-    if (path === "/trials/current")
-      return route.fulfill({ json: { trial: null } });
     if (path === "/events/context")
       return route.fulfill({ json: { generation: "initial" } });
     if (path === "/events")
@@ -141,11 +150,13 @@ async function serve(page: Page, s: State) {
         json: s.failMe ? { error: "family_service_unavailable" } : me(s),
       });
     if (path === "/learners" && req.method() === "POST") {
-      assert.ok(s.consent && s.verified);
+      // No consent step: the gift's address is confirmed, nothing more.
+      assert.ok(s.verified);
       s.creates++;
+      // A new learner practices on the free allowance; the gift stays
+      // reserved until it is activated for them.
       const l = { ...req.postDataJSON(), id: "learner-fixture", active: true };
       s.learners.push(l);
-      s.reserved = false;
       return route.fulfill({ json: l });
     }
     if (path.endsWith("/activate")) {
@@ -156,14 +167,19 @@ async function serve(page: Page, s: State) {
           json: { error: "gift_service_unavailable" },
         });
       const { learnerId } = req.postDataJSON();
-      const l = s.learners.find((l) => l.id === learnerId)!;
-      assert.ok(l);
-      l.active = true;
+      // A family gift is activated without a learner and covers them all.
+      if (s.covers === "family") assert.equal(learnerId, undefined);
+      const covered =
+        s.covers === "family"
+          ? s.learners
+          : [s.learners.find((l) => l.id === learnerId)!];
+      assert.ok(covered[0]);
+      for (const l of covered) l.active = true;
       s.reserved = false;
       return route.fulfill({
         json: {
           id: giftId,
-          learnerId,
+          learnerId: covered[0].id,
           startsAt: "2026-01-01T00:00:00Z",
           endsAt: "2027-01-01T00:00:00Z",
         },
@@ -241,12 +257,58 @@ try {
         fullPage: true,
       });
       await page.getByRole("button", { name: "Continue", exact: true }).click();
-      await page.getByRole("button", { name: "2012", exact: true }).waitFor();
+      await page.getByRole("option", { name: "2012", exact: true }).waitFor();
       await fits(page);
-      await page.getByRole("button", { name: "2012", exact: true }).click();
-      await page.waitForURL("**/practice");
+      await page.getByRole("option", { name: "2012", exact: true }).click();
+      await page.waitForURL(practiceUrl);
       assert.equal(s.creates, 1);
+      assert.equal(s.claims, 1);
       assert.equal(s.learners[0].active, true);
+      await context.close();
+    }
+  }
+  // A family gift says so plainly and starts for every learner, no choice.
+  for (const [width, height] of [
+    [390, 844],
+    [1280, 800],
+  ]) {
+    for (const theme of ["light", "dark"] as const) {
+      const context = await browser.newContext({
+        viewport: { width, height },
+        colorScheme: theme,
+      });
+      const page = await context.newPage();
+      const s: State = {
+        ...fresh(),
+        covers: "family",
+        learners: [
+          { id: "first", name: "Alex", birthYear: 2012, active: false },
+          { id: "second", name: "Sam", birthYear: 2015, active: false },
+        ],
+      };
+      await serve(page, s);
+      await page.goto(`${origin}/access`);
+      await page
+        .getByRole("heading", { name: "A year of AMP for your whole family." })
+        .waitFor();
+      await page
+        .getByText("Every learner in your family", { exact: false })
+        .waitFor();
+      assert.equal(
+        await page.getByRole("link", { name: "Continue setup" }).count(),
+        0,
+      );
+      await fits(page);
+      await page.screenshot({
+        path: `${shots}/family-${width}-${theme}.png`,
+        fullPage: true,
+      });
+      await page
+        .getByRole("button", { name: "Start your family’s year" })
+        .click();
+      await page.waitForURL(practiceUrl);
+      assert.equal(s.claims, 1);
+      assert.ok(s.learners.every((l) => l.active));
       await context.close();
     }
   }
@@ -257,7 +319,7 @@ try {
   s.learners = [
     { id: "existing", name: "Alex", birthYear: 2012, active: false },
   ];
-  await page.goto(origin);
+  await openHome(page, origin);
   await page.waitForURL("**/access");
   await page.getByRole("link", { name: "Continue setup" }).click();
   s.failClaim = true;
@@ -272,7 +334,7 @@ try {
   });
   s.failClaim = false;
   await page.getByRole("button", { name: "Continue with Alex" }).click();
-  await page.waitForURL("**/practice");
+  await page.waitForURL(practiceUrl);
   assert.equal(s.creates, 0);
   assert.equal(s.claims, 2);
   // Reload does not create or reactivate anything.
@@ -288,7 +350,7 @@ try {
   await page.getByText("Verification email sent.", { exact: false }).waitFor();
   assert.equal((s.sends[0] as { callbackURL: string }).callbackURL, "/access");
   s.verified = true;
-  await page.getByRole("button", { name: "I confirmed my email" }).click();
+  await page.getByRole("button", { name: "I’ve confirmed it" }).click();
   await page
     .getByRole("heading", { name: "Your year of AMP is ready." })
     .waitFor();
@@ -335,16 +397,16 @@ try {
     path: `${shots}/paid-plan-reserved-gift-390.png`,
     fullPage: true,
   });
-  // Consent remains a separate prerequisite. Opening name directly cannot bypass it.
+  // No consent step: without consent the gift goes straight to the child's
+  // details (the restricted basis, 16 CFR 312.5(c)(7)).
   Object.assign(s, fresh(), { consent: false });
-  await page.goto(`${origin}/start/name`);
-  await page.waitForURL("**/access");
+  await page.goto(`${origin}/access`);
   await page.getByRole("link", { name: "Continue setup" }).click();
-  await page.waitForURL("**/start/consent?return=access");
-  assert.equal(s.creates, 0);
-  s.consent = true;
-  await page.reload();
+  // The gift is the account's own (me.availableAccessGrant): the step is a
+  // plain path.
+  await page.waitForURL((url) => url.pathname === "/start/name" && !url.search);
   await page.getByLabel("Learner name").waitFor();
+  assert.equal(s.creates, 0);
   // Back/forward restores the invitation and draft step.
   await page.goto(`${origin}/access`);
   await page.getByRole("link", { name: "Continue setup" }).click();
@@ -378,13 +440,13 @@ try {
     await phone.getByRole("link", { name: "Continue setup" }).click();
     await phone.getByLabel("Learner name").fill("Alex");
     await phone.getByRole("button", { name: "Continue", exact: true }).click();
-    await phone.getByRole("button", { name: "2012", exact: true }).waitFor();
+    await phone.getByRole("option", { name: "2012", exact: true }).waitFor();
     await fits(phone);
   } finally {
     await safari.close();
   }
   console.log(
-    "Gift onboarding: 320/390/768/1280, light/dark, Chromium + WebKit; setup, existing learner, retries, reload, account switch, consent, verification and paid coexistence passed.",
+    "Gift onboarding: 320/390/768/1280, light/dark, Chromium + WebKit; setup, existing learner, family gift, retries, reload, account switch, no consent step, verification and paid coexistence passed.",
   );
 } finally {
   await browser.close();

@@ -1,6 +1,7 @@
+import { seedLearner } from "./lib/learner-seed";
 import { secureChromium } from "../browser-security.mjs";
 import assert from "node:assert/strict";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { chromium as rawChromium, webkit, type Page } from "playwright";
 const chromium = secureChromium(rawChromium);
@@ -17,7 +18,8 @@ import {
 import { migrate } from "./migrate";
 import { assertTestDatabaseTarget } from "./test-database-preflight";
 import { assertOpaqueFeedback } from "./feedback-opacity-proof";
-import { choose } from "./ui-controls";
+import { assertLookOnScreen, lookThemes, wearLook } from "./lib/fixture-look";
+import { practiceHere } from "./ui-controls";
 import { openTopicLesson } from "./ui-practice";
 
 const database = process.env.AMP_TEST_DATABASE_URL;
@@ -25,7 +27,14 @@ if (!database) throw new Error("AMP_TEST_DATABASE_URL is required");
 assertTestDatabaseTarget(database);
 const templateId = "quadrilateral-hierarchy-multiselect";
 const graphTemplateId = "slope-triangle-statements";
-const origin = "http://127.0.0.1:4420";
+// Optional `--port` for the web server; the API takes the next port.
+const portAt = process.argv.indexOf("--port");
+const webPort =
+  portAt >= 0
+    ? Number(process.argv[portAt + 1])
+    : Number(process.env.AMP_UI_WEB_PORT ?? 4420);
+const apiPort = webPort + 1;
+const origin = `http://127.0.0.1:${webPort}`;
 await migrate(database);
 const repository = new PostgresRepository(database, {
   development: true,
@@ -57,14 +66,15 @@ await registerFamilyRoutes(app, {
   authenticate: developmentAuth(),
   development: true,
 });
-await app.listen({ host: "127.0.0.1", port: 4421 });
+await app.listen({ host: "127.0.0.1", port: apiPort });
 const vite = await createServer({
+  cacheDir: process.env.AMP_VITE_CACHE_DIR,
   configFile: new URL("../vite.config.ts", import.meta.url).pathname,
   server: {
     host: "127.0.0.1",
-    port: 4420,
+    port: webPort,
     strictPort: true,
-    proxy: { "/api": { target: "http://127.0.0.1:4421" } },
+    proxy: { "/api": { target: `http://127.0.0.1:${apiPort}` } },
   },
 });
 await vite.listen();
@@ -77,14 +87,14 @@ const shots = new URL(
 ).pathname;
 await mkdir(shots, { recursive: true });
 const errors: string[] = [];
-let trialLearner: string | null = null;
+let draftLearner: string | null = null;
 
 async function openAnswers(page: Page, count: number) {
   const form = page.locator(".multi-select-form:visible");
   if (await form.isVisible()) return form;
   const opener = page.getByRole("button", {
     name: new RegExp(
-      `Select ${count} statements|Review \\d of ${count} selected`,
+      `Choose ${count} true statements|Review \\d of ${count} selected`,
     ),
   });
   await opener.waitFor({ state: "visible" });
@@ -94,26 +104,27 @@ async function openAnswers(page: Page, count: number) {
 }
 
 try {
-  for (const theme of ["light", "dark"] as const)
+  // Colorful, then Calm in light and dark (scripts/lib/fixture-look.ts);
+  // `theme` names the pass in tags.
+  for (const { look, theme: scheme, name: theme } of lookThemes())
     for (const [width, height] of [
       [320, 568],
       [390, 844],
       [768, 1024],
       [1280, 800],
     ]) {
+      await wearLook(repository, "development-household", learner.id, look);
       const context = await browser.newContext({
         viewport: { width, height },
-        colorScheme: theme,
+        colorScheme: scheme,
         hasTouch: width <= 390,
       });
       const page = await context.newPage();
       page.setDefaultTimeout(20_000);
       page.on("pageerror", (error) => errors.push(error.message));
-      await page.goto(origin);
-      await choose(
-        page.getByRole("button", { name: "Learner", exact: true }),
-        learner.id,
-      );
+      await page.goto(`${origin}/overview`);
+      await practiceHere(page, learner.id);
+      await assertLookOnScreen(page, look, theme);
       if (width === 320 && theme === "light")
         await page.route(
           `**/api/v1/learners/${learner.id}/batches`,
@@ -150,7 +161,8 @@ try {
       const [issued] = await Promise.all([
         batch,
         page
-          .getByRole("button", { name: "Practice this", exact: true })
+          .getByRole("dialog")
+          .getByRole("link", { name: /^Practice/ })
           .click(),
       ]);
       assert.equal(issued.status(), 200);
@@ -184,6 +196,8 @@ try {
 
       let form = await openAnswers(page, count);
       const checkboxes = form.getByRole("checkbox");
+      // The options settle in with the form (count() doesn't wait).
+      await checkboxes.nth(options.length - 1).waitFor();
       assert.equal(await checkboxes.count(), options.length);
       assert.ok(await form.getByRole("button", { name: "Check" }).isDisabled());
       assert.match(
@@ -326,7 +340,13 @@ try {
       await page.screenshot({
         path: `${shots}/${width}-${theme}-selected.png`,
       });
-      assert.ok(geometry.optionHeights.every((size) => size >= 52));
+      // Every option is a whole-row touch target: 44 px at least (the
+      // premium input rule); the design sizes rows to their content, 48 px
+      // for one line (46 px on short phones), since #2195.
+      assert.ok(
+        geometry.optionHeights.every((size) => size >= 44),
+        `${width}px option heights ${JSON.stringify(geometry.optionHeights)}`,
+      );
       assert.ok(geometry.overflow <= 0, `${width}px horizontal overflow`);
       assert.ok(
         geometry.submit.top >= 0 && geometry.submit.bottom <= height + 1,
@@ -412,7 +432,8 @@ try {
         const [correctIssued] = await Promise.all([
           correctBatch,
           page
-            .getByRole("button", { name: "Practice this", exact: true })
+            .getByRole("dialog")
+            .getByRole("link", { name: /^Practice/ })
             .click(),
         ]);
         assert.equal(
@@ -445,7 +466,8 @@ try {
         const [skippedIssued] = await Promise.all([
           skippedBatch,
           page
-            .getByRole("button", { name: "Practice this", exact: true })
+            .getByRole("dialog")
+            .getByRole("link", { name: /^Practice/ })
             .click(),
         ]);
         assert.equal(
@@ -495,11 +517,8 @@ try {
     const graphPage = await graphContext.newPage();
     graphPage.setDefaultTimeout(20_000);
     graphPage.on("pageerror", (error) => errors.push(error.message));
-    await graphPage.goto(origin);
-    await choose(
-      graphPage.getByRole("button", { name: "Learner", exact: true }),
-      learner.id,
-    );
+    await graphPage.goto(`${origin}/overview`);
+    await practiceHere(graphPage, learner.id);
     await graphPage.route(
       `**/api/v1/learners/${learner.id}/batches`,
       (route) => {
@@ -537,7 +556,8 @@ try {
     const [graphIssued] = await Promise.all([
       graphBatch,
       graphPage
-        .getByRole("button", { name: "Practice this", exact: true })
+        .getByRole("dialog")
+        .getByRole("link", { name: /^Practice/ })
         .click(),
     ]);
     assert.equal(graphIssued.status(), 200);
@@ -546,6 +566,8 @@ try {
       graphProblem.public.id,
     );
     const graphForm = await openAnswers(graphPage, 3);
+    // The options settle in with the form (count() doesn't wait).
+    await graphForm.getByRole("checkbox").nth(5).waitFor();
     assert.equal(await graphForm.getByRole("checkbox").count(), 6);
     await graphForm.getByRole("checkbox").first().check();
     const answerDialog = graphPage.locator(".choice-entry-dialog[open]");
@@ -607,99 +629,71 @@ try {
     await graphContext.close();
   }
 
-  // A trial keeps an incomplete selection when the learner checks the map.
-  const trial = await app.inject({
-    method: "POST",
-    url: "/api/v1/trials",
-    payload: { birthYear: 2015 },
-  });
-  assert.equal(trial.statusCode, 201, trial.body);
-  const { token, learnerId } = trial.json() as {
-    token: string;
-    learnerId: string;
-  };
-  trialLearner = learnerId;
-  // The level map needs one graded answer; an untouched trial returns to practice.
-  const headers = { authorization: `Trial ${token}` };
-  const initialBatch = await app.inject({
-    method: "POST",
-    url: `/api/v1/learners/${learnerId}/batches`,
-    headers,
-    payload: { count: 1 },
-  });
-  assert.equal(initialBatch.statusCode, 200, initialBatch.body);
-  const initialProblem = initialBatch.json().problems[0];
-  const initialAttempt = await app.inject({
-    method: "POST",
-    url: `/api/v1/learners/${learnerId}/attempts`,
-    headers,
-    payload: {
-      problemId: initialProblem.id,
-      requestId: randomUUID(),
-      response: generateProblem(initialProblem.templateId, initialProblem.seed)
-        .answer,
-    },
-  });
-  assert.equal(initialAttempt.statusCode, 200, initialAttempt.body);
-  assert.equal(initialAttempt.json().correct, true);
-  const initialProgress = await app.inject({
-    method: "GET",
-    url: `/api/v1/learners/${learnerId}/trial-progress`,
-    headers,
-  });
-  assert.equal(initialProgress.statusCode, 200, initialProgress.body);
-  assert.equal(initialProgress.json().totals.answered, 1);
+  // A learner keeps an incomplete selection while checking their progress.
+  const draft = await repository.create(
+    "development-household",
+    "Draft reviewer",
+    2015,
+  );
+  draftLearner = draft.id;
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
   });
-  await context.addInitScript(
-    (value) => localStorage.setItem("amp.trial", value),
-    token,
-  );
+  // Development sign-in's account (src/web/auth.ts).
+  await seedLearner(context, "development-household", draft.id);
   const page = await context.newPage();
   page.setDefaultTimeout(20_000);
   page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(`${origin}/overview`);
+  // A child practices in their own session: the parent hands them the
+  // device (a parent's view of the child's map is read-only).
+  await practiceHere(page, draft.id);
+  await openTopicLesson(page, templateId);
   const focused = page.waitForResponse(
     (response) =>
       response.url().endsWith("/batches") &&
+      response.request().method() === "POST" &&
       response.request().postDataJSON()?.templateId === templateId,
   );
-  await page.goto(
-    `${origin}/try/practice?skill=shape-hierarchy&template=${templateId}`,
-  );
-  const trialBatch = await focused;
+  await page
+    .getByRole("dialog")
+    .getByRole("link", { name: /^Practice/ })
+    .click();
+  const draftBatch = await focused;
   assert.ok(
-    trialBatch
+    draftBatch
       .request()
       .postDataJSON()
       .responseCapabilities.includes("multi-select-v1"),
   );
-  const trialProblem = (await trialBatch.json()).problems[0];
-  assert.equal(trialProblem.templateId, templateId);
-  assert.notEqual(trialProblem.id, initialProblem.id);
+  assert.ok(draftBatch.url().includes(`/learners/${draft.id}/`));
+  const draftProblem = (await draftBatch.json()).problems[0];
+  assert.equal(draftProblem.templateId, templateId);
   await page.locator(`[data-template="${templateId}"]`).waitFor();
-  const trialCount = trialProblem.response.selectionCount as number;
-  let form = await openAnswers(page, trialCount);
+  const draftCount = draftProblem.response.selectionCount as number;
+  let form = await openAnswers(page, draftCount);
   await form.getByRole("checkbox").first().check();
   assert.match(
     (await form.textContent()) ?? "",
-    new RegExp(`1 of ${trialCount} selected`),
+    new RegExp(`1 of ${draftCount} selected`),
   );
   const prompt = await page.locator("#problem-prompt").textContent();
   await page.getByRole("button", { name: "Open AMP menu" }).click();
-  await page.getByRole("link", { name: "Your progress" }).click();
+  await page.getByRole("link", { name: "Progress" }).click();
   for (let visit = 0; visit < 2; visit++) {
     if (visit > 0) await page.goForward();
-    await page.waitForURL(/\/try\/map(?:\?|$)/);
-    await page.getByRole("heading", { name: "Your progress" }).waitFor();
+    await page.waitForURL(/\/overview(?:\?|$)/);
+    // The child's own Overview (it never names them: docs/design/ia.md).
+    await page.locator(".frontier-map").waitFor();
     await page.goBack();
-    await page.waitForURL(/\/try\/practice(?:\?|$)/);
+    // Practice names its learner and its problem type in its address.
+    await page.waitForURL(/\/practice(?:\/|\?|$)/);
     assert.equal(await page.locator("#problem-prompt").textContent(), prompt);
-    form = await openAnswers(page, trialCount);
+    form = await openAnswers(page, draftCount);
     assert.ok(await form.getByRole("checkbox").first().isChecked());
     assert.match(
       (await form.textContent()) ?? "",
-      new RegExp(`1 of ${trialCount} selected`),
+      new RegExp(`1 of ${draftCount} selected`),
     );
     assert.ok(
       await form
@@ -714,11 +708,11 @@ try {
   const skipAnswer =
     (await page.locator(".solution-answer").getAttribute("data-text")) ?? "";
   const trueIds = parseSelection(
-    generateProblem(templateId, trialProblem.seed).answer,
+    generateProblem(templateId, draftProblem.seed).answer,
   );
-  assert.ok(trueIds && trueIds.length === trialCount);
+  assert.ok(trueIds && trueIds.length === draftCount);
   for (const id of trueIds) {
-    const label = trialProblem.response.options.find(
+    const label = draftProblem.response.options.find(
       (option: { id: string; label: string }) => option.id === id,
     )?.label;
     assert.ok(label && skipAnswer.includes(label), `Skip explains ${id}`);
@@ -728,7 +722,7 @@ try {
 
   assert.deepEqual(errors, [], "No browser page errors");
   console.log(
-    "Multi-select: exact-count checkbox, keyboard, hint, feedback, trial draft and skip passed at 320/390/768/1280 in both themes.",
+    "Multi-select: exact-count checkbox, keyboard, hint, feedback, kept draft and skip passed at 320/390/768/1280 in both themes.",
   );
 } finally {
   await browser.close();
@@ -737,9 +731,9 @@ try {
   await repository.pool.query("DELETE FROM amp_learners WHERE id=$1", [
     learner.id,
   ]);
-  if (trialLearner)
+  if (draftLearner)
     await repository.pool.query("DELETE FROM amp_learners WHERE id=$1", [
-      trialLearner,
+      draftLearner,
     ]);
   await repository.close();
 }

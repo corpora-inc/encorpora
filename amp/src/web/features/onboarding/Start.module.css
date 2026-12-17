@@ -13,6 +13,13 @@
   line-height: 1.15;
   overflow-wrap: normal;
 }
+/* A step inside another screen, under that screen's title. */
+.embedded h2 {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--color-on-surface);
+}
 .step p {
   margin: 0;
   font-size: var(--text-body);
@@ -22,6 +29,12 @@
 .step form {
   display: grid;
   gap: var(--space-3);
+}
+/* A reason under the choices, its line kept so nothing moves. */
+.step .hint {
+  min-height: 1.45em;
+  font-size: var(--text-small);
+  line-height: 1.45;
 }
 .step label {
   font-size: var(--text-label);
@@ -61,6 +74,15 @@
   color: var(--color-on-surface);
   font-weight: 650;
   overflow-wrap: anywhere;
+}
+.verificationFeedback {
+  display: grid;
+}
+.verificationFeedback > p {
+  grid-area: 1 / 1;
+}
+.verificationFeedback > [aria-hidden="true"] {
+  visibility: hidden;
 }
 .textLink {
   justify-self: center;
@@ -158,18 +180,4 @@
 .yearContainer :global(.text-button) {
   min-height: var(--target-size);
   padding-inline: var(--space-3);
-}
-
-.trialChoice {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-.trialChoice button {
-  padding-inline: var(--space-2);
-}
-.trialChoice button[aria-pressed="true"] {
-  background: var(--color-secondary);
-  border-color: var(--color-primary);
-  box-shadow: inset 0 0 0 1px var(--color-primary);
 }

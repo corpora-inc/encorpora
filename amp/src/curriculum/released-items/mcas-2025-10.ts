@@ -38,10 +38,10 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["circle.arc-sector"],
       demand:
         "Choose the expression for a sector's area from the radius and the unshaded central angle",
-      status: "partial",
+      status: "covered",
       templateIds: ["sector-area-coefficient"],
       limitations:
-        "Numeric coefficient exists; expression selection and complementary-angle reasoning need explicit cases.",
+        "The remaining-sector-expression task shades the complement of the stated angle and asks for the full unevaluated area expression, using radius or diameter givens.",
     },
     {
       section: "Session 1",
@@ -139,10 +139,10 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["sequence.rule-forms", "sequence.geometric"],
       demand:
         "Choose the expression for the nth term of a geometric sequence from its first four terms",
-      status: "partial",
-      templateIds: ["geometric-sequence-rule", "geometric-rule-forms"],
+      status: "covered",
+      templateIds: ["geometric-rule-forms"],
       limitations:
-        "geometric-rule-forms builds the explicit rule from a story or a recursive rule; reading the rule from four listed terms is not practiced.",
+        "geometric-rule-forms chooses the nth-term expression from four listed geometric terms, including the swapped coefficient and two arithmetic expressions.",
     },
     {
       section: "Session 1",
@@ -207,11 +207,11 @@ export const mcasGrade10 = defineLedger(
       standards: ["G-CO.C.11"],
       archetypeIds: ["proof.parallelogram"],
       demand:
-        "Judge a statement false about a parallelogram's sides and diagonals and find x from angle expressions at the diagonals, in two parts",
-      status: "partial",
+        "Judge a segment-congruence statement false and solve equal alternate interior angle expressions at opposite parallelogram vertices, in two parts",
+      status: "covered",
       templateIds: ["parallelogram-property-consequences"],
       limitations:
-        "The family finds measures from parallelogram properties; the false-statement choice, angle expressions meeting at the diagonals and linked scoring are not practiced.",
+        "The claims-and-transversal task jointly scores the false segment claim and the rational solution of the diagonal-transversal angle equation using multi-part-choice-v1.",
     },
     {
       section: "Session 1",
@@ -322,10 +322,10 @@ export const mcasGrade10 = defineLedger(
       standards: ["G-C.A.2"],
       archetypeIds: ["circle.parts"],
       demand: "Find a central angle from the measure of a major arc",
-      status: "partial",
+      status: "covered",
       templateIds: ["circle-angles"],
       limitations:
-        "circle-angles uses inscribed angles and diameters; a central angle from the measure of its major arc is not practiced.",
+        "The arc-to-central task labels the major arc on a circle and selects the nonreflex central angle obtained by subtracting that arc from a full turn.",
     },
     {
       section: "Session 2",
@@ -351,10 +351,9 @@ export const mcasGrade10 = defineLedger(
       standards: ["G-CO.A.3"],
       archetypeIds: ["shape.rotational-symmetry"],
       demand: "Choose the figure that has rotational symmetry",
-      status: "partial",
+      status: "covered",
       templateIds: ["mcas-rotational-symmetry"],
-      limitations:
-        "mcas-rotational-symmetry chooses among named figures that do or do not map onto themselves in a turn of less than a full circle; judging drawn figures is not practiced.",
+      limitations: "",
     },
     {
       section: "Session 2",
@@ -379,10 +378,10 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["coordinate.distance-midpoint", "circle.coordinate"],
       demand:
         "Decide whether a plotted point lies inside, on or outside a circle by comparing distances",
-      status: "partial",
-      templateIds: ["coordinate-distance-exact", "circle-equation"],
+      status: "covered",
+      templateIds: ["coordinate-distance-exact"],
       limitations:
-        "coordinate-distance-exact finds a distance and circle-equation finds a radius; comparing a point's distance with the radius to place the point is not practiced.",
+        "The compare-to-circle task gives text coordinates for the center, a point on the circle and a test point, then selects both the location and a correct distance comparison.",
     },
     {
       section: "Session 2",
@@ -435,10 +434,10 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["triangle.relationships"],
       demand:
         "Choose the side lengths that could belong to two similar triangles that share a vertex",
-      status: "partial",
+      status: "covered",
       templateIds: ["similar-triangles-side"],
       limitations:
-        "similar-triangles-side finds one side by proportion; testing four sets of lengths for proportionality is not practiced.",
+        "The consistent-length-set task uses nested triangles sharing a vertex and four named length sets, including half-unit values and varied correspondence order.",
     },
     {
       section: "Session 2",
@@ -532,10 +531,10 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["construction.compass-straightedge"],
       demand:
         "Name the figure that a described six-arc compass construction completes",
-      status: "partial",
+      status: "covered",
       templateIds: ["compass-straightedge-reasoning"],
       limitations:
-        "compass-straightedge-reasoning orders or justifies the steps of bisector constructions; identifying an inscribed hexagon from its steps is not practiced.",
+        "The identify-finished-polygon task shows the six consecutive radius-opening compass arcs without the completed outline and asks which polygon connecting neighbors creates.",
     },
     {
       section: "Session 2",
@@ -546,10 +545,9 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["transformation.identify"],
       demand:
         "Choose the reflection and translation that map one graphed pentagon onto another",
-      status: "partial",
+      status: "covered",
       templateIds: ["transformation-sequence-mapping"],
-      limitations:
-        "transformation-sequence-mapping maps triangles given by listed vertices; reading graphed pentagons is not practiced.",
+      limitations: "",
     },
     {
       section: "Session 2",
@@ -588,10 +586,9 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["transformation.dilation", "measure.scale"],
       demand:
         "Find the scale factor of a dilation about a plotted point that is not the origin",
-      status: "partial",
+      status: "covered",
       templateIds: ["dilation-scale-factor"],
-      limitations:
-        "dilation-scale-factor uses vertex coordinates and a center at the origin; a plotted center and image are not practiced.",
+      limitations: "",
     },
     {
       section: "Session 2",

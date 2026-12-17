@@ -37,8 +37,7 @@
   position: fixed;
   inset: 0;
   z-index: 1100;
-  background: var(--color-scrim);
-  backdrop-filter: blur(3px);
+  --scrim-blur: 3px;
   animation: fade-in 160ms ease-out;
 }
 .sheet {

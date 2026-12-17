@@ -1,25 +1,26 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { createHash } from "node:crypto";
-import { fileURLToPath } from "node:url";
-import { Resvg } from "@resvg/resvg-js";
 import { skills } from "../src/curriculum/catalog";
-import { templates } from "../src/math/engine";
+import { filmsPage } from "../src/library/films-page";
+import { searchPages, type SearchPage } from "../src/library/search-pages";
+import { areaSlot, layout } from "../src/web/features/pathways/model";
 import {
-  bandLabel,
-  layout,
-  neighborhood,
-} from "../src/web/features/pathways/model";
-import {
-  neighborLabel,
-  skillNeighbors,
-  type Neighbor,
-} from "../src/web/features/pathways/neighbors";
+  cardColors,
+  cardFileName,
+  cardSvg as frameSvg,
+  escapeXml as escapeHtml,
+  renderCard,
+  titleLines,
+} from "./lib/share-card";
+import { withoutMathFontPreloads } from "./lib/math-font-preloads";
 
 const origin = "https://amp.corpora.inc";
 const destination = new URL("../dist/", import.meta.url);
 const built = await readFile(new URL("index.html", destination), "utf8");
-// Skill pages carry their own social tags, never the homepage's.
-const shell = built.replace(
+// The map page carries its own social tags, never the homepage's.
+// The map shows no math as it paints, so its document leaves out the
+// shell's math-font preloads (lib/math-font-preloads.ts); the app starts
+// them as it runs, before a skill's sheet can open.
+const shell = withoutMathFontPreloads(built, "build-public-pathways").replace(
   /\n[ \t]*<!--amp-(?:assessment|product)-social-start-->[\s\S]*?<!--amp-(?:assessment|product)-social-end-->[ \t]*(?=\n)/g,
   "",
 );
@@ -32,48 +33,10 @@ const dependents = new Map(
 );
 const points = layout(skills);
 const positions = new Map(points.map((point) => [point.skill.id, point]));
-const fontFiles = ["Regular", "Bold"].map((weight) =>
-  fileURLToPath(
-    new URL(
-      `../node_modules/katex/dist/fonts/KaTeX_SansSerif-${weight}.ttf`,
-      import.meta.url,
-    ),
-  ),
-);
-
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (character) => {
-    switch (character) {
-      case "&":
-        return "&amp;";
-      case "<":
-        return "&lt;";
-      case ">":
-        return "&gt;";
-      case '"':
-        return "&quot;";
-      default:
-        return "&#39;";
-    }
-  });
-}
-
 function skillUrl(id: string) {
   return `/pathways/${encodeURIComponent(id)}`;
 }
 
-function metaDescription(description: string) {
-  return `${description.trim().replace(/[.!?]+$/, "")}. Explore this skill and its connections in AMP's free math map.`;
-}
-
-const mapColors = [
-  "#6dbce4",
-  "#a58be3",
-  "#56d7c5",
-  "#efbd74",
-  "#8bd8bb",
-  "#e694bb",
-];
 const minX = Math.min(...points.map((point) => point.position[0]));
 const maxX = Math.max(...points.map((point) => point.position[0]));
 const minY = Math.min(...points.map((point) => point.position[1]));
@@ -93,46 +56,22 @@ const mapEdges = skills
       .map((prior) => {
         const from = project(prior);
         const to = project(skill.id);
-        return `<path d="M${from.x.toFixed(1)} ${from.y.toFixed(1)}L${to.x.toFixed(1)} ${to.y.toFixed(1)}" stroke="#6cabae" stroke-opacity=".22" stroke-width="1"/>`;
+        return `<path d="M${from.x.toFixed(1)} ${from.y.toFixed(1)}L${to.x.toFixed(1)} ${to.y.toFixed(1)}" stroke="${cardColors.line}" stroke-opacity=".22" stroke-width="1"/>`;
       }),
   )
   .join("");
 const mapNodes = skills
   .map((skill) => {
     const point = project(skill.id);
-    return `<circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="2.4" fill="${mapColors[neighborhood(skill)]}" fill-opacity=".7"/>`;
+    return `<circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="2.4" fill="${cardColors.areas[areaSlot(skill)]}" fill-opacity=".7"/>`;
   })
   .join("");
 
-function titleLines(title: string) {
-  const lines: string[] = [];
-  let line = "";
-  for (const word of title.split(" ")) {
-    if (line && `${line} ${word}`.length > 20) {
-      lines.push(line);
-      line = word;
-    } else line = line ? `${line} ${word}` : word;
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-
 function cardSvg(skill?: (typeof skills)[number], product = false) {
   // The product card shares the pitch: its headline and what AMP is.
-  const title = product
-    ? "Math that adapts to every answer"
-    : (skill?.title ?? "Explore math skills");
   const lines = product
     ? ["Math that adapts", "to every answer"]
-    : titleLines(title);
-  const grade = "ADAPTIVE MATH PATHWAYS";
-  const titleY = lines.length > 1 ? 260 : 290;
-  if (
-    lines.length > 3 ||
-    lines.some((line) => line.length > 20) ||
-    titleY + (lines.length - 1) * 63 + 52 > 460
-  )
-    throw new Error(`Social card title exceeds its text area: ${title}`);
+    : titleLines(skill?.title ?? "Explore math skills");
   const selected = skill ? project(skill.id) : null;
   const closeConnections = skill
     ? [
@@ -145,28 +84,49 @@ function cardSvg(skill?: (typeof skills)[number], product = false) {
         .map(([from, to]) => {
           const a = project(from);
           const b = project(to);
-          return `<path d="M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}" stroke="#8ce8df" stroke-opacity=".8" stroke-width="2"/>`;
+          return `<path d="M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}" stroke="${cardColors.accent}" stroke-opacity=".8" stroke-width="2"/>`;
         })
         .join("")
     : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-    <defs>
-      <linearGradient id="surface" x2="1" y2="1"><stop stop-color="#071c25"/><stop offset="1" stop-color="#10263a"/></linearGradient>
-      <radialGradient id="glow"><stop stop-color="#165f70" stop-opacity=".7"/><stop offset="1" stop-color="#165f70" stop-opacity="0"/></radialGradient>
-      <clipPath id="map"><rect x="625" y="35" width="555" height="560" rx="26"/></clipPath>
-    </defs>
-    <rect width="1200" height="630" fill="url(#surface)"/>
-    <circle cx="900" cy="315" r="350" fill="url(#glow)"/>
-    <path d="M60 74c12-40 24-40 36 0s24 40 36 0 24-40 36 0" fill="none" stroke="#a1f0e4" stroke-width="3"/>
-    <text x="190" y="80" fill="#c8eee7" font-family="KaTeX_SansSerif" font-size="24">${product ? "AMP" : "AMP PATHWAYS"}</text>
-    <text x="64" y="180" fill="#8ce8df" font-family="KaTeX_SansSerif" font-size="22">${escapeHtml(grade)}</text>
-    ${lines.map((line, index) => `<text x="64" y="${titleY + index * 63}" fill="#f0f8f6" font-family="KaTeX_SansSerif" font-size="52">${escapeHtml(line)}</text>`).join("")}
-    <text x="64" y="492" fill="#bfd7d5" font-family="KaTeX_SansSerif" font-size="25">${product ? "A complete math curriculum" : "Explore the skill map"}</text>
-    <text x="64" y="550" fill="#8ce8df" font-family="KaTeX_SansSerif" font-size="22">amp.corpora.inc${product ? "" : "/pathways"}</text>
-    <g clip-path="url(#map)">${mapEdges}${closeConnections}${mapNodes}
-      ${selected ? `<circle cx="${selected.x.toFixed(1)}" cy="${selected.y.toFixed(1)}" r="21" fill="none" stroke="#c5fff2" stroke-opacity=".65" stroke-width="2"/><circle cx="${selected.x.toFixed(1)}" cy="${selected.y.toFixed(1)}" r="9" fill="#a1f0e4"/>` : ""}
-    </g>
-  </svg>`;
+  return frameSvg(
+    {
+      label: product ? "AMP" : "AMP PATHWAYS",
+      eyebrow: "ADAPTIVE MATH PATHWAYS",
+      lines,
+      subtitle: product
+        ? "A complete math curriculum"
+        : "Explore the skill map",
+      address: `amp.corpora.inc${product ? "" : "/pathways"}`,
+    },
+    `<g clip-path="url(#map)">${mapEdges}${closeConnections}${mapNodes}
+      ${selected ? `<circle cx="${selected.x.toFixed(1)}" cy="${selected.y.toFixed(1)}" r="21" fill="none" stroke="${cardColors.halo}" stroke-opacity=".65" stroke-width="2"/><circle cx="${selected.x.toFixed(1)}" cy="${selected.y.toFixed(1)}" r="9" fill="${cardColors.mark}"/>` : ""}
+    </g>`,
+    `<clipPath id="map"><rect x="625" y="35" width="555" height="560" rx="26"/></clipPath>`,
+  );
+}
+
+/** A search page's card (library/search-pages.ts): its words, and the map
+ * with its skills lit, each with a halo. */
+function searchCardSvg(page: Pick<SearchPage, "path" | "card">) {
+  const lit = new Set(page.card.skills);
+  for (const id of lit) if (!positions.has(id)) throw new Error(`${page.path}: ${id} isn't on the map`);
+  const halos = [...lit]
+    .map((id) => {
+      const point = project(id);
+      return `<circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="5.5" fill="${cardColors.mark}"/>`;
+    })
+    .join("");
+  return frameSvg(
+    {
+      label: "AMP",
+      eyebrow: "ADAPTIVE MATH PATHWAYS",
+      lines: page.card.lines,
+      subtitle: page.card.subtitle,
+      address: `amp.corpora.inc${page.path}`,
+    },
+    `<g clip-path="url(#map)">${mapEdges}${mapNodes}${halos}</g>`,
+    `<clipPath id="map"><rect x="625" y="35" width="555" height="560" rx="26"/></clipPath>`,
+  );
 }
 
 const imageDirectory = new URL("assets/pathway-cards/", destination);
@@ -177,23 +137,21 @@ async function writeCard(
   skill?: (typeof skills)[number],
   product = false,
 ) {
-  const png = new Resvg(cardSvg(skill, product), {
-    font: {
-      fontFiles,
-      loadSystemFonts: false,
-      defaultFontFamily: "KaTeX_SansSerif",
-    },
-  })
-    .render()
-    .asPng();
-  const hash = createHash("sha256").update(png).digest("hex").slice(0, 12);
-  const filename = `${id}-${hash}.png`;
+  const png = renderCard(cardSvg(skill, product));
+  const filename = cardFileName(id, png);
   await writeFile(new URL(filename, imageDirectory), png);
   cardUrls.set(id, `/assets/pathway-cards/${filename}`);
 }
 await writeCard("map");
 await writeCard("product", undefined, true);
 for (const skill of skills) await writeCard(skill.id, skill);
+// The search pages' cards and the films', by path (scripts/build-library.tsx reads them).
+for (const page of [...searchPages(), filmsPage()]) {
+  const png = renderCard(searchCardSvg(page));
+  const filename = cardFileName(`search${page.path.replace(/\//g, "-")}`, png);
+  await writeFile(new URL(filename, imageDirectory), png);
+  cardUrls.set(page.path, `/assets/pathway-cards/${filename}`);
+}
 
 function skillLinks(ids: string[]) {
   const links = ids
@@ -206,6 +164,10 @@ function skillLinks(ids: string[]) {
   return links.length ? `<ul>${links.join("")}</ul>` : "<p>None listed.</p>";
 }
 
+/** The map's words for a reader without JavaScript (and a crawler). With
+ * it, the map paints in their place, so they never paint: the boot wave
+ * holds the screen until the map does, as on every screen of the app, and
+ * no list flashes before it. */
 const staticStyles = `<style>
   .pathways-static{max-width:780px;margin:0 auto;padding:clamp(20px,5vw,56px);font:16px/1.6 system-ui,sans-serif;color:#183e3a}
   .pathways-static h1{font-size:clamp(28px,5vw,42px);line-height:1.15}
@@ -214,6 +176,7 @@ const staticStyles = `<style>
   .pathways-static li{margin:8px 0}
   .pathways-static small,.pathways-static .grade{color:#45615b}
   @media(prefers-color-scheme:dark){.pathways-static{color:#e9f0e8}.pathways-static a{color:#7ddbe2}.pathways-static small,.pathways-static .grade{color:#abc8bf}}
+  @media(scripting:enabled){.pathways-static{display:none}}
 </style>`;
 
 function page(
@@ -254,58 +217,20 @@ function page(
   return `${withHead.slice(0, rootStart)}<div id="root">${content}</div>\n  ${withHead.slice(bodyEnd)}`;
 }
 
-function skillPage(skill: (typeof skills)[number]) {
-  const families = templates.filter(
-    (template) => template.skillId === skill.id,
-  );
-  const typeList = families.length
-    ? `<ul>${families
-        .map(
-          (family) =>
-            `<li>${escapeHtml(family.title ?? family.id.replaceAll("-", " "))}</li>`,
-        )
-        .join("")}</ul>`
-    : "<p>Practice for this skill is being developed.</p>";
-  const neighbors = skillNeighbors(skills, skill.id, { shared: true });
-  const neighborList = (items: Neighbor<(typeof skills)[number]>[]) =>
-    items.length
-      ? `<ul>${items
-          .map(({ skill: other, connection, source }) => {
-            const label = neighborLabel({ skill: other, connection, source });
-            return `<li><a href="${skillUrl(other.id)}">${escapeHtml(other.title)}</a>${label ? ` · ${escapeHtml(label)}` : ""}${connection ? `<p>${escapeHtml(connection.explanation)}</p>` : ""}</li>`;
-          })
-          .join("")}</ul>`
-      : "<p>None listed.</p>";
-  const content = `<main class="pathways-static">
-    <nav><a href="/pathways">Explore the whole skill map</a></nav>
-    <details><summary>Curriculum placement</summary><p class="grade">${escapeHtml(bandLabel(skill.gradeBand))}. This describes the skill, not a learner estimate.</p></details>
-    <h1>${escapeHtml(skill.title)}</h1>
-    <p>${escapeHtml(skill.description)}</p>
-    <section><h2>Problem types</h2>${typeList}</section>
-    <section><h2>Builds on</h2>${neighborList(neighbors.buildsOn)}</section>
-    <section><h2>Leads to</h2>${neighborList(neighbors.leadsTo)}</section>
-    <section><h2>Related skills</h2>${neighborList(neighbors.related)}</section>
-    <p><a href="/pathways">Open the interactive map</a> to explore lessons and skill connections.</p>
-  </main>`;
-  return page(
-    `${skill.title} | AMP Pathways`,
-    metaDescription(skill.description),
-    skillUrl(skill.id),
-    content,
-    cardUrls.get(skill.id)!,
-  );
-}
-
 const catalog = skills.map((skill) => skill.id);
 if (new Set(catalog).size !== catalog.length)
   throw new Error("Skill IDs must be unique for public URLs");
-for (const skill of skills) {
+for (const skill of skills)
   if (!/^[a-z0-9-]+$/.test(skill.id))
     throw new Error(`Skill ID cannot be a public path segment: ${skill.id}`);
-  const directory = new URL(`pathways/${skill.id}/`, destination);
-  await mkdir(directory, { recursive: true });
-  await writeFile(new URL("index.html", directory), skillPage(skill));
-}
+// Each skill's page is the open library's (scripts/build-library.tsx), which
+// reads the cards from here.
+const privateBuild = new URL("../artifacts/", import.meta.url);
+await mkdir(privateBuild, { recursive: true });
+await writeFile(
+  new URL("pathway-cards.json", privateBuild),
+  JSON.stringify(Object.fromEntries(cardUrls), null, 2) + "\n",
+);
 
 const groups = new Map<string, typeof skills>();
 for (const skill of skills) {
@@ -327,7 +252,7 @@ await writeFile(
     "Explore Math Skills | AMP Pathways",
     "Explore connected math skills from kindergarten through precalculus. Browse lessons and see how each skill builds on another.",
     "/pathways",
-    `<main class="pathways-static"><h1>Your pathways</h1><p>Explore connected math skills from kindergarten through precalculus. Each link opens a skill with its problem types and connections.</p>${listing}<p><a href="/try">Start free assessment</a></p></main>`,
+    `<main class="pathways-static"><h1>Pathways</h1><p>Explore connected math skills from kindergarten through precalculus. Each link opens a skill with its problem types and connections.</p>${listing}<p><a href="/sign-up">Try it free</a></p></main>`,
     cardUrls.get("map")!,
   ),
 );
@@ -368,26 +293,8 @@ await writeFile(
       productBlock[3],
   ),
 );
-const urls = [
-  "/",
-  "/pathways",
-  "/schools",
-  "/schools/scope-and-sequence",
-  "/schools/trust",
-  ...skills.map((skill) => skillUrl(skill.id)),
-];
-await writeFile(
-  new URL("sitemap.xml", destination),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((path) => `  <url><loc>${escapeHtml(origin + path)}</loc></url>`).join("\n")}\n</urlset>\n`,
-);
-await writeFile(
-  new URL("robots.txt", destination),
-  `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`,
-);
-const privateBuild = new URL("../artifacts/", import.meta.url);
-await mkdir(privateBuild, { recursive: true });
 await writeFile(
   new URL("pathways-nginx-map.conf", privateBuild),
-  `# Generated catalog whitelist for legacy /pathways?skill= links.\nmap $arg_skill $pathways_document {\n  default /pathways/index.html;\n${skills.map((skill) => `  ${skill.id} /pathways/${skill.id}/index.html;`).join("\n")}\n}\n`,
+  `# Generated catalog whitelist for legacy /pathways?skill= links.\nmap $arg_skill $pathways_document {\n  default /unknown-pathway.html;\n  "" /pathways/index.html;\n${skills.map((skill) => `  ${skill.id} /pathways/${skill.id}/index.html;`).join("\n")}\n}\n`,
 );
-console.log(`Built ${skills.length} public skill pages and a sitemap.`);
+console.log(`Built the skill map page and ${skills.length + 2} share cards.`);

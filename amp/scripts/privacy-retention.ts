@@ -1,7 +1,6 @@
 import { purgeGaSignups } from "../src/analytics/ga-signups.js";
 import { purgeOpenAIPurchases } from "../src/advertising/openai-delivery.js";
 import { purgeSignupMeasurement } from "../src/advertising/provider-signups.js";
-import { purgeParentFeedback } from "../src/feedback/parent-retention.js";
 import { purgeFamilyApprovals } from "../src/family/approvals.js";
 import { purgeMetaPurchaseContexts } from "../src/advertising/meta-context.js";
 import { purgeAcquisition } from "../src/advertising/acquisition.js";
@@ -15,9 +14,17 @@ import { createDatabasePool } from "../src/server/database.js";
 import { purgeExpiredPrivacyRecords } from "../src/family/retention.js";
 import { purgeExpiredTrials } from "../src/server/trials.js";
 import { purgeFunnelEvents } from "../src/analytics/retention.js";
-import { purgeProblemFlags } from "../src/feedback/retention.js";
 import {
+  purgeFilmFlags,
+  purgeProblemFlags,
+} from "../src/feedback/retention.js";
+import { purgeIdleDemos } from "../src/schools/demo/remove.js";
+import {
+  purgeAiReplies,
+  purgeAiUsage,
+  purgeClassEvents,
   purgeFinancialRecords,
+  purgeHelpEvents,
   purgeInactiveLearners,
   purgeTrialRecords,
 } from "../src/privacy/retention.js";
@@ -45,8 +52,13 @@ try {
       ...(await purgeTrialRecords(pool)),
       ...(await purgeFunnelEvents(pool)),
       ...(await purgeProblemFlags(pool)),
-      expiredParentFeedback: await purgeParentFeedback(pool),
+      ...(await purgeFilmFlags(pool)),
+      ...(await purgeHelpEvents(pool)),
+      ...(await purgeAiUsage(pool)),
+      ...(await purgeAiReplies(pool)),
+      ...(await purgeClassEvents(pool)),
       expiredFamilyApprovals: await purgeFamilyApprovals(pool),
+      ...(await purgeIdleDemos(pool)),
       ...(await purgeInactiveLearners(pool)),
       ...(await purgeFinancialRecords(pool)),
     }),

@@ -355,40 +355,16 @@ export const regentsAlgebraTwoGraphLessons = [
   ),
 ];
 
-const fm = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({ templateId, facetId, extent: "partial", rationale });
+const fm = (templateId: string, facetId: string): FacetMapping => ({
+  templateId,
+  facetId,
+  extent: "partial",
+});
 export const regentsAlgebraTwoGraphFacetMappings: FacetMapping[] = [
-  fm(
-    "log-base-fraction-graph",
-    "logarithms.core",
-    "Figure choice of the graph of a logarithm with base one half, one third or one fourth among reciprocal-base and exponential graphs. Does not assess shifted logarithms, domain statements or evaluating logarithms.",
-  ),
-  fm(
-    "remainder-zero-graph",
-    "polynomial-division.core",
-    "Figure choice of the cubic graph with zero remainder on division by $x-r$, by the remainder theorem. Does not assess division itself or polynomials of higher degree.",
-  ),
-  fm(
-    "repeated-zero-rule",
-    "polynomial-zeros.core",
-    "Single choice for the factored rule of a drawn cubic with one double zero and one simple zero and a negative leading coefficient. Does not assess non-integer zeros, nonmonic scaling or higher degrees.",
-  ),
-  fm(
-    "sinusoid-compare-rule",
-    "trigonometric-graphs.core",
-    "Single choice comparing the maximum and frequency of a drawn sine with those of a rule, with no phase or vertical shift. Does not assess midlines, phase shifts or writing an equation.",
-  ),
-  fm(
-    "tide-cosine-equation",
-    "periodic-modeling.core",
-    "Single choice for the cosine equation of a drawn graph that starts at an extreme, with integer extremes and period 8 or 12. Does not assess phase shifts other than reflection or graphing the model.",
-  ),
-  fm(
-    "cubic-graph-statement",
-    "polynomial-behavior.core",
-    "Single choice for a true statement about a drawn cubic with a double and a simple zero: end behavior, multiplicity or an interval of increase. Does not assess quartics, rational functions or the justification.",
-  ),
+  fm("log-base-fraction-graph", "logarithms.core"),
+  fm("remainder-zero-graph", "polynomial-division.core"),
+  fm("repeated-zero-rule", "polynomial-zeros.core"),
+  fm("sinusoid-compare-rule", "trigonometric-graphs.core"),
+  fm("tide-cosine-equation", "periodic-modeling.core"),
+  fm("cubic-graph-statement", "polynomial-behavior.core"),
 ];

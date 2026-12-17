@@ -306,40 +306,15 @@ export const regentsGeometryCoordinateLessons = [
   },
 ];
 
-const m = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({
+const m = (templateId: string, facetId: string): FacetMapping => ({
   templateId,
   facetId,
   extent: "partial",
-  rationale,
 });
 export const regentsGeometryCoordinateFacetMappings: FacetMapping[] = [
-  m(
-    "geo-segment-partition-point",
-    "segment-division.core",
-    "Single choice of the coordinate pair for a point dividing a segment in a ratio of positive integers, stated from either endpoint, with integer coordinates. Does not assess external division, finding an endpoint or a missing ratio, or one coordinate by entry.",
-  ),
-  m(
-    "geo-circle-general-form",
-    "circle-equations.core",
-    "Single choice of the center and radius from a circle's expanded equation, monic or with a common factor. Does not assess writing an equation from a center and radius, graphing, or circles with irrational radii.",
-  ),
-  m(
-    "geo-line-point-slope-choice",
-    "slope-proofs.core",
-    "Single choice of a point-slope equation of the parallel or perpendicular line through a point, from the line through two points. Does not assess slope-intercept or standard form answers, or proofs using slope.",
-  ),
-  m(
-    "geo-line-pair-relationship",
-    "slope-proofs.core",
-    "Single choice classifying a slope-intercept line and a standard-form line as parallel, perpendicular, identical or neither. Does not assess vertical or horizontal lines or proofs using slope.",
-  ),
-  m(
-    "geo-dilation-line-image",
-    "dilation-properties.core",
-    "Single choice of the equation of the image of a line that misses the center of a dilation at the origin, with an enlarging or reducing scale factor. Does not assess other centers, lines through the center, or the proof that a dilation maps a line to a parallel line.",
-  ),
+  m("geo-segment-partition-point", "segment-division.core"),
+  m("geo-circle-general-form", "circle-equations.core"),
+  m("geo-line-point-slope-choice", "slope-proofs.core"),
+  m("geo-line-pair-relationship", "slope-proofs.core"),
+  m("geo-dilation-line-image", "dilation-properties.core"),
 ];

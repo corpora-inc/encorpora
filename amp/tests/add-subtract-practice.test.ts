@@ -1,10 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { generateProblem, gradeAnswer } from "../src/math/engine";
 import {
   addSubtractTemplates,
   borrows,
   carries,
+  digitwiseGap,
+  subtractionStory,
 } from "../src/math/add-subtract-practice";
 import { generatedProblemSchema } from "../src/math/contracts";
 import { openerSlots, templateRole } from "../src/learning/placement";
@@ -19,13 +22,15 @@ const ids = addSubtractTemplates.map((t) => t.id);
 const parse = (text: string) => Number(text.replaceAll(",", ""));
 const numbersIn = (prompt: string) =>
   (prompt.match(/\d[\d,]*\d|\d/g) ?? []).map(parse);
+// Numeric prompt and range checks protect stored version-1 problems. Current
+// clause formats are checked separately against the independent oracle below.
 const sample = (id: string, n = 300) =>
-  Array.from({ length: n }, (_, i) => generateProblem(id, `as-${i}`));
+  Array.from({ length: n }, (_, i) => generateProblem(id, `as-${i}`, 1));
 
-test("addition and subtraction families are deterministic, valid and exact", () => {
+test("version 1 addition and subtraction families are deterministic, valid and exact", () => {
   for (const id of ids)
     for (const [i, p] of sample(id).entries()) {
-      assert.deepEqual(p, generateProblem(id, `as-${i}`));
+      assert.deepEqual(p, generateProblem(id, `as-${i}`, 1));
       generatedProblemSchema.parse(p);
       assert.equal(templateRole(id), "assessment");
       assert.equal(p.public.response.kind, "number");
@@ -50,7 +55,63 @@ test("addition and subtraction families are deterministic, valid and exact", () 
     }
 });
 
-test("operands stay in each skill's range", () => {
+test("current addition and subtraction formats agree with the independent oracle", () => {
+  const addedFormats: Record<string, string> = {
+    "add-three-digit": "multi-part-choice",
+    "subtract-three-digit": "multi-part-choice",
+    "add-multidigit": "structured-work",
+    "subtract-multidigit": "structured-work",
+  };
+  const cases = ids.flatMap((id) => {
+    const problems = Array.from({ length: 120 }, (_, i) =>
+      generateProblem(id, `as-current-${i}`),
+    );
+    const expectedFormats = [
+      "number",
+      ...(addedFormats[id] ? [addedFormats[id]] : []),
+    ];
+    assert.deepEqual(
+      [...new Set(problems.map((p) => p.public.response.kind))].sort(),
+      expectedFormats.sort(),
+      id,
+    );
+    for (const [i, problem] of problems.entries()) {
+      generatedProblemSchema.parse(problem);
+      assert.deepEqual(problem, generateProblem(id, `as-current-${i}`));
+      assert.equal(gradeAnswer(problem, problem.answer), true, `${id}/${i}`);
+      assert.equal(gradeAnswer(problem, "-1"), false, `${id}/${i}`);
+    }
+    return problems;
+  });
+  const result = spawnSync(
+    "python3",
+    [
+      "-c",
+      String.raw`
+import json, sys
+sys.path.insert(0, "scripts")
+import add_subtract_math_oracle as oracle
+oracle.review_add_subtract_fixtures()
+cases = json.load(sys.stdin)
+for problem in cases:
+    expected = json.loads(str(oracle.solve_add_subtract(problem["public"])))
+    actual = json.loads(problem["answer"])
+    assert actual == expected, (problem["public"]["templateId"], problem["public"]["seed"], actual, expected)
+print(len(cases))
+`,
+    ],
+    {
+      input: JSON.stringify(cases),
+      encoding: "utf8",
+      timeout: 120000,
+      maxBuffer: 4 * 1024 * 1024,
+    },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.trim(), String(cases.length));
+});
+
+test("version 1 operands stay in each skill's range", () => {
   const bounds: Record<string, [number, number, number]> = {
     "add-two-digit-regroup": [10, 99, 100],
     "subtract-two-digit-regroup": [10, 100, 100],
@@ -72,7 +133,50 @@ test("operands stay in each skill's range", () => {
     });
 });
 
-test("hard cases appear: regrouping in each place, zeros, and controls", () => {
+test("current addition and subtraction formats preserve the arithmetic result", () => {
+  const formats = {
+    "add-three-digit": "multi-part-choice",
+    "subtract-three-digit": "multi-part-choice",
+    "add-multidigit": "structured-work",
+    "subtract-multidigit": "structured-work",
+  } as const;
+  for (const [id, format] of Object.entries(formats)) {
+    const seen = new Set<string>();
+    for (let i = 0; i < 120; i++) {
+      const seed = `as-current-${i}`;
+      const p = generateProblem(id, seed);
+      assert.deepEqual(p, generateProblem(id, seed));
+      generatedProblemSchema.parse(p);
+      const response = p.public.response;
+      seen.add(response.kind);
+      assert.ok(["number", format].includes(response.kind), id);
+      const [a, b] = numbersIn(p.public.prompt) as [number, number];
+      const expected = id.startsWith("add-") ? a + b : a - b;
+      let actual = Number(p.answer);
+      if (response.kind === "multi-part-choice") {
+        const key = JSON.parse(p.answer) as Record<string, string>;
+        const result = response.blanks.find((blank) =>
+          blank.id === (id.startsWith("add-") ? "sum" : "diff"),
+        )!;
+        actual = Number(
+          result.options.find((option) => option.id === key[result.id])!.label,
+        );
+      } else if (response.kind === "structured-work") {
+        const rows = JSON.parse(p.answer) as string[][];
+        actual = rows.reduce(
+          (sum, row, place) => sum + Number(row[0]) * 10 ** place,
+          0,
+        );
+      }
+      assert.equal(actual, expected, p.public.prompt);
+      assert.equal(gradeAnswer(p, p.answer), true);
+      assert.equal(gradeAnswer(p, "not-an-answer"), false);
+    }
+    assert.deepEqual([...seen].sort(), ["number", format].sort(), id);
+  }
+});
+
+test("version 1 hard cases appear: regrouping in each place, zeros, and controls", () => {
   const share = (id: string, has: (a: number, b: number) => boolean) =>
     sample(id, 400).filter((p) => {
       const [a, b] = numbersIn(p.public.prompt) as [number, number];
@@ -102,6 +206,35 @@ test("hard cases appear: regrouping in each place, zeros, and controls", () => {
     (a, b) => String(a + b).length > String(Math.max(a, b)).length,
   );
   assert.ok(newPlace > 0.2 && newPlace < 0.5, `${newPlace}`);
+});
+
+test("a take-away story within 1,000 asks for the difference", () => {
+  assert.equal(642 - 275, 367);
+  assert.equal(digitwiseGap(642, 275), 433);
+  assert.equal(642 + 275, 917);
+  const told = subtractionStory(() => 0, 642, 275);
+  assert.match(told.prompt, /had 642 tickets and sold 275/);
+  assert.equal((told.prompt.match(/\d[\d,]*/g) ?? []).length, 2);
+  assert.ok(told.explanation.some((line) => line.includes("433")));
+  assert.ok(told.explanation.some((line) => line.includes("917")));
+  let stories = 0;
+  for (let i = 0; i < 200; i++) {
+    const stored = generateProblem("subtract-three-digit", `story:${i}`, 2);
+    assert.equal(stored.variant?.axes?.setting, undefined);
+    assert.doesNotMatch(stored.public.prompt, /How many .+ are left/);
+    const p = generateProblem("subtract-three-digit", `story:${i}`);
+    if (p.variant?.axes?.setting !== "story") continue;
+    stories++;
+    const nums = numbersIn(p.public.prompt);
+    assert.equal(nums.length, 2, p.public.prompt);
+    assert.equal(Number(p.answer), nums[0]! - nums[1]!);
+    assert.equal(p.public.response.kind, "number");
+    assert.equal(gradeAnswer(p, p.answer), true);
+    const slip = digitwiseGap(nums[0]!, nums[1]!);
+    if (slip !== nums[0]! - nums[1]!)
+      assert.equal(gradeAnswer(p, String(slip)), false);
+  }
+  assert.ok(stories >= 40, `story draws ${stories}`);
 });
 
 test("column helpers match place-value arithmetic", () => {

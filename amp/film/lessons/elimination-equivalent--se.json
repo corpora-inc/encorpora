@@ -1,0 +1,3604 @@
+{
+  "id": "elimination-equivalent--se",
+  "title": "Why elimination keeps the same solutions",
+  "skill": "elimination-proof",
+  "teaches": [
+    "scaled-elimination"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -2.1,
+          9.6,
+          8.5
+        ],
+        "points": {
+          "P": [
+            4,
+            3
+          ],
+          "K1": [
+            0.3,
+            6.7
+          ],
+          "K2": [
+            7.7,
+            -0.7
+          ],
+          "A": [
+            7.2,
+            6.2
+          ],
+          "B": [
+            0.8,
+            -0.2
+          ],
+          "Ga": [
+            7.2,
+            6.2
+          ],
+          "Gb": [
+            0.8,
+            -0.2
+          ],
+          "Ha": [
+            5.35,
+            7.05
+          ],
+          "Hb": [
+            2.65,
+            -1.05
+          ],
+          "Z": [
+            4,
+            0
+          ],
+          "S1": [
+            2,
+            5
+          ],
+          "T2": [
+            6,
+            5
+          ],
+          "LK": [
+            5.7,
+            2.3
+          ],
+          "XN": [
+            9.3,
+            0
+          ],
+          "YN": [
+            0,
+            8.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 3,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "XN",
+            "dir": "n",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "YN",
+            "dir": "e",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "g0a",
+            "group": "ghost",
+            "vector": [
+              "P",
+              "Ga"
+            ],
+            "ink": "warm",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "g0b",
+            "group": "ghost",
+            "vector": [
+              "P",
+              "Gb"
+            ],
+            "ink": "warm",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "h5a",
+            "group": "half",
+            "vector": [
+              "P",
+              "Ha"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "h5b",
+            "group": "half",
+            "vector": [
+              "P",
+              "Hb"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "k1",
+            "group": "kept",
+            "vector": [
+              "P",
+              "K1"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "k2",
+            "group": "kept",
+            "vector": [
+              "P",
+              "K2"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "m1",
+            "group": "mov",
+            "vector": [
+              "P",
+              "A"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "m2",
+            "group": "mov",
+            "vector": [
+              "P",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "lk",
+            "label": "x+y=7",
+            "at": "LK",
+            "dir": "e",
+            "ink": "blue",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l0",
+            "label": "x-y=1",
+            "at": "A",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l5",
+            "label": "1.5x-0.5y=4.5",
+            "at": "A",
+            "dir": "e",
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "l1",
+            "label": "2x=8",
+            "at": "A",
+            "dir": "e",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "lP",
+            "label": "(4,\\,3)",
+            "at": "P",
+            "dir": "e",
+            "far": 2.2,
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "dS1",
+            "group": "onBlue",
+            "dot": "S1",
+            "ink": "blue",
+            "r": 11
+          },
+          {
+            "id": "lS1",
+            "group": "onBlue",
+            "label": "(2,5)",
+            "at": "S1",
+            "dir": "sw",
+            "ink": "blue",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "dT2",
+            "group": "onOrange",
+            "dot": "T2",
+            "ink": "warm",
+            "r": 11
+          },
+          {
+            "id": "lT2",
+            "group": "onOrange",
+            "label": "(6,5)",
+            "at": "T2",
+            "dir": "se",
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "dZ",
+            "dot": "Z",
+            "ink": "gold",
+            "r": 13
+          },
+          {
+            "id": "lZ",
+            "label": "(4,\\,0)",
+            "at": "Z",
+            "dir": "nw",
+            "far": 1.2,
+            "ink": "gold",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two lines cross at one point. Could we swing one of these lines somewhere new, and still keep exactly the same answer?",
+          "do": [
+            {
+              "do": "header",
+              "text": "Can we change an equation and keep the same solutions?"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "k1",
+                "k2"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": [
+                "m1",
+                "m2"
+              ],
+              "at": "lines"
+            },
+            {
+              "do": "show",
+              "target": "dP",
+              "at": "point"
+            },
+            {
+              "do": "text",
+              "text": "Two lines. One crossing point.",
+              "at": "Two"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  5.35,
+                  7.05
+                ],
+                "B": [
+                  2.65,
+                  -1.05
+                ]
+              },
+              "at": "swing",
+              "dur": 1.8
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  7.2,
+                  6.2
+                ],
+                "B": [
+                  0.8,
+                  -0.2
+                ]
+              },
+              "at": "still",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "same"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every point on the blue line is a pair that makes *x* plus *y* equals seven, like two and five. Every point on the orange line makes *x* minus *y* equals one, like six and five.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{x+y=7}",
+              "fresh": true,
+              "at": "blue"
+            },
+            {
+              "do": "show",
+              "target": "lk",
+              "at": "blue"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dS1",
+                "lS1"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{x-y=1}",
+              "fresh": true,
+              "at": "orange"
+            },
+            {
+              "do": "show",
+              "target": "l0",
+              "at": "orange"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dT2",
+                "lT2"
+              ],
+              "at": "six"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Together they form a system, and a solution must make both equations true. The crossing, four, three, is on both lines: four plus three is seven, and four minus three is one.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "onBlue",
+                "onOrange"
+              ],
+              "at": "Together"
+            },
+            {
+              "do": "clear",
+              "at": "Together"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{System: }\\begin{cases}\\cb{x+y=7}\\\\\\cw{x-y=1}\\end{cases}",
+              "fresh": true,
+              "at": "system"
+            },
+            {
+              "do": "show",
+              "target": "lP",
+              "at": "crossing"
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "crossing"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{4+3=7}\\;\\checkmark",
+              "fresh": true,
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{4-3=1}\\;\\checkmark",
+              "fresh": true,
+              "at": "minus"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Elimination combines the equations so that one variable cancels. That makes a new system, and we may only use it if it is equivalent, with exactly the same solutions as before.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Elimination",
+              "meaning": "combining equations to cancel a variable",
+              "at": "Elimination"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "m1",
+                "m2"
+              ],
+              "at": "combines",
+              "until": "makes"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2",
+                "l0"
+              ],
+              "at": "new",
+              "until": "equivalent"
+            },
+            {
+              "do": "term",
+              "word": "Equivalent",
+              "meaning": "exactly the same solutions",
+              "at": "equivalent"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "exactly"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is the plan. Keep the blue equation exactly as it is. Change only the orange one, by adding some of the blue one to it. Start with half. Half cancels nothing yet: we only test whether the crossing survives.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Keep one equation. Add some of it to the other."
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Keep: }\\;\\cb{x+y=7}",
+              "fresh": true,
+              "at": "Keep"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "Keep",
+              "until": "Change"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Change: }\\;\\cw{x-y=1}",
+              "fresh": true,
+              "at": "Change"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2",
+                "l0"
+              ],
+              "at": "Change",
+              "until": "adding"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "adding",
+              "until": "start"
+            },
+            {
+              "do": "text",
+              "text": "First, add $\\tfrac12$ of the kept one.",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add half of *x* plus *y* to the left side, and half of seven to the right. We get one point five *x*, minus zero point five *y*, equals four point five.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{x-y}+\\tfrac12\\cb{(x+y)}",
+              "fresh": true,
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "=\\cw{1}+\\tfrac12\\cb{(7)}",
+              "fresh": true,
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{1.5x-0.5y=4.5}",
+              "fresh": true,
+              "at": "get"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Will the crossing move? Watch the orange line. It swings, but it swings around the crossing. Four, three still works: six minus one point five is four point five.",
+          "do": [
+            {
+              "do": "show",
+              "target": "ghost"
+            },
+            {
+              "do": "hide",
+              "target": "l0",
+              "at": "swings"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  5.35,
+                  7.05
+                ],
+                "B": [
+                  2.65,
+                  -1.05
+                ]
+              },
+              "at": "swings",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "l5",
+              "at": "around"
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "around"
+            },
+            {
+              "do": "write",
+              "tex": "6-1.5=4.5\\;\\checkmark",
+              "fresh": true,
+              "at": "six"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now start from the original orange equation, and add one whole copy of the blue one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Add one whole copy of the kept equation."
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{x-y=1}",
+              "fresh": true,
+              "at": "original"
+            },
+            {
+              "do": "write",
+              "tex": "+\\;(\\cb{x+y=7})",
+              "fresh": true,
+              "at": "copy"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Minus *y* and plus *y* are opposites, so they cancel. *x* and *x* make two *x*. One and seven make eight.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "opposites",
+              "until": "make"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2"
+              ],
+              "at": "make",
+              "until": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{2x+0y=8}",
+              "fresh": true,
+              "at": "eight"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The line keeps swinging until it stands straight up. Two *x* equals eight says *x* equals four: a vertical line.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "l5"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  4,
+                  7.3
+                ],
+                "B": [
+                  4,
+                  -1.3
+                ]
+              },
+              "at": "swinging",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "straight"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{x=4}",
+              "at": "four"
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add more of the blue equation, and the line tips past upright. Add negative one copy of the blue equation, and it lies down flat: minus two *y* equals minus six, so *y* equals three. Every amount gives a new line, and every one passes through four, three.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "l1",
+              "at": "Add"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  2.08,
+                  6.85
+                ],
+                "B": [
+                  5.92,
+                  -0.85
+                ]
+              },
+              "at": "tips",
+              "dur": 1.6
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  8.3,
+                  3
+                ],
+                "B": [
+                  -0.3,
+                  3
+                ]
+              },
+              "at": "negative",
+              "dur": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{x-y=1}\\;-\\;(\\cb{x+y=7})",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{-2y=-6}",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{y=3}",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "passes"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  4,
+                  7.3
+                ],
+                "B": [
+                  4,
+                  -1.3
+                ]
+              },
+              "at": "passes",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "three",
+              "nth": 2
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the crossing never budged. At four, three, the orange left side is worth one, and the blue one is worth seven. Together they must be worth one plus seven.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "crossing"
+            },
+            {
+              "do": "clear",
+              "at": "At"
+            },
+            {
+              "do": "header",
+              "text": "Add equal amounts to equal amounts: still equal.",
+              "at": "At"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{At }(4,3):",
+              "fresh": true,
+              "at": "At"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{4-3=1}",
+              "fresh": true,
+              "at": "orange"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{4+3=7}",
+              "fresh": true,
+              "at": "blue"
+            },
+            {
+              "do": "write",
+              "tex": "2(4)=\\cw{1}+\\cb{7}\\;\\checkmark",
+              "fresh": true,
+              "at": "Together"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "But the letter *y* vanished. Did we lose information? Try to go back. Subtract the blue equation from two *x* equals eight.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Did we lose information? Try to go back."
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{2x=8}",
+              "fresh": true,
+              "at": "letter"
+            },
+            {
+              "do": "highlight",
+              "target": "l1",
+              "at": "vanished",
+              "until": "lose"
+            },
+            {
+              "do": "highlight",
+              "target": "ghost",
+              "at": "back",
+              "until": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "-\\;(\\cb{x+y=7})",
+              "fresh": true,
+              "at": "Subtract"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "Subtract"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two *x* minus *x* is *x*. Taking away *y* leaves minus *y*. Eight minus seven is one.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "Two",
+              "until": "Eight"
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "Eight"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{x-y=1}",
+              "fresh": true,
+              "at": "one"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the line swings back, right onto where it started. The *y* was never lost: the equation we kept was holding it all along.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "l1"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  7.2,
+                  6.2
+                ],
+                "B": [
+                  0.8,
+                  -0.2
+                ]
+              },
+              "at": "swings",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "l0",
+              "at": "started"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "kept"
+            },
+            {
+              "do": "text",
+              "text": "The change can be undone.",
+              "at": "kept"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Do we really need to keep it? Swing to *x* equals four again, and throw the blue equation away.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What if we throw away the kept equation?"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{x=4}\\;\\text{ all by itself}",
+              "fresh": true,
+              "at": "Swing"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "l0",
+                "ghost"
+              ],
+              "at": "Swing"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  4,
+                  7.3
+                ],
+                "B": [
+                  4,
+                  -1.3
+                ]
+              },
+              "at": "Swing",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "again"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "throw"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Alone, *x* equals four accepts every point on this upright line, even the point four, zero.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2"
+              ],
+              "at": "every",
+              "until": "even"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dZ",
+                "lZ"
+              ],
+              "at": "even"
+            },
+            {
+              "do": "write",
+              "tex": "(4,0):\\quad x=4\\;\\checkmark",
+              "fresh": true,
+              "at": "zero"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "But four plus zero is four, not seven. That pair never solved our system. Bring back the blue equation, and the impostor is shut out.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cb{4+0=4\\neq 7}",
+              "fresh": true,
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "Bring"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dZ",
+                "lZ"
+              ],
+              "at": "impostor"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the new system needs both: the equation we kept, and the one we made.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "dZ",
+                "lZ"
+              ]
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The new system keeps one equation and replaces the other."
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{x+y=7}",
+              "fresh": true,
+              "at": "kept"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{2x=8}",
+              "fresh": true,
+              "at": "made"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Solve it. Two *x* equals eight, so *x* equals four. Put four into the kept equation: four plus *y* equals seven, so *y* equals three. Same solution: four, three.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cw{x=4}",
+              "note": "\\div 2",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{4+y=7}",
+              "fresh": true,
+              "at": "Put"
+            },
+            {
+              "do": "write",
+              "tex": "y=3",
+              "note": "-4",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "Same"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Same solution: }(4,3)",
+              "at": "Same"
+            }
+          ],
+          "pause": 2.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          0.3,
+          10.6,
+          9.7
+        ],
+        "points": {
+          "a1": [
+            0.4,
+            6.6
+          ],
+          "a2": [
+            9.6,
+            6.6
+          ],
+          "a3": [
+            9.6,
+            9.4
+          ],
+          "a4": [
+            0.4,
+            9.4
+          ],
+          "b1": [
+            0.4,
+            0.6
+          ],
+          "b2": [
+            9.6,
+            0.6
+          ],
+          "b3": [
+            9.6,
+            3.4
+          ],
+          "b4": [
+            0.4,
+            3.4
+          ],
+          "T1": [
+            5,
+            8.6
+          ],
+          "T2": [
+            5,
+            7.4
+          ],
+          "U1": [
+            5,
+            2.6
+          ],
+          "U2": [
+            5,
+            1.4
+          ],
+          "D0": [
+            4.3,
+            6.4
+          ],
+          "D1": [
+            4.3,
+            3.6
+          ],
+          "R0": [
+            5.0,
+            3.6
+          ],
+          "R1": [
+            5.0,
+            6.4
+          ],
+          "Dm": [
+            4.3,
+            5
+          ],
+          "Rm": [
+            5.0,
+            5
+          ]
+        },
+        "parts": [
+          {
+            "id": "top",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "bot",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "paper",
+            "ink": "muted"
+          },
+          {
+            "id": "t1",
+            "label": "\\text{Old system}",
+            "at": "T1",
+            "dir": "c",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "t2",
+            "label": "\\cb{E_1}\\;\\text{ and }\\;\\cw{E_2}",
+            "at": "T2",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "u1",
+            "label": "\\text{New system}",
+            "at": "U1",
+            "dir": "c",
+            "ink": "muted",
+            "size": "m"
+          },
+          {
+            "id": "u2",
+            "label": "\\cb{E_1}\\;\\text{ and }\\;\\cw{E_2}+k\\cb{E_1}",
+            "at": "U2",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "down",
+            "vector": [
+              "D0",
+              "D1"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "ld",
+            "label": "\\text{add }k\\cb{E_1}",
+            "at": "Dm",
+            "dir": "w",
+            "size": "l"
+          },
+          {
+            "id": "up",
+            "vector": [
+              "R0",
+              "R1"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "lu",
+            "label": "\\text{subtract }k\\cb{E_1}",
+            "at": "Rm",
+            "dir": "e",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now, why does this always work? Call the equations *E* one and *E* two. Keep *E* one, and replace *E* two with *E* two plus *k* times *E* one, for any real number *k*. Adding two equations means left side plus left side, and right side plus right side.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Keep $E_1$. Replace $E_2$ with $E_2+kE_1$."
+            },
+            {
+              "do": "text",
+              "text": "$\\cb{E_1}$: the equation we keep",
+              "at": "Call"
+            },
+            {
+              "do": "text",
+              "text": "$\\cw{E_2}$: the equation we change",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bot",
+                "u1",
+                "u2"
+              ],
+              "at": "Replace"
+            },
+            {
+              "do": "text",
+              "text": "$k$: any real number",
+              "at": "real"
+            },
+            {
+              "do": "text",
+              "text": "Add left to left, right to right.",
+              "at": "Adding"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "First half: no old solution gets lost. Take any pair that makes *E* one and *E* two true.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "1. Every old solution stays."
+            },
+            {
+              "do": "text",
+              "text": "A pair makes $\\cb{E_1}$ and $\\cw{E_2}$ true.",
+              "at": "Take"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "t2"
+              ],
+              "at": "Take"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply both sides of *E* one by *k*. Do the same thing to both sides, and they stay equal.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "down",
+              "at": "Multiply"
+            },
+            {
+              "do": "show",
+              "target": "ld",
+              "at": "Multiply"
+            },
+            {
+              "do": "text",
+              "text": "So $k\\cb{E_1}$ is true.",
+              "at": "equal"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add those equal amounts to both sides of *E* two. Equals added to equals stay equal. *E* one is still there, so this pair solves the new system.",
+          "do": [
+            {
+              "do": "text",
+              "text": "So $\\cw{E_2}+k\\cb{E_1}$ is true.",
+              "at": "Equals"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bot",
+                "u2"
+              ],
+              "at": "solves"
+            },
+            {
+              "do": "text",
+              "text": "The pair solves the new system.",
+              "at": "solves"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "But that is only half a proof. Could a fake solution sneak in? Start at the other end, with any pair that makes the new system true.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "2. No new solution gets in."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "down",
+                "ld"
+              ],
+              "at": "half",
+              "until": "fake"
+            },
+            {
+              "do": "text",
+              "text": "A pair makes $\\cb{E_1}$ and $\\cw{E_2}+k\\cb{E_1}$ true.",
+              "at": "Start"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bot",
+                "u2"
+              ],
+              "at": "pair"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We kept *E* one, so *k* times *E* one is true for this pair. Subtract it from the new equation, and what comes back is exactly *E* two.",
+          "do": [
+            {
+              "do": "text",
+              "text": "We kept $\\cb{E_1}$, so $k\\cb{E_1}$ is true.",
+              "at": "true"
+            },
+            {
+              "do": "draw",
+              "target": "up",
+              "at": "Subtract"
+            },
+            {
+              "do": "show",
+              "target": "lu",
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "(\\cw{E_2}+k\\cb{E_1})-k\\cb{E_1}=\\cw{E_2}",
+              "fresh": true,
+              "at": "comes"
+            },
+            {
+              "do": "text",
+              "text": "The pair solves the old system.",
+              "at": "exactly"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every old solution is a new one, and every new solution is an old one. So the two systems are equivalent: they have exactly the same solutions.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A solution of either system solves the other."
+            },
+            {
+              "do": "text",
+              "text": "Every old solution solves the new system.",
+              "at": "old"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "down",
+                "ld"
+              ],
+              "at": "old",
+              "until": "and"
+            },
+            {
+              "do": "text",
+              "text": "Every new solution solves the old system.",
+              "at": "and"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "up",
+                "lu"
+              ],
+              "at": "and",
+              "until": "So"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Equivalent: exactly the same solutions}",
+              "at": "equivalent"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "This holds for any *k*: positive, negative, a fraction, even zero. Adding *k* times *E* one keeps every old solution. Subtracting it back lets no new one in. In elimination, we choose the *k* that makes a letter cancel.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Adding $kE_1$ can be undone, so the solutions stay the same."
+            },
+            {
+              "do": "text",
+              "text": "$k$ can be any real number, even $0$.",
+              "at": "any"
+            },
+            {
+              "do": "text",
+              "text": "Add $k\\cb{E_1}$: none is lost.",
+              "at": "Adding"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "down",
+                "ld"
+              ],
+              "at": "Adding",
+              "until": "Subtracting"
+            },
+            {
+              "do": "text",
+              "text": "Subtract $k\\cb{E_1}$: none gets in.",
+              "at": "Subtracting"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "up",
+                "lu"
+              ],
+              "at": "Subtracting",
+              "until": "elimination"
+            },
+            {
+              "do": "text",
+              "text": "Choose $k$ so a letter cancels.",
+              "at": "elimination"
+            }
+          ],
+          "pause": 2.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5,
+          -6.8,
+          7,
+          3.4
+        ],
+        "points": {
+          "XN": [
+            6.7,
+            0
+          ],
+          "YN": [
+            0,
+            3.1
+          ],
+          "P": [
+            1,
+            -2
+          ],
+          "K1": [
+            5.66,
+            -0.84
+          ],
+          "K2": [
+            -3.66,
+            -3.16
+          ],
+          "A": [
+            5.29,
+            0.15
+          ],
+          "B": [
+            -3.29,
+            -4.15
+          ],
+          "Ga": [
+            5.29,
+            0.15
+          ],
+          "Gb": [
+            -3.29,
+            -4.15
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "XN",
+            "dir": "n",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "YN",
+            "dir": "e",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "g0a",
+            "group": "ghost",
+            "vector": [
+              "P",
+              "Ga"
+            ],
+            "ink": "warm",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "g0b",
+            "group": "ghost",
+            "vector": [
+              "P",
+              "Gb"
+            ],
+            "ink": "warm",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "k1",
+            "group": "kept",
+            "vector": [
+              "P",
+              "K1"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "group": "kept",
+            "vector": [
+              "P",
+              "K2"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "m1",
+            "group": "mov",
+            "vector": [
+              "P",
+              "A"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "m2",
+            "group": "mov",
+            "vector": [
+              "P",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lk",
+            "label": "E_1",
+            "at": "K1",
+            "dir": "s",
+            "ink": "blue",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l0",
+            "label": "E_2",
+            "at": "A",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l1",
+            "label": "-2x=-2",
+            "at": "A",
+            "dir": "e",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "ink",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "lP",
+            "label": "(1,\\,-2)",
+            "at": "P",
+            "dir": "se",
+            "far": 1.2,
+            "size": "l",
+            "halo": true,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Use it. Keep *E* one: *x* minus four *y* equals nine. Change *E* two: negative four *x* plus eight *y* equals negative twenty. *E* two has plus eight *y*, so we want minus eight *y*: add two times *E* one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "A positive multiple",
+              "text": "Replace $E_2$ with $E_2+2E_1$."
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{E_1:\\;x-4y=9}",
+              "fresh": true,
+              "at": "Keep"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "Keep",
+              "until": "Change"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{E_2:\\;-4x+8y=-20}",
+              "fresh": true,
+              "at": "Change"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2",
+                "l0"
+              ],
+              "at": "Change",
+              "until": "add"
+            },
+            {
+              "do": "text",
+              "text": "$\\cw{+8y}$ needs $\\cb{-8y}$: use $2\\cb{E_1}$.",
+              "at": "has"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Doubling every term of *E* one gives two *x* minus eight *y* equals eighteen. Add that to *E* two: the *y* terms cancel, leaving negative two *x* equals negative two.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cb{2E_1:\\;2x-8y=18}",
+              "fresh": true,
+              "at": "gives"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{New: }\\;\\cw{{-2x}=-2}",
+              "fresh": true,
+              "at": "leaving"
+            },
+            {
+              "do": "show",
+              "target": "ghost",
+              "at": "leaving"
+            },
+            {
+              "do": "hide",
+              "target": "l0",
+              "at": "leaving"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  1,
+                  2.2
+                ],
+                "B": [
+                  1,
+                  -6.2
+                ]
+              },
+              "at": "leaving",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "equals",
+              "nth": 2
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "To undo it, subtract two *E* one. Negative two *x* minus two *x* is negative four *x*. Zero *y* minus negative eight *y* is plus eight *y*. Negative two minus eighteen is negative twenty. So *E* two is back: negative four *x* plus eight *y* equals negative twenty.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Undo: subtract $2\\cb{E_1}$.",
+              "at": "undo"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "subtract",
+              "until": "Negative"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{{-2x}}-\\cb{2x}=-4x",
+              "fresh": true,
+              "at": "Negative"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{0y}-\\cb{(-8y)}=+8y",
+              "fresh": true,
+              "at": "Zero"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{-2}-\\cb{18}=-20",
+              "fresh": true,
+              "at": "eighteen"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{{-4x}+8y=-20}",
+              "fresh": true,
+              "at": "So"
+            },
+            {
+              "do": "hide",
+              "target": "l1",
+              "at": "So"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  5.29,
+                  0.15
+                ],
+                "B": [
+                  -3.29,
+                  -4.15
+                ]
+              },
+              "at": "So",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "l0",
+              "at": "back"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "back"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          -5.1,
+          6.8,
+          5.1
+        ],
+        "points": {
+          "XN": [
+            6.5,
+            0
+          ],
+          "YN": [
+            0,
+            4.8
+          ],
+          "P": [
+            1,
+            0
+          ],
+          "K1": [
+            -1.01,
+            4.02
+          ],
+          "K2": [
+            3.01,
+            -4.02
+          ],
+          "A": [
+            5.27,
+            1.42
+          ],
+          "B": [
+            -3.27,
+            -1.42
+          ],
+          "Ga": [
+            5.27,
+            1.42
+          ],
+          "Gb": [
+            -3.27,
+            -1.42
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "XN",
+            "dir": "n",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "YN",
+            "dir": "e",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "g0a",
+            "group": "ghost",
+            "vector": [
+              "P",
+              "Ga"
+            ],
+            "ink": "warm",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "g0b",
+            "group": "ghost",
+            "vector": [
+              "P",
+              "Gb"
+            ],
+            "ink": "warm",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "k1",
+            "group": "kept",
+            "vector": [
+              "P",
+              "K1"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "group": "kept",
+            "vector": [
+              "P",
+              "K2"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "m1",
+            "group": "mov",
+            "vector": [
+              "P",
+              "A"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "m2",
+            "group": "mov",
+            "vector": [
+              "P",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lk",
+            "label": "E_1",
+            "at": "K1",
+            "dir": "w",
+            "ink": "blue",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l0",
+            "label": "E_2",
+            "at": "A",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l1",
+            "label": "-14x=-14",
+            "at": "A",
+            "dir": "e",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "ink",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "lP",
+            "label": "(1,\\,0)",
+            "at": "P",
+            "dir": "ne",
+            "far": 2.4,
+            "size": "l",
+            "halo": true,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Negative multiples work too. *E* one is four *x* plus two *y* equals four. *E* two is negative two *x* plus six *y* equals negative two. *E* two has plus six *y*, so we want minus six *y*: add negative three times *E* one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "A negative multiple",
+              "text": "Replace $E_2$ with $E_2-3E_1$."
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{E_1:\\;4x+2y=4}",
+              "fresh": true,
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "one",
+              "until": "two",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{E_2:\\;-2x+6y=-2}",
+              "fresh": true,
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2",
+                "l0"
+              ],
+              "at": "two",
+              "nth": 2,
+              "until": "add"
+            },
+            {
+              "do": "text",
+              "text": "$\\cw{+6y}$ needs $\\cb{-6y}$: use $-3\\cb{E_1}$.",
+              "at": "want"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "add"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative three must reach every term, the right side too: negative twelve *x*, minus six *y*, equals negative twelve.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cb{-3E_1:\\;-12x-6y=-12}",
+              "fresh": true,
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "reach"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add it to *E* two. The *y* terms cancel. We get negative fourteen *x* equals negative fourteen, and the line swings upright. To undo it, add three times *E* one back.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2",
+                "l0"
+              ],
+              "at": "Add",
+              "until": "get"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{New: }\\;\\cw{{-14x}=-14}",
+              "fresh": true,
+              "at": "get"
+            },
+            {
+              "do": "show",
+              "target": "ghost",
+              "at": "get"
+            },
+            {
+              "do": "hide",
+              "target": "l0",
+              "at": "get"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  1,
+                  4.3
+                ],
+                "B": [
+                  1,
+                  -4.3
+                ]
+              },
+              "at": "get",
+              "dur": 2.6
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "swings"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "upright"
+            },
+            {
+              "do": "text",
+              "text": "Undo: add $3\\cb{E_1}$ back.",
+              "at": "undo"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.2,
+          -2.4,
+          7.4,
+          6.4
+        ],
+        "points": {
+          "XN": [
+            7.2,
+            -0.1
+          ],
+          "YN": [
+            0,
+            6.1
+          ],
+          "P": [
+            2,
+            2
+          ],
+          "K1": [
+            -1.1,
+            5.1
+          ],
+          "K2": [
+            5.1,
+            -1.1
+          ],
+          "A": [
+            5.76,
+            3.88
+          ],
+          "B": [
+            -1.76,
+            0.12
+          ],
+          "Ga": [
+            5.76,
+            3.88
+          ],
+          "Gb": [
+            -1.76,
+            0.12
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "yevery": 3,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "XN",
+            "dir": "s",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "YN",
+            "dir": "e",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "g0a",
+            "group": "ghost",
+            "vector": [
+              "P",
+              "Ga"
+            ],
+            "ink": "warm",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "g0b",
+            "group": "ghost",
+            "vector": [
+              "P",
+              "Gb"
+            ],
+            "ink": "warm",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "k1",
+            "group": "kept",
+            "vector": [
+              "P",
+              "K1"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "group": "kept",
+            "vector": [
+              "P",
+              "K2"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "m1",
+            "group": "mov",
+            "vector": [
+              "P",
+              "A"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "m2",
+            "group": "mov",
+            "vector": [
+              "P",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lk",
+            "label": "E_1",
+            "at": "K1",
+            "dir": "w",
+            "ink": "blue",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l0",
+            "label": "E_2",
+            "at": "A",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l1",
+            "label": "-3y=-6",
+            "at": "A",
+            "dir": "s",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "ink",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "lP",
+            "label": "(2,\\,2)",
+            "at": "P",
+            "dir": "n",
+            "far": 1.8,
+            "size": "l",
+            "halo": true,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "We can cancel *x* instead. Keep two *x* plus two *y* equals eight, and change *x* minus two *y* equals negative two. We need a negative *x*, so we add negative one half of the kept equation.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "A fraction as the multiple",
+              "text": "Replace $E_2$ with $E_2-\\tfrac12E_1$."
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{E_1:\\;2x+2y=8}",
+              "fresh": true,
+              "at": "Keep"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "Keep",
+              "until": "Change"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{E_2:\\;x-2y=-2}",
+              "fresh": true,
+              "at": "Change"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2",
+                "l0"
+              ],
+              "at": "change",
+              "until": "need"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "need",
+              "until": "half"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{-\\tfrac12E_1:\\;-x-y=-4}",
+              "fresh": true,
+              "at": "half"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the *x* terms cancel, and we get negative three *y* equals negative six. This time the line swings until it lies flat, at *y* equals two. Same crossing.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{New: }\\;\\cw{{-3y}=-6}",
+              "fresh": true,
+              "at": "get"
+            },
+            {
+              "do": "show",
+              "target": "ghost",
+              "at": "swings"
+            },
+            {
+              "do": "hide",
+              "target": "l0",
+              "at": "swings"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  6.2,
+                  2
+                ],
+                "B": [
+                  -2.2,
+                  2
+                ]
+              },
+              "at": "swings",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "flat"
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "crossing"
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "To undo it, add half of *E* one back, which is *x* plus *y* equals four. And *x* minus two *y* equals negative two returns.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{-3y=-6}",
+              "fresh": true,
+              "at": "undo"
+            },
+            {
+              "do": "write",
+              "tex": "+\\;\\cb{(x+y=4)}",
+              "fresh": true,
+              "at": "which"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{x-2y=-2}",
+              "fresh": true,
+              "at": "And"
+            },
+            {
+              "do": "hide",
+              "target": "l1",
+              "at": "And"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  5.76,
+                  3.88
+                ],
+                "B": [
+                  -1.76,
+                  0.12
+                ]
+              },
+              "at": "And",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "l0",
+              "at": "returns"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.4,
+          9.4,
+          9
+        ],
+        "points": {
+          "XN": [
+            9.1,
+            0
+          ],
+          "YN": [
+            0,
+            8.7
+          ],
+          "P": [
+            3.5,
+            3.5
+          ],
+          "K1": [
+            -0.4,
+            7.4
+          ],
+          "K2": [
+            7.4,
+            -0.4
+          ],
+          "C": [
+            3.5,
+            3.5
+          ],
+          "A": [
+            -0.4,
+            7.4
+          ],
+          "B": [
+            7.4,
+            -0.4
+          ],
+          "w1": [
+            -1.4,
+            -1.4
+          ],
+          "w2": [
+            9.4,
+            -1.4
+          ],
+          "w3": [
+            9.4,
+            9
+          ],
+          "w4": [
+            -1.4,
+            9
+          ],
+          "Lk": [
+            4,
+            3
+          ],
+          "Lm": [
+            2.2,
+            5.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "plane",
+            "poly": [
+              "w1",
+              "w2",
+              "w3",
+              "w4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "XN",
+            "dir": "n",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "YN",
+            "dir": "e",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k1",
+            "group": "kept",
+            "vector": [
+              "P",
+              "K1"
+            ],
+            "ink": "blue",
+            "w": 16,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "group": "kept",
+            "vector": [
+              "P",
+              "K2"
+            ],
+            "ink": "blue",
+            "w": 16,
+            "start": true
+          },
+          {
+            "id": "m1",
+            "group": "mov",
+            "vector": [
+              "C",
+              "A"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "dash": true
+          },
+          {
+            "id": "m2",
+            "group": "mov",
+            "vector": [
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "dash": true
+          },
+          {
+            "id": "lk",
+            "label": "x+y=7",
+            "at": "Lk",
+            "dir": "sw",
+            "ink": "blue",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l0",
+            "label": "2x+2y=14",
+            "at": "Lm",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l00",
+            "label": "0=0:\\;\\text{every point}",
+            "at": "Lm",
+            "dir": "ne",
+            "far": 2.4,
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l15",
+            "label": "2x+2y=15",
+            "at": "Lm",
+            "dir": "ne",
+            "far": 1.6,
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l01",
+            "label": "0=1:\\;\\text{no point}",
+            "at": "Lm",
+            "dir": "ne",
+            "far": 2.4,
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One strange case. Keep *x* plus *y* equals seven, and change two *x* plus two *y* equals fourteen. Its line lies right on top of the blue one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "A special case",
+              "text": "Two equations for one line"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{E_1:\\;x+y=7}",
+              "fresh": true,
+              "at": "Keep"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "Keep",
+              "until": "change"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{E_2:\\;2x+2y=14}",
+              "fresh": true,
+              "at": "change"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "m1",
+                "m2"
+              ],
+              "at": "fourteen",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "l0",
+              "at": "fourteen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2",
+                "l0"
+              ],
+              "at": "top"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract two times the kept equation. Both letters cancel, and fourteen minus fourteen is zero. Zero equals zero is true for every pair, so on its own it allows the whole plane.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "Subtract",
+              "until": "letters"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2",
+                "l0"
+              ],
+              "at": "letters",
+              "until": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "E_2-2E_1:\\;\\,\\cw{0=0}",
+              "fresh": true,
+              "at": "zero"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "m1",
+                "m2",
+                "l0"
+              ],
+              "at": "true"
+            },
+            {
+              "do": "show",
+              "target": "plane",
+              "at": "true"
+            },
+            {
+              "do": "show",
+              "target": "l00",
+              "at": "plane"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "But we kept the blue equation. So the solutions are every point on the blue line, infinitely many, just as before. Adding two *E* one brings the old equation back, so nothing was lost.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{x+y=7}\\;\\text{ (kept)}",
+              "fresh": true,
+              "at": "blue"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "blue",
+              "until": "adding"
+            },
+            {
+              "do": "text",
+              "text": "$0=0$ is true: infinitely many solutions.",
+              "at": "infinitely"
+            },
+            {
+              "do": "text",
+              "text": "Undo: add $\\cb{2E_1}$ back.",
+              "at": "Adding"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{2x+2y=14}",
+              "fresh": true,
+              "at": "brings"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now change fourteen to fifteen. The orange line moves off, parallel to the blue one, so they never meet.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "A second special case",
+              "text": "Parallel lines: no solution"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{E_1:\\;x+y=7}",
+              "fresh": true,
+              "at": "change"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{E_2:\\;2x+2y=15}",
+              "fresh": true,
+              "at": "fifteen"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "plane",
+                "l00"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "m1",
+                "m2"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "C": [
+                  3.75,
+                  3.75
+                ],
+                "A": [
+                  -0.15,
+                  7.65
+                ],
+                "B": [
+                  7.65,
+                  -0.15
+                ]
+              },
+              "at": "moves",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "l15",
+              "at": "moves"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2",
+                "k1",
+                "k2"
+              ],
+              "at": "never"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract twice the kept equation again. We get zero equals one, true for no pair at all. The new system has no solution, exactly like the old one.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "E_2-2E_1:\\;\\,\\cw{0=1}",
+              "fresh": true,
+              "at": "get"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "m1",
+                "m2",
+                "l15"
+              ],
+              "at": "true"
+            },
+            {
+              "do": "show",
+              "target": "l01",
+              "at": "true"
+            },
+            {
+              "do": "text",
+              "text": "$0=1$ is false: no solution.",
+              "at": "no"
+            }
+          ],
+          "pause": 2.6
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To cover every case at once, use letters. *E* one is *a x* plus *b y* equals *c*. *E* two is *d x* plus *e y* equals *f*. The letters *a* through *f* are fixed numbers.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The same algebra works for any two linear equations."
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{E_1:\\;\\;ax+by=c}",
+              "fresh": true,
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{E_2:\\;\\;dx+ey=f}",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "text",
+              "text": "$a, b, c, d, e, f$ are fixed numbers.",
+              "tone": "muted",
+              "at": "fixed"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply every term of *E* one by *k*, including *c* on the right.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cb{kE_1:\\;\\;kax+kby=kc}",
+              "fresh": true,
+              "at": "right"
+            },
+            {
+              "do": "watch",
+              "text": "Multiply every term by $k$, the right side too.",
+              "at": "Multiply"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add it to *E* two and gather matching terms. We get *d* plus *k a*, times *x*. Then *e* plus *k b*, times *y*. And on the right side, *f* plus *k c*.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "x\\text{ terms: }\\;(\\cw{d}+k\\cb{a})x",
+              "fresh": true,
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "y\\text{ terms: }\\;(\\cw{e}+k\\cb{b})y",
+              "fresh": true,
+              "at": "times",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{right side: }\\;\\cw{f}+k\\cb{c}",
+              "fresh": true,
+              "at": "right"
+            },
+            {
+              "do": "write",
+              "tex": "(\\cw{d}+k\\cb{a})x+(\\cw{e}+k\\cb{b})y=\\cw{f}+k\\cb{c}",
+              "fresh": true,
+              "at": "f"
+            }
+          ],
+          "pause": 3.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -2.1,
+          9.6,
+          8.5
+        ],
+        "points": {
+          "XN": [
+            9.3,
+            0
+          ],
+          "YN": [
+            0,
+            8.2
+          ],
+          "LK": [
+            5.7,
+            2.3
+          ],
+          "P": [
+            4,
+            3
+          ],
+          "K1": [
+            0.3,
+            6.7
+          ],
+          "K2": [
+            7.7,
+            -0.7
+          ],
+          "A": [
+            7.2,
+            6.2
+          ],
+          "B": [
+            0.8,
+            -0.2
+          ],
+          "Ga": [
+            7.2,
+            6.2
+          ],
+          "Gb": [
+            0.8,
+            -0.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 3,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "XN",
+            "dir": "n",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "YN",
+            "dir": "e",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "g0a",
+            "group": "ghost",
+            "vector": [
+              "P",
+              "Ga"
+            ],
+            "ink": "warm",
+            "dash": true,
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "g0b",
+            "group": "ghost",
+            "vector": [
+              "P",
+              "Gb"
+            ],
+            "ink": "warm",
+            "dash": true,
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "group": "kept",
+            "vector": [
+              "P",
+              "K1"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "group": "kept",
+            "vector": [
+              "P",
+              "K2"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "m1",
+            "group": "mov",
+            "vector": [
+              "P",
+              "A"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "m2",
+            "group": "mov",
+            "vector": [
+              "P",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lk",
+            "label": "x+y=7",
+            "at": "LK",
+            "dir": "e",
+            "ink": "blue",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l0",
+            "label": "x-y=1",
+            "at": "A",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l1",
+            "label": "2x=8",
+            "at": "A",
+            "dir": "e",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "ink",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "lP",
+            "label": "(4,\\,3)",
+            "at": "P",
+            "dir": "e",
+            "far": 2.2,
+            "size": "l",
+            "halo": true,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So watch our first system once more. Add the kept equation, and the orange line swings out to *x* equals four.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Keep one equation. Add a multiple of it to the other."
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Kept: }\\cb{x+y=7}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Add it: }\\cw{2x=8}",
+              "fresh": true,
+              "at": "Add"
+            },
+            {
+              "do": "hide",
+              "target": "l0",
+              "at": "swings"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  4,
+                  7.3
+                ],
+                "B": [
+                  4,
+                  -1.3
+                ]
+              },
+              "at": "swings",
+              "dur": 1.5
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "four"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract it, and the line swings home.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{Subtract it: }\\cw{x-y=1}",
+              "fresh": true,
+              "at": "Subtract"
+            },
+            {
+              "do": "hide",
+              "target": "l1",
+              "at": "Subtract"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  7.2,
+                  6.2
+                ],
+                "B": [
+                  0.8,
+                  -0.2
+                ]
+              },
+              "at": "Subtract",
+              "dur": 1.5
+            },
+            {
+              "do": "show",
+              "target": "l0",
+              "at": "home"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep one equation, and add a multiple of it to the other. You can always subtract it back, so no solution is lost and none is added. The new system is equivalent: exactly the same solutions. That is why elimination works.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "lk"
+              ],
+              "at": "Keep",
+              "until": "add"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2"
+              ],
+              "at": "add",
+              "until": "lost"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "lost"
+            },
+            {
+              "do": "text",
+              "text": "None lost. None added.",
+              "at": "lost"
+            },
+            {
+              "do": "text",
+              "text": "Equivalent: exactly the same solutions.",
+              "at": "equivalent"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    }
+  ]
+}

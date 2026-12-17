@@ -1,0 +1,5069 @@
+{
+  "id": "half-plane-inequality--sh",
+  "title": "Graphing linear inequalities",
+  "skill": "inequality-regions",
+  "teaches": [
+    "inequality-solution-point"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -4.7,
+          -4.7,
+          4.8,
+          5.7
+        ],
+        "points": {
+          "gtl": [
+            -4,
+            5
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "xend": [
+            4,
+            0
+          ],
+          "yend": [
+            0,
+            5
+          ],
+          "P": [
+            -2,
+            3
+          ],
+          "F": {
+            "foot": "P"
+          },
+          "gbot": [
+            2,
+            -4
+          ],
+          "gtop": [
+            2,
+            5
+          ],
+          "t1": [
+            2,
+            1
+          ],
+          "t3": [
+            2,
+            3
+          ],
+          "t4": [
+            2,
+            4
+          ],
+          "T": [
+            2,
+            3
+          ],
+          "B": [
+            2,
+            -4.35
+          ],
+          "h": [
+            2,
+            2.5
+          ],
+          "c2t": [
+            2,
+            3
+          ],
+          "c2b": [
+            2,
+            -4.35
+          ],
+          "c0t": [
+            0,
+            1
+          ],
+          "c0b": [
+            0,
+            -4.35
+          ],
+          "cmt": [
+            -2,
+            -1
+          ],
+          "cmb": [
+            -2,
+            -4.35
+          ],
+          "S0": [
+            -4,
+            -4
+          ],
+          "S1": [
+            -4,
+            -3
+          ],
+          "S2": [
+            -4,
+            -3
+          ],
+          "S3": [
+            -4,
+            -4
+          ],
+          "q": [
+            3,
+            -2
+          ],
+          "L0": [
+            -4,
+            -3
+          ],
+          "R0": [
+            4,
+            5
+          ],
+          "La": [
+            -3.5,
+            -2.5
+          ],
+          "Ra": [
+            3.5,
+            4.5
+          ],
+          "d0": [
+            0,
+            1
+          ],
+          "m1a": [
+            -2.4,
+            -3.1
+          ],
+          "m1b": [
+            -2.4,
+            -4.45
+          ],
+          "m2a": [
+            1.5,
+            -3.1
+          ],
+          "m2b": [
+            1.5,
+            -4.45
+          ],
+          "m3a": [
+            3.1,
+            -1.5
+          ],
+          "m3b": [
+            4.5,
+            -1.5
+          ],
+          "m4a": [
+            3.1,
+            2
+          ],
+          "m4b": [
+            4.5,
+            2
+          ],
+          "m5a": [
+            -3.2,
+            -3.6
+          ],
+          "m5b": [
+            -4.5,
+            -3.6
+          ],
+          "H0": [
+            -4,
+            1
+          ],
+          "H1": [
+            4,
+            1
+          ],
+          "Ha": [
+            -3.5,
+            1
+          ],
+          "Hb": [
+            3.5,
+            1
+          ],
+          "G2": [
+            4,
+            5
+          ],
+          "G3": [
+            -4,
+            5
+          ],
+          "qa": [
+            -2,
+            2
+          ],
+          "qb": [
+            3,
+            -1
+          ],
+          "qc": [
+            3,
+            2
+          ],
+          "U": [
+            2,
+            3
+          ],
+          "W": [
+            2,
+            1
+          ],
+          "o0": [
+            0,
+            1
+          ],
+          "o1": [
+            0,
+            1
+          ],
+          "o2": [
+            0,
+            1
+          ],
+          "cr": [
+            0,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "region",
+            "poly": [
+              "S0",
+              "S1",
+              "S2",
+              "S3"
+            ],
+            "fill": "accent-fill"
+          },
+          {
+            "id": "gold",
+            "poly": [
+              "H0",
+              "H1",
+              "G2",
+              "G3"
+            ],
+            "fill": "gold-fill",
+            "sheer": true
+          },
+          {
+            "id": "both",
+            "poly": [
+              "o0",
+              "o1",
+              "o2"
+            ],
+            "fill": "violet-fill"
+          },
+          {
+            "id": "gr",
+            "grid": [
+              8,
+              9
+            ],
+            "at": "gtl",
+            "ink": "muted",
+            "w": 0.8,
+            "fill": "none",
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -4,
+              4
+            ],
+            "yrange": [
+              -4,
+              5
+            ],
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "xend",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "yend",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "legx",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "legy",
+            "seg": [
+              "F",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "legxl",
+            "label": "x",
+            "at": "legx",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "legyl",
+            "label": "y",
+            "at": "legy",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "gbot",
+              "gtop"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "guidel",
+            "label": "x=2",
+            "at": "gtop",
+            "dir": "ne",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "trace",
+            "seg": [
+              "S1",
+              "S2"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "dline",
+            "seg": [
+              "L0",
+              "R0"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "dash": true
+          },
+          {
+            "id": "arL",
+            "vector": [
+              "La",
+              "L0"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "arR",
+            "vector": [
+              "Ra",
+              "R0"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "gline",
+            "seg": [
+              "H0",
+              "H1"
+            ],
+            "ink": "gold",
+            "w": 7,
+            "dash": true
+          },
+          {
+            "id": "gaL",
+            "vector": [
+              "Ha",
+              "H0"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "gaR",
+            "vector": [
+              "Hb",
+              "H1"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "ghost2",
+            "vector": [
+              "c2t",
+              "c2b"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "ghost2d",
+            "dot": "c2t",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "ghost0",
+            "vector": [
+              "c0t",
+              "c0b"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "ghost0d",
+            "dot": "c0t",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "ghostm",
+            "vector": [
+              "cmt",
+              "cmb"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "ghostmd",
+            "dot": "cmt",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "T",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 11
+          },
+          {
+            "id": "rayd",
+            "dot": "T",
+            "ink": "accent",
+            "r": 16
+          },
+          {
+            "id": "ray2",
+            "vector": [
+              "c2t",
+              "c2b"
+            ],
+            "ink": "accent",
+            "w": 11
+          },
+          {
+            "id": "ray2d",
+            "dot": "c2t",
+            "ink": "accent",
+            "r": 16
+          },
+          {
+            "id": "ray2o",
+            "circle": "c2t",
+            "r": 0.17,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "ray2tag",
+            "label": "(2,\\,3)",
+            "at": "c2t",
+            "dir": "nw",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "half",
+            "dot": "h",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "halfl",
+            "label": "(2,\\,2.5)",
+            "at": "h",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "qd",
+            "dot": "q",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "ql",
+            "label": "(3,\\,-2)",
+            "at": "q",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "d0d",
+            "dot": "d0",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "d0l",
+            "label": "(0,\\,1)",
+            "at": "d0",
+            "dir": "se",
+            "size": "m"
+          },
+          {
+            "id": "d2d",
+            "dot": "t3",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "d2l",
+            "label": "(2,\\,3)",
+            "at": "t3",
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "more1",
+            "vector": [
+              "m1a",
+              "m1b"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "more2",
+            "vector": [
+              "m2a",
+              "m2b"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "more3",
+            "vector": [
+              "m3a",
+              "m3b"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "more4",
+            "vector": [
+              "m4a",
+              "m4b"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "more5",
+            "vector": [
+              "m5a",
+              "m5b"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "ok1",
+            "dot": "t1",
+            "ink": "accent",
+            "r": 15
+          },
+          {
+            "id": "ok1l",
+            "label": "\\text{yes}",
+            "at": "t1",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "ok3",
+            "dot": "t3",
+            "ink": "accent",
+            "r": 15
+          },
+          {
+            "id": "ok3l",
+            "label": "\\text{yes}",
+            "at": "t3",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "no4",
+            "dot": "t4",
+            "ink": "warm",
+            "r": 15
+          },
+          {
+            "id": "no4l",
+            "label": "\\text{no}",
+            "at": "t4",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "qad",
+            "dot": "qa",
+            "ink": "warm",
+            "r": 14
+          },
+          {
+            "id": "qal",
+            "label": "(-2,\\,2)",
+            "at": "qa",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "qbd",
+            "dot": "qb",
+            "ink": "warm",
+            "r": 14
+          },
+          {
+            "id": "qbl",
+            "label": "(3,\\,-1)",
+            "at": "qb",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "qcd",
+            "dot": "qc",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "qcl",
+            "label": "(3,\\,2)",
+            "at": "qc",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "slice",
+            "seg": [
+              "U",
+              "W"
+            ],
+            "ink": "violet",
+            "w": 12
+          },
+          {
+            "id": "sliced",
+            "dot": "U",
+            "ink": "violet",
+            "r": 16
+          },
+          {
+            "id": "sliceo",
+            "circle": "W",
+            "r": 0.17,
+            "fill": "paper",
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "edge1",
+            "vector": [
+              "cr",
+              "R0"
+            ],
+            "ink": "accent",
+            "w": 9
+          },
+          {
+            "id": "edge2",
+            "seg": [
+              "cr",
+              "H1"
+            ],
+            "ink": "gold",
+            "w": 8,
+            "dash": true
+          },
+          {
+            "id": "edge2a",
+            "vector": [
+              "Hb",
+              "H1"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "cross",
+            "circle": "cr",
+            "r": 0.19,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "crossl",
+            "label": "(0,\\,1)",
+            "at": "cr",
+            "dir": "se",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "pd",
+            "dot": "P",
+            "ink": "ink",
+            "r": 17
+          },
+          {
+            "id": "pl",
+            "label": "(@x,\\,@y)",
+            "at": "P",
+            "dir": "ne",
+            "size": "m",
+            "of": "P",
+            "flies": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a point, and here is one rule: *y* is less than or equal to *x* plus one. Where can this point go, and still obey the rule?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "header",
+              "tex": "y\\le x+1",
+              "label": "One rule"
+            },
+            {
+              "do": "problem",
+              "text": "Where can the point go and still obey the rule?",
+              "at": "Here"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pd",
+                "pl"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  3,
+                  1
+                ]
+              },
+              "at": "rule",
+              "dur": 1.6
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  -2,
+                  -2
+                ]
+              },
+              "at": "Where",
+              "dur": 1.6
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  3,
+                  4
+                ]
+              },
+              "at": "obey",
+              "dur": 1.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A point is named by a pair of numbers: *x* across, then *y* up. This one is three, four.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "$(x,\\,y)$: $x$ is across, $y$ is up.",
+              "at": "pair"
+            },
+            {
+              "do": "show",
+              "target": [
+                "legx",
+                "legxl"
+              ],
+              "at": "across"
+            },
+            {
+              "do": "show",
+              "target": [
+                "legy",
+                "legyl"
+              ],
+              "at": "up"
+            },
+            {
+              "do": "highlight",
+              "target": "pl",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The symbol in our rule means less than or equal to. A rule with a symbol like this is an inequality. A solution is a pair, *x* and *y*, that makes the inequality true.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$\\le$ means “less than or equal to.”",
+              "at": "means"
+            },
+            {
+              "do": "text",
+              "text": "A rule with $<$, $\\le$, $>$ or $\\ge$ is an inequality.",
+              "at": "inequality"
+            },
+            {
+              "do": "term",
+              "word": "solution",
+              "meaning": "a pair $(x,\\,y)$ that makes the inequality true",
+              "at": "solution"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Hold *x* at two and try different heights. When *x* is two, the rule says *y* is less than or equal to two plus one. So *y* can be at most three: less than or equal to three.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Hold }x=2.",
+              "at": "Hold"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "legx",
+                "legy",
+                "legxl",
+                "legyl"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "guide",
+                "guidel"
+              ],
+              "at": "Hold"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  2,
+                  -3
+                ]
+              },
+              "at": "Hold",
+              "dur": 1.4
+            },
+            {
+              "do": "write",
+              "tex": "y\\le 2+1",
+              "at": "says"
+            },
+            {
+              "do": "write",
+              "tex": "y\\le 3",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try the point two, three. Is three less than or equal to three? Yes! They are equal, and equal is allowed.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "At $x=2$: $y\\le 3$."
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  2,
+                  3
+                ]
+              },
+              "at": "Try",
+              "dur": 1.3
+            },
+            {
+              "do": "write",
+              "tex": "(2,3):\\;\\;3\\le 3\\;\\;\\text{true}",
+              "at": "Is",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "ok3",
+                "ok3l"
+              ],
+              "at": "Yes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Move up to two, four. Is four less than or equal to three? No. This point is too high.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  2,
+                  4
+                ]
+              },
+              "at": "Move",
+              "dur": 1.3
+            },
+            {
+              "do": "write",
+              "tex": "(2,4):\\;\\;4\\le 3\\;\\;\\text{false}",
+              "at": "Is",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "no4",
+                "no4l"
+              ],
+              "at": "No"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We tested points one at a time. But there are endlessly many points. How could one picture show every allowed point at once?",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ok3",
+                "ok3l",
+                "no4",
+                "no4l"
+              ],
+              "at": "tested",
+              "until": "endlessly"
+            },
+            {
+              "do": "highlight",
+              "target": "guide",
+              "at": "endlessly"
+            },
+            {
+              "do": "text",
+              "text": "One picture for every allowed point?",
+              "at": "picture"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start with every allowed height when *x* is two. Three is allowed, so put a solid dot there. Every height below three works too: two, one, zero, negative one hundred, on down without end.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "At $x=2$: $y\\le 3$."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "pd",
+                "pl",
+                "ok1",
+                "ok1l",
+                "ok3",
+                "ok3l",
+                "no4",
+                "no4l",
+                "guide",
+                "guidel"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "rayd",
+              "at": "dot"
+            },
+            {
+              "do": "text",
+              "text": "Solid dot: $3$ is included.",
+              "at": "solid"
+            },
+            {
+              "do": "draw",
+              "target": "ray",
+              "at": "below",
+              "dur": 3.2
+            },
+            {
+              "do": "text",
+              "text": "A ray: it goes down without end.",
+              "at": "end"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And that includes the heights between the grid lines. Two and a half is less than or equal to three, so this point is on the ray too.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "half",
+                "halfl"
+              ],
+              "at": "between"
+            },
+            {
+              "do": "write",
+              "tex": "(2,\\,2.5):\\;\\;2.5\\le 3\\;\\;\\text{true}",
+              "at": "Two",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now change *x*. When *x* is zero, the top is zero plus one, so the ray stops at one. When *x* is negative two, it stops at negative one.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=2:\\;\\;y\\le 3"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "half",
+                "halfl"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "ghost2",
+                "ghost2d"
+              ],
+              "at": "change"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": [
+                  0,
+                  1
+                ],
+                "B": [
+                  0,
+                  -4.35
+                ]
+              },
+              "at": "zero",
+              "dur": 1.6
+            },
+            {
+              "do": "write",
+              "tex": "x=0:\\;\\;y\\le 1",
+              "at": "stops",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "ghost0",
+                "ghost0d"
+              ],
+              "at": "When",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  -2,
+                  -4.35
+                ]
+              },
+              "at": "negative",
+              "dur": 1.5
+            },
+            {
+              "do": "write",
+              "tex": "x=-2:\\;\\;y\\le -1",
+              "at": "stops",
+              "nth": 2,
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every value of *x* gets its own ray, and every ray tops out at height *x* plus one. Go to the far left first. Before the ray slides through all of them: what shape will the tops trace?",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Every $x$ has its own ray."
+            },
+            {
+              "do": "write",
+              "tex": "\\text{top of the ray: }y=x+1",
+              "at": "tops"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ghostm",
+                "ghostmd"
+              ],
+              "at": "Every"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": [
+                  -4,
+                  -3
+                ],
+                "B": [
+                  -4,
+                  -4.35
+                ]
+              },
+              "at": "far",
+              "dur": 1.8
+            },
+            {
+              "do": "text",
+              "text": "What shape will the tops trace?",
+              "at": "shape"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch what the ray leaves behind.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "region",
+                "trace"
+              ],
+              "dur": 0.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ghost2",
+                "ghost2d",
+                "ghost0",
+                "ghost0d",
+                "ghostm",
+                "ghostmd"
+              ],
+              "dur": 1.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": [
+                  4,
+                  5
+                ],
+                "B": [
+                  4,
+                  -4.35
+                ],
+                "S2": [
+                  4,
+                  5
+                ],
+                "S3": [
+                  4,
+                  -4
+                ]
+              },
+              "at": "ray",
+              "dur": 6.5
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "All those separate tests have become one colored region, with a solid top edge. The region and its edge hold every solution: each point there makes the rule true. Pick one, say three, negative two. Negative two is less than or equal to four. True.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "arL",
+                "arR"
+              ]
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ray",
+                "rayd"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "region",
+              "at": "region",
+              "until": "Pick"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "trace",
+                "arL",
+                "arR"
+              ],
+              "at": "edge",
+              "until": "hold"
+            },
+            {
+              "do": "show",
+              "target": [
+                "qd",
+                "ql"
+              ],
+              "at": "Pick"
+            },
+            {
+              "do": "highlight",
+              "target": "qd",
+              "at": "three",
+              "until": "True",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "(3,-2):\\;\\;-2\\le 3+1",
+              "at": "Negative",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "-2\\le 4\\;\\;\\text{true}",
+              "at": "True",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "clear",
+              "at": "hold"
+            },
+            {
+              "do": "text",
+              "text": "The colored region and its solid edge: every solution.",
+              "at": "hold"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now look at the edge the ray tops traced. It is the line *y* equals *x* plus one. Its edge is a straight line, so this is called a linear inequality. When *x* is zero, its height is one. When *x* is two, its height is three.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{the edge: }y=x+1",
+              "at": "edge"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "qd",
+                "ql"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "trace",
+              "at": "edge",
+              "until": "When"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "arL",
+                "arR"
+              ],
+              "at": "straight",
+              "until": "When"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d0d",
+                "d0l"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "(0,1):\\;\\;1=0+1",
+              "at": "one",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "d2d",
+                "d2l"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "(2,3):\\;\\;3=2+1",
+              "at": "three",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This line is called the boundary. A line cuts the plane into two sides, and each side is called a half plane. Our solutions are one half plane, together with its boundary.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Boundary: the line $y=x+1$.",
+              "at": "boundary"
+            },
+            {
+              "do": "highlight",
+              "target": "trace",
+              "at": "boundary",
+              "until": "plane"
+            },
+            {
+              "do": "term",
+              "word": "half-plane",
+              "meaning": "all of the plane on one side of a line",
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": "region",
+              "at": "solutions"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And it does not stop at the edge of our window. The line keeps going both ways, and the color goes on without end.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "d0d",
+                "d0l",
+                "d2d",
+                "d2l"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "arL",
+                "arR"
+              ],
+              "at": "line",
+              "until": "color"
+            },
+            {
+              "do": "show",
+              "target": [
+                "more1",
+                "more2",
+                "more3",
+                "more4",
+                "more5"
+              ],
+              "at": "color"
+            },
+            {
+              "do": "text",
+              "text": "The picture goes on past the window.",
+              "at": "window"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now change the rule a little: *y* is less than *x* plus one, with no equal part. Are the points on the line still allowed?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y<x+1",
+              "label": "Strictly less than"
+            },
+            {
+              "do": "text",
+              "text": "Are the points on the line still allowed?"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "more1",
+                "more2",
+                "more3",
+                "more4",
+                "more5"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "trace",
+              "at": "points"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the line, *y* equals *x* plus one, so it is not less. At two, three, we get three less than three. False.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{on the line: }y=x+1",
+              "at": "On",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "ray2",
+                "ray2d",
+                "ray2tag"
+              ],
+              "at": "At"
+            },
+            {
+              "do": "write",
+              "tex": "(2,3):\\;\\;3<3\\;\\;\\text{false}",
+              "at": "False",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "ray2o",
+              "at": "False"
+            },
+            {
+              "do": "hide",
+              "target": "ray2d",
+              "at": "False"
+            },
+            {
+              "do": "show",
+              "target": "dline",
+              "at": "False",
+              "dur": 0.8
+            },
+            {
+              "do": "hide",
+              "target": "trace",
+              "at": "False",
+              "dur": 0.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the line drops out. We draw it dashed, and the end of the ray becomes an open dot. But everything below the line is still a solution, as close to the line as you like.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Dashed line, open dot: not included.",
+              "at": "dashed"
+            },
+            {
+              "do": "highlight",
+              "target": "ray2o",
+              "at": "open",
+              "until": "everything"
+            },
+            {
+              "do": "highlight",
+              "target": "region",
+              "at": "everything"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put the equal part back, and the solid line returns. Here is a handy way to remember: the little bar under the symbol tells you to draw a solid line. No bar? Draw it dashed.",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y\\le x+1",
+              "label": "Or equal to"
+            },
+            {
+              "do": "show",
+              "target": [
+                "trace",
+                "ray2d"
+              ],
+              "at": "returns"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dline",
+                "ray2o"
+              ],
+              "at": "returns"
+            },
+            {
+              "do": "text",
+              "text": "Bar under ($\\le$, $\\ge$): solid line.",
+              "at": "bar"
+            },
+            {
+              "do": "highlight",
+              "target": "trace",
+              "at": "solid",
+              "nth": 2,
+              "until": "No"
+            },
+            {
+              "do": "text",
+              "text": "No bar ($<$, $>$): dashed line.",
+              "at": "No"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now add a second rule: *y* is greater than one. Its boundary is the flat line *y* equals one. Greater than has no equal, so that line is dashed. And we shade above it, where the heights are greater than one.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y\\le x+1\\;\\text{ and }\\;y>1",
+              "label": "Two rules"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{new rule: }y>1"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ray2",
+                "ray2d",
+                "ray2tag"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "gline",
+              "at": "boundary",
+              "dur": 1.5
+            },
+            {
+              "do": "show",
+              "target": [
+                "gaL",
+                "gaR"
+              ],
+              "at": "dashed"
+            },
+            {
+              "do": "text",
+              "text": "Boundary $y=1$: dashed.",
+              "at": "dashed"
+            },
+            {
+              "do": "show",
+              "target": "gold",
+              "at": "shade",
+              "dur": 1.4
+            },
+            {
+              "do": "text",
+              "text": "Shade above the line.",
+              "at": "shade"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The word *and* means a point has to pass both tests. Negative two, two passes only the new rule. Three, negative one passes only the old rule. But three, two passes both.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "“And”: a point must pass both tests."
+            },
+            {
+              "do": "show",
+              "target": [
+                "qad",
+                "qal"
+              ],
+              "at": "Negative"
+            },
+            {
+              "do": "write",
+              "tex": "(-2,2):\\;\\;2\\le -1\\;\\;\\text{false}",
+              "at": "only",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "qbd",
+                "qbl"
+              ],
+              "at": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "(3,-1):\\;\\;-1>1\\;\\;\\text{false}",
+              "at": "only",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "qcd",
+                "qcl"
+              ],
+              "at": "But"
+            },
+            {
+              "do": "write",
+              "tex": "(3,2):\\;\\;\\text{both true}",
+              "at": "both",
+              "nth": 2,
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So let the points that pass only one rule fade away, and go back to *x* equals two. The old ray went down without end. Now it has to stop before it reaches one.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "At $x=2$, which heights pass both?"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "region",
+                "gold",
+                "qad",
+                "qal",
+                "qbd",
+                "qbl",
+                "qcd",
+                "qcl"
+              ],
+              "at": "fade",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "ray2",
+                "ray2d"
+              ],
+              "at": "old"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ray2",
+                "ray2d"
+              ],
+              "at": "Now",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": [
+                "slice",
+                "sliced",
+                "sliceo"
+              ],
+              "at": "Now",
+              "dur": 0.6
+            },
+            {
+              "do": "write",
+              "tex": "x=2:\\;\\;1<y\\le 3",
+              "at": "stop",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The top dot is solid, because three is less than or equal to three. The bottom dot is open, because one is not greater than one.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Top: $3$ is included.",
+              "at": "solid"
+            },
+            {
+              "do": "highlight",
+              "target": "sliced",
+              "at": "top",
+              "until": "bottom"
+            },
+            {
+              "do": "text",
+              "text": "Bottom: $1$ is left out.",
+              "at": "open"
+            },
+            {
+              "do": "highlight",
+              "target": "sliceo",
+              "at": "bottom"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now slide this shorter piece. Back at *x* equals zero, there is nothing left of it, because the top has come all the way down to one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=0:\\;\\;1<y\\le 1"
+            },
+            {
+              "do": "move",
+              "points": {
+                "U": [
+                  0,
+                  1
+                ],
+                "W": [
+                  0,
+                  1
+                ]
+              },
+              "at": "Back",
+              "dur": 2.4
+            },
+            {
+              "do": "text",
+              "text": "No height does that.",
+              "at": "nothing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sweep to the right, and it grows. What it paints is the overlap: all the points that make both inequalities true.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{each slice: }\\;1<y\\le x+1"
+            },
+            {
+              "do": "show",
+              "target": "both",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "U": [
+                  4,
+                  5
+                ],
+                "W": [
+                  4,
+                  1
+                ],
+                "o1": [
+                  4,
+                  5
+                ],
+                "o2": [
+                  4,
+                  1
+                ]
+              },
+              "at": "Sweep",
+              "dur": 5.5
+            },
+            {
+              "do": "term",
+              "word": "overlap",
+              "meaning": "the points that make both inequalities true",
+              "at": "overlap"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now look closely at the corner, zero, one. It sits on the solid line, so it passes the first rule. But the second rule asks: is one greater than one? No. So the corner is left out.",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Is the corner $(0,1)$ a solution?"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "slice",
+                "sliced",
+                "sliceo"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "d0d",
+                "crossl"
+              ],
+              "at": "corner"
+            },
+            {
+              "do": "write",
+              "tex": "1\\le 0+1\\;\\;\\text{true}",
+              "at": "passes",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "1>1\\;\\;\\text{false}",
+              "at": "No",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "cross",
+              "at": "left"
+            },
+            {
+              "do": "hide",
+              "target": "d0d",
+              "at": "left"
+            },
+            {
+              "do": "answer",
+              "tex": "(0,1)\\text{ is not a solution}",
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two inequalities that must be true together make a system. Here is its graph: the wedge, with a solid upper edge and a dashed lower edge, and an open corner.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear",
+              "at": "system"
+            },
+            {
+              "do": "term",
+              "word": "system",
+              "meaning": "inequalities that must all be true together",
+              "at": "system"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "trace",
+                "arL",
+                "arR",
+                "gline",
+                "gaL",
+                "gaR"
+              ],
+              "at": "Here",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": [
+                "edge1",
+                "edge2",
+                "edge2a"
+              ],
+              "at": "Here",
+              "dur": 1
+            },
+            {
+              "do": "highlight",
+              "target": "edge1",
+              "at": "upper",
+              "until": "dashed"
+            },
+            {
+              "do": "text",
+              "text": "Upper edge solid. Lower edge dashed.",
+              "at": "upper"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "edge2",
+                "edge2a"
+              ],
+              "at": "lower",
+              "until": "corner"
+            },
+            {
+              "do": "highlight",
+              "target": "cross",
+              "at": "corner"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.7,
+          -4.7,
+          5.7,
+          5.7
+        ],
+        "points": {
+          "gtl": [
+            -4,
+            5
+          ],
+          "xend": [
+            5,
+            0
+          ],
+          "yend": [
+            0,
+            5
+          ],
+          "L0": [
+            -4,
+            -3
+          ],
+          "R0": [
+            5,
+            1.5
+          ],
+          "La": [
+            -3.5,
+            -2.75
+          ],
+          "Ra": [
+            4.5,
+            1.25
+          ],
+          "C1": [
+            5,
+            5
+          ],
+          "C0": [
+            -4,
+            5
+          ],
+          "A": [
+            0,
+            -1
+          ],
+          "Bp": [
+            2,
+            0
+          ],
+          "K": [
+            2,
+            -1
+          ],
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "reg",
+            "poly": [
+              "L0",
+              "R0",
+              "C1",
+              "C0"
+            ],
+            "fill": "accent-fill",
+            "start": true
+          },
+          {
+            "id": "gr",
+            "grid": [
+              9,
+              9
+            ],
+            "at": "gtl",
+            "ink": "muted",
+            "w": 0.8,
+            "fill": "none",
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "size": "m",
+            "xrange": [
+              -4,
+              5
+            ],
+            "yrange": [
+              -4,
+              5
+            ],
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "xend",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "yend",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "line",
+            "seg": [
+              "L0",
+              "R0"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "arL",
+            "vector": [
+              "La",
+              "L0"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "arR",
+            "vector": [
+              "Ra",
+              "R0"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "run",
+            "seg": [
+              "A",
+              "K"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "rise",
+            "seg": [
+              "K",
+              "Bp"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "runl",
+            "label": "\\text{run }2",
+            "at": "run",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "risel",
+            "label": "\\text{rise }1",
+            "at": "rise",
+            "dir": "se",
+            "far": 2,
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "A",
+              "O"
+            ],
+            "ink": "gold",
+            "w": 11
+          },
+          {
+            "id": "Ad",
+            "dot": "A",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "Al",
+            "label": "(0,\\,-1)",
+            "at": "A",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "Bd",
+            "dot": "Bp",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "Bl",
+            "label": "(2,\\,0)",
+            "at": "Bp",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "Od",
+            "dot": "O",
+            "ink": "gold",
+            "r": 15
+          },
+          {
+            "id": "Ol",
+            "label": "(0,\\,0)",
+            "at": "O",
+            "dir": "nw",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now read a picture backward. Here is a shaded half plane, and we want its inequality. Check three things, in order: the line, solid or dashed, and which side.",
+          "pause": 2.18,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which inequality is graphed?"
+            },
+            {
+              "do": "text",
+              "text": "Read it with three checks:"
+            },
+            {
+              "do": "highlight",
+              "target": "reg",
+              "at": "shaded",
+              "until": "Check"
+            },
+            {
+              "do": "text",
+              "text": "1. Line: its equation",
+              "at": "line"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "line",
+                "arL",
+                "arR"
+              ],
+              "at": "line",
+              "until": "side"
+            },
+            {
+              "do": "text",
+              "text": "2. Edge: solid or dashed?",
+              "at": "solid"
+            },
+            {
+              "do": "text",
+              "text": "3. Side: which one is shaded?",
+              "at": "side"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, the line. It passes through zero, negative one, and through two, zero. From one point to the other, we run two to the right and rise one.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "1. Line: its equation",
+              "at": "First"
+            },
+            {
+              "do": "highlight",
+              "target": "line",
+              "at": "line",
+              "until": "passes"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Ad",
+                "Al"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Bd",
+                "Bl"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "(0,-1)\\text{ and }(2,0)",
+              "at": "two",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "run",
+              "at": "run"
+            },
+            {
+              "do": "show",
+              "target": "runl",
+              "at": "run"
+            },
+            {
+              "do": "draw",
+              "target": "rise",
+              "at": "rise"
+            },
+            {
+              "do": "show",
+              "target": "risel",
+              "at": "rise"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{run }2,\\;\\;\\text{rise }1",
+              "at": "rise",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slope is rise over run: one half. And the line crosses the *y* axis at negative one. So the line is *y* equals one half *x*, minus one.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{slope}=\\dfrac{\\text{rise}}{\\text{run}}=\\dfrac{1}{2}",
+              "at": "Slope",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Ad",
+                "Al"
+              ],
+              "at": "crosses",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{line: }y=\\tfrac12x-1",
+              "at": "So",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Second, the edge. This line is solid, so its points count. The symbol must have the bar: less than or equal to, or greater than or equal to.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "line",
+                "arL",
+                "arR"
+              ],
+              "at": "edge",
+              "until": "symbol"
+            },
+            {
+              "do": "clear",
+              "at": "solid"
+            },
+            {
+              "do": "text",
+              "text": "2. Edge: solid, so $\\le$ or $\\ge$.",
+              "at": "solid"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Ad",
+                "Bd"
+              ],
+              "at": "points",
+              "until": "symbol"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "line",
+                "arL",
+                "arR"
+              ],
+              "at": "bar"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Third, the side. Remember the rays: every point on one side of the boundary passed, and every point on the other side failed.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "3. Side",
+              "at": "Third"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "run",
+                "rise",
+                "runl",
+                "risel",
+                "Bd",
+                "Bl"
+              ],
+              "at": "Remember"
+            },
+            {
+              "do": "highlight",
+              "target": "reg",
+              "at": "passed",
+              "until": "failed"
+            },
+            {
+              "do": "text",
+              "text": "Each side: all true or all false.",
+              "at": "failed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That holds for every linear inequality. To go from true to false, a point must cross the boundary, where the two sides are equal. So one test point decides its whole side.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "line",
+                "arL",
+                "arR"
+              ],
+              "at": "cross",
+              "until": "So"
+            },
+            {
+              "do": "text",
+              "text": "To switch, cross the boundary.",
+              "at": "cross"
+            },
+            {
+              "do": "text",
+              "text": "One test point decides the side.",
+              "at": "decides"
+            },
+            {
+              "do": "highlight",
+              "target": "reg",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test a shaded point, such as zero, zero. Its height is zero. Straight below it, the line's height is negative one.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "3. Side: test the shaded point $(0,0)$."
+            },
+            {
+              "do": "show",
+              "target": [
+                "Od",
+                "Ol"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "gap",
+              "at": "below"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac12(0)-1=-1",
+              "at": "negative",
+              "fresh": true,
+              "note": "\\text{line's height}"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero is above negative one. So the shaded points are on or above the line: *y* is greater than or equal to one half *x*, minus one.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "0\\ge -1\\;\\;\\text{true}",
+              "at": "above",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "reg",
+              "at": "shaded",
+              "until": "greater"
+            },
+            {
+              "do": "answer",
+              "tex": "y\\ge\\tfrac12x-1",
+              "at": "greater"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.7,
+          -3.7,
+          5.7,
+          5.7
+        ],
+        "points": {
+          "gtl": [
+            -4,
+            5
+          ],
+          "xend": [
+            5,
+            0
+          ],
+          "yend": [
+            0,
+            5
+          ],
+          "L0": [
+            -4,
+            3
+          ],
+          "R0": [
+            5,
+            -1.5
+          ],
+          "La": [
+            -3.5,
+            2.75
+          ],
+          "Ra": [
+            4.5,
+            -1.25
+          ],
+          "C1": [
+            5,
+            5
+          ],
+          "C0": [
+            -4,
+            5
+          ],
+          "X": [
+            2,
+            0
+          ],
+          "Y": [
+            0,
+            1
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "Z": [
+            0,
+            2
+          ]
+        },
+        "parts": [
+          {
+            "id": "reg",
+            "poly": [
+              "L0",
+              "R0",
+              "C1",
+              "C0"
+            ],
+            "fill": "accent-fill"
+          },
+          {
+            "id": "gr",
+            "grid": [
+              9,
+              8
+            ],
+            "at": "gtl",
+            "ink": "muted",
+            "w": 0.8,
+            "fill": "none",
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "size": "m",
+            "xrange": [
+              -4,
+              5
+            ],
+            "yrange": [
+              -3,
+              5
+            ],
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "xend",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "yend",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "line",
+            "seg": [
+              "L0",
+              "R0"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "dash": true
+          },
+          {
+            "id": "arL",
+            "vector": [
+              "La",
+              "L0"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "arR",
+            "vector": [
+              "Ra",
+              "R0"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "Xd",
+            "dot": "X",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "Xl",
+            "label": "(2,\\,0)",
+            "at": "X",
+            "dir": "ne",
+            "size": "l"
+          },
+          {
+            "id": "Yd",
+            "dot": "Y",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "Yl",
+            "label": "(0,\\,1)",
+            "at": "Y",
+            "dir": "sw",
+            "size": "m"
+          },
+          {
+            "id": "Od",
+            "dot": "O",
+            "ink": "warm",
+            "r": 15
+          },
+          {
+            "id": "Ol",
+            "label": "(0,\\,0)",
+            "at": "O",
+            "dir": "se",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "Xo",
+            "circle": "X",
+            "r": 0.17,
+            "fill": "paper",
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "Yo",
+            "circle": "Y",
+            "r": 0.17,
+            "fill": "paper",
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "Zd",
+            "dot": "Z",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "Zl",
+            "label": "(0,\\,2)",
+            "at": "Z",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "Ond",
+            "dot": "O",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "Onl",
+            "label": "(0,\\,0)",
+            "at": "O",
+            "dir": "se",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now go from a rule to a picture: *x* plus two *y* is greater than two. For the boundary, make the two sides equal, and find two easy points.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x+2y>2",
+              "label": "Graph the solutions"
+            },
+            {
+              "do": "text",
+              "text": "First, the boundary:"
+            },
+            {
+              "do": "write",
+              "tex": "x+2y=2",
+              "at": "boundary",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Set *y* to zero. Then *x* is two. Next, set *x* to zero. Then two *y* equals two, so *y* is one.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "y=0:\\;x=2",
+              "at": "Then",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "Xd",
+                "Xl"
+              ],
+              "at": "Then"
+            },
+            {
+              "do": "write",
+              "tex": "x=0:\\;2y=2",
+              "at": "Next",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "y=1",
+              "at": "so"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Yd",
+                "Yl"
+              ],
+              "at": "so"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw the line through them. The rule says greater than, with no bar underneath, so the line is dashed. Its points are not solutions, so the two dots open up.",
+          "pause": 2.64,
+          "do": [
+            {
+              "do": "draw",
+              "target": "line",
+              "at": "Draw",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "arL",
+                "arR"
+              ],
+              "at": "them"
+            },
+            {
+              "do": "clear",
+              "at": "rule"
+            },
+            {
+              "do": "text",
+              "text": "$>$ has no bar, so the line is dashed.",
+              "at": "rule"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "line",
+                "arL",
+                "arR"
+              ],
+              "at": "dashed",
+              "until": "Its"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Xd",
+                "Yd"
+              ],
+              "at": "Its",
+              "until": "open"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Xo",
+                "Yo"
+              ],
+              "at": "open"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "Xd",
+                "Yd"
+              ],
+              "at": "open"
+            },
+            {
+              "do": "text",
+              "text": "Points on a dashed line are not solutions.",
+              "at": "open"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Which side? Test zero, zero. It is easy to calculate, and it is not on the line. Zero plus two times zero is zero. Is zero greater than two? No.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Test $(0,0)$, off the line."
+            },
+            {
+              "do": "show",
+              "target": [
+                "Od",
+                "Ol"
+              ],
+              "at": "Test"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "line",
+                "arL",
+                "arR"
+              ],
+              "at": "line",
+              "until": "Zero",
+              "untilNth": 3
+            },
+            {
+              "do": "write",
+              "tex": "0+2(0)=0",
+              "at": "Zero",
+              "nth": 3,
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "0>2\\;\\;\\text{false}",
+              "at": "No",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So every point on the side of zero, zero gives false: none of them is a solution. Every point on the other side gives true. Shade that side. Testing zero, zero is a handy habit, whenever the line does not pass through it.",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "Od",
+                "Ol"
+              ],
+              "at": "side",
+              "until": "Shade"
+            },
+            {
+              "do": "text",
+              "text": "Side of $(0,0)$: all false.",
+              "at": "false"
+            },
+            {
+              "do": "show",
+              "target": "reg",
+              "at": "Shade",
+              "dur": 1.5
+            },
+            {
+              "do": "text",
+              "text": "Other side: all true. Shade it.",
+              "at": "Shade"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Od",
+                "Ol"
+              ],
+              "at": "habit",
+              "until": "line"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "line",
+                "arL",
+                "arR"
+              ],
+              "at": "line"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is another question you may meet. Which of these points is a solution: zero, zero; zero, one; or zero, two? Pause and decide.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "reg",
+                "Od",
+                "Ol"
+              ],
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "Ond",
+                "Onl"
+              ],
+              "dur": 0.8
+            },
+            {
+              "do": "clear",
+              "at": "Which"
+            },
+            {
+              "do": "problem",
+              "text": "Which point is a solution of $x+2y>2$?",
+              "choices": [
+                "$(0,0)$",
+                "$(0,1)$",
+                "$(0,2)$"
+              ],
+              "at": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Ond",
+                "Onl"
+              ],
+              "at": "zero",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Yo",
+                "Yl"
+              ],
+              "at": "one",
+              "until": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Zd",
+                "Zl"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero, zero we tested already: zero is not greater than two.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "Ond",
+                "Onl"
+              ],
+              "at": "Zero"
+            },
+            {
+              "do": "write",
+              "tex": "(0,0):\\;\\;0>2\\;\\;\\text{false}",
+              "at": "not",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "Od",
+                "Ol"
+              ],
+              "at": "not"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "Ond",
+                "Onl"
+              ],
+              "at": "not"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero, one: zero plus two times one is two, and two is not greater than two. It sits on the dashed line.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "Yo",
+                "Yl"
+              ],
+              "at": "Zero",
+              "until": "dashed"
+            },
+            {
+              "do": "write",
+              "tex": "(0,1):\\;\\;0+2(1)=2",
+              "at": "plus",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "2>2\\;\\;\\text{false}",
+              "at": "not",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "line",
+                "arL",
+                "arR",
+                "Yo"
+              ],
+              "at": "dashed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero, two: zero plus two times two is four, and four is greater than two. So zero, two is the solution, and it sits in the shaded side.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "Zd",
+                "Zl"
+              ],
+              "at": "Zero",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "(0,2):\\;\\;0+2(2)=4",
+              "at": "plus",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "4>2\\;\\;\\text{true}",
+              "at": "greater",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "(0,\\,2)",
+              "at": "So"
+            },
+            {
+              "do": "show",
+              "target": "reg",
+              "at": "shaded",
+              "dur": 1.5
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Zd",
+                "Zl"
+              ],
+              "at": "sits"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.7,
+          -4.7,
+          4.7,
+          4.7
+        ],
+        "points": {
+          "gtl": [
+            -4,
+            4
+          ],
+          "xend": [
+            4,
+            0
+          ],
+          "yend": [
+            0,
+            4
+          ],
+          "L0": [
+            -4,
+            4
+          ],
+          "R0": [
+            4,
+            -4
+          ],
+          "La": [
+            -3.5,
+            3.5
+          ],
+          "Ra": [
+            3.5,
+            -3.5
+          ],
+          "C0": [
+            -4,
+            -4
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "N": [
+            0,
+            -1
+          ]
+        },
+        "parts": [
+          {
+            "id": "reg",
+            "poly": [
+              "L0",
+              "R0",
+              "C0"
+            ],
+            "fill": "accent-fill"
+          },
+          {
+            "id": "gr",
+            "grid": [
+              8,
+              8
+            ],
+            "at": "gtl",
+            "ink": "muted",
+            "w": 0.8,
+            "fill": "none",
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "size": "m",
+            "xrange": [
+              -4,
+              4
+            ],
+            "yrange": [
+              -4,
+              4
+            ],
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "xend",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "yend",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "line",
+            "seg": [
+              "L0",
+              "R0"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "dash": true
+          },
+          {
+            "id": "arL",
+            "vector": [
+              "La",
+              "L0"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "arR",
+            "vector": [
+              "Ra",
+              "R0"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "Od",
+            "circle": "O",
+            "r": 0.17,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "Ol",
+            "label": "(0,\\,0)",
+            "at": "O",
+            "dir": "ne",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "Nd",
+            "dot": "N",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "Nl",
+            "label": "(0,\\,-1)",
+            "at": "N",
+            "dir": "w",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a tricky one: negative *y* is greater than *x*. It says greater than. Does that mean shade above the line? Don't guess.",
+          "pause": 2.85,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "-y>x",
+              "label": "Which side?"
+            },
+            {
+              "do": "text",
+              "text": "The rule says “greater than.”"
+            },
+            {
+              "do": "problem",
+              "text": "Do we shade above the line?",
+              "at": "Does"
+            },
+            {
+              "do": "text",
+              "text": "Don't guess. Find the boundary, then test.",
+              "at": "guess"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For the boundary, set the sides equal: negative *y* equals *x*. That is the same line as *y* equals negative *x*. There is no equal part, no bar, so the line is dashed.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "First, the boundary:"
+            },
+            {
+              "do": "write",
+              "tex": "-y=x",
+              "at": "negative",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "y=-x",
+              "at": "same"
+            },
+            {
+              "do": "draw",
+              "target": "line",
+              "at": "line",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "arL",
+                "arR"
+              ],
+              "at": "dashed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This time zero, zero is right on the line, so it cannot pick a side. Test zero, negative one instead.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$(0,0)$ is on the line. It cannot pick a side."
+            },
+            {
+              "do": "show",
+              "target": [
+                "Od",
+                "Ol"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Nd",
+                "Nl"
+              ],
+              "at": "Test"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put in zero, negative one. Negative *y* is the opposite of negative one, which is one. Is one greater than zero? Yes. So shade the side that holds our test point. It is below the line!",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "Od",
+                "Ol"
+              ],
+              "at": "Put"
+            },
+            {
+              "do": "write",
+              "tex": "(0,-1):\\;\\;-(-1)>0",
+              "at": "opposite",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "1>0\\;\\;\\text{true}",
+              "at": "Yes",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "reg",
+              "at": "shade",
+              "dur": 1.5
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why below? To get *y* alone, we divide both sides by negative one. See what a negative does to order. Two is greater than one, but negative two is less than negative one.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Why below? Divide by $-1$."
+            },
+            {
+              "do": "highlight",
+              "target": "reg",
+              "at": "below",
+              "until": "divide"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Nd",
+                "Nl"
+              ],
+              "at": "divide",
+              "until": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "line",
+                "arL",
+                "arR"
+              ],
+              "at": "negative",
+              "until": "Two"
+            },
+            {
+              "do": "write",
+              "tex": "2>1",
+              "at": "Two",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "-2<-1",
+              "at": "but",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Changing both signs reverses the order.",
+              "at": "less"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So when you multiply or divide an inequality by a negative number, reverse the symbol. Divide both sides of negative *y* greater than *x* by negative one, and reverse the symbol: *y* is less than negative *x*.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Multiply or divide by a negative: reverse the symbol."
+            },
+            {
+              "do": "highlight",
+              "target": "reg",
+              "at": "reverse",
+              "until": "Divide",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "-y>x",
+              "at": "Divide",
+              "fresh": true,
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{-y}{-1}<\\dfrac{x}{-1}",
+              "at": "reverse",
+              "nth": 2,
+              "note": "\\div(-1)"
+            },
+            {
+              "do": "write",
+              "tex": "y<-x",
+              "at": "less"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That matches the picture. Remember: first get *y* alone. Then *y* greater than means above the line, and *y* less than means below it.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "y<-x",
+              "note": "\\text{below the line}"
+            },
+            {
+              "do": "highlight",
+              "target": "reg",
+              "at": "picture",
+              "until": "Remember"
+            },
+            {
+              "do": "watch",
+              "text": "Get $y$ alone first. Then $y>$ is above, and $y<$ is below.",
+              "at": "first"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "line",
+                "arL",
+                "arR"
+              ],
+              "at": "above",
+              "until": "below"
+            },
+            {
+              "do": "highlight",
+              "target": "reg",
+              "at": "below"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.7,
+          -5.7,
+          5.7,
+          4.7
+        ],
+        "points": {
+          "gtl": [
+            -4,
+            4
+          ],
+          "xend": [
+            5,
+            0
+          ],
+          "yend": [
+            0,
+            4
+          ],
+          "V0": [
+            1,
+            -5
+          ],
+          "V1": [
+            1,
+            4
+          ],
+          "Va": [
+            1,
+            -4.5
+          ],
+          "Vb": [
+            1,
+            3.5
+          ],
+          "H0": [
+            -4,
+            -2
+          ],
+          "H1": [
+            5,
+            -2
+          ],
+          "Ha": [
+            -3.5,
+            -2
+          ],
+          "Hb": [
+            4.5,
+            -2
+          ],
+          "BL": [
+            -4,
+            -5
+          ],
+          "TL": [
+            -4,
+            4
+          ],
+          "TR": [
+            5,
+            4
+          ],
+          "Cn": [
+            1,
+            -2
+          ],
+          "I": [
+            1,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "left",
+            "poly": [
+              "BL",
+              "V0",
+              "V1",
+              "TL"
+            ],
+            "fill": "accent-fill"
+          },
+          {
+            "id": "up",
+            "poly": [
+              "H0",
+              "H1",
+              "TR",
+              "TL"
+            ],
+            "fill": "gold-fill",
+            "sheer": true
+          },
+          {
+            "id": "both",
+            "poly": [
+              "H0",
+              "Cn",
+              "V1",
+              "TL"
+            ],
+            "fill": "violet-fill"
+          },
+          {
+            "id": "gr",
+            "grid": [
+              9,
+              9
+            ],
+            "at": "gtl",
+            "ink": "muted",
+            "w": 0.8,
+            "fill": "none",
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -4,
+              5
+            ],
+            "yrange": [
+              -5,
+              4
+            ],
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "xend",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "yend",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "vline",
+            "seg": [
+              "V0",
+              "V1"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "va",
+            "vector": [
+              "Va",
+              "V0"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "vb",
+            "vector": [
+              "Vb",
+              "V1"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "vl",
+            "label": "x=1",
+            "at": "V0",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "hline",
+            "seg": [
+              "H0",
+              "H1"
+            ],
+            "ink": "gold",
+            "w": 7,
+            "dash": true
+          },
+          {
+            "id": "ha",
+            "vector": [
+              "Ha",
+              "H0"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "hb",
+            "vector": [
+              "Hb",
+              "H1"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "hl",
+            "label": "y=-2",
+            "at": "H1",
+            "dir": "s",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "e1",
+            "vector": [
+              "Cn",
+              "V1"
+            ],
+            "ink": "accent",
+            "w": 9
+          },
+          {
+            "id": "e2",
+            "seg": [
+              "Cn",
+              "H0"
+            ],
+            "ink": "gold",
+            "w": 8,
+            "dash": true
+          },
+          {
+            "id": "e2a",
+            "vector": [
+              "Ha",
+              "H0"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "Id",
+            "dot": "I",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "Il",
+            "label": "(1,\\,0)",
+            "at": "I",
+            "dir": "ne",
+            "size": "l"
+          },
+          {
+            "id": "Cd",
+            "dot": "Cn",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "Co",
+            "circle": "Cn",
+            "r": 0.19,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "Cl",
+            "label": "(1,\\,-2)",
+            "at": "Cn",
+            "dir": "ne",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Boundaries can also stand straight up. *x* is less than or equal to one means every point whose *x* is one, or smaller. So: a solid vertical line, and shade to its left.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x\\le 1\\;\\text{ and }\\;y>-2",
+              "label": "Graph the system"
+            },
+            {
+              "do": "write",
+              "tex": "x\\le 1"
+            },
+            {
+              "do": "show",
+              "target": "vl",
+              "at": "means"
+            },
+            {
+              "do": "draw",
+              "target": "vline",
+              "at": "So",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "va",
+                "vb"
+              ],
+              "at": "vertical"
+            },
+            {
+              "do": "text",
+              "text": "solid line at $x=1$, shade left",
+              "at": "solid"
+            },
+            {
+              "do": "show",
+              "target": "left",
+              "at": "shade",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*y* is greater than negative two means a dashed horizontal line at negative two, with everything above it shaded.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "y>-2",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "hline",
+              "at": "dashed",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "ha",
+                "hb",
+                "hl"
+              ],
+              "at": "horizontal"
+            },
+            {
+              "do": "text",
+              "text": "dashed line at $y=-2$, shade above",
+              "at": "horizontal"
+            },
+            {
+              "do": "show",
+              "target": "up",
+              "at": "above",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And means keep the overlap: to the left of the solid line, and above the dashed one.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": "both",
+              "at": "keep",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": [
+                "left",
+                "up"
+              ],
+              "at": "keep",
+              "dur": 1.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test the point one, zero. One is less than or equal to one, and zero is greater than negative two. Both true, so it is a solution.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "One",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "(1,0):\\;\\;1\\le 1\\;\\;\\text{true}",
+              "at": "One",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "Id",
+                "Il"
+              ],
+              "at": "Test"
+            },
+            {
+              "do": "write",
+              "tex": "\\phantom{(1,0):}\\;\\;0>-2\\;\\;\\text{true}",
+              "at": "zero",
+              "nth": 2,
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now test one, negative two. The first rule is true again. But negative two is not greater than negative two. So this point is out.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "Cd",
+                "Cl"
+              ],
+              "at": "test"
+            },
+            {
+              "do": "write",
+              "tex": "(1,-2):\\;\\;1\\le 1\\;\\;\\text{true}",
+              "at": "first",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\phantom{(1,-2):}\\;\\;-2>-2\\;\\;\\text{false}",
+              "at": "But",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "Co",
+              "at": "out"
+            },
+            {
+              "do": "hide",
+              "target": "Cd",
+              "at": "out"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So in a system, a solid edge counts only where the other rule is true as well. Here is the finished graph.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "A solid edge counts only where the other rule is true too."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "vline",
+                "va",
+                "vb",
+                "vl",
+                "hline",
+                "ha",
+                "hb",
+                "hl"
+              ],
+              "at": "Here",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": [
+                "e1",
+                "e2",
+                "e2a"
+              ],
+              "at": "Here",
+              "dur": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.7,
+          -3.7,
+          5.7,
+          5.7
+        ],
+        "points": {
+          "gtl": [
+            -4,
+            5
+          ],
+          "xend": [
+            5,
+            0
+          ],
+          "yend": [
+            0,
+            5
+          ],
+          "H0": [
+            -4,
+            1
+          ],
+          "H1": [
+            5,
+            1
+          ],
+          "Ha": [
+            -3.5,
+            1
+          ],
+          "Hb": [
+            4.5,
+            1
+          ],
+          "TL": [
+            -4,
+            5
+          ],
+          "TR": [
+            5,
+            5
+          ],
+          "BL": [
+            -4,
+            -3
+          ],
+          "BR": [
+            5,
+            -3
+          ],
+          "up": [
+            2.5,
+            3
+          ],
+          "dn": [
+            2.5,
+            -1.5
+          ],
+          "on": [
+            2,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "above",
+            "poly": [
+              "H0",
+              "H1",
+              "TR",
+              "TL"
+            ],
+            "fill": "gold-fill"
+          },
+          {
+            "id": "below",
+            "poly": [
+              "BL",
+              "BR",
+              "H1",
+              "H0"
+            ],
+            "fill": "accent-fill"
+          },
+          {
+            "id": "gr",
+            "grid": [
+              9,
+              8
+            ],
+            "at": "gtl",
+            "ink": "muted",
+            "w": 0.8,
+            "fill": "none",
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -4,
+              5
+            ],
+            "yrange": [
+              -3,
+              5
+            ],
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "xend",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "yend",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "sl",
+            "seg": [
+              "H0",
+              "H1"
+            ],
+            "ink": "accent",
+            "w": 11
+          },
+          {
+            "id": "dl",
+            "seg": [
+              "H0",
+              "H1"
+            ],
+            "ink": "gold",
+            "w": 7,
+            "dash": true
+          },
+          {
+            "id": "da",
+            "vector": [
+              "Ha",
+              "H0"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "db",
+            "vector": [
+              "Hb",
+              "H1"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "sa",
+            "vector": [
+              "Ha",
+              "H0"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "sb",
+            "vector": [
+              "Hb",
+              "H1"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "ul",
+            "label": "y>1",
+            "at": "up",
+            "dir": "c",
+            "size": "xl",
+            "ink": "gold"
+          },
+          {
+            "id": "ll",
+            "label": "y\\le 1",
+            "at": "dn",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "od",
+            "dot": "on",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "oo",
+            "circle": "on",
+            "r": 0.19,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "ol",
+            "label": "(2,\\,1)",
+            "at": "on",
+            "dir": "n",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Do two rules always share some points? Try this system: *y* is greater than one, and *y* is less than or equal to one.",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y>1\\;\\text{ and }\\;y\\le 1",
+              "label": "Graph the system"
+            },
+            {
+              "do": "text",
+              "text": "Do two rules always share points?"
+            },
+            {
+              "do": "problem",
+              "text": "Which points make both true?",
+              "at": "Try"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dl",
+                "da",
+                "db"
+              ],
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first rule colors everything above a dashed line. The second colors everything below that same line, and the line itself, so now the line is solid for this rule.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": [
+                "above",
+                "ul"
+              ],
+              "at": "above",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "below",
+                "sl",
+                "sa",
+                "sb",
+                "ll"
+              ],
+              "at": "below",
+              "dur": 1.2
+            },
+            {
+              "do": "text",
+              "text": "$y>1$: above the line",
+              "at": "first"
+            },
+            {
+              "do": "text",
+              "text": "$y\\le 1$: below the line, and on it",
+              "at": "second"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two colors never overlap. But what about the line itself, where they meet?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The colors never overlap. On the line:"
+            },
+            {
+              "do": "highlight",
+              "target": "ul",
+              "at": "two",
+              "until": "overlap"
+            },
+            {
+              "do": "highlight",
+              "target": "ll",
+              "at": "overlap",
+              "until": "what"
+            },
+            {
+              "do": "highlight",
+              "target": "sl",
+              "at": "line"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take two, one. One is less than or equal to one. But one is not greater than one. So two, one is out.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "od",
+                "ol"
+              ],
+              "at": "Take"
+            },
+            {
+              "do": "write",
+              "tex": "1\\le 1\\;\\;\\text{true}",
+              "at": "less",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "ll",
+              "at": "less",
+              "until": "But"
+            },
+            {
+              "do": "write",
+              "tex": "1>1\\;\\;\\text{false}",
+              "at": "greater",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "ul",
+              "at": "greater"
+            },
+            {
+              "do": "show",
+              "target": "oo",
+              "at": "out"
+            },
+            {
+              "do": "hide",
+              "target": "od",
+              "at": "out"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No height can be greater than one and also less than or equal to one. No point passes both rules, so the graph of this system is empty. It has no solutions.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "No height is both $>1$ and $\\le 1$."
+            },
+            {
+              "do": "highlight",
+              "target": "ul",
+              "at": "greater",
+              "until": "less"
+            },
+            {
+              "do": "highlight",
+              "target": "ll",
+              "at": "less",
+              "until": "So"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "above",
+                "below",
+                "ul",
+                "ll",
+                "sl",
+                "sa",
+                "sb",
+                "dl",
+                "da",
+                "db",
+                "oo",
+                "ol"
+              ],
+              "at": "empty",
+              "dur": 1.4
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{no solutions}",
+              "at": "no",
+              "nth": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.7,
+          -4.7,
+          4.8,
+          5.7
+        ],
+        "points": {
+          "gtl": [
+            -4,
+            5
+          ],
+          "xend": [
+            4,
+            0
+          ],
+          "yend": [
+            0,
+            5
+          ],
+          "T": [
+            -4,
+            -3
+          ],
+          "B": [
+            -4,
+            -4.35
+          ],
+          "S0": [
+            -4,
+            -4
+          ],
+          "S1": [
+            -4,
+            -3
+          ],
+          "S2": [
+            -4,
+            -3
+          ],
+          "S3": [
+            -4,
+            -4
+          ],
+          "La": [
+            -3.5,
+            -2.5
+          ],
+          "L0": [
+            -4,
+            -3
+          ],
+          "Ra": [
+            3.5,
+            4.5
+          ],
+          "R0": [
+            4,
+            5
+          ],
+          "H0": [
+            -4,
+            1
+          ],
+          "H1": [
+            4,
+            1
+          ],
+          "Ha": [
+            -3.5,
+            1
+          ],
+          "Hb": [
+            3.5,
+            1
+          ],
+          "U": [
+            0,
+            1
+          ],
+          "W": [
+            0,
+            1
+          ],
+          "o0": [
+            0,
+            1
+          ],
+          "o1": [
+            0,
+            1
+          ],
+          "o2": [
+            0,
+            1
+          ],
+          "n1": [
+            1.6,
+            4.5
+          ],
+          "n2": [
+            3,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "region",
+            "poly": [
+              "S0",
+              "S1",
+              "S2",
+              "S3"
+            ],
+            "fill": "accent-fill"
+          },
+          {
+            "id": "both",
+            "poly": [
+              "o0",
+              "o1",
+              "o2"
+            ],
+            "fill": "violet-fill"
+          },
+          {
+            "id": "gr",
+            "grid": [
+              8,
+              9
+            ],
+            "at": "gtl",
+            "ink": "muted",
+            "w": 0.8,
+            "fill": "none",
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "size": "m",
+            "xrange": [
+              -4,
+              4
+            ],
+            "yrange": [
+              -4,
+              5
+            ],
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "xend",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "yend",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "name1",
+            "label": "y=x+1",
+            "at": "n1",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "name2",
+            "label": "y=1",
+            "at": "n2",
+            "dir": "n",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "trace",
+            "seg": [
+              "S1",
+              "S2"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "arL",
+            "vector": [
+              "La",
+              "L0"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "arR",
+            "vector": [
+              "Ra",
+              "R0"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "gline",
+            "seg": [
+              "H0",
+              "H1"
+            ],
+            "ink": "gold",
+            "w": 7,
+            "dash": true
+          },
+          {
+            "id": "gaL",
+            "vector": [
+              "Ha",
+              "H0"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "gaR",
+            "vector": [
+              "Hb",
+              "H1"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "T",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 11
+          },
+          {
+            "id": "rayd",
+            "dot": "T",
+            "ink": "accent",
+            "r": 16
+          },
+          {
+            "id": "slice",
+            "seg": [
+              "U",
+              "W"
+            ],
+            "ink": "violet",
+            "w": 12
+          },
+          {
+            "id": "sliced",
+            "dot": "U",
+            "ink": "violet",
+            "r": 16
+          },
+          {
+            "id": "sliceo",
+            "circle": "W",
+            "r": 0.17,
+            "fill": "paper",
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "edge1",
+            "vector": [
+              "o0",
+              "R0"
+            ],
+            "ink": "accent",
+            "w": 9
+          },
+          {
+            "id": "edge2",
+            "seg": [
+              "o0",
+              "H1"
+            ],
+            "ink": "gold",
+            "w": 8,
+            "dash": true
+          },
+          {
+            "id": "edge2a",
+            "vector": [
+              "Hb",
+              "H1"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "cross",
+            "circle": "o0",
+            "r": 0.19,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 7
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So, to graph a linear inequality: draw its boundary line. A bar under the symbol means solid. No bar means dashed. Then test one point off the line: its whole side gives the same answer. With two rules, keep the overlap.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "both",
+                "edge1",
+                "edge2",
+                "edge2a",
+                "cross",
+                "name1",
+                "name2"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "o1": [
+                  4,
+                  5
+                ],
+                "o2": [
+                  4,
+                  1
+                ]
+              },
+              "dur": 0.05
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Graphing linear inequalities"
+            },
+            {
+              "do": "text",
+              "text": "1. Line: where the sides are equal."
+            },
+            {
+              "do": "text",
+              "text": "2. Edge: bar, solid. No bar, dashed.",
+              "at": "bar"
+            },
+            {
+              "do": "text",
+              "text": "3. Side: one test point decides it.",
+              "at": "test"
+            },
+            {
+              "do": "text",
+              "text": "4. “And”: keep the overlap.",
+              "at": "With"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the answer is the shaded region, together with any solid edge: every one of those points makes all the inequalities true.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "text",
+              "text": "Answer: the shading, plus any solid edge.",
+              "at": "answer"
+            },
+            {
+              "do": "highlight",
+              "target": "both",
+              "at": "shaded"
+            },
+            {
+              "do": "highlight",
+              "target": "edge1",
+              "at": "solid"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

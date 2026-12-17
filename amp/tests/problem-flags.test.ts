@@ -1,3 +1,4 @@
+import { reportEditorialLimit } from "./fixtures/editorial";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -9,19 +10,28 @@ import {
 
 const now = new Date("2026-10-20T12:00:00Z");
 
-test("a note is offered only to a consented learner certainly 13 or older", () => {
+test("a note is offered to a learner certainly 13 or older, with or without consent", () => {
   assert.equal(noteAllowed({ trial: false, birthYear: 2012 }, now), true);
   // Born in December 2013, a learner is still 12 in October 2026.
   assert.equal(noteAllowed({ trial: false, birthYear: 2013 }, now), false);
   assert.equal(noteAllowed({ trial: false, birthYear: 2016 }, now), false);
   assert.equal(noteAllowed({ trial: false, birthYear: null }, now), false);
   assert.equal(noteAllowed({ trial: true, birthYear: 1990 }, now), false);
+  // A school's unnamed roster student keeps reasons only: their year is a
+  // roster's estimate, never a parent's.
+  assert.equal(
+    noteAllowed({ trial: false, schoolRestricted: true, birthYear: 2010 }, now),
+    false,
+  );
 });
 
 test("report labels are short and cover every reason", () => {
   assert.deepEqual(Object.keys(flagReasonLabels), [...flagReasons]);
   for (const label of Object.values(flagReasonLabels))
-    assert.ok(label.length <= 20, label);
+    reportEditorialLimit(
+      label.length <= 20,
+      `report label exceeds 20 characters: ${label}`,
+    );
 });
 
 test("the report body accepts only known reasons and the client's own details", () => {

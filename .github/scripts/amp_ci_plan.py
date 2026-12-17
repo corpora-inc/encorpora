@@ -1,6 +1,7 @@
 """Select fast PR checks and broad affected validation on main from changed paths."""
 
 import argparse
+from functools import lru_cache
 import json
 from pathlib import Path
 import re
@@ -18,6 +19,10 @@ POLICY = {
 # These directories contain application screens/providers, not the shared
 # mathematical figures imported by publication rendering on the server.
 APP_UI = ('amp/src/web/app/', 'amp/src/web/features/')
+# Browser guards too long to run in one job (every person at both widths):
+# the deep-checks matrix splits them by person group and width, so a change to
+# one selects that matrix, never a single lane that runs it whole.
+SHARDED_BROWSER = ('amp/scripts/verify-no-flash-ui.ts', 'amp/scripts/no-flash-judge.ts')
 NATIVE = ('amp/mobile/', 'amp/src/web/native-', 'amp/src/web/Native',
           'amp/scripts/verify-native-session.')
 # Independent exact math oracles. They are Python, so no runtime, build or
@@ -25,19 +30,144 @@ NATIVE = ('amp/mobile/', 'amp/src/web/native-', 'amp/src/web/Native',
 # that name them, found by reference rather than by a hand-kept list.
 ORACLE = re.compile(r'amp/scripts/(independent-math-review|[a-z0-9_]+_oracle)\.py')
 SMOKE_CORE = ('tests/contracts.test.ts', 'tests/brand.test.ts', 'tests/test-suite.test.ts')
+COMPLETENESS_TEST = 'tests/problem-type-complete.test.ts'
+# Reads the whole migrations directory: two PRs that each take the next number
+# pass alone, and only the second's queue entry holds both files (#2586).
+MIGRATION_NAMES_TEST = 'tests/migration-names.test.ts'
+# Repo-wide source guards: fast tests that scan every file of a kind (grant
+# readers across src, scripts and migrations; widths, hover and danger colour
+# across the web stylesheets; email previews, auth stubs, the funnel event
+# CHECK, the family index). A changed file anywhere they scan can break
+# them, so quick plans run them; a changed-tests-only plan once let #2720 and
+# #2741 merge and fail them on main. Each maps to the paths it reads (a
+# guard reading one folder may be selected by its subfolders too).
+SOURCE_GUARDS = {
+    'tests/adult-grant-readers.test.ts': re.compile(
+        r'amp/(?:src|scripts|migrations)/.+\.(?:[cm]?[jt]sx?|sql)'
+        r'|amp/tests/fixtures/grant-reader[\w-]*\.json|amp/tests/helpers/grant-reader-audit\.ts'),
+    'tests/page-layout.test.ts': re.compile(r'amp/src/web/.+\.(?:css|tsx?)'),
+    'tests/button-hover.test.ts': re.compile(r'amp/src/web/.+\.css'),
+    'tests/danger-surface-token.test.ts': re.compile(r'amp/src/web/.+\.css'),
+    'tests/email.test.ts': re.compile(r'amp/(?:src|scripts)/.+\.(?:tsx?|mts|mjs)'),
+    'tests/auth-stubs.test.ts': re.compile(r'amp/scripts/[^/]+\.ts|amp/src/web/auth\.ts'),
+    'tests/funnel-events.test.ts': re.compile(r'amp/migrations/.+\.sql|amp/src/analytics/.+'),
+    'tests/family-index.test.ts': re.compile(r'amp/src/families/.+'),
+}
 PROTECTED_DATABASE = {
     'amp/src/access-grants/': ('access-grants',),
+    'amp/src/ai/': ('ai-usage', 'ai-explain', 'ai-family-insights'),
     'amp/src/billing/': ('stripe', 'purchase-consent'),
     'amp/src/parent-consent/': ('parent-consent', 'purchase-consent'),
     'amp/src/privacy/': ('retention', 'advertising-permission'),
-    'amp/src/family/': ('family',),
-    'amp/src/account/': ('accounts', 'account-security'),
+    'amp/src/family/': ('family', 'practice-profiles'),
+    'amp/src/account/': ('accounts', 'account-security', 'practice-profiles'),
     'amp/src/funding/': ('funding-invoice', 'funding-purchase'),
     'amp/src/funding-purchase/': ('funding-purchase',),
     'amp/src/commerce/': ('commerce',),
     'amp/src/schools/': ('schools', 'schools-evidence'),
     'amp/src/server/account-access.ts': ('schools',),
 }
+
+
+FILM_MANIFEST = 'amp/src/content/films/manifest.json'
+FILM_MANIFEST_TEST = 'tests/lesson-films.test.ts'
+# The frontend architecture ratchet (amp/AGENTS.md, "Frontend architecture"):
+# every change to the web app, or to its baseline, runs it, quick checks too.
+RATCHET_BASELINE = 'amp/tests/architecture-ratchet.baseline.json'
+RATCHET_TEST = 'tests/architecture-ratchet.test.ts'
+WEB = 'amp/src/web/'
+
+
+# Import attributes after a specifier: `with { type: "json" }`.
+_ATTRIBUTES = r"""(?:[^\S\n]+(?:with|assert)[^\S\n]*\{[^\n{}]*\})?"""
+# Relative module specifiers, read strictly: one line, no whitespace or
+# quotes, starting `./` or `../`, with an optional `?query` (Vite's `?url`).
+# Only these name files here; packages come from node_modules.
+_SPEC = r"""(["'])(\.\.?/[^\s"'`?]+)(?:\?[^\s"'`]*)?\1"""
+# Static imports and re-exports: `import … from "x"` and `export … from "x"`,
+# their `from` on the line that starts the statement or closes its braces.
+# Side-effect imports: `import "x"`. Dynamic imports: `import("x")` with a
+# plain string literal. The word `from` in a comment, a string or a template
+# literal is not one of these, nor is the text that follows it.
+STATIC_IMPORT = re.compile(
+    r"""^[^\S\n]*(?:(?:import|export)\b[^\n"'`;]*?[^\S\n]|[\w$,*{}\s]*\}[^\S\n]*)from[^\S\n]*""" + _SPEC + _ATTRIBUTES + r"""[^\S\n]*;?[^\S\n]*$""",
+    re.MULTILINE)
+SIDE_EFFECT_IMPORT = re.compile(r"""^[^\S\n]*import[^\S\n]*""" + _SPEC + _ATTRIBUTES + r"""[^\S\n]*;?[^\S\n]*$""", re.MULTILINE)
+DYNAMIC_IMPORT = re.compile(r"""(?<![\w$."'`])import\(\s*""" + _SPEC + r"""\s*\)""")
+RESOLVE = ('', '.ts', '.tsx', '.js', '.mjs', '.json', '/index.ts', '/index.tsx')
+CODE = ('.ts', '.tsx', '.js', '.mjs', '.jsx')
+
+
+def import_specifiers(text):
+    """The relative module specifiers a module imports, in order of appearance."""
+    found = []
+    for pattern in (STATIC_IMPORT, SIDE_EFFECT_IMPORT, DYNAMIC_IMPORT):
+        found.extend((match.start(), match.group(2)) for match in pattern.finditer(text))
+    return [specifier for _, specifier in sorted(found)]
+
+
+def _not_test(path):
+    return '__tests__' not in path.parts and not re.search(r'\.(test|spec)\.[cm]?[jt]sx?$', path.name)
+
+
+def _is_file(path):
+    """Whether path is a file. A path the filesystem cannot stat (too long, say)
+    is not one: logged, never a reason for the plan to fail."""
+    try:
+        return path.is_file()
+    except OSError as error:
+        print(f'amp_ci_plan: not a file, {path}: {error}', file=sys.stderr)
+        return False
+
+
+def _resolve(current, specifier):
+    """The file a relative specifier names, as the bundler resolves it, or None."""
+    try:
+        base = (current.parent / specifier).resolve()
+    except OSError as error:
+        print(f'amp_ci_plan: cannot resolve {specifier!r} from {current}: {error}', file=sys.stderr)
+        return None
+    for suffix in RESOLVE:
+        candidate = Path(str(base) + suffix)
+        if _is_file(candidate):
+            return candidate
+        if suffix == '' and specifier.endswith('.js') and _is_file(base.with_suffix('.ts')):
+            return base.with_suffix('.ts')
+    return None
+
+
+@lru_cache(maxsize=4)
+def browser_inputs(root=ROOT):
+    """Every file the web app's code imports, followed from amp/src/web through
+    relative imports (static and dynamic, tests excluded), wherever it lives:
+    a change to any of them changes what the build bundles for browsers."""
+    root = Path(root)
+    web = root / 'amp/src/web'
+    if not web.is_dir():
+        return frozenset()
+    pending = [p for p in sorted(web.rglob('*')) if p.suffix in CODE and _not_test(p)]
+    seen = set(pending)
+    while pending:
+        current = pending.pop()
+        try:
+            text = current.read_text()
+        except (OSError, UnicodeDecodeError) as error:
+            print(f'amp_ci_plan: cannot read {current}: {error}', file=sys.stderr)
+            continue
+        for specifier in import_specifiers(text):
+            candidate = _resolve(current, specifier)
+            if candidate is None:
+                continue
+            try:
+                candidate.relative_to(root)
+            except ValueError:
+                continue
+            if candidate in seen or not _not_test(candidate):
+                continue
+            seen.add(candidate)
+            if candidate.suffix in CODE:
+                pending.append(candidate)
+    return frozenset(p.relative_to(root).as_posix() for p in seen)
 
 
 def test_catalog(root):
@@ -108,9 +238,14 @@ def oracle_consumers(path, root):
                     and pattern.search(text)):
                 users.add(name)
                 pending.append(name)
-    patterns = [names(Path(user).stem) for user in users]
+    # One alternation scans each source once, however many users there are:
+    # a pattern per user rescanned every source per user, which grew with
+    # the tree until the planner's tests outran their CI time limit.
+    stems = sorted({Path(user).stem for user in users}, key=len, reverse=True)
+    pattern = re.compile(r'(?<![\w-])(?:' + '|'.join(map(re.escape, stems))
+                         + r')(?![\w-])')
     return sorted(name for name, text in texts.items() if name not in users
-                  and any(pattern.search(text) for pattern in patterns))
+                  and pattern.search(text))
 
 
 def is_review_helper(consumer, root):
@@ -126,6 +261,30 @@ def is_review_helper(consumer, root):
             except UnicodeDecodeError:
                 continue
     return True
+
+
+def helper_users(helper, root):
+    """The files under amp/tests that use a helper there, followed through other
+    helpers, and whether anything outside amp/tests and amp/scripts uses one."""
+    texts = {}
+    for name, file in _sources(root):
+        try:
+            texts[name] = file.read_text()
+        except UnicodeDecodeError:
+            continue
+    users, pending, outside = set(), [helper], False
+    while pending:
+        stem = re.compile(r'(?<![\w-])' + re.escape(Path(pending.pop()).stem) + r'(?![\w-])')
+        for name, text in texts.items():
+            if name in users or name == helper or not stem.search(text):
+                continue
+            if name.startswith('amp/tests/'):
+                users.add(name)
+                if not re.search(r'\.(test|integration)\.[jt]s$', name):
+                    pending.append(name)
+            elif name.startswith('amp/src/') and not name.endswith('.md'):
+                outside = True
+    return sorted(users), outside
 
 
 def plan(paths, root=ROOT, full=False, quick=False):
@@ -167,6 +326,33 @@ def plan(paths, root=ROOT, full=False, quick=False):
             continue
         if not path.startswith('amp/'):
             continue
+        # The published lesson films: data that src/content/lesson-films.ts
+        # reads, and whose own test checks every entry. The app bundles it
+        # (its own chunk, loaded where films are listed), so a publish changes
+        # browser code: it runs the build and its bundle budget. It starts no
+        # browser, database or content suites, as a change to src/ does.
+        if path == FILM_MANIFEST:
+            result['core'].append(FILM_MANIFEST_TEST)
+            targeted['core'].append(FILM_MANIFEST_TEST)
+            result.update(typecheck=True, build=True)
+            reasons.append('Published lesson-film manifest: bundled, so built and budgeted')
+            continue
+        # A file outside src/ that the app bundles (the film player, which the
+        # film screen imports) is browser code: the build and its budget.
+        if not path.startswith('amp/src/') and path in browser_inputs(root):
+            result.update(typecheck=True, build=True)
+            reasons.append('Bundled into the web app from outside src: ' + path)
+            if path.startswith('amp/film/'):
+                continue
+        # The standalone film kit has its own unit job behind ci-gate.
+        if path.startswith('amp/film/'):
+            continue
+        # The ratchet's counts: data only its own test reads.
+        if path == RATCHET_BASELINE:
+            result['core'].append(RATCHET_TEST)
+            targeted['core'].append(RATCHET_TEST)
+            reasons.append('Architecture ratchet baseline')
+            continue
         if path.startswith('amp/docs/') or path in ('amp/README.md', 'amp/AGENTS.md'):
             reasons.append('Documentation only')
             continue
@@ -175,7 +361,18 @@ def plan(paths, root=ROOT, full=False, quick=False):
             continue
         if ORACLE.fullmatch(path) and (root / path).is_file():
             unknown, users = [], dict(core=[], database=[])
-            for consumer in oracle_consumers(path, root):
+            consumers = oracle_consumers(path, root)
+            # A helper that tests import runs the oracle for them: its tests
+            # are the oracle's, and it is no runtime use of it (#2815).
+            for helper in [c for c in consumers if c.startswith('amp/tests/')
+                           and not re.search(r'\.(test|integration)\.[jt]s$', c)
+                           and not is_review_helper(c, root)]:
+                tests, outside = helper_users(helper, root)
+                if not outside:
+                    consumers.remove(helper)
+                    consumers.extend(t for t in tests if t not in consumers
+                                     and re.search(r'\.(test|integration)\.[jt]s$', t))
+            for consumer in consumers:
                 relative = consumer.removeprefix('amp/')
                 lane = next((name for name, files in catalog.items() if relative in files), None)
                 if lane:
@@ -210,6 +407,10 @@ def plan(paths, root=ROOT, full=False, quick=False):
             result.update(content=True, typecheck=True)
             reasons.append('Content validation entrypoint')
             continue
+        if path in SHARDED_BROWSER:
+            result.update(typecheck=True, browser=True)
+            reasons.append('Sharded browser guard')
+            continue
         if path in entries and (root / path).is_file() and not referenced_entry(path, root):
             result['browser_scripts'].append(relative)
             result['typecheck'] = True
@@ -239,15 +440,27 @@ def plan(paths, root=ROOT, full=False, quick=False):
                    for name, files in catalog.items()}
         if result['build']:
             changed['core'].extend(p for p in SMOKE_CORE if p in catalog['core'])
+        if any(p.startswith(WEB) for p in paths):
+            changed['core'].append(RATCHET_TEST)
+        # Source-artifact completeness is cheap enough for every AMP PR and
+        # queue candidate, including oracle-, test- and documentation-only edits.
+        if result['affected']:
+            changed['core'].append(COMPLETENESS_TEST)
+        if any(p.startswith('amp/migrations/') for p in paths):
+            changed['core'].append(MIGRATION_NAMES_TEST)
+        for guard, scanned in SOURCE_GUARDS.items():
+            if any(scanned.fullmatch(p) for p in paths):
+                changed['core'].append(guard)
         api_changed = any(p.startswith(('amp/src/server/', 'amp/migrations/')) for p in paths)
         if api_changed:
-            changed['database'].extend(['tests/database.integration.ts', 'tests/trials.integration.ts'])
+            changed['database'].extend(['tests/database.integration.ts', 'tests/starter.integration.ts'])
         for prefix, names in PROTECTED_DATABASE.items():
             if any(p.startswith(prefix) for p in paths):
                 changed['database'].extend(f'tests/{name}.integration.ts' for name in names)
         for name in ('core', 'database'):
-            if any(p not in catalog[name] for p in changed[name]):
-                raise ValueError('A required quick-check test is missing')
+            missing = sorted({p for p in changed[name] if p not in catalog[name]})
+            if missing:
+                raise ValueError('A required quick-check test is missing: ' + ', '.join(missing))
             result[name] = changed[name]
         if result['affected']:
             reasons.append('Fast PR/queue checks; broad regression runs on main')

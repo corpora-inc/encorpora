@@ -1,0 +1,77 @@
+/* `/schools#ways`: the two doors, side by side from 720 px, each a card of
+   the same height with its button at the foot, so the two buttons sit on one
+   line; the proof under both. */
+.ways {
+  display: grid;
+  gap: var(--space-5);
+  scroll-margin-top: var(--space-6);
+}
+.doors {
+  display: grid;
+  gap: var(--space-4);
+}
+@media (min-width: 720px) {
+  .doors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.door {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+}
+.door h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-heading-2);
+  line-height: 1.25;
+  color: var(--color-on-surface);
+}
+.copy {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+}
+.door p {
+  margin: 0;
+  max-width: 34em;
+  color: var(--color-muted-text);
+  font-size: var(--text-body);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.action {
+  justify-self: start;
+  min-width: 160px;
+  min-height: 48px;
+}
+@media (max-width: 719px) {
+  .action {
+    justify-self: stretch;
+  }
+}
+.proof {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.5;
+}
+.proof a {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.proof a:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

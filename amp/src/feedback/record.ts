@@ -17,7 +17,7 @@ import {
 export async function recordProblemFlag(
   tx: LearnerTransaction,
   input: ProblemFlagInput,
-  context: { trial: boolean; apiCommit: string | null },
+  context: { trial: boolean; school?: boolean; apiCommit: string | null },
 ): Promise<{ id: string; recorded: true }> {
   const retry = await tx.flag({ requestId: input.requestId });
   if (retry) return { id: retry.id, recorded: true };
@@ -33,7 +33,11 @@ export async function recordProblemFlag(
   const note = input.note?.trim() || null;
   if (
     note &&
-    !noteAllowed({ trial: context.trial, birthYear: await tx.birthYear() })
+    !noteAllowed({
+      trial: context.trial,
+      schoolRestricted: !!context.school && (await tx.namePending()),
+      birthYear: await tx.birthYear(),
+    })
   )
     throw new ApiError(400, "Notes are not available for this learner");
   const outcome: FlagOutcome = attempt

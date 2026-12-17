@@ -5,6 +5,8 @@ import {
 } from "@tanstack/react-query";
 import {
   experienceResource,
+  orgWeeklyTargetResource,
+  type OrgWeeklyTarget,
   marksResource,
   savedMarksResource,
   stackResource,
@@ -16,6 +18,7 @@ import {
 } from "../../../../schools/classroom-contracts";
 import type { AuthSession } from "../../../auth";
 import { request } from "../../../lib/api";
+import { qk } from "../../../lib/keys";
 import { AppError } from "../../../lib/AppError";
 
 type Session = AuthSession | null;
@@ -64,6 +67,51 @@ export const experienceOptions = (session: Session, scope: ExperienceScope) =>
       }),
   });
 
+/** A school's weekly practice target. */
+export const weeklyTargetOptions = (session: Session, orgId: string) =>
+  queryOptions({
+    queryKey: key(session, "weekly-target", orgId),
+    enabled: !!session,
+    queryFn: ({ signal }) =>
+      request(`/school/orgs/${orgId}/weekly-target`, orgWeeklyTargetResource, {
+        token: session?.token,
+        signal,
+      }),
+  });
+/** Saves it, shown at once; everything that reads it (the overview, each
+ * class's Today and grades) re-reads. */
+export function useWeeklyTargetWrite(session: Session, orgId: string) {
+  const client = useQueryClient();
+  const queryKey = weeklyTargetOptions(session, orgId).queryKey;
+  return useMutation({
+    mutationFn: (minutes: number | null) =>
+      request(`/school/orgs/${orgId}/weekly-target`, orgWeeklyTargetResource, {
+        token: session?.token,
+        body: { minutes },
+      }),
+    onMutate: async (minutes) => {
+      await client.cancelQueries({ queryKey });
+      const before = client.getQueryData<OrgWeeklyTarget>(queryKey);
+      if (before)
+        client.setQueryData(queryKey, {
+          ...before,
+          minutes: minutes ?? before.inherited,
+          own: minutes !== null,
+        });
+      return { before };
+    },
+    onError: (_error, _minutes, context) => {
+      if (context?.before) client.setQueryData(queryKey, context.before);
+    },
+    onSuccess: (saved) => client.setQueryData(queryKey, saved),
+    onSettled: () =>
+      client.invalidateQueries({
+        queryKey: qk.account(session?.accountId ?? null, "school"),
+        predicate: (query) => query.queryKey[3] !== "classroom",
+      }),
+  });
+}
+
 export type ExperienceWrite = {
   values?: Partial<Record<ExperienceKey, string | null>>;
   locks?: Partial<Record<ExperienceKey, boolean>>;
@@ -95,6 +143,17 @@ export function useExperienceWrite(session: Session, scope: ExperienceScope) {
             own: value !== null,
           } as never;
         }
+        // "Allow Colorful" shows at once too: off is held here, on is not
+        // (never over a place above that has it off).
+        const held = body.locks?.look;
+        const above =
+          before.settings.look.lockedBy &&
+          before.settings.look.lockedBy.id !== before.scope.id;
+        if (held !== undefined && !above)
+          settings.look = {
+            ...settings.look,
+            lockedBy: held ? before.scope : null,
+          } as never;
         client.setQueryData(queryKey, {
           ...before,
           settings: settings as Experience["settings"],

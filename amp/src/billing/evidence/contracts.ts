@@ -55,6 +55,8 @@ export interface FinancialObservation {
   cardLast4?: string;
   billingName?: string;
   invoiceCustomerName?: string;
+  /** Stripe's human invoice number, frozen at finalization. */
+  invoiceNumber?: string;
   invoiceReason: "subscription_create" | "subscription_cycle";
   preTaxMinor: number;
   tax: TaxAmount[];
@@ -70,6 +72,8 @@ export interface PaymentBaseline {
   cardLast4?: string;
   billingName?: string;
   invoiceCustomerName?: string;
+  /** Absent on baselines stored before it was captured. */
+  invoiceNumber?: string;
   invoiceReason: "subscription_create" | "subscription_cycle";
   invoiceId: string;
   chargeId: string;
@@ -88,6 +92,8 @@ export interface PaymentHistoryItem {
   id: string;
   createdAt: string;
   learnerReference: string | null;
+  /** Billing data the parent saved once for this payment; fixed after. */
+  studentName: string | null;
   status: "verified" | "review";
   baseline: PaymentBaseline | null;
   observedAt: string;

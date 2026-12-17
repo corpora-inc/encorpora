@@ -1,3 +1,4 @@
+import { withClauseVariants } from "./clause-variants";
 import { nounFor, article } from "./agreement";
 import type {
   GeneratedProblem,
@@ -207,7 +208,7 @@ function arcSectorDerivation(r: Random): Built {
       wrong: [
         {
           label: cm(`${s1 + r2 - r1}`),
-          feedback: `Adding the difference of the radii is not scaling. Lengths in similar figures are multiplied by the same factor, ${frac(r2, r1)} here.`,
+          feedback: `Adding the difference of the radii is not scaling. Lengths in similar figures are multiplied by the same factor, $${frac(r2, r1)}$ here.`,
         },
         {
           label: cm(frac(s1 * r1, r2)),
@@ -2711,9 +2712,14 @@ export function geometryRequirementGapCase(
     }),
   };
 }
-export function generateGeometryRequirementGapProblem(
+export function generateGeometryRequirementGapProblemLegacy(
   id: string,
   seed: string,
 ): GeneratedProblem {
   return geometryRequirementGapCase(id, seed).problem;
 }
+
+export const generateGeometryRequirementGapProblem = withClauseVariants(
+  geometryRequirementGapTemplates,
+  generateGeometryRequirementGapProblemLegacy,
+);

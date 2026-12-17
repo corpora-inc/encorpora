@@ -1,8 +1,16 @@
+import { RootLink } from "../../nav/root";
+import { FrameBrand } from "../../ui/PageFrame";
+import { Loading } from "../../ui/Loading";
 import { recordPurchaseAction } from "../../lib/purchase-analytics";
-import { analyticsVisitorHeaders } from "../../lib/analytics";
+import { analyticsVisitorHeaders, track } from "../../lib/analytics";
+import { AppError } from "../../lib/AppError";
+import type { INVOICE_STEPS } from "../../../analytics/events";
 import { SupportHelp } from "../support/SupportHelp";
+import { authReturn } from "../../app/auth-links";
+import { useAuthDraft } from "../auth/draft";
+import { useSessionOrNull } from "../../lib/session";
 import { useQuery } from "@tanstack/react-query";
-import { useLocation } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import {
   useEffect,
   useLayoutEffect,
@@ -14,29 +22,45 @@ import { z } from "zod";
 import { request } from "../../lib/api";
 import { fundedPrograms, type FundedProgramSlug } from "../../lib/funded-entry";
 import { Button, buttonClass } from "../../ui/Button";
+import { Segmented } from "../../ui/Segmented";
 import { TextField } from "../../ui/TextField";
 import styles from "./InvoiceForm.module.css";
 import { invoiceOffersOptions, offerRefunds } from "./invoice-offers";
-const responseSchema = z.object({
-  invoiceId: z.string().uuid(),
-  totalMinor: z.number().int().positive(),
-  merchantName: z.string(),
-  pdfBase64: z.string(),
-  filename: z.string(),
-  destinationUrl: z
-    .string()
-    .url()
-    .refine((value) => {
-      const u = new URL(value);
-      return u.protocol === "https:" && !u.username && !u.password;
-    }),
-  instructions: z.string(),
-  expiresAt: z.string(),
-});
+import { invoiceDocumentSchema as responseSchema } from "./invoice-document";
+import { Form } from "../../ui/Form";
 const currency = (amount: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
     amount / 100,
   );
+
+/** The form step by step, for one program (docs/engagement-measurement.md):
+ * shown, the term changed, each field's first edit, submit, its outcome.
+ * Never what was typed. */
+function invoiceStep(
+  program: "ar-efa" | "az-esa" | "nh-efa",
+  step: Exclude<(typeof INVOICE_STEPS)[number], "error">,
+): void;
+function invoiceStep(
+  program: "ar-efa" | "az-esa" | "nh-efa",
+  step: "error",
+  failure: unknown,
+): void;
+function invoiceStep(
+  program: "ar-efa" | "az-esa" | "nh-efa",
+  step: (typeof INVOICE_STEPS)[number],
+  failure?: unknown,
+) {
+  if (step !== "error") return track("invoice_step", { program, step });
+  const kind = failure instanceof AppError ? failure.kind : null;
+  track("invoice_step", {
+    program,
+    step,
+    error:
+      kind === "validation" || kind === "unavailable" || kind === "network"
+        ? kind
+        : "other",
+  });
+}
 
 /** Public billing form: no account or learning profile is created here. */
 export function InvoiceForm() {
@@ -46,6 +70,7 @@ export function InvoiceForm() {
 }
 function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
   const program = fundedPrograms[slug];
+  const session = useSessionOrNull();
   const [email, setEmail] = useState("");
   const [student, setStudent] = useState("");
   const [error, setError] = useState("");
@@ -55,12 +80,31 @@ function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
     null,
   );
   const [pdfUrl, setPdfUrl] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const edited = useRef(new Set<"email" | "student">());
+  const programId = program?.id;
+  useEffect(() => {
+    if (programId) invoiceStep(programId, "view");
+  }, [programId]);
+  const firstEdit = (field: "email" | "student") => {
+    if (!programId || edited.current.has(field)) return;
+    edited.current.add(field);
+    invoiceStep(programId, field);
+  };
   const retry = useRef<{ payload: string; key: string } | null>(null);
   const offers = useQuery({
     ...invoiceOffersOptions(program?.id ?? ""),
     enabled: !!program,
   });
-  const offer = offers.data?.offers[0];
+  // A program may sell the year, a month at a time, or both.
+  const yearly = offers.data?.offers.find((o) => (o.termMonths ?? 12) === 12);
+  const monthly = offers.data?.offers.find((o) => o.termMonths === 1);
+  const [term, setTerm] = useState<"year" | "month">("year");
+  const offer =
+    (term === "month" ? monthly : yearly) ??
+    yearly ??
+    monthly ??
+    offers.data?.offers[0];
   useLayoutEffect(() => {
     document.documentElement.dataset.frame = "card";
     return () => {
@@ -69,6 +113,8 @@ function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
   }, []);
   useEffect(() => {
     if (!result) return;
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
     const bytes = Uint8Array.from(atob(result.pdfBase64), (c) =>
       c.charCodeAt(0),
     );
@@ -92,6 +138,7 @@ function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
       retry.current = { payload, key: crypto.randomUUID() };
     setBusy(true);
     setError("");
+    invoiceStep(program.id, "submit");
     try {
       setResult(
         await request("/funding/invoices", responseSchema, {
@@ -99,7 +146,10 @@ function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
           body: { ...fields, idempotencyKey: retry.current.key },
         }),
       );
+      invoiceStep(program.id, "success");
     } catch (reason) {
+      console.error("Invoice preparation failed", reason);
+      invoiceStep(program.id, "error", reason);
       setError(
         reason instanceof Error
           ? reason.message
@@ -113,7 +163,8 @@ function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
     try {
       await navigator.clipboard.writeText(value);
       setCopied(`${label} copied`);
-    } catch {
+    } catch (failure) {
+      console.warn("The clipboard refused the copy", failure);
       setCopied("Select and copy the text above.");
     }
   }
@@ -121,25 +172,50 @@ function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
     return (
       <main className={styles.panel}>
         <h1>Choose a funding program</h1>
-        <SupportHelp context="invoice" />
+        <SupportHelp context="invoice" feedback={false} />
       </main>
     );
   return (
     <main className={styles.panel}>
+      <header className={styles.header}>
+        <FrameBrand expanded />
+        <RootLink program={program.id} className={styles.back}>
+          AMP home
+        </RootLink>
+      </header>
       <p className={styles.eyebrow}>{program.name}</p>
-      <h1>{result ? "Your invoice is ready" : "Get your AMP invoice"}</h1>
+      <h1 ref={heading} tabIndex={-1}>
+        {result ? "Your invoice is ready" : "Get your AMP invoice"}
+      </h1>
       {!result && (
         <>
           <p className={styles.summary}>
-            Create the PDF for your program payment request. No card or AMP
-            account needed.
+            Your child can start today. No card needed.
           </p>
+          <ol className={styles.introSteps} aria-label="How it works">
+            <li>
+              <strong>Create your invoice.</strong> We email the PDF and these
+              steps.
+            </li>
+            <li>
+              <strong>Upload it in ClassWallet.</strong> Choose Pay Vendor, then
+              Corpora Inc.
+            </li>
+            <li>
+              <strong>Start practicing.</strong> Set up your learner while
+              payment is reviewed. We email you when your purchase is confirmed.
+            </li>
+          </ol>
           {offers.isPending ? (
-            <p role="status">Loading the offer…</p>
+            <div className={styles.offerWait}>
+              <Loading>Loading your offer</Loading>
+            </div>
           ) : offers.error ? (
             <div role="alert">
               <p>The offer could not be loaded.</p>
-              <Button onClick={() => void offers.refetch()}>Try again</Button>
+              <Button variant="secondary" onClick={() => void offers.refetch()}>
+                Try again
+              </Button>
             </div>
           ) : !offer ? (
             <>
@@ -153,22 +229,72 @@ function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
               </a>
             </>
           ) : (
-            <form onSubmit={(event) => void submit(event)}>
+            <Form onSubmit={(event) => void submit(event)}>
+              {/* Every term's line is laid out in one cell and only the
+                  chosen one shows, so switching never moves the form. */}
               <div className={styles.price}>
-                <span>
-                  {offer.productTitle}
-                  <small>One learner · one year</small>
-                </span>
-                <strong>{currency(offer.totalMinor)}</strong>
+                {(yearly && monthly ? [yearly, monthly] : [offer]).map((o) => (
+                  <div
+                    key={o.id}
+                    className={styles.priceLine}
+                    aria-hidden={o.id !== offer.id || undefined}
+                    data-shown={o.id === offer.id || undefined}
+                  >
+                    <span>
+                      {o.productTitle}
+                      <small>
+                        One learner · one{" "}
+                        {o.termMonths === 1 ? "month" : "year"}
+                      </small>
+                    </span>
+                    <strong>{currency(o.totalMinor)}</strong>
+                  </div>
+                ))}
               </div>
+              {yearly && monthly && (
+                <div className={styles.term}>
+                  <Segmented
+                    label="Pay for"
+                    value={offer.termMonths === 1 ? "month" : "year"}
+                    onChange={(next) => {
+                      setTerm(next);
+                      setError("");
+                      invoiceStep(program.id, "term");
+                    }}
+                    disabled={busy}
+                    options={[
+                      {
+                        value: "year",
+                        label: "Yearly",
+                        detail: `${currency(yearly.totalMinor)} a year`,
+                      },
+                      {
+                        value: "month",
+                        label: "Monthly",
+                        detail: `${currency(monthly.totalMinor)} a month`,
+                      },
+                    ]}
+                  />
+                </div>
+              )}
+              {offer.termPolicy?.endsWith("-from-invoice") && (
+                <p className={styles.notice}>
+                  Your {offer.termMonths === 1 ? "month" : "year"} begins when
+                  you create the invoice. The PDF includes the start and end
+                  dates.
+                </p>
+              )}
               <TextField
-                label="Parent or guardian email"
+                label="Email for the AMP account (parent, or the student if 18+)"
                 type="email"
                 autoComplete="email"
                 required
                 maxLength={254}
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  firstEdit("email");
+                }}
                 disabled={busy}
               />
               <TextField
@@ -177,7 +303,10 @@ function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
                 required
                 maxLength={180}
                 value={student}
-                onChange={(event) => setStudent(event.target.value)}
+                onChange={(event) => {
+                  setStudent(event.target.value);
+                  firstEdit("student");
+                }}
                 disabled={busy}
               />
               {/* The point of sale discloses this program's refund terms
@@ -203,25 +332,51 @@ function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
                 {error}
               </p>
               <p className={styles.notice}>
-                We use these details for your invoice and to match it to your
-                parent account later. This does not create a learning profile.{" "}
-                <a
-                  href="https://corpora.inc/legal/privacy/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Privacy
-                </a>
+                Start learning today. Submit your invoice within 14 days.
               </p>
-            </form>
+            </Form>
           )}
         </>
       )}
       {result && (
         <>
-          <p className={styles.status}>Unpaid invoice. No card charged.</p>
+          <p className={styles.status}>
+            Your invoice and steps are queued for email.
+          </p>
+          <p className={styles.summary}>
+            Start practicing today while your program reviews payment.
+          </p>
+          {session ? (
+            // Signed in: the program's purchase, where an invoice this
+            // account already has is used (features/pay/legacy.ts).
+            <a
+              className={buttonClass("primary")}
+              href={program.path}
+              onClick={() => recordPurchaseAction("amp_setup_open")}
+            >
+              Set up learner and start
+            </a>
+          ) : (
+            // Signed out: account creation, its email the invoice's (held in
+            // memory, never an address), coming back to the program's first
+            // run. An in-app move, so the email is still there.
+            <Link
+              {...authReturn("sign-up", slug)}
+              className={buttonClass("primary")}
+              onClick={() => {
+                recordPurchaseAction("amp_setup_open");
+                useAuthDraft.getState().setEmail(email.trim());
+              }}
+            >
+              Set up learner and start
+            </Link>
+          )}
           <p className={styles.notice}>
-            Parent email: <strong>{email.trim()}</strong>
+            Funded-pending access lasts until{" "}
+            {new Date(result.expiresAt).toLocaleDateString()}. No card charged.
+          </p>
+          <p className={styles.notice}>
+            AMP account email: <strong>{email.trim()}</strong>
             <br />
             Student: <strong>{student.trim()}</strong>
           </p>
@@ -242,7 +397,7 @@ function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
             <li>
               <strong>Save your invoice.</strong>
               <a
-                className={buttonClass("primary")}
+                className={buttonClass("secondary")}
                 href={pdfUrl || undefined}
                 download={result.filename}
                 onClick={() => {
@@ -277,29 +432,13 @@ function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
                 </Button>
               </div>
               <a
-                className={buttonClass("primary")}
+                className={buttonClass("secondary")}
                 href={result.destinationUrl}
                 onClick={() => recordPurchaseAction("funding_provider_open")}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 Continue to ClassWallet
-              </a>
-            </li>
-            <li>
-              <strong>Set up your AMP learner.</strong>
-              <p>
-                Use the same parent email. We match your invoice to the program
-                payment before starting paid access. Do not also pay by card.
-              </p>
-              <a
-                className={buttonClass("secondary")}
-                href={program.path}
-                onClick={() => recordPurchaseAction("amp_setup_open")}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Continue AMP setup
               </a>
             </li>
           </ol>
@@ -313,6 +452,7 @@ function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
         </>
       )}
       <SupportHelp
+        feedback={false}
         context="invoice"
         program={
           program?.id === "ar-efa" ||

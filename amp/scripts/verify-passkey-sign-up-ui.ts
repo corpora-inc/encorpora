@@ -17,12 +17,15 @@ import {
 } from "../src/server/accounts";
 import { registerFamilyRoutes } from "../src/family/routes.js";
 import { migrate } from "./migrate";
+import { settleArrival } from "./ui-settle";
 
 /**
  * Passkey-first parent sign-up in a real browser with Chromium's virtual
- * authenticator: email → "Create account with a passkey" → the free trial,
- * with the address unconfirmed; the plan asks for confirmation in place and
- * continues once the emailed link is opened; sign out; sign in with the
+ * authenticator: email → "Create account with a passkey" → "What brings you
+ * to AMP?", with the address unconfirmed; a parent's child starts practicing
+ * without it, paying asks for no confirmation, and a funded program's
+ * step asks for it in place and continues to the program's pay overlay once
+ * the emailed link is opened; sign out; sign in with the
  * passkey alone. Also an email that already has an account, routed to
  * sign-in. Screens at 320, 384x700, 390x844, 768 and 1280 in both themes,
  * with no horizontal overflow and no layout shift.
@@ -33,7 +36,8 @@ if (!url)
 await migrate(url);
 // WebAuthn needs a secure context: `localhost` is one; 127.0.0.1 is not a
 // valid relying-party domain.
-const origin = "http://localhost:4376";
+const port = Number(process.env.AMP_PASSKEY_UI_PORT ?? 4376);
+const origin = `http://localhost:${port}`;
 const repository = new PostgresRepository(url, { development: false });
 const accounts = await createAccounts(repository.pool, {
   baseURL: origin,
@@ -51,16 +55,16 @@ await registerFamilyRoutes(app, {
   authenticate,
   development: false,
 });
-await app.listen({ host: "127.0.0.1", port: 4377 });
+await app.listen({ host: "127.0.0.1", port: port + 1 });
 const vite = await createServer({
   root: new URL("../", import.meta.url).pathname,
   configFile: new URL("../vite.config.ts", import.meta.url).pathname,
   logLevel: "error",
   server: {
     host: "127.0.0.1",
-    port: 4376,
+    port,
     strictPort: true,
-    proxy: { "/api": { target: "http://127.0.0.1:4377" } },
+    proxy: { "/api": { target: `http://127.0.0.1:${port + 1}` } },
   },
 });
 await vite.listen();
@@ -209,19 +213,15 @@ try {
   await page
     .getByRole("button", { name: "Create account with a passkey" })
     .click();
-  // Confirm successful registration before continuing the free assessment.
-  await page.getByRole("heading", { name: "Your account is ready" }).waitFor();
-  await page.getByRole("link", { name: "Continue free assessment" }).click();
-  await page.waitForURL(`${origin}/try`);
-  await page.getByRole("heading", { name: "See how AMP adapts" }).waitFor();
-  await page.getByRole("group", { name: "Birth year", exact: true }).waitFor();
+  // A new account goes straight to the starter.
+  await page.waitForURL(`${origin}/start`);
+  await page
+    .getByRole("heading", { name: "What brings you to AMP?" })
+    .waitFor();
   assert.equal(
-    await page
-      .getByRole("group", { name: "Birth year", exact: true })
-      .getByRole("button", { name: "Adult", exact: true })
-      .isEnabled(),
+    await page.locator('[data-choice="myself"]').isEnabled(),
     true,
-    "the trial starting-point controls are usable after passkey signup",
+    "the starter's choices are usable after passkey signup",
   );
   const { credentials } = await cdp.send("WebAuthn.getCredentials", {
     authenticatorId,
@@ -242,9 +242,34 @@ try {
     fullPage: true,
   });
 
-  // The plan asks for the confirmation first, as a step of the same flow.
-  await page.goto(`${origin}/start/plan`);
-  await page.waitForURL(`${origin}/start/verify-email`);
+  // A parent's child starts without a confirmed address: the starter's
+  // answer, as its Continue sends it.
+  const started = await page.evaluate(() =>
+    fetch("/api/v1/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ as: "parent", children: [{ birthYear: 2016 }] }),
+    }).then((r) => r.json()),
+  );
+  const child = started.learnerId as string;
+  assert.ok(child, "the starter made the child");
+  // Paying for the child (an older /continue/<learner> link, one hop to the
+  // pay overlay) opens the plan at once: card checkout's own receipt is the
+  // notice consent needs (16 CFR 312.5(b)(2)(ii)), so no confirmation link
+  // comes first (#2336).
+  await page.goto(`${origin}/continue/${child}`);
+  await page.waitForURL((url) => /\/pay(\/|$)/.test(url.pathname));
+  await page.getByRole("heading", { name: "Choose your plan" }).waitFor();
+  assert.equal(
+    await page.getByRole("heading", { name: "Confirm your email" }).count(),
+    0,
+    "paying never waits on a confirmation link",
+  );
+  // A funded program's purchase is made out to a confirmed address: its
+  // first-run step asks for it in place (onboarding/guard.ts), arriving with
+  // the program as a sign-in's continuation names it.
+  await page.goto(`${origin}/start/verify-email?return=arkansas-efa`);
+  await page.waitForURL((url) => url.pathname === "/start/verify-email");
   await page.getByRole("heading", { name: "Confirm your email" }).waitFor();
   await page.getByText(email, { exact: true }).waitFor();
   await check(page, "confirm step");
@@ -252,6 +277,9 @@ try {
     for (const size of sizes) {
       await page.emulateMedia({ colorScheme: theme });
       await page.setViewportSize(size);
+      await page.reload();
+      await page.getByRole("heading", { name: "Confirm your email" }).waitFor();
+      await settleArrival(page);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - innerWidth,
       );
@@ -263,36 +291,72 @@ try {
         ).pathname,
         fullPage: true,
       });
+      const confirm = page.getByRole("button", {
+        name: "I’ve confirmed it",
+      });
+      const resend = page.getByRole("button", { name: "Send another email" });
+      await resend.scrollIntoViewIfNeeded();
+      const positions = [
+        await confirm.boundingBox(),
+        await resend.boundingBox(),
+      ];
+      await confirm.click();
+      await page
+        .getByRole("alert")
+        .filter({ hasText: "Your email is not confirmed yet" })
+        .waitFor();
+      assert.deepEqual(
+        [await confirm.boundingBox(), await resend.boundingBox()],
+        positions,
+        `confirm ${theme} ${size.width}: feedback does not move either action`,
+      );
+      // Real hit testing, with no forced click or dismissal of the error.
+      await resend.click({ trial: true });
+      await confirm.click({ trial: true });
+      await check(page, `confirm feedback ${theme} ${size.width}`);
+      await page.screenshot({
+        path: new URL(
+          `passkey-confirm-feedback-${theme}-${size.width}.png`,
+          shots,
+        ).pathname,
+        // The app scrolls inside its shell. Capture the visible recovery
+        // actions without full-page stitching of the fixed shell header.
+        fullPage: false,
+      });
     }
   await page.emulateMedia({ colorScheme: "light" });
   await page.setViewportSize({ width: 390, height: 844 });
   // Not yet confirmed: the answer appears in place.
   const before = await page
-    .getByRole("button", { name: "I confirmed my email" })
+    .getByRole("button", { name: "I’ve confirmed it" })
     .boundingBox();
-  await page.getByRole("button", { name: "I confirmed my email" }).click();
+  await page.getByRole("button", { name: "I’ve confirmed it" }).click();
   await page.getByRole("alert").or(page.getByRole("status")).first().waitFor();
   assert.deepEqual(
-    await page
-      .getByRole("button", { name: "I confirmed my email" })
-      .boundingBox(),
+    await page.getByRole("button", { name: "I’ve confirmed it" }).boundingBox(),
     before,
-    "the message overlays; nothing moves",
+    "the message stays beside the address; nothing moves",
   );
   // Resend works in place.
   await page.getByRole("button", { name: "Send another email" }).click();
   await page.getByText("Verification email sent.", { exact: false }).waitFor();
   const link = mail
     .join("\n")
-    .match(/http:\/\/localhost:4376\/api\/auth\/verify-email\?\S+/g)
+    .split(/\s+/)
+    .filter((value) => value.startsWith(`${origin}/api/auth/verify-email?`))
     ?.at(-1);
   assert.ok(link);
   // Open the link (as from the email) in another tab of the same browser.
   const inbox = await context.newPage();
   await inbox.goto(link!);
   await inbox.close();
-  await page.getByRole("button", { name: "I confirmed my email" }).click();
-  await page.waitForURL(`${origin}/start/plan`);
+  await page.getByRole("button", { name: "I’ve confirmed it" }).click();
+  await page
+    .getByRole("heading", { name: "Confirm your email" })
+    .waitFor({ state: "detached" });
+  // Confirmed, the program's purchase continues: its tab of the child's pay
+  // overlay (onboarding/pay-link.ts).
+  await page.waitForURL((url) => /\/pay(\/|$)/.test(url.pathname));
 
   // Sign out, then back in with the passkey alone.
   await page.evaluate(() =>
@@ -328,6 +392,14 @@ try {
   assert.deepEqual(errors, []);
   await context.close();
   console.log("Passkey sign-up UI verified.");
+} catch (error) {
+  for (const context of browser.contexts())
+    for (const page of context.pages())
+      await page.screenshot({
+        path: new URL("passkey-sign-up-failure.png", shots).pathname,
+        fullPage: true,
+      });
+  throw error;
 } finally {
   console.info = info;
   await browser.close();

@@ -39,16 +39,26 @@ does not restore its old category. They do not rewrite advertising attribution.
 Active pilot grants, including older operator-issued grants, count as existing
 complimentary access in the report and prevent prospect outreach.
 
-The first review becomes due at noon on the day after verified signup. Arizona and Arkansas
+The first contact is due as soon as the signup is verified; the welcome goes out right
+after signup, while the parent still remembers signing up. Arizona and Arkansas
 campaigns provisionally use Phoenix and Chicago time; other sources use New York
 time. The report labels these assumptions. Due time is a review target, not a
 scheduled send. Unverified addresses, opt-outs, bounces, manual holds, changed
 addresses and unresolved sends prevent sending. Replies require conversation
 review. No second email is automatically scheduled when someone stays silent.
 
-Founder-managed contacts are excluded from the generic welcome/reminder sequence,
-including after an accidental restart of that worker. Authentication, security,
-consent and purchase email are separate.
+Automatic mail is live ([Going live](parent-signup.md#going-live)). Its
+welcome, nudge and first-result note land here as messages with channel `app`
+and intents `welcome`, `nudge` and `first-result`, so a hand batch sees them
+and never repeats them; a hand welcome already recorded means no automatic
+one. A hard bounce or a spam complaint on automatic mail is read back from
+the provider ([Bounces and complaints](parent-signup.md#bounces-and-complaints)):
+it suppresses the contact (`suppression_reason` `bounce` or `complaint`) and
+records a `bounce` or `optout` event keyed `app-bounced-<row>` or
+`app-complained-<row>`, as `record-event` would, so hand mail holds it too.
+`approve-template` records the founder's go for one template version;
+a template without one sends nothing. Authentication, security, consent
+and purchase email are separate.
 
 ## Operator commands
 
@@ -58,7 +68,23 @@ stdin, keeping addresses and bodies out of shell history:
 ```sh
 npm run acquisition:pipeline -- report > /private/pipeline.json
 npm run acquisition:pipeline -- apply < /private/command.json
+npm run acquisition:pipeline -- apply-batch < /private/commands.json
 ```
+
+In a production pod, run the bundled command on plain node, never through
+`npm run` or tsx. A pod serves close to its memory limit and a process started
+in it shares that limit; compiling TypeScript there has killed the API.
+
+```sh
+node src/acquisition/cli.mjs apply-batch < /private/commands.json
+```
+
+`apply-batch` takes a JSON array of commands and applies them in order in one
+process, each in its own transaction. A failed command is reported by its
+position and the rest still run; the exit status is 1 if any failed. Because
+every command is idempotent, send the same batch again after fixing the cause.
+A mailing reserves each message before it leaves (below); `import-sent` is the
+repair path for sends that went out unrecorded.
 
 Commands are validated by `pipelineCommandSchema` in
 `src/acquisition/pipeline.ts`. Each mutation requires `email` and a stable
@@ -102,6 +128,32 @@ audit history. Never fabricate mail evidence or an approval reference.
    remains in flight, `reconcile-unsent` takes that reference and the unchanged
    contentHash. It returns the message to draft and requires fresh approval.
    Absence from a partial search or a timeout is insufficient evidence.
+
+### A mailing: reserve, send, confirm
+
+A hand mailing (a welcome batch, the weekly) is not a reviewed outreach draft,
+so it does not `claim`. Each message is recorded before it leaves, so the
+automatic follow-up job sees it at once (docs/parent-signup.md, "One message at
+a time"):
+
+1. `reserve-send` with purpose, intentKey, sender, recipient, subject, the
+   plain-text body and the approval `reference` (the founder's go for the
+   batch). Under the address's lock it records the message as `sending` and
+   returns its `id` and `claimId`, or refuses with an error that starts
+   `Held:` when the person had a message from us inside the window or has one
+   unresolved. It also refuses an unsubscribed or suppressed contact, and an
+   intent that already has a record other than a released reservation. A
+   replay of the same command returns the claim only while the reservation
+   still holds.
+2. Send the message once.
+3. `confirm-sent` with the id, claimId and the receipt, as for a claim.
+4. If the provider refused the send outright, `release-send` with the id,
+   claimId and a reason gives the reservation back (`cancelled`); the same
+   intent can be reserved again later. A send whose outcome is unknown is
+   never released: reconcile it from the mailbox (`reconcile-sent` or
+   `reconcile-unsent`). Until then it holds the person.
+
+`claim` holds the same rule, after its other checks.
 
 `record-event` with `hold` or `release` requires a reason and can set
 nextContactAt. A release removes only a manual hold; it cannot reverse opt-outs

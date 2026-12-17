@@ -1,0 +1,149 @@
+/* A skill's films (FilmCards.tsx). The poster is a picture of the film, on
+   the film's own paper in either theme; without one, the dark board lit in
+   the skill's area hue. Its 16:9 box is reserved, so nothing moves while a
+   sheet fills. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  border-radius: var(--radius-small);
+  color: inherit;
+  text-decoration: none;
+}
+.card:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+.poster {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--atlas-border);
+  border-radius: var(--radius-small);
+  background:
+    radial-gradient(
+      circle at 30% 20%,
+      color-mix(in srgb, var(--area) 42%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--area) 18%, var(--atlas-panel)),
+      var(--atlas-surface)
+    );
+}
+/* The picture: the paper it is drawn on is there before it, so it arrives
+   without a flash. Its edge is drawn over it. */
+.poster[data-film-poster="picture"] {
+  border: 0;
+  background: var(--film-paper);
+}
+.poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.poster[data-film-poster="picture"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-border);
+  border-radius: inherit;
+  transition: border-color var(--motion-fast) var(--ease-standard);
+}
+.card:hover .poster[data-film-poster="picture"]::after {
+  border-color: var(--color-primary);
+}
+/* The board's faint squares. */
+.poster[data-film-poster="board"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--atlas-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--atlas-border) 1px, transparent 1px);
+  background-size: 16px 16px;
+  opacity: 0.35;
+}
+.play {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--atlas-light) 92%, transparent);
+  color: var(--atlas-surface);
+  box-shadow: 0 2px 12px
+    color-mix(in srgb, var(--atlas-surface) 60%, transparent);
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+.play svg {
+  width: 18px;
+  height: 18px;
+  margin-left: 2px;
+  fill: currentColor;
+}
+.card:hover .play {
+  transform: scale(1.08);
+}
+.words {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+/* Its length under its title, as a problem type's row says it has a film:
+   never over the picture, which is small on a phone. */
+.length {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-primary);
+  font-size: var(--text-label);
+  font-weight: 600;
+  font-variant-numeric: var(--numeric);
+}
+.title {
+  font-size: var(--text-table-small);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+.card:hover .title {
+  color: var(--color-primary);
+}
+/* One film: a row, its title beside its picture. */
+.cards[data-single] {
+  display: block;
+}
+.cards[data-single] .card {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--space-3);
+}
+.cards[data-single] .title {
+  font-size: inherit;
+}
+/* (The glyph's own space: its edge on the title's.) */
+.length svg {
+  width: 12px;
+  height: 12px;
+  margin-left: -4px;
+  fill: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .play {
+    transition: none;
+  }
+}

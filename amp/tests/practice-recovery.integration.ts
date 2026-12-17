@@ -6,7 +6,7 @@ import { migrate } from "../scripts/migrate";
 import { PostgresRepository } from "../src/server/repository";
 import { buildApp } from "../src/server/app";
 import { skills } from "../src/curriculum/catalog";
-import { generateProblem } from "../src/math/engine";
+import { storedProblem } from "./helpers/served-problem";
 
 test(
   "practice recovery keeps earned history, rejects stale changes, and isolates late answers and assistance",
@@ -29,20 +29,8 @@ test(
     try {
       await admin.query(`CREATE SCHEMA ${schema}`);
       await migrate(scoped.href);
-      const trial = (
-        await app.inject({
-          method: "POST",
-          url: "/api/v1/trials",
-          payload: { birthYear: 2016 },
-        })
-      ).json();
-      const second = (
-        await app.inject({
-          method: "POST",
-          url: "/api/v1/trials",
-          payload: { birthYear: 2016 },
-        })
-      ).json();
+      const trial = await repository.createTrial(2016);
+      const second = await repository.createTrial(2016);
       const headers = { authorization: `Trial ${trial.token}` };
       const base = `/api/v1/learners/${trial.learnerId}`;
       const get = (path: string) =>
@@ -77,7 +65,7 @@ test(
         const r = await post("/attempts", {
           problemId: problem.id,
           requestId: randomUUID(),
-          response: generateProblem(problem.templateId, problem.seed).answer,
+          response: (await storedProblem(repository.pool, problem.id)).answer,
         });
         assert.equal(r.statusCode, 200, r.body);
         return r.json();

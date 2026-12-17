@@ -1,0 +1,175 @@
+/* Layers over a page (nav/LayerHost.tsx): one column, the sheet's padding. */
+.layer {
+  display: grid;
+  gap: var(--space-5);
+}
+.lede {
+  margin: 0;
+  color: var(--color-on-surface);
+  line-height: 1.5;
+}
+.heading {
+  margin: 0 0 var(--space-3);
+  color: var(--color-muted-text);
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A row brings its own 44 px, its words centred in it: its heading sits
+   closer, so the space between them reads as any other section's. */
+.heading:has(+ .rows) {
+  margin-bottom: 0;
+}
+.rows li + li {
+  border-top: 1px solid var(--color-border);
+}
+/* A row that opens something: the whole row, a quiet tint, never an
+   underline (docs/design/ia.md, Controls). */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--target-size);
+  padding: var(--space-2) var(--space-2);
+  margin-inline: calc(var(--space-2) * -1);
+  border-radius: var(--radius-small);
+  color: inherit;
+  text-decoration: none;
+}
+.row:hover {
+  background: var(--color-surface-hover);
+}
+.row:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: -3px;
+}
+/* A row's name, with a quiet line under it (why two skills connect). */
+.rowMain {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.rowMain small {
+  color: var(--color-muted-text);
+  font-size: var(--text-table-small);
+  line-height: 1.4;
+}
+.rowAction {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-primary);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+/* A skill's films: never wider than the column. */
+.films {
+  min-width: 0;
+}
+/* A problem type with a film: a small play glyph before its "Lesson". */
+.filmGlyph {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+.rowFact {
+  flex: none;
+  color: var(--color-muted-text);
+  font-size: var(--text-table-small);
+  font-variant-numeric: var(--numeric);
+}
+/* More of a list than it shows at first: a quiet text button. */
+.more {
+  min-height: var(--target-size);
+  margin-inline: calc(var(--space-2) * -1);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: 600;
+  cursor: pointer;
+}
+.more:hover {
+  background: var(--color-surface-hover);
+}
+.more:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: -3px;
+}
+/* Practice and Workbook, equals: one row, half of it each, at every width.
+   Both halves are held from the start, so one that arrives after the other,
+   or isn't offered, never moves or resizes what is there. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+.pair:empty {
+  display: none;
+}
+/* What the page offers with the layer's subject: its one action first. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* Where a child stands on the skill, in the key's words: its swatch, the
+   word, then what the word means, quieter. */
+.standing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+.standing small {
+  color: var(--color-muted-text);
+  font-size: var(--text-table-small);
+}
+/* A quiet line of context under the actions. */
+.note {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-table-small);
+}
+/* Where a student stands on the skill: label above value, one row. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin: 0 0 var(--space-4);
+}
+.facts dt {
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+.facts dd {
+  margin: 0;
+  font-variant-numeric: var(--numeric);
+}
+/* A layer's wait (LayerWait.tsx): centred in the whole body, or in a
+   section's reserved block. */
+.wait,
+.waitPart {
+  display: grid;
+  place-items: center;
+}
+.wait {
+  min-height: 100%;
+}
+.waitPart {
+  min-height: 160px;
+}

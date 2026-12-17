@@ -120,10 +120,10 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.5c"],
       archetypeIds: ["decimal.read-model", "decimal.add-subtract"],
       demand: "Add the decimals shown by two sets of hundredths grids",
-      status: "partial",
-      templateIds: ["decimal-grid-read", "multidigit-decimal-sum"],
+      status: "covered",
+      templateIds: ["decimal-grid-read"],
       limitations:
-        "decimal-grid-read names the shaded part of one tenths strip or hundredths grid and multidigit-decimal-sum adds stated decimals; reading several grids with partly shaded last grids and then adding is not practiced.",
+        "decimal-grid-read grid-sum reads two sets of hundredths grids, each from 0.01 to 2.99, and adds them, including a regroup of hundredths. Numeric entry serves the plain-number choices.",
     },
     {
       item: { number: "9", page: "PDF p.13" },
@@ -175,10 +175,10 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.5a"],
       archetypeIds: ["number.gcf"],
       demand: "Choose the common factor of three numbers",
-      status: "partial",
+      status: "covered",
       templateIds: ["greatest-common-factor"],
       limitations:
-        "greatest-common-factor finds the greatest common factor of two numbers by entry; a common factor of three numbers among distractors is not practiced.",
+        "greatest-common-factor chooses a common factor of three whole numbers up to 100. The other choices are factors of only one or two of the numbers.",
     },
     {
       item: { number: "14", page: "PDF p.20" },
@@ -187,10 +187,10 @@ export const vasolGrade4 = defineLedger(
       archetypeIds: ["place.digit-value"],
       demand:
         "Name the digit in the tenths place of a decimal with thousandths",
-      status: "partial",
+      status: "covered",
       templateIds: ["decimal-digit-value"],
       limitations:
-        "decimal-digit-value names the value of a given digit; naming the digit in a stated place is the reverse direction and is not practiced.",
+        "decimal-digit-value names the digit in a stated decimal place of a number with one or two whole digits, by entry; the choices are single digits.",
     },
     {
       item: { number: "15", page: "PDF p.21" },
@@ -209,10 +209,10 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.2a"],
       archetypeIds: ["fractions.number-line"],
       demand: "Name the fraction at a point on a number line cut in twelfths",
-      status: "partial",
+      status: "covered",
       templateIds: ["fraction-line-position"],
       limitations:
-        "fraction-line-position reads a point on a number line whose wholes have two to eight equal steps; twelfths are not practiced.",
+        "fraction-line-position reads a point by entry on a line whose wholes are cut into fifths, tenths or twelfths, through two wholes for twelfths and three wholes otherwise. The learner counts the steps; the prompt does not state them.",
     },
     {
       item: { number: "17", page: "PDF p.23" },
@@ -237,10 +237,10 @@ export const vasolGrade4 = defineLedger(
       archetypeIds: ["number.decimal-expanded-compare"],
       demand:
         "Choose the true comparison from a table of four race times in hundredths",
-      status: "partial",
-      templateIds: ["compare-decimals-hundredths"],
+      status: "covered",
+      templateIds: ["staar-order-decimals"],
       limitations:
-        "compare-decimals-hundredths picks the greater or lesser of two decimals by entry; judging four comparison statements from a table is not practiced.",
+        "staar-order-decimals shows four times in a table, including a one-place value and a zero in the tenths place, and asks which comparison is true.",
     },
     {
       item: { number: "19", page: "PDF p.25" },
@@ -260,10 +260,10 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.3a"],
       archetypeIds: ["number.number-word-form"],
       demand: "Choose how a decimal in hundredths is written in words",
-      status: "partial",
+      status: "covered",
       templateIds: ["staar-number-word-form"],
       limitations:
-        "staar-number-word-form chooses a number named by place-value counts; reading a decimal into words among place-name distractors is not practiced.",
+        "staar-number-word-form chooses the words for a decimal with one or two places against tenths, thousandths and point-left-out readings, including a zero in the tenths place.",
     },
     {
       item: { number: "21", page: "PDF p.27" },
@@ -271,10 +271,10 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.1c"],
       archetypeIds: ["number.round-whole"],
       demand: "Round a seven-digit number to the nearest ten thousand",
-      status: "partial",
+      status: "covered",
       templateIds: ["round-large"],
       limitations:
-        "round-large rounds numbers up to 999,999; seven-digit numbers are not practiced.",
+        "round-large rounds a seven-digit number to the nearest ten thousand or hundred thousand. Number entry serves the plain-number choices.",
     },
     {
       item: { number: "22", page: "PDF p.28" },
@@ -283,10 +283,10 @@ export const vasolGrade4 = defineLedger(
       archetypeIds: ["fractions.equivalent", "fractions.model"],
       demand:
         "Choose the drawn group of arrows that shades a fraction equivalent to a shaded group of triangles",
-      status: "partial",
-      templateIds: ["fraction-equivalence-choice", "fraction-model"],
+      status: "covered",
+      templateIds: ["fraction-model-choice"],
       limitations:
-        "fraction-equivalence-choice picks an equivalent fraction name; reading the shaded fraction of a drawn group and choosing among other drawn groups is not practiced.",
+        "fraction-model-choice shows a shaded group of up to 12 triangles whose fraction reduces, and chooses the arrow group with the same share and a different size.",
     },
     {
       item: { number: "23", page: "PDF p.29" },
@@ -294,10 +294,10 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.3a"],
       archetypeIds: ["decimal.read-model"],
       demand: "Name the decimal shaded in a circle cut into ten equal parts",
-      status: "partial",
+      status: "covered",
       templateIds: ["decimal-grid-read"],
       limitations:
-        "decimal-grid-read names a shaded tenths strip or hundredths grid; a circle cut in tenths is not practiced.",
+        "decimal-grid-read circle-tenths names the shaded part of a circle cut into 10 equal sectors, from 0.1 to 0.9. Numeric entry serves the plain-number choices.",
     },
     {
       item: { number: "24", page: "PDF p.30" },
@@ -419,10 +419,9 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.11b"],
       archetypeIds: ["transformation.image"],
       demand: "Choose the picture that shows a single reflection across a line",
-      status: "partial",
+      status: "covered",
       templateIds: ["transformation-image"],
-      limitations:
-        "transformation-image finds the image of a point or figure on a coordinate grid; choosing the drawn reflection of a figure across a line with no grid is not practiced.",
+      limitations: "",
     },
     {
       item: { number: "35", page: "PDF p.41" },

@@ -250,35 +250,25 @@ export const solveJustifyFacetMappings: FacetMapping[] = [
     templateId: "solve-justify-linear",
     facetId: "equation-reasoning.justify-steps",
     extent: "partial",
-    rationale:
-      "Typed lines of a linear equation's solution (grouping, a fraction, variables on both sides; integer solutions) each graded as a valid move from the line before by the reason chosen from a bank of equality properties, distributing, combining and reordering; any valid path is accepted. Fill-in and ordering forms ask for the reasons of given lines or their order. Does not assess written paragraphs or equations without a solution or with every number a solution.",
   },
   {
     templateId: "solve-justify-linear",
     facetId: "equation-reasoning.HSA.REI.A.1",
     extent: "partial",
-    rationale:
-      "Each step of solving a linear equation is explained by naming the property of equality, the distributive property or combining like terms, and the server checks that the step follows from the previous line by that property. Viable arguments for nonlinear equations are not assessed.",
   },
   {
     templateId: "solve-justify-inequality",
     facetId: "linear-inequalities.grouped-solution-set",
     extent: "partial",
-    rationale:
-      "Typed lines solving a linear inequality with grouped terms, on one or both sides, each checked as a valid move by its named property of inequality, including reversing the sign when dividing by a negative coefficient; the last line must state the exact solution set. Does not assess graphing the solution or compound inequalities.",
   },
   {
     templateId: "solve-justify-formula",
     facetId: "formula-rearrangement.isolate-variable",
     extent: "partial",
-    rationale:
-      "Typed lines rearranging area, perimeter, volume, distance, simple-interest and temperature formulas for a named variable, each checked as a valid move by its named property; division by a letter is accepted only for letters that measure positive quantities. The final formula is checked by exact symbolic equivalence. Does not assess substituting values afterward.",
   },
   {
     templateId: "solve-justify-quadratic",
     facetId: "quadratic-equations.HSA.REI.B.4",
     extent: "partial",
-    rationale:
-      "Typed lines solving a monic quadratic (or one with a common factor) with two integer roots by moving terms, factoring and the zero-product property, each checked by its named reason; the last line must give both roots. Does not assess square roots, completing the square, the quadratic formula or complex solutions.",
   },
 ];

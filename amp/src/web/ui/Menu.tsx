@@ -1,6 +1,15 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MutableRefObject,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { createPortal } from "react-dom";
+import { usePopover } from "./popover-owner";
+import { buttonClass, type ButtonVariant } from "./Button";
 import styles from "./Menu.module.css";
 
 type Insets = { top: number; right: number; bottom: number; left: number };
@@ -50,6 +59,8 @@ export function Menu({
   triggerClassName,
   align = "end",
   showChevron = true,
+  busy = false,
+  variant,
 }: {
   /** The trigger's visible text. */
   label: ReactNode;
@@ -63,6 +74,10 @@ export function Menu({
   align?: "start" | "center" | "end";
   /** Icon-only controls already identify their menu without a second glyph. */
   showChevron?: boolean;
+  /** An action chosen from it is running: the trigger shows the busy wave. */
+  busy?: boolean;
+  /** Use the shared action-button appearance for a primary action menu. */
+  variant?: ButtonVariant;
 }) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const [padding, setPadding] = useState<Insets>(() =>
@@ -74,6 +89,7 @@ export function Menu({
   // A transparent shield outlives the menu just long enough to absorb that
   // click: a tap outside only closes the menu.
   const [shielded, setShielded] = useState(false);
+  const [layer, setLayer] = useState(1150);
   const outsidePress = useRef(false);
   useEffect(() => {
     if (open || !shielded) return;
@@ -82,6 +98,13 @@ export function Menu({
   }, [open, shielded]);
   const setOpen = (next: boolean) => {
     if (next) {
+      // A menu opened inside a dialog must sit above that dialog, including
+      // a lesson layered over navigation. Its shield shares the same level.
+      const dialog = ownTrigger.current?.closest('[role="dialog"]');
+      const parentLayer = dialog
+        ? Number.parseInt(getComputedStyle(dialog).zIndex, 10) || 0
+        : 0;
+      setLayer(Math.max(1150, parentLayer + 2));
       setPadding(padded(safeAreaInsets()));
       setShielded(true);
     } else if (!outsidePress.current) setShielded(false);
@@ -89,14 +112,34 @@ export function Menu({
     setUncontrolledOpen(next);
     onOpenChange?.(next);
   };
+  const ownTrigger = useRef<HTMLButtonElement | null>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const setTrigger = (node: HTMLButtonElement | null) => {
+    ownTrigger.current = node;
+    if (typeof triggerRef === "function") triggerRef(node);
+    else if (triggerRef)
+      (triggerRef as MutableRefObject<HTMLButtonElement | null>).current = node;
+  };
+  // Radix keeps it modal (outside presses, Escape, focus); in the app's
+  // popover layer, opening it closes a tip elsewhere, and a route change
+  // closes it.
+  usePopover(open, {
+    contains: (node) =>
+      !!content.current?.contains(node) || !!ownTrigger.current?.contains(node),
+    anchor: () => ownTrigger.current,
+    close: () => setOpen(false),
+    modal: true,
+  });
   return (
     <DropdownMenu.Root open={open} onOpenChange={setOpen}>
       <DropdownMenu.Trigger asChild>
         <button
           type="button"
-          ref={triggerRef}
+          ref={setTrigger}
           aria-label={ariaLabel}
-          className={`${styles.trigger} ${triggerClassName ?? ""}`}
+          aria-busy={busy || undefined}
+          disabled={busy}
+          className={`${variant ? buttonClass(variant) : styles.trigger} ${triggerClassName ?? ""}`}
         >
           {label}
           {showChevron && (
@@ -115,6 +158,7 @@ export function Menu({
         createPortal(
           <div
             className={styles.shield}
+            style={{ zIndex: layer - 1 }}
             aria-hidden="true"
             onClick={() => {
               if (!open) setShielded(false);
@@ -124,7 +168,9 @@ export function Menu({
         )}
       <DropdownMenu.Portal>
         <DropdownMenu.Content
+          ref={content}
           className={styles.content}
+          style={{ zIndex: layer }}
           align={align}
           sideOffset={8}
           collisionPadding={padding}
@@ -145,14 +191,19 @@ export function MenuItem({
   children,
   onSelect,
   disabled,
+  selected,
 }: {
   children: ReactNode;
-  onSelect: () => void;
+  /** `event.preventDefault()` keeps the menu open (a row that shows more). */
+  onSelect: (event: Event) => void;
   disabled?: boolean;
+  /** The menu's current choice, when it picks one: the accent tint. */
+  selected?: boolean;
 }) {
   return (
     <DropdownMenu.Item
       className={styles.item}
+      data-selected={selected ? "" : undefined}
       disabled={disabled}
       onSelect={onSelect}
     >

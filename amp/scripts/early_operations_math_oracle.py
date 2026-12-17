@@ -53,7 +53,38 @@ def solve_bond(prompt, figure):
     return missing_part(w, p), 'story'
 
 
+def solve_subtraction(prompt, figure):
+    m = re.fullmatch(r'Find the number that makes the equation true\. (.+)\.', prompt)
+    if m is None:
+        return None
+    require(figure['kind'] == 'bar-model', 'Subtraction needs a bar')
+    eq = m.group(1)
+    box = r'(\d+) − □ = (\d+)'
+    start = r'□ − (\d+) = (\d+)'
+    left = r'(\d+) = □ − (\d+)'
+    result = r'(\d+) − (\d+) = □'
+    if (got := re.fullmatch(box, eq)):
+        whole, remain = map(int, got.groups())
+        require(figure == {'kind': 'bar-model', 'whole': whole, 'parts': [remain, None]}, 'Bar')
+        return whole - remain, 'subtraction'
+    if (got := re.fullmatch(start, eq)) or (got := re.fullmatch(left, eq)):
+        if re.fullmatch(left, eq):
+            remain, part = map(int, got.groups())
+        else:
+            part, remain = map(int, got.groups())
+        require(figure['whole'] is None and figure['parts'] == [part, remain], 'Start bar')
+        return part + remain, 'subtraction'
+    got = re.fullmatch(result, eq)
+    require(got is not None, f'Unexpected subtraction equation {eq!r}')
+    whole, part = map(int, got.groups())
+    require(figure == {'kind': 'bar-model', 'whole': whole, 'parts': [part, None]}, 'Result bar')
+    return whole - part, 'subtraction'
+
+
 def solve_addend(prompt, figure):
+    subtraction = solve_subtraction(prompt, figure)
+    if subtraction is not None:
+        return subtraction
     require(figure['kind'] == 'bar-model', 'Missing addend needs a bar model')
     m = re.fullmatch(r'There (?:was|were) (\d+) blocks?\. More blocks were added\. There are (\d+) now\. How many were added\?', prompt) or \
         re.fullmatch(r'(\d+) \+ □ = (\d+)\. What number belongs in the box\?', prompt) or \
@@ -139,7 +170,7 @@ def solve_two_step(prompt, figure):
         mid = apply(s, '+', a)
         require(mid <= 100 and t <= mid, 'Story outside one hundred')
         return apply(mid, '−', t), 'add-remove'
-    m = re.fullmatch(r'A bus has (\d+) people\. At a stop, (\d+) gets? off and then (\d+) gets? on\. How many people are on the bus now\?', prompt)
+    m = re.fullmatch(r'A bus has (\d+) people\. At a stop, (\d+)(?: person| people)? gets? off and then (\d+)(?: person| people)? gets? on\. How many people are on the bus now\?', prompt)
     if m:
         s, off, on = map(int, m.groups())
         chain(figure, s, [('−', off), ('+', on)], None)
@@ -164,8 +195,30 @@ def solve_two_step(prompt, figure):
     return found[0], 'start-unknown'
 
 
+def solve_early_clause(public):
+    import json
+    name, prompt = public['templateId'], public['prompt']
+    if name == 'three-addend-story':
+        nums = [int(n) for n in re.findall(r'\d+', prompt)]
+        require(len(nums) == 3, 'Three story amounts')
+        a, b, c = nums
+        box_first = f'□ = {a} + {b} + {c}'
+        total_first = f'{a} + {b} + {c} = □'
+        label = box_first if any(o['label'] == box_first for o in public['response']['options']) else total_first
+        hits = [o['id'] for o in public['response']['options'] if o['label'] == label]
+        require(len(hits) == 1, 'One equation matches the story')
+        return hits[0]
+    found = re.search(r'Split (\d+)', prompt)
+    require(found is not None, 'Split wording')
+    whole = int(found[1])
+    return json.dumps([['1', str(whole - 1)], ['2', str(whole - 2)]], separators=(',', ':'))
+
+
 def solve_early_operations(public, tagged=False):
     name, prompt, figure = public['templateId'], public['prompt'], public.get('figure')
+    if public.get('response', {}).get('kind', 'number') != 'number':
+        value = solve_early_clause(public)
+        return (value, 'clause') if tagged else value
     require(figure is not None, 'Every item carries a figure')
     solver = {
         'number-bond-missing': solve_bond, 'unknown-addend-story': solve_addend,
@@ -197,6 +250,9 @@ class EarlyOperationsCorpus:
         self.seen = {}
 
     def record(self, public, _solved):
+        if public['response']['kind'] != 'number':
+            self.seen.setdefault(public['templateId'], set()).add('clause')
+            return
         value, tag = solve_early_operations(public, tagged=True)
         tags = self.seen.setdefault(public['templateId'], set())
         tags.add(tag)
@@ -205,7 +261,8 @@ class EarlyOperationsCorpus:
             tags.add('zero-part')
         if name == 'three-addend-story':
             tags.add('ten-pair' if tag.endswith('-ten') else 'no-ten-pair')
-        if name == 'unknown-addend-story' and public['figure']['whole'] > 10 and value >= 2:
+        # The subtraction clause variant ("3 = □ − 1") leaves the whole unknown.
+        if name == 'unknown-addend-story' and (public['figure']['whole'] or 0) > 10 and value >= 2:
             tags.add('teen-whole')
 
     def finish(self):

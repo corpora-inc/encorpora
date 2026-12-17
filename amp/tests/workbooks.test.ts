@@ -1,3 +1,4 @@
+import { workbookFilename, attachmentFilename } from "../src/workbook/filename";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildApp } from "../src/server/app.js";
@@ -12,7 +13,10 @@ import {
   type WorkbookRenderer,
 } from "../src/workbook/pdf.js";
 import { composableDate } from "../src/workbook/routes.js";
+import { workbookWorker } from "../src/workbook/off-thread.js";
 import { sampleLearners, simulateLearner } from "../src/workbook/synthetic.js";
+import { freeAllowance } from "../src/learning/free-allowance.js";
+import { randomUUID } from "node:crypto";
 
 const learnerId = "7b8a3c1e-2f4d-4e6a-9b1c-0d2e3f4a5b6c";
 const other = "11111111-2222-4333-8444-555555555555";
@@ -42,6 +46,7 @@ function memoryRepository(
       const mine = () => rows.filter((r) => r.learnerId === id);
       const tx = {
         hasAccess: async () => options.access ?? true,
+        freeAllowance: async () => freeAllowance(100, 5),
         frontier: async () => simulated.frontier,
         skillEvidence: async () => simulated.evidence,
         recentAttempts: async () => simulated.attempts.slice(-12),
@@ -70,6 +75,7 @@ function memoryRepository(
           rows.push({ ...record, learnerId: id });
           return { ...record };
         },
+        paperResultCounts: async () => new Map<string, number>(),
         setWorkbookPaper: async (
           workbookId: string,
           paper: WorkbookRecord["paper"],
@@ -110,6 +116,249 @@ function app(
 }
 const headers = { authorization: "Bearer parent" };
 const url = `/api/v1/learners/${learnerId}/workbooks`;
+
+test("draft options and rolls do not issue workbooks; explicit issue is retry-safe", async () => {
+  const { repository, rows } = memoryRepository();
+  const server = app(repository);
+  try {
+    const draft = {
+      date: today,
+      minutes: 45,
+      paper: "letter",
+      requestId: randomUUID(),
+      choices: { areas: [], lean: "level", lesson: true },
+    };
+    for (const minutes of [45, 30, 60]) {
+      const preview = await server.inject({
+        method: "POST",
+        url: `${url}/preview`,
+        headers,
+        payload: { ...draft, minutes },
+      });
+      assert.equal(preview.statusCode, 200, preview.body);
+      assert.equal(preview.json().minutes, minutes);
+      assert.equal(rows.length, 0);
+    }
+    const chosen = {
+      ...draft,
+      minutes: 60,
+      choices: { areas: ["operations"], lean: "easier", lesson: false },
+    };
+    const preview = await server.inject({
+      method: "POST",
+      url: `${url}/preview`,
+      headers,
+      payload: chosen,
+    });
+    assert.equal(preview.statusCode, 200, preview.body);
+    const rolled = await server.inject({
+      method: "POST",
+      url: `${url}/preview`,
+      headers,
+      payload: { ...chosen, requestId: randomUUID() },
+    });
+    assert.equal(rolled.statusCode, 200, rolled.body);
+    assert.notEqual(rolled.json().code, preview.json().code);
+    assert.deepEqual(
+      (await server.inject({ url, headers })).json().workbooks,
+      [],
+    );
+    const issued = await server.inject({
+      method: "POST",
+      url: `${url}/issue`,
+      headers,
+      payload: chosen,
+    });
+    assert.equal(issued.statusCode, 201, issued.body);
+    assert.equal(issued.json().code, preview.json().code);
+    assert.equal(issued.json().id, draft.requestId);
+    assert.equal(rows.length, 1);
+    const original = structuredClone(rows[0]);
+    const retry = await server.inject({
+      method: "POST",
+      url: `${url}/issue`,
+      headers,
+      payload: chosen,
+    });
+    assert.equal(retry.statusCode, 200, retry.body);
+    assert.equal(retry.json().id, issued.json().id);
+    assert.equal(rows.length, 1);
+    // Preparing another set of options never mutates the saved questions.
+    await server.inject({
+      method: "POST",
+      url: `${url}/preview`,
+      headers,
+      payload: { ...draft, requestId: randomUUID() },
+    });
+    assert.deepEqual(rows[0], original);
+    assert.equal(rows.length, 1);
+    assert.equal(
+      (
+        await server.inject({
+          url: `${url}/${issued.json().id}/document`,
+          headers,
+        })
+      ).statusCode,
+      200,
+    );
+    assert.equal(
+      (
+        await server.inject({
+          method: "POST",
+          url: `${url}/preview`,
+          headers: { authorization: "Bearer stranger" },
+          payload: draft,
+        })
+      ).statusCode,
+      404,
+    );
+  } finally {
+    await server.close();
+  }
+});
+
+test("a preview composes after the learner's transaction ends; an issue composes inside it", async () => {
+  // A parent's Today previews a first workbook for each child. Composing one
+  // takes about a second on the worker; held inside the learner's
+  // transaction, it kept the learner's row and the account's lock, and a
+  // hand-over to that child (the account's lock) and the child's page (their
+  // row) waited behind it.
+  const { repository } = memoryRepository();
+  let open = 0;
+  const watched = {
+    ...repository,
+    transaction: async <T>(
+      account: string,
+      id: string,
+      run: (tx: LearnerTransaction) => Promise<T>,
+    ) => {
+      open += 1;
+      try {
+        return await repository.transaction(account, id, run);
+      } finally {
+        open -= 1;
+      }
+    },
+  } as Repository;
+  const worker = workbookWorker();
+  const compose = worker.compose;
+  const composedWithin: number[] = [];
+  worker.compose = (input) => {
+    composedWithin.push(open);
+    return compose(input);
+  };
+  const server = app(watched);
+  try {
+    const draft = {
+      date: today,
+      minutes: 45,
+      paper: "letter",
+      requestId: randomUUID(),
+      choices: { areas: [], lean: "level", lesson: true },
+    };
+    const preview = await server.inject({
+      method: "POST",
+      url: `${url}/preview`,
+      headers,
+      payload: draft,
+    });
+    assert.equal(preview.statusCode, 200, preview.body);
+    assert.deepEqual(composedWithin, [0], "the preview composed after commit");
+    const issued = await server.inject({
+      method: "POST",
+      url: `${url}/issue`,
+      headers,
+      payload: draft,
+    });
+    assert.equal(issued.statusCode, 201, issued.body);
+    // Same plan, same workbook, wherever it was composed.
+    assert.equal(issued.json().code, preview.json().code);
+    assert.deepEqual(composedWithin, [0, 1], "the issue composed in turn");
+  } finally {
+    worker.compose = compose;
+    await server.close();
+  }
+});
+
+test("an account's previews take turns: the next is read and planned only once the one before is composed; another account's don't wait", async () => {
+  // A parent's Today asks a preview for each child at once. Planned all at
+  // once they only crowded the server ahead of its one compose at a time.
+  const { repository } = memoryRepository();
+  let opened = 0;
+  const watched = {
+    ...repository,
+    transaction: async <T>(
+      account: string,
+      id: string,
+      run: (tx: LearnerTransaction) => Promise<T>,
+    ) => {
+      opened += 1;
+      // Another family, with the same sample learner as theirs.
+      return repository.transaction(
+        account === "neighbour" ? "parent" : account,
+        id,
+        run,
+      );
+    },
+  } as Repository;
+  const worker = workbookWorker();
+  const compose = worker.compose;
+  const held: (() => void)[] = [];
+  const openedAtCompose: number[] = [];
+  worker.compose = (input) => {
+    openedAtCompose.push(opened);
+    return new Promise<void>((release) => held.push(release)).then(() =>
+      compose(input),
+    );
+  };
+  const waitFor = async (done: () => boolean) => {
+    for (let i = 0; i < 200 && !done(); i++)
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.ok(done());
+  };
+  const server = app(watched);
+  try {
+    const ask = (account = "parent") =>
+      server.inject({
+        method: "POST",
+        url: `${url}/preview`,
+        headers: { authorization: `Bearer ${account}` },
+        payload: {
+          date: today,
+          minutes: 45,
+          paper: "letter",
+          requestId: randomUUID(),
+          choices: { areas: [], lean: "level", lesson: true },
+        },
+      });
+    const both = [ask(), ask()];
+    await waitFor(() => held.length === 1);
+    // The first is composing; the second has not been read yet.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.equal(opened, 1, "the second waited its turn");
+    // Another family's goes at once.
+    const neighbour = ask("neighbour");
+    await waitFor(() => held.length === 2);
+    assert.deepEqual(openedAtCompose, [1, 2]);
+    held[1]!();
+    assert.equal((await neighbour).statusCode, 200);
+    held[0]!();
+    await waitFor(() => held.length === 3);
+    assert.deepEqual(openedAtCompose, [1, 2, 3]);
+    held[2]!();
+    for (const reply of await Promise.all(both))
+      assert.equal(reply.statusCode, 200, reply.body);
+    // A failed preview passes the turn on.
+    worker.compose = () => Promise.reject(new Error("worker and inline both failed"));
+    const failed = await ask();
+    assert.equal(failed.statusCode, 500);
+    worker.compose = compose;
+    assert.equal((await ask()).statusCode, 200);
+  } finally {
+    worker.compose = compose;
+    await server.close();
+  }
+});
 
 test("the same date, number and length return the stored workbook; no number makes another", async () => {
   const { repository, rows } = memoryRepository();
@@ -257,7 +506,7 @@ test("new workbooks are for today; stored ones of any date stay available", asyn
   }
 });
 
-test("workbooks require the learner's parent and a license; a trial reaches only its own learner", async () => {
+test("new workbooks require ownership and an allowance or license; a trial reaches only its own learner", async () => {
   const unlicensed = app(memoryRepository({ access: false }).repository, false);
   const denied = await unlicensed.inject({
     method: "POST",
@@ -265,8 +514,8 @@ test("workbooks require the learner's parent and a license; a trial reaches only
     headers,
     payload: { date: today, minutes: 45, paper: "letter" },
   });
-  assert.equal(denied.statusCode, 403);
-  assert.equal((await unlicensed.inject({ url, headers })).statusCode, 403);
+  assert.equal(denied.statusCode, 402);
+  assert.equal((await unlicensed.inject({ url, headers })).statusCode, 200);
 
   const server = app(memoryRepository().repository);
   const stranger = await server.inject({
@@ -305,9 +554,9 @@ test("the PDF is rendered from the stored workbook for each request and never st
   const pdf = await server.inject({ url: `${url}/${made.id}/pdf`, headers });
   assert.equal(pdf.statusCode, 200);
   assert.equal(pdf.headers["content-type"], "application/pdf");
-  assert.match(
-    pdf.headers["content-disposition"] as string,
-    new RegExp(`amp-workbook-${today}-1-A4\\.pdf`),
+  assert.equal(
+    attachmentFilename(pdf.headers["content-disposition"] as string, ""),
+    workbookFilename(made, "Sample learner", "pdf", "A4"),
   );
   assert.equal(pdf.body, "%PDF-1.7 A4 1");
   assert.equal(calls.length, 1);
@@ -408,7 +657,7 @@ test("a stored version below reprintsFrom is not reprinted", async () => {
   assert.match(pdf.json().error, /Make today's workbook/);
 });
 
-test("a workbook whose templates changed version is not reprinted as if unchanged", async () => {
+test("a workbook with an unsupported template version is not reprinted as if unchanged", async () => {
   const { repository, rows } = memoryRepository();
   const server = app(repository);
   const made = (
@@ -419,7 +668,9 @@ test("a workbook whose templates changed version is not reprinted as if unchange
       payload: { date: today, minutes: 30, paper: "letter" },
     })
   ).json();
-  rows[0]!.spec.sections[0]!.items[0]!.templateVersion -= 1;
+  // A supported older version may reprint through reprintsFrom. Version 0
+  // predates every published template, regardless of the dated selection.
+  rows[0]!.spec.sections[0]!.items[0]!.templateVersion = 0;
   const pdf = await server.inject({ url: `${url}/${made.id}/pdf`, headers });
   assert.equal(pdf.statusCode, 410);
   assert.match(pdf.json().error, /Make today's workbook/);
@@ -449,9 +700,9 @@ test("without a renderer, history says so and the printable document downloads i
   });
   assert.equal(document.statusCode, 200);
   assert.match(document.headers["content-type"] as string, /text\/html/);
-  assert.match(
-    document.headers["content-disposition"] as string,
-    new RegExp(`amp-workbook-${today}-1\\.html`),
+  assert.equal(
+    attachmentFilename(document.headers["content-disposition"] as string, ""),
+    workbookFilename(made, "Sample learner", "html"),
   );
   assert.ok(document.body.includes(made.code));
   assert.ok(document.body.includes("size:A4"));

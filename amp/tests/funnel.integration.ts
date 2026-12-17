@@ -10,7 +10,11 @@ import {
   EVENT_RATE_LIMIT,
 } from "../src/analytics/routes.js";
 import { purgeFunnelEvents } from "../src/analytics/retention.js";
-import { funnelReport, formatFunnelReport } from "../src/analytics/report.js";
+import {
+  FUNNEL_STEPS,
+  funnelReport,
+  formatFunnelReport,
+} from "../src/analytics/report.js";
 import {
   recordEventBatch,
   recordVerifiedPurchase,
@@ -24,7 +28,11 @@ const enabled = { skip: !process.env.AMP_TEST_DATABASE_URL };
 const DAY = 86_400_000;
 
 async function fixture(
-  run: (f: { pool: Pool; app: ReturnType<typeof buildApp> }) => Promise<void>,
+  run: (f: {
+    pool: Pool;
+    app: ReturnType<typeof buildApp>;
+    repository: PostgresRepository;
+  }) => Promise<void>,
 ) {
   const url = process.env.AMP_TEST_DATABASE_URL!;
   const schema = `amp_funnel_${randomUUID().replaceAll("-", "")}`;
@@ -44,7 +52,7 @@ async function fixture(
       pool: repository.pool,
       authenticate: async () => "parent",
     });
-    await run({ pool: repository.pool, app });
+    await run({ pool: repository.pool, app, repository });
   } finally {
     await app.close();
     await repository.close();
@@ -71,13 +79,10 @@ test(
   "events: writes a validated batch with first-touch attribution and a trial link",
   enabled,
   async () =>
-    fixture(async ({ pool, app }) => {
-      const trial = await app.inject({
-        method: "POST",
-        url: "/api/v1/trials",
-        payload: { birthYear: new Date().getUTCFullYear() - 8 },
-      });
-      const { token } = trial.json();
+    fixture(async ({ pool, app, repository }) => {
+      const { token } = await repository.createTrial(
+        new Date().getUTCFullYear() - 8,
+      );
       const visitorId = randomUUID();
       const sent = await post(app, {
         visitorId,
@@ -439,7 +444,9 @@ test(
       const step = (e: string) => report.steps.find((s) => s.event === e)!;
       assert.equal(report.visitors, 2);
       assert.equal(step("landing_view").visitors, 2);
-      assert.equal(step("try_click").fromPrevious, 1);
+      const legacy = (name: string) =>
+        report.legacy!.find((s) => s.event === name)!;
+      assert.equal(legacy("try_click").fromPrevious, 1);
       assert.equal(
         step("checkout_return").visitors,
         1,
@@ -447,7 +454,7 @@ test(
       );
       assert.equal(step("purchase").visitors, 1);
       assert.equal(step("purchase").fromFirst, 0.5);
-      assert.equal(step("placement_answer").dropOff, 1);
+      assert.equal(legacy("placement_answer").dropOff, 1);
       const pitch = (name: string) =>
         report.pitch.find((s) => s.step === name)!;
       assert.equal(pitch("pitch_view").visitors, 2);
@@ -505,6 +512,140 @@ test(
       assert.match(text, /purchase\s+1\s+/);
       assert.match(text, /buy_click:card\s+1\s+50\.0%/);
       assert.equal(text.includes(buyer), false, "aggregates only");
+      // A rendered problem is the first problem, with no trial step behind it.
+      await visit(40, randomUUID(), [
+        { event: "landing_view", props: { referrer: "search" } },
+        { event: "video_play", props: { mix: "a" } },
+        { event: "problem_rendered", props: { mode: "practice" } },
+      ]);
+      const practised = await funnelReport(pool, {
+        from: new Date(start.getTime() + 40 * DAY),
+        to: new Date(start.getTime() + 41 * DAY),
+      });
+      assert.equal(practised.legacy, null);
+      assert.deepEqual(
+        practised.breakdowns.source.map((r) => [
+          r.key,
+          r.visitors,
+          r.signedUp,
+          r.firstProblem,
+        ]),
+        [["search", 1, 0, 1]],
+      );
+      assert.equal(
+        practised.filmMixes.find((m) => m.mix === "a")!.triedFree,
+        1,
+      );
+    }),
+);
+
+test(
+  "report: one visitor through the product journey; the retired trial table only when a trial event is in range",
+  enabled,
+  async () =>
+    fixture(async ({ pool }) => {
+      const start = new Date("2026-09-01T00:00:00Z");
+      const visit = async (
+        days: number,
+        visitorId: string,
+        events: { event: string; props?: object }[],
+      ) =>
+        recordEventBatch(
+          pool,
+          {
+            visitorId,
+            events: events.map((e, i) => ({
+              event: e.event as "landing_view",
+              props: (e.props ?? {}) as Record<string, never>,
+              at: i + 1,
+            })),
+          },
+          new Date(start.getTime() + days * DAY + 3_600_000),
+        );
+      const journey = randomUUID();
+      await visit(0, journey, [
+        {
+          event: "landing_view",
+          props: { referrer: "direct", device: "phone" },
+        },
+        { event: "account_session" },
+        { event: "starter_choice", props: { answer: "parent" } },
+        { event: "problem_rendered", props: { mode: "practice" } },
+        { event: "practice_answer", props: { index: 0 } },
+        { event: "allowance_pause_view", props: { for: "family" } },
+        { event: "continue_click" },
+        { event: "checkout_start", props: { interval: "year" } },
+        { event: "checkout_return", props: { outcome: "success" } },
+        { event: "paid_practice_first" },
+      ]);
+      const checkout = randomUUID();
+      await pool.query(
+        "INSERT INTO amp_stripe_checkouts(id,namespace,account_id,request_id) VALUES($1,'test',$2,$3)",
+        [checkout, randomUUID(), randomUUID()],
+      );
+      await pool.query(
+        "INSERT INTO amp_funnel_checkouts(checkout_id,visitor_id) VALUES($1,$2)",
+        [checkout, journey],
+      );
+      await recordVerifiedPurchase(
+        pool,
+        checkout,
+        "year",
+        new Date(start.getTime() + 3_600_000),
+      );
+      const alone = await funnelReport(pool, {
+        from: start,
+        to: new Date(start.getTime() + DAY),
+      });
+      assert.equal(alone.visitors, 1);
+      assert.equal(alone.legacy, null);
+      for (const event of FUNNEL_STEPS)
+        assert.equal(
+          alone.steps.find((step) => step.event === event)?.visitors,
+          1,
+          event,
+        );
+      assert.equal(
+        alone.steps.find((step) => step.event === "account_session")
+          ?.fromPrevious,
+        1,
+      );
+      const aloneText = formatFunnelReport(alone);
+      assert.equal(aloneText.includes("Legacy free trial"), false);
+      assert.match(aloneText, /signed up\s+1\s+100\.0%/);
+      assert.deepEqual(
+        alone.breakdowns.source.map((row) => [
+          row.key,
+          row.signedUp,
+          row.firstProblem,
+          row.purchased,
+        ]),
+        [["direct", 1, 1, 1]],
+      );
+      await visit(2, randomUUID(), [
+        {
+          event: "landing_view",
+          props: { referrer: "search", device: "desktop" },
+        },
+        { event: "try_click" },
+        { event: "placement_answer", props: { index: 0 } },
+        { event: "placement_done", props: { gradeBand: "3" } },
+        { event: "map_view" },
+        { event: "paywall_view", props: { reason: "limit" } },
+      ]);
+      const older = await funnelReport(pool, {
+        from: new Date(start.getTime() + 2 * DAY),
+        to: new Date(start.getTime() + 3 * DAY),
+      });
+      assert.equal(
+        older.legacy?.find((step) => step.event === "try_click")?.visitors,
+        1,
+      );
+      assert.match(formatFunnelReport(older), /Legacy free trial \(retired\)/);
+      assert.equal(
+        formatFunnelReport(alone).includes("Legacy free trial"),
+        false,
+      );
     }),
 );
 
@@ -569,6 +710,21 @@ test(
         utm_campaign: "deep-entry",
         traffic_kind: "external",
       });
+      // Meta's ad review reports itself as a visitor's browser; its address
+      // marks it automated (src/analytics/automated-client.ts), and a later
+      // batch from elsewhere can't make it a person again.
+      const crawler = randomUUID();
+      await post(app, { ...body, visitorId: crawler }, "57.141.4.12");
+      await post(app, { ...body, visitorId: crawler });
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT traffic_kind FROM amp_funnel_visitors WHERE visitor_id=$1",
+            [crawler],
+          )
+        ).rows[0].traffic_kind,
+        "automated",
+      );
       await post(app, { ...body, visitorId: internal, traffic: "internal" });
       // Marking a known internal browser external later must not leak its prior tests into customer totals.
       await post(app, { ...body, visitorId: internal });
@@ -983,4 +1139,119 @@ test(
       );
     });
   },
+);
+
+test(
+  "report: the asks to buy, by event day, from the ask to Plans, pay and a purchase or an invoice",
+  enabled,
+  async () =>
+    fixture(async ({ pool }) => {
+      const start = new Date("2026-10-01T00:00:00Z");
+      const visit = async (
+        days: number,
+        visitorId: string,
+        events: { event: string; props?: object }[],
+      ) =>
+        recordEventBatch(
+          pool,
+          {
+            visitorId,
+            events: events.map((e, i) => ({
+              event: e.event as "try_click",
+              props: (e.props ?? {}) as Record<string, never>,
+              at: i + 1,
+            })),
+          },
+          new Date(start.getTime() + days * DAY + 3_600_000),
+        );
+      const card = randomUUID(),
+        funds = randomUUID(),
+        later = randomUUID(),
+        earlier = randomUUID();
+      // First seen before the window: the ask in it still counts.
+      await visit(-20, card, [{ event: "landing_view" }]);
+      await visit(2, card, [
+        {
+          event: "ask_view",
+          props: { moment: "first-result", persona: "parent" },
+        },
+        {
+          event: "ask_click",
+          props: { moment: "first-result", persona: "parent", to: "pay" },
+        },
+        { event: "pay_open", props: { method: "card", from: "ask" } },
+        { event: "checkout_start", props: { interval: "year" } },
+      ]);
+      await visit(3, funds, [
+        { event: "ask_view", props: { moment: "25", persona: "parent" } },
+        {
+          event: "ask_click",
+          props: { moment: "25", persona: "parent", to: "pay" },
+        },
+        {
+          event: "pay_open",
+          props: { method: "esa", from: "ask", program: "az-esa" },
+        },
+        { event: "pay_step", props: { step: "plan" } },
+        { event: "pay_step", props: { step: "name" } },
+        {
+          event: "purchase_attempt",
+          props: {
+            attemptId: randomUUID(),
+            stage: "funded_invoice",
+            outcome: "succeeded",
+          },
+        },
+      ]);
+      await visit(4, later, [
+        { event: "ask_view", props: { moment: "50", persona: "adult" } },
+        { event: "ask_dismiss", props: { moment: "50", persona: "adult" } },
+        { event: "pay_open", props: { method: "card", from: "menu" } },
+        { event: "pay_method", props: { method: "esa" } },
+        { event: "pay_step", props: { step: "program" } },
+      ]);
+      // Before the window: not in it.
+      await visit(-5, earlier, [
+        { event: "ask_view", props: { moment: "workbook", persona: "parent" } },
+      ]);
+      const checkout = randomUUID();
+      await pool.query(
+        "INSERT INTO amp_stripe_checkouts(id,namespace,account_id,request_id) VALUES($1,'test',$2,$3)",
+        [checkout, randomUUID(), randomUUID()],
+      );
+      await pool.query(
+        "INSERT INTO amp_funnel_checkouts(checkout_id,visitor_id) VALUES($1,$2)",
+        [checkout, card],
+      );
+      await recordVerifiedPurchase(
+        pool,
+        checkout,
+        "year",
+        new Date(start.getTime() + 2 * DAY + 7_200_000),
+      );
+      const report = await funnelReport(pool, {
+        from: start,
+        to: new Date(start.getTime() + 10 * DAY),
+      });
+      const step = (name: string) =>
+        report.ask.steps.find((s) => s.step === name)!;
+      assert.equal(step("ask_view").visitors, 3);
+      assert.equal(step("ask_click").visitors, 2);
+      assert.equal(step("pay_open:card").visitors, 2);
+      assert.equal(step("pay_open:esa").visitors, 1);
+      assert.equal(step("pay_step:name").visitors, 1);
+      assert.equal(step("checkout_start").visitors, 1);
+      assert.equal(step("invoice").visitors, 1);
+      assert.equal(step("purchase").visitors, 1);
+      assert.equal(step("purchase").fromAsk, 1 / 3);
+      assert.equal(report.ask.sheetViews, 3);
+      assert.deepEqual(report.ask.moments, [
+        { moment: "25", viewed: 1, clicked: 1, dismissed: 0 },
+        { moment: "50", viewed: 1, clicked: 0, dismissed: 1 },
+        { moment: "first-result", viewed: 1, clicked: 1, dismissed: 0 },
+      ]);
+      const text = formatFunnelReport(report);
+      assert.match(text, /Asks to buy, by event day/);
+      assert.match(text, /pay_open:esa/);
+    }),
 );

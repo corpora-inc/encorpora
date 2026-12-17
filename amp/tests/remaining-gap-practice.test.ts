@@ -1,3 +1,4 @@
+import { skills as curriculumSkills } from "../src/curriculum/catalog";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -8,7 +9,13 @@ import {
   stemLeafCase,
   triangleLawCase,
 } from "../src/math/remaining-gap-practice";
-import { generateProblem, templates } from "../src/math/engine";
+import {
+  generateProblem as generateCurrent,
+  templates,
+} from "../src/math/engine";
+// These assertions compare the original case model, retained at version 1.
+const generateProblem = (id: string, seed: string) =>
+  generateCurrent(id, seed, 1);
 import { problemLesson } from "../src/content/problem-lessons";
 
 const SEEDS = 400;
@@ -121,6 +128,27 @@ test("budget answers match independent arithmetic on the displayed table", () =>
       assert.ok(total - income < fun, "the cut is possible");
     }
   }
+});
+
+test("a typed missing budget entry is the income minus the listed amounts", () => {
+  assert.equal(92000 + 41550 + 13275 + 20000, 166825);
+  assert.equal(185000 - 166825, 18175);
+  let typed = 0;
+  for (let s = 0; s < 200; s++) {
+    const g = generateCurrent("budget-category-balance", `miss:${s}`);
+    if (g.public.response.kind !== "number") continue;
+    typed++;
+    const income = cents(/income of (\d+\.\d\d) dollars/.exec(g.public.prompt)![1]!);
+    const rows = rowsOf(g);
+    const total = rows.reduce((p, [, c]) => p + c, 0);
+    assert.equal(Math.round(Number(g.answer) * 100), income - total);
+    assert.ok(income >= 100000 && income <= 400000, g.public.prompt);
+    assert.ok(rows.length >= 3 && rows.length <= 5);
+    assert.ok(income - total > 0);
+    assert.equal(g.hint.includes(g.answer), false);
+    assert.equal(g.public.templateVersion, 2);
+  }
+  assert.ok(typed >= 40, `missing-entry draws ${typed}`);
 });
 
 test("pay answers match independent arithmetic", () => {
@@ -288,15 +316,12 @@ test("quantity-role answers name the quantity, role and unit the situation state
 });
 
 test("each family binds its skill, a lesson, a method and a principle", () => {
-  const expected: Record<string, string> = {
-    "triangle-law-reasoning": "triangle-law-proofs",
-    "model-quantity-roles": "model-quantities",
-    "stem-leaf-read": "mean-median",
-    "budget-category-balance": "decimal-arithmetic",
-    "gross-net-pay": "decimal-arithmetic",
-  };
-  for (const id of ids) {
-    assert.equal(templates.find((t) => t.id === id)?.skillId, expected[id]);
+  for (const { id, skillId } of remainingGapTemplates) {
+    assert.equal(templates.find((t) => t.id === id)?.skillId, skillId);
+    assert.ok(
+      curriculumSkills.some((s) => s.id === skillId),
+      id,
+    );
     const lesson = problemLesson(id, "library");
     assert.ok(lesson.intuition);
     assert.ok(lesson.method.length >= 3);

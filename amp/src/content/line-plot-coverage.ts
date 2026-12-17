@@ -26,5 +26,4 @@ export const linePlotFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: facetId!,
   extent: "partial",
-  rationale: `${scope} Measuring objects and drawing the plot require separate assessment.`,
 }));

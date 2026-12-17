@@ -75,7 +75,7 @@ where they will be read before the mistake is made:
 | A `tauri-plugin-orientation` behind `OrientationPorts` — the first native capability with real IPC, and the first to pay the ACL tax | not started |
 | Real online competition in ARENA — designed in [NATIVE_CAPABILITIES.md](NATIVE_CAPABILITIES.md), **not built**; blocked on two founder decisions (a handles-and-scores-only surface, and a ranking that is not throughput) | design only |
 | Founder decisions recorded in ADRs 0001 / 0013 / 0015 / 0017 | done 2026-07-25 |
-| Repository license ([ADR-0014](DECISIONS/ADR-0014-repository-license.md)) | **decided 2026-10-16: Apache-2.0**; `LICENSE` and `NOTICE` at the repo root |
+| Repository license ([ADR-0026](DECISIONS/ADR-0026-repository-license-busl.md), superseding ADR-0014) | **decided 2026-10-17: BUSL-1.1**, converting to Apache-2.0 four years after each version is published; `LICENSE` and `NOTICE` at the repo root |
 | Standards-alignment research ([ADR-0010](DECISIONS/ADR-0010-standards-alignment-claim.md)) | commissioned 2026-07-25, recommendation pending |
 | Store reconnaissance — Corpán's live posture, the account reuse matrix, the name check | **returned 2026-07-25**; every `TODO(store-recon)` filled in ADR-0001, ADR-0015, ADR-0016 and [STORE.md](STORE.md) |
 | Is the vendored `ndk-context` `[patch]` actually applying, or already inert? | under investigation — see below |

@@ -22,16 +22,36 @@ local paths and account access procedures live in its linked private runbook.
 
 Before any video production, upload, schedule, or settings change, read and follow
 [the shared YouTube operating policy](docs/youtube-publishing.md). It covers AMP
-ads, explanations, tutoring sessions, and future formats. Upload private, target
-release about 24 hours later, keep comments on with Basic moderation, prepare a
-pinned AMP free-trial CTA, and use the shared cadence budget. Do not infer
-made-for-kids from school grade alone. Never publish immediately just because a
-render was approved, bypass the policy with ad hoc upload code, or revert a live
-video to private as a reflex. Apply the settled settings without asking Skylar
+ads, explanations, tutoring sessions, and future formats. Videos publish as soon
+as they are ready, in the next free cadence slot; there is no private hold. Keep
+comments on with Basic moderation, prepare a pinned AMP free-trial CTA, and use
+the shared cadence budget. Set made-for-kids correctly (never from school grade
+alone) and make YouTube's altered/synthetic disclosure where YouTube requires
+it. Never bypass the policy with ad hoc upload code or revert a live video to
+private as a reflex. Apply the settled settings without asking Skylar
 to repeat them; verify actual Studio and viewer behavior. Private receipts and
 channel access configuration stay outside this public repository.
 
-Paid-video production must include Full HD 16:9, 1:1 and 9:16 exports for every new concept; 4:5 is supplemental. Follow the format gate in `docs/youtube-publishing.md`. Keep every active Performance Max asset group Excellent, verify eligible live coverage, and resolve all recommendations within approved budgets and conversion goals. Check after changes and daily; record Pending as unfinished and retain readback evidence.
+**The only rule for films (Skylar, 2026-11-17): make incredible, amazing, viral films that people love.** Nothing in this repo dictates how a film looks, sounds, or gets made; make each one in whatever shapes and style make it great. Keep every active Performance Max asset group Excellent, verify eligible live coverage, and resolve all recommendations within approved budgets and conversion goals. Check after changes and daily; record Pending as unfinished and retain readback evidence.
+
+## Minimum compliance
+
+Do the minimum compliance that a law or a platform contract actually requires,
+and nothing more. Never add a gate, delay, extra confirmation, permission
+prompt, data limit, warning or disclaimer "just to be safe".
+
+- Every compliance step cites its exact requirement (statute and section,
+  regulator guidance, or platform policy) in a code comment and in the PR. No
+  citation, no step. Remove existing steps that have none.
+- Meet real requirements inside the flow with the least friction, and never
+  block access on optional extras. Example: COPPA email-plus needs one parental
+  yes plus a later confirmatory notice. It does not need a second click or a
+  24-hour lockout, and it applies only to children under 13.
+- Do Not Track has no legal force. Global Privacy Control is a binding opt-out
+  of sale/sharing for ads in several states. Consent-mode default-deny applies
+  only to the EEA, UK and Switzerland.
+- Reviews, human and adversarial, reject self-imposed friction the same way
+  they reject bugs.
 
 ## Public repository: protect operational information
 
@@ -112,18 +132,35 @@ and `needs-human` (the rare item parked for the device/CDP sweep). That's it.
    unmerged or a preflight check fails, inspect and preserve useful work on its
    branch or a clearly named recovery branch, or ask the owner.
 
+This loop is the default for every independent change. For broad UAT, where
+feedback touches many screens faster than separate PRs can land, run a
+**QA round** instead: one round branch, a live local preview, one batch PR to
+`main`. See [the QA round procedure](.claude/skills/qa-round/SKILL.md).
+
 ## The gates (what green means)
 
-Every PR to `main` must pass, as required status checks:
+Every PR to `main` must pass two required status checks, `ci-gate` and `hygiene`:
 
 - **`ci-gate`** — aggregates the path-filtered build/test/typecheck jobs
   (corpan-app, lambda, web/io, changed packs, terraform). Skipped sub-jobs are fine;
   any failure fails the gate.
-- **`adversarial-review`** — headless adversarial agents (correctness / security /
-  pack-compat lenses) read your diff and post inline findings. Pass = no unresolved
-  **high-severity** findings. This is the gate that replaces the human gatekeeper.
 - **`hygiene`** — secret scan (gitleaks) + big-file guard. No secrets, no large
   non-LFS blobs.
+
+**Adversarial review is optional and runs locally (since 2026-11-30).** It is no
+longer a required check and no longer runs in CI on every PR: reviews use CLI
+subscriptions (Grok, Codex, Claude), not a paid API key. Run one from a machine
+that has the CLI and the PR's worktree:
+
+```bash
+scripts/local-review.sh <pr> grok --post     # or codex, or claude
+```
+
+It reads the diff through the correctness / security / pack-compat lenses and,
+with `--post`, puts its findings on the PR as a comment. A **HIGH** finding should
+be fixed or answered before merging. The CI workflow
+`.github/workflows/adversarial-review.yml` still exists for a manual run
+(`workflow_dispatch`) if an API key is ever configured again.
 
 Branches must be **up to date with `main`** before merge (the queue enforces this).
 
@@ -135,7 +172,7 @@ changes nothing.
 
 | What | Where it lives | How to read it |
 |---|---|---|
-| Required status checks (`ci-gate`, `adversarial-review`, `hygiene`) + strict up-to-date + linear history | **Classic branch protection** | `gh api repos/corpora-inc/encorpora/branches/main/protection` |
+| Required status checks (`ci-gate`, `hygiene`) + strict up-to-date + linear history | **Classic branch protection** | `gh api repos/corpora-inc/encorpora/branches/main/protection` |
 | Block deletion, block force-push | **Ruleset `11721169`** (`main`) | `gh api repos/corpora-inc/encorpora/rulesets/11721169` |
 | Merge queue (squash, ALLGREEN grouping) | **Ruleset `18008260`** (`main merge queue`) | `gh api repos/corpora-inc/encorpora/rulesets/18008260` |
 

@@ -4,19 +4,13 @@ import type { Lesson } from "./lessons";
 import { LessonIllustration } from "./LessonIllustration";
 import { PrintMathText } from "./PrintMathText";
 
-/** The library and printable lesson share the same teaching sequence. */
-export function ReferenceLesson({
-  lesson,
-  print = false,
-  representation,
-}: {
-  lesson: Lesson;
-  print?: boolean;
-  representation?: ReactNode;
-}) {
-  const Heading = print ? "h2" : "h3";
-  const Subheading = print ? "h3" : "h4";
-  const sections = [
+/** A lesson's teaching layers: what it builds on, then how, then why. */
+export type LessonStage = "intuition" | "method" | "formal";
+
+/** The sections of one layer, in order: untagged sections explain the
+ * method, and closing ones state the principle. */
+export function lessonLayer(lesson: Lesson, stage: LessonStage) {
+  return [
     ...lesson.sections.map((section) => ({
       ...section,
       stage: section.stage ?? "method",
@@ -25,28 +19,48 @@ export function ReferenceLesson({
       ...section,
       stage: section.stage ?? "formal",
     })),
-  ];
-  const layer = (stage: "intuition" | "method" | "formal") =>
-    sections
-      .filter((section) => section.stage === stage)
-      .map((section, index) => (
-        <section
-          key={`${section.title}:${index}`}
-          className={
-            print && section.keepTogetherInPrint ? "keep-together" : undefined
-          }
-        >
-          <Subheading>{section.title}</Subheading>
-          {section.paragraphs.map((paragraph, i) => (
-            <p key={i}>
-              <PrintMathText text={paragraph} />
-            </p>
-          ))}
-          {section.illustration && (
-            <LessonIllustration kind={section.illustration} print={print} />
-          )}
-        </section>
-      ));
+  ].filter((section) => section.stage === stage);
+}
+
+/** The app's reader and printable lesson share the same teaching sequence;
+ * the open library sets it as a lesson sheet (library/lesson-sheet.tsx). */
+export function ReferenceLesson({
+  lesson,
+  print = false,
+  representation,
+  partner = true,
+  still = print,
+}: {
+  lesson: Lesson;
+  print?: boolean;
+  /** Illustrations as their final frame, with no player: printed pages. */
+  still?: boolean;
+  representation?: ReactNode;
+  /** The note for a parent or learning partner; off for an adult learning
+   * on their own. */
+  partner?: boolean;
+}) {
+  const Heading = print ? "h2" : "h3";
+  const Subheading = print ? "h3" : "h4";
+  const layer = (stage: LessonStage) =>
+    lessonLayer(lesson, stage).map((section, index) => (
+      <section
+        key={`${section.title}:${index}`}
+        className={
+          print && section.keepTogetherInPrint ? "keep-together" : undefined
+        }
+      >
+        <Subheading>{section.title}</Subheading>
+        {section.paragraphs.map((paragraph, i) => (
+          <p key={i}>
+            <PrintMathText text={paragraph} />
+          </p>
+        ))}
+        {section.illustration && (
+          <LessonIllustration kind={section.illustration} print={still} />
+        )}
+      </section>
+    ));
   const formal = layer("formal");
   return (
     <div className="reference-lesson">
@@ -104,12 +118,14 @@ export function ReferenceLesson({
           ))}
         </ul>
       </section>
-      <aside className="lesson-partner">
-        <Heading>For a parent or learning partner</Heading>
-        <p>
-          <PrintMathText text={lesson.parentGuide} />
-        </p>
-      </aside>
+      {partner && (
+        <aside className="lesson-partner">
+          <Heading>For a parent or learning partner</Heading>
+          <p>
+            <PrintMathText text={lesson.parentGuide} />
+          </p>
+        </aside>
+      )}
       {formal.length > 0 && (
         <section data-lesson-stage="formal">
           <Heading>Principle and definitions</Heading>

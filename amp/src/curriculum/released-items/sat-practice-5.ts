@@ -233,10 +233,10 @@ export const satPractice5 = defineLedger(
       archetypeIds: ["nonlinear.transform"],
       demand:
         "Choose the graph of f(x) + k given the graph of a rational function",
-      status: "partial",
-      templateIds: ["transform-equation", "transform-point"],
+      status: "covered",
+      templateIds: ["graph-after-shift"],
       limitations:
-        "graph-after-shift chooses shifted graphs of lines, absolute-value graphs, parabolas and zigzags; the graph of a rational function shifted vertically is not drawn, because its asymptote labels crowd the axis labels.",
+        "graph-after-shift draws the nonnegative branch of a rational function with its pole on the y-axis and asks for the branch shifted up or down by 1 to 5 units, among the branch moved the wrong way, left unchanged, or with the shift added to the numerator.",
     },
     {
       section: "Math module 1",
@@ -310,10 +310,10 @@ export const satPractice5 = defineLedger(
       archetypeIds: ["circle.coordinate"],
       demand:
         "Use a circle's center and radius to bound the possible x-coordinates of its points",
-      status: "partial",
+      status: "covered",
       templateIds: ["circle-equation"],
       limitations:
-        "circle-equation reads center or radius numerically; it never asks the extent of x-values on the circle.",
+        "The possible-coordinate task selects the one horizontal coordinate whose squared offset from the center does not exceed the squared radius, including boundary and interior cases.",
     },
     {
       section: "Math module 1",
@@ -429,10 +429,10 @@ export const satPractice5 = defineLedger(
       archetypeIds: ["expression.factor"],
       demand:
         "Factor the greatest common monomial from a two-variable binomial",
-      status: "partial",
+      status: "covered",
       templateIds: ["greatest-monomial-factor"],
       limitations:
-        "greatest-monomial-factor uses single-variable polynomials only; item's common factor contains two variables.",
+        "equivalent chooses which monomial-times-binomial equals a two-variable sum or difference. Coefficients run through 120 and exponents through 6, and the correct product may be the greatest common factor or a correct partial factorization.",
     },
     {
       section: "Math module 2",
@@ -650,10 +650,9 @@ export const satPractice5 = defineLedger(
       archetypeIds: ["triangle.special", "circle.parts"],
       demand:
         "Use a 30-60-90 rectangle inscribed in a circle and its area to find the diameter",
-      status: "partial",
-      templateIds: ["special-right-triangle"],
-      limitations:
-        "special-right-triangle finds sides from one side of a named special triangle; item must infer the ratio from a length condition, solve from an area with √3 and use diagonal = diameter.",
+      status: "covered",
+      templateIds: ["special-triangle-in-figure"],
+      limitations: "",
     },
     {
       section: "Math module 2",
@@ -701,10 +700,10 @@ export const satPractice5 = defineLedger(
       archetypeIds: ["exponential.form"],
       demand:
         "Find the period in months over which an exponential model grows by its base rate when the exponent is a fractional multiple of t",
-      status: "partial",
+      status: "covered",
       templateIds: ["exponential-time-scale"],
       limitations:
-        "exponential-time-scale uses integer periods t/k in years; item has exponent (6/4)t and asks the period in months.",
+        "The base-period task finds one multiplication period from a rational exponent coefficient and converts years to months.",
     },
     {
       section: "Math module 2",
@@ -714,10 +713,10 @@ export const satPractice5 = defineLedger(
       archetypeIds: ["circle.parts", "line.parallel-perpendicular"],
       demand:
         "Use the perpendicular radius at a point of tangency to find the tangent line and test points on it",
-      status: "partial",
+      status: "covered",
       templateIds: ["circle-segment-lengths"],
       limitations:
-        "circle-segment-lengths asks only the tangent line's slope; item continues to test which point lies on the tangent line.",
+        "The point-membership task selects another coordinate pair on the tangent from the circle's center and tangent point, including fractional coordinates and axis-aligned radii.",
     },
     {
       section: "Math module 2",

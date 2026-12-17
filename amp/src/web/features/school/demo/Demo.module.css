@@ -1,0 +1,53 @@
+/* A demo place says so quietly: a small label beside its name, never a banner. */
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  color: var(--color-muted-text);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+/* "Practice as" in a roster row: the row's own height, a 44 px target. */
+.practice {
+  min-height: 44px;
+  white-space: nowrap;
+}
+/* The demo's bar action keeps a word on a phone, where the bar's own actions
+   show only their icon. */
+.short {
+  display: none;
+}
+@media (max-width: 639px) {
+  /* A phone's pill is the bar's quiet size: 36 px drawn, the word without
+     its arrow, and still a 44 px target. */
+  .action[data-demo-action] {
+    position: relative;
+    width: auto;
+    height: 36px;
+    padding: 0 var(--space-4);
+    font-size: var(--text-table);
+  }
+  .action[data-demo-action]::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+  .action[data-demo-action] svg {
+    display: none;
+  }
+  .long {
+    display: none;
+  }
+  .short {
+    display: inline;
+  }
+}

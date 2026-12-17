@@ -26,7 +26,7 @@ export const actionSchema = z.discriminatedUnion("do", [
   z.object({ do: z.literal("disappear"), target }).strict(),
   /** Draw a stroke from its start (a hop, a curve, a segment). Hidden before. */
   z.object({ do: z.literal("trace"), target }).strict(),
-  /** Emphasize during this step only. */
+  /** Emphasize during this step, easing out during the next. */
   z.object({ do: z.literal("highlight"), target }).strict(),
   /** Change a shape's fill (or a line's ink) from this step on. */
   z
@@ -84,7 +84,7 @@ export type ItemState = {
   fill?: FillRole;
   stroke?: InkRole;
   highlight?: boolean;
-  /** Current-step focus strength, eased from 0 to 1. */
+  /** Focus strength, rising this step or falling from the previous step. */
   emphasis?: number;
   /** A reshaped polygon's path, in figure pixels. */
   d?: string;
@@ -150,23 +150,39 @@ export function frameAt(
   for (let k = 0; k <= Math.min(step, steps.length - 1); k++) {
     const p = k < step ? 1 : clamp(progress);
     const current = k === step;
+    // A step that takes parts away and brings others in does it in turn, so two
+    // labels crossing in one place never read as one garbled label.
+    const swap =
+      steps[k]!.actions.some((a) => a.do === "disappear") &&
+      steps[k]!.actions.some((a) => a.do === "appear");
+    // The two overlap only while both are faint (a dip, not a gap): out over the
+    // first three fifths of the step, in over the last three fifths.
+    const pOut = swap ? clamp(p / 0.6) : p,
+      pIn = swap ? clamp((p - 0.4) / 0.6) : p;
     for (const a of steps[k]!.actions) {
       const hit = items.filter((d) => matches(d.id, a.target));
       hit.forEach((d, i) => {
         const st = get(d.id);
-        let q = p;
+        let q = a.do === "appear" ? pIn : a.do === "disappear" ? pOut : p;
         if (a.do === "appear" && a.stagger && hit.length > 1) {
           const span = 0.4,
             start = (i / (hit.length - 1)) * (1 - span);
-          q = clamp((p - start) / span);
+          q = clamp((pIn - start) / span);
         }
         switch (a.do) {
-          case "appear":
-            st.opacity = q;
+          // Both fade from where the part already is: bringing in a part that
+          // is showing leaves it showing, and taking away a part that is
+          // hidden leaves it hidden. Neither flashes it.
+          case "appear": {
+            const from = st.opacity ?? 1;
+            st.opacity = from + (1 - from) * q;
             break;
-          case "disappear":
-            st.opacity = 1 - q;
+          }
+          case "disappear": {
+            const from = st.opacity ?? 1;
+            st.opacity = from * (1 - q);
             break;
+          }
           case "trace":
             if (d.k === "line" || (d.k === "path" && d.fill === "none")) {
               st.opacity = q > 0 ? 1 : 0;
@@ -175,12 +191,25 @@ export function frameAt(
               st.opacity = clamp((q - 0.85) / 0.15);
             else st.opacity = clamp((q - 0.6) / 0.4);
             break;
-          case "highlight":
-            if (current && p > 0) {
+          case "highlight": {
+            const continued =
+              current &&
+              steps[k - 1]?.actions.some(
+                (a) => a.do === "highlight" && matches(d.id, a.target),
+              );
+            const strength = current
+              ? continued
+                ? 1
+                : p
+              : k === step - 1
+                ? 1 - clamp(progress)
+                : 0;
+            if (strength > 0) {
               st.highlight = true;
-              st.emphasis = p;
+              st.emphasis = strength;
             }
             break;
+          }
           case "fill":
             if (p > 0) {
               if (a.fill) st.fill = a.fill;

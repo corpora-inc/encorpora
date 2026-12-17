@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { trackOnce } from "../../lib/analytics";
 import { useLoggedError } from "../../feedback";
+import { mediaMatches, onMediaChange } from "../../lib/media-query";
 import {
   browserFilmMix,
   chooseSource,
@@ -16,7 +17,8 @@ import styles from "./Pitch.module.css";
 function localStorageOrNull() {
   try {
     return window.localStorage;
-  } catch {
+  } catch (error) {
+    console.warn("Storage is blocked; the film mix lasts for this page", error);
     return null;
   }
 }
@@ -43,14 +45,13 @@ export function PitchVideo({ video }: { video: Video }) {
   const duration = formatDuration(video.durationSeconds);
   const hasPhone = !!video.phone;
   const [onPhone, setOnPhone] = useState(
-    () => hasPhone && matchMedia(phoneVideoQuery).matches,
+    () => hasPhone && mediaMatches(phoneVideoQuery),
   );
   useEffect(() => {
     if (!hasPhone) return;
-    const media = matchMedia(phoneVideoQuery);
-    const update = () => setOnPhone(media.matches);
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
+    return onMediaChange(phoneVideoQuery, () =>
+      setOnPhone(mediaMatches(phoneVideoQuery)),
+    );
   }, [hasPhone]);
   const [held, setHeld] = useState<PitchVideoFraming | null>(null);
   const framing = held ?? (onPhone ? video.phone : undefined) ?? video;
@@ -82,6 +83,7 @@ export function PitchVideo({ video }: { video: Video }) {
     void node.play().catch((failure: unknown) => {
       if (failure instanceof DOMException && failure.name === "AbortError")
         return;
+      console.warn("The pitch film didn’t start", failure);
       setError("The video didn’t start. Try again.");
     });
   }, [source]);

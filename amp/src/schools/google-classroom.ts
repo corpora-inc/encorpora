@@ -19,8 +19,8 @@ import {
 import { limited } from "./sign-in-routes.js";
 
 /** Google Classroom roster import, behind `AMP_GOOGLE_CLASSROOM_IMPORT=true`.
- * A staff member with `roster.import` consents to three read-only scopes, AMP
- * lists their active courses, and the one they pick becomes ordinary roster rows
+ * A school's admin, or a class's own teacher, consents to three read-only
+ * scopes, AMP lists their active courses, and the one they pick becomes ordinary roster rows
  * for the usual dry run. The access token is kept server-side, encrypted, for
  * minutes, and deleted the moment the students are read. */
 export const CLASSROOM_SCOPES = [
@@ -81,7 +81,7 @@ export function openToken(secret: string, sealed: string): string | null {
 type Flow = {
   account: string;
   org: string;
-  /** The class the teacher started from, if any. */
+  /** The class whose import this is, if it is one class's. */
   cls?: string;
   state: string;
   verifier: string;
@@ -243,138 +243,144 @@ const enabled = (services: SchoolServices) => {
 };
 const courseBody = z.strictObject({
   courseId: z.string().regex(/^[A-Za-z0-9_-]{1,100}$/),
-  /** The class the teacher is on: its name is used so the import fills it. */
-  classId: z.uuid().optional(),
 });
 
+/** The same four routes at two places: a school's import (its admins) and one
+ * class's (its own teachers too). From a class, the roster routes put every
+ * row in that class, whatever the course is called. */
 export function defineGoogleClassroomRoutes(define: typeof defineSchoolRoute) {
-  const org = ({ params }: { params: Record<string, string> }) =>
-    ({ kind: "org", orgId: params.org! }) as const;
-  const base = "/api/v1/school/orgs/:org/google-classroom";
-  define({
-    method: "GET",
-    url: base,
-    action: "roster.import",
-    target: org,
-    handler: async ({ actor, target, repository, services }) => {
-      if (!services.classroom) return { enabled: false, authorized: false };
-      return {
-        enabled: true,
-        authorized: !!(await readGrant(
+  type Params = { params: Record<string, string> };
+  type Place =
+    { kind: "org"; orgId: string } | { kind: "class"; classId: string };
+  for (const { base, action, target: at } of [
+    {
+      base: "/api/v1/school/orgs/:org/google-classroom",
+      action: "roster.import",
+      target: ({ params }: Params): Place => ({
+        kind: "org",
+        orgId: params.org!,
+      }),
+    },
+    {
+      base: "/api/v1/school/classes/:classId/google-classroom",
+      action: "class.import",
+      target: ({ params }: Params): Place => ({
+        kind: "class",
+        classId: params.classId!,
+      }),
+    },
+  ] as const) {
+    define({
+      method: "GET",
+      url: base,
+      action,
+      target: at,
+      handler: async ({ actor, target, repository, services }) => {
+        if (!services.classroom) return { enabled: false, authorized: false };
+        return {
+          enabled: true,
+          authorized: !!(await readGrant(
+            repository,
+            services.secret,
+            actor.accountId,
+            target.orgId,
+          )),
+        };
+      },
+    });
+    define({
+      method: "POST",
+      url: `${base}/authorize`,
+      action,
+      target: at,
+      handler: async ({ actor, target, services, reply }) => {
+        const config = enabled(services);
+        const flow: Flow = {
+          account: actor.accountId,
+          org: target.orgId,
+          ...(target.kind === "class" ? { cls: target.classId } : {}),
+          state: randomBytes(24).toString("base64url"),
+          verifier: randomBytes(48).toString("base64url"),
+          expires: Date.now() + FLOW_SECONDS * 1000,
+        };
+        reply.header(
+          "Set-Cookie",
+          setCookie(
+            sealFlow(services.secret, flow),
+            FLOW_SECONDS,
+            services.origin.startsWith("https:"),
+          ),
+        );
+        const url = new URL(config.authorizationEndpoint ?? AUTHORIZE);
+        for (const [name, value] of Object.entries({
+          client_id: config.clientId,
+          redirect_uri: classroomRedirectUri(services.origin),
+          response_type: "code",
+          scope: CLASSROOM_SCOPES.join(" "),
+          state: flow.state,
+          code_challenge: createHash("sha256")
+            .update(flow.verifier)
+            .digest("base64url"),
+          code_challenge_method: "S256",
+          include_granted_scopes: "true",
+          access_type: "online",
+          prompt: "consent",
+        }))
+          url.searchParams.set(name, value);
+        return { url: url.href };
+      },
+    });
+    define({
+      method: "GET",
+      url: `${base}/courses`,
+      action,
+      target: at,
+      handler: async ({ actor, target, repository, services }) => {
+        const config = enabled(services);
+        const token = await readGrant(
           repository,
           services.secret,
           actor.accountId,
           target.orgId,
-        )),
-      };
-    },
-  });
-  define({
-    method: "POST",
-    url: `${base}/authorize`,
-    action: "roster.import",
-    target: org,
-    handler: async ({ actor, target, services, reply, request }) => {
-      const config = enabled(services);
-      const { classId } = z
-        .strictObject({ classId: z.uuid().optional() })
-        .parse(request.body ?? {});
-      const flow: Flow = {
-        account: actor.accountId,
-        org: target.orgId,
-        ...(classId ? { cls: classId } : {}),
-        state: randomBytes(24).toString("base64url"),
-        verifier: randomBytes(48).toString("base64url"),
-        expires: Date.now() + FLOW_SECONDS * 1000,
-      };
-      reply.header(
-        "Set-Cookie",
-        setCookie(
-          sealFlow(services.secret, flow),
-          FLOW_SECONDS,
-          services.origin.startsWith("https:"),
-        ),
-      );
-      const url = new URL(config.authorizationEndpoint ?? AUTHORIZE);
-      for (const [name, value] of Object.entries({
-        client_id: config.clientId,
-        redirect_uri: classroomRedirectUri(services.origin),
-        response_type: "code",
-        scope: CLASSROOM_SCOPES.join(" "),
-        state: flow.state,
-        code_challenge: createHash("sha256")
-          .update(flow.verifier)
-          .digest("base64url"),
-        code_challenge_method: "S256",
-        include_granted_scopes: "true",
-        access_type: "online",
-        prompt: "consent",
-      }))
-        url.searchParams.set(name, value);
-      return { url: url.href };
-    },
-  });
-  define({
-    method: "GET",
-    url: `${base}/courses`,
-    action: "roster.import",
-    target: org,
-    handler: async ({ actor, target, repository, services }) => {
-      const config = enabled(services);
-      const token = await readGrant(
-        repository,
-        services.secret,
-        actor.accountId,
-        target.orgId,
-      );
-      if (!token)
-        throw new SchoolError(409, "classroom_authorization_required");
-      return { courses: await listCourses(config, token) };
-    },
-  });
-  define({
-    method: "POST",
-    url: `${base}/students`,
-    action: "roster.import",
-    target: org,
-    handler: async ({ actor, target, repository, services, request }) => {
-      const config = enabled(services);
-      const body = courseBody.parse(request.body);
-      const token = await readGrant(
-        repository,
-        services.secret,
-        actor.accountId,
-        target.orgId,
-      );
-      if (!token)
-        throw new SchoolError(409, "classroom_authorization_required");
-      try {
-        const courses = await listCourses(config, token);
-        const course = courses.find((found) => found.id === body.courseId);
-        if (!course) throw new SchoolError(404, "classroom_course_not_found");
-        const students = await listStudents(config, token, course.id);
-        let name = course.name;
-        if (body.classId) {
-          const own = (
-            await repository.pool.query(
-              "SELECT name FROM amp_classes WHERE id=$1 AND org_id=$2 AND archived_at IS NULL",
-              [body.classId, target.orgId],
-            )
-          ).rows[0];
-          if (own) name = own.name;
+        );
+        if (!token)
+          throw new SchoolError(409, "classroom_authorization_required");
+        return { courses: await listCourses(config, token) };
+      },
+    });
+    define({
+      method: "POST",
+      url: `${base}/students`,
+      action,
+      target: at,
+      handler: async ({ actor, target, repository, services, request }) => {
+        const config = enabled(services);
+        const body = courseBody.parse(request.body);
+        const token = await readGrant(
+          repository,
+          services.secret,
+          actor.accountId,
+          target.orgId,
+        );
+        if (!token)
+          throw new SchoolError(409, "classroom_authorization_required");
+        try {
+          const courses = await listCourses(config, token);
+          const course = courses.find((found) => found.id === body.courseId);
+          if (!course) throw new SchoolError(404, "classroom_course_not_found");
+          const students = await listStudents(config, token, course.id);
+          return {
+            source: classroomSource(course.id),
+            courseName: course.name,
+            ...classroomRows(course, students),
+          };
+        } finally {
+          // The token has done its one job; nothing else can read the course.
+          await dropGrant(repository, actor.accountId, target.orgId);
         }
-        const result = classroomRows({ id: course.id, name }, students);
-        return {
-          source: classroomSource(course.id),
-          courseName: course.name,
-          ...result,
-        };
-      } finally {
-        // The token has done its one job; nothing else can read the course.
-        await dropGrant(repository, actor.accountId, target.orgId);
-      }
-    },
-  });
+      },
+    });
+  }
 }
 
 /** Where Google sends the teacher back. The signed cookie set at `authorize`
@@ -397,7 +403,7 @@ export function registerClassroomCallback(
     if (!config || !flow) return reply.redirect("/schools", 302);
     const back = (result: string) =>
       reply.redirect(
-        `/school/${flow.org}/import?google=${result}${flow.cls && z.uuid().safeParse(flow.cls).success ? `&class=${flow.cls}` : ""}`,
+        `/school/${flow.org}${flow.cls ? `/classes/${flow.cls}` : ""}/import/google-${result}`,
         302,
       );
     if (typeof query.state !== "string" || query.state !== flow.state)

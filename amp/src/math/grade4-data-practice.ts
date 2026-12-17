@@ -1,3 +1,4 @@
+import { withArticle } from "./agreement";
 import { createHash } from "node:crypto";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { count, plural } from "./agreement";
@@ -123,7 +124,7 @@ export const grade4DataTemplates: readonly TemplateMetadata[] = [
 
 const metaOf = (id: string) => grade4DataTemplates.find((t) => t.id === id)!;
 
-function tickLabel(tick: number, d: number): string {
+export function tickLabel(tick: number, d: number): string {
   return dotTickLabel(tick / d, d, { fixedLabels: true });
 }
 function inchLabel(tick: number, d: number): string {
@@ -220,7 +221,7 @@ function generateOne(
       last = error;
     }
   }
-  throw last ?? new Error(`Need a ${meta.id} problem`);
+  throw last ?? new Error(`Need ${withArticle(meta.id)} problem`);
 }
 
 function finish(
@@ -254,7 +255,7 @@ function hashId(id: string, seed: string): string {
     .digest("hex");
 }
 
-function dotScene(opts: {
+export function dotScene(opts: {
   title?: string;
   width?: number;
   maxHeight: number;

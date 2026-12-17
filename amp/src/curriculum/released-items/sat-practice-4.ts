@@ -68,13 +68,9 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["nonlinear.quadratic"],
       demand:
         "Solve an equation of the form x²/k = c by clearing the denominator and taking square roots",
-      status: "partial",
-      templateIds: [
-        "solve-square-cube-equation",
-        "sat-entry-quadratic-solution",
-      ],
-      limitations:
-        "solve-square-cube-equation only generates x² = c (no coefficient or denominator to clear); sat-entry-quadratic-solution factors trinomials. The clear-then-root step is not practiced.",
+      status: "covered",
+      templateIds: ["solve-square-cube-equation"],
+      limitations: "",
     },
     {
       section: "Math module 1",
@@ -280,10 +276,10 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["nonlinear.literal"],
       demand:
         "Solve an equation with a variable inside a square root for that variable in terms of two others",
-      status: "partial",
+      status: "covered",
       templateIds: ["nonlinear-formula-isolate"],
       limitations:
-        "nonlinear-formula-isolate isolates a squared quantity by taking a root; item requires simplifying a ratio, then squaring to remove a radical.",
+        "radical solves a simplified ratio equal to a coefficient times a square root of the target plus a positive constant, with positive variables.",
     },
     {
       section: "Math module 1",
@@ -293,10 +289,10 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["circle.parts"],
       demand:
         "Give a central angle's measure from the degree measure of its arc",
-      status: "partial",
+      status: "covered",
       templateIds: ["circle-angles"],
       limitations:
-        "circle-angles relates inscribed and central angles, semicircles and tangents; it never asks the arc-measure-equals-central-angle relation itself.",
+        "The arc-to-central task draws and labels a minor or major arc and accepts the nonreflex central angle as a number, including half-degree values.",
     },
     {
       section: "Math module 1",
@@ -358,10 +354,9 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["triangle.special"],
       demand:
         "Find the perimeter of an isosceles right triangle from an integer hypotenuse",
-      status: "partial",
-      templateIds: ["special-right-triangle"],
-      limitations:
-        "special-right-triangle (numeric) finds a leg from a hypotenuse given as k√2, giving integer legs; item's legs are radicals and choices are radical perimeter expressions.",
+      status: "covered",
+      templateIds: ["special-triangle-in-figure"],
+      limitations: "",
     },
     {
       section: "Math module 1",
@@ -647,10 +642,9 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["triangle.trig-ratio", "triangle.complement"],
       demand:
         "Given one acute angle's cosine as an unreduced ratio, find the other acute angle's cosine",
-      status: "partial",
-      templateIds: ["trig-ratio", "complementary-trig"],
-      limitations:
-        "trig-ratio gives sides and sometimes a missing side; complementary-trig maps sin A to cos(90° − A) without a missing side. No template switches angles from a given ratio while finding the third side.",
+      status: "covered",
+      templateIds: ["trig-ratio"],
+      limitations: "",
     },
     {
       section: "Math module 2",
@@ -689,10 +683,10 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["exponential.form"],
       demand:
         "Convert a decay model with a monthly exponent into an annual percent decrease",
-      status: "partial",
-      templateIds: ["exponential-time-scale", "compound-growth"],
+      status: "covered",
+      templateIds: ["exponential-time-scale"],
       limitations:
-        "exponential-time-scale phrases t/k exponents as 'multiplied by b every k units' with simple factors; compound-growth reads percent rates from compounding formulas. Neither asks the percent decrease 100(1 − b) for a decimal decay factor over x/12.",
+        "The interval-percent task converts a model's monthly exponent to an annual decimal decay factor and selects the percent decrease.",
     },
     {
       section: "Math module 2",
@@ -714,10 +708,10 @@ export const satPractice4 = defineLedger(
       standards: ["sat.geo.circles"],
       archetypeIds: ["circle.coordinate"],
       demand: "Choose the equation of a circle translated vertically",
-      status: "partial",
-      templateIds: ["circle-equation", "transform-equation"],
+      status: "covered",
+      templateIds: ["circle-equation"],
       limitations:
-        "circle-equation reads center or radius numerically; transform-equation shifts function graphs. No template translates a circle and chooses its equation.",
+        "The translated-equation task selects the equation after a horizontal or vertical translation, keeping the radius fixed.",
     },
     {
       section: "Math module 2",

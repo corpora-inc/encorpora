@@ -1,37 +1,66 @@
-import { CurriculumDetailsControl } from "../curriculum/CurriculumDetails";
-import { useState, type ReactNode } from "react";
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useRouter,
+} from "@tanstack/react-router";
 import { useLearningView } from "../../lib/learning-view";
-import { useLearnerStore } from "../../learner-store";
+import { selectLearner } from "../../learner-store";
+import { useLearnerChoice } from "../spaces/learner-choice";
 import { useShellSlots } from "../../lib/shell-slots";
 import { FeedbackPreferences } from "../practice/FeedbackPreferences";
-import { ChoicePicker, type ListboxOption } from "../../ui/Listbox";
-import { SignedInEmail } from "./SignedInEmail";
-import { PlaceSwitcher, placeEntries } from "./PlaceSwitcher";
-import { familyClassPath } from "../onboarding/guard";
-import { overviewPath, shellFrame, type ShellFrame } from "./shell-frame";
+import { ChoicePicker, Listbox, type ListboxOption } from "../../ui/Listbox";
+import { PlaceSwitcher, usePlaces } from "./PlaceSwitcher";
+import type { SpaceDescriptor } from "../spaces/resolve";
+import { menuLearner } from "./menu-learner";
+import { useLocationMatch, useSpace } from "../spaces/useSpace";
+import { useSettingsHref } from "../spaces/settings-hub";
+import { trialAccount } from "../ask/rule";
+import { payAddress } from "../pay/address";
+import { openingPay } from "../pay/opened-from";
+import { planSheetHref } from "../pay/paths";
+import { childPath } from "../spaces/identity";
+import { childFamily } from "../spaces/learner-urls";
 import { clearInitialConsentChallenge } from "../../consent-entry";
 import {
   clearOwnedPurchaseReturn,
   clearPurchaseReturn,
 } from "../../purchase-return";
 import styles from "./Navigation.module.css";
+import { ProfilePlace } from "../profiles/ProfileBar";
+import {
+  handedReturnName,
+  handedReturnPath,
+  handedStudentDevice,
+} from "../../lib/student-device";
+import { closesBack, closeTo } from "../../lib/return-to";
+import { logAhead } from "../../lib/ahead";
 
 type Icon =
+  | "child"
   | "learn"
   | "level"
-  | "lessons"
+  | "workbooks"
   | "class"
   | "settings"
   | "plans"
   | "out"
   | "school"
-  | "standings";
+  | "standings"
+  | "someone";
 function NavIcon({ kind }: { kind: Icon }) {
   const paths: Record<Icon, string> = {
     learn: "m9 5 10 7-10 7V5Z",
+    // One person: a child of the family.
+    child:
+      "M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6.5 9a6.5 6.5 0 0 1 13 0",
     level: "M5 19h14M7 15v-3m5 3V8m5 7V4",
-    lessons:
+    // A person and an arrow: practicing as someone else.
+    someone:
+      "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3.5 19c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5M16 8h5m-2-2 2 2-2 2",
+    // An open book: a workbook, practice on paper.
+    workbooks:
       "M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5V5.5ZM12 6v13.5",
     class:
       "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9a6 6 0 0 1 12 0m1-9a3 3 0 1 0 0-6m2 15a5 5 0 0 0-3.5-4.8",
@@ -51,74 +80,87 @@ function NavIcon({ kind }: { kind: Icon }) {
 }
 
 /**
- * The drawer: where you are at the top (place and learner), one link for each
- * group of screens, the screen's own settings, and — pinned at the foot, in
- * `DrawerFooter` — who is signed in and Sign out. Everything here comes from
- * data the screen behind it already loaded, so it opens complete.
+ * The drawer, from the space on screen (features/spaces): first the space's
+ * own destinations (and, in a family, which child), then the place switcher,
+ * then the account. A student's identity appears once above navigation;
+ * `DrawerFooter` holds Sign out. It never shows another space's learners or destinations.
+ * Everything here comes from data the screen behind it already loaded, so
+ * it opens complete.
  */
 export default function DrawerContents({
   close,
   practiceControls,
-  frame,
+  space: given,
 }: {
   close: () => void;
   practiceControls?: ReactNode;
-  /** The app frame's group on screen, when the drawer belongs to it. */
-  frame?: ShellFrame | null;
+  /** The app frame's space, when the drawer belongs to it. */
+  space?: SpaceDescriptor | null;
 }) {
   const view = useLearningView({ records: false });
   const navigate = useNavigate();
   const location = useLocation();
   const setDrawerSettings = useShellSlots((state) => state.setDrawerSettings);
-  const { account, learner, trialMode } = view;
+  const setDrawerActions = useShellSlots((state) => state.setDrawerActions);
+  // Outside the app frame (sign-in cards, a student's standings), the
+  // drawer reads the space of the address itself.
+  const address = useLocationMatch();
+  const here = useSpace(given ? null : address);
+  const space = given ?? here;
+  const { account } = view;
   const student = account?.account.kind === "student";
-  const own = view.ownPractice;
-  const here = frame ?? shellFrame(location.pathname);
-  const context = trialMode ? "trial" : own ? "own" : "learner";
-  // The assessment row comes from the token saved on this browser, known on
-  // the first frame (without one the lookup starts settled as null). It shows
-  // while the lookup is pending or failing and leaves only when the server
-  // reports none, so the rows never grow after the drawer opens.
-  const assessmentChoice =
-    !own && (!!view.trial.data || view.trial.isPending || view.trial.isError);
-  // With no family learners, the account's own word that an assessment
-  // exists names it from the first frame.
-  const assessment =
-    !own &&
-    (trialMode ||
-      (!view.learners.length &&
-        (!!account?.trial ||
-          // A lookup for the token saved on this browser is still out: the
-          // rows take the assessment's place from the first frame.
-          (view.trial.isPending &&
-            !view.identityLoading &&
-            !view.identityError))));
-  const learnerChoices: ListboxOption[] = [
-    ...view.learners.map((l) => ({ value: l.id, label: l.name })),
-    ...(assessmentChoice ? [{ value: "trial", label: "Free assessment" }] : []),
-  ];
+  const { groups, more } = usePlaces(account);
+  // Where the account's settings are (features/spaces/settings-hub.ts).
+  const settings = useSettingsHref();
+  // Opening the drawer is the intent: each item's screen (its code and
+  // data) loads now, so the one a tap chooses renders whole, at once.
+  const router = useRouter();
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    for (const link of navRef.current?.querySelectorAll("a[href]") ?? []) {
+      const href = link.getAttribute("href")!;
+      void router.preloadRoute({ href } as never).catch((error: unknown) => {
+        logAhead(
+          "A drawer item's screen did not preload",
+          error,
+          "error",
+          href,
+        );
+      });
+    }
+  }, [router]);
   const nav = (
     href: string,
     title: string,
     kind: Icon,
     {
       detail,
-      search,
       current = false,
+      onOpen,
     }: {
       detail?: string;
-      search?: Record<string, unknown>;
       current?: boolean;
+      /** Before the drawer closes and the item opens. */
+      onOpen?: () => void;
     } = {},
   ) => (
     <Link
+      key={href}
       className={styles.navLink}
       to="/$"
-      params={{ _splat: href.slice(1) }}
-      search={search ?? {}}
+      params={{ _splat: href.replace(/^\//, "") }}
+      // A destination's own address, with nothing of this screen's.
+      search={{}}
+      // The space decides the one current item; the router's own prefix
+      // match would mark /me current on /me/profiles.
+      activeOptions={{ exact: true, includeSearch: false }}
+      activeProps={{}}
       aria-label={detail ? `${title}, ${detail}` : title}
       aria-current={current ? "page" : undefined}
-      onClick={close}
+      onClick={() => {
+        onOpen?.();
+        close();
+      }}
     >
       <NavIcon kind={kind} />
       <span className={styles.navText}>
@@ -127,165 +169,226 @@ export default function DrawerContents({
       </span>
     </Link>
   );
+  // "Choose your plan" for the account, and whether it is open now.
+  const sheet =
+    account && !student && trialAccount(account)
+      ? planSheetHref(account, location.pathname, settings)
+      : null;
+  const choosing = payAddress(location.pathname)?.view.kind === "choose";
+  const kind = space?.space ?? null;
+  // One rule for every learner chooser (learner-choice.ts). A family's
+  // screens choose their child in place (their pages, Pathways), so the
+  // drawer adds no second chooser there.
+  const choice = useLearnerChoice();
+  const chosen =
+    space?.space === "family" || space?.space === "student"
+      ? space.learner
+      : null;
   function chooseLearner(id: string) {
-    if (id !== "trial") useLearnerStore.getState().select(id);
-    const isTrial = id === "trial";
+    selectLearner(id);
     const at = location.pathname;
-    // Progress screens stay on the same tab for the new learner.
-    const destination =
-      at === "/inventory"
-        ? "/inventory"
-        : at.startsWith("/pathways")
-          ? "/pathways"
-          : at === "/overview" || at === "/try/map"
-            ? isTrial
-              ? "/try/map"
-              : "/overview"
-            : isTrial
-              ? "/try/practice"
-              : account?.family.learners.find((l) => l.id === id)?.canPractice
-                ? "/practice"
-                : "/start";
-    void navigate({
-      to: "/$",
-      params: { _splat: destination.slice(1) },
-      search: isTrial ? { context: "trial" } : {},
-    });
+    // A child's screens are at their own address, in their family: the
+    // same tab for the new child, else their page.
+    const family = view.account ? childFamily(view.account, id) : null;
+    if (family) {
+      const screen = at.endsWith("/pathways")
+        ? "pathways"
+        : at.endsWith("/inventory")
+          ? "inventory"
+          : "overview";
+      void navigate({
+        to: "/$",
+        params: { _splat: childPath(family, id, screen).slice(1) },
+      });
+    }
     close();
   }
-  const places = account ? placeEntries(account) : [];
-  const learnerName = own
-    ? (view.learner?.name ?? "")
-    : assessment
-      ? "Free assessment"
-      : (learner?.name ?? "");
-  const practiceLabel =
-    view.canPractice ||
-    student ||
-    (assessment && view.trialProgress?.remaining !== 0)
-      ? "Practice"
-      : assessment
-        ? "See plans"
-        : view.learner
-          ? "Continue setup"
-          : "Start learning";
-  // While the assessment's lookup is out, its practice is still the way on.
-  const practiceHref =
-    assessment && !trialMode ? "/try/practice" : view.practiceHref;
-  const hasProgress = assessment || !!view.learner;
+  const learnerChoices: ListboxOption[] = choice.learners.map((learner) => ({
+    value: learner.id,
+    label: learner.name,
+  }));
+  // A learner's settings, only where there is a learner whose they are.
+  // This device's answer feedback is one quiet section at the foot, the
+  // same switches for everyone (practice/FeedbackPreferences.tsx).
+  // The learner whose menu this is, when the space names one.
+  const { learning, learnerId: spaceLearner } = menuLearner(space);
+  const family = kind === "family";
   return (
     <>
-      {(places.length > 1 || learnerChoices.length > 1 || !!learnerName) && (
-        <section className={styles.switcher} aria-label="Where you are">
-          {account && places.length > 1 && (
-            <PlaceSwitcher
-              me={account}
-              current={own ? "me" : "home"}
-              onNavigate={close}
-            />
-          )}
-          {learnerChoices.length > 1 && !own ? (
+      {(view.error || view.identityError) && (
+        <div className={styles.error} role="alert">
+          {view.identityError
+            ? "Your account didn’t load."
+            : "Your learning details didn’t load."}{" "}
+          <button onClick={view.retry}>Try again</button>
+        </div>
+      )}
+      {/* Which child, in a family: only that family's own children. */}
+      {space?.space === "me" && space.mode === "profile" ? (
+        <section className={styles.switcher} aria-label="Who is practicing">
+          <ProfilePlace onNavigate={close} />
+        </section>
+      ) : kind !== "family" && choice.canChoose ? (
+        <section className={styles.switcher} aria-label="Who is practicing">
+          {learnerChoices.length <= 6 ? (
+            <div className={styles.learnerChoice}>
+              <span className={styles.kicker}>
+                {space!.words.learner === "child" ? "Child" : "Learner"}
+              </span>
+              <Listbox
+                label="Current learner"
+                className={styles.learnerList}
+                options={learnerChoices}
+                value={chosen?.id ?? null}
+                onChange={chooseLearner}
+              />
+            </div>
+          ) : (
             <ChoicePicker
               label="Current learner"
               placeholder="Choose a learner"
               options={learnerChoices}
-              value={trialMode ? "trial" : (learner?.id ?? null)}
+              value={chosen?.id ?? null}
               onChange={chooseLearner}
             />
-          ) : (
-            learnerName && (
-              <div
-                className={styles.current}
-                data-learner={(own ? view.learner?.id : learner?.id) ?? ""}
-              >
-                <span className={styles.kicker}>
-                  {own ? "Your own practice" : "Learner"}
-                </span>
-                <strong>{learnerName}</strong>
-              </div>
-            )
           )}
         </section>
+      ) : chosen && kind === "student" ? (
+        <section className={styles.switcher} aria-label="Who is practicing">
+          <div className={styles.current} data-learner={chosen.id}>
+            <span className={styles.kicker}>
+              {kind === "student" ? "Signed in as" : "Child"}
+            </span>
+            <strong>{chosen.name}</strong>
+            {student && account?.school && (
+              <span className={styles.context}>
+                {account.school.orgName}
+                {account.school.className && ` · ${account.school.className}`}
+              </span>
+            )}
+          </div>
+        </section>
+      ) : null}
+      <nav
+        ref={navRef}
+        aria-label="AMP navigation"
+        className={styles.navigation}
+      >
+        {space?.destinations.map((destination, index, all) =>
+          view.viewOnly && destination.id === "practice" ? null : (
+            <Fragment key={destination.id}>
+              {/* A family's children, as rows under their own heading. */}
+              {destination.icon === "child" &&
+                all[index - 1]?.icon !== "child" && (
+                  <span
+                    className={`${styles.kicker} ${styles.groupLabel}`}
+                    data-drawer-kids=""
+                  >
+                    {all.filter((entry) => entry.icon === "child").length === 1
+                      ? "Your child"
+                      : "Your kids"}
+                  </span>
+                )}
+              {nav(
+                `/${destination.path}`,
+                destination.label,
+                destination.icon,
+                {
+                  detail: destination.detail,
+                  current: destination.current,
+                },
+              )}
+            </Fragment>
+          ),
+        )}
+        {/* Before any place: the one way in. */}
+        {!student &&
+          !!account &&
+          !groups.length &&
+          !space?.destinations.length &&
+          nav("/start", "Get started", "learn")}
+      </nav>
+      {/* What the screen can do that is not a place to go portals here
+          (practice's raised hand while no session runs). */}
+      <div
+        ref={setDrawerActions}
+        className={styles.actions}
+        data-drawer-actions
+      />
+      {family && (
+        // The screen's own settings (practice adjustments) portal here.
+        <div ref={setDrawerSettings} data-drawer-settings />
       )}
-      {(view.error || view.identityError) && (
-        <div className={styles.error} role="alert">
-          {view.identityError
-            ? "Account details could not be loaded."
-            : "Learning details could not be loaded."}{" "}
-          <button onClick={view.retry}>Try again</button>
+      {learning && (
+        <div className={styles.settings}>
+          {practiceControls}
+          {/* The screen's own settings (practice adjustments) portal here. */}
+          <div ref={setDrawerSettings} data-drawer-settings />
         </div>
       )}
-      <nav aria-label="AMP navigation" className={styles.navigation}>
-        {/* A paused practice of their own has no next step here: their
-            record, under Progress, says why. */}
-        {!(own && !view.canPractice) &&
-          nav(practiceHref, practiceLabel, "learn", {
-            current: here?.kind === "practice",
-          })}
-        {hasProgress &&
-          nav(
-            overviewPath(assessment ? "trial" : context),
-            "Progress",
-            "level",
-            {
-              current: here?.kind === "progress",
-            },
-          )}
-        {view.learner &&
-          !trialMode &&
-          nav("/lessons", "Lessons", "lessons", {
-            current:
-              location.pathname === "/lessons" ||
-              location.pathname.startsWith("/lessons/"),
-          })}
-        {account?.familyClass &&
-          !student &&
-          nav(familyClassPath(account.familyClass), "Class", "class", {
-            detail: account.familyClass.className,
-          })}
-        {!!account?.staffOf?.length &&
-          nav("/school", "School", "school", {
-            detail:
-              account.staffOf.length === 1
-                ? account.staffOf[0]!.orgName
-                : `${account.staffOf.length} schools`,
-          })}
-        {student &&
-          account?.school?.standings &&
-          !location.pathname.startsWith("/practice") &&
-          nav("/standings", "Standings", "standings", {
-            detail: "Your class’s board",
-          })}
+      {account && !student && groups.length > 0 && (
+        <section className={styles.switcher} aria-label="Your places">
+          <PlaceSwitcher
+            me={account}
+            current={space?.place ?? null}
+            groups={groups}
+            more={more}
+            label={
+              space?.space === "classroom"
+                ? (space.class.name ?? undefined)
+                : space?.space === "school"
+                  ? (space.org.name ?? undefined)
+                  : undefined
+            }
+            onNavigate={close}
+          />
+        </section>
+      )}
+      <nav aria-label="Account" className={styles.navigation}>
         {account?.availableAccessGrant &&
           !student &&
           nav("/access", "Your gift of AMP", "plans", {
             detail: `${account.availableAccessGrant.months === 12 ? "A year" : "A month"} of access is ready`,
           })}
+        {/* Plans, while the account is on its free trial: "Choose your
+            plan" over this screen when it holds overlays, else over the
+            settings hub (features/pay/paths.ts). */}
+        {sheet &&
+          nav(sheet, "Plans", "plans", {
+            current: choosing,
+            onOpen: () => openingPay("menu"),
+          })}
+        {/* The account's settings, one entry: a family's parent's are
+            their family's Settings (its hub), anyone else's the one
+            /account page. Sign-in & security is an overlay there. */}
         {view.session.data &&
           !student &&
-          nav("/family/security", "Account", "settings", {
-            current: here?.kind === "account",
-          })}
+          nav(
+            settings,
+            settings === "/account" ? "Account" : "Settings",
+            "settings",
+            {
+              current:
+                location.pathname === settings ||
+                (location.pathname.startsWith(`${settings}/`) && !choosing),
+            },
+          )}
       </nav>
       <div className={styles.settings}>
-        {practiceControls}
-        {/* The screen's own settings (practice adjustments) portal here. */}
-        <div ref={setDrawerSettings} data-drawer-settings />
-        <CurriculumDetailsControl variant="row" />
-        <FeedbackPreferences />
+        {!learning && !family && (
+          <div ref={setDrawerSettings} data-drawer-settings />
+        )}
+        <FeedbackPreferences learning={learning} learnerId={spaceLearner} />
       </div>
     </>
   );
 }
 
-/**
- * Who is signed in, and Sign out, at the foot of the drawer. Its rows are
- * always there, so nothing appears or changes while the drawer is open: the
- * address behind a fixed-length mask (screen recordings never show it) with a
- * button to reveal it, or a student's name. They end the drawer's list and
- * scroll with it.
- */
+/** Sign out ends the drawer's list and scrolls with it. The student's
+ * identity is shown above navigation, and named in this action's tooltip;
+ * a school-signed-in adult's is shown just above it. */
 export function DrawerFooter({ close }: { close: () => void }) {
+  const router = useRouter();
   const view = useLearningView({ records: false });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -306,31 +409,60 @@ export function DrawerFooter({ close }: { close: () => void }) {
     );
   const account = view.account;
   const student = account?.account.kind === "student";
-  // A student has no address, so their name; everyone else, their address
-  // behind its mask, as the founder prefers.
+  // A child on a shared device sees whose session this is. An adult's
+  // address never shows here: screen recordings of the menu stay clean, and
+  // Account holds it.
   const name = student ? (account?.learners[0]?.name ?? "") : "";
+  // Staff signed in through their school (Clever) share school computers, so
+  // they see whose session this is: their roster name and school.
+  const schoolAdult =
+    account?.account.kind === "provider" ? account.account.displayName : null;
+  const schools = [
+    ...new Set((account?.staffOf ?? []).map((place) => place.orgName)),
+  ].join(" · ");
+  // A handed device goes back to the place it was handed from, by name.
+  const label =
+    student && handedStudentDevice()
+      ? `Back to ${handedReturnName() ?? "family"}`
+      : "Sign out";
   return (
     <section
       className={styles.footer}
       aria-label="Current account"
       data-signed-in
     >
-      <div className={styles.who}>
-        <span className={styles.kicker}>Signed in as</span>
-        {name ? (
-          <strong className={styles.email}>{name}</strong>
-        ) : (
-          <SignedInEmail email={account?.account.email ?? ""} />
-        )}
-      </div>
+      {schoolAdult && (
+        <div className={styles.current} data-signed-in-as="">
+          <span className={styles.kicker}>Signed in as</span>
+          <strong>{schoolAdult}</strong>
+          {schools && <span className={styles.context}>{schools}</span>}
+        </div>
+      )}
       <div className={styles.signOut}>
         <button
+          aria-label={label === "Sign out" && name ? `Sign out ${name}` : label}
+          title={label === "Sign out" && name ? `Sign out ${name}` : label}
           disabled={busy}
           aria-busy={busy || undefined}
           onClick={() => {
             clearInitialConsentChallenge();
             clearOwnedPurchaseReturn();
             clearPurchaseReturn();
+            // A handed device going back to the very screen it was handed
+            // from, the entry before this one: Back to it, as the browser's
+            // Back does. The parent is where they were on that screen (its
+            // scroll, what was open), never at its top after a fresh load
+            // (QA 2026-11-23), and the move hands the device back on its
+            // way (lib/family-practice-history.ts). From anywhere else,
+            // the sign-out below opens the screen afresh.
+            if (student && handedStudentDevice()) {
+              const from = handedReturnPath();
+              if (closesBack(router.history.location, from, from)) {
+                close();
+                closeTo(router, from, from);
+                return;
+              }
+            }
             setBusy(true);
             setError("");
             void import("../../auth")
@@ -344,7 +476,7 @@ export function DrawerFooter({ close }: { close: () => void }) {
           }}
         >
           <NavIcon kind="out" />
-          <span>Sign out</span>
+          <span>{label}</span>
         </button>
         <p role={error ? "alert" : undefined}>{error}</p>
       </div>

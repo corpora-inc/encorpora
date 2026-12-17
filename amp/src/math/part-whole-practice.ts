@@ -4,6 +4,12 @@ import type {
   SemanticFigure,
   TemplateMetadata,
 } from "./contracts";
+import {
+  clauseProblem,
+  clauseTask,
+  fourthsWording,
+} from "./fraction-clause-variants.js";
+import { equalPartsClaim } from "./num-seven-gap";
 import { snakeRegions, type PartitionedShape } from "./part-whole-models";
 import { fractionBar } from "./scene/author";
 import type { Scene } from "./scene/spec";
@@ -11,7 +17,7 @@ import type { Scene } from "./scene/spec";
 type Response = "choice" | "fraction" | "number";
 // id | title | skill | grade band | response | description
 const rows = `
-find-equal-shares|Find halves or quarters|halves-and-quarters|K–2|choice|Pick the shape cut into two or four equal parts from a shape with unequal parts and a shape with a different number of equal parts.
+find-equal-shares|Find halves or quarters|halves-and-quarters|K–2|choice|Pick the shape cut into two or four equal parts from a shape with unequal parts and a shape with a different number of equal parts. Also judge a claim that one shaded part is 1/n of a shape cut into 3 to 8 parts.
 name-equal-share|Name halves and quarters|halves-and-quarters|K–2|choice|Name the shaded part of a circle, square or rectangle cut into two or four equal parts.
 larger-share|Halves and quarters of one size|halves-and-quarters|K–2|choice|Decide whether one half or one quarter of two same-size shapes is larger or smaller.
 find-equal-thirds|Find halves, thirds or quarters|thirds-and-partitions|K–2|choice|Pick the shape cut into two, three or four equal parts from a shape with unequal parts and a shape with a different number of equal parts.
@@ -32,16 +38,30 @@ const definitions = rows
     ) as [string, string, string, "K–2" | "3–5", Response, string];
     return { id, title, skillId, gradeBand, response, description };
   });
+const CLAUSE_PARTS = new Set([
+  "name-equal-share",
+  "name-share",
+  "find-equal-shares",
+]);
 export const partWholeTemplates: readonly TemplateMetadata[] = definitions.map(
   ({ id, title, skillId, gradeBand, response, description }) => ({
     id,
-    version: 1,
+    version: id === "find-equal-shares" ? 3 : CLAUSE_PARTS.has(id) ? 2 : 1,
+    ...(CLAUSE_PARTS.has(id) ? { reprintsFrom: 1 } : {}),
     title,
     skillId,
     gradeBand,
     description,
     ...(response === "choice"
       ? { requiredResponseCapability: "single-choice-v1" as const }
+      : {}),
+    ...(id === "find-equal-shares"
+      ? {
+          requiredResponseCapabilities: [
+            "single-choice-v1",
+            "multi-part-choice-v1",
+          ] as const,
+        }
       : {}),
   }),
 );
@@ -181,7 +201,7 @@ function findEqualShares(r: Random, targets: number[], counts: number[]) {
     `Shape ${labels[roles.findIndex((x) => x.role === role)]}`;
   const draft: Draft = {
     prompt: `Which shape is cut into ${units(n)}?`,
-    hint: `${capital(units(n))} are ${parts(n)} of one whole. Check each shape two ways: are there exactly ${WORDS[n]} parts, and are they all the same size?`,
+    hint: `${capital(units(n))} are ${parts(n)} of one whole. ${targets.includes(3) ? "Halves, thirds and quarters are all possible here." : "Look only for halves or quarters."} Check each shape two ways: are there exactly ${WORDS[n]} parts, and are they all the same size?`,
     figure: { kind: "partitioned-shapes", shapes },
     explanation: [
       `${capital(units(n))} means the whole is cut into ${parts(n)}. Equal parts are all the same size.`,
@@ -281,7 +301,9 @@ function sameShare(r: Random, equal: boolean): Draft {
     `${label} is cut into ${parts(n)}, so its shaded part is one ${unit(n)}.`;
   return {
     prompt: `${capital(shape)}s A and B are the same size. Which is true about their shaded parts?`,
-    hint: `${capital(shape)}s A and B are the same size. Count the equal parts in each: the ${shape} cut into more parts has smaller parts, whatever their shape.`,
+    hint: equal
+      ? `${capital(shape)}s A and B are the same size, cut into the same number of equal parts, so the same share, whatever the shape.`
+      : `${capital(shape)}s A and B are the same size. Count the equal parts in each: the ${shape} cut into more parts has smaller parts, whatever their shape.`,
     figure: { kind: "partitioned-shapes", shapes: [a, b] },
     explanation: [
       `The two ${shape}s are the same size, so compare how many equal parts each one has.`,
@@ -635,8 +657,26 @@ export function generatePartWholeProblem(
   if (!meta) throw new Error(`Unknown part–whole template: ${templateId}`);
   if (typeof seed !== "string" || seed.length < 1 || seed.length > 128)
     throw new Error("Seed must contain 1–128 characters");
+  if (templateId === "name-equal-share" || templateId === "name-share") {
+    const clause = clauseProblem(templateId, seed, meta);
+    if (clause) return clause;
+  }
+  if (templateId === "find-equal-shares") {
+    const claim = equalPartsClaim(meta, seed);
+    if (claim) return claim;
+  }
   const r = random(templateId, seed);
   const d = draft(templateId, r);
+  const fourths =
+    templateId === "find-equal-shares" &&
+    clauseTask(templateId, seed) === "fourths" &&
+    d.prompt.includes("quarter");
+  if (fourths) {
+    const worded = fourthsWording(d.prompt, d.hint, d.explanation);
+    d.prompt = worded.prompt;
+    d.hint = worded.hint;
+    d.explanation = worded.explanation;
+  }
   const id = createHash("sha256")
     .update(JSON.stringify([templateId, 1, seed]))
     .digest("hex");
@@ -684,5 +724,8 @@ export function generatePartWholeProblem(
     explanation: d.explanation,
     hint: d.hint,
     choiceFeedback,
+    ...(fourths
+      ? { variant: { id: "fourths", axes: { task: "fourths" } } }
+      : {}),
   };
 }

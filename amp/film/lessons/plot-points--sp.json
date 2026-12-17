@@ -1,0 +1,5414 @@
+{
+  "id": "plot-points--sp",
+  "title": "Coordinates in four quadrants",
+  "skill": "coordinate-four-quadrants",
+  "teaches": [
+    "coordinate-point-reading",
+    "point-on-signed-grid"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -4.8,
+          4.8,
+          4.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -4.25,
+            0
+          ],
+          "XR": [
+            4.25,
+            0
+          ],
+          "YB": [
+            0,
+            -4.25
+          ],
+          "YT": [
+            0,
+            4.25
+          ],
+          "P": [
+            3,
+            2
+          ],
+          "PX": [
+            3,
+            0
+          ],
+          "PY": [
+            0,
+            2
+          ],
+          "walker": [
+            0,
+            0
+          ],
+          "olAnchor": [
+            0.85,
+            0.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -4,
+              4
+            ],
+            "yrange": [
+              -4,
+              4
+            ],
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "xline",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "yline",
+            "seg": [
+              "YB",
+              "YT"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "across",
+            "seg": [
+              "O",
+              "PX"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "up",
+            "seg": [
+              "PX",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "horizontal",
+            "seg": [
+              "PY",
+              "P"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "r": 12,
+            "ink": "ink"
+          },
+          {
+            "id": "Pdot",
+            "dot": "P",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "walk",
+            "dot": "walker",
+            "ink": "accent",
+            "r": 17,
+            "start": false
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "Plabel",
+            "label": "(3,2)",
+            "at": "P",
+            "dir": "n",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "three",
+            "label": "3",
+            "at": "horizontal",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "two",
+            "label": "2",
+            "at": "up",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "ol",
+            "label": "(0,0)",
+            "at": "olAnchor",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Can we put this dot in four different places without changing how far it is from either axis?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Two distances. Four places."
+            },
+            {
+              "do": "highlight",
+              "target": "Pdot"
+            },
+            {
+              "do": "problem",
+              "text": "Keep its distance from each axis. Four places?"
+            },
+            {
+              "do": "draw",
+              "target": "horizontal",
+              "at": "far"
+            },
+            {
+              "do": "draw",
+              "target": "up",
+              "at": "axis"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start with two number lines crossing at right angles. The horizontal line is the *x* axis; the vertical line is the *y* axis.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "xline",
+              "at": "horizontal"
+            },
+            {
+              "do": "draw",
+              "target": "yline",
+              "at": "vertical"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "horizontal",
+                "up"
+              ]
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Their zeros meet at the origin: zero, zero. Together, the axes locate points on the coordinate plane.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "origin",
+                "ol"
+              ],
+              "at": "origin"
+            },
+            {
+              "do": "text",
+              "text": "Origin: $(0,0)$",
+              "at": "origin"
+            },
+            {
+              "do": "text",
+              "text": "Two perpendicular axes locate points.",
+              "at": "Together"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The marks are one unit apart. Right and up are positive. Left and down are negative.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "axes",
+              "at": "unit"
+            },
+            {
+              "do": "text",
+              "text": "Right and up: positive",
+              "at": "Right"
+            },
+            {
+              "do": "text",
+              "text": "Left and down: negative",
+              "at": "Left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To locate our dot, start at the origin. Go three units right, then two units up.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "xline",
+                "yline"
+              ],
+              "dur": 0.05
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Across first. Up or down second."
+            },
+            {
+              "do": "show",
+              "target": "walk",
+              "at": "origin"
+            },
+            {
+              "do": "draw",
+              "target": "across",
+              "at": "three"
+            },
+            {
+              "do": "move",
+              "points": {
+                "walker": [
+                  3,
+                  0
+                ]
+              },
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "up",
+              "at": "two"
+            },
+            {
+              "do": "move",
+              "points": {
+                "walker": [
+                  3,
+                  2
+                ]
+              },
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "(3,2)",
+              "at": "up"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three, two is an ordered pair. Its two numbers are coordinates. The first records the across position; the second records the up or down position.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Ordered pair: $(x,y)$",
+              "at": "ordered"
+            },
+            {
+              "do": "highlight",
+              "target": "across",
+              "at": "first",
+              "until": "second"
+            },
+            {
+              "do": "highlight",
+              "target": "up",
+              "at": "second"
+            },
+            {
+              "do": "show",
+              "target": "Plabel",
+              "at": "coordinates"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at the distances. Three across from the vertical axis. Two above the horizontal axis. Keep those two lengths in mind.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "walk",
+                "ol",
+                "across"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "horizontal",
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": "three",
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": "two",
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": "up",
+              "at": "Two",
+              "until": "Keep"
+            },
+            {
+              "do": "highlight",
+              "target": "horizontal",
+              "at": "Three",
+              "until": "Two"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -4.8,
+          4.8,
+          4.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -4.25,
+            0
+          ],
+          "XR": [
+            4.25,
+            0
+          ],
+          "YB": [
+            0,
+            -4.25
+          ],
+          "YT": [
+            0,
+            4.25
+          ],
+          "P": [
+            3,
+            2
+          ],
+          "PX": [
+            3,
+            0
+          ],
+          "PY": [
+            0,
+            2
+          ],
+          "foldO": [
+            0,
+            0
+          ],
+          "foldX": [
+            3,
+            0
+          ],
+          "foldY": [
+            0,
+            2
+          ],
+          "foldP": [
+            3,
+            2
+          ],
+          "landing": [
+            3,
+            -2
+          ],
+          "lowerMid": [
+            3,
+            -1
+          ],
+          "v2Anchor": [
+            3.75,
+            1.25
+          ],
+          "lowerTwoAnchor": [
+            3.75,
+            -1.25
+          ],
+          "tickxNeg4Anchor": [
+            -4,
+            -0.4
+          ],
+          "tickyNeg4Anchor": [
+            -0.45,
+            -4
+          ],
+          "tickxNeg3Anchor": [
+            -3,
+            -0.4
+          ],
+          "tickyNeg3Anchor": [
+            -0.45,
+            -3
+          ],
+          "tickxNeg2Anchor": [
+            -2,
+            -0.4
+          ],
+          "tickyNeg2Anchor": [
+            -0.45,
+            -2
+          ],
+          "tickxNeg1Anchor": [
+            -1,
+            -0.4
+          ],
+          "tickyNeg1Anchor": [
+            -0.45,
+            -1
+          ],
+          "tickx1Anchor": [
+            1,
+            -0.4
+          ],
+          "ticky1Anchor": [
+            -0.45,
+            1
+          ],
+          "tickx2Anchor": [
+            2,
+            -0.4
+          ],
+          "ticky2Anchor": [
+            -0.45,
+            2
+          ],
+          "ticky3Anchor": [
+            -0.45,
+            3
+          ],
+          "tickx4Anchor": [
+            4,
+            -0.4
+          ],
+          "ticky4Anchor": [
+            -0.45,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "foldsheet",
+            "poly": [
+              "foldO",
+              "foldX",
+              "foldP",
+              "foldY"
+            ],
+            "fill": "blue-fill",
+            "back": "blue-fill",
+            "ink": "muted",
+            "w": 0.5,
+            "sheer": true,
+            "group": "fold"
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -4,
+              4
+            ],
+            "yrange": [
+              -4,
+              4
+            ],
+            "size": "m",
+            "start": true,
+            "ink": "muted",
+            "yevery": 100
+          },
+          {
+            "id": "xline",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "yline",
+            "seg": [
+              "YB",
+              "YT"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "Ph",
+            "seg": [
+              "PY",
+              "P"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "Pv",
+            "seg": [
+              "PX",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "foldh",
+            "seg": [
+              "foldY",
+              "foldP"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false,
+            "group": "fold"
+          },
+          {
+            "id": "foldv",
+            "seg": [
+              "foldX",
+              "foldP"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": false,
+            "group": "fold"
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "r": 12,
+            "ink": "ink"
+          },
+          {
+            "id": "Pdot",
+            "dot": "P",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "folddot",
+            "dot": "foldP",
+            "r": 17,
+            "ink": "accent",
+            "group": "fold"
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "Plabel",
+            "label": "(3,2)",
+            "at": "P",
+            "dir": "n",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "h3",
+            "label": "3",
+            "at": "Ph",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "v2",
+            "label": "2",
+            "at": "v2Anchor",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "landingLabel",
+            "label": "(3,-2)",
+            "at": "landing",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "lowerTwo",
+            "label": "2",
+            "at": "lowerTwoAnchor",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "tickxNeg4",
+            "label": "-4",
+            "at": "tickxNeg4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickyNeg4",
+            "label": "-4",
+            "at": "tickyNeg4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickxNeg3",
+            "label": "-3",
+            "at": "tickxNeg3Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickyNeg3",
+            "label": "-3",
+            "at": "tickyNeg3Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickxNeg2",
+            "label": "-2",
+            "at": "tickxNeg2Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickyNeg2",
+            "label": "-2",
+            "at": "tickyNeg2Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickxNeg1",
+            "label": "-1",
+            "at": "tickxNeg1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickyNeg1",
+            "label": "-1",
+            "at": "tickyNeg1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickx1",
+            "label": "1",
+            "at": "tickx1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ticky1",
+            "label": "1",
+            "at": "ticky1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickx2",
+            "label": "2",
+            "at": "tickx2Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ticky2",
+            "label": "2",
+            "at": "ticky2Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ticky3",
+            "label": "3",
+            "at": "ticky3Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickx4",
+            "label": "4",
+            "at": "tickx4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ticky4",
+            "label": "4",
+            "at": "ticky4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Use the horizontal axis as a hinge. Before we write any numbers, watch a transparent copy fold over it.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A reflection across the x-axis"
+            },
+            {
+              "do": "show",
+              "target": "fold",
+              "at": "copy"
+            },
+            {
+              "do": "show",
+              "target": "xline",
+              "at": "hinge"
+            },
+            {
+              "do": "flip",
+              "target": "fold",
+              "over": [
+                "XL",
+                "XR"
+              ],
+              "at": "fold",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The dot lands two units below. Its across position has not changed: three units right.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "lowerTwo",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "foldv",
+              "at": "below",
+              "until": "Its"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Ph",
+                "foldh"
+              ],
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the new pair is three, negative two. Only the second coordinate changes sign.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "landingLabel",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "(3,2)\\longrightarrow(3,-2)",
+              "at": "negative"
+            },
+            {
+              "do": "text",
+              "text": "$x$ stays. $y$ changes sign.",
+              "at": "second"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is a reflection: a mirror image equally far from the reflecting line, on the other side.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "Pv",
+                "foldv"
+              ],
+              "at": "equally"
+            },
+            {
+              "do": "text",
+              "text": "Reflection: equal distance, opposite side.",
+              "at": "reflection"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Crossing the *x* axis changes the up or down position. That is the second coordinate: *y*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "xline",
+              "at": "Crossing",
+              "until": "up"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Pv",
+                "foldv"
+              ],
+              "at": "up"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -4.8,
+          4.8,
+          4.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -4.25,
+            0
+          ],
+          "XR": [
+            4.25,
+            0
+          ],
+          "YB": [
+            0,
+            -4.25
+          ],
+          "YT": [
+            0,
+            4.25
+          ],
+          "P": [
+            3,
+            2
+          ],
+          "PX": [
+            3,
+            0
+          ],
+          "PY": [
+            0,
+            2
+          ],
+          "D": [
+            3,
+            -2
+          ],
+          "DX": [
+            3,
+            0
+          ],
+          "DY": [
+            0,
+            -2
+          ],
+          "leftO": [
+            0,
+            0
+          ],
+          "leftX": [
+            3,
+            0
+          ],
+          "leftY": [
+            0,
+            2
+          ],
+          "leftP": [
+            3,
+            2
+          ],
+          "bothO": [
+            0,
+            0
+          ],
+          "bothX": [
+            -3,
+            0
+          ],
+          "bothY": [
+            0,
+            2
+          ],
+          "bothP": [
+            -3,
+            2
+          ],
+          "L": [
+            -3,
+            2
+          ],
+          "B": [
+            -3,
+            -2
+          ],
+          "leftEnd": [
+            -3,
+            2
+          ],
+          "leftFoot": [
+            -3,
+            0
+          ],
+          "bothEnd": [
+            -3,
+            -2
+          ],
+          "bothFoot": [
+            -3,
+            0
+          ],
+          "bothYEnd": [
+            0,
+            -2
+          ],
+          "tickxNeg4Anchor": [
+            -4,
+            -0.4
+          ],
+          "tickyNeg4Anchor": [
+            -0.45,
+            -4
+          ],
+          "tickyNeg3Anchor": [
+            -0.45,
+            -3
+          ],
+          "tickxNeg2Anchor": [
+            -2,
+            -0.4
+          ],
+          "tickxNeg1Anchor": [
+            -1,
+            -0.4
+          ],
+          "tickyNeg1Anchor": [
+            -0.45,
+            -1
+          ],
+          "tickx1Anchor": [
+            1,
+            -0.4
+          ],
+          "ticky1Anchor": [
+            -0.45,
+            1
+          ],
+          "tickx2Anchor": [
+            2,
+            -0.4
+          ],
+          "ticky3Anchor": [
+            -0.45,
+            3
+          ],
+          "tickx4Anchor": [
+            4,
+            -0.4
+          ],
+          "ticky4Anchor": [
+            -0.45,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "leftsheet",
+            "poly": [
+              "leftO",
+              "leftX",
+              "leftP",
+              "leftY"
+            ],
+            "fill": "blue-fill",
+            "back": "blue-fill",
+            "ink": "muted",
+            "w": 0.5,
+            "sheer": true,
+            "group": "left"
+          },
+          {
+            "id": "bothsheet",
+            "poly": [
+              "bothO",
+              "bothX",
+              "bothP",
+              "bothY"
+            ],
+            "fill": "blue-fill",
+            "back": "blue-fill",
+            "ink": "muted",
+            "w": 0.5,
+            "sheer": true,
+            "group": "both"
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -4,
+              4
+            ],
+            "yrange": [
+              -4,
+              4
+            ],
+            "size": "m",
+            "start": true,
+            "ink": "muted",
+            "yevery": 100
+          },
+          {
+            "id": "xline",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "yline",
+            "seg": [
+              "YB",
+              "YT"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "Ph",
+            "seg": [
+              "PY",
+              "P"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "Pv",
+            "seg": [
+              "PX",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "Dh",
+            "seg": [
+              "DY",
+              "D"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "Dv",
+            "seg": [
+              "DX",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "lefth",
+            "seg": [
+              "leftY",
+              "leftP"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false,
+            "group": "left"
+          },
+          {
+            "id": "leftv",
+            "seg": [
+              "leftX",
+              "leftP"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": false,
+            "group": "left"
+          },
+          {
+            "id": "bothh",
+            "seg": [
+              "bothY",
+              "bothP"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false,
+            "group": "both"
+          },
+          {
+            "id": "bothv",
+            "seg": [
+              "bothX",
+              "bothP"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": false,
+            "group": "both"
+          },
+          {
+            "id": "PhEmphasis",
+            "seg": [
+              "PY",
+              "P"
+            ],
+            "ink": "blue",
+            "w": 8.75,
+            "group": "blueEmphasis"
+          },
+          {
+            "id": "DhEmphasis",
+            "seg": [
+              "DY",
+              "D"
+            ],
+            "ink": "blue",
+            "w": 8.75,
+            "group": "blueEmphasis"
+          },
+          {
+            "id": "lefthEmphasis",
+            "seg": [
+              "PY",
+              "leftEnd"
+            ],
+            "ink": "blue",
+            "w": 8.75,
+            "group": "blueEmphasis"
+          },
+          {
+            "id": "bothhEmphasis",
+            "seg": [
+              "bothYEnd",
+              "bothEnd"
+            ],
+            "ink": "blue",
+            "w": 8.75,
+            "group": "blueEmphasis"
+          },
+          {
+            "id": "PvEmphasis",
+            "seg": [
+              "PX",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 8.75,
+            "group": "warmEmphasis"
+          },
+          {
+            "id": "DvEmphasis",
+            "seg": [
+              "DX",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 8.75,
+            "group": "warmEmphasis"
+          },
+          {
+            "id": "leftvEmphasis",
+            "seg": [
+              "leftFoot",
+              "leftEnd"
+            ],
+            "ink": "warm",
+            "w": 8.75,
+            "group": "warmEmphasis"
+          },
+          {
+            "id": "bothvEmphasis",
+            "seg": [
+              "bothFoot",
+              "bothEnd"
+            ],
+            "ink": "warm",
+            "w": 8.75,
+            "group": "warmEmphasis"
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "r": 12,
+            "ink": "ink"
+          },
+          {
+            "id": "Pdot",
+            "dot": "P",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "Ddot",
+            "dot": "D",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "leftdot",
+            "dot": "leftP",
+            "r": 17,
+            "ink": "accent",
+            "group": "left"
+          },
+          {
+            "id": "bothdot",
+            "dot": "bothP",
+            "r": 17,
+            "ink": "accent",
+            "group": "both"
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "Plabel",
+            "label": "(3,2)",
+            "at": "P",
+            "dir": "n",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Dlabel",
+            "label": "(3,-2)",
+            "at": "D",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ll",
+            "label": "(-3,2)",
+            "at": "L",
+            "dir": "n",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "bl",
+            "label": "(-3,-2)",
+            "at": "B",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "tickxNeg4",
+            "label": "-4",
+            "at": "tickxNeg4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickyNeg4",
+            "label": "-4",
+            "at": "tickyNeg4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickyNeg3",
+            "label": "-3",
+            "at": "tickyNeg3Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickxNeg2",
+            "label": "-2",
+            "at": "tickxNeg2Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickxNeg1",
+            "label": "-1",
+            "at": "tickxNeg1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickyNeg1",
+            "label": "-1",
+            "at": "tickyNeg1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickx1",
+            "label": "1",
+            "at": "tickx1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ticky1",
+            "label": "1",
+            "at": "ticky1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickx2",
+            "label": "2",
+            "at": "tickx2Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ticky3",
+            "label": "3",
+            "at": "ticky3Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickx4",
+            "label": "4",
+            "at": "tickx4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ticky4",
+            "label": "4",
+            "at": "ticky4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "len3_0",
+            "label": "3",
+            "at": "PhEmphasis",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "len3_1",
+            "label": "3",
+            "at": "lefthEmphasis",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "len3_2",
+            "label": "3",
+            "at": "DhEmphasis",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "len3_3",
+            "label": "3",
+            "at": "bothhEmphasis",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "len2_0",
+            "label": "2",
+            "at": "PvEmphasis",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "len2_1",
+            "label": "2",
+            "at": "leftvEmphasis",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "len2_2",
+            "label": "2",
+            "at": "DvEmphasis",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "len2_3",
+            "label": "2",
+            "at": "bothvEmphasis",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Return to the original point. Fold a copy across the vertical axis this time.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Two distances. Four places."
+            },
+            {
+              "do": "show",
+              "target": "yline",
+              "at": "vertical"
+            },
+            {
+              "do": "show",
+              "target": "left",
+              "at": "copy"
+            },
+            {
+              "do": "flip",
+              "target": "left",
+              "over": [
+                "YB",
+                "YT"
+              ],
+              "at": "vertical"
+            },
+            {
+              "do": "highlight",
+              "target": "Pdot",
+              "at": "original"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The height stays two. Right becomes left, so the first coordinate becomes negative three.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "Ph",
+                "lefth"
+              ],
+              "at": "Left"
+            },
+            {
+              "do": "show",
+              "target": "ll",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "(3,2)\\longrightarrow(-3,2)",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Reflect that upper-left point across the horizontal axis too. Three left, two down: negative three, negative two.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "both",
+              "at": "Reflect"
+            },
+            {
+              "do": "show",
+              "target": "xline",
+              "at": "horizontal"
+            },
+            {
+              "do": "flip",
+              "target": "both",
+              "over": [
+                "XL",
+                "XR"
+              ],
+              "at": "horizontal"
+            },
+            {
+              "do": "show",
+              "target": "bl",
+              "at": "down"
+            },
+            {
+              "do": "write",
+              "tex": "(-3,2)\\longrightarrow(-3,-2)",
+              "at": "down"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here are all four places. Every blue length is three; every warm length is two. The distances match. The signs tell the locations apart.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "tickxNeg4",
+                "tickyNeg4",
+                "tickyNeg3",
+                "tickxNeg2",
+                "tickxNeg1",
+                "tickyNeg1",
+                "tickx1",
+                "ticky1",
+                "tickx2",
+                "ticky3",
+                "tickx4",
+                "ticky4"
+              ],
+              "at": "blue",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "blueEmphasis",
+              "at": "blue",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "len3_0",
+                "len3_1",
+                "len3_2",
+                "len3_3"
+              ],
+              "at": "blue"
+            },
+            {
+              "do": "show",
+              "target": "warmEmphasis",
+              "at": "warm",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "len2_0",
+                "len2_1",
+                "len2_2",
+                "len2_3"
+              ],
+              "at": "warm"
+            },
+            {
+              "do": "clear",
+              "at": "distances"
+            },
+            {
+              "do": "text",
+              "text": "Same distances: 3 and 2.",
+              "at": "distances"
+            },
+            {
+              "do": "text",
+              "text": "Different signs, different places.",
+              "at": "signs"
+            },
+            {
+              "do": "hide",
+              "target": "blueEmphasis",
+              "at": "every",
+              "nth": 2,
+              "dur": 0.22
+            },
+            {
+              "do": "hide",
+              "target": "warmEmphasis",
+              "at": "The",
+              "dur": 0.22,
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -4.8,
+          4.8,
+          4.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -4.25,
+            0
+          ],
+          "XR": [
+            4.25,
+            0
+          ],
+          "YB": [
+            0,
+            -4.25
+          ],
+          "YT": [
+            0,
+            4.25
+          ],
+          "A": [
+            3,
+            2
+          ],
+          "AX": [
+            3,
+            0
+          ],
+          "AY": [
+            0,
+            2
+          ],
+          "B": [
+            -3,
+            2
+          ],
+          "BX": [
+            -3,
+            0
+          ],
+          "BY": [
+            0,
+            2
+          ],
+          "C": [
+            -3,
+            -2
+          ],
+          "CX": [
+            -3,
+            0
+          ],
+          "CY": [
+            0,
+            -2
+          ],
+          "D": [
+            3,
+            -2
+          ],
+          "DX": [
+            3,
+            0
+          ],
+          "DY": [
+            0,
+            -2
+          ],
+          "q1": [
+            2.95,
+            3.75
+          ],
+          "q2": [
+            -2.95,
+            3.75
+          ],
+          "q3": [
+            -2.95,
+            -3.75
+          ],
+          "q4": [
+            2.95,
+            -3.75
+          ],
+          "returnO": [
+            0,
+            0
+          ],
+          "returnX": [
+            -3,
+            0
+          ],
+          "returnY": [
+            0,
+            2
+          ],
+          "returnP": [
+            -3,
+            2
+          ],
+          "number": [
+            -3,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "returnsheet",
+            "poly": [
+              "returnO",
+              "returnX",
+              "returnP",
+              "returnY"
+            ],
+            "fill": "blue-fill",
+            "back": "blue-fill",
+            "ink": "muted",
+            "w": 0.5,
+            "sheer": true,
+            "group": "return"
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -4,
+              4
+            ],
+            "yrange": [
+              -4,
+              4
+            ],
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "xline",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "yline",
+            "seg": [
+              "YB",
+              "YT"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "returnh",
+            "seg": [
+              "returnY",
+              "returnP"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false,
+            "group": "return"
+          },
+          {
+            "id": "returnv",
+            "seg": [
+              "returnX",
+              "returnP"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": false,
+            "group": "return"
+          },
+          {
+            "id": "negLength",
+            "seg": [
+              "O",
+              "number"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "r": 12,
+            "ink": "ink"
+          },
+          {
+            "id": "Adot",
+            "dot": "A",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "Bdot",
+            "dot": "B",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "Cdot",
+            "dot": "C",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "Ddot",
+            "dot": "D",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "returndot",
+            "dot": "returnP",
+            "r": 17,
+            "ink": "accent",
+            "group": "return"
+          },
+          {
+            "id": "numberDot",
+            "dot": "number",
+            "ink": "accent",
+            "r": 17,
+            "start": false
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "Alabel",
+            "label": "(3,2)",
+            "at": "A",
+            "dir": "n",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Blabel",
+            "label": "(-3,2)",
+            "at": "B",
+            "dir": "n",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Clabel",
+            "label": "(-3,-2)",
+            "at": "C",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Dlabel",
+            "label": "(3,-2)",
+            "at": "D",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "q1l",
+            "label": "\\mathrm{I}\\quad(+,+)",
+            "at": "q1",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "q2l",
+            "label": "\\mathrm{II}\\quad(-,+)",
+            "at": "q2",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "q3l",
+            "label": "\\mathrm{III}\\quad(-,-)",
+            "at": "q3",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "q4l",
+            "label": "\\mathrm{IV}\\quad(+,-)",
+            "at": "q4",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The four regions between the axes are quadrants. Number them counterclockwise from the upper right.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Four quadrants"
+            },
+            {
+              "do": "text",
+              "text": "Quadrants: regions between the axes.",
+              "at": "quadrants"
+            },
+            {
+              "do": "highlight",
+              "target": "Adot",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Quadrant one: positive, positive. Two: negative, positive. Three: negative, negative. Four: positive, negative.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "q1l",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "q2l",
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "q3l",
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": "q4l",
+              "at": "Four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fold the upper-left point back across the vertical axis. Negative three becomes positive three again; the height stays two.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "return",
+              "at": "Fold"
+            },
+            {
+              "do": "flip",
+              "target": "return",
+              "over": [
+                "YB",
+                "YT"
+              ],
+              "at": "back"
+            },
+            {
+              "do": "clear",
+              "at": "again"
+            },
+            {
+              "do": "write",
+              "tex": "-(-3)=3",
+              "at": "again"
+            },
+            {
+              "do": "hide",
+              "target": "return",
+              "at": "again",
+              "dur": 0.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the horizontal number line, the opposite of negative three is positive three. Taking the opposite twice brings you back.",
+          "pause": 1.33,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "numberDot",
+                "negLength"
+              ],
+              "at": "line"
+            },
+            {
+              "do": "flip",
+              "target": [
+                "numberDot",
+                "negLength"
+              ],
+              "over": [
+                "YB",
+                "YT"
+              ],
+              "at": "positive",
+              "dur": 1
+            },
+            {
+              "do": "text",
+              "text": "The opposite of an opposite brings you back.",
+              "at": "twice"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "numberDot",
+                "Adot"
+              ],
+              "at": "back"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.8,
+          -5.8,
+          5.8,
+          5.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -5.25,
+            0
+          ],
+          "XR": [
+            5.25,
+            0
+          ],
+          "YB": [
+            0,
+            -5.25
+          ],
+          "YT": [
+            0,
+            5.25
+          ],
+          "A": [
+            -4,
+            1
+          ],
+          "AX": [
+            -4,
+            0
+          ],
+          "AY": [
+            0,
+            1
+          ],
+          "B": [
+            2,
+            -3
+          ],
+          "BX": [
+            2,
+            0
+          ],
+          "BY": [
+            0,
+            -3
+          ],
+          "cursor": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -5,
+              5
+            ],
+            "yrange": [
+              -5,
+              5
+            ],
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "xline",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "yline",
+            "seg": [
+              "YB",
+              "YT"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "ah",
+            "seg": [
+              "O",
+              "AX"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "av",
+            "seg": [
+              "AX",
+              "A"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "bh",
+            "seg": [
+              "O",
+              "BX"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "bv",
+            "seg": [
+              "BX",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "r": 12,
+            "ink": "ink"
+          },
+          {
+            "id": "Adot",
+            "dot": "A",
+            "ink": "accent",
+            "r": 17,
+            "start": false
+          },
+          {
+            "id": "Bdot",
+            "dot": "B",
+            "ink": "accent",
+            "r": 17,
+            "start": false
+          },
+          {
+            "id": "cursorDot",
+            "dot": "cursor",
+            "ink": "accent",
+            "r": 17,
+            "start": false
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "Alabel",
+            "label": "(-4,1)",
+            "at": "A",
+            "dir": "n",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "Blabel",
+            "label": "(2,-3)",
+            "at": "B",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Plot two new points: negative four, one; and two, negative three. Each pair gives a separate location.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Plot each pair from zero"
+            },
+            {
+              "do": "problem",
+              "text": "Plot $(-4,1)$ and $(2,-3)$.",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "origin"
+            },
+            {
+              "do": "highlight",
+              "target": "origin",
+              "at": "Each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For negative four, one, start at zero. Four left, then one up. Place the point.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "cursorDot",
+              "at": "zero",
+              "dur": 0.2
+            },
+            {
+              "do": "draw",
+              "target": "ah",
+              "at": "Four",
+              "nth": 2,
+              "dur": 0.8
+            },
+            {
+              "do": "move",
+              "points": {
+                "cursor": [
+                  -4,
+                  0
+                ]
+              },
+              "at": "Four",
+              "nth": 2,
+              "dur": 0.8
+            },
+            {
+              "do": "draw",
+              "target": "av",
+              "at": "then"
+            },
+            {
+              "do": "move",
+              "points": {
+                "cursor": [
+                  -4,
+                  1
+                ]
+              },
+              "at": "then",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "Adot",
+                "Alabel"
+              ],
+              "at": "Place"
+            },
+            {
+              "do": "write",
+              "tex": "(-4,1)",
+              "at": "Place"
+            },
+            {
+              "do": "hide",
+              "target": "cursorDot",
+              "at": "Place",
+              "dur": 0.05
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For the second pair, return to the origin. Do not continue from the first dot.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ah",
+                "av",
+                "cursorDot"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "cursor": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "do": "highlight",
+              "target": "origin",
+              "at": "origin"
+            },
+            {
+              "do": "text",
+              "text": "New pair → start at the origin.",
+              "at": "return"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two right, then three down. The negative sign belongs to the second number, so it chooses down.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "cursorDot",
+              "dur": 0.05
+            },
+            {
+              "do": "draw",
+              "target": "bh",
+              "at": "Two"
+            },
+            {
+              "do": "move",
+              "points": {
+                "cursor": [
+                  2,
+                  0
+                ]
+              },
+              "at": "Two"
+            },
+            {
+              "do": "draw",
+              "target": "bv",
+              "at": "then"
+            },
+            {
+              "do": "move",
+              "points": {
+                "cursor": [
+                  2,
+                  -3
+                ]
+              },
+              "at": "then"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Bdot",
+                "Blabel"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "clear",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "(2,-3)",
+              "at": "negative"
+            },
+            {
+              "do": "text",
+              "text": "Start at the origin for each pair.",
+              "at": "belongs"
+            },
+            {
+              "do": "hide",
+              "target": "cursorDot",
+              "at": "negative",
+              "dur": 0.05
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both points stay. Each new pair starts from zero.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "cursorDot",
+              "dur": 0.05
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Adot",
+                "Bdot"
+              ],
+              "at": "Both",
+              "until": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": "origin",
+              "at": "zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -4.8,
+          4.8,
+          4.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -4.25,
+            0
+          ],
+          "XR": [
+            4.25,
+            0
+          ],
+          "YB": [
+            0,
+            -4.25
+          ],
+          "YT": [
+            0,
+            4.25
+          ],
+          "P": [
+            -2,
+            3
+          ],
+          "PX": [
+            -2,
+            0
+          ],
+          "PY": [
+            0,
+            3
+          ],
+          "tickxNeg4Anchor": [
+            -4,
+            -0.4
+          ],
+          "tickyNeg4Anchor": [
+            0.45,
+            -4
+          ],
+          "tickxNeg3Anchor": [
+            -3,
+            -0.4
+          ],
+          "tickyNeg3Anchor": [
+            0.45,
+            -3
+          ],
+          "tickxNeg2Anchor": [
+            -2,
+            -0.4
+          ],
+          "tickyNeg2Anchor": [
+            0.45,
+            -2
+          ],
+          "tickxNeg1Anchor": [
+            -1,
+            -0.4
+          ],
+          "tickyNeg1Anchor": [
+            0.45,
+            -1
+          ],
+          "tickx1Anchor": [
+            1,
+            -0.4
+          ],
+          "ticky1Anchor": [
+            0.45,
+            1
+          ],
+          "tickx2Anchor": [
+            2,
+            -0.4
+          ],
+          "ticky2Anchor": [
+            0.45,
+            2
+          ],
+          "tickx3Anchor": [
+            3,
+            -0.4
+          ],
+          "ticky3Anchor": [
+            0.45,
+            3
+          ],
+          "tickx4Anchor": [
+            4,
+            -0.4
+          ],
+          "ticky4Anchor": [
+            0.45,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -4,
+              4
+            ],
+            "yrange": [
+              -4,
+              4
+            ],
+            "size": "m",
+            "start": true,
+            "ink": "muted",
+            "yevery": 100
+          },
+          {
+            "id": "xline",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "yline",
+            "seg": [
+              "YB",
+              "YT"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "toX",
+            "seg": [
+              "P",
+              "PX"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "toY",
+            "seg": [
+              "P",
+              "PY"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "r": 12,
+            "ink": "ink"
+          },
+          {
+            "id": "Pdot",
+            "dot": "P",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "xDot",
+            "dot": "PX",
+            "ink": "blue",
+            "r": 17,
+            "start": false
+          },
+          {
+            "id": "yDot",
+            "dot": "PY",
+            "ink": "warm",
+            "r": 17,
+            "start": false
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "Plabel",
+            "label": "(-2,3)",
+            "at": "P",
+            "dir": "n",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "pl",
+            "label": "P",
+            "at": "P",
+            "dir": "w",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "tickxNeg4",
+            "label": "-4",
+            "at": "tickxNeg4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickyNeg4",
+            "label": "-4",
+            "at": "tickyNeg4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickxNeg3",
+            "label": "-3",
+            "at": "tickxNeg3Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickyNeg3",
+            "label": "-3",
+            "at": "tickyNeg3Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickxNeg2",
+            "label": "-2",
+            "at": "tickxNeg2Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickyNeg2",
+            "label": "-2",
+            "at": "tickyNeg2Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickxNeg1",
+            "label": "-1",
+            "at": "tickxNeg1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickyNeg1",
+            "label": "-1",
+            "at": "tickyNeg1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickx1",
+            "label": "1",
+            "at": "tickx1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ticky1",
+            "label": "1",
+            "at": "ticky1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickx2",
+            "label": "2",
+            "at": "tickx2Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ticky2",
+            "label": "2",
+            "at": "ticky2Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickx3",
+            "label": "3",
+            "at": "tickx3Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ticky3",
+            "label": "3",
+            "at": "ticky3Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickx4",
+            "label": "4",
+            "at": "tickx4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ticky4",
+            "label": "4",
+            "at": "ticky4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Read the picture backward. The pair is hidden. What is the *x* coordinate of point *P*?",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Read one coordinate at a time"
+            },
+            {
+              "do": "problem",
+              "text": "Read the coordinates of $P$."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Follow a vertical guide to the horizontal axis. It meets negative two. Left of zero means negative, so the *x* coordinate is negative two.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "toX",
+              "at": "Follow"
+            },
+            {
+              "do": "show",
+              "target": "xDot",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "x=-2",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "xDot",
+              "at": "coordinate"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What is the *y* coordinate? Follow a horizontal guide to the vertical axis.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "draw",
+              "target": "toY",
+              "at": "Follow"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It meets three. Above zero means positive, so the *y* coordinate is three.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "yDot",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "y=3",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "yDot",
+              "at": "coordinate"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put the across number first: negative two, three. Negative, positive: point *P* is in quadrant two.",
+          "pause": 1.11,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "(-2,3)",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "Plabel",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "toX",
+                "toY"
+              ],
+              "at": "Negative",
+              "nth": 2,
+              "until": "quadrant"
+            },
+            {
+              "do": "text",
+              "text": "Quadrant II: $(-,+)$",
+              "at": "quadrant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -4.8,
+          4.8,
+          4.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -4.25,
+            0
+          ],
+          "XR": [
+            4.25,
+            0
+          ],
+          "YB": [
+            0,
+            -4.25
+          ],
+          "YT": [
+            0,
+            4.25
+          ],
+          "A": [
+            -3,
+            -1
+          ],
+          "AX": [
+            -3,
+            0
+          ],
+          "AY": [
+            0,
+            -1
+          ],
+          "B": [
+            -1,
+            -3
+          ],
+          "BX": [
+            -1,
+            0
+          ],
+          "BY": [
+            0,
+            -3
+          ],
+          "C": [
+            3,
+            1
+          ],
+          "CX": [
+            3,
+            0
+          ],
+          "CY": [
+            0,
+            1
+          ],
+          "D": [
+            -3,
+            1
+          ],
+          "DX": [
+            -3,
+            0
+          ],
+          "DY": [
+            0,
+            1
+          ],
+          "xtickNeg4Anchor": [
+            -4,
+            0.4
+          ],
+          "ytickNeg4Anchor": [
+            0.45,
+            -4
+          ],
+          "xtickNeg3Anchor": [
+            -3,
+            0.4
+          ],
+          "ytickNeg3Anchor": [
+            0.45,
+            -3
+          ],
+          "xtickNeg2Anchor": [
+            -2,
+            0.4
+          ],
+          "ytickNeg2Anchor": [
+            0.45,
+            -2
+          ],
+          "xtickNeg1Anchor": [
+            -1,
+            0.4
+          ],
+          "ytickNeg1Anchor": [
+            0.45,
+            -1
+          ],
+          "xtick1Anchor": [
+            1,
+            0.4
+          ],
+          "ytick1Anchor": [
+            0.45,
+            1
+          ],
+          "xtick2Anchor": [
+            2,
+            0.4
+          ],
+          "ytick2Anchor": [
+            0.45,
+            2
+          ],
+          "xtick3Anchor": [
+            3,
+            0.4
+          ],
+          "ytick3Anchor": [
+            0.45,
+            3
+          ],
+          "xtick4Anchor": [
+            4,
+            0.4
+          ],
+          "ytick4Anchor": [
+            0.45,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -4,
+              4
+            ],
+            "yrange": [
+              -4,
+              4
+            ],
+            "size": "m",
+            "start": true,
+            "ink": "muted",
+            "yevery": 100
+          },
+          {
+            "id": "xline",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "yline",
+            "seg": [
+              "YB",
+              "YT"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "Ah",
+            "seg": [
+              "AY",
+              "A"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "Av",
+            "seg": [
+              "AX",
+              "A"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "Bh",
+            "seg": [
+              "BY",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "Bv",
+            "seg": [
+              "BX",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "r": 12,
+            "ink": "ink"
+          },
+          {
+            "id": "Adot",
+            "dot": "A",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "Bdot",
+            "dot": "B",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "Cdot",
+            "dot": "C",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "Ddot",
+            "dot": "D",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "Alabel",
+            "label": "(-3,-1)",
+            "at": "A",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Blabel",
+            "label": "(-1,-3)",
+            "at": "B",
+            "dir": "sw",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Clabel",
+            "label": "(3,1)",
+            "at": "C",
+            "dir": "n",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Dlabel",
+            "label": "(-3,1)",
+            "at": "D",
+            "dir": "n",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "xtickNeg4",
+            "label": "-4",
+            "at": "xtickNeg4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ytickNeg4",
+            "label": "-4",
+            "at": "ytickNeg4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xtickNeg3",
+            "label": "-3",
+            "at": "xtickNeg3Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ytickNeg3",
+            "label": "-3",
+            "at": "ytickNeg3Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xtickNeg2",
+            "label": "-2",
+            "at": "xtickNeg2Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ytickNeg2",
+            "label": "-2",
+            "at": "ytickNeg2Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xtickNeg1",
+            "label": "-1",
+            "at": "xtickNeg1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ytickNeg1",
+            "label": "-1",
+            "at": "ytickNeg1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xtick1",
+            "label": "1",
+            "at": "xtick1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ytick1",
+            "label": "1",
+            "at": "ytick1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xtick2",
+            "label": "2",
+            "at": "xtick2Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ytick2",
+            "label": "2",
+            "at": "ytick2Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xtick3",
+            "label": "3",
+            "at": "xtick3Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ytick3",
+            "label": "3",
+            "at": "ytick3Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xtick4",
+            "label": "4",
+            "at": "xtick4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ytick4",
+            "label": "4",
+            "at": "ytick4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Choose the point three units left of the *y* axis and one unit below the *x* axis. Which dot fits both clues?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Turn a description into a point"
+            },
+            {
+              "do": "problem",
+              "text": "Which point is 3 left of the $y$ axis and 1 below the $x$ axis?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Adot",
+                "Ddot"
+              ],
+              "at": "left",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "Adot",
+              "at": "below",
+              "until": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Left makes *x* negative. Below makes *y* negative. Remove the two upper points.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(-,-)",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Adot",
+                "Bdot"
+              ],
+              "at": "Below",
+              "until": "Remove"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "Cdot",
+                "Clabel",
+                "Ddot",
+                "Dlabel"
+              ],
+              "at": "Remove"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two candidates remain. Measure across from the vertical axis. This dot is three units left; the other is only one unit left.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "Adot",
+                "Bdot"
+              ],
+              "at": "Two",
+              "until": "Measure"
+            },
+            {
+              "do": "draw",
+              "target": "Ah",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "Bh",
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "x=-3",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then check the height. One below, rather than three below. The point is negative three, negative one.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "Av",
+              "at": "One"
+            },
+            {
+              "do": "write",
+              "tex": "y=-1",
+              "at": "One"
+            },
+            {
+              "do": "draw",
+              "target": "Bv",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "Adot",
+              "at": "point"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The swapped pair has the right signs but wrong distances. Check both when choosing among graphs.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "Bdot",
+                "Blabel",
+                "Bh",
+                "Bv"
+              ],
+              "at": "Check"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "(-3,-1)"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Ah",
+                "Av"
+              ],
+              "at": "Check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -4.8,
+          4.8,
+          4.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -4.25,
+            0
+          ],
+          "XR": [
+            4.25,
+            0
+          ],
+          "YB": [
+            0,
+            -4.25
+          ],
+          "YT": [
+            0,
+            4.25
+          ],
+          "P": [
+            3,
+            -3
+          ],
+          "PX": [
+            3,
+            0
+          ],
+          "PY": [
+            0,
+            -3
+          ],
+          "H": [
+            0,
+            0
+          ],
+          "HX": [
+            3,
+            0
+          ],
+          "HY": [
+            0,
+            0
+          ],
+          "Z": [
+            0,
+            0
+          ],
+          "plAnchor": [
+            1.4,
+            -3
+          ],
+          "zlAnchor": [
+            1.0,
+            0.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -4,
+              4
+            ],
+            "yrange": [
+              -4,
+              4
+            ],
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "xline",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "yline",
+            "seg": [
+              "YB",
+              "YT"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "Ph",
+            "seg": [
+              "PY",
+              "P"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "Pv",
+            "seg": [
+              "PX",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "Hh",
+            "seg": [
+              "HY",
+              "H"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "Hv",
+            "seg": [
+              "HX",
+              "H"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "r": 12,
+            "ink": "ink"
+          },
+          {
+            "id": "Pdot",
+            "dot": "P",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "Hdot",
+            "dot": "H",
+            "ink": "accent",
+            "r": 17,
+            "start": false
+          },
+          {
+            "id": "Zdot",
+            "dot": "Z",
+            "ink": "accent",
+            "r": 17,
+            "start": false
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "Plabel",
+            "label": "(3,-3)",
+            "at": "P",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "pl",
+            "label": "(0,-3)",
+            "at": "plAnchor",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "hl",
+            "label": "(3,0)",
+            "at": "HX",
+            "dir": "ne",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "zl",
+            "label": "(0,0)",
+            "at": "zlAnchor",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "What if a coordinate is zero? Watch the horizontal distance shrink all the way to zero.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Zero is a position"
+            },
+            {
+              "do": "show",
+              "target": "Plabel",
+              "at": "What"
+            },
+            {
+              "do": "hide",
+              "target": "Plabel",
+              "at": "shrink",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  0,
+                  -3
+                ],
+                "PX": [
+                  0,
+                  0
+                ]
+              },
+              "at": "shrink",
+              "dur": 1.6
+            },
+            {
+              "do": "write",
+              "tex": "(0,-3)",
+              "at": "zero",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero across, three down: zero, negative three. The point lies on the vertical axis.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "pl",
+              "at": "Zero"
+            },
+            {
+              "do": "highlight",
+              "target": "Pdot",
+              "at": "vertical"
+            },
+            {
+              "do": "text",
+              "text": "$x=0$: on the $y$ axis.",
+              "at": "vertical"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For three, zero, go three right and make no vertical move. Its vertical distance is zero, so it lies on the horizontal axis.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "Hdot",
+                "Hh"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "H": [
+                  3,
+                  0
+                ],
+                "HY": [
+                  0,
+                  0
+                ]
+              },
+              "at": "go",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "hl",
+              "at": "horizontal"
+            },
+            {
+              "do": "write",
+              "tex": "(3,0)",
+              "at": "horizontal"
+            },
+            {
+              "do": "highlight",
+              "target": "Hdot",
+              "at": "horizontal"
+            },
+            {
+              "do": "text",
+              "text": "$y=0$: on the $x$ axis.",
+              "at": "horizontal"
+            },
+            {
+              "do": "highlight",
+              "target": "Hdot",
+              "at": "vertical",
+              "until": "so"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero, zero lies on both axes: the origin. Axis points are outside the quadrants; they are on the boundaries.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "Zdot",
+                "zl"
+              ],
+              "at": "origin"
+            },
+            {
+              "do": "clear",
+              "at": "Axis"
+            },
+            {
+              "do": "text",
+              "text": "Axes are boundaries, outside the quadrants.",
+              "at": "Axis"
+            },
+            {
+              "do": "highlight",
+              "target": "axes",
+              "at": "boundaries"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Reflect the origin across either axis. It stays exactly where it is. Zero is its own opposite.",
+          "pause": 1.27,
+          "do": [
+            {
+              "do": "flip",
+              "target": "Zdot",
+              "over": [
+                "XL",
+                "XR"
+              ],
+              "at": "Reflect",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": "Zdot",
+              "at": "stays"
+            },
+            {
+              "do": "write",
+              "tex": "-0=0",
+              "at": "opposite"
+            },
+            {
+              "do": "text",
+              "text": "Zero is its own opposite.",
+              "at": "stays"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.7,
+          -2.3,
+          2.7,
+          2.7
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -2.25,
+            0
+          ],
+          "XR": [
+            2.25,
+            0
+          ],
+          "YB": [
+            0,
+            -2.25
+          ],
+          "YT": [
+            0,
+            2.25
+          ],
+          "walker": [
+            0,
+            0
+          ],
+          "X": [
+            -1.5,
+            0
+          ],
+          "Y": [
+            0,
+            0.5
+          ],
+          "P": [
+            -1.5,
+            0.5
+          ],
+          "xlAnchor": [
+            -1.5,
+            -0.8
+          ],
+          "plAnchor": [
+            -1.6,
+            1.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -2,
+              2
+            ],
+            "yrange": [
+              -2,
+              2
+            ],
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "xline",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "yline",
+            "seg": [
+              "YB",
+              "YT"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "halves",
+            "axes": true,
+            "step": 0.5,
+            "every": 1,
+            "xrange": [
+              -2,
+              2
+            ],
+            "yrange": [
+              -2,
+              2
+            ],
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "vx",
+            "seg": [
+              "X",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "hy",
+            "seg": [
+              "Y",
+              "P"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "r": 12,
+            "ink": "ink"
+          },
+          {
+            "id": "walkerDot",
+            "dot": "walker",
+            "ink": "blue",
+            "r": 17,
+            "start": false
+          },
+          {
+            "id": "Xdot",
+            "dot": "X",
+            "ink": "blue",
+            "r": 17,
+            "start": false
+          },
+          {
+            "id": "Ydot",
+            "dot": "Y",
+            "ink": "warm",
+            "r": 17,
+            "start": false
+          },
+          {
+            "id": "Pdot",
+            "dot": "P",
+            "ink": "accent",
+            "r": 17,
+            "start": false
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "xl",
+            "label": "-1.5",
+            "at": "xlAnchor",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "yl",
+            "label": "\\frac12",
+            "at": "Y",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "pl",
+            "label": "(-1.5,\\frac12)",
+            "at": "plAnchor",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Coordinates can lie between integers. Rational numbers are fractions of integers, with a nonzero denominator.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Between the integer marks"
+            },
+            {
+              "do": "text",
+              "text": "Rational: an integer over a nonzero integer.",
+              "at": "Rational"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{a}{b},\\ b\\ne0",
+              "at": "fractions"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Split each unit interval into halves. Each small step is one half of a unit.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "axes",
+              "at": "halves",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "halves",
+              "at": "halves",
+              "dur": 0.2
+            },
+            {
+              "do": "clear",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Step}=\\frac12",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the horizontal line, take three half-unit steps left from zero. One. Two. Three.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "walkerDot",
+              "at": "zero"
+            },
+            {
+              "do": "move",
+              "points": {
+                "walker": [
+                  -0.5,
+                  0
+                ]
+              },
+              "at": "One",
+              "dur": 0.35
+            },
+            {
+              "do": "move",
+              "points": {
+                "walker": [
+                  -1,
+                  0
+                ]
+              },
+              "at": "Two",
+              "dur": 0.35
+            },
+            {
+              "do": "move",
+              "points": {
+                "walker": [
+                  -1.5,
+                  0
+                ]
+              },
+              "at": "Three",
+              "dur": 0.35,
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three halves is one and a half. To the left, that position is negative one point five, or negative three halves.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3\\times\\frac12=1.5",
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Xdot",
+                "xl"
+              ],
+              "at": "negative",
+              "dur": 0.05
+            },
+            {
+              "do": "write",
+              "tex": "-1.5=-\\frac32",
+              "at": "negative"
+            },
+            {
+              "do": "hide",
+              "target": "walkerDot",
+              "at": "negative",
+              "dur": 0.05
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the vertical line, one half-unit step up locates positive one half.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "Ydot",
+                "yl"
+              ],
+              "at": "up"
+            },
+            {
+              "do": "highlight",
+              "target": "Ydot",
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bring their guides together. The intersection has across coordinate negative one point five and height one half.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "vx",
+                "hy"
+              ],
+              "at": "guides"
+            },
+            {
+              "do": "show",
+              "target": "Pdot",
+              "at": "intersection"
+            },
+            {
+              "do": "show",
+              "target": "pl",
+              "at": "height"
+            },
+            {
+              "do": "clear",
+              "at": "height"
+            },
+            {
+              "do": "answer",
+              "tex": "(-1.5,\\frac12)",
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check the scale. Then use signs for direction and sizes for distance.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "halves",
+              "at": "scale",
+              "until": "Then"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Xdot",
+                "Ydot"
+              ],
+              "at": "direction",
+              "until": "sizes"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "vx",
+                "hy"
+              ],
+              "at": "distance"
+            },
+            {
+              "do": "text",
+              "text": "Scale: each step is $\\frac12$.",
+              "at": "scale"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -4.8,
+          4.8,
+          4.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -4.25,
+            0
+          ],
+          "XR": [
+            4.25,
+            0
+          ],
+          "YB": [
+            0,
+            -4.25
+          ],
+          "YT": [
+            0,
+            4.25
+          ],
+          "A": [
+            3,
+            2
+          ],
+          "AX": [
+            3,
+            0
+          ],
+          "AY": [
+            0,
+            2
+          ],
+          "B": [
+            -3,
+            2
+          ],
+          "BX": [
+            -3,
+            0
+          ],
+          "BY": [
+            0,
+            2
+          ],
+          "C": [
+            -3,
+            -2
+          ],
+          "CX": [
+            -3,
+            0
+          ],
+          "CY": [
+            0,
+            -2
+          ],
+          "D": [
+            3,
+            -2
+          ],
+          "DX": [
+            3,
+            0
+          ],
+          "DY": [
+            0,
+            -2
+          ],
+          "lastO": [
+            0,
+            0
+          ],
+          "lastX": [
+            3,
+            0
+          ],
+          "lastY": [
+            0,
+            2
+          ],
+          "lastP": [
+            3,
+            2
+          ],
+          "tickxNeg4Anchor": [
+            -4,
+            -0.4
+          ],
+          "tickyNeg4Anchor": [
+            -0.45,
+            -4
+          ],
+          "tickyNeg3Anchor": [
+            -0.45,
+            -3
+          ],
+          "tickxNeg2Anchor": [
+            -2,
+            -0.4
+          ],
+          "tickxNeg1Anchor": [
+            -1,
+            -0.4
+          ],
+          "tickyNeg1Anchor": [
+            -0.45,
+            -1
+          ],
+          "tickx1Anchor": [
+            1,
+            -0.4
+          ],
+          "ticky1Anchor": [
+            -0.45,
+            1
+          ],
+          "tickx2Anchor": [
+            2,
+            -0.4
+          ],
+          "ticky3Anchor": [
+            -0.45,
+            3
+          ],
+          "tickx4Anchor": [
+            4,
+            -0.4
+          ],
+          "ticky4Anchor": [
+            -0.45,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "lastsheet",
+            "poly": [
+              "lastO",
+              "lastX",
+              "lastP",
+              "lastY"
+            ],
+            "fill": "blue-fill",
+            "back": "blue-fill",
+            "ink": "muted",
+            "w": 0.5,
+            "sheer": true,
+            "group": "last"
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -4,
+              4
+            ],
+            "yrange": [
+              -4,
+              4
+            ],
+            "size": "m",
+            "start": true,
+            "ink": "muted",
+            "yevery": 100
+          },
+          {
+            "id": "xline",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "yline",
+            "seg": [
+              "YB",
+              "YT"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "Ah",
+            "seg": [
+              "AY",
+              "A"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "Av",
+            "seg": [
+              "AX",
+              "A"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "Bh",
+            "seg": [
+              "BY",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "Bv",
+            "seg": [
+              "BX",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "Ch",
+            "seg": [
+              "CY",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "Cv",
+            "seg": [
+              "CX",
+              "C"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "Dh",
+            "seg": [
+              "DY",
+              "D"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "Dv",
+            "seg": [
+              "DX",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "lasth",
+            "seg": [
+              "lastY",
+              "lastP"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false,
+            "group": "last"
+          },
+          {
+            "id": "lastv",
+            "seg": [
+              "lastX",
+              "lastP"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": false,
+            "group": "last"
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "r": 12,
+            "ink": "ink"
+          },
+          {
+            "id": "Adot",
+            "dot": "A",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "Bdot",
+            "dot": "B",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "Cdot",
+            "dot": "C",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "Ddot",
+            "dot": "D",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "lastdot",
+            "dot": "lastP",
+            "r": 17,
+            "ink": "accent",
+            "group": "last"
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "Alabel",
+            "label": "(3,2)",
+            "at": "A",
+            "dir": "n",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Blabel",
+            "label": "(-3,2)",
+            "at": "B",
+            "dir": "n",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Clabel",
+            "label": "(-3,-2)",
+            "at": "C",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Dlabel",
+            "label": "(3,-2)",
+            "at": "D",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tickxNeg4",
+            "label": "-4",
+            "at": "tickxNeg4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickyNeg4",
+            "label": "-4",
+            "at": "tickyNeg4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickyNeg3",
+            "label": "-3",
+            "at": "tickyNeg3Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickxNeg2",
+            "label": "-2",
+            "at": "tickxNeg2Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickxNeg1",
+            "label": "-1",
+            "at": "tickxNeg1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickyNeg1",
+            "label": "-1",
+            "at": "tickyNeg1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickx1",
+            "label": "1",
+            "at": "tickx1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ticky1",
+            "label": "1",
+            "at": "ticky1Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickx2",
+            "label": "2",
+            "at": "tickx2Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ticky3",
+            "label": "3",
+            "at": "ticky3Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tickx4",
+            "label": "4",
+            "at": "tickx4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ticky4",
+            "label": "4",
+            "at": "ticky4Anchor",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "len3_0",
+            "label": "3",
+            "at": "Ah",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "len3_1",
+            "label": "3",
+            "at": "Bh",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "len3_2",
+            "label": "3",
+            "at": "Dh",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "len3_3",
+            "label": "3",
+            "at": "Ch",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "len2_0",
+            "label": "2",
+            "at": "Av",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "len2_1",
+            "label": "2",
+            "at": "Bv",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "len2_2",
+            "label": "2",
+            "at": "Dv",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "len2_3",
+            "label": "2",
+            "at": "Cv",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Our four dots have matching distances from the axes. Three across. Two up or down.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "tickxNeg4",
+                "tickyNeg4",
+                "tickyNeg3",
+                "tickxNeg2",
+                "tickxNeg1",
+                "tickyNeg1",
+                "tickx1",
+                "ticky1",
+                "tickx2",
+                "ticky3",
+                "tickx4",
+                "ticky4"
+              ],
+              "at": "Three",
+              "dur": 0.3
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Two independent positions"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Ah",
+                "Bh",
+                "Ch",
+                "Dh"
+              ],
+              "at": "Three",
+              "until": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Av",
+                "Bv",
+                "Cv",
+                "Dv"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "len3_0",
+                "len3_1",
+                "len3_2",
+                "len3_3"
+              ],
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "len2_0",
+                "len2_1",
+                "len2_2",
+                "len2_3"
+              ],
+              "at": "Two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first coordinate tells across; the second tells up or down. Change one sign, and the point reflects across an axis, equally far on the other side.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Across first. Up or down second.",
+              "at": "first"
+            },
+            {
+              "do": "show",
+              "target": "last",
+              "at": "Change"
+            },
+            {
+              "do": "flip",
+              "target": "last",
+              "over": [
+                "XL",
+                "XR"
+              ],
+              "at": "reflects"
+            },
+            {
+              "do": "write",
+              "tex": "(3,2)\\longrightarrow(3,-2)",
+              "at": "side"
+            },
+            {
+              "do": "hide",
+              "target": "last",
+              "at": "side",
+              "dur": 0.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The axis is the mirror. The coordinate that crosses it changes sign.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "text",
+              "text": "Across the $x$ axis: $y$ changes sign.",
+              "at": "mirror"
+            },
+            {
+              "do": "text",
+              "text": "Across the $y$ axis: $x$ changes sign.",
+              "at": "coordinate"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Av",
+                "Dv"
+              ],
+              "at": "crosses"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

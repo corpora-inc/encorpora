@@ -1,13 +1,17 @@
 import {
   DEFAULT_GRADE_POLICY,
+  skillsShownWords,
   type CourseBand,
   type GradePolicy,
   type StudentLevel,
 } from "./grade-policy.js";
+import { minutesWords, PRACTICED, practiced } from "./practice-rules.js";
 import type { TodayTodo } from "./teacher-contracts.js";
 
 /** One answer as `amp_skill_evidence` keeps its last five. */
 export type RecentOutcome = {
+  /** The attempt's id; absent on evidence folded before it was kept. */
+  id?: string;
   correct: boolean;
   assisted: boolean;
   createdAt: string;
@@ -22,9 +26,9 @@ export type TodayStudent = {
   level: StudentLevel | null;
   weekMinutes: number;
   weekProblems: number;
-  /** Work today, so a good day can say so. */
-  workedToday: boolean;
+  /** Today's work, by the same rule as the week's (practice-rules). */
   todayMinutes: number;
+  todayProblems: number;
   /** A typical week before this one, among weeks with any work. */
   usualWeeklyMinutes: number | null;
   /** The latest day with any activity, ever. */
@@ -32,10 +36,17 @@ export type TodayStudent = {
   /** Spaced review over the last few weeks. */
   review: number;
   reviewIndependent: number;
+  /** Skills gained this week, by the rule of the screen that reads it: a
+   * class's as its grade counts them (shown twice on their own, above the
+   * reach), a family's as earned (`learning/earned.ts`: right once without
+   * help), which is what its week's "skills earned" sums. */
   objectivesThisWeek: number;
 };
 export type TodayInput = {
   today: string;
+  /** A family's class: its children, and each child's own row on Today is
+   * how they start, so there's no class to start. */
+  family?: boolean;
   students: readonly TodayStudent[];
   skills: readonly {
     studentId: string;
@@ -67,19 +78,17 @@ export function joinNames(names: readonly string[], limit = 6): string {
   return `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}`;
 }
 const possessive = (name: string) => `${name}’s`;
-/** A catalog title inside a sentence: "fraction addition". */
+/** A catalog title inside a sentence: "fraction addition", "a fraction
+ * times a whole number". An acronym (two or more capitals: "GCF") and a
+ * proper noun keep their capital; a lone "A" is the article. */
 export function inSentence(title: string): string {
   const first = title.split(" ")[0]!;
-  if (first === first.toUpperCase() || /^Pythagorean/.test(first)) return title;
+  const acronym = first.length > 1 && first === first.toUpperCase();
+  if (acronym || PROPER.test(first)) return title;
   return title[0]!.toLowerCase() + title.slice(1);
 }
-const longDate = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  });
+/** Title words named for people or places: they keep their capital. */
+const PROPER = /^(?:Pythagorean|Cartesian|Venn|Euclid)/;
 const people = (students: readonly TodayStudent[]) =>
   students.map(({ id, name }) => ({ id, name }));
 
@@ -104,6 +113,24 @@ function stuckOn(
       !outcome.assisted &&
       (outcome.evidenceWeight ?? 1) >= 1,
   ).length;
+}
+
+/** The latest miss without help, to replay from a "keeps missing" item. */
+function latestMiss(
+  studentId: string,
+  skillId: string,
+  recent: readonly RecentOutcome[],
+) {
+  const miss = [...recent]
+    .reverse()
+    .find(
+      (outcome) =>
+        !outcome.correct &&
+        !outcome.assisted &&
+        (outcome.evidenceWeight ?? 1) >= 1 &&
+        typeof outcome.id === "string",
+    );
+  return miss ? [{ personId: studentId, attempt: miss.id!, skillId }] : [];
 }
 
 const reference = (student: TodayStudent, input: TodayInput) =>
@@ -135,6 +162,58 @@ function readyForMore(
   );
 }
 
+const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);
+/** A family's count of skills, in the word its Today defines once (the
+ * key's "Earned: right once without help") and its week sums: "1 skill
+ * earned", "10 skills earned". A family's count is the earned count, never
+ * a grade's "shown twice on their own" (`skillsShownWords`). */
+export const skillsEarnedWords = (count: number) =>
+  `${count.toLocaleString("en-US")} ${count === 1 ? "skill" : "skills"} earned`;
+/** A family's day, as a parent reads it: everyone worked, or each child who
+ * did, by name. */
+function familyDay(
+  students: readonly TodayStudent[],
+  worked: readonly TodayStudent[],
+  minutesToday: number,
+): TodayTodo[] {
+  if (worked.length >= 2 && worked.length === students.length)
+    return [
+      {
+        id: "good-day",
+        kind: "good-day",
+        title:
+          worked.length === 2
+            ? "Both children worked today"
+            : `All ${worked.length} children worked today`,
+        detail:
+          minutesToday > 0
+            ? `${capital(minutesWords(minutesToday, "active minute"))}.`
+            : "",
+        students: people(worked),
+        action: { kind: "tab", tab: "time", label: "See the time report" },
+      },
+    ];
+  return worked.map((student) => {
+    return {
+      id: `worked:${student.id}`,
+      kind: "good-day",
+      title:
+        student.todayMinutes > 0
+          ? `${student.first} practiced ${minutesWords(student.todayMinutes)} today`
+          : `${student.first} practiced today`,
+      detail: student.objectivesThisWeek
+        ? `${skillsEarnedWords(student.objectivesThisWeek)} this week.`
+        : `${capital(minutesWords(student.weekMinutes))} so far this week.`,
+      students: people([student]),
+      action: {
+        kind: "student",
+        personId: student.id,
+        label: `See ${possessive(student.first)} work`,
+      },
+    };
+  });
+}
+
 /**
  * What needs the teacher today, most useful first, each with one action. Pure.
  * A list of deficits isn't a day anyone wants to open: what's going well keeps
@@ -146,14 +225,17 @@ export function todayTodos(
 ): TodayTodo[] {
   const { students } = input;
   const rules = policy.today;
+  /** Who is in the class, as its teacher says it. */
+  const plural = input.family ? "children" : "students";
+  if (input.family && students.every((student) => !student.lastActive))
+    return [];
   if (students.length === 0)
     return [
       {
         id: "add-students",
         kind: "start",
         title: "Add your students",
-        detail:
-          "Everything here fills in once they start: who needs you, who’s ready for more, and each student’s grade range.",
+        detail: "",
         students: [],
         action: { kind: "tab", tab: "settings", label: "Add students" },
       },
@@ -165,8 +247,7 @@ export function todayTodos(
         id: "start-class",
         kind: "start",
         title: "Start class",
-        detail:
-          "Put the class code on the board. Each student signs in with a code and three pictures, then starts on real problems at their own level.",
+        detail: "Put the class code on the board.",
         students: people(students),
         action: { kind: "tab", tab: "start", label: "Start class" },
       },
@@ -177,7 +258,11 @@ export function todayTodos(
   // Shared gaps: the same skill, enough students, repeatedly on their own.
   const missing = new Map<
     string,
-    { students: Set<string>; templates: string[] }
+    {
+      students: Set<string>;
+      templates: string[];
+      misses: ReturnType<typeof latestMiss>;
+    }
   >();
   for (const row of input.skills) {
     if (!byId.has(row.studentId)) continue;
@@ -186,8 +271,10 @@ export function todayTodos(
     const entry = missing.get(row.skillId) ?? {
       students: new Set<string>(),
       templates: [],
+      misses: [],
     };
     entry.students.add(row.studentId);
+    entry.misses.push(...latestMiss(row.studentId, row.skillId, row.recent));
     for (const outcome of row.recent)
       if (!outcome.correct && outcome.templateId)
         entry.templates.push(outcome.templateId);
@@ -208,18 +295,21 @@ export function todayTodos(
       return {
         id: `gap:${skillId}`,
         kind: "shared-gap",
-        title: `${group.length} students are stuck on ${skill}`,
-        detail: `${joinNames(group.map((student) => student.first))} keep missing it on their own. A short lesson together should clear it.`,
+        title: `${group.length} ${plural} keep missing ${skill}`,
+        // The faces and each one's misses below say who; the rule is a tap away.
+        detail: "",
+        rule: `Each has ${rules.sharedGapMisses} or more misses without help in the last ${rules.recentDays} days, and no right answer since.`,
         students: people(group),
         action: lesson
           ? {
               kind: "lesson",
               templateId: lesson,
               skillId,
-              label: "Teach this lesson",
+              label: "Open the lesson",
             }
           : { kind: "skill", skillId, label: "Open this skill" },
         groupSheet: { skillId, label: "Print a group sheet" },
+        ...(entry.misses.length ? { misses: entry.misses } : {}),
       };
     });
 
@@ -241,84 +331,62 @@ export function todayTodos(
     .slice(0, rules.maximumStuck)
     .map((row): TodayTodo => {
       const student = byId.get(row.studentId)!;
+      const misses = stuckOn(row.recent, input.today, policy);
+      const title = `${student.first} keeps missing ${inSentence(input.skillTitle(row.skillId))}`;
+      const latest = latestMiss(row.studentId, row.skillId, row.recent);
+      const replay = latest.length ? { misses: latest } : {};
+      const detail = `${misses} misses without help in ${rules.recentDays} days, none right since.`;
+      // A parent's: the lesson, and a sheet on paper.
+      if (input.family) {
+        const lesson = input.lessonFor(
+          row.skillId,
+          row.recent.flatMap((outcome) =>
+            !outcome.correct && outcome.templateId ? [outcome.templateId] : [],
+          ),
+        );
+        return {
+          id: `stuck:${row.studentId}:${row.skillId}`,
+          kind: "stuck",
+          title,
+          detail,
+          students: people([student]),
+          action: lesson
+            ? {
+                kind: "lesson",
+                templateId: lesson,
+                skillId: row.skillId,
+                label: "Open the lesson",
+              }
+            : {
+                kind: "student",
+                personId: student.id,
+                label: `See ${possessive(student.first)} work`,
+              },
+          groupSheet: { skillId: row.skillId, label: "Print a sheet" },
+          ...replay,
+        };
+      }
       return {
         id: `stuck:${row.studentId}:${row.skillId}`,
         kind: "stuck",
-        title: `${student.first} is stuck on ${inSentence(input.skillTitle(row.skillId))}`,
-        detail: `${student.first} keeps missing it without help. A minute side by side should show where it goes wrong.`,
+        title,
+        detail,
         students: people([student]),
         action: {
           kind: "student",
           personId: student.id,
-          label: `See ${possessive(student.first)} work`,
+          label: latest.length
+            ? `See ${possessive(student.first)} misses`
+            : `See ${possessive(student.first)} work`,
         },
+        ...replay,
       };
     });
-
-  // A quiet week, against the target if there is one. Early in the week an
-  // empty row means nothing, so the rule waits.
-  const day = dayOfWeek(input.today);
-  const quiet: TodayTodo[] = [];
-  if (day >= rules.quietWeekFromDay) {
-    const soFar = Math.min(1, (day + 1) / 5);
-    const behind = started.filter((student) => {
-      if (student.weekMinutes === 0 && student.weekProblems === 0) return true;
-      return (
-        input.weeklyTargetMinutes !== null &&
-        student.weekMinutes <
-          input.weeklyTargetMinutes * soFar * rules.behindTargetShare
-      );
-    });
-    const idle = behind.filter(
-      (student) => student.weekMinutes === 0 && student.weekProblems === 0,
-    );
-    if (behind.length === 1) {
-      const student = behind[0]!;
-      const none = idle.length === 1;
-      quiet.push({
-        id: `quiet:${student.id}`,
-        kind: "no-practice",
-        title: none
-          ? `${student.first} hasn’t practiced this week`
-          : `${student.first} is behind this week’s target`,
-        detail: [
-          student.lastActive && none
-            ? `${student.first} last worked on ${longDate(student.lastActive)}.`
-            : `${student.first} has ${Math.round(student.weekMinutes)} of ${input.weeklyTargetMinutes} minutes so far.`,
-          student.usualWeeklyMinutes
-            ? `A usual week is about ${Math.round(student.usualWeeklyMinutes)} minutes.`
-            : "",
-        ]
-          .filter(Boolean)
-          .join(" "),
-        students: people([student]),
-        action: {
-          kind: "student",
-          personId: student.id,
-          label: `See ${possessive(student.first)} work`,
-        },
-      });
-    } else if (behind.length > 1)
-      quiet.push({
-        id: "quiet",
-        kind: "no-practice",
-        title:
-          idle.length === behind.length
-            ? `${behind.length} students haven’t practiced this week`
-            : `${behind.length} students are behind this week’s target`,
-        detail:
-          input.weeklyTargetMinutes === null
-            ? `${joinNames(behind.map((student) => student.first))} have no time on the board since Monday.`
-            : `${joinNames(behind.map((student) => student.first))} are short of ${input.weeklyTargetMinutes} minutes.`,
-        students: people(behind),
-        action: { kind: "tab", tab: "time", label: "See the time report" },
-      });
-  }
 
   // On the roster, but they've never signed in.
   const waiting = students.filter((student) => student.lastActive === null);
   const notStarted: TodayTodo[] =
-    waiting.length === 0
+    waiting.length === 0 || input.family
       ? []
       : [
           {
@@ -328,7 +396,7 @@ export function todayTodos(
               waiting.length === 1
                 ? `${waiting[0]!.first} hasn’t started yet`
                 : `${waiting.length} students haven’t started yet`,
-            detail: `${joinNames(waiting.map((student) => student.first))} can sign in with the class code and three pictures.`,
+            detail: "They sign in with the class code and three pictures.",
             students: people(waiting),
             action: { kind: "tab", tab: "start", label: "Start class" },
           },
@@ -345,8 +413,9 @@ export function todayTodos(
           {
             id: "ready",
             kind: "ready",
-            title: `${joinNames(ready.map((student) => student.first))} ${ready.length === 1 ? "is" : "are"} ready for more`,
-            detail: `${ready.length === 1 ? ready[0]!.first : ready.length === 2 ? "Both" : "All of them"} ${ready.length === 1 ? "is" : "are"} past ${input.course?.label ?? "their own grade"} in every strand and ${ready.length === 1 ? "keeps" : "keep"} getting spaced review right without help.`,
+            title: `${joinNames(ready.map((student) => student.first))}: above ${input.course?.label ?? "their own grade"} in every strand`,
+            detail: "",
+            rule: `Spaced review right without help in ${Math.round(rules.readyReviewShare * 100)}% or more of at least ${rules.readyMinimumReviews} reviews.`,
             students: people(ready),
             action:
               ready.length === 1
@@ -358,9 +427,18 @@ export function todayTodos(
                 : { kind: "tab", tab: "map", label: "See the class map" },
           },
         ];
-  const worked = students.filter((student) => student.workedToday);
-  const minutesToday = Math.round(
-    worked.reduce((sum, student) => sum + student.todayMinutes, 0),
+  // A class's "N of M practiced today" sits beside the week's "practiced"
+  // count: the same rule, so today never counts someone the week doesn't
+  // (practice-rules `practiceCounts`). A family's lines name each child who
+  // did any work today, and no family screen counts "practiced".
+  const worked = students.filter((student) =>
+    input.family
+      ? student.todayMinutes > 0 || student.todayProblems > 0
+      : practiced(student.todayMinutes, student.todayProblems),
+  );
+  const minutesToday = worked.reduce(
+    (sum, student) => sum + student.todayMinutes,
+    0,
   );
   const gained = students
     .filter((student) => student.objectivesThisWeek > 0)
@@ -372,29 +450,40 @@ export function todayTodos(
   const goodDay =
     worked.length >= rules.goodDayStudents &&
     worked.length / students.length >= rules.goodDayShare;
-  const going: TodayTodo[] = goodDay
-    ? [
-        {
-          id: "good-day",
-          kind: "good-day",
-          title: `A good day: ${worked.length} of ${students.length} students worked today`,
-          detail: `That’s ${minutesToday.toLocaleString("en-US")} active minutes so far${objectives ? `, and ${objectives} new ${objectives === 1 ? "objective" : "objectives"} this week` : ""}.`,
-          students: people(worked),
-          action: { kind: "tab", tab: "time", label: "See the time report" },
-        },
-      ]
-    : objectives > 0
+  const going: TodayTodo[] = input.family
+    ? familyDay(students, worked, minutesToday)
+    : goodDay
       ? [
           {
-            id: "going-well",
+            id: "good-day",
             kind: "good-day",
-            title: `${objectives} new ${objectives === 1 ? "objective" : "objectives"} this week`,
-            detail: `${joinNames(gained.slice(0, 3).map((student) => student.first))} ${gained.length === 1 ? "is" : "are"} leading the way.`,
-            students: people(gained.slice(0, 6)),
-            action: { kind: "tab", tab: "map", label: "See the class map" },
+            title: `${worked.length} of ${students.length} ${plural} practiced today`,
+            detail:
+              minutesToday > 0
+                ? `${capital(minutesWords(minutesToday, "active minute"))}.`
+                : "",
+            rule: `Practiced: at least ${PRACTICED.minutes} active minutes or ${PRACTICED.problems} problems.`,
+            students: people(worked),
+            action: { kind: "tab", tab: "time", label: "See the time report" },
           },
         ]
-      : [];
+      : objectives > 0
+        ? [
+            {
+              id: "going-well",
+              kind: "good-day",
+              title: `${skillsShownWords(objectives)} this week`,
+              detail: `${joinNames(
+                gained.map(
+                  (student) => `${student.first} ${student.objectivesThisWeek}`,
+                ),
+                4,
+              )}.`,
+              students: people(gained.slice(0, 6)),
+              action: { kind: "tab", tab: "map", label: "See the class map" },
+            },
+          ]
+        : [];
 
   const positives = [...readyTodo, ...going];
   // One of each kind before a second of any: a teacher can act on a shared gap
@@ -402,7 +491,6 @@ export function todayTodos(
   const deficits = [
     ...gaps.slice(0, 1),
     ...stuck,
-    ...quiet,
     ...notStarted,
     ...gaps.slice(1),
   ];

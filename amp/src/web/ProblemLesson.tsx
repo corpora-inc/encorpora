@@ -1,4 +1,7 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
+import type { HelpSource } from "../schools/help-contracts";
+import { noteHelp } from "./lib/help-events";
+import { useHelpSurface } from "./lib/use-help";
 import { AnimationBoundary } from "./lesson-animation/AnimationBoundary";
 import { animationModel } from "./lesson-animation/model";
 import type { ProblemLessonView } from "../content/problem-lessons";
@@ -10,6 +13,14 @@ import { dataWalkthrough } from "../math/scene/data-walkthroughs";
 import { LessonVideo } from "./LessonVideo";
 import { GlossaryBlock, GlossaryProvider } from "./ui/Glossary";
 import { KeyWords } from "./ui/KeyWords";
+import { FilmLink } from "./features/films/FilmLink";
+import {
+  LessonAnswer,
+  LessonPart,
+  LessonSheet,
+  LessonTerms,
+  LessonWatch,
+} from "../content/LessonSheet";
 
 const LessonAnimation = lazy(
   () => import("./lesson-animation/LessonAnimation"),
@@ -99,7 +110,32 @@ function ExamplePartsView({ parts }: { parts: ExampleParts }) {
 }
 
 /** Build from a plain explanation and example to the general rule. */
-export function ProblemLesson({ lesson }: { lesson: ProblemLessonView }) {
+/** Where a lesson was opened, recorded with it (`help-events.ts`). */
+export type LessonHelp = { source: HelpSource; problemId?: string };
+export function ProblemLesson({
+  lesson,
+  onWatchFilm,
+  help,
+  film = true,
+}: {
+  lesson: ProblemLessonView;
+  onWatchFilm?: () => void;
+  /** Offer its film at its top; false where the page offers it already
+   * (Pathways' lesson layer, beside Try). */
+  film?: boolean;
+  /** Records the lesson as opened, and its time as lesson time. */
+  help?: LessonHelp;
+}) {
+  useEffect(() => {
+    if (help)
+      noteHelp({
+        kind: "lesson",
+        source: help.source,
+        ref: lesson.templateId,
+        problemId: help.problemId,
+      });
+  }, [lesson.templateId, help?.source, help?.problemId]);
+  useHelpSurface(!!help, "lesson", help?.problemId);
   const figure = lesson.example.figure;
   // A scene with a walkthrough plays it, revealed, on the example's numbers.
   // Data displays still travel as legacy kinds; their walkthroughs are
@@ -114,7 +150,15 @@ export function ProblemLesson({ lesson }: { lesson: ProblemLessonView }) {
   const answer = blocks.example.at(-1)!;
   return (
     <GlossaryProvider payload={lesson}>
-      <article className="problem-lesson">
+      <LessonSheet>
+        {film && lesson.film && (
+          <FilmLink
+            templateId={lesson.templateId}
+            film={lesson.film}
+            onOpen={onWatchFilm}
+            problemId={help?.problemId}
+          />
+        )}
         <KeyWords key={lesson.templateId} ids={lesson.keyWords ?? []} />
         <GlossaryBlock texts={blocks.opening}>
           <p className="lesson-goal">
@@ -125,10 +169,15 @@ export function ProblemLesson({ lesson }: { lesson: ProblemLessonView }) {
           <LessonVideo
             key={`${lesson.video.id}:${lesson.video.version}`}
             video={lesson.video}
+            templateId={lesson.templateId}
+            help={help}
           />
         )}
-        <section className="lesson-example">
-          <h3>Example</h3>
+        <LessonPart
+          label="Example"
+          className="lesson-example"
+          template={lesson.templateId}
+        >
           <GlossaryBlock texts={blocks.example}>
             <p className="lesson-example-prompt">
               <MathText text={lesson.example.prompt} />
@@ -185,16 +234,12 @@ export function ProblemLesson({ lesson }: { lesson: ProblemLessonView }) {
                 </li>
               ))}
             </ol>
-            <p className="lesson-example-answer">
-              Answer:{" "}
-              <strong>
-                <MathText text={answer} />
-              </strong>
-            </p>
+            <LessonAnswer>
+              <MathText text={answer} />
+            </LessonAnswer>
           </GlossaryBlock>
-        </section>
-        <section>
-          <h3>Method</h3>
+        </LessonPart>
+        <LessonPart label="Method">
           <GlossaryBlock texts={blocks.method}>
             <ol className="lesson-method">
               {lesson.method.map((step, index) => (
@@ -204,42 +249,38 @@ export function ProblemLesson({ lesson }: { lesson: ProblemLessonView }) {
               ))}
             </ol>
           </GlossaryBlock>
-        </section>
+        </LessonPart>
         {lesson.watch && (
           <GlossaryBlock texts={blocks.watch}>
-            <p className="lesson-watch">
-              <strong>Watch for</strong>
+            <LessonWatch>
               <MathText text={lesson.watch} />
-            </p>
+            </LessonWatch>
           </GlossaryBlock>
         )}
         {(lesson.principle || lesson.terms.length > 0) && (
           <GlossaryBlock texts={blocks.formal}>
-            <section className="lesson-formal">
-              <h3>Principle and definitions</h3>
+            <LessonPart
+              label="Principle and definitions"
+              className="lesson-formal"
+            >
               {lesson.principle && (
                 <p className="lesson-principle">
                   <MathText text={lesson.principle} />
                 </p>
               )}
               {lesson.terms.length > 0 && (
-                <dl className="lesson-terms">
-                  {lesson.terms.map(({ term, meaning }) => (
-                    <div key={term}>
-                      <dt>
-                        <MathText text={term} />
-                      </dt>
-                      <dd>
-                        <MathText text={meaning} />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+                <LessonTerms
+                  terms={lesson.terms.map(({ term, meaning }) => ({
+                    key: term,
+                    term: <MathText text={term} />,
+                    meaning: <MathText text={meaning} />,
+                  }))}
+                />
               )}
-            </section>
+            </LessonPart>
           </GlossaryBlock>
         )}
-      </article>
+      </LessonSheet>
     </GlossaryProvider>
   );
 }

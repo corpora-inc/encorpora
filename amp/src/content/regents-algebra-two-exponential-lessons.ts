@@ -839,50 +839,17 @@ export const regentsAlgebraTwoExponentialLessons = [
   },
 ];
 
-const m = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({
+const m = (templateId: string, facetId: string): FacetMapping => ({
   templateId,
   facetId,
   extent: "partial",
-  rationale,
 });
 export const regentsAlgebraTwoExponentialFacetMappings: FacetMapping[] = [
-  m(
-    "geometric-series-total",
-    "sequence-sums.finite-geometric",
-    "Single choice for the sum of 4 to 6 terms with a fractional ratio, or the rounded total of 5 to 8 yearly payments growing by a percent. Does not assess sigma notation, solving for the number of terms, or infinite series.",
-  ),
-  m(
-    "common-base-exponential",
-    "exponential-equations.common-base",
-    "Single choice for equations whose sides are different powers of 2, 3 or 5 with linear exponents and integer solutions. Does not assess non-integer solutions, logarithm solutions, or explaining the rewrite.",
-  ),
-  m(
-    "exponential-parameter-log",
-    "exponential-equations.log-solution",
-    "Single choice for $a\\cdot10^x=b$ and $10^{ax}=b$ with symbolic or whole-number parameters. Does not assess other bases, natural logarithms, or numeric evaluation of the logarithm.",
-  ),
-  m(
-    "exponential-target-time",
-    "exponential-models.construct",
-    "Numeric entry for the time to reach a target in $Ab^t$ or $Ae^{rt}$ models, rounded to the hundredth. Does not assess building the model, interpreting the result, or graphing.",
-  ),
-  m(
-    "growth-model-rewrite",
-    "exponential-models.HSF.IF.C.8",
-    "Single choice for a monthly-factor rewrite of an annual growth or decay factor, and for a half-life decay model. Does not assess continuous compounding, effective rates, or solving for time.",
-  ),
-  m(
-    "depreciation-recursion",
-    "geometric-sequences.core",
-    "Single choice for the recursive rule of a yearly percent loss, in loses and keeps wording. Does not assess explicit rules, growth rates above 100%, or writing a rule from a table.",
-  ),
-  m(
-    "nonlinear-recursion-term",
-    "arithmetic-sequences.core",
-    "Numeric entry for the third or fourth term of a recursion that squares the previous term with a constant, the previous term or a doubled square. Does not assess recognizing sequence types, closed forms, or the rating-guide work.",
-  ),
+  m("geometric-series-total", "sequence-sums.finite-geometric"),
+  m("common-base-exponential", "exponential-equations.common-base"),
+  m("exponential-parameter-log", "exponential-equations.log-solution"),
+  m("exponential-target-time", "exponential-models.construct"),
+  m("growth-model-rewrite", "exponential-models.HSF.IF.C.8"),
+  m("depreciation-recursion", "geometric-sequences.core"),
+  m("nonlinear-recursion-term", "arithmetic-sequences.core"),
 ];

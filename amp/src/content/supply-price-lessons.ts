@@ -89,7 +89,5 @@ export const supplyPriceFacetMappings: FacetMapping[] = [
     templateId: "supply-price-choice",
     facetId: "financial-literacy-elementary.core",
     extent: "partial",
-    rationale:
-      "Single choice of the price movement and its reason for a scarce or plentiful product, with the amount for sale and the number of buyers stated. Does not assess reading a supply or demand graph, naming other causes of price changes, or comparing sale prices.",
   },
 ];

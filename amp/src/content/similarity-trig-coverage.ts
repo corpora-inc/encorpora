@@ -9,6 +9,4 @@ export const similarityTrigFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: facetId!,
   extent: "partial",
-  rationale:
-    "Items give exact lengths, coordinates, ratios or angle expressions, with exact triangle and coordinate figures, and ask for one exact number. Written similarity proofs, calculator values of trigonometric functions, angles from inverse functions and non-right triangles require separate assessment.",
 }));

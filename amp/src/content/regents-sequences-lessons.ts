@@ -217,14 +217,10 @@ export const regentsSequenceFacetMappings: FacetMapping[] = [
     templateId: "arithmetic-distant-term",
     facetId: "arithmetic-sequences.core",
     extent: "partial",
-    rationale:
-      "Single choice for a term between the 15th and the 30th of an increasing or decreasing arithmetic sequence read from four listed terms, with whole-number or one-decimal terms. Does not assess writing the explicit or recursive rule, finding which term has a given value, or sequences given by tables or graphs.",
   },
   {
     templateId: "geometric-signed-term",
     facetId: "geometric-sequences.core",
     extent: "partial",
-    rationale:
-      "Single choice for the fourth to sixth term of a geometric sequence with a negative ratio or negative first term, from listed terms or the first term and ratio. Does not assess fractional ratios, writing the explicit or recursive rule, or sums of terms.",
   },
 ];

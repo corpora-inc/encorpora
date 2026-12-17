@@ -52,7 +52,7 @@ await fixture(async (pool) => {
       )
         return route.fulfill({
           contentType: "text/html",
-          body: '<!doctype html><html><head><script src="/assets/acquisition.js" data-acquisition-endpoint="https://amp.corpora.inc/api/v1/advertising/acquisition" defer></script></head><body><a href="https://amp.corpora.inc/purchase/arkansas-efa">Continue</a></body></html>',
+          body: '<!doctype html><html><head><script src="/assets/acquisition.js" data-acquisition-endpoint="https://amp.corpora.inc/api/v1/advertising/acquisition" data-acquisition-source="/esa/arkansas-efa/" defer></script></head><body><a href="https://amp.corpora.inc/purchase/arkansas-efa">Continue</a></body></html>',
         });
       if (
         url.origin === "https://amp.corpora.inc" &&

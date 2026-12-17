@@ -9,6 +9,4 @@ export const coordinateCircleFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: facetId!,
   extent: "partial",
-  rationale:
-    "Items give exact integer coordinates, equations or angle measures, often with an exact coordinate or circle figure, and ask for one exact number. Writing coordinate proofs, external division, chord and secant products, and deriving the equations require separate assessment.",
 }));

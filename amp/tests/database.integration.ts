@@ -4,8 +4,8 @@ import { randomUUID } from "node:crypto";
 import { migrate } from "../scripts/migrate";
 import { PostgresRepository } from "../src/server/repository";
 import { buildApp } from "../src/server/app";
-import { generateProblem } from "../src/math/engine";
 import { skills } from "../src/curriculum/catalog";
+import { storedProblem } from "./helpers/served-problem";
 const url = process.env.AMP_TEST_DATABASE_URL;
 test(
   "PostgreSQL API ownership, durable attempts, idempotency, hints and access grants",
@@ -40,16 +40,18 @@ test(
       const batch = await app.inject({
         method: "POST",
         url: `${path}/batches`,
-        payload: { templateId: "add-within-20", count: 2 },
+        payload: {
+          templateId: "add-within-20",
+          count: 2,
+          figureCapabilities: ["scenes-v1"],
+        },
       });
       assert.equal(batch.statusCode, 200);
       const publicProblem = batch.json().problems[0];
       assert.ok(!("answer" in publicProblem));
       assert.ok(!("explanation" in publicProblem));
-      const answer = generateProblem(
-        publicProblem.templateId,
-        publicProblem.seed,
-      ).answer;
+      const answer = (await storedProblem(repository.pool, publicProblem.id))
+        .answer;
       const input = {
         problemId: publicProblem.id,
         requestId: randomUUID(),
@@ -99,7 +101,7 @@ test(
         payload: {
           problemId: second.id,
           requestId: randomUUID(),
-          response: generateProblem(second.templateId, second.seed).answer,
+          response: (await storedProblem(repository.pool, second.id)).answer,
         },
       });
       assert.equal(helped.json().assisted, true);
@@ -162,10 +164,8 @@ test(
         payload: {
           problemId: supportProblem.id,
           requestId: randomUUID(),
-          response: generateProblem(
-            supportProblem.templateId,
-            supportProblem.seed,
-          ).answer,
+          response: (await storedProblem(repository.pool, supportProblem.id))
+            .answer,
         },
       });
       assert.equal(supportedAnswer.statusCode, 200);
@@ -188,13 +188,25 @@ test(
           "INSERT INTO amp_parent_consents(account_id,policy_version,verification_method,evidence_reference) VALUES($1,'test','test-only','fixture')",
           [account],
         );
+        // Without a grant, the learner practises under the free allowance.
+        const free = await hosted.inject({
+          method: "POST",
+          url: `${path}/batches`,
+          payload: {},
+        });
+        assert.equal(free.statusCode, 200);
+        // Once the allowance is spent, practice needs a grant.
+        await repository.pool.query(
+          "UPDATE amp_learners SET free_online_used=100 WHERE id=$1",
+          [learnerId],
+        );
         const unlicensed = await hosted.inject({
           method: "POST",
           url: `${path}/batches`,
           payload: {},
         });
-        assert.equal(unlicensed.statusCode, 403);
-        assert.match(unlicensed.json().error, /license/);
+        assert.equal(unlicensed.statusCode, 402);
+        assert.equal(unlicensed.json().error, "free-allowance-complete");
         await repository.pool.query(
           "INSERT INTO amp_grants(id,learner_id,channel,external_order_id,status,starts_at,ends_at) VALUES($1,$2,'pilot',$1,'active',now()-interval '1 hour',now()+interval '1 hour')",
           [randomUUID(), learnerId],

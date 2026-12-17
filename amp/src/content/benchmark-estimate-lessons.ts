@@ -19,8 +19,8 @@ export const benchmarkEstimateMethods: Record<string, ProblemMethod> = {
       "A fraction names equal parts of a whole. Its numerator, the top number, counts the parts. Its denominator, the bottom number, says how many equal parts make the whole. A benchmark fraction is an easy number to compare with: 0, one half or 1. Rounding means replacing a number with the nearest easy number. $\\frac{5}{9}$ is just a little more than $\\frac{1}{2}$, so it rounds to one half. An estimate is a close answer, not an exact one.",
     terms: ["benchmark-fraction", "estimate"],
     method: [
-      "Decide which benchmark each fraction is closest to. Compare its numerator with half of its denominator: near half means one half, much less means 0, and nearly all means 1.",
-      "Replace each fraction with its benchmark. Then add or subtract the benchmarks. For the amount left from a whole, subtract the amount used from 1.",
+      "Decide which benchmark each fraction is closest to. Compare its numerator with half of its denominator: near half means one half, much less means 0, and nearly all means 1. One fourth and three fourths are benchmarks too, when the question uses them.",
+      "Replace each fraction with its benchmark. Then add or subtract the benchmarks. For the amount left from a whole, subtract the amount used from 1. Say whether the result is a little more or a little less than that benchmark.",
       "Choose the answer that matches this estimate.",
     ],
     watch:
@@ -89,7 +89,5 @@ export const benchmarkEstimateFacetMappings: FacetMapping[] = [
     templateId: "benchmark-fraction-estimate",
     facetId: "fraction-addition.core",
     extent: "partial",
-    rationale:
-      "Single choice of an estimate to 0, one half, 1, one and a half or 2 for a sum, a difference or the amount left, from fractions within a tenth of a benchmark with denominators 7 to 12. Does not assess exact sums with unlike denominators, mixed numbers, or explaining why an estimate is reasonable.",
   },
 ];

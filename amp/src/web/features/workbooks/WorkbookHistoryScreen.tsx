@@ -1,86 +1,179 @@
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { Link, Navigate, useNavigate, useParams } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import type { AuthSession } from "../../auth";
-import { sessionOptions } from "../../lib/query";
+import { useSession } from "../../lib/session";
 import { Button, buttonClass } from "../../ui/Button";
+import { EmptyState } from "../../ui/EmptyState";
+import { Sheet } from "../../ui/Sheet";
 import { TextField } from "../../ui/TextField";
-import { workbookByCode, workbookHistoryOptions } from "./api";
-import { localDate, workbookMessage } from "./model";
-import { WorkbookFrame, type WorkbookLearner } from "./WorkbookFrame";
+import { awaitingResults, workbookByCode, workbookHistoryOptions } from "./api";
+import { canMakeWorkbook, localDate, workbookMessage } from "./model";
+import { AllowancePause } from "../continue/AllowancePause";
+import { PageHeader } from "../../ui/PageHeader";
+import { WorkbookFrame, whose, type WorkbookLearner } from "./WorkbookFrame";
 import { WorkbookList } from "./WorkbookList";
+import { useWorkbookPaths } from "./paths";
 import styles from "./Workbooks.module.css";
+import { Form } from "../../ui/Form";
 
 export function WorkbookHistoryScreen() {
-  const { data: session } = useSuspenseQuery(sessionOptions);
   const { learnerId } = useParams({ strict: false }) as { learnerId: string };
-  if (!session) return <Navigate to="/sign-in" replace />;
   return (
-    <WorkbookFrame session={session} learnerId={learnerId}>
-      {(learner) => <History session={session} learner={learner} />}
+    <WorkbookFrame learnerId={learnerId} withHistory>
+      {(learner) => <WorkbookHistory learner={learner} />}
     </WorkbookFrame>
   );
 }
 
-function History({
-  session,
+/** A learner's workbooks: today's as the one primary action, the ones made
+ * before as a list, and results by code as a quiet second action while a
+ * workbook still waits for them. With none made yet, the list's place says
+ * so and holds the one way to make the first. On the adult's own practice
+ * it speaks to them and never names them. As a `section` of a child's own
+ * page, it is one part under the page's title (h2), naming no one. */
+export function WorkbookHistory({
   learner,
+  section = false,
+  still = false,
 }: {
-  session: AuthSession;
   learner: WorkbookLearner;
+  section?: boolean;
+  /** A day or its results is open over the list: the list holds still
+   * (premium rule 1), showing what it showed when the sheet opened, and
+   * takes what changed (a workbook saved, the free ones used) once it
+   * closes, with the person's own close. */
+  still?: boolean;
 }) {
-  const history = useQuery(workbookHistoryOptions(session, learner.id));
+  const session = useSession();
+  const live = useQuery(workbookHistoryOptions(session, learner.id));
+  const liveCanMake = canMakeWorkbook(learner);
+  const [held, setHeld] = useState({ data: live.data, canMake: liveCanMake });
+  // Follow the live list until it has loaded, or whenever nothing is over it.
+  if (
+    (!still || held.data === undefined) &&
+    (held.data !== live.data || held.canMake !== liveCanMake)
+  )
+    setHeld({ data: live.data, canMake: liveCanMake });
+  const holding = still && held.data !== undefined;
+  // Held data under an open sheet keeps the query's own (settled) shape.
+  const history = (
+    holding ? { ...live, data: held.data } : live
+  ) as typeof live;
+  const [entering, setEntering] = useState(false);
+  const paths = useWorkbookPaths();
+  const who = whose(learner);
+  const canMake = holding ? held.canMake : liveCanMake;
+  const workbooks = history.data?.workbooks;
+  const none = workbooks?.length === 0;
+  const today = (label: string) => (
+    <Link
+      to="/$"
+      params={{ _splat: paths.day(learner.id, localDate()) }}
+      className={buttonClass("primary", styles.today)}
+    >
+      <PlusIcon />
+      {label}
+    </Link>
+  );
+  const actions = (
+    <div className={styles.listActions}>
+      {workbooks && awaitingResults(workbooks) && (
+        <Button
+          variant="secondary"
+          onClick={() => setEntering(true)}
+          data-results-code
+        >
+          Enter results with a code
+        </Button>
+      )}
+      {canMake &&
+        (workbooks || history.error ? (
+          today(none ? "Make a workbook" : "Today’s workbook")
+        ) : (
+          <span
+            className={`${styles.actionSkeleton} amp-skeleton`}
+            aria-hidden="true"
+          >
+            <span />
+          </span>
+        ))}
+    </div>
+  );
   return (
     <>
-      <div className={styles.head}>
-        <p className={styles.eyebrow}>Workbooks for {learner.name}</p>
-      </div>
-      <h1 className={styles.title}>Workbooks</h1>
-      <p className={styles.lede}>
-        A new workbook every day, chosen from {learner.name}'s practice: a
-        warm-up, today's idea, practice, review and a challenge, with an answer
-        key.
-      </p>
-      <Link
-        to="/learners/$learnerId/workbooks/$date"
-        params={{ learnerId: learner.id, date: localDate() }}
-        className={buttonClass("primary", styles.today)}
-      >
-        Today's workbook
-      </Link>
-      <CodeEntry session={session} learnerId={learner.id} />
-      {history.data && !history.data.workbooks.length ? (
-        <p className={styles.empty}>Workbooks you make appear here.</p>
-      ) : !history.data && !history.error ? (
-        // While the list loads, hold the empty line's place: an empty list
-        // then changes nothing, and saved workbooks extend the page below.
-        <p
-          className={styles.empty}
-          aria-hidden="true"
-          style={{ visibility: "hidden" }}
-        >
-          Workbooks you make appear here.
-        </p>
+      {section ? (
+        // A part of a child's page: its heading and its one action, empty
+        // or not.
+        <div className={styles.sectionHead}>
+          <h2 id="child-workbooks">Workbooks</h2>
+          {actions}
+        </div>
       ) : (
-        <WorkbookList
-          session={session}
-          learnerId={learner.id}
-          query={history}
+        <PageHeader
+          title={who.own ? "Your workbooks" : "Workbooks"}
+          subtitle={who.label}
+          // The actions land with the list: the first workbook is made from
+          // the empty list's own button, and results by code are offered
+          // only while a workbook waits for them.
+          actions={!none && actions}
         />
       )}
+      {!canMake && (
+        <AllowancePause
+          kind="workbooks"
+          compact
+          viewer={learner.pauseViewer}
+          learner={learner}
+        />
+      )}
+      {none ? (
+        section ? null : (
+          <div className={styles.empty}>
+            <EmptyState
+              title="No workbooks yet"
+              action={canMake ? today("Make a workbook") : undefined}
+            />
+          </div>
+        )
+      ) : (
+        <section className={styles.past} aria-labelledby="past-workbooks">
+          {section ? (
+            <h3 id="past-workbooks" className={styles.sectionTitle}>
+              Past workbooks
+            </h3>
+          ) : (
+            <h2 id="past-workbooks" className={styles.sectionTitle}>
+              Past workbooks
+            </h2>
+          )}
+          <WorkbookList learnerId={learner.id} query={history} />
+        </section>
+      )}
+      <Sheet
+        open={entering}
+        onOpenChange={setEntering}
+        title="Enter results"
+        description="Type the code printed on the workbook’s pages."
+      >
+        <CodeEntry learnerId={learner.id} />
+      </Sheet>
     </>
   );
 }
 
+function PlusIcon() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" className={styles.buttonIcon}>
+      <path d="M10 4.5v11M4.5 10h11" />
+    </svg>
+  );
+}
+
 /** Opens a printed workbook's results by the code on its pages. */
-function CodeEntry({
-  session,
-  learnerId,
-}: {
-  session: AuthSession;
-  learnerId: string;
-}) {
+function CodeEntry({ learnerId }: { learnerId: string }) {
+  const session = useSession();
   const navigate = useNavigate();
+  const paths = useWorkbookPaths();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -100,10 +193,11 @@ function CodeEntry({
         return;
       }
       await navigate({
-        to: "/learners/$learnerId/workbooks/$workbookId/results",
-        params: { learnerId, workbookId: found.id },
+        to: "/$",
+        params: { _splat: paths.results(learnerId, found.id) },
       });
     } catch (failure) {
+      console.error("A workbook code wasn't checked", failure);
       setError(
         workbookMessage(failure, "That code couldn't be checked. Try again."),
       );
@@ -112,9 +206,9 @@ function CodeEntry({
     }
   }
   return (
-    <form className={styles.codeForm} onSubmit={(event) => void open(event)}>
+    <Form className={styles.codeForm} onSubmit={(event) => void open(event)}>
       <TextField
-        label="Enter results with the workbook code"
+        label="Workbook code"
         placeholder="ABCD-EFGH"
         autoComplete="off"
         autoCapitalize="characters"
@@ -128,14 +222,14 @@ function CodeEntry({
         }}
       />
       <Button
-        variant="secondary"
+        variant="primary"
         type="submit"
         className={styles.codeButton}
         disabled={busy || !clean}
         aria-busy={busy}
       >
-        {busy ? "Opening…" : "Open"}
+        Open results
       </Button>
-    </form>
+    </Form>
   );
 }

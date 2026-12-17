@@ -3,7 +3,7 @@
 .page {
   display: grid;
   gap: var(--space-6);
-  max-width: 960px;
+  max-width: var(--page-standard);
 }
 .readOnly {
   color: var(--color-muted-text);
@@ -84,10 +84,17 @@ button.preset[aria-pressed="true"]:disabled {
 }
 @media (min-width: 880px) {
   .row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
     gap: var(--space-6);
     align-items: start;
   }
+}
+/* A setting that is one switch ("Allow Colorful"): the designed switch is
+   the whole row, its label where the other rows' titles start. */
+.switchRow > button {
+  grid-column: 1 / -1;
+  width: calc(100% + 2 * var(--space-2));
+  margin-inline: calc(-1 * var(--space-2));
 }
 .rowText h2 {
   font-family: inherit;
@@ -105,18 +112,41 @@ button.preset[aria-pressed="true"]:disabled {
   line-height: 1.45;
   text-wrap: pretty;
 }
+/* What a setting does, a tap away from its title (InfoPopover). */
+.rowText .detail {
+  min-height: 0;
+  margin: 0;
+  color: inherit;
+}
+/* The control, then where its value comes from on the same row, at its
+   end (SettingMeta): two columns every row shares, so the actions line up
+   down the page. A phone stacks them. */
 .rowControl {
   display: grid;
-  gap: var(--space-1);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
   min-width: 0;
+}
+@media (max-width: 639px) {
+  .rowControl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Wide: every control takes the same column (the widest, three choices),
+   so each row's action starts at the same place and fits on one line. */
+@media (min-width: 880px) {
+  .rowControl {
+    grid-template-columns: 262px minmax(0, 1fr);
+  }
 }
 /* One height, whether or not there's an action, so nothing below ever moves. */
 .rowMeta {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--space-2);
-  height: 48px;
+  min-height: 48px;
 }
 .rowMeta button {
   flex: 0 1 auto;
@@ -147,6 +177,19 @@ button.preset[aria-pressed="true"]:disabled {
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.lockRow {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+.lockRow button.lock {
+  margin-inline-end: calc(-1 * var(--space-3));
+  min-height: 44px;
+  padding: 2px var(--space-3);
+  font-size: var(--text-table-small);
+  line-height: 1.2;
+  white-space: nowrap;
 }
 button.lock {
   gap: var(--space-1);

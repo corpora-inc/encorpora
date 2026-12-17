@@ -3,7 +3,21 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 import { chromium as rawChromium } from "playwright";
+import { sealedFromProduction } from "./lib/driven-browser";
 const chromium = secureChromium(rawChromium);
+
+/** GA4's collection endpoints. With ad storage granted (US default, #2334)
+ * the tag sends its hits to analytics.google.com rather than a
+ * *.google-analytics.com region host. */
+const gaCollector = (url: URL) =>
+  url.hostname.endsWith("google-analytics.com") ||
+  (url.hostname === "analytics.google.com" && url.pathname === "/g/collect");
+/** The ads-linked pings granted ad storage adds; answered locally, never
+ * counted as GA hits. */
+const googleAdsPing = (url: URL) =>
+  url.hostname === "stats.g.doubleclick.net" ||
+  url.hostname === "analytics.google.com" ||
+  url.hostname === "www.google.com";
 
 test("real Google tag emits sanitized pages/actions and stops on learning routes", async () => {
   const bundle = await build({
@@ -17,7 +31,11 @@ test("real Google tag emits sanitized pages/actions and stops on learning routes
     format: "iife",
   });
   const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext();
+  // Only the tag itself is fetched; what `route` misses dies at a refusing
+  // proxy instead of reaching production or Google (lib/driven-browser.ts).
+  const context = await browser.newContext(
+    sealedFromProduction("www.googletagmanager.com"),
+  );
   // Exercise a normal visitor; production ignores webdriver traffic.
   await context.addInitScript(
     'Object.defineProperty(navigator, "webdriver", { get: () => false })',
@@ -27,12 +45,15 @@ test("real Google tag emits sanitized pages/actions and stops on learning routes
   await context.route("**/*", async (route) => {
     const request = route.request(),
       url = new URL(request.url());
-    if (url.hostname.endsWith("google-analytics.com")) {
+    if (gaCollector(url)) {
       for (const line of (request.postData() || "").split(/\r?\n/))
         hits.push(new URLSearchParams(url.search.slice(1) + "&" + line));
       await route.fulfill({ status: 204 }); // No synthetic events leave this test.
+    } else if (googleAdsPing(url)) {
+      await route.fulfill({ status: 204 }); // Nor any ad measurement ping.
     } else if (url.hostname === "www.googletagmanager.com") {
-      tagLoads++;
+      // The tag itself (the SDK also calls its own host for other files).
+      if (url.pathname === "/gtag/js") tagLoads++;
       await route.continue(); // Run the actual SDK, not a made-up gtag substitute.
     } else if (url.hostname === "amp.corpora.inc") {
       await route.fulfill({
@@ -178,7 +199,7 @@ test("real Google tag emits sanitized pages/actions and stops on learning routes
     assert.equal(tagLoads, 1);
     const count = hits.length;
     await page.evaluate(() => {
-      history.pushState({}, "", "/try/practice?learner=private");
+      history.pushState({}, "", "/practice?learner=private");
       (window as any).ga.navigate();
       (window as any).ga.event("checkout_start");
       document.dispatchEvent(new Event("visibilitychange"));
@@ -201,14 +222,37 @@ test("real Google tag emits sanitized pages/actions and stops on learning routes
       count,
       "returning to purchase must not export the learning interval",
     );
-    // Fresh opt-out sessions must not even load Google's script.
+    // Global Privacy Control is an opt-out of sharing for ads (Cal. Civ.
+    // Code 1798.135(e); Colorado 4 CCR 904-3 Rule 5): on its own the tag
+    // denies ad storage and ad user data from its first command, while
+    // first-party measurement runs (#2334). The app's own gate keeps GPC
+    // browsers from loading the tag at all (the pitch test below).
     const optedOut = await context.newPage();
     await optedOut.addInitScript(
       'Object.defineProperty(navigator, "globalPrivacyControl", { get: () => true })',
     );
     await optedOut.goto("https://amp.corpora.inc/");
     await optedOut.waitForTimeout(500);
-    assert.equal(tagLoads, 1);
+    assert.equal(tagLoads, 2);
+    const consent = await optedOut.evaluate(() =>
+      [...((window as any).dataLayer as ArrayLike<unknown>[])]
+        .map((entry) => Array.from(entry))
+        .filter(
+          (entry) =>
+            entry[0] === "consent" &&
+            entry[1] === "default" &&
+            !(entry[2] as { region?: unknown }).region,
+        )
+        .map((entry) => entry[2]),
+    );
+    assert.deepEqual(consent, [
+      {
+        analytics_storage: "granted",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      },
+    ]);
   } finally {
     await browser.close();
   }
@@ -220,7 +264,7 @@ test("the pitch reaches GA with its titles and video, Buy and try events, saniti
   const bundle = await build({
     stdin: {
       contents:
-        'import * as amp from "./src/web/lib/analytics"; window.amp = amp;',
+        'import * as amp from "./src/web/lib/analytics"; import * as choice from "./src/web/lib/program-choice"; window.amp = amp; window.ampChoice = choice;',
       resolveDir: process.cwd(),
     },
     bundle: true,
@@ -232,7 +276,9 @@ test("the pitch reaches GA with its titles and video, Buy and try events, saniti
   const firstParty: { event: string; props?: Record<string, unknown> }[] = [];
   let tagLoads = 0;
   async function visitor(init?: string) {
-    const context = await browser.newContext();
+    const context = await browser.newContext(
+      sealedFromProduction("www.googletagmanager.com"),
+    );
     await context.addInitScript(
       'Object.defineProperty(navigator, "webdriver", { get: () => false })',
     );
@@ -240,12 +286,14 @@ test("the pitch reaches GA with its titles and video, Buy and try events, saniti
     await context.route("**/*", async (route) => {
       const request = route.request(),
         url = new URL(request.url());
-      if (url.hostname.endsWith("google-analytics.com")) {
+      if (gaCollector(url)) {
         for (const line of (request.postData() || "").split(/\r?\n/))
           hits.push(new URLSearchParams(url.search.slice(1) + "&" + line));
         await route.fulfill({ status: 204 }); // Nothing reaches Google.
+      } else if (googleAdsPing(url)) {
+        await route.fulfill({ status: 204 });
       } else if (url.hostname === "www.googletagmanager.com") {
-        tagLoads++;
+        if (url.pathname === "/gtag/js") tagLoads++;
         await route.continue(); // The actual SDK.
       } else if (url.hostname === "amp.corpora.inc") {
         if (url.pathname === "/api/v1/events") {
@@ -370,24 +418,35 @@ test("the pitch reaches GA with its titles and video, Buy and try events, saniti
       ],
     );
 
-    // Each sign-up intent is its own title on the same sanitized URL.
-    await page.evaluate(() => {
-      history.pushState(
-        {},
-        "",
-        "/sign-up?entry=pitch-try&return=free-practice&program=ar-efa&email=private@example.test",
-      );
-      (window as any).amp.trackGooglePage();
-    });
-    await awaitHits("page_view", 2);
-    await page.evaluate(() => {
-      history.pushState({}, "", "/sign-up?entry=pitch-buy&program=ar-efa");
-      (window as any).amp.trackGooglePage();
-    });
-    await awaitHits("page_view", 3);
+    // Each sign-up intent is its own title on the same plain URL: the
+    // pitch's Try it free and Buy open `/sign-up` with no query, and why the
+    // visitor signs up (and the ad's program) is the tab's
+    // (lib/program-choice.ts: `amp.sign-up-entry`, `amp.program-choice`).
+    let views = named("page_view").length;
+    for (const intent of [
+      { entry: "pitch-try", free: true },
+      { entry: "pitch-buy" },
+    ]) {
+      // Each from the pitch, as a visitor goes: Google's tag reads a page's
+      // title as its page view is processed, so each view lands first.
+      await page.evaluate(() => {
+        history.pushState({}, "", "/");
+        (window as any).amp.trackGooglePage();
+      });
+      await awaitHits("page_view", ++views);
+      await page.evaluate((kept) => {
+        // As the pitch's Try it free and Buy keep it, before sign-up opens.
+        const choice = (window as any).ampChoice;
+        choice.chooseProgram("ar-efa");
+        choice.keepSignUpIntent(kept);
+        history.pushState({}, "", "/sign-up");
+        (window as any).amp.trackGooglePage();
+      }, intent);
+      await awaitHits("page_view", ++views);
+    }
     assert.deepEqual(
       named("page_view")
-        .slice(1)
+        .filter((h) => h.get("dl") === "https://amp.corpora.inc/sign-up")
         .map((h) => [h.get("dl"), h.get("dt"), h.get("ep.program")]),
       [
         ["https://amp.corpora.inc/sign-up", "Try AMP Free | AMP", "ar-efa"],

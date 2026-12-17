@@ -1,17 +1,25 @@
+import { reportError } from "../../../lib/report-error";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { formatDay } from "../../../../schools/calendar";
 import type { IntegrationsResponse } from "../../../../schools/org-contracts";
-import { AppError } from "../../../lib/AppError";
+import { authConfigOptions } from "../../../lib/query";
+import { cleverEnabled } from "../clever/enabled";
 import { useLoggedError } from "../../../feedback";
 import { Button, buttonClass } from "../../../ui/Button";
 import { EmptyState } from "../../../ui/EmptyState";
-import { Loading } from "../../../ui/Loading";
+import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { Segmented } from "../../../ui/Segmented";
 import { Toast } from "../../../ui/Toast";
 import { ProviderMark } from "../../auth/ProviderButtons";
-import { currentSession, orgOptions, refreshSchool } from "../api";
+import { AnySchoolAction, anySchoolDetail } from "./AnySchool";
+import {
+  classroomStatusOptions,
+  currentSession,
+  orgOptions,
+  refreshSchool,
+} from "../api";
 import { number } from "../classes/teacher-shared";
 import { OrgFrame } from "../OrgFrame";
 import { PageHead } from "../parts";
@@ -87,9 +95,10 @@ function SetUpWithUs({
           )
           .catch((failure) =>
             onError(
-              failure instanceof AppError
-                ? failure.message
-                : "The request didn’t send. Email support@corpora.inc.",
+              reportError(failure, {
+                doing: "send the request",
+                fallback: "The request didn’t send. Email support@corpora.inc.",
+              }),
             ),
           )
           .finally(() => setBusy(false));
@@ -118,8 +127,13 @@ export function IntegrationsScreen() {
   const session = currentSession();
   const org = useQuery(orgOptions(session, orgId)).data;
   const view = useQuery(integrationsOptions(session, orgId));
+  const classroom = useQuery({
+    ...classroomStatusOptions(session, orgId),
+    enabled: !!org?.can?.includes("roster.import"),
+  }).data;
   const data = view.data;
   const canManage = org?.can?.includes("integrations.manage") === true;
+  const clever = cleverEnabled(useQuery(authConfigOptions).data);
   const canImport = org?.can?.includes("roster.import") === true;
   const [saving, setSaving] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
@@ -131,7 +145,6 @@ export function IntegrationsScreen() {
     <OrgFrame orgId={orgId} nav="integrations" title="Integrations">
       <PageHead
         title="Integrations"
-        detail="How your rosters, grades and sign-ins connect to AMP."
         action={
           <Link
             to="/$"
@@ -143,7 +156,7 @@ export function IntegrationsScreen() {
         }
       />
       {view.isPending ? (
-        <Loading />
+        <LoadingScreen overlay />
       ) : !data ? (
         <EmptyState
           title="Integrations didn’t load"
@@ -176,7 +189,7 @@ export function IntegrationsScreen() {
               </Row>
               <Row
                 title="Gradebook export"
-                detail="Any class’s grades as a spreadsheet, or as OneRoster results for your SIS, from that class’s gradebook."
+                detail="A spreadsheet or OneRoster results, from each class’s gradebook."
               >
                 {data.firstClass && (
                   <Link
@@ -200,8 +213,8 @@ export function IntegrationsScreen() {
               Student sign-in
             </h2>
             <p className={styles.sectionLead}>
-              Cards and class codes always work. Turn on a school account too,
-              and a button appears on your class join pages.
+              Cards and class codes always work. A school account adds a sign-in
+              button to your class join pages.
             </p>
             <ul className={styles.integrationList}>
               {data.providers.map((provider) => (
@@ -249,9 +262,10 @@ export function IntegrationsScreen() {
                             )
                             .catch((failure) =>
                               setError(
-                                failure instanceof AppError
-                                  ? failure.message
-                                  : "That didn’t save. Try again.",
+                                reportError(failure, {
+                                  doing: "change a sign-in provider",
+                                  fallback: "That didn’t save. Try again.",
+                                }),
                               ),
                             )
                             .finally(() => setSaving(null));
@@ -297,18 +311,51 @@ export function IntegrationsScreen() {
                     title={about.name}
                     detail={about.detail}
                   >
-                    <SetUpWithUs
-                      id={request.id}
-                      name={about.name}
-                      requestedAt={request.requestedAt}
-                      canManage={canManage}
-                      orgId={orgId}
-                      onError={setError}
-                      onDone={setNotice}
-                    />
+                    {request.id === "clever" && clever && canManage ? (
+                      <Link
+                        to="/school/connect"
+                        className={buttonClass("secondary")}
+                      >
+                        Connect
+                      </Link>
+                    ) : request.id === "google-classroom" &&
+                      classroom?.enabled ? (
+                      <Link
+                        to="/$"
+                        params={{ _splat: orgPath(orgId, "import") }}
+                        className={buttonClass("secondary")}
+                      >
+                        Import
+                      </Link>
+                    ) : (
+                      <SetUpWithUs
+                        id={request.id}
+                        name={about.name}
+                        requestedAt={request.requestedAt}
+                        canManage={canManage}
+                        orgId={orgId}
+                        onError={setError}
+                        onDone={setNotice}
+                      />
+                    )}
                   </Row>
                 );
               })}
+              {clever &&
+                data.anyschool &&
+                (canManage || data.anyschool.status !== "none") && (
+                  <Row
+                    title="Clever AnySchool"
+                    detail={anySchoolDetail(data.anyschool)}
+                  >
+                    <AnySchoolAction
+                      orgId={orgId}
+                      state={data.anyschool}
+                      canManage={canManage}
+                      onDone={setNotice}
+                    />
+                  </Row>
+                )}
             </ul>
           </section>
         </div>

@@ -1,0 +1,1335 @@
+{
+  "id": "tax-bracket-owed--st",
+  "title": "Apply each rule to its own dollars",
+  "skill": "financial-literacy-middle",
+  "teaches": ["payroll-property-tax", "budget-percent-share"],
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [0, 0, 12, 10],
+        "points": {
+          "g": [3.4, 6.9],
+          "title": [6, 8.2],
+          "cuta": [3.05, 0.9],
+          "cutb": [3.05, 7.5],
+          "lo1": [1.45, 4.55],
+          "lo2": [1.45, 3.8],
+          "hi1": [10.35, 4.55],
+          "hi2": [10.35, 3.8],
+          "p1": [4.7, 6.35], "p2": [7.3, 6.35],
+          "p3": [4.7, 5.25], "p4": [7.3, 5.25],
+          "p5": [4.7, 4.15], "p6": [7.3, 4.15],
+          "p7": [4.7, 3.05], "p8": [7.3, 3.05],
+          "p9": [4.7, 1.95], "p10": [7.3, 1.95]
+        },
+        "parts": [
+          { "id": "bills", "grid": [2, 5], "at": "g", "size": [2.6, 1.1], "fill": "accent-fill", "ink": "accent" },
+          { "id": "n1", "label": "\\$10", "at": "p1", "dir": "c", "size": "m", "ink": "accent" },
+          { "id": "n2", "label": "\\$10", "at": "p2", "dir": "c", "size": "m", "ink": "accent" },
+          { "id": "n3", "label": "\\$10", "at": "p3", "dir": "c", "size": "m", "ink": "accent" },
+          { "id": "n4", "label": "\\$10", "at": "p4", "dir": "c", "size": "m", "ink": "accent" },
+          { "id": "n5", "label": "\\$10", "at": "p5", "dir": "c", "size": "m", "ink": "accent" },
+          { "id": "n6", "label": "\\$10", "at": "p6", "dir": "c", "size": "m", "ink": "accent" },
+          { "id": "n7", "label": "\\$10", "at": "p7", "dir": "c", "size": "m", "ink": "accent" },
+          { "id": "n8", "label": "\\$10", "at": "p8", "dir": "c", "size": "m", "ink": "accent" },
+          { "id": "n9", "label": "\\$10", "at": "p9", "dir": "c", "size": "m", "ink": "accent" },
+          { "id": "n10", "label": "\\$10", "at": "p10", "dir": "c", "size": "m", "ink": "accent" },
+          { "id": "raise", "label": "\\text{your raise: }\\$100", "at": "title", "dir": "c", "size": "l", "ink": "accent" },
+          { "id": "cut", "seg": ["cuta", "cutb"], "ink": "warm", "w": 4, "dash": true },
+          { "id": "lowa", "label": "\\text{lower}", "at": "lo1", "dir": "c", "size": "m", "ink": "muted" },
+          { "id": "lowb", "label": "\\text{bracket}", "at": "lo2", "dir": "c", "size": "m", "ink": "muted" },
+          { "id": "higha", "label": "\\text{higher}", "at": "hi1", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "highb", "label": "\\text{bracket}", "at": "hi2", "dir": "c", "size": "m", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "You get a hundred dollar raise. Here it is, as ten ten-dollar bills.",
+          "do": [
+            { "do": "problem", "text": "You get a 100 dollar raise that puts you in a higher tax bracket. Could the extra tax swallow the whole raise?" },
+            { "do": "show", "target": ["raise", "bills", "n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10"], "at": "Here" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But it puts you in a higher tax bracket. Could the extra tax swallow all of it, and leave you with less than before? Make a guess.",
+          "do": [
+            { "do": "draw", "target": "cut", "at": "puts" },
+            { "do": "show", "target": ["lowa", "lowb", "higha", "highb"], "at": "higher" },
+            { "do": "highlight", "target": ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10"], "at": "swallow", "until": "Make" }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [0, 0, 12, 11.6],
+        "points": {
+          "axt": [6.6, 10.95],
+          "e0": [0.6, 5.6], "e1": [9.6, 5.6], "e2": [9.6, 9.6], "e3": [0.6, 9.6],
+          "d0": [9.6, 5.6], "d1": [11.1, 5.6], "d2": [11.1, 9.6], "d3": [9.6, 9.6],
+          "u1": [11.1, 5.6], "u2": [11.1, 9.6],
+          "taxp1": [5.1, 8.0], "taxp2": [5.1, 6.9],
+          "dedp1": [10.35, 7.6],
+          "head": [6, 5.1],
+          "a0": [0.6, 3.35], "a1": [11.4, 3.35], "a2": [11.4, 4.55], "a3": [0.6, 4.55],
+          "b0": [0.6, 1.95], "b1": [11.4, 1.95], "b2": [11.4, 3.15], "b3": [0.6, 3.15],
+          "c0": [0.6, 0.55], "c1": [11.4, 0.55], "c2": [11.4, 1.75], "c3": [0.6, 1.75],
+          "t1": [4.1, 3.95], "t2": [4.1, 2.55], "t3": [4.1, 1.15],
+          "r1": [9.3, 3.95], "r2": [9.3, 2.55], "r3": [9.3, 1.15],
+          "v0": [9.6, 9.6], "v1": [11.85, 9.6], "w0": [9.6, 5.6], "w1": [11.85, 5.6],
+          "z0": [9.6, 5.6], "z1": [9.6, 9.6],
+          "k0": [0.75, 10.25], "k1": [3.6, 10.25], "k3": [9.6, 10.25],
+          "f1a": [0.6, 5.6], "f1b": [0.6, 5.6], "f1c": [0.6, 9.6], "f1d": [0.6, 9.6],
+          "f2a": [3.6, 5.6], "f2b": [3.6, 5.6], "f2c": [3.6, 9.6], "f2d": [3.6, 9.6],
+          "g1a": [0.6, 5.6], "g1b": [3.6, 5.6], "g1c": [3.6, 5.6], "g1d": [0.6, 5.6],
+          "g2a": [3.6, 5.6], "g2b": [9.6, 5.6], "g2c": [9.6, 5.6], "g2d": [3.6, 5.6],
+          "tl1": [2.1, 6.65], "tl2": [6.6, 6.85],
+          "h1a": [0.6, 5.6], "h1b": [3.6, 5.6], "h1c": [3.6, 6.0], "h1d": [0.6, 6.0],
+          "h2a": [3.6, 5.6], "h2b": [9.6, 5.6], "h2c": [9.6, 6.2], "h2d": [3.6, 6.2],
+          "hl1": [2.1, 6.65], "hl2": [6.6, 6.85],
+          "tray0": [0.6, 1.9], "tray1": [9.6, 1.9],
+          "e3p": [10.7, 7.2]
+        },
+        "parts": [
+          { "id": "earnw", "poly": ["e0", "u1", "u2", "e3"], "fill": "accent-fill", "ink": "accent", "start": true },
+          { "id": "earn", "poly": ["e0", "e1", "e2", "e3"], "fill": "accent-fill", "ink": "accent" },
+          { "id": "dedshade", "poly": ["d0", "d1", "d2", "d3"], "fill": "violet-fill", "ink": "violet" },
+          { "id": "earnl", "dim": ["e3", "u2"], "side": "n", "tex": "\\text{earnings: }\\$35{,}000", "ink": "accent", "start": true },
+          { "id": "taxl1", "label": "\\$30{,}000", "at": "taxp1", "dir": "c", "size": "l", "ink": "accent" },
+          { "id": "taxl2", "label": "\\text{taxable income}", "at": "taxp2", "dir": "c", "size": "m", "ink": "accent" },
+          { "id": "dedl", "label": "\\$5{,}000", "at": "dedp1", "dir": "c", "size": "s", "ink": "violet", "flies": true },
+
+          { "id": "headl", "label": "\\text{example tax table}", "at": "head", "dir": "c", "size": "m", "ink": "muted" },
+          { "id": "row1", "poly": ["a0", "a1", "a2", "a3"], "fill": "paper", "ink": "ink" },
+          { "id": "row2", "poly": ["b0", "b1", "b2", "b3"], "fill": "paper", "ink": "ink" },
+          { "id": "row3", "poly": ["c0", "c1", "c2", "c3"], "fill": "paper", "ink": "ink" },
+          { "id": "r1t", "label": "\\text{first }\\$10{,}000", "at": "t1", "dir": "c", "size": "m" },
+          { "id": "r2t", "label": "\\text{next }\\$20{,}000", "at": "t2", "dir": "c", "size": "m" },
+          { "id": "r3t", "label": "\\text{above }\\$30{,}000", "at": "t3", "dir": "c", "size": "m" },
+
+          { "id": "fill1", "poly": ["f1a", "f1b", "f1c", "f1d"], "fill": "accent-fill", "ink": "accent" },
+          { "id": "fill2", "poly": ["f2a", "f2b", "f2c", "f2d"], "fill": "blue-fill", "ink": "blue" },
+          { "id": "tax1", "poly": ["g1a", "g1b", "g1c", "g1d"], "fill": "warm-fill", "ink": "warm" },
+          { "id": "tax2", "poly": ["g2a", "g2b", "g2c", "g2d"], "fill": "warm-fill", "ink": "warm" },
+
+          { "id": "rate1", "label": "10\\%", "at": "r1", "dir": "c", "size": "l", "flies": true },
+          { "id": "rate2", "label": "15\\%", "at": "r2", "dir": "c", "size": "l", "flies": true },
+          { "id": "rate3", "label": "20\\%", "at": "r3", "dir": "c", "size": "l", "flies": true },
+
+          { "id": "top3", "vector": ["v0", "v1"], "ink": "ink" },
+          { "id": "bot3", "vector": ["w0", "w1"], "ink": "ink" },
+          { "id": "left3", "seg": ["z0", "z1"], "ink": "ink" },
+          { "id": "k0l", "label": "\\$0", "at": "k0", "dir": "c", "size": "s", "ink": "muted" },
+          { "id": "k1l", "label": "\\$10{,}000", "at": "k1", "dir": "c", "size": "s", "ink": "muted" },
+          { "id": "k3l", "label": "\\$30{,}000", "at": "k3", "dir": "c", "size": "s", "ink": "muted" },
+          { "id": "axt", "label": "\\text{taxable income}", "at": "axt", "dir": "c", "size": "s", "ink": "accent" },
+
+          { "id": "len2", "dim": ["f2a", "g2b"], "side": "s", "tex": "\\text{length }\\$20{,}000", "ink": "blue" },
+
+          { "id": "tax1l", "label": "\\text{tax }\\$1{,}000", "at": "tl1", "dir": "c", "size": "s", "ink": "warm", "halo": true },
+          { "id": "tax2l", "label": "\\text{tax }\\$3{,}000", "at": "tl2", "dir": "c", "size": "s", "ink": "warm", "halo": true },
+          { "id": "empty", "label": "\\text{empty}", "at": "e3p", "dir": "c", "size": "s", "ink": "muted" },
+
+          { "id": "copy1", "poly": ["h1a", "h1b", "h1c", "h1d"], "fill": "warm-fill", "ink": "warm", "solid": true },
+          { "id": "copy2", "poly": ["h2a", "h2b", "h2c", "h2d"], "fill": "warm-fill", "ink": "warm", "solid": true },
+          { "id": "copy1l", "label": "\\$1{,}000", "at": "hl1", "dir": "c", "size": "m", "ink": "warm", "flies": true },
+          { "id": "copy2l", "label": "\\$3{,}000", "at": "hl2", "dir": "c", "size": "m", "ink": "warm", "flies": true },
+          { "id": "traydim", "dim": ["tray0", "tray1"], "side": "s", "tex": "\\text{total tax: }\\$4{,}000", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Income is money you earn. Income tax is money you pay the government on it. On this worksheet, you earn thirty-five thousand dollars a year.",
+          "do": [
+            { "do": "clear" },
+            { "do": "term", "word": "income", "meaning": "money you earn" },
+            { "do": "term", "word": "income tax", "meaning": "money you pay the government on your income", "at": "tax" },
+            { "do": "highlight", "target": ["earnl", "earnw"], "at": "thirty-five" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A deduction is an amount you may subtract before the tax is figured. Here it is five thousand dollars.",
+          "do": [
+            { "do": "clear" },
+            { "do": "term", "word": "deduction", "meaning": "an amount you subtract before the tax is figured" },
+            { "do": "show", "target": ["earn", "dedshade", "dedl"], "at": "amount" },
+            { "do": "hide", "target": "earnw", "at": "amount" },
+            { "do": "move", "points": { "d0": [10.1, 0.8], "d1": [11.6, 0.8], "d2": [11.6, 4.8], "d3": [10.1, 4.8], "dedp1": [10.85, 5.25] }, "at": "subtract", "dur": 1.6 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What is left, thirty thousand dollars, is your taxable income: the amount the tax is calculated on.",
+          "do": [
+            { "do": "highlight", "target": "earn", "at": "left", "until": "thirty" },
+            { "do": "show", "target": ["taxl1", "taxl2"], "at": "thirty" },
+            { "do": "highlight", "target": ["earn", "taxl1", "taxl2"], "at": "amount" },
+            { "do": "write", "tex": "35{,}000-5{,}000=\\$30{,}000", "note": "\\text{taxable income}", "at": "left", "fresh": true }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now a made-up tax table, for taxable income. Ten percent on the first ten thousand dollars, fifteen percent on the next twenty thousand, and twenty percent above thirty thousand.",
+          "do": [
+            { "do": "hide", "target": ["dedshade", "dedl"], "at": "table" },
+            { "do": "show", "target": "headl", "at": "table" },
+            { "do": "show", "target": ["row1", "r1t", "rate1"], "at": "Ten" },
+            { "do": "show", "target": ["row2", "r2t", "rate2"], "at": "fifteen" },
+            { "do": "show", "target": ["row3", "r3t", "rate3"], "at": "and" }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each row is a bracket: a slice of taxable income with its own rate. Percent means per hundred, like cents, a hundred to the dollar. So ten percent is ten hundredths.",
+          "do": [
+            { "do": "clear" },
+            { "do": "term", "word": "bracket", "meaning": "one slice of taxable income with its own tax rate" },
+            { "do": "highlight", "target": ["row1", "row2", "row3"], "at": "row", "until": "Percent" },
+            { "do": "text", "text": "per cent = per hundred", "at": "Percent" },
+            { "do": "write", "tex": "10\\%=\\frac{10}{100}=0.10", "at": "So", "fresh": true }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch the rows open into sections of your taxable income, drawn to scale. The last one starts at thirty thousand and never ends.",
+          "do": [
+            { "do": "hide", "target": ["r1t", "r2t", "r3t", "headl", "earnl", "taxl1", "taxl2"], "at": "Watch" },
+            { "do": "move", "points": {
+              "a0": [0.6, 5.6], "a1": [3.6, 5.6], "a2": [3.6, 9.6], "a3": [0.6, 9.6],
+              "b0": [3.6, 5.6], "b1": [9.6, 5.6], "b2": [9.6, 9.6], "b3": [3.6, 9.6],
+              "c0": [9.6, 5.6], "c1": [11.85, 5.6], "c2": [11.85, 9.6], "c3": [9.6, 9.6],
+              "r1": [2.1, 8.6], "r2": [6.6, 8.6], "r3": [10.7, 8.6]
+            }, "at": "open", "dur": 2.4 },
+            { "do": "hide", "target": "earn", "at": "scale" },
+            { "do": "show", "target": ["k0l", "k1l", "k3l", "axt"], "at": "scale" },
+            { "do": "show", "target": ["top3", "bot3", "left3"], "at": "last" },
+            { "do": "hide", "target": "row3", "at": "last" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fill them in order. The first ten thousand dollars goes here. Shade ten percent of the height: that sliver is the tax, one thousand dollars.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Taxable income is 30,000 dollars. How much tax is owed?" },
+            { "do": "show", "target": "fill1", "at": "first" },
+            { "do": "move", "points": { "f1b": [3.6, 5.6], "f1c": [3.6, 9.6] }, "at": "first", "dur": 1.4 },
+            { "do": "show", "target": "tax1", "at": "Shade" },
+            { "do": "move", "points": { "g1c": [3.6, 6.0], "g1d": [0.6, 6.0] }, "at": "Shade", "dur": 1.2 },
+            { "do": "write", "tex": "10{,}000\\times0.10=\\cw{\\$1{,}000}", "at": "sliver", "fresh": true },
+            { "do": "show", "target": "tax1l", "at": "sliver" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The rest goes in the next section. It runs from ten thousand to thirty thousand, so its length is the difference: twenty thousand.",
+          "do": [
+            { "do": "show", "target": "fill2", "at": "rest" },
+            { "do": "move", "points": { "f2b": [9.6, 5.6], "f2c": [9.6, 9.6] }, "at": "rest", "dur": 1.8 },
+            { "do": "highlight", "target": ["k1l", "k3l"], "at": "runs", "until": "so" },
+            { "do": "show", "target": "len2", "at": "length" },
+            { "do": "write", "tex": "30{,}000-10{,}000=20{,}000", "at": "difference", "fresh": true }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fifteen percent is zero point one five. Twenty thousand times zero point one five is three thousand dollars of tax.",
+          "do": [
+            { "do": "highlight", "target": ["rate2", "fill2"], "at": "Fifteen", "until": "Twenty" },
+            { "do": "write", "tex": "20{,}000\\times0.15=\\cw{\\$3{,}000}", "at": "Twenty", "fresh": true },
+            { "do": "show", "target": "tax2", "at": "three" },
+            { "do": "move", "points": { "g2c": [9.6, 6.2], "g2d": [3.6, 6.2] }, "at": "three", "dur": 1.2 },
+            { "do": "show", "target": "tax2l", "at": "dollars" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The third section stays empty. Your taxable income stops at exactly thirty thousand, so the twenty percent rate collects nothing.",
+          "do": [
+            { "do": "highlight", "target": ["top3", "bot3", "left3"], "at": "third", "until": "Your" },
+            { "do": "show", "target": "empty", "at": "empty" },
+            { "do": "highlight", "target": "k3l", "at": "stops", "until": "so" },
+            { "do": "highlight", "target": "rate3", "at": "twenty" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now slide the two tax pieces together: one thousand plus three thousand. Your tax is four thousand dollars.",
+          "do": [
+            { "do": "hide", "target": "len2", "at": "slide" },
+            { "do": "show", "target": ["copy1", "copy2", "copy1l", "copy2l"], "at": "slide" },
+            { "do": "move", "points": {
+              "h1a": [0.6, 1.9], "h1b": [3.6, 1.9], "h1c": [3.6, 2.3], "h1d": [0.6, 2.3],
+              "h2a": [3.6, 1.9], "h2b": [9.6, 1.9], "h2c": [9.6, 2.5], "h2d": [3.6, 2.5],
+              "hl1": [2.1, 3.1], "hl2": [6.6, 3.3]
+            }, "at": "pieces", "dur": 1.8 },
+            { "do": "answer", "tex": "1{,}000+3{,}000=\\$4{,}000", "at": "one" },
+            { "do": "show", "target": "traydim", "at": "four" }
+          ],
+          "pause": 2.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [0, 0, 12, 11.6],
+        "points": {
+          "axt": [6.6, 10.95],
+          "a0": [0.6, 5.6], "a1": [3.6, 5.6], "a2": [3.6, 9.6], "a3": [0.6, 9.6],
+          "b0": [3.6, 5.6], "b1": [9.6, 5.6], "b2": [9.6, 9.6], "b3": [3.6, 9.6],
+          "v0": [9.6, 9.6], "v1": [11.85, 9.6], "w0": [9.6, 5.6], "w1": [11.85, 5.6],
+          "g1c": [3.6, 6.0], "g1d": [0.6, 6.0], "g2c": [9.6, 6.2], "g2d": [3.6, 6.2],
+          "r1": [2.1, 8.6], "r2": [6.6, 8.6], "r3": [10.7, 8.6],
+          "k0": [0.75, 10.25], "k1": [3.6, 10.25], "k3": [9.6, 10.25],
+          "tl1": [2.1, 6.65], "tl2": [6.6, 6.85],
+          "s0": [9.6, 5.6], "s1": [9.63, 5.6], "s2": [9.63, 9.6], "s3": [9.6, 9.6],
+          "plus": [10.7, 6.9],
+          "kg": [0.8, 4.3], "tg": [0.8, 1.18], "kr": [5.4, 4.3],
+          "q1": [1.9, 3.91], "q2": [4.3, 3.91], "q3": [1.9, 3.13], "q4": [4.3, 3.13],
+          "q5": [1.9, 2.35], "q6": [4.3, 2.35], "q7": [1.9, 1.57], "q8": [4.3, 1.57],
+          "q9": [1.9, 0.79], "q10": [4.3, 0.79],
+          "magp": [9.0, 4.35],
+          "keepp": [8.9, 2.75],
+          "taxkp": [8.9, 0.6]
+        },
+        "parts": [
+          { "id": "fill1", "poly": ["a0", "a1", "a2", "a3"], "fill": "accent-fill", "ink": "accent", "start": true },
+          { "id": "fill2", "poly": ["b0", "b1", "b2", "b3"], "fill": "blue-fill", "ink": "blue", "start": true },
+          { "id": "tax1", "poly": ["a0", "a1", "g1c", "g1d"], "fill": "warm-fill", "ink": "warm", "start": true },
+          { "id": "tax2", "poly": ["b0", "b1", "g2c", "g2d"], "fill": "warm-fill", "ink": "warm", "start": true },
+          { "id": "rate1", "label": "10\\%", "at": "r1", "dir": "c", "size": "l", "start": true },
+          { "id": "rate2", "label": "15\\%", "at": "r2", "dir": "c", "size": "l", "start": true },
+          { "id": "rate3", "label": "20\\%", "at": "r3", "dir": "c", "size": "l", "start": true },
+          { "id": "top3", "vector": ["v0", "v1"], "ink": "ink", "start": true },
+          { "id": "bot3", "vector": ["w0", "w1"], "ink": "ink", "start": true },
+          { "id": "left3", "seg": ["w0", "v0"], "ink": "ink", "start": true },
+          { "id": "k0l", "label": "\\$0", "at": "k0", "dir": "c", "size": "s", "ink": "muted", "start": true },
+          { "id": "k1l", "label": "\\$10{,}000", "at": "k1", "dir": "c", "size": "s", "ink": "muted", "start": true },
+          { "id": "k3l", "label": "\\$30{,}000", "at": "k3", "dir": "c", "size": "s", "ink": "muted", "start": true },
+          { "id": "axt", "label": "\\text{taxable income}", "at": "axt", "dir": "c", "size": "s", "ink": "accent", "start": true },
+          { "id": "tax1l", "label": "\\text{tax }\\$1{,}000", "at": "tl1", "dir": "c", "size": "s", "ink": "warm", "halo": true, "start": true },
+          { "id": "tax2l", "label": "\\text{tax }\\$3{,}000", "at": "tl2", "dir": "c", "size": "s", "ink": "warm", "halo": true, "start": true },
+
+          { "id": "sliver", "poly": ["s0", "s1", "s2", "s3"], "fill": "gold-fill", "ink": "gold", "w": 4 },
+          { "id": "plusl", "label": "+\\$100", "at": "plus", "dir": "c", "size": "m", "ink": "gold" },
+          { "id": "lens1", "seg": ["s0", "kg"], "ink": "gold", "dash": true, "w": 2 },
+          { "id": "lens2", "seg": ["s1", "kr"], "ink": "gold", "dash": true, "w": 2 },
+          { "id": "kept", "grid": [2, 4], "at": "kg", "size": [2.3, 0.78], "fill": "gold-fill", "ink": "gold" },
+          { "id": "pay", "grid": [2, 1], "at": "tg", "size": [2.3, 0.78], "fill": "gold-fill", "ink": "gold" },
+          { "id": "keptg", "grid": [2, 4], "at": "kg", "size": [2.3, 0.78], "fill": "accent-fill", "ink": "accent" },
+          { "id": "payw", "grid": [2, 1], "at": "tg", "size": [2.3, 0.78], "fill": "warm-fill", "ink": "warm" },
+          { "id": "m1", "label": "\\$10", "at": "q1", "dir": "c", "size": "s" },
+          { "id": "m2", "label": "\\$10", "at": "q2", "dir": "c", "size": "s" },
+          { "id": "m3", "label": "\\$10", "at": "q3", "dir": "c", "size": "s" },
+          { "id": "m4", "label": "\\$10", "at": "q4", "dir": "c", "size": "s" },
+          { "id": "m5", "label": "\\$10", "at": "q5", "dir": "c", "size": "s" },
+          { "id": "m6", "label": "\\$10", "at": "q6", "dir": "c", "size": "s" },
+          { "id": "m7", "label": "\\$10", "at": "q7", "dir": "c", "size": "s" },
+          { "id": "m8", "label": "\\$10", "at": "q8", "dir": "c", "size": "s" },
+          { "id": "m9", "label": "\\$10", "at": "q9", "dir": "c", "size": "s", "flies": true },
+          { "id": "m10", "label": "\\$10", "at": "q10", "dir": "c", "size": "s", "flies": true },
+          { "id": "mag", "label": "\\text{the }\\$100\\text{, magnified}", "at": "magp", "dir": "c", "size": "s", "ink": "gold" },
+          { "id": "keepl", "label": "\\$80\\text{ you keep}", "at": "keepp", "dir": "c", "size": "l", "ink": "accent" },
+          { "id": "payl", "label": "\\$20\\text{ tax}", "at": "taxkp", "dir": "c", "size": "l", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the raise. Before it, your tax was four thousand dollars. Now you earn thirty-five thousand one hundred. Take off the same deduction, and your taxable income is thirty thousand one hundred.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Before a 100 dollar raise, the tax was 4,000 dollars. Now earnings are 35,100 dollars, with the same 5,000 dollar deduction. How much tax is owed now?" },
+            { "do": "highlight", "target": ["tax1", "tax1l", "tax2", "tax2l"], "at": "four", "until": "Now", "untilNth": 2 },
+            { "do": "write", "tex": "35{,}100-5{,}000=30{,}100", "at": "Take", "fresh": true },
+            { "do": "highlight", "target": "k3l", "at": "thirty" },
+            { "do": "show", "target": ["sliver", "plusl"], "at": "thirty" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only that new hundred pokes past the line, into the twenty percent bracket. It is just a sliver here, so magnify it: ten ten-dollar bills.",
+          "do": [
+            { "do": "highlight", "target": ["sliver", "plusl"], "at": "Only", "until": "into" },
+            { "do": "highlight", "target": "rate3", "at": "twenty", "until": "It" },
+            { "do": "draw", "target": ["lens1", "lens2"], "at": "magnify" },
+            { "do": "show", "target": ["kept", "pay", "mag", "m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10"], "at": "magnify" }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty percent is twenty out of every hundred. So two of these bills go to tax,",
+          "do": [
+            { "do": "show", "target": "payw", "at": "two" },
+            { "do": "move", "points": { "tg": [0.8, 0.96], "q9": [1.9, 0.57], "q10": [4.3, 0.57] }, "at": "two", "dur": 1 },
+            { "do": "show", "target": "payl", "at": "tax" },
+            { "do": "write", "tex": "100\\times0.20=\\cw{\\$20}", "at": "tax", "fresh": true }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "and the other eight stay with you.",
+          "do": [
+            { "do": "show", "target": ["keptg", "keepl"], "at": "eight" },
+            { "do": "write", "tex": "100-20=\\ca{\\$80}", "at": "stay", "fresh": true }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first two sections have not changed, so their tax is still four thousand. The total rises by only twenty dollars, to four thousand twenty.",
+          "do": [
+            { "do": "highlight", "target": ["fill1", "fill2"], "at": "first", "until": "tax" },
+            { "do": "highlight", "target": ["tax1", "tax1l", "tax2", "tax2l"], "at": "tax", "until": "total" },
+            { "do": "answer", "tex": "4{,}000+20=\\$4{,}020", "at": "four", "nth": 2 }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "You earn a hundred more and pay twenty more. Even in the higher bracket, you end up eighty dollars ahead.",
+          "do": [
+            { "do": "highlight", "target": ["sliver", "plusl"], "at": "earn", "until": "pay" },
+            { "do": "highlight", "target": ["payw", "payl"], "at": "pay", "until": "Even" },
+            { "do": "highlight", "target": ["keptg", "keepl"], "at": "eighty" }
+          ],
+          "pause": 2.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "The fear comes from a mistake: putting twenty percent on all thirty thousand one hundred. That would be six thousand twenty dollars of tax.",
+          "do": [
+            { "do": "clear" },
+            { "do": "text", "text": "Mistake: one rate on everything" },
+            { "do": "highlight", "target": ["fill1", "fill2", "sliver"], "at": "all", "until": "That" },
+            { "do": "write", "tex": "0.20\\times30{,}100=\\$6{,}020", "id": "wrong", "at": "would", "fresh": true }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is two thousand twenty more than before, for a hundred dollar raise.",
+          "do": [
+            { "do": "write", "tex": "6{,}020-4{,}000=\\cw{2{,}020}", "note": "\\text{extra tax}", "id": "wrongx", "at": "two", "fresh": true },
+            { "do": "highlight", "target": ["sliver", "plusl"], "at": "hundred" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The table never says that. A bracket's rate touches only the dollars inside that bracket.",
+          "do": [
+            { "do": "strike", "target": "wrong", "at": "never" },
+            { "do": "strike", "target": "wrongx", "at": "never" },
+            { "do": "watch", "text": "Apply a bracket's rate only to the dollars inside that bracket.", "at": "rate" },
+            { "do": "highlight", "target": ["sliver", "plusl", "rate3"], "at": "inside" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "With the real table, the extra tax is only twenty dollars, not two thousand twenty.",
+          "do": [
+            { "do": "write", "tex": "4{,}020-4{,}000=\\cw{20}", "note": "\\text{extra tax}", "at": "real", "fresh": true },
+            { "do": "highlight", "target": ["payw", "payl"], "at": "twenty" }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [0, 0, 12, 10],
+        "points": {
+          "gd0": [1, 8.55], "gd1": [11, 8.55],
+          "g0": [1, 6.7], "g1": [11, 6.7], "g2": [11, 8.4], "g3": [1, 8.4],
+          "n0": [1, 6.7], "n1": [9.5, 6.7], "n2": [9.5, 8.4], "n3": [1, 8.4],
+          "p0": [9.5, 6.7], "p1": [9.9, 6.7], "p2": [9.9, 8.4], "p3": [9.5, 8.4],
+          "q0": [9.9, 6.7], "q1": [11, 6.7], "q2": [11, 8.4], "q3": [9.9, 8.4],
+          "netp": [5.25, 7.55],
+          "src": [6, 6.55],
+          "ta": [3.3, 4.85], "tb": [8.7, 4.85],
+          "la": [2.75, 5.9], "lb": [9.3, 5.9],
+          "pn": [3.3, 2.5], "pv": [3.3, 1.6],
+          "qn": [8.7, 2.5], "qv": [8.7, 1.6]
+        },
+        "parts": [
+          { "id": "gross", "poly": ["g0", "g1", "g2", "g3"], "fill": "accent-fill", "ink": "accent" },
+          { "id": "net", "poly": ["n0", "n1", "n2", "n3"], "fill": "accent-fill", "ink": "accent" },
+          { "id": "payr", "poly": ["p0", "p1", "p2", "p3"], "fill": "warm-fill", "ink": "warm", "solid": true },
+          { "id": "inc", "poly": ["q0", "q1", "q2", "q3"], "fill": "violet-fill", "ink": "violet", "solid": true },
+          { "id": "grossd", "dim": ["gd0", "gd1"], "side": "n", "tex": "\\text{gross pay: }\\$630", "ink": "accent" },
+          { "id": "arra", "vector": ["src", "ta"], "ink": "warm" },
+          { "id": "arrb", "vector": ["src", "tb"], "ink": "violet" },
+          { "id": "lal", "label": "4\\%", "at": "la", "dir": "c", "size": "l", "ink": "warm" },
+          { "id": "lbl", "label": "11\\%", "at": "lb", "dir": "c", "size": "l", "ink": "violet" },
+          { "id": "pnl", "label": "\\text{payroll tax}", "at": "pn", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "pvl", "label": "\\$25.20", "at": "pv", "dir": "c", "size": "l", "ink": "warm" },
+          { "id": "qnl", "label": "\\text{income tax}", "at": "qn", "dir": "c", "size": "m", "ink": "violet" },
+          { "id": "qvl", "label": "\\$69.30", "at": "qv", "dir": "c", "size": "l", "ink": "violet" },
+          { "id": "netl", "label": "\\text{net pay: }\\$535.50", "at": "netp", "dir": "c", "size": "m", "ink": "ink" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "On a paycheck, too, ask which dollars each tax is charged on. Gross pay is your pay before anything is taken out: here, six hundred thirty dollars.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Gross pay is 630 dollars. A 4% payroll tax and an 11% income tax on gross pay are withheld. What is the net pay?" },
+            { "do": "show", "target": ["gross", "grossd"], "at": "Gross" },
+            { "do": "highlight", "target": ["gross", "grossd"], "at": "six" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Withheld means taken out before you are paid. Net pay is what is left: the pay that reaches you.",
+          "do": [
+            { "do": "text", "text": "withheld: taken out of pay first", "at": "Withheld" },
+            { "do": "text", "text": "net pay: what reaches you", "at": "Net" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "A payroll tax is a tax on wages, taken from every paycheck. Both taxes here are percents of the gross pay, so both arrows start there.",
+          "do": [
+            { "do": "highlight", "target": ["gross", "grossd"], "at": "wages", "until": "Both" },
+            { "do": "highlight", "target": "gross", "at": "percents", "until": "arrows" },
+            { "do": "draw", "target": ["arra", "arrb"], "at": "arrows" },
+            { "do": "show", "target": ["lal", "lbl"], "at": "start" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "One percent is one hundredth, so divide by a hundred. One percent of six hundred thirty is six dollars thirty.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Gross pay 630 dollars: 4% payroll tax and 11% income tax. What is the net pay?" },
+            { "do": "write", "tex": "1\\%\\text{ of }630=6.30", "note": "\\div100", "at": "divide", "fresh": true },
+            { "do": "highlight", "target": ["gross", "grossd"], "at": "six", "nth": 2 }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So four percent of six hundred thirty is zero point zero four times six hundred thirty: four of those six dollars thirty, twenty-five dollars twenty.",
+          "do": [
+            { "do": "show", "target": ["net", "payr", "inc"], "at": "So" },
+            { "do": "hide", "target": "gross", "at": "So" },
+            { "do": "move", "points": { "p0": [3.1, 3.1], "p1": [3.5, 3.1], "p2": [3.5, 4.8], "p3": [3.1, 4.8] }, "at": "four", "dur": 1.5 },
+            { "do": "write", "tex": "0.04\\times630=\\cw{\\$25.20}", "note": "4\\times6.30", "at": "zero", "fresh": true },
+            { "do": "show", "target": ["pnl", "pvl"], "at": "twenty-five" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eleven percent of six hundred thirty is zero point one one times six hundred thirty. In your head: ten percent of it is sixty-three, plus one percent, six dollars thirty, makes sixty-nine dollars thirty.",
+          "do": [
+            { "do": "move", "points": { "q0": [8.15, 3.1], "q1": [9.25, 3.1], "q2": [9.25, 4.8], "q3": [8.15, 4.8] }, "at": "Eleven", "dur": 1.5 },
+            { "do": "write", "tex": "0.11\\times630=\\$69.30", "note": "63+6.30", "at": "zero", "fresh": true },
+            { "do": "highlight", "target": "inc", "at": "ten", "until": "makes" },
+            { "do": "show", "target": ["qnl", "qvl"], "at": "makes" }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Together that is ninety-four fifty of tax. Take it from the gross pay, and the net pay you take home is five hundred thirty-five dollars fifty.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Gross pay is 630 dollars. What is the net pay?" },
+            { "do": "write", "tex": "25.20+69.30=94.50", "note": "\\text{total withheld}", "at": "ninety-four", "fresh": true },
+            { "do": "highlight", "target": ["payr", "inc", "pvl", "qvl"], "at": "Together", "until": "Take" },
+            { "do": "answer", "tex": "630-94.50=\\$535.50", "at": "net" },
+            { "do": "show", "target": "netl", "at": "five" },
+            { "do": "highlight", "target": ["net", "netl"], "at": "five" }
+          ],
+          "pause": 2.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [0, 0, 12, 10],
+        "points": {
+          "ad0": [0.8, 8.45], "ad1": [11.2, 8.45],
+          "w0": [0.8, 6.3], "w1": [11.2, 6.3], "w2": [11.2, 8.3], "w3": [0.8, 8.3],
+          "t0": [0.8, 6.3], "t1": [10.086, 6.3], "t2": [10.086, 8.3], "t3": [0.8, 8.3],
+          "x0": [10.086, 6.3], "x1": [11.2, 6.3], "x2": [11.2, 8.3], "x3": [10.086, 8.3],
+          "txp": [5.4, 7.3], "cnt": [5.4, 6.85],
+          "ex1": [8.7, 5.55], "ex2": [8.7, 4.85],
+          "s0": [0.8, 6.3], "s1": [0.804, 6.3],
+          "gq": [1, 3.9], "gr": [11, 3.9],
+          "c0": [1, 2.5], "c1": [1.11, 2.5], "c2": [1.11, 3.9], "c3": [1, 3.9],
+          "gd0": [1, 2.5], "gd1": [11, 2.5],
+          "ar0": [1.75, 0.95], "ar1": [1.1, 2.4],
+          "tl": [3.9, 0.55]
+        },
+        "parts": [
+          { "id": "whole", "poly": ["w0", "w1", "w2", "w3"], "fill": "blue-fill", "ink": "blue" },
+          { "id": "taxable", "poly": ["t0", "t1", "t2", "t3"], "fill": "blue-fill", "ink": "blue" },
+          { "id": "exempt", "poly": ["x0", "x1", "x2", "x3"], "fill": "violet-fill", "ink": "violet", "solid": true },
+          { "id": "asd", "dim": ["ad0", "ad1"], "side": "n", "tex": "\\text{assessed value: }\\$280{,}000", "ink": "blue" },
+          { "id": "txl", "label": "\\text{taxable: }\\$250{,}000", "at": "txp", "dir": "c", "size": "m" },
+          { "id": "exl1", "label": "\\text{exempt}", "at": "ex1", "dir": "c", "size": "s", "ink": "violet" },
+          { "id": "exl2", "label": "\\$30{,}000", "at": "ex2", "dir": "c", "size": "s", "ink": "violet" },
+          { "id": "lens1", "seg": ["s0", "gq"], "ink": "gold", "dash": true, "w": 2 },
+          { "id": "lens2", "seg": ["s1", "gr"], "ink": "gold", "dash": true, "w": 2 },
+          { "id": "hund", "poly": ["gq", "gr", "gd1", "gd0"], "fill": "blue-fill", "ink": "blue" },
+          { "id": "bit", "poly": ["c0", "c1", "c2", "c3"], "fill": "warm-fill", "ink": "warm", "w": 3 },
+          { "id": "hd", "dim": ["gd0", "gd1"], "side": "s", "tex": "\\text{one group: }\\$100", "ink": "blue" },
+          { "id": "arr", "vector": ["ar0", "ar1"], "ink": "warm" },
+          { "id": "taxl", "label": "\\text{its tax: }\\$1.10", "at": "tl", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "cntl", "label": "2{,}500\\text{ groups of }\\$100", "at": "cnt", "dir": "c", "size": "m", "ink": "blue" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A property tax is charged on property, like a home. The assessed value, the value used for taxing it, is two hundred eighty thousand dollars.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "A home is assessed at 280,000 dollars, with a 30,000 dollar exemption. The tax is 1.10 dollars per 100 dollars of taxable value. What is the yearly tax?" },
+            { "do": "show", "target": ["whole", "asd"], "at": "assessed" },
+            { "do": "highlight", "target": ["whole", "asd"], "at": "two" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An exemption is a part that is not taxed, here thirty thousand. Take it off, and two hundred fifty thousand is taxable.",
+          "do": [
+            { "do": "show", "target": ["taxable", "exempt"], "at": "exemption" },
+            { "do": "hide", "target": "whole", "at": "exemption" },
+            { "do": "highlight", "target": "exempt", "at": "part", "until": "Take" },
+            { "do": "move", "points": { "x0": [10.086, 4.1], "x1": [11.2, 4.1], "x2": [11.2, 6.1], "x3": [10.086, 6.1] }, "at": "Take", "dur": 1.3 },
+            { "do": "show", "target": ["exl1", "exl2"], "at": "off" },
+            { "do": "write", "tex": "280{,}000-30{,}000=250{,}000", "at": "two", "fresh": true },
+            { "do": "show", "target": "txl", "at": "two" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The rate is a dollar ten for each hundred dollars. So magnify just one group of a hundred. Its tax is this thin slice.",
+          "do": [
+            { "do": "highlight", "target": ["taxable", "txl"], "at": "rate", "until": "So" },
+            { "do": "draw", "target": ["lens1", "lens2"], "at": "magnify" },
+            { "do": "show", "target": ["hund", "hd"], "at": "magnify" },
+            { "do": "hide", "target": ["exempt", "exl1", "exl2"], "at": "magnify" },
+            { "do": "show", "target": ["bit", "arr", "taxl"], "at": "tax" },
+            { "do": "highlight", "target": ["bit", "taxl"], "at": "slice" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two hundred fifty thousand holds two thousand five hundred of these groups. Each owes a dollar ten: two thousand seven hundred fifty dollars a year.",
+          "do": [
+            { "do": "write", "tex": "250{,}000\\div100=2{,}500", "note": "\\text{groups of 100 dollars}", "at": "holds", "fresh": true },
+            { "do": "move", "points": { "txp": [5.4, 7.75] }, "at": "holds", "dur": 0.8 },
+            { "do": "show", "target": "cntl", "at": "groups" },
+            { "do": "highlight", "target": ["taxable", "cntl"], "at": "groups", "until": "Each" },
+            { "do": "highlight", "target": "taxl", "at": "Each", "until": "two", "untilNth": 3 },
+            { "do": "answer", "tex": "2{,}500\\times1.10=\\$2{,}750", "at": "two", "nth": 3 }
+          ],
+          "pause": 2.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [0, 0, 12, 10],
+        "points": {
+          "p0": [0.7, 0.5], "p1": [11.3, 0.5], "p2": [11.3, 9.5], "p3": [0.7, 9.5],
+          "h0": [0.9, 5.0], "h1": [11.1, 5.0], "h2": [11.1, 7.8], "h3": [0.9, 7.8],
+          "title": [6, 8.7],
+          "j1": [1.2, 7.1], "j2": [10.8, 7.1],
+          "k1": [1.2, 5.7], "k2": [10.8, 5.7],
+          "g1": [1.2, 4.1], "g2": [10.8, 4.1],
+          "z1": [1.2, 3.15],
+          "r0": [1.2, 2.45], "r1": [10.8, 2.45],
+          "s1": [1.2, 1.45], "s2": [10.8, 1.45]
+        },
+        "parts": [
+          { "id": "paper", "poly": ["p0", "p1", "p2", "p3"], "fill": "paper", "ink": "muted", "start": true },
+          { "id": "band", "poly": ["h0", "h1", "h2", "h3"], "fill": "gold-fill", "ink": "gold" },
+          { "id": "titlel", "label": "\\text{receipt}", "at": "title", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "jack", "label": "\\text{jacket (clothing)}", "at": "j1", "dir": "e", "far": 0, "size": "m" },
+          { "id": "jackv", "label": "\\$49.00", "at": "j2", "dir": "w", "far": 0, "size": "m" },
+          { "id": "stax", "label": "7\\%\\text{ tax on jacket}", "at": "k1", "dir": "e", "far": 0, "size": "m", "ink": "warm" },
+          { "id": "staxv", "label": "\\$3.43", "at": "k2", "dir": "w", "far": 0, "size": "m", "ink": "warm" },
+          { "id": "groc", "label": "\\text{groceries (exempt)}", "at": "g1", "dir": "e", "far": 0, "size": "m" },
+          { "id": "grocv", "label": "\\$34.00", "at": "g2", "dir": "w", "far": 0, "size": "m" },
+          { "id": "zero", "label": "\\text{tax on groceries: }\\$0", "at": "z1", "dir": "e", "far": 0, "size": "s", "ink": "muted" },
+          { "id": "rule", "seg": ["r0", "r1"], "ink": "ink", "w": 3 },
+          { "id": "tot", "label": "\\text{total}", "at": "s1", "dir": "e", "far": 0, "size": "l" },
+          { "id": "totv", "label": "\\$86.43", "at": "s2", "dir": "w", "far": 0, "size": "l" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "At a store, say clothing has a seven percent sales tax, and groceries are exempt. You buy a forty-nine dollar jacket and thirty-four dollars of groceries.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "A 7% sales tax applies to clothing, not groceries. A jacket costs 49 dollars and groceries cost 34 dollars. What is the total?" },
+            { "do": "highlight", "target": "titlel", "at": "seven", "until": "You" },
+            { "do": "show", "target": ["jack", "jackv"], "at": "jacket" },
+            { "do": "show", "target": ["groc", "grocv"], "at": "groceries", "nth": 2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Tax the jacket only: zero point zero seven times forty-nine. That is seven times forty-nine cents, which makes three dollars forty-three.",
+          "do": [
+            { "do": "show", "target": "band", "at": "jacket" },
+            { "do": "write", "tex": "0.07\\times49=\\cw{\\$3.43}", "note": "7\\times0.49", "at": "zero", "fresh": true },
+            { "do": "highlight", "target": ["jack", "jackv"], "at": "cents", "until": "makes" },
+            { "do": "show", "target": ["stax", "staxv"], "at": "makes" }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Exempt means untaxed, not free. You still pay the thirty-four dollars for groceries.",
+          "do": [
+            { "do": "show", "target": "zero", "at": "untaxed" },
+            { "do": "highlight", "target": ["groc", "grocv"], "at": "still" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the total is forty-nine plus thirty-four plus three forty-three: eighty-six dollars forty-three.",
+          "do": [
+            { "do": "show", "target": "rule", "at": "total" },
+            { "do": "answer", "tex": "49+34+3.43=\\$86.43", "at": "forty-nine" },
+            { "do": "show", "target": ["tot", "totv"], "at": "eighty-six" }
+          ],
+          "pause": 2.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [0, 0.4, 12, 11],
+        "points": {
+          "i0": [0.5, 6.2], "i1": [10.5, 6.2], "i2": [10.5, 7.7], "i3": [0.5, 7.7],
+          "a1": [2.5, 6.2], "a2": [2.5, 7.7],
+          "b1": [3.5, 6.2], "b2": [3.5, 7.7],
+          "c1": [7.5, 6.2], "c2": [7.5, 7.7],
+          "inp": [5.5, 10.35],
+          "n1": [1.5, 5.55], "v1": [1.5, 4.8],
+          "n2": [3.05, 5.55], "v2": [3.05, 4.8],
+          "n3": [5.5, 5.55], "v3": [5.5, 4.8],
+          "n4": [9.0, 5.55], "v4": [9.0, 4.8],
+
+          "rg": [0.5, 6.0],
+          "s0": [0.5, 4.6], "s1": [3.5, 4.6], "s2": [3.5, 6.0], "s3": [0.5, 6.0],
+          "c01": [1, 5.3], "c02": [2, 5.3], "c03": [3, 5.3], "c04": [4, 5.3], "c05": [5, 5.3],
+          "c06": [6, 5.3], "c07": [7, 5.3], "c08": [8, 5.3], "c09": [9, 5.3], "c10": [10, 5.3],
+          "wb0": [0.5, 4.5], "wb1": [10.5, 4.5],
+
+          "e0": [0.5, 2.6], "e1": [10.5, 2.6], "e2": [10.5, 4.1], "e3": [0.5, 4.1],
+          "o0": [10.5, 2.6], "o1": [11.5, 2.6], "o2": [11.5, 4.1], "o3": [10.5, 4.1],
+          "exl": [5.5, 4.95],
+          "gu0": [10.5, 1.9], "gu1": [10.5, 8.4],
+          "defl": [9.4, 1.35]
+        },
+        "parts": [
+          { "id": "income", "poly": ["i0", "i1", "i2", "i3"], "fill": "accent-fill", "ink": "accent" },
+          { "id": "rent", "poly": ["i0", "a1", "a2", "i3"], "fill": "blue-fill", "ink": "blue" },
+          { "id": "phone", "poly": ["a1", "b1", "b2", "a2"], "fill": "blue-fill", "ink": "blue" },
+          { "id": "food", "poly": ["b1", "c1", "c2", "b2"], "fill": "violet-fill", "ink": "violet" },
+          { "id": "save", "poly": ["c1", "i1", "i2", "c2"], "fill": "gold-fill", "ink": "gold" },
+          { "id": "inl", "label": "\\text{income: }\\$1{,}000", "at": "inp", "dir": "c", "size": "l", "ink": "accent" },
+          { "id": "rn", "label": "\\text{rent}", "at": "n1", "dir": "c", "size": "s", "ink": "blue" },
+          { "id": "rv", "label": "\\$200", "at": "v1", "dir": "c", "size": "s", "ink": "blue" },
+          { "id": "pn", "label": "\\text{phone}", "at": "n2", "dir": "c", "size": "s", "ink": "blue" },
+          { "id": "pv", "label": "\\$100", "at": "v2", "dir": "c", "size": "s", "ink": "blue" },
+          { "id": "fn", "label": "\\text{food and fun}", "at": "n3", "dir": "c", "size": "s", "ink": "violet" },
+          { "id": "fv", "label": "\\$400", "at": "v3", "dir": "c", "size": "s", "ink": "violet" },
+          { "id": "sn", "label": "\\text{savings}", "at": "n4", "dir": "c", "size": "s", "ink": "gold" },
+          { "id": "sq", "label": "?", "at": "v4", "dir": "c", "size": "m", "ink": "gold" },
+          { "id": "sv", "label": "\\$300", "at": "v4", "dir": "c", "size": "s", "ink": "gold" },
+          { "id": "fix", "dim": ["i3", "b2"], "side": "n", "tex": "30\\%", "ink": "blue" },
+          { "id": "var", "dim": ["b2", "c2"], "side": "n", "tex": "40\\%", "ink": "violet" },
+          { "id": "sav", "dim": ["c2", "i2"], "side": "n", "tex": "30\\%", "ink": "gold" },
+
+          { "id": "shade", "poly": ["s0", "s1", "s2", "s3"], "fill": "gold-fill", "ink": "gold" },
+          { "id": "tenths", "grid": [10, 1], "at": "rg", "size": [1, 1.4], "fill": "none", "ink": "ink" },
+          { "id": "q1", "label": "80", "at": "c01", "dir": "c", "size": "s" },
+          { "id": "q2", "label": "80", "at": "c02", "dir": "c", "size": "s" },
+          { "id": "q3", "label": "80", "at": "c03", "dir": "c", "size": "s" },
+          { "id": "q4", "label": "80", "at": "c04", "dir": "c", "size": "s" },
+          { "id": "q5", "label": "80", "at": "c05", "dir": "c", "size": "s" },
+          { "id": "q6", "label": "80", "at": "c06", "dir": "c", "size": "s" },
+          { "id": "q7", "label": "80", "at": "c07", "dir": "c", "size": "s" },
+          { "id": "q8", "label": "80", "at": "c08", "dir": "c", "size": "s" },
+          { "id": "q9", "label": "80", "at": "c09", "dir": "c", "size": "s" },
+          { "id": "q10", "label": "80", "at": "c10", "dir": "c", "size": "s" },
+          { "id": "partd", "dim": ["s3", "s2"], "side": "n", "tex": "30\\%\\text{ is }\\$240", "ink": "gold" },
+          { "id": "wholed", "dim": ["wb0", "wb1"], "side": "s", "tex": "\\text{whole income: }?", "ink": "accent" },
+          { "id": "wholed2", "dim": ["wb0", "wb1"], "side": "s", "tex": "\\text{whole income: }\\$800", "ink": "accent" },
+
+          { "id": "exp", "poly": ["e0", "e1", "e2", "e3"], "fill": "violet-fill", "ink": "violet" },
+          { "id": "over", "poly": ["o0", "o1", "o2", "o3"], "fill": "warm-fill", "ink": "warm" },
+          { "id": "expl", "label": "\\text{expenses: }\\$1{,}100", "at": "exl", "dir": "c", "size": "l", "ink": "violet" },
+          { "id": "guide", "seg": ["gu0", "gu1"], "ink": "ink", "dash": true, "w": 3 },
+          { "id": "defil", "label": "\\$100\\text{ deficit}", "at": "defl", "dir": "c", "size": "m", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A budget is a plan for money. This one splits a thousand dollars of take-home pay each month.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Monthly income 1,000 dollars: rent 200, phone 100, food and fun 400, the rest saved. What percent are the fixed expenses?" },
+            { "do": "show", "target": ["income", "inl"], "at": "thousand" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Rent and phone are fixed expenses: set amounts, the same each month. Food and fun is a variable expense: it can change. The rest is savings.",
+          "do": [
+            { "do": "show", "target": ["rent", "rn", "rv"], "at": "Rent" },
+            { "do": "show", "target": ["phone", "pn", "pv"], "at": "phone" },
+            { "do": "show", "target": ["food", "fn", "fv"], "at": "Food" },
+            { "do": "show", "target": ["save", "sn", "sq"], "at": "rest" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Join the fixed pieces: three hundred out of a thousand. That is thirty out of every hundred, so thirty percent.",
+          "do": [
+            { "do": "highlight", "target": ["rent", "phone"], "at": "Join", "until": "That" },
+            { "do": "write", "tex": "200+100=300", "note": "\\text{fixed}", "at": "three", "fresh": true },
+            { "do": "answer", "tex": "\\frac{300}{1{,}000}=\\frac{30}{100}=30\\%", "at": "That" },
+            { "do": "show", "target": "fix", "at": "That" }
+          ],
+          "pause": 2.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "What percent is saved? Food and fun takes four hundred of the thousand: forty percent.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Monthly income is 1,000 dollars: rent 200, phone 100, food and fun 400, and the rest is saved. What percent is saved?" },
+            { "do": "highlight", "target": ["save", "sn", "sq"], "at": "saved", "until": "Food" },
+            { "do": "highlight", "target": ["food", "fn", "fv"], "at": "Food", "until": "forty" },
+            { "do": "write", "tex": "\\frac{400}{1{,}000}=40\\%", "at": "four", "fresh": true },
+            { "do": "show", "target": "var", "at": "forty" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "All the shares make the whole: one hundred percent. Thirty and forty make seventy, so thirty percent is left to save.",
+          "do": [
+            { "do": "highlight", "target": ["income", "inl"], "at": "whole", "until": "Thirty" },
+            { "do": "highlight", "target": ["fix", "var"], "at": "Thirty", "until": "so" },
+            { "do": "answer", "tex": "100\\%-70\\%=30\\%", "at": "so" },
+            { "do": "show", "target": "sav", "at": "left" }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many dollars is that? Thirty percent of one thousand is zero point three times one thousand: three hundred dollars.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Savings are 30% of 1,000 dollars. How many dollars is that?" },
+            { "do": "highlight", "target": ["save", "sn"], "at": "Thirty", "until": "zero" },
+            { "do": "answer", "tex": "0.30\\times1{,}000=\\$300", "at": "times" },
+            { "do": "hide", "target": "sq", "at": "three" },
+            { "do": "show", "target": "sv", "at": "three" }
+          ],
+          "pause": 2.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now run it backwards. Someone else saves two hundred forty dollars, and that is thirty percent of their income. What is the whole income?",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "240 dollars is 30% of a monthly income. What is the whole income?" },
+            { "do": "hide", "target": ["income", "rent", "phone", "food", "save", "inl", "rn", "rv", "pn", "pv", "fn", "fv", "sn", "sv", "fix", "var", "sav"], "at": "backwards" },
+            { "do": "show", "target": ["shade", "tenths"], "at": "saves" },
+            { "do": "show", "target": "partd", "at": "thirty" },
+            { "do": "show", "target": "wholed", "at": "What" }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut the whole into ten equal parts of ten percent each. Three parts hold two hundred forty dollars, so each holds eighty, and all ten hold eight hundred.",
+          "do": [
+            { "do": "highlight", "target": "tenths", "at": "ten", "until": "Three" },
+            { "do": "write", "tex": "240\\div3=80", "note": "10\\%\\text{ of the income}", "at": "each", "nth": 2, "fresh": true },
+            { "do": "show", "target": ["q1", "q2", "q3"], "at": "each", "nth": 2 },
+            { "do": "show", "target": ["q4", "q5", "q6", "q7", "q8", "q9", "q10"], "at": "all" },
+            { "do": "write", "tex": "10\\times80=800", "note": "100\\%\\text{ of the income}", "at": "hundred", "nth": 2, "fresh": true },
+            { "do": "hide", "target": "wholed", "at": "hundred", "nth": 2 },
+            { "do": "show", "target": "wholed2", "at": "hundred", "nth": 2 }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way: thirty percent of the whole is two hundred forty, so zero point three times the whole is two hundred forty.",
+          "do": [
+            { "do": "highlight", "target": ["shade", "partd"], "at": "thirty", "until": "whole" },
+            { "do": "highlight", "target": ["tenths", "wholed2"], "at": "whole", "until": "zero" },
+            { "do": "write", "tex": "0.30\\times\\text{whole}=240", "at": "zero", "fresh": true }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide both sides by zero point three. The whole is two hundred forty divided by zero point three: eight hundred dollars.",
+          "do": [
+            { "do": "answer", "tex": "\\text{whole}=240\\div0.30=\\$800", "at": "Divide" },
+            { "do": "highlight", "target": ["shade", "partd"], "at": "two", "until": "eight" },
+            { "do": "highlight", "target": "wholed2", "at": "eight" }
+          ],
+          "pause": 2.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "One more budget, a plan that does not fit: eleven hundred dollars of expenses, on a thousand dollars of income.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Income is 1,000 dollars and planned expenses are 1,100 dollars. The expenses are what percent of income?" },
+            { "do": "hide", "target": ["shade", "tenths", "q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10", "partd", "wholed2"] },
+            { "do": "show", "target": ["exp", "over", "expl"], "at": "eleven" },
+            { "do": "show", "target": ["income", "inl"], "at": "thousand" },
+            { "do": "draw", "target": "guide", "at": "income" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eleven hundred out of a thousand is one hundred ten out of every hundred. So the expenses are one hundred ten percent of income.",
+          "do": [
+            { "do": "write", "tex": "\\frac{1{,}100}{1{,}000}=\\frac{110}{100}=110\\%", "at": "Eleven", "fresh": true },
+            { "do": "highlight", "target": ["exp", "expl"], "at": "expenses", "until": "percent" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is a deficit of one hundred dollars: the plan spends more than comes in.",
+          "do": [
+            { "do": "answer", "tex": "110\\%\\text{: a }\\$100\\text{ deficit}", "at": "deficit" },
+            { "do": "show", "target": "defil", "at": "deficit" },
+            { "do": "highlight", "target": ["over", "defil"], "at": "deficit" }
+          ],
+          "pause": 2.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [0, 0, 12, 10],
+        "points": {
+          "an": [0.8, 9.05],
+          "a0": [0.8, 7.5], "a1": [10.45, 7.5], "a2": [10.45, 8.5], "a3": [0.8, 8.5],
+          "x0": [10.45, 7.5], "x1": [11.1, 7.5], "x2": [11.1, 8.5], "x3": [10.45, 8.5],
+          "av": [5.3, 8.0], "ax": [10.65, 6.45],
+          "bn": [0.8, 5.95],
+          "b0": [0.8, 4.4], "b1": [9.555, 4.4], "b2": [9.555, 5.4], "b3": [0.8, 5.4],
+          "y0": [9.555, 4.4], "y1": [11.1, 4.4], "y2": [11.1, 5.4], "y3": [9.555, 5.4],
+          "bv": [5.0, 4.9], "bx": [10.3, 3.35],
+          "cn": [0.8, 2.85],
+          "c0": [0.8, 1.3], "c1": [9.169, 1.3], "c2": [9.169, 2.3], "c3": [0.8, 2.3],
+          "z0": [9.169, 1.3], "z1": [11.1, 1.3], "z2": [11.1, 2.3], "z3": [9.169, 2.3],
+          "cv": [5.0, 1.8], "cx": [9.9, 0.3],
+          "wa1": [11.1, 7.5], "wa2": [11.1, 8.5], "wb1": [11.1, 4.4], "wb2": [11.1, 5.4], "wc1": [11.1, 1.3], "wc2": [11.1, 2.3],
+          "g0": [9.169, 1.0], "g1": [9.169, 8.8]
+        },
+        "parts": [
+          { "id": "aw", "poly": ["a0", "wa1", "wa2", "a3"], "fill": "blue-fill", "ink": "blue" },
+          { "id": "bw", "poly": ["b0", "wb1", "wb2", "b3"], "fill": "blue-fill", "ink": "blue" },
+          { "id": "cw", "poly": ["c0", "wc1", "wc2", "c3"], "fill": "blue-fill", "ink": "blue" },
+          { "id": "cfull", "label": "\\$160", "at": "cv", "dir": "c", "size": "m" },
+          { "id": "al", "label": "\\text{A: }\\$10\\text{ coupon}", "at": "an", "dir": "e", "far": 0, "size": "m" },
+          { "id": "ak", "poly": ["a0", "a1", "a2", "a3"], "fill": "blue-fill", "ink": "blue" },
+          { "id": "ar", "poly": ["x0", "x1", "x2", "x3"], "fill": "blue-fill", "ink": "blue", "solid": true },
+          { "id": "arw", "poly": ["x0", "x1", "x2", "x3"], "fill": "warm-fill", "ink": "warm", "solid": true },
+          { "id": "a160", "label": "\\$160", "at": "av", "dir": "c", "size": "m" },
+          { "id": "a150", "label": "\\text{cost }\\$150", "at": "av", "dir": "c", "size": "m" },
+          { "id": "axl", "label": "-\\$10", "at": "ax", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "bl", "label": "\\text{B: }15\\%\\text{ off}", "at": "bn", "dir": "e", "far": 0, "size": "m" },
+          { "id": "bk", "poly": ["b0", "b1", "b2", "b3"], "fill": "blue-fill", "ink": "blue" },
+          { "id": "br", "poly": ["y0", "y1", "y2", "y3"], "fill": "blue-fill", "ink": "blue", "solid": true },
+          { "id": "brw", "poly": ["y0", "y1", "y2", "y3"], "fill": "warm-fill", "ink": "warm", "solid": true },
+          { "id": "b160", "label": "\\$160", "at": "bv", "dir": "c", "size": "m" },
+          { "id": "b136", "label": "\\text{cost }\\$136", "at": "bv", "dir": "c", "size": "m" },
+          { "id": "bxl", "label": "-\\$24", "at": "bx", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "cl", "label": "\\text{C: }\\$30\\text{ mail-in rebate}", "at": "cn", "dir": "e", "far": 0, "size": "m" },
+          { "id": "ck", "poly": ["c0", "c1", "c2", "c3"], "fill": "blue-fill", "ink": "blue" },
+          { "id": "cr", "poly": ["z0", "z1", "z2", "z3"], "fill": "blue-fill", "ink": "blue", "solid": true },
+          { "id": "crw", "poly": ["z0", "z1", "z2", "z3"], "fill": "warm-fill", "ink": "warm", "solid": true },
+          { "id": "c160", "label": "\\text{pay }\\$160\\text{ first}", "at": "cv", "dir": "c", "size": "m" },
+          { "id": "c130", "label": "\\text{final cost }\\$130", "at": "cv", "dir": "c", "size": "m" },
+          { "id": "cxl", "label": "\\$30\\text{ back}", "at": "cx", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "guide", "seg": ["g0", "g1"], "ink": "accent", "dash": true, "w": 3 }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Percents help you pick a deal, too. A jacket costs one hundred sixty dollars, and you may use only one of three offers.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "A 160 dollar jacket. A: 10 dollar coupon. B: 15% off. C: 30 dollar mail-in rebate. Use only one. Which final cost is lowest?" },
+            { "do": "show", "target": ["al", "aw", "a160"], "at": "jacket" },
+            { "do": "show", "target": ["bl", "bw", "b160"], "at": "only" },
+            { "do": "show", "target": ["cl", "cw", "cfull"], "at": "three" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*A*, the coupon, takes off a fixed ten dollars: one hundred fifty.",
+          "do": [
+            { "do": "show", "target": ["ak", "ar", "arw"], "at": "takes" },
+            { "do": "hide", "target": "aw", "at": "takes" },
+            { "do": "move", "points": { "x0": [10.45, 6.85], "x1": [11.1, 6.85], "x2": [11.1, 7.85], "x3": [10.45, 7.85], "ax": [10.75, 6.35] }, "at": "off" },
+            { "do": "show", "target": "axl", "at": "ten" },
+            { "do": "hide", "target": "a160", "at": "one" },
+            { "do": "show", "target": "a150", "at": "one" },
+            { "do": "write", "tex": "\\text{A: }160-10=\\$150", "at": "one", "fresh": true }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "B takes fifteen percent off: zero point one five times one hundred sixty. Ten percent is sixteen, and half of that is eight, so twenty-four comes off, leaving one hundred thirty-six.",
+          "do": [
+            { "do": "highlight", "target": ["bl", "bw"], "at": "fifteen", "until": "Ten" },
+            { "do": "highlight", "target": ["bw", "b160"], "at": "sixteen", "until": "twenty-four" },
+            { "do": "write", "tex": "0.15\\times160=24", "note": "16+8", "at": "zero", "fresh": true },
+            { "do": "show", "target": ["bk", "br", "brw"], "at": "comes" },
+            { "do": "hide", "target": "bw", "at": "comes" },
+            { "do": "move", "points": { "y0": [9.555, 3.75], "y1": [11.1, 3.75], "y2": [11.1, 4.75], "y3": [9.555, 4.75], "bx": [10.35, 3.2] }, "at": "comes" },
+            { "do": "show", "target": "bxl", "at": "off", "nth": 2 },
+            { "do": "hide", "target": "b160", "at": "leaving" },
+            { "do": "show", "target": "b136", "at": "leaving" },
+            { "do": "write", "tex": "\\text{B: }160-24=\\$136", "at": "leaving", "fresh": true }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "C is a mail-in rebate. You pay the full one hundred sixty at the store, mail in a form, and get thirty dollars back. So the final cost is one hundred thirty.",
+          "do": [
+            { "do": "hide", "target": "cfull", "at": "pay" },
+            { "do": "show", "target": "c160", "at": "pay" },
+            { "do": "show", "target": ["ck", "cr", "crw"], "at": "get" },
+            { "do": "hide", "target": "cw", "at": "get" },
+            { "do": "move", "points": { "z0": [9.169, 0.65], "z1": [11.1, 0.65], "z2": [11.1, 1.65], "z3": [9.169, 1.65], "cx": [10.15, 0.1] }, "at": "get", "dur": 1.3 },
+            { "do": "show", "target": "cxl", "at": "back" },
+            { "do": "hide", "target": "c160", "at": "So" },
+            { "do": "show", "target": "c130", "at": "So" },
+            { "do": "write", "tex": "\\text{C: }160-30=\\$130", "at": "So", "fresh": true }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Line up the three final costs. The rebate is lowest, as long as you can pay one hundred sixty first and you send that form.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Which offer gives the lowest final cost on the 160 dollar jacket?" },
+            { "do": "draw", "target": "guide", "at": "Line" },
+            { "do": "write", "tex": "130<136<150", "at": "costs", "fresh": true },
+            { "do": "answer", "tex": "\\text{C, the rebate: }\\$130", "at": "lowest" },
+            { "do": "highlight", "target": ["ck", "c130", "cl"], "at": "lowest", "until": "pay" }
+          ],
+          "pause": 2.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [0, 0, 12, 11],
+        "points": {
+          "ha": [3.1, 10.35], "hl": [8.9, 10.35],
+          "m0": [6, 5.9], "m1": [6, 10.8],
+          "s0": [3.4, 8.55], "s1": [8.6, 8.55], "s2": [8.6, 9.55], "s3": [3.4, 9.55], "sm": { "mid": ["s0", "s2"] },
+          "b0": [3.4, 7.3], "b1": [8.6, 7.3], "b2": [8.6, 8.3], "b3": [3.4, 8.3], "bm": { "mid": ["b0", "b2"] },
+          "l0": [3.4, 6.05], "l1": [8.6, 6.05], "l2": [8.6, 7.05], "l3": [3.4, 7.05], "lm": { "mid": ["l0", "l2"] },
+          "c0": [0.5, 6.05], "c1": [5.7, 6.05], "c2": [5.7, 7.05], "c3": [0.5, 7.05], "cm": { "mid": ["c0", "c2"] },
+          "d0": [6.3, 7.3], "d1": [11.5, 7.3], "d2": [11.5, 8.3], "d3": [6.3, 8.3], "dm": { "mid": ["d0", "d2"] },
+
+          "z": [3, 1.7], "left": [0.15, 1.7], "right": [11.85, 1.7],
+          "ta0": [1, 1.52], "ta1": [1, 1.88], "tb0": [3, 1.52], "tb1": [3, 1.88], "tc0": [5, 1.52], "tc1": [5, 1.88],
+          "td0": [7, 1.52], "td1": [7, 1.88], "te0": [9, 1.52], "te1": [9, 1.88], "tf0": [11, 1.52], "tf1": [11, 1.88],
+          "na": [1, 1.1], "nb": [3, 1.1], "nc": [5, 1.1], "nd": [7, 1.1], "ne": [9, 1.1], "nf": [11, 1.1],
+          "o0": [3, 4.3], "o1": [9, 4.3],
+          "w0": [9, 2.8], "w1": [1.8, 2.8],
+          "u0": [3, 1.7], "u1": [3, 4.3],
+          "ol": [6, 4.85], "wl": [5.8, 3.35],
+          "land": [1.8, 1.7], "landl": [1.8, 0.35]
+        },
+        "parts": [
+          { "id": "hal", "label": "\\text{assets: own}", "at": "ha", "dir": "c", "size": "m", "ink": "blue" },
+          { "id": "hll", "label": "\\text{liabilities: owe}", "at": "hl", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "mid", "seg": ["m0", "m1"], "ink": "muted", "w": 2 },
+          { "id": "sav", "poly": ["s0", "s1", "s2", "s3"], "fill": "blue-fill", "ink": "blue", "solid": true },
+          { "id": "savl", "label": "\\text{savings }\\$1{,}200", "at": "sm", "dir": "c", "size": "m", "flies": true },
+          { "id": "bike", "poly": ["b0", "b1", "b2", "b3"], "fill": "blue-fill", "ink": "blue", "solid": true },
+          { "id": "bikel", "label": "\\text{bicycle }\\$300", "at": "bm", "dir": "c", "size": "m", "flies": true },
+          { "id": "loan", "poly": ["l0", "l1", "l2", "l3"], "fill": "warm-fill", "ink": "warm", "solid": true },
+          { "id": "loanl", "label": "\\text{loan }\\$1{,}800", "at": "lm", "dir": "c", "size": "m", "flies": true },
+          { "id": "cash", "poly": ["c0", "c1", "c2", "c3"], "fill": "gold-fill", "ink": "gold", "solid": true },
+          { "id": "cashl", "label": "\\text{new cash }\\$200", "at": "cm", "dir": "c", "size": "m" },
+          { "id": "debt", "poly": ["d0", "d1", "d2", "d3"], "fill": "gold-fill", "ink": "gold", "solid": true },
+          { "id": "debtl", "label": "\\text{new debt }\\$200", "at": "dm", "dir": "c", "size": "m" },
+
+          { "id": "lineL", "vector": ["z", "left"], "ink": "ink" },
+          { "id": "lineR", "vector": ["z", "right"], "ink": "ink" },
+          { "id": "ta", "seg": ["ta0", "ta1"], "ink": "ink" },
+          { "id": "tb", "seg": ["tb0", "tb1"], "ink": "ink" },
+          { "id": "tc", "seg": ["tc0", "tc1"], "ink": "ink" },
+          { "id": "td", "seg": ["td0", "td1"], "ink": "ink" },
+          { "id": "te", "seg": ["te0", "te1"], "ink": "ink" },
+          { "id": "tf", "seg": ["tf0", "tf1"], "ink": "ink" },
+          { "id": "nal", "label": "-500", "at": "na", "dir": "c", "size": "s", "ink": "muted" },
+          { "id": "nbl", "label": "0", "at": "nb", "dir": "c", "size": "s", "ink": "muted" },
+          { "id": "ncl", "label": "500", "at": "nc", "dir": "c", "size": "s", "ink": "muted" },
+          { "id": "ndl", "label": "1{,}000", "at": "nd", "dir": "c", "size": "s", "ink": "muted" },
+          { "id": "nel", "label": "1{,}500", "at": "ne", "dir": "c", "size": "s", "ink": "muted" },
+          { "id": "nfl", "label": "2{,}000", "at": "nf", "dir": "c", "size": "s", "ink": "muted" },
+          { "id": "up", "seg": ["u0", "u1"], "ink": "muted", "dash": true, "w": 2 },
+          { "id": "over", "seg": ["o1", "w0"], "ink": "muted", "dash": true, "w": 2 },
+          { "id": "drop", "seg": ["w1", "land"], "ink": "muted", "dash": true, "w": 2 },
+          { "id": "own", "vector": ["o0", "o1"], "ink": "blue", "w": 7 },
+          { "id": "owe", "vector": ["w0", "w1"], "ink": "warm", "w": 7 },
+          { "id": "own1", "label": "\\text{right }\\$1{,}500", "at": "ol", "dir": "c", "size": "m", "ink": "blue" },
+          { "id": "own2", "label": "\\text{right }\\$1{,}700", "at": "ol", "dir": "c", "size": "m", "ink": "blue" },
+          { "id": "owe1", "label": "\\text{left }\\$1{,}800", "at": "wl", "dir": "c", "size": "m", "ink": "warm", "halo": true },
+          { "id": "owe2", "label": "\\text{left }\\$2{,}000", "at": "wl", "dir": "c", "size": "m", "ink": "warm", "halo": true },
+          { "id": "dot", "dot": "land", "ink": "accent", "r": 14 },
+          { "id": "landv", "label": "-\\$300", "at": "landl", "dir": "c", "size": "m", "ink": "accent" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, net worth. Assets are things you own that have value. Liabilities are money you owe. Net worth is own minus owe.",
+          "do": [
+            { "do": "clear" },
+            { "do": "term", "word": "net worth", "meaning": "assets minus liabilities: what you own minus what you owe" },
+            { "do": "show", "target": "hal", "at": "Assets" },
+            { "do": "show", "target": ["hll", "mid"], "at": "Liabilities" },
+            { "do": "highlight", "target": ["hal", "hll"], "at": "minus" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sort these: twelve hundred dollars in savings, a three hundred dollar bicycle, and an eighteen hundred dollar loan.",
+          "do": [
+            { "do": "show", "target": ["sav", "savl"], "at": "savings" },
+            { "do": "show", "target": ["bike", "bikel"], "at": "bicycle" },
+            { "do": "show", "target": ["loan", "loanl"], "at": "loan" }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Savings and the bicycle are owned: fifteen hundred dollars of assets. The loan is owed.",
+          "do": [
+            { "do": "move", "points": { "s0": [0.5, 8.55], "s1": [5.7, 8.55], "s2": [5.7, 9.55], "s3": [0.5, 9.55] }, "at": "Savings" },
+            { "do": "move", "points": { "b0": [0.5, 7.3], "b1": [5.7, 7.3], "b2": [5.7, 8.3], "b3": [0.5, 8.3] }, "at": "bicycle" },
+            { "do": "write", "tex": "1{,}200+300=1{,}500", "note": "\\text{assets}", "at": "fifteen", "fresh": true },
+            { "do": "move", "points": { "l0": [6.3, 8.55], "l1": [11.5, 8.55], "l2": [11.5, 9.55], "l3": [6.3, 9.55] }, "at": "loan" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "On a number line of dollars, start at zero. Go right fifteen hundred for what you own, then left eighteen hundred for what you owe.",
+          "do": [
+            { "do": "draw", "target": ["lineL", "lineR"], "at": "number" },
+            { "do": "show", "target": ["ta", "tb", "tc", "td", "te", "tf", "nal", "nbl", "ncl", "ndl", "nel", "nfl"], "at": "line" },
+            { "do": "draw", "target": "up", "at": "zero" },
+            { "do": "draw", "target": "own", "at": "right", "dur": 1.4 },
+            { "do": "show", "target": "own1", "at": "fifteen" },
+            { "do": "draw", "target": "over", "at": "then" },
+            { "do": "draw", "target": "owe", "at": "left", "dur": 1.8 },
+            { "do": "show", "target": "owe1", "at": "eighteen" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "You land at negative three hundred. Your debts are three hundred dollars more than your assets.",
+          "do": [
+            { "do": "draw", "target": "drop", "at": "land" },
+            { "do": "show", "target": ["dot", "landv"], "at": "negative" },
+            { "do": "answer", "tex": "1{,}500-1{,}800=-\\$300", "at": "negative" },
+            { "do": "highlight", "target": ["loan", "loanl"], "at": "debts" }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now borrow two hundred dollars and keep the cash in savings. Does your net worth go up? Think about both sides.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "You borrow 200 dollars and keep the cash in savings. How does your net worth change?" },
+            { "do": "highlight", "target": ["sav", "savl"], "at": "savings", "until": "Does" },
+            { "do": "highlight", "target": ["dot", "landv"], "at": "worth" }
+          ],
+          "pause": 2.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The cash is a new asset. But you have to pay it back, so you also have a new debt of the same size.",
+          "do": [
+            { "do": "show", "target": ["cash", "cashl"], "at": "asset" },
+            { "do": "show", "target": ["debt", "debtl"], "at": "debt" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both arrows stretch by two hundred, and the landing spot stays put: still negative three hundred.",
+          "do": [
+            { "do": "move", "points": { "o1": [9.8, 4.3], "w0": [9.8, 2.8], "ol": [6.4, 4.85], "wl": [6.2, 3.35] }, "at": "stretch", "dur": 1.8 },
+            { "do": "hide", "target": ["own1", "owe1"], "at": "stretch" },
+            { "do": "show", "target": ["own2", "owe2"], "at": "two" },
+            { "do": "highlight", "target": ["dot", "landv"], "at": "landing" },
+            { "do": "write", "tex": "1{,}700-2{,}000=-300", "at": "still", "fresh": true }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "More cash, but the same net worth. Borrowing does not make you richer.",
+          "do": [
+            { "do": "answer", "tex": "\\text{Net worth does not change.}", "at": "same" },
+            { "do": "highlight", "target": ["cash", "cashl", "debt", "debtl"], "at": "Borrowing" }
+          ],
+          "pause": 2.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [0, 0, 12, 11.6],
+        "points": {
+          "axt": [6.6, 10.95],
+          "a0": [0.6, 5.6], "a1": [3.6, 5.6], "a2": [3.6, 9.6], "a3": [0.6, 9.6],
+          "b0": [3.6, 5.6], "b1": [9.6, 5.6], "b2": [9.6, 9.6], "b3": [3.6, 9.6],
+          "v0": [9.6, 9.6], "v1": [11.85, 9.6], "w0": [9.6, 5.6], "w1": [11.85, 5.6],
+          "g1c": [3.6, 6.0], "g1d": [0.6, 6.0], "g2c": [9.6, 6.2], "g2d": [3.6, 6.2],
+          "r1": [2.1, 8.6], "r2": [6.6, 8.6], "r3": [10.7, 8.6],
+          "k0": [0.75, 10.25], "k1": [3.6, 10.25], "k3": [9.6, 10.25],
+          "tl1": [2.1, 6.65], "tl2": [6.6, 6.85],
+          "s0": [9.6, 5.6], "s1": [9.63, 5.6], "s2": [9.63, 9.6], "s3": [9.6, 9.6],
+          "plus": [10.7, 6.9],
+          "kg": [0.8, 4.3], "tg": [0.8, 1.18], "kr": [5.4, 4.3],
+          "q1": [1.9, 3.91], "q2": [4.3, 3.91], "q3": [1.9, 3.13], "q4": [4.3, 3.13],
+          "q5": [1.9, 2.35], "q6": [4.3, 2.35], "q7": [1.9, 1.57], "q8": [4.3, 1.57],
+          "q9": [1.9, 0.79], "q10": [4.3, 0.79],
+          "keepp": [8.9, 2.75],
+          "taxkp": [8.9, 0.6]
+        },
+        "parts": [
+          { "id": "fill1", "poly": ["a0", "a1", "a2", "a3"], "fill": "accent-fill", "ink": "accent", "start": true },
+          { "id": "fill2", "poly": ["b0", "b1", "b2", "b3"], "fill": "blue-fill", "ink": "blue", "start": true },
+          { "id": "tax1", "poly": ["a0", "a1", "g1c", "g1d"], "fill": "warm-fill", "ink": "warm", "start": true },
+          { "id": "tax2", "poly": ["b0", "b1", "g2c", "g2d"], "fill": "warm-fill", "ink": "warm", "start": true },
+          { "id": "rate1", "label": "10\\%", "at": "r1", "dir": "c", "size": "l", "start": true },
+          { "id": "rate2", "label": "15\\%", "at": "r2", "dir": "c", "size": "l", "start": true },
+          { "id": "rate3", "label": "20\\%", "at": "r3", "dir": "c", "size": "l", "start": true },
+          { "id": "top3", "vector": ["v0", "v1"], "ink": "ink", "start": true },
+          { "id": "bot3", "vector": ["w0", "w1"], "ink": "ink", "start": true },
+          { "id": "left3", "seg": ["w0", "v0"], "ink": "ink", "start": true },
+          { "id": "k0l", "label": "\\$0", "at": "k0", "dir": "c", "size": "s", "ink": "muted", "start": true },
+          { "id": "k1l", "label": "\\$10{,}000", "at": "k1", "dir": "c", "size": "s", "ink": "muted", "start": true },
+          { "id": "k3l", "label": "\\$30{,}000", "at": "k3", "dir": "c", "size": "s", "ink": "muted", "start": true },
+          { "id": "axt", "label": "\\text{taxable income}", "at": "axt", "dir": "c", "size": "s", "ink": "accent", "start": true },
+          { "id": "tax1l", "label": "\\text{tax }\\$1{,}000", "at": "tl1", "dir": "c", "size": "s", "ink": "warm", "halo": true, "start": true },
+          { "id": "tax2l", "label": "\\text{tax }\\$3{,}000", "at": "tl2", "dir": "c", "size": "s", "ink": "warm", "halo": true, "start": true },
+          { "id": "sliver", "poly": ["s0", "s1", "s2", "s3"], "fill": "gold-fill", "ink": "gold", "w": 4, "start": true },
+          { "id": "plusl", "label": "+\\$100", "at": "plus", "dir": "c", "size": "m", "ink": "gold", "start": true },
+          { "id": "lens1", "seg": ["s0", "kg"], "ink": "gold", "dash": true, "w": 2, "start": true },
+          { "id": "lens2", "seg": ["s1", "kr"], "ink": "gold", "dash": true, "w": 2, "start": true },
+          { "id": "kept", "grid": [2, 4], "at": "kg", "size": [2.3, 0.78], "fill": "gold-fill", "ink": "gold", "start": true },
+          { "id": "pay", "grid": [2, 1], "at": "tg", "size": [2.3, 0.78], "fill": "gold-fill", "ink": "gold", "start": true },
+          { "id": "keptg", "grid": [2, 4], "at": "kg", "size": [2.3, 0.78], "fill": "accent-fill", "ink": "accent" },
+          { "id": "payw", "grid": [2, 1], "at": "tg", "size": [2.3, 0.78], "fill": "warm-fill", "ink": "warm" },
+          { "id": "m1", "label": "\\$10", "at": "q1", "dir": "c", "size": "s", "start": true },
+          { "id": "m2", "label": "\\$10", "at": "q2", "dir": "c", "size": "s", "start": true },
+          { "id": "m3", "label": "\\$10", "at": "q3", "dir": "c", "size": "s", "start": true },
+          { "id": "m4", "label": "\\$10", "at": "q4", "dir": "c", "size": "s", "start": true },
+          { "id": "m5", "label": "\\$10", "at": "q5", "dir": "c", "size": "s", "start": true },
+          { "id": "m6", "label": "\\$10", "at": "q6", "dir": "c", "size": "s", "start": true },
+          { "id": "m7", "label": "\\$10", "at": "q7", "dir": "c", "size": "s", "start": true },
+          { "id": "m8", "label": "\\$10", "at": "q8", "dir": "c", "size": "s", "start": true },
+          { "id": "m9", "label": "\\$10", "at": "q9", "dir": "c", "size": "s", "start": true, "flies": true },
+          { "id": "m10", "label": "\\$10", "at": "q10", "dir": "c", "size": "s", "start": true, "flies": true },
+          { "id": "keepl", "label": "\\$80\\text{ you keep}", "at": "keepp", "dir": "c", "size": "l", "ink": "accent" },
+          { "id": "payl", "label": "\\$20\\text{ tax}", "at": "taxkp", "dir": "c", "size": "l", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to your raise. The old tax pieces hold still. The higher rate falls only on the new hundred: twenty to tax, and eighty to you.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Could the extra tax swallow your 100 dollar raise?" },
+            { "do": "highlight", "target": ["tax1", "tax2"], "at": "old", "until": "higher" },
+            { "do": "highlight", "target": ["sliver", "plusl"], "at": "new", "until": "twenty" },
+            { "do": "show", "target": ["payw", "payl"], "at": "twenty" },
+            { "do": "move", "points": { "tg": [0.8, 0.96], "q9": [1.9, 0.57], "q10": [4.3, 0.57] }, "at": "twenty", "dur": 1 },
+            { "do": "show", "target": ["keptg", "keepl"], "at": "eighty" },
+            { "do": "answer", "tex": "\\text{No. You keep }\\$80\\text{ of it.}", "at": "you" }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "A higher rate taxes only the dollars above its line, and every rate is under one hundred percent. So a raise always leaves you with more.",
+          "do": [
+            { "do": "text", "text": "A higher rate taxes only the dollars above its line.", "at": "higher" },
+            { "do": "highlight", "target": ["payw", "payl"], "at": "under", "until": "So" },
+            { "do": "highlight", "target": ["keptg", "keepl"], "at": "more" }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "With any tax, discount or exemption, ask which dollars the rule applies to, and apply it only to those.",
+          "do": [
+            { "do": "text", "text": "Apply each rule to its own dollars.", "at": "ask" }
+          ],
+          "pause": 3
+        }
+      ]
+    }
+  ]
+}

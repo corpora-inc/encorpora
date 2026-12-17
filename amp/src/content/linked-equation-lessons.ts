@@ -118,14 +118,10 @@ export const linkedEquationFacetMappings: FacetMapping[] = [
     templateId: "linked-division-equations",
     facetId: "multiplicative-stories.operation-model",
     extent: "partial",
-    rationale:
-      "Single choice of the linked pair or the combined equation for a total halved and shared again, or shared equally and multiplied for several holders, with whole-number results. Does not assess solving the story, choosing equations with a letter for the unknown in other positions, or stories with remainders.",
   },
   {
     templateId: "linked-time-equations",
     facetId: "two-step-stories.core",
     extent: "partial",
-    rationale:
-      "Single choice of the linked pair or the combined equation that finds the minutes left after two periods within 100 minutes. Does not assess solving it, elapsed time across hours, or writing the equations unaided.",
   },
 ];

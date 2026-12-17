@@ -1,0 +1,64 @@
+{
+  "l1": "sin",
+  "l1Members": ["cmn", "yue"],
+  "target": "en",
+  "memberScope": "Row grade A: zh→en is the largest EFL research literature; named study pairs are Mandarin-dominant. yue inherits at most B where not separately studied.",
+  "paceModifier": 1.0,
+  "positiveProperties": [
+    {
+      "id": "vowel-hvpt-validated",
+      "statement": "English vowel perception training (identification format) is directly validated for this L1 — run it as designed.",
+      "engines": ["E2"],
+      "grade": "A",
+      "refs": [
+        { "source": "Wang & Munro 2004", "note": "T2, zh-L1 → en vowels" },
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 SIN row" }
+      ]
+    }
+  ],
+  "negativeProperties": [
+    {
+      "id": "article-omission",
+      "statement": "Articles: robust omission; fluctuation-account fit is weaker than for ja/ko/ru learners, so drill discourse definiteness rather than specificity contrasts.",
+      "engines": ["E10"],
+      "grade": "B",
+      "refs": [
+        { "source": "Snape et al. 2006", "note": "T4, zh-L1 → en" },
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 SIN row" }
+      ]
+    },
+    {
+      "id": "inflection-omission",
+      "statement": "Plural -s and past -ed omission; form-function mapping drills with high review priority.",
+      "engines": ["E10", "E1"],
+      "grade": "B",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 SIN row", "note": "T4" }
+      ]
+    },
+    {
+      "id": "coda-clusters",
+      "statement": "Final consonants and clusters → epenthesis/deletion; perception and production targets.",
+      "engines": ["E2", "E7"],
+      "grade": "B",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 SIN row", "note": "T4" }
+      ]
+    },
+    {
+      "id": "th-substitution",
+      "statement": "/θ/ → /s/ substitution; identification training target.",
+      "engines": ["E2"],
+      "grade": "C",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 SIN row", "note": "descriptive" }
+      ]
+    }
+  ],
+  "falseFriendSets": [],
+  "fastTrack": false,
+  "evidenceGrade": "A",
+  "evidenceRefs": [
+    { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 SIN row (English-target restriction)" }
+  ]
+}

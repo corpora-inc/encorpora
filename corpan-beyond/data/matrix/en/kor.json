@@ -1,0 +1,54 @@
+{
+  "l1": "kor",
+  "l1Members": ["ko"],
+  "target": "en",
+  "memberScope": "Single-language group; row grade A anchored by the article line (Ko, Ionin & Wexler 2010).",
+  "paceModifier": 1.0,
+  "positiveProperties": [
+    {
+      "id": "konglish-bridge",
+      "statement": "Konglish loanword stock as a lexical bridge, with semantic-shift flags (as with gairaigo, shifted meanings are predictable traps).",
+      "engines": ["E3", "E12"],
+      "grade": "B",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 KOR row", "note": "T4/inference mix" }
+      ]
+    }
+  ],
+  "negativeProperties": [
+    {
+      "id": "articles",
+      "statement": "Articles: fluctuation pattern directly studied for this L1; article module at full strength.",
+      "engines": ["E10"],
+      "grade": "A",
+      "refs": [
+        { "source": "Ko, Ionin & Wexler 2010", "note": "T3, ko-L1 → en", "locator": "doi:10.1162/ling.2010.41.2.213" },
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 KOR row" }
+      ]
+    },
+    {
+      "id": "consonant-substitutions",
+      "statement": "/f/ → /p/ and /z/ → /dʒ/ substitutions plus cluster simplification; perception and production targets.",
+      "engines": ["E2", "E7"],
+      "grade": "B",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 KOR row", "note": "T4" }
+      ]
+    },
+    {
+      "id": "r-l-allophonic-split",
+      "statement": "/r/–/l/ exist as allophones of one phoneme — the split must be built; perception training transfers to production.",
+      "engines": ["E2"],
+      "grade": "B",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 KOR row", "note": "T4" }
+      ]
+    }
+  ],
+  "falseFriendSets": [],
+  "fastTrack": false,
+  "evidenceGrade": "A",
+  "evidenceRefs": [
+    { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 KOR row (English-target restriction)" }
+  ]
+}

@@ -161,14 +161,10 @@ export const variableStoryFacetMappings: FacetMapping[] = [
     templateId: "variable-in-situation",
     facetId: "variable-expressions.core",
     extent: "partial",
-    rationale:
-      "Single choice of the one changing quantity or the one fixed quantity in a short story with a rate or a fixed total. Does not assess writing an expression with a letter, evaluating an expression, or naming the independent and dependent variable.",
   },
   {
     templateId: "story-for-subtraction-sentence",
     facetId: "one-step-equations.story-equation",
     extent: "partial",
-    rationale:
-      "Single choice of the story for a subtraction sentence with the result, the amount taken away or the start unknown, against an addition story, with whole numbers to 50. Does not assess writing the sentence for a story, solving the sentence, or multiplication and division stories.",
   },
 ];

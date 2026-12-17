@@ -1,25 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
+import { CHILD_NAME_MAX, childNameProblem } from "../../../learning/nickname";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useLoggedError } from "../../feedback";
-import { useLearnerStore } from "../../learner-store";
+import { selectLearner } from "../../learner-store";
 import { AppError } from "../../lib/AppError";
-import {
-  invalidateAccount,
-  meOptions,
-  refreshMe,
-  sessionOptions,
-} from "../../lib/query";
+import { invalidateAccount, meOptions, refreshMe } from "../../lib/query";
+import { useSession } from "../../lib/session";
 import { Button, buttonClass } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
+import controls from "../../ui/Controls.module.css";
+import { YearField } from "../../ui/YearField";
 import { TextField } from "../../ui/TextField";
 import { Toast } from "../../ui/Toast";
 import { useClaimEnrollment } from "../billing/api";
 import { Brand } from "../school/SchoolFrame";
 import school from "../school/School.module.css";
+import { pastCoppaAge } from "../../../privacy/coppa-age";
 import { approvalOptions, approvals } from "./api";
 import { teacherLine } from "./ApproveLinkScreen";
 import styles from "./Approval.module.css";
+import { Form } from "../../ui/Form";
+import { isStudyAccessEnd } from "../../../access-grants/study-end";
 
 const DAY = new Intl.DateTimeFormat("en-US", {
   month: "long",
@@ -29,8 +31,6 @@ const DAY = new Intl.DateTimeFormat("en-US", {
 const failures: Record<string, string> = {
   consent_required:
     "Your consent isn’t recorded yet. Buy a license for your child to give it.",
-  email_unconfirmed:
-    "Confirm your email first: open the link we sent you, then approve.",
   approval_expired: "This link has expired. Ask the teacher to send it again.",
   approval_ended: "The teacher withdrew this link.",
 };
@@ -41,24 +41,37 @@ const failures: Record<string, string> = {
 export function ApprovalScreen() {
   const { approvalId } = useParams({ from: "/family/approvals/$approvalId" });
   const navigate = useNavigate();
-  const session = useQuery(sessionOptions).data!;
+  const session = useSession();
   const me = useQuery(meOptions(session)).data;
   const page = useQuery({ ...approvalOptions(session, approvalId), retry: 1 });
   const claim = useClaimEnrollment(session);
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState("");
+  const [birthYear, setBirthYear] = useState("");
+  const [birthYearError, setBirthYearError] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useLoggedError(error);
   const view = page.data;
   useEffect(() => {
-    if (view?.childName && !name) setName(view.childName);
+    // A tutor's nickname is a start; their number ("Student 2") is not a name.
+    if (view?.childName && !name && !/^Student \d+$/.test(view.childName))
+      setName(view.childName);
   }, [view?.childName]);
   const child = view?.childName ?? "your child";
   const approve = async () => {
     if (!view) return;
     if (!name.trim()) {
-      setNameError("Enter your child’s first name.");
+      setNameError("Enter your child’s first name or nickname.");
+      return;
+    }
+    const problem = childNameProblem(name);
+    if (problem) {
+      setNameError(problem);
+      return;
+    }
+    if (view.asksBirthYear && !birthYear) {
+      setBirthYearError("Choose your child’s birth year.");
       return;
     }
     setBusy(true);
@@ -68,6 +81,7 @@ export function ApprovalScreen() {
         session,
         view.id,
         name.trim(),
+        view.asksBirthYear ? Number(birthYear) : undefined,
       );
       // A license bought on the way here is for this child.
       const bought = me?.signedIn ? me.unassignedPurchase : undefined;
@@ -93,7 +107,7 @@ export function ApprovalScreen() {
   };
   const progress = () => {
     if (!view?.learnerId) return;
-    useLearnerStore.getState().select(view.learnerId);
+    selectLearner(view.learnerId);
     void navigate({ to: "/$", params: { _splat: "progress" } });
   };
   const teachers = view ? teacherLine(view.teachers) : "";
@@ -130,7 +144,16 @@ export function ApprovalScreen() {
               <>
                 <span>Access</span>
                 <strong>
-                  Through {DAY.format(new Date(view.access.endsAt))}
+                  {isStudyAccessEnd(view.access.endsAt)
+                    ? "Study access"
+                    : `Through ${DAY.format(new Date(view.access.endsAt))}`}
+                </strong>
+              </>
+            ) : view.canPractice && view.freeAllowance ? (
+              <>
+                <span>Free practice</span>
+                <strong>
+                  {view.freeAllowance.problems.remaining} problems left
                 </strong>
               </>
             ) : (
@@ -165,7 +188,7 @@ export function ApprovalScreen() {
       ) : view.status === "open" ? (
         <>
           <h1>
-            {child} is invited to {view.className}
+            {view.childName ?? "Your child"} is invited to {view.className}
           </h1>
           <dl className={styles.about}>
             <div className={styles.fact}>
@@ -194,8 +217,8 @@ export function ApprovalScreen() {
               </dd>
             </div>
           </dl>
-          {view.consentActive ? (
-            <form
+          {view.consentActive || view.asksBirthYear ? (
+            <Form
               className={styles.step}
               onSubmit={(event) => {
                 event.preventDefault();
@@ -203,25 +226,70 @@ export function ApprovalScreen() {
               }}
             >
               <TextField
-                label="Your child’s first name"
+                label="Your child’s name"
+                placeholder="First name or nickname"
                 autoComplete="off"
                 value={name}
-                maxLength={60}
+                maxLength={CHILD_NAME_MAX}
                 error={nameError}
                 onChange={(event) => {
                   setName(event.target.value);
                   setNameError("");
                 }}
               />
-              <Button
-                variant="primary"
-                type="submit"
-                aria-busy={busy}
-                disabled={busy}
-              >
-                Approve {child} joining
-              </Button>
-            </form>
+              {/* It sets where their practice starts. */}
+              {view.asksBirthYear && (
+                <div className={controls.field}>
+                  <span aria-hidden="true">Your child’s birth year</span>
+                  <YearField
+                    label="Your child’s birth year"
+                    value={birthYear}
+                    disabled={busy}
+                    invalid={!!birthYearError}
+                    onChange={(value) => {
+                      setBirthYear(value);
+                      setBirthYearError("");
+                    }}
+                  />
+                  <span className={controls.fieldError} aria-live="polite">
+                    {birthYearError}
+                  </span>
+                </div>
+              )}
+              {/* Under 13, approving names the child to another family's
+                  teacher: that needs the parent's consent (16 CFR
+                  312.5(a)(1)), which buying their license records. 13 or
+                  older is outside COPPA (312.2): approve now. The button
+                  keeps its place; only its action follows the year. */}
+              {view.consentActive || pastCoppaAge(Number(birthYear) || null) ? (
+                <Button
+                  variant="primary"
+                  type="submit"
+                  aria-busy={busy}
+                  disabled={busy}
+                >
+                  Approve {child} joining
+                </Button>
+              ) : birthYear ? (
+                <Link
+                  to="/start/plan"
+                  className={buttonClass("primary")}
+                  data-buy
+                >
+                  Buy a license for {child}
+                </Link>
+              ) : (
+                <Button variant="primary" type="submit" disabled={busy}>
+                  Approve {child} joining
+                </Button>
+              )}
+              {!view.consentActive && (
+                <p className={controls.fieldHint}>
+                  Under 13, buying {child}’s license records your consent, and
+                  you approve right after.
+                </p>
+              )}
+            </Form>
           ) : (
             <div className={styles.step}>
               <p>

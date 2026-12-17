@@ -487,55 +487,18 @@ export const regentsAlgebraOneFunctionLessons = [
   },
 ];
 
-const fm = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({
+const fm = (templateId: string, facetId: string): FacetMapping => ({
   templateId,
   facetId,
   extent: "partial",
-  rationale,
 });
 export const regentsAlgebraOneFunctionFacetMappings: FacetMapping[] = [
-  fm(
-    "function-missing-input",
-    "function-notation.core",
-    "Single choice for one unknown input in a set of three or four ordered pairs, asked as keeping or breaking a function. Does not assess tables, graphs, mappings, or writing the justification.",
-  ),
-  fm(
-    "shift-function-notation",
-    "function-transformations.core",
-    "Single choice for a horizontal plus vertical shift in function notation and for shifting a parabola already in vertex form. Does not assess reflections, stretches, graphing, or identifying a shift from a graph.",
-  ),
-  fm(
-    "radical-function-value",
-    "function-evaluation.core",
-    "Numeric entry for a square-root function with an optional coefficient and constant at an input making the radicand a perfect square. Does not assess domain restrictions, non-perfect-square radicands, graphing, or function composition.",
-  ),
-  fm(
-    "zeros-of-factored-product",
-    "polynomial-zeros.core",
-    "Single choice for the zeros of a product of $x$ or a binomial and a difference of squares. Does not assess multiplicity, higher-degree factoring, graphing, or non-integer zeros.",
-  ),
-  fm(
-    "quadratic-negative-output",
-    "quadratic-equations.core",
-    "Single choice for the inputs giving a stated negative output of a monic quadratic with integer solutions. Does not assess non-monic quadratics, irrational solutions, graphing the intersection, or explaining the result.",
-  ),
-  fm(
-    "parabola-axis-rule",
-    "quadratic-graphs.core",
-    "Single choice for the rule with a stated axis among four standard-form quadratics. Does not assess identifying the axis from a graph, the vertex's $y$-coordinate, or graphing.",
-  ),
-  fm(
-    "quadratic-formula-positive",
-    "quadratic-formula.core",
-    "Single choice for the quadratic formula expression of a nonmonic equation with irrational solutions, in zero form or with the constant moved first. Does not assess simplifying the radical, complex solutions, or computing decimal approximations.",
-  ),
-  fm(
-    "factor-large-trinomial",
-    "factor-quadratics.core",
-    "Single choice for the factorization of a monic trinomial whose constant has absolute value between 60 and 200. Does not assess nonmonic trinomials, factoring completely with a common factor, or solving the equation.",
-  ),
+  fm("function-missing-input", "function-notation.core"),
+  fm("shift-function-notation", "function-transformations.core"),
+  fm("radical-function-value", "function-evaluation.core"),
+  fm("zeros-of-factored-product", "polynomial-zeros.core"),
+  fm("quadratic-negative-output", "quadratic-equations.core"),
+  fm("parabola-axis-rule", "quadratic-graphs.core"),
+  fm("quadratic-formula-positive", "quadratic-formula.core"),
+  fm("factor-large-trinomial", "factor-quadratics.core"),
 ];

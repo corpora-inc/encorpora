@@ -1,3 +1,6 @@
+import { PanelFrame } from "./PanelFrame";
+import { CoinFace } from "./scene/CoinFace";
+import { moneyArtIn, useArtReady } from "./scene/money-art";
 import type { CSSProperties } from "react";
 import {
   handAngles,
@@ -137,20 +140,14 @@ export function ClockFace({
   );
 }
 
-const COIN_STYLE: Record<
-  Exclude<MoneyItem, "dollar" | "five">,
-  { fill: string; stroke: string; text: string }
-> = {
-  penny: {
-    fill: "var(--color-figure-gold-fill)",
-    stroke: "var(--color-figure-gold)",
-    text: "1¢",
-  },
-  nickel: { fill: "var(--color-figure-grid)", stroke: ink, text: "5¢" },
-  dime: { fill: "var(--color-figure-grid)", stroke: ink, text: "10¢" },
-  quarter: { fill: "var(--color-figure-grid)", stroke: ink, text: "25¢" },
+const COIN_VALUE: Record<Exclude<MoneyItem, "dollar" | "five">, string> = {
+  penny: "1¢",
+  nickel: "5¢",
+  dime: "10¢",
+  quarter: "25¢",
 };
-/** One generic coin or bill centred at (cx, cy). */
+/** One coin (its real face, with its value on a tag across the lower rim)
+ * or one generic bill, centred at (cx, cy). */
 export function MoneyPiece({
   item,
   cx,
@@ -197,38 +194,36 @@ export function MoneyPiece({
         </text>
       </g>
     );
-  const s = COIN_STYLE[item],
-    r = w / 2;
+  const r = w / 2,
+    value = COIN_VALUE[item];
+  // The value tag keeps "read the cents written on the coin" true. It rests
+  // on the lower rim, under the portrait, inside the coin's outline.
+  const size = 11,
+    tagW = value.length * size * 0.6 + size * 0.75,
+    tagH = size * 1.3,
+    tagY = cy + r + 1 - tagH;
   return (
     <g data-money={item}>
-      <circle
-        cx={cx}
-        cy={cy}
-        r={r}
-        fill={s.fill}
-        stroke={s.stroke}
-        strokeWidth="2.5"
-      />
-      <circle
-        cx={cx}
-        cy={cy}
-        r={r - 4}
-        fill="none"
-        stroke={s.stroke}
-        strokeWidth="0.8"
+      <CoinFace coin={item} cx={cx} cy={cy} r={r} edge={2.5} />
+      <rect
+        x={cx - tagW / 2}
+        y={tagY}
+        width={tagW}
+        height={tagH}
+        rx={tagH / 2}
+        fill="var(--color-figure-paper)"
+        fillOpacity={0.94}
+        stroke="var(--color-figure-ink)"
+        strokeOpacity={0.35}
+        strokeWidth={0.8}
       />
       <text
         x={cx}
-        y={cy + r * 0.27}
+        y={tagY + tagH / 2 + size * 0.36}
         textAnchor="middle"
-        style={{
-          fill: ink,
-          // Two-digit labels fit inside the inner ring of the smallest coin.
-          fontSize: Math.round(r * (s.text.length > 2 ? 0.64 : 0.78)),
-          fontWeight: 700,
-        }}
+        style={{ fill: ink, fontSize: size, fontWeight: 700 }}
       >
-        {s.text}
+        {value}
       </text>
     </g>
   );
@@ -247,9 +242,16 @@ export function describeMoney(items: readonly MoneyItem[]) {
 }
 
 export function TimeMoneyFigure({ figure }: { figure: Data }) {
+  // Coins paint with their faces, or wait hidden in their space
+  // (scene/money-art.ts); practice decodes them before the problem shows.
+  const artReady = useArtReady(moneyArtIn(figure));
   if (figure.kind === "analog-clocks") {
     const n = figure.clocks.length,
       labelled = n > 1;
+    // Lettered clocks sit in their own panels with room around each face,
+    // so a panel can be tapped (and outlined) without crowding the dial.
+    const column = labelled ? 264 : 240,
+      cy = labelled ? 126 : 118;
     const description = figure.clocks
       .map(
         (c) =>
@@ -260,7 +262,7 @@ export function TimeMoneyFigure({ figure }: { figure: Data }) {
       <svg
         data-kind={figure.kind}
         className="figure time-money-figure"
-        viewBox={`0 0 ${240 * n} ${labelled ? 272 : 236}`}
+        viewBox={`0 0 ${column * n} ${labelled ? 284 : 236}`}
         role="img"
         aria-label={description}
       >
@@ -269,16 +271,25 @@ export function TimeMoneyFigure({ figure }: { figure: Data }) {
           const a = handAngles(c.hour, c.minute);
           return (
             <g key={i} data-clock={c.label ?? i}>
+              {labelled && (
+                <PanelFrame
+                  label={c.label}
+                  x={column * i + 4}
+                  y={2}
+                  width={column - 8}
+                  height={280}
+                />
+              )}
               <ClockFace
-                cx={120 + 240 * i}
-                cy={118}
+                cx={column / 2 + column * i}
+                cy={cy}
                 hourAngle={a.hour}
                 minuteAngle={a.minute}
               />
               {c.label && (
                 <text
-                  x={120 + 240 * i}
-                  y="262"
+                  x={column / 2 + column * i}
+                  y="272"
                   textAnchor="middle"
                   fill={ink}
                   style={{ fontSize: 28, fontWeight: 700 }}
@@ -315,10 +326,20 @@ export function TimeMoneyFigure({ figure }: { figure: Data }) {
       viewBox={`0 0 320 ${y}`}
       role="img"
       aria-label={description}
+      style={artReady ? undefined : { visibility: "hidden" }}
     >
       <title>{description}</title>
       {rows.map(({ set, layout, y: top }, i) => (
         <g key={i} data-set={set.label ?? i}>
+          {labelled && (
+            <PanelFrame
+              label={set.label}
+              x={2}
+              y={Math.max(1, top - 6)}
+              width={316}
+              height={top + layout.height + 6 - Math.max(1, top - 6)}
+            />
+          )}
           {set.label && (
             <text
               x="16"
@@ -342,6 +363,7 @@ export function TimeMoneyFigure({ figure }: { figure: Data }) {
           ))}
           {labelled && i < rows.length - 1 && (
             <line
+              data-panel-divider=""
               x1="0"
               x2="320"
               y1={top + layout.height + 9}

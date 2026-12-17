@@ -1,0 +1,5057 @@
+{
+  "id": "triangle-theorem-consequences--st",
+  "title": "Proofs about triangles",
+  "skill": "triangle-proofs",
+  "teaches": [],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -0.9,
+          9.1,
+          6.8
+        ],
+        "points": {
+          "A": [
+            2.6,
+            5.4
+          ],
+          "B": [
+            0,
+            0
+          ],
+          "C": [
+            8,
+            0
+          ],
+          "F": {
+            "mid": [
+              "A",
+              "B"
+            ]
+          },
+          "E": {
+            "mid": [
+              "A",
+              "C"
+            ]
+          },
+          "k1a": [
+            1.3,
+            2.7
+          ],
+          "k1b": [
+            5.3,
+            2.7
+          ],
+          "k2a": [
+            1.3,
+            2.7
+          ],
+          "k2b": [
+            5.3,
+            2.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "start": true
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "start": true
+          },
+          {
+            "id": "sCA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "start": true
+          },
+          {
+            "id": "tAF",
+            "seg": [
+              "A",
+              "F"
+            ],
+            "ticks": 1,
+            "group": "tAB"
+          },
+          {
+            "id": "tFB",
+            "seg": [
+              "F",
+              "B"
+            ],
+            "ticks": 1,
+            "group": "tAB"
+          },
+          {
+            "id": "tAE",
+            "seg": [
+              "A",
+              "E"
+            ],
+            "ticks": 2,
+            "group": "tAC"
+          },
+          {
+            "id": "tEC",
+            "seg": [
+              "E",
+              "C"
+            ],
+            "ticks": 2,
+            "group": "tAC"
+          },
+          {
+            "id": "FE",
+            "seg": [
+              "F",
+              "E"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "k1a",
+              "k1b"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "k2a",
+              "k2b"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "start": true
+          },
+          {
+            "id": "dF",
+            "dot": "F"
+          },
+          {
+            "id": "dE",
+            "dot": "E"
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "sw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lF",
+            "label": "F",
+            "at": "F",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "lE",
+            "label": "E",
+            "at": "E",
+            "dir": "e",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This lesson is about proof. A proof is a chain of reasons that shows a fact must be true for every triangle, not only for the one we happened to draw. We will prove four facts: about midpoints, about the angles, about equal sides, and about medians.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "header",
+              "text": "Proofs about triangles"
+            },
+            {
+              "do": "text",
+              "text": "A proof: a chain of reasons that shows a fact must always be true.",
+              "at": "chain"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "every",
+              "until": "draw"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sBC",
+                "sCA"
+              ],
+              "at": "draw",
+              "until": "four"
+            },
+            {
+              "do": "text",
+              "text": "Four facts: midpoints, angles, equal sides, medians.",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is a triangle, *A* *B* *C*. Its three corners are its vertices, and the three straight edges between them are its sides.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "lA",
+                "lB",
+                "lC"
+              ],
+              "until": "Its"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB",
+                "dC"
+              ],
+              "at": "corners",
+              "until": "and"
+            },
+            {
+              "do": "text",
+              "text": "Vertices: $A$, $B$, $C$. Sides: $AB$, $BC$, $CA$.",
+              "at": "vertices"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sBC",
+                "sCA"
+              ],
+              "at": "edges"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Find the point exactly halfway along side *A* *B*. That point is the midpoint of *A* *B*; call it *F*. The two halves, *A* *F* and *F* *B*, are equal, and the matching tick marks say so.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sAB",
+              "until": "halfway"
+            },
+            {
+              "do": "show",
+              "target": "dF",
+              "at": "halfway"
+            },
+            {
+              "do": "show",
+              "target": "lF",
+              "at": "call"
+            },
+            {
+              "do": "term",
+              "word": "Midpoint",
+              "meaning": "the point exactly halfway along a segment",
+              "at": "midpoint"
+            },
+            {
+              "do": "show",
+              "target": "tAB",
+              "at": "halves"
+            },
+            {
+              "do": "highlight",
+              "target": "tAB",
+              "at": "tick"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Do the same on side *A* *C*. Its midpoint is *E*, so *A* *E* equals *E* *C*. This is a different pair, so it gets a different mark: two ticks.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sCA",
+              "until": "midpoint"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dE",
+                "lE"
+              ],
+              "at": "midpoint"
+            },
+            {
+              "do": "show",
+              "target": "tAC",
+              "at": "equals"
+            },
+            {
+              "do": "write",
+              "tex": "AF = FB,\\qquad AE = EC",
+              "at": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": "tAC",
+              "at": "different"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now join *F* to *E*. A segment that joins the midpoints of two sides of a triangle is called a midsegment.",
+          "pause": 2.98,
+          "do": [
+            {
+              "do": "draw",
+              "target": "FE",
+              "at": "join"
+            },
+            {
+              "do": "highlight",
+              "target": "FE",
+              "at": "segment",
+              "until": "midpoints"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dF",
+                "dE"
+              ],
+              "at": "midpoints",
+              "until": "called"
+            },
+            {
+              "do": "term",
+              "word": "Midsegment",
+              "meaning": "joins the midpoints of two sides of a triangle",
+              "at": "midsegment"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lines in a flat picture that point the same way and never meet are called parallel. Now watch as vertex *A* moves. The midpoints move with it, and the midsegment keeps pointing the same way as the bottom side, *B* *C*: it stays parallel to it.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Parallel",
+              "meaning": "in one flat plane, pointing the same way, never meeting",
+              "at": "Lines"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  6.4,
+                  4.2
+                ]
+              },
+              "at": "moves",
+              "dur": 2.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  0.9,
+                  6.0
+                ]
+              },
+              "at": "keeps",
+              "dur": 2.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "FE",
+                "sBC"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  4.6,
+                  5.0
+                ]
+              },
+              "at": "stays",
+              "dur": 2.0
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its length holds steady too. Bring *A* back, then lay two copies of the midsegment along *B* *C*. They fit exactly. The midsegment is half as long as the third side.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "FE",
+              "until": "Bring"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  2.6,
+                  5.4
+                ]
+              },
+              "at": "Bring",
+              "dur": 1.1
+            },
+            {
+              "do": "text",
+              "text": "We see: $FE \\parallel BC$",
+              "at": "Bring"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k1",
+                "k2"
+              ],
+              "at": "lay"
+            },
+            {
+              "do": "slide",
+              "target": "k1",
+              "by": [
+                -1.3,
+                -2.7
+              ],
+              "at": "copies",
+              "dur": 1.4
+            },
+            {
+              "do": "slide",
+              "target": "k2",
+              "by": [
+                2.7,
+                -2.7
+              ],
+              "at": "along",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2"
+              ],
+              "at": "fit"
+            },
+            {
+              "do": "text",
+              "text": "We see: $FE = \\tfrac12\\,BC$",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But why? Why should two halfway points force the midsegment to be parallel, and exactly half? A drawing can only suggest it. A proof shows it must happen, in every triangle.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "tAB",
+                "tAC"
+              ],
+              "at": "halfway",
+              "until": "parallel"
+            },
+            {
+              "do": "text",
+              "text": "Why parallel? Why exactly half?",
+              "at": "force"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "FE",
+                "sBC"
+              ],
+              "at": "parallel",
+              "until": "half"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2"
+              ],
+              "at": "half",
+              "until": "drawing"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "drawing",
+              "until": "every"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "FE",
+                "tAB",
+                "tAC"
+              ],
+              "at": "every"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -1,
+          10.6,
+          6.6
+        ],
+        "points": {
+          "A": [
+            2.6,
+            5.4
+          ],
+          "B": [
+            0,
+            0
+          ],
+          "C": [
+            8,
+            0
+          ],
+          "F": [
+            1.3,
+            2.7
+          ],
+          "E": [
+            5.3,
+            2.7
+          ],
+          "H": [
+            9.3,
+            2.7
+          ],
+          "cA": [
+            2.6,
+            5.4
+          ],
+          "cF": [
+            1.3,
+            2.7
+          ],
+          "cE": [
+            5.3,
+            2.7
+          ],
+          "sF": [
+            1.3,
+            2.7
+          ],
+          "sB": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "start": true
+          },
+          {
+            "id": "para",
+            "poly": [
+              "F",
+              "B",
+              "C",
+              "H"
+            ],
+            "fill": "warm-fill"
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "start": true
+          },
+          {
+            "id": "sCA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "start": true
+          },
+          {
+            "id": "tAF",
+            "seg": [
+              "A",
+              "F"
+            ],
+            "ticks": 1,
+            "start": true
+          },
+          {
+            "id": "tFB",
+            "seg": [
+              "F",
+              "B"
+            ],
+            "ticks": 1,
+            "start": true
+          },
+          {
+            "id": "tAE",
+            "seg": [
+              "A",
+              "E"
+            ],
+            "ticks": 2,
+            "start": true
+          },
+          {
+            "id": "tEC",
+            "seg": [
+              "E",
+              "C"
+            ],
+            "ticks": 2,
+            "start": true
+          },
+          {
+            "id": "FE",
+            "seg": [
+              "F",
+              "E"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "tFE",
+            "seg": [
+              "F",
+              "E"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "ticks": 3
+          },
+          {
+            "id": "cpoly",
+            "poly": [
+              "cA",
+              "cF",
+              "cE"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "sheer": true,
+            "solid": true,
+            "group": "copy"
+          },
+          {
+            "id": "cAF",
+            "seg": [
+              "cA",
+              "cF"
+            ],
+            "ink": "accent",
+            "ticks": 1,
+            "group": "copy"
+          },
+          {
+            "id": "cAE",
+            "seg": [
+              "cA",
+              "cE"
+            ],
+            "ink": "accent",
+            "ticks": 2,
+            "group": "copy"
+          },
+          {
+            "id": "cFE",
+            "seg": [
+              "cF",
+              "cE"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "ticks": 3,
+            "group": "copy"
+          },
+          {
+            "id": "slFB",
+            "seg": [
+              "sF",
+              "sB"
+            ],
+            "ink": "accent",
+            "w": 9,
+            "group": "slider"
+          },
+          {
+            "id": "dsF",
+            "dot": "sF",
+            "ink": "accent",
+            "group": "slider"
+          },
+          {
+            "id": "dsB",
+            "dot": "sB",
+            "ink": "accent",
+            "group": "slider"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "start": true
+          },
+          {
+            "id": "dF",
+            "dot": "F",
+            "start": true
+          },
+          {
+            "id": "dE",
+            "dot": "E",
+            "start": true
+          },
+          {
+            "id": "dH",
+            "dot": "H"
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "sw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lF",
+            "label": "F",
+            "at": "F",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lE",
+            "label": "E",
+            "at": "E",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lH",
+            "label": "H",
+            "at": "H",
+            "dir": "e",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the reason. Copy the small top triangle, *A* *F* *E*. Lift the copy, and give it a half turn around point *E*.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The midsegment is parallel to the third side and half as long"
+            },
+            {
+              "do": "text",
+              "text": "Copy $\\triangle AFE$. Turn it halfway around $E$.",
+              "at": "Copy"
+            },
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "Copy"
+            },
+            {
+              "do": "highlight",
+              "target": "copy",
+              "at": "Lift",
+              "until": "half"
+            },
+            {
+              "do": "highlight",
+              "target": "dE",
+              "at": "half"
+            },
+            {
+              "do": "turn",
+              "target": "copy",
+              "about": "E",
+              "deg": -180,
+              "at": "half",
+              "dur": 3.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Corner *A* lands exactly on *C*. It has to, because *E* is halfway: *A* *E* and *E* *C* are the same length.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "lands",
+              "until": "has"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tAE",
+                "tEC"
+              ],
+              "at": "halfway"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Corner *F* lands on a new point; call it *H*. A half turn around *E* keeps every line through *E* on itself, so *H* lies on the straight line through *F* and *E*. And *E* *H* equals *E* *F*: three tick marks on each.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dH",
+                "lH"
+              ],
+              "at": "call"
+            },
+            {
+              "do": "highlight",
+              "target": "dE",
+              "at": "keeps",
+              "until": "straight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "FE",
+                "cFE"
+              ],
+              "at": "straight",
+              "until": "equals"
+            },
+            {
+              "do": "show",
+              "target": "tFE",
+              "at": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tFE",
+                "cFE"
+              ],
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Side *A* *F* turned into *C* *H*. A half turn points every direction the opposite way. *A* *F* runs from *A* down to the left; its copy runs from *C* up to the right. Opposite directions, the same slant. So a turned line always lands parallel to where it started.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "tAF",
+                "cAF"
+              ],
+              "at": "turned",
+              "until": "half"
+            },
+            {
+              "do": "text",
+              "text": "A half turn sends every line to a parallel line.",
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": "tAF",
+              "at": "runs",
+              "until": "copy"
+            },
+            {
+              "do": "highlight",
+              "target": "cAF",
+              "at": "copy",
+              "until": "Opposite",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cAF",
+                "sAB"
+              ],
+              "at": "slant"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *C* *H* is parallel to *A* *B*. A turn keeps lengths too, so *C* *H* is as long as *A* *F*, which is as long as *F* *B*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "cAF",
+                "sAB"
+              ],
+              "at": "parallel",
+              "until": "lengths"
+            },
+            {
+              "do": "write",
+              "tex": "CH \\parallel AB",
+              "at": "parallel"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cAF",
+                "tAF"
+              ],
+              "at": "lengths",
+              "until": "which"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cAF",
+                "tAF",
+                "tFB"
+              ],
+              "at": "which"
+            },
+            {
+              "do": "write",
+              "tex": "CH = AF = FB",
+              "fresh": true,
+              "at": "lengths"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now *F* *B* and *C* *H* are equal, parallel, and point the same way. So one straight slide carries *F* *B* exactly onto *C* *H*: *B* travels to *C*, and *F* travels to *H*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "tFB",
+                "cAF"
+              ],
+              "at": "equal",
+              "until": "slide"
+            },
+            {
+              "do": "show",
+              "target": "slider",
+              "at": "slide"
+            },
+            {
+              "do": "show",
+              "target": "para",
+              "at": "carries"
+            },
+            {
+              "do": "slide",
+              "target": "slider",
+              "by": [
+                8,
+                0
+              ],
+              "at": "carries",
+              "dur": 2.6
+            },
+            {
+              "do": "highlight",
+              "target": "sBC",
+              "at": "travels",
+              "until": "travels",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "FE",
+                "cFE"
+              ],
+              "at": "travels",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A slide moves every point the same distance in the same direction. So the path of *F*, from *F* to *H*, is exactly as long as the path of *B*, from *B* to *C*, and parallel to it.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "slider",
+              "until": "path"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "FE",
+                "cFE"
+              ],
+              "at": "path",
+              "until": "path",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "sBC",
+              "at": "path",
+              "nth": 2,
+              "until": "parallel"
+            },
+            {
+              "do": "write",
+              "tex": "FH = BC,\\quad FH \\parallel BC",
+              "fresh": true,
+              "at": "exactly"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "FE",
+                "cFE",
+                "sBC"
+              ],
+              "at": "parallel"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But *F* *H* is made of two equal pieces, *F* *E* and *E* *H*. So the midsegment *F* *E* is parallel to *B* *C*, and exactly half as long. The two midpoints force it.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "tFE",
+                "cFE"
+              ],
+              "at": "pieces",
+              "until": "midsegment"
+            },
+            {
+              "do": "write",
+              "tex": "FH = FE + EH = 2\\,FE",
+              "fresh": true,
+              "at": "pieces"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "FE",
+                "sBC"
+              ],
+              "at": "midsegment"
+            },
+            {
+              "do": "write",
+              "tex": "FE \\parallel BC",
+              "fresh": true,
+              "at": "parallel"
+            },
+            {
+              "do": "answer",
+              "tex": "FE = \\tfrac12\\,BC",
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tAF",
+                "tFB",
+                "tAE",
+                "tEC"
+              ],
+              "at": "midpoints"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -1.2,
+          9.2,
+          6.6
+        ],
+        "points": {
+          "A": [
+            2.6,
+            5.4
+          ],
+          "B": [
+            0,
+            0
+          ],
+          "C": [
+            8,
+            0
+          ],
+          "F": [
+            1.3,
+            2.7
+          ],
+          "E": [
+            5.3,
+            2.7
+          ],
+          "k1a": [
+            1.3,
+            2.7
+          ],
+          "k1b": [
+            5.3,
+            2.7
+          ],
+          "k2a": [
+            1.3,
+            2.7
+          ],
+          "k2b": [
+            5.3,
+            2.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "start": true
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "start": true
+          },
+          {
+            "id": "sCA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "start": true
+          },
+          {
+            "id": "tAF",
+            "seg": [
+              "A",
+              "F"
+            ],
+            "ticks": 1,
+            "start": true
+          },
+          {
+            "id": "tFB",
+            "seg": [
+              "F",
+              "B"
+            ],
+            "ticks": 1,
+            "start": true
+          },
+          {
+            "id": "tAE",
+            "seg": [
+              "A",
+              "E"
+            ],
+            "ticks": 2,
+            "start": true
+          },
+          {
+            "id": "tEC",
+            "seg": [
+              "E",
+              "C"
+            ],
+            "ticks": 2,
+            "start": true
+          },
+          {
+            "id": "FE",
+            "seg": [
+              "F",
+              "E"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "k1a",
+              "k1b"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "k2a",
+              "k2b"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "start": true
+          },
+          {
+            "id": "dF",
+            "dot": "F",
+            "start": true
+          },
+          {
+            "id": "dE",
+            "dot": "E",
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "sw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lF",
+            "label": "F",
+            "at": "F",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lE",
+            "label": "E",
+            "at": "E",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xFE",
+            "label": "2x+2",
+            "at": "FE",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "xBC",
+            "label": "6x-6",
+            "at": "sBC",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "nFE",
+            "label": "12",
+            "at": "FE",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "nBC",
+            "label": "24",
+            "at": "sBC",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now put the result to work. In triangle *A* *B* *C*, *F* and *E* are midpoints. *F* *E* is two *x* plus two, and *B* *C* is six *x* minus six, in the same units. How long is *B* *C*?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "FE = 2x+2,\\ \\ BC = 6x-6"
+            },
+            {
+              "do": "problem",
+              "text": "$F$ and $E$ are the midpoints of $AB$ and $AC$. How long is $BC$?",
+              "at": "midpoints"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tAF",
+                "tFB",
+                "tAE",
+                "tEC"
+              ],
+              "at": "midpoints",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "FE",
+                "xFE"
+              ],
+              "at": "plus",
+              "until": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sBC",
+                "xBC"
+              ],
+              "at": "minus",
+              "until": "How"
+            },
+            {
+              "do": "highlight",
+              "target": "sBC",
+              "at": "How"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The third side is two midsegments long, so *B* *C* equals two times *F* *E*. In symbols: six *x* minus six equals two times the quantity two *x* plus two.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "k1",
+                "k2"
+              ],
+              "at": "third"
+            },
+            {
+              "do": "slide",
+              "target": "k1",
+              "by": [
+                -1.3,
+                -2.7
+              ],
+              "at": "two",
+              "dur": 1.3
+            },
+            {
+              "do": "slide",
+              "target": "k2",
+              "by": [
+                2.7,
+                -2.7
+              ],
+              "at": "midsegments",
+              "dur": 1.3
+            },
+            {
+              "do": "write",
+              "tex": "BC = 2\\,FE",
+              "at": "equals"
+            },
+            {
+              "do": "write",
+              "tex": "6x - 6 = 2(2x + 2)",
+              "at": "symbols"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "xFE",
+                "xBC"
+              ],
+              "at": "quantity"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply out the right side: four *x* plus four. Subtract four *x* from both sides: two *x* minus six equals four. Add six to both sides: two *x* equals ten. So *x* equals five.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "6x - 6 = 2(2x + 2)",
+              "fresh": true,
+              "at": "Multiply"
+            },
+            {
+              "do": "write",
+              "tex": "6x - 6 = 4x + 4",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "2x - 6 = 4",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "2x = 10",
+              "at": "ten"
+            },
+            {
+              "do": "write",
+              "tex": "x = 5",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put five back in. *F* *E* is two times five plus two, which is twelve units. And *B* *C* is twice that: twenty four units.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x = 5",
+              "fresh": true,
+              "at": "Put"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "FE",
+                "xFE"
+              ],
+              "until": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "FE = 2(5) + 2 = 12",
+              "at": "twelve"
+            },
+            {
+              "do": "hide",
+              "target": "xFE",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "nFE",
+              "at": "twelve"
+            },
+            {
+              "do": "hide",
+              "target": "xBC",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "nBC",
+              "at": "twenty"
+            },
+            {
+              "do": "answer",
+              "tex": "BC = 2(12) = 24",
+              "at": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sBC",
+                "nBC"
+              ],
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check with the other expression: six times five minus six is twenty four as well. And notice what was asked for: the whole side *B* *C*, not the midsegment. Twelve is a trap; twenty four units is the answer.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sBC",
+                "nBC"
+              ],
+              "until": "And"
+            },
+            {
+              "do": "write",
+              "tex": "6(5) - 6 = 24\\ \\checkmark",
+              "fresh": true,
+              "at": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sBC",
+                "nBC"
+              ],
+              "at": "whole",
+              "until": "not"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "FE",
+                "nFE"
+              ],
+              "at": "Twelve",
+              "until": "answer"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sBC",
+                "nBC"
+              ],
+              "at": "answer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.4,
+          -1,
+          9.4,
+          7.1
+        ],
+        "points": {
+          "A": [
+            2.563,
+            6.038
+          ],
+          "B": [
+            0,
+            0
+          ],
+          "C": [
+            8,
+            0
+          ],
+          "Fm": {
+            "mid": [
+              "A",
+              "B"
+            ]
+          },
+          "Em": {
+            "mid": [
+              "A",
+              "C"
+            ]
+          },
+          "L": [
+            -1.9,
+            6.038
+          ],
+          "R": [
+            7.1,
+            6.038
+          ],
+          "LB": [
+            0.88,
+            4.95
+          ],
+          "LA": [
+            2.83,
+            4.5
+          ],
+          "LC": [
+            4.39,
+            5.23
+          ],
+          "KB": [
+            1.4,
+            0.75
+          ],
+          "KC": [
+            6.55,
+            0.62
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "start": true
+          },
+          {
+            "id": "aB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 80,
+            "start": true
+          },
+          {
+            "id": "aC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 80,
+            "start": true
+          },
+          {
+            "id": "aA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 80,
+            "start": true
+          },
+          {
+            "id": "cB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 80
+          },
+          {
+            "id": "cC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 80
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "start": true
+          },
+          {
+            "id": "sCA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "start": true
+          },
+          {
+            "id": "vL",
+            "vector": [
+              "A",
+              "L"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "vR",
+            "vector": [
+              "A",
+              "R"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "start": true
+          },
+          {
+            "id": "dFm",
+            "dot": "Fm",
+            "ink": "muted",
+            "r": 7
+          },
+          {
+            "id": "dEm",
+            "dot": "Em",
+            "ink": "muted",
+            "r": 7
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "sw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "gB",
+            "label": "67^\\circ",
+            "at": "KB",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "gC",
+            "label": "48^\\circ",
+            "at": "KC",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "gA",
+            "label": "?",
+            "at": "LA",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "gA65",
+            "label": "65^\\circ",
+            "at": "LA",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "gcB",
+            "label": "67^\\circ",
+            "at": "LB",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "gcC",
+            "label": "48^\\circ",
+            "at": "LC",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Next fact: the three angles of any triangle add up to one hundred eighty degrees. Here the angle at *B* is sixty seven degrees and the angle at *C* is forty eight. What is the angle at *A*, and why?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\angle B = 67^\\circ,\\ \\ \\angle C = 48^\\circ"
+            },
+            {
+              "do": "text",
+              "text": "Claim: the three angles add to $180^\\circ$.",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "Find $\\angle A$, and say why.",
+              "at": "What"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aA",
+                "aB",
+                "aC"
+              ],
+              "at": "angles",
+              "until": "Here"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aB",
+                "gB"
+              ],
+              "at": "sixty",
+              "until": "forty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aC",
+                "gC"
+              ],
+              "at": "forty",
+              "until": "What"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aA",
+                "gA"
+              ],
+              "at": "What"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Through *A*, draw the line parallel to *B* *C*. A line runs on forever in both directions, so it gets an arrow at each end.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "vL",
+                "vR"
+              ],
+              "at": "draw"
+            },
+            {
+              "do": "highlight",
+              "target": "sBC",
+              "at": "parallel",
+              "until": "runs"
+            },
+            {
+              "do": "highlight",
+              "target": "vL",
+              "at": "forever",
+              "until": "both"
+            },
+            {
+              "do": "highlight",
+              "target": "vR",
+              "at": "both",
+              "until": "arrow"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "vL",
+                "vR"
+              ],
+              "at": "arrow"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Copy the angle at *B*, and give the copy a half turn around the midpoint of side *A* *B*. *B* lands on *A*, and the copy fits exactly between side *A* *B* and the new line.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "cB",
+              "at": "Copy"
+            },
+            {
+              "do": "show",
+              "target": "dFm",
+              "at": "midpoint"
+            },
+            {
+              "do": "turn",
+              "target": "cB",
+              "about": "Fm",
+              "deg": 180,
+              "at": "half",
+              "dur": 3
+            },
+            {
+              "do": "show",
+              "target": "gcB",
+              "at": "fits"
+            },
+            {
+              "do": "highlight",
+              "target": "vL",
+              "at": "new"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why exactly? Side *A* *B* passes through the turning point, so it stays on itself. Side *B* *C* turns into a line through *A* that is parallel to *B* *C*. Only one such line exists: the one we drew.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "dFm"
+              ],
+              "at": "passes",
+              "until": "Side",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "sBC",
+              "at": "Side",
+              "nth": 2,
+              "until": "through",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "vL",
+                "vR",
+                "dA"
+              ],
+              "at": "through",
+              "nth": 2,
+              "until": "Only"
+            },
+            {
+              "do": "text",
+              "text": "Only one line through $A$ is parallel to $BC$.",
+              "at": "Only"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "vL",
+                "vR"
+              ],
+              "at": "drew"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Do the same with the angle at *C*, turning it around the midpoint of side *A* *C*. For the same reason, it fits at *A* on the other side.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "cC",
+                "dEm"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "turn",
+              "target": "cC",
+              "about": "Em",
+              "deg": 180,
+              "at": "turning",
+              "dur": 3
+            },
+            {
+              "do": "highlight",
+              "target": "dEm",
+              "at": "midpoint",
+              "until": "reason"
+            },
+            {
+              "do": "show",
+              "target": "gcC",
+              "at": "fits"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each angle and its copy are alternate interior angles: between two parallel lines, on opposite sides of a line that crosses them. A half turn always carries one onto the other, so they are always equal. Look for a Z: the new line, side *A* *B*, side *B* *C*. Side *A* *C* makes a second Z, drawn backwards.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "aB",
+                "cB"
+              ],
+              "at": "Each",
+              "until": "between"
+            },
+            {
+              "do": "clear",
+              "at": "alternate"
+            },
+            {
+              "do": "term",
+              "word": "Alternate interior angles",
+              "meaning": "between two parallel lines, on opposite sides of a line crossing them; they are equal",
+              "at": "alternate"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "vL",
+                "vR",
+                "sBC"
+              ],
+              "at": "parallel",
+              "until": "opposite"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aB",
+                "cB"
+              ],
+              "at": "opposite",
+              "until": "half"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aB",
+                "cB",
+                "dFm"
+              ],
+              "at": "carries",
+              "until": "Look"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "vL",
+                "sAB",
+                "sBC",
+                "aB",
+                "cB"
+              ],
+              "at": "Z",
+              "until": "second"
+            },
+            {
+              "do": "text",
+              "text": "Tip: alternate interior angles make a Z.",
+              "at": "Z"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "vR",
+                "sCA",
+                "sBC",
+                "aC",
+                "cC"
+              ],
+              "at": "second"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now look at *A*. Three angles sit side by side and fill the straight line exactly, and a straight angle is one hundred eighty degrees. So the angles of the triangle add to one hundred eighty.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cB",
+                "aA",
+                "cC"
+              ],
+              "at": "Three",
+              "until": "So"
+            },
+            {
+              "do": "text",
+              "text": "Three angles at $A$ fill a straight angle: $180^\\circ$.",
+              "at": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "vL",
+                "vR"
+              ],
+              "at": "straight"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle B + \\angle A + \\angle C = 180^\\circ",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For our triangle, sixty seven plus forty eight is one hundred fifteen. One hundred eighty minus one hundred fifteen leaves sixty five degrees for angle *A*.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "67^\\circ + 48^\\circ = 115^\\circ",
+              "at": "sixty"
+            },
+            {
+              "do": "write",
+              "tex": "180^\\circ - 115^\\circ = 65^\\circ",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "hide",
+              "target": "gA",
+              "at": "leaves"
+            },
+            {
+              "do": "show",
+              "target": "gA65",
+              "at": "leaves"
+            },
+            {
+              "do": "answer",
+              "tex": "\\angle A = 65^\\circ",
+              "at": "leaves"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aA",
+                "gA65"
+              ],
+              "at": "leaves"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.1,
+          7.4,
+          9.4
+        ],
+        "points": {
+          "A": [
+            1.4,
+            5.2
+          ],
+          "B": [
+            0,
+            0
+          ],
+          "C": [
+            6,
+            0
+          ],
+          "D": {
+            "mid": [
+              "B",
+              "C"
+            ]
+          },
+          "KB": [
+            1.25,
+            0.62
+          ],
+          "KC": [
+            4.75,
+            0.62
+          ],
+          "KA": [
+            3,
+            6.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "start": true
+          },
+          {
+            "id": "half",
+            "poly": [
+              "A",
+              "B",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "sheer": true,
+            "solid": true,
+            "group": "flipper"
+          },
+          {
+            "id": "hB",
+            "angle": [
+              "D",
+              "B",
+              "A"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 70,
+            "group": "flipper"
+          },
+          {
+            "id": "aB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 70
+          },
+          {
+            "id": "aC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 70
+          },
+          {
+            "id": "aA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 70
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "start": true
+          },
+          {
+            "id": "sCA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "start": true
+          },
+          {
+            "id": "tAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ticks": 1
+          },
+          {
+            "id": "tAC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ticks": 1
+          },
+          {
+            "id": "tBD",
+            "seg": [
+              "B",
+              "D"
+            ],
+            "ticks": 2
+          },
+          {
+            "id": "tDC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "ticks": 2
+          },
+          {
+            "id": "AD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D"
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "sw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "gA",
+            "label": "40^\\circ",
+            "at": "KA",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "gB",
+            "label": "70^\\circ",
+            "at": "KB",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "gC",
+            "label": "70^\\circ",
+            "at": "KC",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Next, a triangle with two equal sides. Slide *A* until *A* *B* and *A* *C* are the same length. A triangle with two equal sides is called isosceles.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "AB = AC",
+              "label": "Given",
+              "at": "triangle"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  3,
+                  8.2424
+                ]
+              },
+              "at": "Slide",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "tAB",
+                "tAC"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "text",
+              "text": "Isosceles: a triangle with two equal sides.",
+              "at": "isosceles"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The third side, *B* *C*, is the base. The base angles are the two angles at the ends of the base: the angle at *B* and the angle at *C*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sBC",
+              "at": "base",
+              "until": "angles"
+            },
+            {
+              "do": "term",
+              "word": "Base angles",
+              "meaning": "the two angles at the ends of the base",
+              "at": "angles"
+            },
+            {
+              "do": "show",
+              "target": [
+                "aB",
+                "aC"
+              ],
+              "at": "ends"
+            },
+            {
+              "do": "highlight",
+              "target": "aB",
+              "at": "angle",
+              "until": "angle",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "aC",
+              "at": "angle",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We will prove the base angles are equal. Mark *D*, the midpoint of *B* *C*, and join *A* to *D*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "aB",
+                "aC"
+              ],
+              "until": "Mark"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dD",
+                "lD"
+              ],
+              "at": "Mark"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tBD",
+                "tDC"
+              ],
+              "at": "midpoint"
+            },
+            {
+              "do": "draw",
+              "target": "AD",
+              "at": "join"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Compare the left half with the right half. *A* *B* equals *A* *C*: that was given. *B* *D* equals *D* *C*, because *D* is the midpoint. And *A* *D* is shared by both halves, so it matches itself.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "tAB",
+                "tAC"
+              ],
+              "at": "given",
+              "until": "because"
+            },
+            {
+              "do": "clear",
+              "at": "given"
+            },
+            {
+              "do": "write",
+              "tex": "AB = AC\\ \\ \\text{(given)}",
+              "at": "given"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tBD",
+                "tDC"
+              ],
+              "at": "because",
+              "until": "shared"
+            },
+            {
+              "do": "write",
+              "tex": "BD = DC\\ \\ \\text{(midpoint)}",
+              "fresh": true,
+              "at": "because"
+            },
+            {
+              "do": "highlight",
+              "target": "AD",
+              "at": "shared"
+            },
+            {
+              "do": "write",
+              "tex": "AD = AD\\ \\ \\text{(shared)}",
+              "fresh": true,
+              "at": "shared"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "When all three sides of one triangle equal the three sides of another, the triangles are congruent: the same size and the same shape. That is the side, side, side rule. So triangle *A* *B* *D* is congruent to triangle *A* *C* *D*. Flip the left half over *A* *D*, and it lands exactly on the right half.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "tAB",
+                "tAC",
+                "tBD",
+                "tDC",
+                "AD"
+              ],
+              "until": "So"
+            },
+            {
+              "do": "text",
+              "text": "Congruent: the same size and the same shape.",
+              "at": "congruent"
+            },
+            {
+              "do": "text",
+              "text": "SSS rule: three pairs of equal sides.",
+              "at": "side"
+            },
+            {
+              "do": "write",
+              "tex": "\\triangle ABD \\cong \\triangle ACD",
+              "fresh": true,
+              "at": "congruent",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "flipper",
+              "at": "Flip"
+            },
+            {
+              "do": "flip",
+              "target": "flipper",
+              "over": [
+                "A",
+                "D"
+              ],
+              "at": "Flip",
+              "dur": 2.6
+            },
+            {
+              "do": "highlight",
+              "target": "aC",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Angle *B* lands right on angle *C*. Corresponding parts of congruent triangles are congruent; people remember that by its initials, C P C T C. So the base angles are equal.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "hB",
+                "aC"
+              ],
+              "at": "lands",
+              "until": "people"
+            },
+            {
+              "do": "clear",
+              "at": "lands"
+            },
+            {
+              "do": "write",
+              "tex": "\\triangle ABD \\cong \\triangle ACD",
+              "fresh": true,
+              "at": "lands"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle B = \\angle C\\ \\ \\text{(CPCTC)}",
+              "fresh": true,
+              "at": "congruent",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Tip: CPCTC, Corresponding Parts of Congruent Triangles are Congruent.",
+              "at": "initials"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aB",
+                "aC"
+              ],
+              "at": "base"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the numbers. Angle *A* is forty degrees. Find the base angles. All three angles add to one hundred eighty, so the two base angles share one hundred eighty minus forty, which is one hundred forty. Equal shares: seventy degrees each.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Find"
+            },
+            {
+              "do": "header",
+              "off": true,
+              "at": "Find"
+            },
+            {
+              "do": "problem",
+              "text": "$AB = AC$ and $\\angle A = 40^\\circ$. Find $\\angle B$ and $\\angle C$.",
+              "at": "Find"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "flipper",
+                "AD",
+                "dD",
+                "lD",
+                "tBD",
+                "tDC"
+              ],
+              "at": "numbers"
+            },
+            {
+              "do": "show",
+              "target": [
+                "aA",
+                "gA"
+              ],
+              "at": "forty"
+            },
+            {
+              "do": "write",
+              "tex": "180^\\circ - 40^\\circ = 140^\\circ",
+              "at": "share"
+            },
+            {
+              "do": "write",
+              "tex": "140^\\circ \\div 2 = 70^\\circ",
+              "at": "Equal"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gB",
+                "gC"
+              ],
+              "at": "seventy"
+            },
+            {
+              "do": "answer",
+              "tex": "\\angle B = \\angle C = 70^\\circ",
+              "at": "seventy"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: forty plus seventy plus seventy is one hundred eighty. And remember where the base angles are: at the two ends of the base, never at the corner where the equal sides meet.",
+          "pause": 2.75,
+          "do": [
+            {
+              "do": "write",
+              "tex": "40^\\circ + 70^\\circ + 70^\\circ = 180^\\circ",
+              "fresh": true,
+              "at": "Check"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gA",
+                "gB",
+                "gC"
+              ],
+              "at": "forty",
+              "until": "remember"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aB",
+                "aC"
+              ],
+              "at": "remember",
+              "until": "ends"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sBC",
+                "aB",
+                "aC"
+              ],
+              "at": "ends",
+              "until": "never"
+            },
+            {
+              "do": "highlight",
+              "target": "aA",
+              "at": "never"
+            },
+            {
+              "do": "watch",
+              "text": "Base angles are at the ends of the base, not where the equal sides meet.",
+              "at": "never"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -1,
+          10,
+          7.1
+        ],
+        "points": {
+          "A": [
+            2.7,
+            6.3
+          ],
+          "B": [
+            0,
+            0
+          ],
+          "C": [
+            9,
+            0
+          ],
+          "F": {
+            "mid": [
+              "A",
+              "B"
+            ]
+          },
+          "E": {
+            "mid": [
+              "A",
+              "C"
+            ]
+          },
+          "D": {
+            "mid": [
+              "B",
+              "C"
+            ]
+          },
+          "G": {
+            "along": [
+              "B",
+              "E"
+            ],
+            "t": 0.6667
+          },
+          "M": {
+            "mid": [
+              "B",
+              "G"
+            ]
+          },
+          "N": {
+            "mid": [
+              "C",
+              "G"
+            ]
+          },
+          "Q": {
+            "along": [
+              "A",
+              "E"
+            ],
+            "t": 0.75
+          },
+          "LG": {
+            "along": [
+              "G",
+              "Q"
+            ],
+            "t": 0.3
+          }
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "start": true
+          },
+          {
+            "id": "triG",
+            "poly": [
+              "G",
+              "B",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "sheer": true
+          },
+          {
+            "id": "up",
+            "poly": [
+              "G",
+              "F",
+              "E"
+            ],
+            "fill": "gold-fill",
+            "sheer": true
+          },
+          {
+            "id": "dn",
+            "poly": [
+              "G",
+              "N",
+              "M"
+            ],
+            "fill": "gold-fill",
+            "sheer": true
+          },
+          {
+            "id": "aF",
+            "angle": [
+              "E",
+              "F",
+              "G"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 70
+          },
+          {
+            "id": "aN",
+            "angle": [
+              "M",
+              "N",
+              "G"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 70
+          },
+          {
+            "id": "aE",
+            "angle": [
+              "F",
+              "E",
+              "G"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 70
+          },
+          {
+            "id": "aM",
+            "angle": [
+              "N",
+              "M",
+              "G"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 70
+          },
+          {
+            "id": "tAF",
+            "seg": [
+              "A",
+              "F"
+            ],
+            "ticks": 1,
+            "start": true,
+            "group": "sideticks"
+          },
+          {
+            "id": "tFB",
+            "seg": [
+              "F",
+              "B"
+            ],
+            "ticks": 1,
+            "start": true,
+            "group": "sideticks"
+          },
+          {
+            "id": "tAE",
+            "seg": [
+              "A",
+              "E"
+            ],
+            "ticks": 2,
+            "start": true,
+            "group": "sideticks"
+          },
+          {
+            "id": "tEC",
+            "seg": [
+              "E",
+              "C"
+            ],
+            "ticks": 2,
+            "start": true,
+            "group": "sideticks"
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "start": true
+          },
+          {
+            "id": "sCA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "start": true
+          },
+          {
+            "id": "medBE",
+            "seg": [
+              "B",
+              "E"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "medCF",
+            "seg": [
+              "C",
+              "F"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "medAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "FE",
+            "seg": [
+              "F",
+              "E"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "MN",
+            "seg": [
+              "M",
+              "N"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "tMB",
+            "seg": [
+              "B",
+              "M"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "ticks": 1
+          },
+          {
+            "id": "tGM",
+            "seg": [
+              "M",
+              "G"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "ticks": 1
+          },
+          {
+            "id": "tGE",
+            "seg": [
+              "G",
+              "E"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "ticks": 1
+          },
+          {
+            "id": "tNC",
+            "seg": [
+              "C",
+              "N"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "ticks": 2
+          },
+          {
+            "id": "tGN",
+            "seg": [
+              "N",
+              "G"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "ticks": 2
+          },
+          {
+            "id": "tFG",
+            "seg": [
+              "G",
+              "F"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "ticks": 2
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "start": true
+          },
+          {
+            "id": "dF",
+            "dot": "F",
+            "start": true
+          },
+          {
+            "id": "dE",
+            "dot": "E",
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D"
+          },
+          {
+            "id": "dG",
+            "dot": "G",
+            "r": 11
+          },
+          {
+            "id": "dM",
+            "dot": "M"
+          },
+          {
+            "id": "dN",
+            "dot": "N"
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "sw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lF",
+            "label": "F",
+            "at": "F",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lE",
+            "label": "E",
+            "at": "E",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "lG",
+            "label": "G",
+            "at": "LG",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "lM",
+            "label": "M",
+            "at": "M",
+            "dir": "se",
+            "size": "m"
+          },
+          {
+            "id": "lN",
+            "label": "N",
+            "at": "N",
+            "dir": "sw",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more fact. A median of a triangle is a segment from a vertex to the midpoint of the opposite side. *E* and *F* are the midpoints from before. Draw two medians, from *B* to *E* and from *C* to *F*. They cross at a point; call it *G*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Why the three medians meet at one point"
+            },
+            {
+              "do": "term",
+              "word": "Median",
+              "meaning": "from a vertex to the midpoint of the opposite side",
+              "at": "median"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB",
+                "dC"
+              ],
+              "at": "vertex",
+              "until": "midpoint"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tAF",
+                "tFB",
+                "tAE",
+                "tEC"
+              ],
+              "at": "midpoints",
+              "until": "Draw"
+            },
+            {
+              "do": "draw",
+              "target": "medBE",
+              "at": "Draw"
+            },
+            {
+              "do": "draw",
+              "target": "medCF",
+              "at": "medians"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dG",
+                "lG"
+              ],
+              "at": "call"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The claim: the third median, from *A*, passes through *G* as well, so all three medians meet at one point. Why must they?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "Claim: the median from $A$ passes through $G$ too.",
+              "at": "claim"
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "third",
+              "until": "passes"
+            },
+            {
+              "do": "highlight",
+              "target": "dG",
+              "at": "passes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Mark *M*, halfway from *B* to *G*, and *N*, halfway from *C* to *G*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dM",
+                "lM"
+              ],
+              "at": "Mark"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dN",
+                "lN"
+              ],
+              "at": "and"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now use the midsegment result twice. In the big triangle *A* *B* *C*, *F* *E* is parallel to *B* *C* and half as long. In the smaller triangle *G* *B* *C*, *M* and *N* are midpoints, so *M* *N* is also parallel to *B* *C* and half as long.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "big",
+              "until": "smaller"
+            },
+            {
+              "do": "draw",
+              "target": "FE",
+              "at": "parallel"
+            },
+            {
+              "do": "clear",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "FE = \\tfrac12\\,BC",
+              "at": "half"
+            },
+            {
+              "do": "show",
+              "target": "triG",
+              "at": "smaller"
+            },
+            {
+              "do": "draw",
+              "target": "MN",
+              "at": "also"
+            },
+            {
+              "do": "write",
+              "tex": "MN = \\tfrac12\\,BC",
+              "fresh": true,
+              "at": "also"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *F* *E* and *M* *N* are parallel and equal. Now compare the two triangles they make with *G*: triangle *G* *F* *E* above, and triangle *G* *N* *M* below.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "triG",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "FE",
+                "MN"
+              ],
+              "at": "parallel"
+            },
+            {
+              "do": "write",
+              "tex": "FE \\parallel MN,\\ FE = MN",
+              "fresh": true,
+              "at": "equal"
+            },
+            {
+              "do": "show",
+              "target": "up",
+              "at": "above"
+            },
+            {
+              "do": "show",
+              "target": "dn",
+              "at": "below"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The angles at *F* and *N* are alternate interior angles between the parallels, with median *C* *F* crossing them, so they are equal. The same holds for the angles at *E* and *M*, with median *B* *E* crossing.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "aF",
+                "aN"
+              ],
+              "at": "angles"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "FE",
+                "MN",
+                "medCF",
+                "aF",
+                "aN"
+              ],
+              "at": "alternate",
+              "until": "equal"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle GFE = \\angle GNM",
+              "fresh": true,
+              "at": "equal"
+            },
+            {
+              "do": "show",
+              "target": [
+                "aE",
+                "aM"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "FE",
+                "MN",
+                "medBE",
+                "aE",
+                "aM"
+              ],
+              "at": "median",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\angle GEF = \\angle GMN",
+              "fresh": true,
+              "at": "median",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two angles and the side between them are equal: that is the angle, side, angle rule. So the two triangles are congruent, and their matching sides are equal: *E* *G* equals *G* *M*, and *F* *G* equals *G* *N*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "sideticks",
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aF",
+                "aE",
+                "aN",
+                "aM",
+                "FE",
+                "MN"
+              ],
+              "at": "Two",
+              "until": "So"
+            },
+            {
+              "do": "clear",
+              "at": "angle"
+            },
+            {
+              "do": "text",
+              "text": "ASA rule: two angles and the side between them.",
+              "at": "angle"
+            },
+            {
+              "do": "write",
+              "tex": "\\triangle GFE \\cong \\triangle GNM",
+              "fresh": true,
+              "at": "congruent"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tGE",
+                "tGM"
+              ],
+              "at": "equals"
+            },
+            {
+              "do": "write",
+              "tex": "EG = GM",
+              "fresh": true,
+              "at": "equals"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tFG",
+                "tGN"
+              ],
+              "at": "equals",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "FG = GN",
+              "fresh": true,
+              "at": "equals",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And *M* is the midpoint of *B* *G*, so *G* *M* equals *M* *B*. Median *B* *E* is now three equal pieces, and two of them lie between vertex *B* and *G*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "up",
+                "dn",
+                "aF",
+                "aE",
+                "aN",
+                "aM",
+                "FE",
+                "MN"
+              ],
+              "at": "And"
+            },
+            {
+              "do": "show",
+              "target": "tMB",
+              "at": "midpoint"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tMB",
+                "tGM"
+              ],
+              "at": "equals",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tMB",
+                "tGM",
+                "tGE"
+              ],
+              "at": "three",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tMB",
+                "tGM"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "BM = MG = GE",
+              "fresh": true,
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The same holds for median *C* *F*: three equal pieces, with two of them between vertex *C* and *G*. So *G* sits two thirds of the way along each median, measured from its vertex.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "tNC",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tNC",
+                "tGN",
+                "tFG"
+              ],
+              "at": "three",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tNC",
+                "tGN"
+              ],
+              "at": "two",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "CN = NG = GF",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "dG",
+              "at": "sits"
+            },
+            {
+              "do": "write",
+              "tex": "BG = \\tfrac23\\,BE",
+              "fresh": true,
+              "at": "thirds"
+            },
+            {
+              "do": "write",
+              "tex": "CG = \\tfrac23\\,CF",
+              "fresh": true,
+              "at": "measured"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now bring in the third median, from *A* to *D*. Run the same argument on medians *A* *D* and *B* *E* instead. It says they cross two thirds of the way along *B* *E*, counted from *B*. On *B* *E*, that point is *G*. So the third median passes through *G* as well.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dD",
+                "lD"
+              ],
+              "at": "third"
+            },
+            {
+              "do": "draw",
+              "target": "medAD",
+              "at": "third"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "medAD",
+                "medBE"
+              ],
+              "at": "Run",
+              "until": "says"
+            },
+            {
+              "do": "clear",
+              "at": "Run"
+            },
+            {
+              "do": "text",
+              "text": "Same argument for $AD$ and $BE$:",
+              "at": "Run"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{they cross at } \\tfrac23\\,BE \\text{ from } B",
+              "fresh": true,
+              "at": "thirds"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tMB",
+                "tGM"
+              ],
+              "at": "thirds",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{that point is } G",
+              "fresh": true,
+              "at": "point"
+            },
+            {
+              "do": "highlight",
+              "target": "dG",
+              "at": "point"
+            },
+            {
+              "do": "highlight",
+              "target": "medAD",
+              "at": "passes"
+            },
+            {
+              "do": "answer",
+              "tex": "AD \\text{ passes through } G",
+              "at": "passes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "All three medians meet at one point, called the centroid. Move *A* anywhere: the medians still meet, two thirds of the way along each. To remember it: the longer piece of each median is the one touching the vertex.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "medAD",
+                "medBE",
+                "medCF"
+              ],
+              "at": "All",
+              "until": "centroid"
+            },
+            {
+              "do": "clear",
+              "at": "centroid"
+            },
+            {
+              "do": "term",
+              "word": "Centroid",
+              "meaning": "where the three medians meet, two thirds of the way along each",
+              "at": "centroid"
+            },
+            {
+              "do": "highlight",
+              "target": "dG",
+              "at": "centroid",
+              "until": "Move"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  6.6,
+                  5.6
+                ]
+              },
+              "at": "Move",
+              "dur": 2.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  1.0,
+                  4.6
+                ]
+              },
+              "at": "still",
+              "dur": 2.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  2.7,
+                  6.3
+                ]
+              },
+              "at": "remember",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": "dG",
+              "at": "meet",
+              "nth": 2,
+              "until": "remember"
+            },
+            {
+              "do": "text",
+              "text": "Tip: the longer piece touches the vertex.",
+              "at": "remember"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tMB",
+                "tGM",
+                "tNC",
+                "tGN",
+                "dB",
+                "dC"
+              ],
+              "at": "longer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -3.6,
+          10,
+          7.1
+        ],
+        "points": {
+          "A": [
+            2.7,
+            6.3
+          ],
+          "B": [
+            0,
+            0
+          ],
+          "C": [
+            9,
+            0
+          ],
+          "E": {
+            "mid": [
+              "A",
+              "C"
+            ]
+          },
+          "G": [
+            3.9,
+            2.1
+          ],
+          "cB": [
+            0,
+            0
+          ],
+          "cG": [
+            3.9,
+            2.1
+          ],
+          "cE": [
+            5.85,
+            3.15
+          ],
+          "R0": [
+            0,
+            -1.7
+          ],
+          "R1": [
+            2.2147,
+            -1.7
+          ],
+          "R2": [
+            4.4295,
+            -1.7
+          ],
+          "R3": [
+            6.6442,
+            -1.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "start": true
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "start": true
+          },
+          {
+            "id": "sCA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "start": true
+          },
+          {
+            "id": "BG",
+            "seg": [
+              "B",
+              "G"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "GE",
+            "seg": [
+              "G",
+              "E"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "fBG",
+            "seg": [
+              "cB",
+              "cG"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "flat"
+          },
+          {
+            "id": "fGE",
+            "seg": [
+              "cG",
+              "cE"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "flat"
+          },
+          {
+            "id": "thirds",
+            "seg": [
+              "R0",
+              "R3"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "ticks": 1,
+            "tickAt": [
+              0.1667,
+              0.5,
+              0.8333
+            ],
+            "group": "cut3"
+          },
+          {
+            "id": "dR0",
+            "dot": "R0",
+            "group": "cut3"
+          },
+          {
+            "id": "dR1",
+            "dot": "R1",
+            "group": "cut3"
+          },
+          {
+            "id": "dR2",
+            "dot": "R2",
+            "group": "cut3"
+          },
+          {
+            "id": "dR3",
+            "dot": "R3",
+            "group": "cut3"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "start": true
+          },
+          {
+            "id": "dE",
+            "dot": "E",
+            "start": true
+          },
+          {
+            "id": "dG",
+            "dot": "G",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "sw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lE",
+            "label": "E",
+            "at": "E",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lG",
+            "label": "G",
+            "at": "G",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "n12",
+            "label": "12",
+            "at": "BG",
+            "dir": "se",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "n6",
+            "label": "6",
+            "at": "GE",
+            "dir": "se",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "w18",
+            "dim": [
+              "R0",
+              "R3"
+            ],
+            "side": "s",
+            "tex": "BE = 18"
+          },
+          {
+            "id": "n10",
+            "label": "10",
+            "at": "BG",
+            "dir": "se",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "GE",
+            "dir": "se",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "w15",
+            "dim": [
+              "R0",
+              "R3"
+            ],
+            "side": "s",
+            "tex": "BE = 15"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "That split holds on every median: the piece from the vertex to *G* is twice the piece from *G* to the side. On median *B* *E*, *B* *G* is two parts and *G* *E* is one part. We say *B* *G* to *G* *E* is two to one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "BG : GE = 2 : 1"
+            },
+            {
+              "do": "highlight",
+              "target": "BG",
+              "at": "vertex",
+              "until": "piece",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "GE",
+              "at": "side",
+              "until": "two"
+            },
+            {
+              "do": "write",
+              "tex": "BG = 2\\,GE",
+              "at": "twice"
+            },
+            {
+              "do": "highlight",
+              "target": "BG",
+              "at": "two",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "GE",
+              "at": "one",
+              "until": "say"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "BG",
+                "GE"
+              ],
+              "at": "say"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay a copy of the median flat, underneath, so we can measure it. If the whole median *B* *E* is eighteen units, split it into three equal pieces. Eighteen divided by three is six. *B* *G* is two pieces, twelve units, and *G* *E* is one piece, six units.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "flat",
+              "at": "Lay"
+            },
+            {
+              "do": "turn",
+              "target": "flat",
+              "about": "B",
+              "deg": -28.3,
+              "at": "Lay",
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": "flat",
+              "by": [
+                0,
+                -1.7
+              ],
+              "at": "underneath",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "w18",
+              "at": "whole"
+            },
+            {
+              "do": "write",
+              "tex": "BE = 18",
+              "fresh": true,
+              "at": "eighteen"
+            },
+            {
+              "do": "show",
+              "target": "cut3",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "18 \\div 3 = 6",
+              "fresh": true,
+              "at": "divided"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fBG",
+                "BG"
+              ],
+              "at": "two",
+              "until": "and"
+            },
+            {
+              "do": "show",
+              "target": "n12",
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fGE",
+                "GE"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "n6",
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "BG = 12,\\qquad GE = 6",
+              "fresh": true,
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now go the other way. If *G* *E* is five units, then *B* *G* is twice that, ten units. The whole median is ten plus five: fifteen units.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "w18",
+                "n12",
+                "n6"
+              ],
+              "at": "Now"
+            },
+            {
+              "do": "show",
+              "target": "n5",
+              "at": "five"
+            },
+            {
+              "do": "clear",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "GE = 5",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "n10",
+              "at": "ten"
+            },
+            {
+              "do": "write",
+              "tex": "BG = 2(5) = 10",
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "w15",
+              "at": "fifteen"
+            },
+            {
+              "do": "answer",
+              "tex": "BE = 10 + 5 = 15",
+              "at": "fifteen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -1,
+          10.6,
+          6.6
+        ],
+        "points": {
+          "A": [
+            2.6,
+            5.4
+          ],
+          "B": [
+            0,
+            0
+          ],
+          "C": [
+            8,
+            0
+          ],
+          "F": [
+            1.3,
+            2.7
+          ],
+          "E": [
+            5.3,
+            2.7
+          ],
+          "H": [
+            9.3,
+            2.7
+          ],
+          "D": [
+            4,
+            0
+          ],
+          "G": [
+            3.5333,
+            1.8
+          ],
+          "M": {
+            "mid": [
+              "B",
+              "G"
+            ]
+          },
+          "N": {
+            "mid": [
+              "C",
+              "G"
+            ]
+          },
+          "Q": {
+            "along": [
+              "A",
+              "E"
+            ],
+            "t": 0.75
+          },
+          "LG": {
+            "along": [
+              "G",
+              "Q"
+            ],
+            "t": 0.3
+          },
+          "cA": [
+            2.6,
+            5.4
+          ],
+          "cF": [
+            1.3,
+            2.7
+          ],
+          "cE": [
+            5.3,
+            2.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "start": true
+          },
+          {
+            "id": "para",
+            "poly": [
+              "F",
+              "B",
+              "C",
+              "H"
+            ],
+            "fill": "warm-fill"
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "start": true
+          },
+          {
+            "id": "sCA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "start": true
+          },
+          {
+            "id": "tAF",
+            "seg": [
+              "A",
+              "F"
+            ],
+            "ticks": 1,
+            "start": true
+          },
+          {
+            "id": "tFB",
+            "seg": [
+              "F",
+              "B"
+            ],
+            "ticks": 1,
+            "start": true
+          },
+          {
+            "id": "tAE",
+            "seg": [
+              "A",
+              "E"
+            ],
+            "ticks": 2,
+            "start": true
+          },
+          {
+            "id": "tEC",
+            "seg": [
+              "E",
+              "C"
+            ],
+            "ticks": 2,
+            "start": true
+          },
+          {
+            "id": "FE",
+            "seg": [
+              "F",
+              "E"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "cpoly",
+            "poly": [
+              "cA",
+              "cF",
+              "cE"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "sheer": true,
+            "solid": true,
+            "group": "copy"
+          },
+          {
+            "id": "cFE",
+            "seg": [
+              "cF",
+              "cE"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "copy"
+          },
+          {
+            "id": "tMB",
+            "seg": [
+              "B",
+              "M"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "ticks": 1,
+            "group": "bluemed"
+          },
+          {
+            "id": "tGM",
+            "seg": [
+              "M",
+              "G"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "ticks": 1,
+            "group": "bluemed"
+          },
+          {
+            "id": "tGE",
+            "seg": [
+              "G",
+              "E"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "ticks": 1,
+            "group": "bluemed"
+          },
+          {
+            "id": "tNC",
+            "seg": [
+              "C",
+              "N"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "ticks": 2,
+            "group": "warmmed"
+          },
+          {
+            "id": "tGN",
+            "seg": [
+              "N",
+              "G"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "ticks": 2,
+            "group": "warmmed"
+          },
+          {
+            "id": "tFG",
+            "seg": [
+              "G",
+              "F"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "ticks": 2,
+            "group": "warmmed"
+          },
+          {
+            "id": "medAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "start": true
+          },
+          {
+            "id": "dF",
+            "dot": "F",
+            "start": true
+          },
+          {
+            "id": "dE",
+            "dot": "E",
+            "start": true
+          },
+          {
+            "id": "dH",
+            "dot": "H"
+          },
+          {
+            "id": "dD",
+            "dot": "D"
+          },
+          {
+            "id": "dG",
+            "dot": "G",
+            "r": 11
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "sw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lF",
+            "label": "F",
+            "at": "F",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lE",
+            "label": "E",
+            "at": "E",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lH",
+            "label": "H",
+            "at": "H",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "lG",
+            "label": "G",
+            "at": "LG",
+            "dir": "c",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Look back. Two midpoints, a half turn and a slide made the midsegment parallel to the third side and exactly half as long.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "Two"
+            },
+            {
+              "do": "turn",
+              "target": "copy",
+              "about": "E",
+              "deg": -180,
+              "at": "half",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "dH",
+                "lH"
+              ],
+              "at": "slide"
+            },
+            {
+              "do": "show",
+              "target": "para",
+              "at": "slide"
+            },
+            {
+              "do": "text",
+              "text": "Midsegment: $FE \\parallel BC$, $FE = \\tfrac12 BC$",
+              "at": "Two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Half turns showed the angles of a triangle add to one hundred eighty, and a flip showed equal sides give equal base angles. The midsegment fact, used twice, split each median two to one and sent all three through one point.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Angles: they add to $180^\\circ$",
+              "at": "angles"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "copy",
+                "para",
+                "dH",
+                "lH"
+              ],
+              "at": "flip"
+            },
+            {
+              "do": "text",
+              "text": "Equal sides: equal base angles",
+              "at": "flip"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "tAF",
+                "tFB",
+                "tAE",
+                "tEC"
+              ],
+              "at": "twice"
+            },
+            {
+              "do": "draw",
+              "target": "bluemed",
+              "at": "twice"
+            },
+            {
+              "do": "draw",
+              "target": "warmmed",
+              "at": "split"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dG",
+                "lG"
+              ],
+              "at": "split"
+            },
+            {
+              "do": "draw",
+              "target": "medAD",
+              "at": "sent"
+            },
+            {
+              "do": "show",
+              "target": "dD",
+              "at": "sent"
+            },
+            {
+              "do": "text",
+              "text": "Medians: meet at $G$, split $2:1$",
+              "at": "split"
+            },
+            {
+              "do": "highlight",
+              "target": "dG",
+              "at": "point"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A proof starts from what we know, and each step gives the reason for the next. That is why these facts hold for every triangle, not only the one we drew.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dF",
+                "dE"
+              ],
+              "at": "know",
+              "until": "each"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "FE",
+                "bluemed",
+                "warmmed",
+                "medAD"
+              ],
+              "at": "each",
+              "until": "every"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "every"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8666 @@
+{
+  "id": "measure-meaning-choice--sm",
+  "title": "What does a typical wait mean?",
+  "skill": "mean-median",
+  "teaches": [
+    "dot-plot-mean",
+    "mean-missing-value",
+    "mode-of-data"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.2,
+          -2.1,
+          12,
+          9.5
+        ],
+        "points": {
+          "titleP": [
+            5.8,
+            8.8
+          ],
+          "c0Boxa": [
+            0.4,
+            0.55
+          ],
+          "c0Boxb": [
+            1.6,
+            0.55
+          ],
+          "c0Boxc": [
+            1.6,
+            1.45
+          ],
+          "c0Boxd": [
+            0.4,
+            1.45
+          ],
+          "c0NP": [
+            1,
+            1
+          ],
+          "bar0a": [
+            0.5,
+            2
+          ],
+          "bar0b": [
+            1.5,
+            2
+          ],
+          "bar0c": [
+            1.5,
+            3.8
+          ],
+          "bar0d": [
+            0.5,
+            3.8
+          ],
+          "c1Boxa": [
+            2.7999999999999994,
+            0.55
+          ],
+          "c1Boxb": [
+            3.9999999999999996,
+            0.55
+          ],
+          "c1Boxc": [
+            3.9999999999999996,
+            1.45
+          ],
+          "c1Boxd": [
+            2.7999999999999994,
+            1.45
+          ],
+          "c1NP": [
+            3.4,
+            1
+          ],
+          "bar1a": [
+            2.9,
+            2
+          ],
+          "bar1b": [
+            3.9,
+            2
+          ],
+          "bar1c": [
+            3.9,
+            2.36
+          ],
+          "bar1d": [
+            2.9,
+            2.36
+          ],
+          "c2Boxa": [
+            5.200000000000001,
+            0.55
+          ],
+          "c2Boxb": [
+            6.4,
+            0.55
+          ],
+          "c2Boxc": [
+            6.4,
+            1.45
+          ],
+          "c2Boxd": [
+            5.200000000000001,
+            1.45
+          ],
+          "c2NP": [
+            5.8,
+            1
+          ],
+          "bar2a": [
+            5.3,
+            2
+          ],
+          "bar2b": [
+            6.3,
+            2
+          ],
+          "bar2c": [
+            6.3,
+            7.3999999999999995
+          ],
+          "bar2d": [
+            5.3,
+            7.3999999999999995
+          ],
+          "c3Boxa": [
+            7.6,
+            0.55
+          ],
+          "c3Boxb": [
+            8.799999999999999,
+            0.55
+          ],
+          "c3Boxc": [
+            8.799999999999999,
+            1.45
+          ],
+          "c3Boxd": [
+            7.6,
+            1.45
+          ],
+          "c3NP": [
+            8.2,
+            1
+          ],
+          "bar3a": [
+            7.699999999999999,
+            2
+          ],
+          "bar3b": [
+            8.7,
+            2
+          ],
+          "bar3c": [
+            8.7,
+            3.08
+          ],
+          "bar3d": [
+            7.699999999999999,
+            3.08
+          ],
+          "c4Boxa": [
+            10,
+            0.55
+          ],
+          "c4Boxb": [
+            11.2,
+            0.55
+          ],
+          "c4Boxc": [
+            11.2,
+            1.45
+          ],
+          "c4Boxd": [
+            10,
+            1.45
+          ],
+          "c4NP": [
+            10.6,
+            1
+          ],
+          "bar4a": [
+            10.1,
+            2
+          ],
+          "bar4b": [
+            11.1,
+            2
+          ],
+          "bar4c": [
+            11.1,
+            2.36
+          ],
+          "bar4d": [
+            10.1,
+            2.36
+          ],
+          "outerP0": [
+            1,
+            0.25
+          ],
+          "outerP1": [
+            1,
+            -1
+          ],
+          "outerP2": [
+            5.8,
+            -1.5
+          ],
+          "outerP3": [
+            10.6,
+            -1
+          ],
+          "outerP4": [
+            10.6,
+            0.25
+          ],
+          "innerP0": [
+            3.4,
+            0.25
+          ],
+          "innerP1": [
+            3.4,
+            -0.35
+          ],
+          "innerP2": [
+            5.8,
+            -0.7
+          ],
+          "innerP3": [
+            8.2,
+            -0.35
+          ],
+          "innerP4": [
+            8.2,
+            0.25
+          ],
+          "middleP": [
+            5.8,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "title",
+            "label": "\\text{Waits in minutes}",
+            "at": "titleP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "c0Box",
+            "poly": [
+              "c0Boxa",
+              "c0Boxb",
+              "c0Boxc",
+              "c0Boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "c0"
+          },
+          {
+            "id": "c0N",
+            "label": "5",
+            "at": "c0NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false,
+            "group": "c0",
+            "flies": true
+          },
+          {
+            "id": "bar0",
+            "poly": [
+              "bar0a",
+              "bar0b",
+              "bar0c",
+              "bar0d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "c0"
+          },
+          {
+            "id": "c1Box",
+            "poly": [
+              "c1Boxa",
+              "c1Boxb",
+              "c1Boxc",
+              "c1Boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "c1"
+          },
+          {
+            "id": "c1N",
+            "label": "1",
+            "at": "c1NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false,
+            "group": "c1",
+            "flies": true
+          },
+          {
+            "id": "bar1",
+            "poly": [
+              "bar1a",
+              "bar1b",
+              "bar1c",
+              "bar1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "c1"
+          },
+          {
+            "id": "c2Box",
+            "poly": [
+              "c2Boxa",
+              "c2Boxb",
+              "c2Boxc",
+              "c2Boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "c2"
+          },
+          {
+            "id": "c2N",
+            "label": "15",
+            "at": "c2NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false,
+            "group": "c2",
+            "flies": true
+          },
+          {
+            "id": "bar2",
+            "poly": [
+              "bar2a",
+              "bar2b",
+              "bar2c",
+              "bar2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "c2"
+          },
+          {
+            "id": "c3Box",
+            "poly": [
+              "c3Boxa",
+              "c3Boxb",
+              "c3Boxc",
+              "c3Boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "c3"
+          },
+          {
+            "id": "c3N",
+            "label": "3",
+            "at": "c3NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false,
+            "group": "c3",
+            "flies": true
+          },
+          {
+            "id": "bar3",
+            "poly": [
+              "bar3a",
+              "bar3b",
+              "bar3c",
+              "bar3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "c3"
+          },
+          {
+            "id": "c4Box",
+            "poly": [
+              "c4Boxa",
+              "c4Boxb",
+              "c4Boxc",
+              "c4Boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "c4"
+          },
+          {
+            "id": "c4N",
+            "label": "1",
+            "at": "c4NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false,
+            "group": "c4",
+            "flies": true
+          },
+          {
+            "id": "bar4",
+            "poly": [
+              "bar4a",
+              "bar4b",
+              "bar4c",
+              "bar4d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "c4"
+          },
+          {
+            "id": "outer",
+            "curve": [
+              "outerP0",
+              "outerP1",
+              "outerP2",
+              "outerP3",
+              "outerP4"
+            ],
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "inner",
+            "curve": [
+              "innerP0",
+              "innerP1",
+              "innerP2",
+              "innerP3",
+              "innerP4"
+            ],
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "middle",
+            "circle": "middleP",
+            "r": 0.9,
+            "ink": "accent",
+            "w": 3
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Five people waited for a turn at a game. Their waits were timed to the nearest minute. What would you report as a typical wait?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What is a typical wait?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "c0Box",
+                "c0N",
+                "c1Box",
+                "c1N",
+                "c2Box",
+                "c2N",
+                "c3Box",
+                "c3N",
+                "c4Box",
+                "c4N"
+              ],
+              "at": "Five"
+            },
+            {
+              "do": "text",
+              "text": "5 waits • nearest minute",
+              "at": "timed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five minutes. One. Fifteen. Three. One.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "show",
+              "target": "bar0",
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": "bar1",
+              "at": "One"
+            },
+            {
+              "do": "show",
+              "target": "bar2",
+              "at": "Fifteen"
+            },
+            {
+              "do": "show",
+              "target": "bar3",
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": "bar4",
+              "at": "One",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These measurements are data. Each wait is one observation. The two one-minute waits belong to different people, so both count.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "Data: collected measurements.",
+              "at": "data"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c4"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Typical can mean different things. The median is the middle value, like the median strip down the middle of a road. To find it, slide every wait into order, from least to greatest.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Median: the middle in order"
+            },
+            {
+              "do": "text",
+              "text": "Like the median of a road.",
+              "at": "strip"
+            },
+            {
+              "do": "move",
+              "at": "order",
+              "points": {
+                "bar0a": [
+                  7.7,
+                  2
+                ],
+                "bar0b": [
+                  8.7,
+                  2
+                ],
+                "bar0c": [
+                  8.7,
+                  3.8
+                ],
+                "bar0d": [
+                  7.7,
+                  3.8
+                ],
+                "c0Boxa": [
+                  7.6,
+                  0.55
+                ],
+                "c0Boxb": [
+                  8.8,
+                  0.55
+                ],
+                "c0Boxc": [
+                  8.8,
+                  1.45
+                ],
+                "c0Boxd": [
+                  7.6,
+                  1.45
+                ],
+                "c0NP": [
+                  8.2,
+                  1
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "order",
+              "points": {
+                "bar1a": [
+                  0.5,
+                  2
+                ],
+                "bar1b": [
+                  1.5,
+                  2
+                ],
+                "bar1c": [
+                  1.5,
+                  2.36
+                ],
+                "bar1d": [
+                  0.5,
+                  2.36
+                ],
+                "c1Boxa": [
+                  0.4,
+                  0.55
+                ],
+                "c1Boxb": [
+                  1.6,
+                  0.55
+                ],
+                "c1Boxc": [
+                  1.6,
+                  1.45
+                ],
+                "c1Boxd": [
+                  0.4,
+                  1.45
+                ],
+                "c1NP": [
+                  1,
+                  1
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "order",
+              "points": {
+                "bar2a": [
+                  10.1,
+                  2
+                ],
+                "bar2b": [
+                  11.1,
+                  2
+                ],
+                "bar2c": [
+                  11.1,
+                  7.4
+                ],
+                "bar2d": [
+                  10.1,
+                  7.4
+                ],
+                "c2Boxa": [
+                  10,
+                  0.55
+                ],
+                "c2Boxb": [
+                  11.2,
+                  0.55
+                ],
+                "c2Boxc": [
+                  11.2,
+                  1.45
+                ],
+                "c2Boxd": [
+                  10,
+                  1.45
+                ],
+                "c2NP": [
+                  10.6,
+                  1
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "order",
+              "points": {
+                "bar3a": [
+                  5.3,
+                  2
+                ],
+                "bar3b": [
+                  6.3,
+                  2
+                ],
+                "bar3c": [
+                  6.3,
+                  3.08
+                ],
+                "bar3d": [
+                  5.3,
+                  3.08
+                ],
+                "c3Boxa": [
+                  5.2,
+                  0.55
+                ],
+                "c3Boxb": [
+                  6.4,
+                  0.55
+                ],
+                "c3Boxc": [
+                  6.4,
+                  1.45
+                ],
+                "c3Boxd": [
+                  5.2,
+                  1.45
+                ],
+                "c3NP": [
+                  5.8,
+                  1
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "order",
+              "points": {
+                "bar4a": [
+                  2.9,
+                  2
+                ],
+                "bar4b": [
+                  3.9,
+                  2
+                ],
+                "bar4c": [
+                  3.9,
+                  2.36
+                ],
+                "bar4d": [
+                  2.9,
+                  2.36
+                ],
+                "c4Boxa": [
+                  2.8,
+                  0.55
+                ],
+                "c4Boxb": [
+                  4,
+                  0.55
+                ],
+                "c4Boxc": [
+                  4,
+                  1.45
+                ],
+                "c4Boxd": [
+                  2.8,
+                  1.45
+                ],
+                "c4NP": [
+                  3.4,
+                  1
+                ]
+              }
+            },
+            {
+              "do": "text",
+              "text": "Order every observation.",
+              "at": "slide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Pair the first with the last. Then pair the next two. One card remains in the middle.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "outer",
+              "at": "first"
+            },
+            {
+              "do": "draw",
+              "target": "inner",
+              "at": "next"
+            },
+            {
+              "do": "show",
+              "target": "middle",
+              "at": "middle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three minutes. Two waits on each side. The fifteen-minute wait counts as one position, just like every other wait.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{Median}=3\\text{ min}",
+              "at": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c2Box",
+                "c2N"
+              ],
+              "at": "fifteen-minute"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.2,
+          -0.7,
+          12,
+          10.8
+        ],
+        "points": {
+          "recordsP": [
+            5.8,
+            10.4
+          ],
+          "r0Boxa": [
+            0.4,
+            8.350000000000001
+          ],
+          "r0Boxb": [
+            1.6,
+            8.350000000000001
+          ],
+          "r0Boxc": [
+            1.6,
+            9.25
+          ],
+          "r0Boxd": [
+            0.4,
+            9.25
+          ],
+          "r0NP": [
+            1,
+            8.8
+          ],
+          "r1Boxa": [
+            2.7999999999999994,
+            8.350000000000001
+          ],
+          "r1Boxb": [
+            3.9999999999999996,
+            8.350000000000001
+          ],
+          "r1Boxc": [
+            3.9999999999999996,
+            9.25
+          ],
+          "r1Boxd": [
+            2.7999999999999994,
+            9.25
+          ],
+          "r1NP": [
+            3.4,
+            8.8
+          ],
+          "r2Boxa": [
+            5.200000000000001,
+            8.350000000000001
+          ],
+          "r2Boxb": [
+            6.4,
+            8.350000000000001
+          ],
+          "r2Boxc": [
+            6.4,
+            9.25
+          ],
+          "r2Boxd": [
+            5.200000000000001,
+            9.25
+          ],
+          "r2NP": [
+            5.8,
+            8.8
+          ],
+          "r3Boxa": [
+            7.6,
+            8.350000000000001
+          ],
+          "r3Boxb": [
+            8.799999999999999,
+            8.350000000000001
+          ],
+          "r3Boxc": [
+            8.799999999999999,
+            9.25
+          ],
+          "r3Boxd": [
+            7.6,
+            9.25
+          ],
+          "r3NP": [
+            8.2,
+            8.8
+          ],
+          "r4Boxa": [
+            10,
+            8.350000000000001
+          ],
+          "r4Boxb": [
+            11.2,
+            8.350000000000001
+          ],
+          "r4Boxc": [
+            11.2,
+            9.25
+          ],
+          "r4Boxd": [
+            10,
+            9.25
+          ],
+          "r4NP": [
+            10.6,
+            8.8
+          ],
+          "medP": [
+            5.8,
+            8.8
+          ],
+          "copyP": [
+            5.8,
+            7.22
+          ],
+          "solid0a": [
+            0.44999999999999996,
+            1
+          ],
+          "solid0b": [
+            1.55,
+            1
+          ],
+          "solid0c": [
+            1.55,
+            1.3599999999999999
+          ],
+          "solid0d": [
+            0.44999999999999996,
+            1.3599999999999999
+          ],
+          "u0n1a": [
+            0.44999999999999996,
+            1
+          ],
+          "u0n1b": [
+            1.55,
+            1
+          ],
+          "u0n1c": [
+            1.55,
+            1.33
+          ],
+          "u0n1d": [
+            0.44999999999999996,
+            1.33
+          ],
+          "equal0P": [
+            1,
+            0.25
+          ],
+          "solid1a": [
+            2.8499999999999996,
+            1
+          ],
+          "solid1b": [
+            3.9499999999999997,
+            1
+          ],
+          "solid1c": [
+            3.9499999999999997,
+            1.3599999999999999
+          ],
+          "solid1d": [
+            2.8499999999999996,
+            1.3599999999999999
+          ],
+          "u1n1a": [
+            2.8499999999999996,
+            1
+          ],
+          "u1n1b": [
+            3.9499999999999997,
+            1
+          ],
+          "u1n1c": [
+            3.9499999999999997,
+            1.33
+          ],
+          "u1n1d": [
+            2.8499999999999996,
+            1.33
+          ],
+          "equal1P": [
+            3.4,
+            0.25
+          ],
+          "solid2a": [
+            5.25,
+            1
+          ],
+          "solid2b": [
+            6.35,
+            1
+          ],
+          "solid2c": [
+            6.35,
+            2.08
+          ],
+          "solid2d": [
+            5.25,
+            2.08
+          ],
+          "u2n1a": [
+            5.25,
+            1
+          ],
+          "u2n1b": [
+            6.35,
+            1
+          ],
+          "u2n1c": [
+            6.35,
+            1.33
+          ],
+          "u2n1d": [
+            5.25,
+            1.33
+          ],
+          "u2n2a": [
+            5.25,
+            1.3599999999999999
+          ],
+          "u2n2b": [
+            6.35,
+            1.3599999999999999
+          ],
+          "u2n2c": [
+            6.35,
+            1.69
+          ],
+          "u2n2d": [
+            5.25,
+            1.69
+          ],
+          "u2n3a": [
+            5.25,
+            1.72
+          ],
+          "u2n3b": [
+            6.35,
+            1.72
+          ],
+          "u2n3c": [
+            6.35,
+            2.05
+          ],
+          "u2n3d": [
+            5.25,
+            2.05
+          ],
+          "equal2P": [
+            5.8,
+            0.25
+          ],
+          "solid3a": [
+            7.6499999999999995,
+            1
+          ],
+          "solid3b": [
+            8.75,
+            1
+          ],
+          "solid3c": [
+            8.75,
+            2.8
+          ],
+          "solid3d": [
+            7.6499999999999995,
+            2.8
+          ],
+          "u3n1a": [
+            7.6499999999999995,
+            1
+          ],
+          "u3n1b": [
+            8.75,
+            1
+          ],
+          "u3n1c": [
+            8.75,
+            1.33
+          ],
+          "u3n1d": [
+            7.6499999999999995,
+            1.33
+          ],
+          "u3n2a": [
+            7.6499999999999995,
+            1.3599999999999999
+          ],
+          "u3n2b": [
+            8.75,
+            1.3599999999999999
+          ],
+          "u3n2c": [
+            8.75,
+            1.69
+          ],
+          "u3n2d": [
+            7.6499999999999995,
+            1.69
+          ],
+          "u3n3a": [
+            7.6499999999999995,
+            1.72
+          ],
+          "u3n3b": [
+            8.75,
+            1.72
+          ],
+          "u3n3c": [
+            8.75,
+            2.05
+          ],
+          "u3n3d": [
+            7.6499999999999995,
+            2.05
+          ],
+          "u3n4a": [
+            7.6499999999999995,
+            2.08
+          ],
+          "u3n4b": [
+            8.75,
+            2.08
+          ],
+          "u3n4c": [
+            8.75,
+            2.41
+          ],
+          "u3n4d": [
+            7.6499999999999995,
+            2.41
+          ],
+          "u3n5a": [
+            7.6499999999999995,
+            2.44
+          ],
+          "u3n5b": [
+            8.75,
+            2.44
+          ],
+          "u3n5c": [
+            8.75,
+            2.77
+          ],
+          "u3n5d": [
+            7.6499999999999995,
+            2.77
+          ],
+          "equal3P": [
+            8.2,
+            0.25
+          ],
+          "solid4a": [
+            10.049999999999999,
+            1
+          ],
+          "solid4b": [
+            11.149999999999999,
+            1
+          ],
+          "solid4c": [
+            11.149999999999999,
+            6.3999999999999995
+          ],
+          "solid4d": [
+            10.049999999999999,
+            6.3999999999999995
+          ],
+          "u4n1a": [
+            10.049999999999999,
+            1
+          ],
+          "u4n1b": [
+            11.149999999999999,
+            1
+          ],
+          "u4n1c": [
+            11.149999999999999,
+            1.33
+          ],
+          "u4n1d": [
+            10.049999999999999,
+            1.33
+          ],
+          "u4n2a": [
+            10.049999999999999,
+            1.3599999999999999
+          ],
+          "u4n2b": [
+            11.149999999999999,
+            1.3599999999999999
+          ],
+          "u4n2c": [
+            11.149999999999999,
+            1.69
+          ],
+          "u4n2d": [
+            10.049999999999999,
+            1.69
+          ],
+          "u4n3a": [
+            10.049999999999999,
+            1.72
+          ],
+          "u4n3b": [
+            11.149999999999999,
+            1.72
+          ],
+          "u4n3c": [
+            11.149999999999999,
+            2.05
+          ],
+          "u4n3d": [
+            10.049999999999999,
+            2.05
+          ],
+          "u4n4a": [
+            10.049999999999999,
+            2.08
+          ],
+          "u4n4b": [
+            11.149999999999999,
+            2.08
+          ],
+          "u4n4c": [
+            11.149999999999999,
+            2.41
+          ],
+          "u4n4d": [
+            10.049999999999999,
+            2.41
+          ],
+          "u4n5a": [
+            10.049999999999999,
+            2.44
+          ],
+          "u4n5b": [
+            11.149999999999999,
+            2.44
+          ],
+          "u4n5c": [
+            11.149999999999999,
+            2.77
+          ],
+          "u4n5d": [
+            10.049999999999999,
+            2.77
+          ],
+          "u4n6a": [
+            10.049999999999999,
+            2.8
+          ],
+          "u4n6b": [
+            11.149999999999999,
+            2.8
+          ],
+          "u4n6c": [
+            11.149999999999999,
+            3.13
+          ],
+          "u4n6d": [
+            10.049999999999999,
+            3.13
+          ],
+          "u4n7a": [
+            10.049999999999999,
+            3.16
+          ],
+          "u4n7b": [
+            11.149999999999999,
+            3.16
+          ],
+          "u4n7c": [
+            11.149999999999999,
+            3.49
+          ],
+          "u4n7d": [
+            10.049999999999999,
+            3.49
+          ],
+          "u4n8a": [
+            10.049999999999999,
+            3.52
+          ],
+          "u4n8b": [
+            11.149999999999999,
+            3.52
+          ],
+          "u4n8c": [
+            11.149999999999999,
+            3.85
+          ],
+          "u4n8d": [
+            10.049999999999999,
+            3.85
+          ],
+          "u4n9a": [
+            10.049999999999999,
+            3.88
+          ],
+          "u4n9b": [
+            11.149999999999999,
+            3.88
+          ],
+          "u4n9c": [
+            11.149999999999999,
+            4.21
+          ],
+          "u4n9d": [
+            10.049999999999999,
+            4.21
+          ],
+          "u4n10a": [
+            10.049999999999999,
+            4.24
+          ],
+          "u4n10b": [
+            11.149999999999999,
+            4.24
+          ],
+          "u4n10c": [
+            11.149999999999999,
+            4.57
+          ],
+          "u4n10d": [
+            10.049999999999999,
+            4.57
+          ],
+          "u4n11a": [
+            10.049999999999999,
+            4.6
+          ],
+          "u4n11b": [
+            11.149999999999999,
+            4.6
+          ],
+          "u4n11c": [
+            11.149999999999999,
+            4.93
+          ],
+          "u4n11d": [
+            10.049999999999999,
+            4.93
+          ],
+          "u4n12a": [
+            10.049999999999999,
+            4.96
+          ],
+          "u4n12b": [
+            11.149999999999999,
+            4.96
+          ],
+          "u4n12c": [
+            11.149999999999999,
+            5.29
+          ],
+          "u4n12d": [
+            10.049999999999999,
+            5.29
+          ],
+          "u4n13a": [
+            10.049999999999999,
+            5.32
+          ],
+          "u4n13b": [
+            11.149999999999999,
+            5.32
+          ],
+          "u4n13c": [
+            11.149999999999999,
+            5.65
+          ],
+          "u4n13d": [
+            10.049999999999999,
+            5.65
+          ],
+          "u4n14a": [
+            10.049999999999999,
+            5.68
+          ],
+          "u4n14b": [
+            11.149999999999999,
+            5.68
+          ],
+          "u4n14c": [
+            11.149999999999999,
+            6.01
+          ],
+          "u4n14d": [
+            10.049999999999999,
+            6.01
+          ],
+          "u4n15a": [
+            10.049999999999999,
+            6.04
+          ],
+          "u4n15b": [
+            11.149999999999999,
+            6.04
+          ],
+          "u4n15c": [
+            11.149999999999999,
+            6.37
+          ],
+          "u4n15d": [
+            10.049999999999999,
+            6.37
+          ],
+          "equal4P": [
+            10.6,
+            0.25
+          ],
+          "levela": [
+            0.2,
+            2.9499999999999997
+          ],
+          "levelb": [
+            11.4,
+            2.9499999999999997
+          ],
+          "conservedP": [
+            5.8,
+            4.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "records",
+            "label": "\\text{Recorded waits}",
+            "at": "recordsP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "r0Box",
+            "poly": [
+              "r0Boxa",
+              "r0Boxb",
+              "r0Boxc",
+              "r0Boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "r0"
+          },
+          {
+            "id": "r0N",
+            "label": "1",
+            "at": "r0NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true,
+            "group": "r0",
+            "flies": true
+          },
+          {
+            "id": "r1Box",
+            "poly": [
+              "r1Boxa",
+              "r1Boxb",
+              "r1Boxc",
+              "r1Boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "r1"
+          },
+          {
+            "id": "r1N",
+            "label": "1",
+            "at": "r1NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true,
+            "group": "r1",
+            "flies": true
+          },
+          {
+            "id": "r2Box",
+            "poly": [
+              "r2Boxa",
+              "r2Boxb",
+              "r2Boxc",
+              "r2Boxd"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 1.2,
+            "start": true,
+            "group": "r2"
+          },
+          {
+            "id": "r2N",
+            "label": "3",
+            "at": "r2NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true,
+            "group": "r2",
+            "flies": true
+          },
+          {
+            "id": "r3Box",
+            "poly": [
+              "r3Boxa",
+              "r3Boxb",
+              "r3Boxc",
+              "r3Boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "r3"
+          },
+          {
+            "id": "r3N",
+            "label": "5",
+            "at": "r3NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true,
+            "group": "r3",
+            "flies": true
+          },
+          {
+            "id": "r4Box",
+            "poly": [
+              "r4Boxa",
+              "r4Boxb",
+              "r4Boxc",
+              "r4Boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "r4"
+          },
+          {
+            "id": "r4N",
+            "label": "15",
+            "at": "r4NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true,
+            "group": "r4",
+            "flies": true
+          },
+          {
+            "id": "med",
+            "circle": "medP",
+            "r": 0.8,
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "copy",
+            "label": "\\text{A copy: each tile is 1 minute}",
+            "at": "copyP",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": false
+          },
+          {
+            "id": "solid0",
+            "poly": [
+              "solid0a",
+              "solid0b",
+              "solid0c",
+              "solid0d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "solids"
+          },
+          {
+            "id": "u0n1",
+            "poly": [
+              "u0n1a",
+              "u0n1b",
+              "u0n1c",
+              "u0n1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "equal0",
+            "label": "5",
+            "at": "equal0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "solid1",
+            "poly": [
+              "solid1a",
+              "solid1b",
+              "solid1c",
+              "solid1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "solids"
+          },
+          {
+            "id": "u1n1",
+            "poly": [
+              "u1n1a",
+              "u1n1b",
+              "u1n1c",
+              "u1n1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "equal1",
+            "label": "5",
+            "at": "equal1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "solid2",
+            "poly": [
+              "solid2a",
+              "solid2b",
+              "solid2c",
+              "solid2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "solids"
+          },
+          {
+            "id": "u2n1",
+            "poly": [
+              "u2n1a",
+              "u2n1b",
+              "u2n1c",
+              "u2n1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u2n2",
+            "poly": [
+              "u2n2a",
+              "u2n2b",
+              "u2n2c",
+              "u2n2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u2n3",
+            "poly": [
+              "u2n3a",
+              "u2n3b",
+              "u2n3c",
+              "u2n3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "equal2",
+            "label": "5",
+            "at": "equal2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "solid3",
+            "poly": [
+              "solid3a",
+              "solid3b",
+              "solid3c",
+              "solid3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "solids"
+          },
+          {
+            "id": "u3n1",
+            "poly": [
+              "u3n1a",
+              "u3n1b",
+              "u3n1c",
+              "u3n1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u3n2",
+            "poly": [
+              "u3n2a",
+              "u3n2b",
+              "u3n2c",
+              "u3n2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u3n3",
+            "poly": [
+              "u3n3a",
+              "u3n3b",
+              "u3n3c",
+              "u3n3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u3n4",
+            "poly": [
+              "u3n4a",
+              "u3n4b",
+              "u3n4c",
+              "u3n4d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u3n5",
+            "poly": [
+              "u3n5a",
+              "u3n5b",
+              "u3n5c",
+              "u3n5d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "equal3",
+            "label": "5",
+            "at": "equal3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "solid4",
+            "poly": [
+              "solid4a",
+              "solid4b",
+              "solid4c",
+              "solid4d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "solids"
+          },
+          {
+            "id": "u4n1",
+            "poly": [
+              "u4n1a",
+              "u4n1b",
+              "u4n1c",
+              "u4n1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u4n2",
+            "poly": [
+              "u4n2a",
+              "u4n2b",
+              "u4n2c",
+              "u4n2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u4n3",
+            "poly": [
+              "u4n3a",
+              "u4n3b",
+              "u4n3c",
+              "u4n3d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u4n4",
+            "poly": [
+              "u4n4a",
+              "u4n4b",
+              "u4n4c",
+              "u4n4d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u4n5",
+            "poly": [
+              "u4n5a",
+              "u4n5b",
+              "u4n5c",
+              "u4n5d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u4n6",
+            "poly": [
+              "u4n6a",
+              "u4n6b",
+              "u4n6c",
+              "u4n6d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u4n7",
+            "poly": [
+              "u4n7a",
+              "u4n7b",
+              "u4n7c",
+              "u4n7d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u4n8",
+            "poly": [
+              "u4n8a",
+              "u4n8b",
+              "u4n8c",
+              "u4n8d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u4n9",
+            "poly": [
+              "u4n9a",
+              "u4n9b",
+              "u4n9c",
+              "u4n9d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u4n10",
+            "poly": [
+              "u4n10a",
+              "u4n10b",
+              "u4n10c",
+              "u4n10d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u4n11",
+            "poly": [
+              "u4n11a",
+              "u4n11b",
+              "u4n11c",
+              "u4n11d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u4n12",
+            "poly": [
+              "u4n12a",
+              "u4n12b",
+              "u4n12c",
+              "u4n12d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u4n13",
+            "poly": [
+              "u4n13a",
+              "u4n13b",
+              "u4n13c",
+              "u4n13d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u4n14",
+            "poly": [
+              "u4n14a",
+              "u4n14b",
+              "u4n14c",
+              "u4n14d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "u4n15",
+            "poly": [
+              "u4n15a",
+              "u4n15b",
+              "u4n15c",
+              "u4n15d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "units"
+          },
+          {
+            "id": "equal4",
+            "label": "5",
+            "at": "equal4P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "level",
+            "seg": [
+              "levela",
+              "levelb"
+            ],
+            "ink": "blue",
+            "start": false,
+            "dash": true,
+            "w": 2
+          },
+          {
+            "id": "conserved",
+            "label": "\\text{25 minutes in all}",
+            "at": "conservedP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The mean is what most people call the average. It asks: what if the total waiting time were shared equally across all five turns?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Mean: share the total equally"
+            },
+            {
+              "do": "term",
+              "word": "Mean",
+              "meaning": "Total ÷ number of observations.",
+              "at": "equally"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r0",
+                "r1",
+                "r2",
+                "r3",
+                "r4"
+              ],
+              "at": "total"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The cards above stay as recorded. Copy each wait as a bar below. Only the copy will change.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "show",
+              "target": "solids",
+              "at": "Copy"
+            },
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "Copy"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut each bar into minute-sized pieces. There are twenty-five minutes altogether.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "solids",
+              "at": "Cut"
+            },
+            {
+              "do": "show",
+              "target": "units",
+              "at": "Cut"
+            },
+            {
+              "do": "write",
+              "tex": "1+1+3+5+15=25",
+              "at": "twenty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Move four minutes from the longest bar to the first one-minute bar. That bar reaches five.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "slide",
+              "target": "u4n12",
+              "by": [
+                -9.6,
+                -3.5999999999999996
+              ],
+              "at": "Move"
+            },
+            {
+              "do": "slide",
+              "target": "u4n13",
+              "by": [
+                -9.6,
+                -3.5999999999999996
+              ],
+              "at": "Move"
+            },
+            {
+              "do": "slide",
+              "target": "u4n14",
+              "by": [
+                -9.6,
+                -3.5999999999999996
+              ],
+              "at": "Move"
+            },
+            {
+              "do": "slide",
+              "target": "u4n15",
+              "by": [
+                -9.6,
+                -3.5999999999999996
+              ],
+              "at": "Move"
+            },
+            {
+              "do": "show",
+              "target": "equal0",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four more minutes bring the next bar to five.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "slide",
+              "target": "u4n8",
+              "by": [
+                -7.199999999999999,
+                -2.16
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "slide",
+              "target": "u4n9",
+              "by": [
+                -7.199999999999999,
+                -2.16
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "slide",
+              "target": "u4n10",
+              "by": [
+                -7.199999999999999,
+                -2.16
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "slide",
+              "target": "u4n11",
+              "by": [
+                -7.199999999999999,
+                -2.16
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": "equal1",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two more bring three up to five. The longest bar has five left. Every share is equal.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "slide",
+              "target": "u4n6",
+              "by": [
+                -4.8,
+                -0.72
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "slide",
+              "target": "u4n7",
+              "by": [
+                -4.8,
+                -0.72
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "equal2",
+                "equal3",
+                "equal4"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "draw",
+              "target": "level",
+              "at": "equal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nothing was added or lost. Twenty-five minutes shared five ways gives five minutes each: the mean is five minutes.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "conserved",
+              "at": "Nothing"
+            },
+            {
+              "do": "write",
+              "tex": "25\\div5=5\\text{ min}",
+              "at": "gives"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.2,
+          -0.3,
+          12,
+          11.8
+        ],
+        "points": {
+          "b0a": [
+            0.5,
+            1.4
+          ],
+          "b0b": [
+            1.5,
+            1.4
+          ],
+          "b0c": [
+            1.5,
+            1.76
+          ],
+          "b0d": [
+            0.5,
+            1.76
+          ],
+          "k0a": [
+            0.4,
+            0.15
+          ],
+          "k0b": [
+            1.6,
+            0.15
+          ],
+          "k0c": [
+            1.6,
+            1.05
+          ],
+          "k0d": [
+            0.4,
+            1.05
+          ],
+          "n0P": [
+            1,
+            0.6
+          ],
+          "b1a": [
+            2.9,
+            1.4
+          ],
+          "b1b": [
+            3.9,
+            1.4
+          ],
+          "b1c": [
+            3.9,
+            1.76
+          ],
+          "b1d": [
+            2.9,
+            1.76
+          ],
+          "k1a": [
+            2.8,
+            0.15
+          ],
+          "k1b": [
+            4.0,
+            0.15
+          ],
+          "k1c": [
+            4.0,
+            1.05
+          ],
+          "k1d": [
+            2.8,
+            1.05
+          ],
+          "n1P": [
+            3.4,
+            0.6
+          ],
+          "b2a": [
+            5.3,
+            1.4
+          ],
+          "b2b": [
+            6.3,
+            1.4
+          ],
+          "b2c": [
+            6.3,
+            2.48
+          ],
+          "b2d": [
+            5.3,
+            2.48
+          ],
+          "k2a": [
+            5.2,
+            0.15
+          ],
+          "k2b": [
+            6.3999999999999995,
+            0.15
+          ],
+          "k2c": [
+            6.3999999999999995,
+            1.05
+          ],
+          "k2d": [
+            5.2,
+            1.05
+          ],
+          "n2P": [
+            5.8,
+            0.6
+          ],
+          "b3a": [
+            7.699999999999999,
+            1.4
+          ],
+          "b3b": [
+            8.7,
+            1.4
+          ],
+          "b3c": [
+            8.7,
+            3.2
+          ],
+          "b3d": [
+            7.699999999999999,
+            3.2
+          ],
+          "k3a": [
+            7.6,
+            0.15
+          ],
+          "k3b": [
+            8.799999999999999,
+            0.15
+          ],
+          "k3c": [
+            8.799999999999999,
+            1.05
+          ],
+          "k3d": [
+            7.6,
+            1.05
+          ],
+          "n3P": [
+            8.2,
+            0.6
+          ],
+          "b4a": [
+            10.1,
+            1.4
+          ],
+          "b4b": [
+            11.1,
+            1.4
+          ],
+          "b4c": [
+            11.1,
+            6.8
+          ],
+          "b4d": [
+            10.1,
+            6.8
+          ],
+          "k4a": [
+            9.8,
+            0.15
+          ],
+          "k4b": [
+            11.4,
+            0.15
+          ],
+          "k4c": [
+            11.4,
+            1.05
+          ],
+          "k4d": [
+            9.8,
+            1.05
+          ],
+          "n4P": [
+            10.6,
+            0.6
+          ],
+          "ringP": [
+            5.8,
+            0.6
+          ],
+          "mL": [
+            0.2,
+            3.2
+          ],
+          "mR": [
+            11.4,
+            3.2
+          ],
+          "lm5P": [
+            4.6,
+            3.75
+          ],
+          "lm22P": [
+            2.3,
+            9.87
+          ],
+          "k1a_": [
+            9.9,
+            10.2
+          ],
+          "k1b_": [
+            11.3,
+            10.5
+          ],
+          "k2a_": [
+            9.9,
+            10.55
+          ],
+          "k2b_": [
+            11.3,
+            10.85
+          ],
+          "cutP": [
+            7.45,
+            10.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "bar0",
+            "poly": [
+              "b0a",
+              "b0b",
+              "b0c",
+              "b0d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "w0"
+          },
+          {
+            "id": "card0",
+            "poly": [
+              "k0a",
+              "k0b",
+              "k0c",
+              "k0d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "w0"
+          },
+          {
+            "id": "n0",
+            "label": "1",
+            "at": "n0P",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true,
+            "group": "w0"
+          },
+          {
+            "id": "bar1",
+            "poly": [
+              "b1a",
+              "b1b",
+              "b1c",
+              "b1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "w1"
+          },
+          {
+            "id": "card1",
+            "poly": [
+              "k1a",
+              "k1b",
+              "k1c",
+              "k1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "w1"
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "n1P",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true,
+            "group": "w1"
+          },
+          {
+            "id": "bar2",
+            "poly": [
+              "b2a",
+              "b2b",
+              "b2c",
+              "b2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "w2"
+          },
+          {
+            "id": "card2",
+            "poly": [
+              "k2a",
+              "k2b",
+              "k2c",
+              "k2d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 1.2,
+            "start": true,
+            "group": "w2"
+          },
+          {
+            "id": "n2",
+            "label": "3",
+            "at": "n2P",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true,
+            "group": "w2"
+          },
+          {
+            "id": "bar3",
+            "poly": [
+              "b3a",
+              "b3b",
+              "b3c",
+              "b3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "w3"
+          },
+          {
+            "id": "card3",
+            "poly": [
+              "k3a",
+              "k3b",
+              "k3c",
+              "k3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "w3"
+          },
+          {
+            "id": "n3",
+            "label": "5",
+            "at": "n3P",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true,
+            "group": "w3"
+          },
+          {
+            "id": "bar4",
+            "poly": [
+              "b4a",
+              "b4b",
+              "b4c",
+              "b4d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": true,
+            "group": "w4"
+          },
+          {
+            "id": "card4",
+            "poly": [
+              "k4a",
+              "k4b",
+              "k4c",
+              "k4d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "w4"
+          },
+          {
+            "id": "n15",
+            "label": "15",
+            "at": "n4P",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "n100",
+            "label": "\\cw{100}",
+            "at": "n4P",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "ring",
+            "circle": "ringP",
+            "r": 0.85,
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "mean",
+            "seg": [
+              "mL",
+              "mR"
+            ],
+            "ink": "blue",
+            "dash": true,
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "lm5",
+            "label": "\\text{mean }5\\text{ min}",
+            "at": "lm5P",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lm22",
+            "label": "\\text{mean }22\\text{ min}",
+            "at": "lm22P",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "brk1",
+            "seg": [
+              "k1a_",
+              "k1b_"
+            ],
+            "ink": "ink",
+            "w": 2.5,
+            "group": "brk"
+          },
+          {
+            "id": "brk2",
+            "seg": [
+              "k2a_",
+              "k2b_"
+            ],
+            "ink": "ink",
+            "w": 2.5,
+            "group": "brk"
+          },
+          {
+            "id": "cutNote",
+            "label": "\\text{bar cut short}",
+            "at": "cutP",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "group": "brk"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "Median three: the middle wait. Mean five: the equal share. The long wait adds many minutes to the total, but it holds only one position in order.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Two different questions"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Median}=3\\text{ min}",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "ring",
+              "at": "middle",
+              "until": "Mean"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Mean}=5\\text{ min}",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "mean",
+              "at": "share",
+              "until": "long"
+            },
+            {
+              "do": "highlight",
+              "target": "bar4",
+              "at": "long",
+              "until": "holds"
+            },
+            {
+              "do": "highlight",
+              "target": "card4",
+              "at": "position"
+            }
+          ]
+        },
+        {
+          "say": "What if the longest wait were one hundred minutes instead of fifteen? Before you look, think: what happens to the median, and what happens to the mean?",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What if the 15 were 100 minutes?"
+            },
+            {
+              "do": "move",
+              "points": {
+                "b4c": [
+                  11.1,
+                  11.5
+                ],
+                "b4d": [
+                  10.1,
+                  11.5
+                ]
+              },
+              "at": "hundred",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "brk",
+              "at": "instead"
+            },
+            {
+              "do": "hide",
+              "target": "n15",
+              "at": "hundred"
+            },
+            {
+              "do": "show",
+              "target": "n100",
+              "at": "hundred"
+            },
+            {
+              "do": "write",
+              "tex": "1,\\ 1,\\ 3,\\ 5,\\ \\cw{100}",
+              "fresh": true,
+              "at": "fifteen"
+            },
+            {
+              "do": "highlight",
+              "target": "ring",
+              "at": "median",
+              "until": "what",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": "mean",
+              "at": "mean",
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "say": "In order, the middle wait is still three minutes. The median does not move.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ring",
+                "card2"
+              ],
+              "at": "middle"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Median}=3\\text{ min}",
+              "fresh": true,
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "say": "The other four waits add to ten. With one hundred, the total is one hundred ten minutes.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "w0",
+                "w1",
+                "w2",
+                "w3"
+              ],
+              "at": "four",
+              "until": "With"
+            },
+            {
+              "do": "write",
+              "tex": "1+1+3+5=10",
+              "fresh": true,
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "bar4",
+              "at": "With",
+              "until": "total"
+            },
+            {
+              "do": "write",
+              "tex": "10+100=110",
+              "at": "ten",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "say": "Shared five ways, the mean jumps to twenty-two minutes, longer than four of the five waits.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "lm5",
+              "at": "Shared"
+            },
+            {
+              "do": "move",
+              "points": {
+                "mL": [
+                  0.2,
+                  9.32
+                ],
+                "mR": [
+                  11.4,
+                  9.32
+                ]
+              },
+              "at": "Shared",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "lm22",
+              "at": "twenty-two"
+            },
+            {
+              "do": "write",
+              "tex": "110\\div5=22\\text{ min}",
+              "at": "twenty-two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w0",
+                "w1",
+                "w2",
+                "w3"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "say": "One very long wait pulls the mean up. The median stays in the middle.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "mean",
+              "at": "pulls",
+              "until": "median"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Mean: }5\\to22\\text{ min}",
+              "fresh": true,
+              "at": "pulls"
+            },
+            {
+              "do": "highlight",
+              "target": "ring",
+              "at": "median"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Median: }3\\to3\\text{ min}",
+              "fresh": true,
+              "at": "stays"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.2,
+          1.0,
+          12,
+          8.3
+        ],
+        "points": {
+          "titleP": [
+            5.8,
+            7.6
+          ],
+          "c0Boxa": [
+            0.4,
+            5.3500000000000005
+          ],
+          "c0Boxb": [
+            1.6,
+            5.3500000000000005
+          ],
+          "c0Boxc": [
+            1.6,
+            6.250000000000001
+          ],
+          "c0Boxd": [
+            0.4,
+            6.250000000000001
+          ],
+          "c0NP": [
+            1,
+            5.8
+          ],
+          "c1Boxa": [
+            2.7999999999999994,
+            5.3500000000000005
+          ],
+          "c1Boxb": [
+            3.9999999999999996,
+            5.3500000000000005
+          ],
+          "c1Boxc": [
+            3.9999999999999996,
+            6.250000000000001
+          ],
+          "c1Boxd": [
+            2.7999999999999994,
+            6.250000000000001
+          ],
+          "c1NP": [
+            3.4,
+            5.8
+          ],
+          "c2Boxa": [
+            5.200000000000001,
+            5.3500000000000005
+          ],
+          "c2Boxb": [
+            6.4,
+            5.3500000000000005
+          ],
+          "c2Boxc": [
+            6.4,
+            6.250000000000001
+          ],
+          "c2Boxd": [
+            5.200000000000001,
+            6.250000000000001
+          ],
+          "c2NP": [
+            5.8,
+            5.8
+          ],
+          "c3Boxa": [
+            7.6,
+            5.3500000000000005
+          ],
+          "c3Boxb": [
+            8.799999999999999,
+            5.3500000000000005
+          ],
+          "c3Boxc": [
+            8.799999999999999,
+            6.250000000000001
+          ],
+          "c3Boxd": [
+            7.6,
+            6.250000000000001
+          ],
+          "c3NP": [
+            8.2,
+            5.8
+          ],
+          "c4Boxa": [
+            10,
+            5.3500000000000005
+          ],
+          "c4Boxb": [
+            11.2,
+            5.3500000000000005
+          ],
+          "c4Boxc": [
+            11.2,
+            6.250000000000001
+          ],
+          "c4Boxd": [
+            10,
+            6.250000000000001
+          ],
+          "c4NP": [
+            10.6,
+            5.8
+          ],
+          "modeP": [
+            5.8,
+            1.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "title",
+            "label": "\\text{Which wait occurred most often?}",
+            "at": "titleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "c0Box",
+            "poly": [
+              "c0Boxa",
+              "c0Boxb",
+              "c0Boxc",
+              "c0Boxd"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 1.2,
+            "start": true,
+            "group": "c0"
+          },
+          {
+            "id": "c0N",
+            "label": "1",
+            "at": "c0NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "start": true,
+            "group": "c0",
+            "flies": true
+          },
+          {
+            "id": "c1Box",
+            "poly": [
+              "c1Boxa",
+              "c1Boxb",
+              "c1Boxc",
+              "c1Boxd"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 1.2,
+            "start": true,
+            "group": "c1"
+          },
+          {
+            "id": "c1N",
+            "label": "1",
+            "at": "c1NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "start": true,
+            "group": "c1",
+            "flies": true
+          },
+          {
+            "id": "c2Box",
+            "poly": [
+              "c2Boxa",
+              "c2Boxb",
+              "c2Boxc",
+              "c2Boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "c2"
+          },
+          {
+            "id": "c2N",
+            "label": "3",
+            "at": "c2NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true,
+            "group": "c2",
+            "flies": true
+          },
+          {
+            "id": "c3Box",
+            "poly": [
+              "c3Boxa",
+              "c3Boxb",
+              "c3Boxc",
+              "c3Boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "c3"
+          },
+          {
+            "id": "c3N",
+            "label": "5",
+            "at": "c3NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true,
+            "group": "c3",
+            "flies": true
+          },
+          {
+            "id": "c4Box",
+            "poly": [
+              "c4Boxa",
+              "c4Boxb",
+              "c4Boxc",
+              "c4Boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "c4"
+          },
+          {
+            "id": "c4N",
+            "label": "15",
+            "at": "c4NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true,
+            "group": "c4",
+            "flies": true
+          },
+          {
+            "id": "mode",
+            "label": "\\text{Mode: }1\\text{ minute}",
+            "at": "modeP",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A third question: which wait happened most often? Gather the matching cards.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which value is most common?"
+            },
+            {
+              "do": "slide",
+              "target": "c0",
+              "by": [
+                3.6,
+                -2.4
+              ],
+              "at": "Gather"
+            },
+            {
+              "do": "slide",
+              "target": "c1",
+              "by": [
+                3.6,
+                -2.4
+              ],
+              "at": "Gather"
+            },
+            {
+              "do": "slide",
+              "target": "c2",
+              "by": [
+                -2.4,
+                0
+              ],
+              "at": "Gather"
+            },
+            {
+              "do": "slide",
+              "target": "c3",
+              "by": [
+                -2.4,
+                0
+              ],
+              "at": "Gather"
+            },
+            {
+              "do": "slide",
+              "target": "c4",
+              "by": [
+                -2.4,
+                0
+              ],
+              "at": "Gather"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One minute appears twice. Three, five and fifteen each appear once. The value that appears most often is called the mode; mode sounds like most. Here the mode is one minute.",
+          "pause": 1.03,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "c0",
+                "c1"
+              ],
+              "at": "twice",
+              "until": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "1\\text{ min: twice}",
+              "fresh": true,
+              "at": "twice"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c2",
+                "c3",
+                "c4"
+              ],
+              "at": "Three",
+              "until": "value"
+            },
+            {
+              "do": "write",
+              "tex": "3,\\ 5,\\ 15\\text{: once each}",
+              "fresh": true,
+              "at": "once"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c0",
+                "c1"
+              ],
+              "at": "most",
+              "until": "Here"
+            },
+            {
+              "do": "show",
+              "target": "mode",
+              "at": "mode",
+              "nth": 3
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Mode}=1\\text{ min}",
+              "fresh": true,
+              "at": "one",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -3,
+          16,
+          6.7
+        ],
+        "points": {
+          "unitP": [
+            7.5,
+            -2.2
+          ],
+          "titleP": [
+            7.5,
+            6.15
+          ],
+          "p0": [
+            1,
+            0.7
+          ],
+          "p1": [
+            1,
+            1.5
+          ],
+          "p2": [
+            3,
+            0.7
+          ],
+          "p3": [
+            5,
+            0.7
+          ],
+          "p4": [
+            15,
+            0.7
+          ],
+          "oneP": [
+            1,
+            0
+          ],
+          "spana": [
+            1,
+            3.6
+          ],
+          "spanb": [
+            15,
+            3.6
+          ],
+          "end1a": [
+            1,
+            3.3
+          ],
+          "end1b": [
+            1,
+            3.9
+          ],
+          "end2a": [
+            15,
+            3.3
+          ],
+          "end2b": [
+            15,
+            3.9
+          ],
+          "rangeP": [
+            8,
+            4.5
+          ],
+          "cl1": [
+            1,
+            2.15
+          ],
+          "cl2": [
+            5,
+            2.15
+          ],
+          "cle1": [
+            1,
+            1.95
+          ],
+          "cle2": [
+            5,
+            1.95
+          ],
+          "clP": [
+            3,
+            2.75
+          ],
+          "farP": [
+            15,
+            1.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 5,
+            "xrange": [
+              1,
+              15
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "unit",
+            "label": "\\text{Minutes}",
+            "at": "unitP",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "title",
+            "label": "\\text{Each dot is one wait}",
+            "at": "titleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "d0",
+            "dot": "p0",
+            "r": 15,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "p1",
+            "r": 15,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "p2",
+            "r": 15,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "p3",
+            "r": 15,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "d4",
+            "dot": "p4",
+            "r": 15,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "one",
+            "label": "1",
+            "at": "oneP",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true,
+            "far": 0.62
+          },
+          {
+            "id": "span",
+            "seg": [
+              "spana",
+              "spanb"
+            ],
+            "ink": "gold",
+            "start": false,
+            "dash": false,
+            "w": 2
+          },
+          {
+            "id": "end1",
+            "seg": [
+              "end1a",
+              "end1b"
+            ],
+            "ink": "gold",
+            "start": false,
+            "dash": false,
+            "w": 2
+          },
+          {
+            "id": "end2",
+            "seg": [
+              "end2a",
+              "end2b"
+            ],
+            "ink": "gold",
+            "start": false,
+            "dash": false,
+            "w": 2
+          },
+          {
+            "id": "range",
+            "label": "14\\text{ minutes}",
+            "at": "rangeP",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold",
+            "start": false
+          },
+          {
+            "id": "cl",
+            "seg": [
+              "cl1",
+              "cl2"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cluster"
+          },
+          {
+            "id": "cle1",
+            "seg": [
+              "cle1",
+              "cl1"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cluster"
+          },
+          {
+            "id": "cle2",
+            "seg": [
+              "cle2",
+              "cl2"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "cluster"
+          },
+          {
+            "id": "clLabel",
+            "label": "\\text{4 waits}",
+            "at": "clP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "group": "cluster"
+          },
+          {
+            "id": "farLabel",
+            "label": "\\text{1 wait}",
+            "at": "farP",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Range measures spread: how far apart the values are. Place the waits on a dot plot, a number line with one dot for each wait. The least is one minute; the greatest is fifteen.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Range: greatest minus least"
+            },
+            {
+              "do": "text",
+              "text": "Spread: how far apart.",
+              "at": "spread"
+            },
+            {
+              "do": "highlight",
+              "target": "d0",
+              "at": "least",
+              "until": "greatest"
+            },
+            {
+              "do": "highlight",
+              "target": "d4",
+              "at": "greatest"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4"
+              ],
+              "at": "dot",
+              "until": "least"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Measure the distance from one to fifteen. Fifteen minus one is fourteen minutes. That is the range.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "span",
+                "end1",
+                "end2"
+              ],
+              "at": "distance"
+            },
+            {
+              "do": "show",
+              "target": "range",
+              "at": "fourteen"
+            },
+            {
+              "do": "write",
+              "tex": "15-1=14\\text{ min}",
+              "at": "fourteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four waits sit between one and five minutes, and one wait is far from the rest. The range shows this spread. It is not a typical wait.",
+          "do": [
+            {
+              "do": "show",
+              "target": "cluster",
+              "at": "Four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "at": "Four",
+              "until": "and"
+            },
+            {
+              "do": "show",
+              "target": "farLabel",
+              "at": "far"
+            },
+            {
+              "do": "highlight",
+              "target": "d4",
+              "at": "far",
+              "until": "range"
+            },
+            {
+              "do": "highlight",
+              "target": "range",
+              "at": "range"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Median and mean are measures of center: each gives one number that stands for all the waits. Range is a measure of spread.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Center: median, mean.",
+              "at": "center"
+            },
+            {
+              "do": "text",
+              "text": "Spread: range.",
+              "at": "spread"
+            }
+          ],
+          "pause": 1.19
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.1,
+          -1.5,
+          12.6,
+          9.5
+        ],
+        "points": {
+          "titleP": [
+            6.15,
+            8.6
+          ],
+          "c0Boxa": [
+            0.30000000000000016,
+            6.050000000000001
+          ],
+          "c0Boxb": [
+            1.5,
+            6.050000000000001
+          ],
+          "c0Boxc": [
+            1.5,
+            6.950000000000001
+          ],
+          "c0Boxd": [
+            0.30000000000000016,
+            6.950000000000001
+          ],
+          "c0NP": [
+            0.9,
+            6.5
+          ],
+          "c1Boxa": [
+            2.4,
+            6.050000000000001
+          ],
+          "c1Boxb": [
+            3.6,
+            6.050000000000001
+          ],
+          "c1Boxc": [
+            3.6,
+            6.950000000000001
+          ],
+          "c1Boxd": [
+            2.4,
+            6.950000000000001
+          ],
+          "c1NP": [
+            3,
+            6.5
+          ],
+          "c2Boxa": [
+            4.5,
+            6.050000000000001
+          ],
+          "c2Boxb": [
+            5.699999999999999,
+            6.050000000000001
+          ],
+          "c2Boxc": [
+            5.699999999999999,
+            6.950000000000001
+          ],
+          "c2Boxd": [
+            4.5,
+            6.950000000000001
+          ],
+          "c2NP": [
+            5.1,
+            6.5
+          ],
+          "c3Boxa": [
+            6.6000000000000005,
+            6.050000000000001
+          ],
+          "c3Boxb": [
+            7.8,
+            6.050000000000001
+          ],
+          "c3Boxc": [
+            7.8,
+            6.950000000000001
+          ],
+          "c3Boxd": [
+            6.6000000000000005,
+            6.950000000000001
+          ],
+          "c3NP": [
+            7.2,
+            6.5
+          ],
+          "c4Boxa": [
+            8.700000000000001,
+            6.050000000000001
+          ],
+          "c4Boxb": [
+            9.9,
+            6.050000000000001
+          ],
+          "c4Boxc": [
+            9.9,
+            6.950000000000001
+          ],
+          "c4Boxd": [
+            8.700000000000001,
+            6.950000000000001
+          ],
+          "c4NP": [
+            9.3,
+            6.5
+          ],
+          "newBoxa": [
+            10.800000000000002,
+            3.3499999999999996
+          ],
+          "newBoxb": [
+            12.000000000000002,
+            3.3499999999999996
+          ],
+          "newBoxc": [
+            12.000000000000002,
+            4.25
+          ],
+          "newBoxd": [
+            10.800000000000002,
+            4.25
+          ],
+          "newNP": [
+            11.4,
+            3.8
+          ],
+          "pair1P0": [
+            0.9,
+            5.7
+          ],
+          "pair1P1": [
+            0.9,
+            4.8
+          ],
+          "pair1P2": [
+            6.15,
+            4.3
+          ],
+          "pair1P3": [
+            11.4,
+            4.8
+          ],
+          "pair1P4": [
+            11.4,
+            5.7
+          ],
+          "pair2P0": [
+            3,
+            5.7
+          ],
+          "pair2P1": [
+            3,
+            5.2
+          ],
+          "pair2P2": [
+            6.15,
+            4.8
+          ],
+          "pair2P3": [
+            9.3,
+            5.2
+          ],
+          "pair2P4": [
+            9.3,
+            5.7
+          ],
+          "ring3P": [
+            5.1,
+            6.5
+          ],
+          "ring5P": [
+            7.2,
+            6.5
+          ],
+          "minia": [
+            3,
+            1
+          ],
+          "minib": [
+            9.3,
+            1
+          ],
+          "tick3a": [
+            3,
+            0.8
+          ],
+          "tick3b": [
+            3,
+            1.2
+          ],
+          "num3P": [
+            3,
+            0.1
+          ],
+          "tick4a": [
+            6.15,
+            0.8
+          ],
+          "tick4b": [
+            6.15,
+            1.2
+          ],
+          "num4P": [
+            6.15,
+            0.1
+          ],
+          "tick5a": [
+            9.3,
+            0.8
+          ],
+          "tick5b": [
+            9.3,
+            1.2
+          ],
+          "num5P": [
+            9.3,
+            0.1
+          ],
+          "leftHalfa": [
+            3,
+            1
+          ],
+          "leftHalfb": [
+            6.15,
+            1
+          ],
+          "rightHalfa": [
+            6.15,
+            1
+          ],
+          "rightHalfb": [
+            9.3,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "title",
+            "label": "\\text{Six waits, in minutes}",
+            "at": "titleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "c0Box",
+            "poly": [
+              "c0Boxa",
+              "c0Boxb",
+              "c0Boxc",
+              "c0Boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "c0"
+          },
+          {
+            "id": "c0N",
+            "label": "1",
+            "at": "c0NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true,
+            "group": "c0",
+            "flies": true
+          },
+          {
+            "id": "c1Box",
+            "poly": [
+              "c1Boxa",
+              "c1Boxb",
+              "c1Boxc",
+              "c1Boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "c1"
+          },
+          {
+            "id": "c1N",
+            "label": "1",
+            "at": "c1NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true,
+            "group": "c1",
+            "flies": true
+          },
+          {
+            "id": "c2Box",
+            "poly": [
+              "c2Boxa",
+              "c2Boxb",
+              "c2Boxc",
+              "c2Boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "c2"
+          },
+          {
+            "id": "c2N",
+            "label": "3",
+            "at": "c2NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true,
+            "group": "c2",
+            "flies": true
+          },
+          {
+            "id": "c3Box",
+            "poly": [
+              "c3Boxa",
+              "c3Boxb",
+              "c3Boxc",
+              "c3Boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "c3"
+          },
+          {
+            "id": "c3N",
+            "label": "5",
+            "at": "c3NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true,
+            "group": "c3",
+            "flies": true
+          },
+          {
+            "id": "c4Box",
+            "poly": [
+              "c4Boxa",
+              "c4Boxb",
+              "c4Boxc",
+              "c4Boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "c4"
+          },
+          {
+            "id": "c4N",
+            "label": "15",
+            "at": "c4NP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true,
+            "group": "c4",
+            "flies": true
+          },
+          {
+            "id": "newBox",
+            "poly": [
+              "newBoxa",
+              "newBoxb",
+              "newBoxc",
+              "newBoxd"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": false,
+            "group": "new"
+          },
+          {
+            "id": "newN",
+            "label": "7",
+            "at": "newNP",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold",
+            "start": false,
+            "group": "new",
+            "flies": true
+          },
+          {
+            "id": "pair1",
+            "curve": [
+              "pair1P0",
+              "pair1P1",
+              "pair1P2",
+              "pair1P3",
+              "pair1P4"
+            ],
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "pair2",
+            "curve": [
+              "pair2P0",
+              "pair2P1",
+              "pair2P2",
+              "pair2P3",
+              "pair2P4"
+            ],
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "ring3",
+            "circle": "ring3P",
+            "r": 0.9,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "ring5",
+            "circle": "ring5P",
+            "r": 0.9,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "mini",
+            "seg": [
+              "minia",
+              "minib"
+            ],
+            "ink": "muted",
+            "start": false,
+            "dash": false,
+            "w": 2
+          },
+          {
+            "id": "tick3",
+            "seg": [
+              "tick3a",
+              "tick3b"
+            ],
+            "ink": "muted",
+            "start": false,
+            "dash": false,
+            "w": 2
+          },
+          {
+            "id": "num3",
+            "label": "3",
+            "at": "num3P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "tick4",
+            "seg": [
+              "tick4a",
+              "tick4b"
+            ],
+            "ink": "muted",
+            "start": false,
+            "dash": false,
+            "w": 2
+          },
+          {
+            "id": "num4",
+            "label": "4",
+            "at": "num4P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "tick5",
+            "seg": [
+              "tick5a",
+              "tick5b"
+            ],
+            "ink": "muted",
+            "start": false,
+            "dash": false,
+            "w": 2
+          },
+          {
+            "id": "num5",
+            "label": "5",
+            "at": "num5P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "leftHalf",
+            "seg": [
+              "leftHalfa",
+              "leftHalfb"
+            ],
+            "ink": "accent",
+            "start": false,
+            "dash": false,
+            "w": 2
+          },
+          {
+            "id": "rightHalf",
+            "seg": [
+              "rightHalfa",
+              "rightHalfb"
+            ],
+            "ink": "accent",
+            "start": false,
+            "dash": false,
+            "w": 2
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Suppose a sixth wait is seven minutes. Insert it in order, between five and fifteen.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Two middle values"
+            },
+            {
+              "do": "show",
+              "target": "new",
+              "at": "seven"
+            },
+            {
+              "do": "slide",
+              "target": "c4",
+              "by": [
+                2.1,
+                0
+              ],
+              "at": "Insert"
+            },
+            {
+              "do": "slide",
+              "target": "new",
+              "by": [
+                -2.1,
+                2.7
+              ],
+              "at": "Insert"
+            },
+            {
+              "do": "text",
+              "text": "Keep every wait in order.",
+              "at": "Insert"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Pair inward again. First and last. Then the next pair. This time, two middle cards remain: three and five.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "pair1",
+              "at": "First"
+            },
+            {
+              "do": "draw",
+              "target": "pair2",
+              "at": "next"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ring3",
+                "ring5"
+              ],
+              "at": "middle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "With an even number of values, the median is halfway between the two middle values. Three plus five is eight, and eight divided by two is four minutes.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "mini",
+                "tick3",
+                "tick4",
+                "tick5",
+                "num3",
+                "num5"
+              ],
+              "at": "halfway"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "leftHalf",
+                "rightHalf"
+              ],
+              "at": "between"
+            },
+            {
+              "do": "show",
+              "target": "num4",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{3+5}{2}=4\\text{ min}",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nobody recorded four minutes. A median does not have to be one of the recorded waits.",
+          "do": [
+            {
+              "do": "text",
+              "text": "No wait was 4 min.",
+              "at": "Nobody"
+            },
+            {
+              "do": "highlight",
+              "target": "num4",
+              "at": "four",
+              "until": "A"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ring3",
+                "ring5"
+              ],
+              "at": "median"
+            }
+          ],
+          "pause": 1
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -2,
+          10,
+          7.7
+        ],
+        "points": {
+          "unitP": [
+            4.5,
+            -1.55
+          ],
+          "titleP": [
+            4.5,
+            6.8
+          ],
+          "p0": [
+            0,
+            0.7
+          ],
+          "p1": [
+            2,
+            0.7
+          ],
+          "p2": [
+            2,
+            1.6
+          ],
+          "p3": [
+            3,
+            0.7
+          ],
+          "p4": [
+            7,
+            0.7
+          ],
+          "p5": [
+            9,
+            0.7
+          ],
+          "v0P": [
+            0,
+            4.8
+          ],
+          "v1P": [
+            1.1,
+            4.8
+          ],
+          "v2P": [
+            2,
+            4.8
+          ],
+          "v3P": [
+            3,
+            4.8
+          ],
+          "v4P": [
+            7,
+            4.8
+          ],
+          "v5P": [
+            9,
+            4.8
+          ],
+          "listLabelP": [
+            4.5,
+            5.8
+          ],
+          "axA": [
+            0,
+            0
+          ],
+          "axB": [
+            9,
+            0
+          ],
+          "tickA0": [
+            0,
+            -0.12
+          ],
+          "tickB0": [
+            0,
+            0.12
+          ],
+          "axisN0": [
+            0,
+            -0.65
+          ],
+          "tickA1": [
+            1,
+            -0.12
+          ],
+          "tickB1": [
+            1,
+            0.12
+          ],
+          "axisN1": [
+            1,
+            -0.65
+          ],
+          "tickA2": [
+            2,
+            -0.12
+          ],
+          "tickB2": [
+            2,
+            0.12
+          ],
+          "axisN2": [
+            2,
+            -0.65
+          ],
+          "tickA3": [
+            3,
+            -0.12
+          ],
+          "tickB3": [
+            3,
+            0.12
+          ],
+          "axisN3": [
+            3,
+            -0.65
+          ],
+          "tickA4": [
+            4,
+            -0.12
+          ],
+          "tickB4": [
+            4,
+            0.12
+          ],
+          "axisN4": [
+            4,
+            -0.65
+          ],
+          "tickA5": [
+            5,
+            -0.12
+          ],
+          "tickB5": [
+            5,
+            0.12
+          ],
+          "axisN5": [
+            5,
+            -0.65
+          ],
+          "tickA6": [
+            6,
+            -0.12
+          ],
+          "tickB6": [
+            6,
+            0.12
+          ],
+          "axisN6": [
+            6,
+            -0.65
+          ],
+          "tickA7": [
+            7,
+            -0.12
+          ],
+          "tickB7": [
+            7,
+            0.12
+          ],
+          "axisN7": [
+            7,
+            -0.65
+          ],
+          "tickA8": [
+            8,
+            -0.12
+          ],
+          "tickB8": [
+            8,
+            0.12
+          ],
+          "axisN8": [
+            8,
+            -0.65
+          ],
+          "tickA9": [
+            9,
+            -0.12
+          ],
+          "tickB9": [
+            9,
+            0.12
+          ],
+          "axisN9": [
+            9,
+            -0.65
+          ],
+          "meanA": [
+            3.8333333333333335,
+            0
+          ],
+          "meanB": [
+            3.8333333333333335,
+            2.4
+          ],
+          "meanLabelP": [
+            3.8333333333333335,
+            3.05
+          ],
+          "lk0a": [
+            0,
+            0.7
+          ],
+          "lk0b": [
+            0,
+            4.3
+          ],
+          "lk1a": [
+            2,
+            0.7
+          ],
+          "lk1b": [
+            1.1,
+            4.3
+          ],
+          "lk2a": [
+            2,
+            1.6
+          ],
+          "lk2b": [
+            2,
+            4.3
+          ],
+          "lk3a": [
+            3,
+            0.7
+          ],
+          "lk3b": [
+            3,
+            4.3
+          ],
+          "lk4a": [
+            7,
+            0.7
+          ],
+          "lk4b": [
+            7,
+            4.3
+          ],
+          "lk5a": [
+            9,
+            0.7
+          ],
+          "lk5b": [
+            9,
+            4.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "seg": [
+              "axA",
+              "axB"
+            ],
+            "ink": "muted",
+            "start": true,
+            "w": 2
+          },
+          {
+            "id": "unit",
+            "label": "\\text{Goals}",
+            "at": "unitP",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "title",
+            "label": "\\text{Goals in six games}",
+            "at": "titleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "d0",
+            "dot": "p0",
+            "r": 13,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "p1",
+            "r": 13,
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "p2",
+            "r": 13,
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "p3",
+            "r": 13,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "d4",
+            "dot": "p4",
+            "r": 13,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "d5",
+            "dot": "p5",
+            "r": 13,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "v0",
+            "label": "0",
+            "at": "v0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "v1",
+            "label": "2",
+            "at": "v1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "v2",
+            "label": "2",
+            "at": "v2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "v3",
+            "label": "3",
+            "at": "v3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "v4",
+            "label": "7",
+            "at": "v4P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "v5",
+            "label": "9",
+            "at": "v5P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "link0",
+            "seg": [
+              "lk0a",
+              "lk0b"
+            ],
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "link3",
+            "seg": [
+              "lk3a",
+              "lk3b"
+            ],
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "link4",
+            "seg": [
+              "lk4a",
+              "lk4b"
+            ],
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "link5",
+            "seg": [
+              "lk5a",
+              "lk5b"
+            ],
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "link1",
+            "seg": [
+              "lk1a",
+              "lk1b"
+            ],
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "link2",
+            "seg": [
+              "lk2a",
+              "lk2b"
+            ],
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "listLabel",
+            "label": "\\text{One value for each dot}",
+            "at": "listLabelP",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": false
+          },
+          {
+            "id": "tick0",
+            "seg": [
+              "tickA0",
+              "tickB0"
+            ],
+            "ink": "muted",
+            "start": true,
+            "w": 1.5
+          },
+          {
+            "id": "axisLabel0",
+            "label": "0",
+            "at": "axisN0",
+            "dir": "c",
+            "ink": "muted",
+            "start": true,
+            "size": "m"
+          },
+          {
+            "id": "tick1",
+            "seg": [
+              "tickA1",
+              "tickB1"
+            ],
+            "ink": "muted",
+            "start": true,
+            "w": 1.5
+          },
+          {
+            "id": "axisLabel1",
+            "label": "1",
+            "at": "axisN1",
+            "dir": "c",
+            "ink": "muted",
+            "start": true,
+            "size": "m"
+          },
+          {
+            "id": "tick2",
+            "seg": [
+              "tickA2",
+              "tickB2"
+            ],
+            "ink": "muted",
+            "start": true,
+            "w": 1.5
+          },
+          {
+            "id": "axisLabel2",
+            "label": "2",
+            "at": "axisN2",
+            "dir": "c",
+            "ink": "muted",
+            "start": true,
+            "size": "m"
+          },
+          {
+            "id": "tick3",
+            "seg": [
+              "tickA3",
+              "tickB3"
+            ],
+            "ink": "muted",
+            "start": true,
+            "w": 1.5
+          },
+          {
+            "id": "axisLabel3",
+            "label": "3",
+            "at": "axisN3",
+            "dir": "c",
+            "ink": "muted",
+            "start": true,
+            "size": "m"
+          },
+          {
+            "id": "tick4",
+            "seg": [
+              "tickA4",
+              "tickB4"
+            ],
+            "ink": "muted",
+            "start": true,
+            "w": 1.5
+          },
+          {
+            "id": "axisLabel4",
+            "label": "4",
+            "at": "axisN4",
+            "dir": "c",
+            "ink": "muted",
+            "start": true,
+            "size": "m"
+          },
+          {
+            "id": "tick5",
+            "seg": [
+              "tickA5",
+              "tickB5"
+            ],
+            "ink": "muted",
+            "start": true,
+            "w": 1.5
+          },
+          {
+            "id": "axisLabel5",
+            "label": "5",
+            "at": "axisN5",
+            "dir": "c",
+            "ink": "muted",
+            "start": true,
+            "size": "m"
+          },
+          {
+            "id": "tick6",
+            "seg": [
+              "tickA6",
+              "tickB6"
+            ],
+            "ink": "muted",
+            "start": true,
+            "w": 1.5
+          },
+          {
+            "id": "axisLabel6",
+            "label": "6",
+            "at": "axisN6",
+            "dir": "c",
+            "ink": "muted",
+            "start": true,
+            "size": "m"
+          },
+          {
+            "id": "tick7",
+            "seg": [
+              "tickA7",
+              "tickB7"
+            ],
+            "ink": "muted",
+            "start": true,
+            "w": 1.5
+          },
+          {
+            "id": "axisLabel7",
+            "label": "7",
+            "at": "axisN7",
+            "dir": "c",
+            "ink": "muted",
+            "start": true,
+            "size": "m"
+          },
+          {
+            "id": "tick8",
+            "seg": [
+              "tickA8",
+              "tickB8"
+            ],
+            "ink": "muted",
+            "start": true,
+            "w": 1.5
+          },
+          {
+            "id": "axisLabel8",
+            "label": "8",
+            "at": "axisN8",
+            "dir": "c",
+            "ink": "muted",
+            "start": true,
+            "size": "m"
+          },
+          {
+            "id": "tick9",
+            "seg": [
+              "tickA9",
+              "tickB9"
+            ],
+            "ink": "muted",
+            "start": true,
+            "w": 1.5
+          },
+          {
+            "id": "axisLabel9",
+            "label": "9",
+            "at": "axisN9",
+            "dir": "c",
+            "ink": "muted",
+            "start": true,
+            "size": "m"
+          },
+          {
+            "id": "meanMark",
+            "seg": [
+              "meanA",
+              "meanB"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "meanLabel",
+            "label": "\\text{mean } 3\\tfrac{5}{6}",
+            "at": "meanLabelP",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a dot plot again. This time each dot is one game, and each tick is one goal. These are the goals scored in six games.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Mean from a dot plot"
+            },
+            {
+              "do": "text",
+              "text": "Each dot = one game.",
+              "at": "dot",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Each tick = 1 goal.",
+              "at": "tick"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5"
+              ],
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two dots above two are two different games, and each scored two goals. Expand the plot into its six values, one for each dot.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "at": "two",
+              "until": "Expand"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "link0",
+                "link1",
+                "link2",
+                "link3",
+                "link4",
+                "link5"
+              ],
+              "at": "Expand"
+            },
+            {
+              "do": "show",
+              "target": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5",
+                "listLabel"
+              ],
+              "at": "Expand"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero, two, two, three, seven, nine. The game with zero goals adds nothing to the total, but it still counts as one game.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "Zero goals is still one game.",
+              "at": "still"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "v0"
+              ],
+              "at": "Zero",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "v1"
+              ],
+              "at": "two",
+              "until": "two",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d2",
+                "v2"
+              ],
+              "at": "two",
+              "nth": 2,
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "v3"
+              ],
+              "at": "three",
+              "until": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d4",
+                "v4"
+              ],
+              "at": "seven",
+              "until": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d5",
+                "v5"
+              ],
+              "at": "nine",
+              "until": "The"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "v0"
+              ],
+              "at": "zero",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add the goals. Two games scored two goals each: two times two. With zero, three, seven and nine, the total is twenty-three goals.",
+          "pause": 1.3,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "link0",
+                "link1",
+                "link2",
+                "link3",
+                "link4",
+                "link5"
+              ],
+              "at": "Add"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v1",
+                "v2",
+                "d1",
+                "d2"
+              ],
+              "at": "Two",
+              "until": "With"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v0",
+                "v3",
+                "v4",
+                "v5"
+              ],
+              "at": "With",
+              "until": "total"
+            },
+            {
+              "do": "write",
+              "tex": "0+2\\times2+3+7+9=23",
+              "at": "total"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide by the six games. Twenty-three divided by six is twenty-three sixths. Eighteen sixths make three wholes, and five sixths are left: three and five sixths goals per game.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5"
+              ],
+              "at": "six",
+              "until": "Twenty-three"
+            },
+            {
+              "do": "clear",
+              "at": "sixths"
+            },
+            {
+              "do": "write",
+              "tex": "23\\div6=\\frac{23}{6}",
+              "id": "exact",
+              "fresh": true,
+              "at": "sixths"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{18}{6}+\\frac{5}{6}",
+              "at": "Eighteen"
+            },
+            {
+              "do": "write",
+              "tex": "=3\\tfrac{5}{6}",
+              "id": "mixed",
+              "at": "three",
+              "nth": 2
+            }
+          ],
+          "pause": 2.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the plot, the mean sits between three and four. No game had that score: the mean is an equal share, so it can be a fraction. Twenty-three sixths and three and five sixths are the same exact mean.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "meanMark",
+              "at": "plot"
+            },
+            {
+              "do": "show",
+              "target": "meanLabel",
+              "at": "mean"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "axisLabel3",
+                "axisLabel4"
+              ],
+              "at": "three",
+              "until": "No"
+            },
+            {
+              "do": "text",
+              "text": "No game scored $3\\tfrac{5}{6}$ goals.",
+              "at": "score"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "exact",
+                "mixed"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "meanLabel",
+              "at": "fraction",
+              "until": "Twenty-three"
+            }
+          ],
+          "pause": 1
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          1.6,
+          10.6,
+          10.0
+        ],
+        "points": {
+          "tableP": [
+            0.3,
+            9.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "tableP",
+            "corner": "Minutes",
+            "head": [
+              "Frequency"
+            ],
+            "rows": [
+              {
+                "label": "10",
+                "cells": [
+                  "3"
+                ]
+              },
+              {
+                "label": "15",
+                "cells": [
+                  "5"
+                ]
+              },
+              {
+                "label": "20",
+                "cells": [
+                  "2"
+                ]
+              },
+              {
+                "label": "30",
+                "cells": [
+                  "1"
+                ]
+              }
+            ],
+            "cell": [
+              4.6,
+              1.4
+            ],
+            "labelW": 4.6,
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "A class recorded minutes of practice in a frequency table. Each row is one value, with its frequency: how many times that value was recorded. What is the mode?",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "The table lists minutes of practice and how many times each number was recorded. What is the mode?"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.0",
+              "at": "value",
+              "until": "frequency",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "frequency",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "say": "Ten minutes was recorded three times, so the list holds three tens. The largest frequency is five.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "Ten",
+              "until": "largest"
+            },
+            {
+              "do": "write",
+              "tex": "10,\\ 10,\\ 10,\\ \\ldots",
+              "fresh": true,
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.1",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "say": "Five is how many times, not a value. The mode is the value in that row: fifteen minutes, recorded five times, more than any other.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.cell.2.1",
+              "at": "Five",
+              "until": "mode"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.0",
+              "at": "value",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Mode}=15\\text{ min}",
+              "at": "fifteen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.2,
+          -0.5,
+          12,
+          9.1
+        ],
+        "points": {
+          "titleP": [
+            5.65,
+            8.2
+          ],
+          "copyP": [
+            5.65,
+            6.9
+          ],
+          "actualP": [
+            5.65,
+            6.9
+          ],
+          "u0n1a": [
+            1,
+            1.5
+          ],
+          "u0n1b": [
+            2.2,
+            1.5
+          ],
+          "u0n1c": [
+            2.2,
+            1.94
+          ],
+          "u0n1d": [
+            1,
+            1.94
+          ],
+          "u0n2a": [
+            1,
+            1.98
+          ],
+          "u0n2b": [
+            2.2,
+            1.98
+          ],
+          "u0n2c": [
+            2.2,
+            2.42
+          ],
+          "u0n2d": [
+            1,
+            2.42
+          ],
+          "u0n3a": [
+            1,
+            2.46
+          ],
+          "u0n3b": [
+            2.2,
+            2.46
+          ],
+          "u0n3c": [
+            2.2,
+            2.9
+          ],
+          "u0n3d": [
+            1,
+            2.9
+          ],
+          "u0n4a": [
+            1,
+            2.94
+          ],
+          "u0n4b": [
+            2.2,
+            2.94
+          ],
+          "u0n4c": [
+            2.2,
+            3.38
+          ],
+          "u0n4d": [
+            1,
+            3.38
+          ],
+          "u0n5a": [
+            1,
+            3.42
+          ],
+          "u0n5b": [
+            2.2,
+            3.42
+          ],
+          "u0n5c": [
+            2.2,
+            3.86
+          ],
+          "u0n5d": [
+            1,
+            3.86
+          ],
+          "u0n6a": [
+            1,
+            3.9
+          ],
+          "u0n6b": [
+            2.2,
+            3.9
+          ],
+          "u0n6c": [
+            2.2,
+            4.34
+          ],
+          "u0n6d": [
+            1,
+            4.34
+          ],
+          "u0n7a": [
+            1,
+            4.38
+          ],
+          "u0n7b": [
+            2.2,
+            4.38
+          ],
+          "u0n7c": [
+            2.2,
+            4.82
+          ],
+          "u0n7d": [
+            1,
+            4.82
+          ],
+          "u0n8a": [
+            1,
+            4.859999999999999
+          ],
+          "u0n8b": [
+            2.2,
+            4.859999999999999
+          ],
+          "u0n8c": [
+            2.2,
+            5.3
+          ],
+          "u0n8d": [
+            1,
+            5.3
+          ],
+          "eight0P": [
+            1.6,
+            0.6
+          ],
+          "score0P": [
+            1.6,
+            0.6
+          ],
+          "u1n1a": [
+            3.6999999999999997,
+            1.5
+          ],
+          "u1n1b": [
+            4.8999999999999995,
+            1.5
+          ],
+          "u1n1c": [
+            4.8999999999999995,
+            1.94
+          ],
+          "u1n1d": [
+            3.6999999999999997,
+            1.94
+          ],
+          "u1n2a": [
+            3.6999999999999997,
+            1.98
+          ],
+          "u1n2b": [
+            4.8999999999999995,
+            1.98
+          ],
+          "u1n2c": [
+            4.8999999999999995,
+            2.42
+          ],
+          "u1n2d": [
+            3.6999999999999997,
+            2.42
+          ],
+          "u1n3a": [
+            3.6999999999999997,
+            2.46
+          ],
+          "u1n3b": [
+            4.8999999999999995,
+            2.46
+          ],
+          "u1n3c": [
+            4.8999999999999995,
+            2.9
+          ],
+          "u1n3d": [
+            3.6999999999999997,
+            2.9
+          ],
+          "u1n4a": [
+            3.6999999999999997,
+            2.94
+          ],
+          "u1n4b": [
+            4.8999999999999995,
+            2.94
+          ],
+          "u1n4c": [
+            4.8999999999999995,
+            3.38
+          ],
+          "u1n4d": [
+            3.6999999999999997,
+            3.38
+          ],
+          "u1n5a": [
+            3.6999999999999997,
+            3.42
+          ],
+          "u1n5b": [
+            4.8999999999999995,
+            3.42
+          ],
+          "u1n5c": [
+            4.8999999999999995,
+            3.86
+          ],
+          "u1n5d": [
+            3.6999999999999997,
+            3.86
+          ],
+          "u1n6a": [
+            3.6999999999999997,
+            3.9
+          ],
+          "u1n6b": [
+            4.8999999999999995,
+            3.9
+          ],
+          "u1n6c": [
+            4.8999999999999995,
+            4.34
+          ],
+          "u1n6d": [
+            3.6999999999999997,
+            4.34
+          ],
+          "u1n7a": [
+            3.6999999999999997,
+            4.38
+          ],
+          "u1n7b": [
+            4.8999999999999995,
+            4.38
+          ],
+          "u1n7c": [
+            4.8999999999999995,
+            4.82
+          ],
+          "u1n7d": [
+            3.6999999999999997,
+            4.82
+          ],
+          "u1n8a": [
+            3.6999999999999997,
+            4.859999999999999
+          ],
+          "u1n8b": [
+            4.8999999999999995,
+            4.859999999999999
+          ],
+          "u1n8c": [
+            4.8999999999999995,
+            5.3
+          ],
+          "u1n8d": [
+            3.6999999999999997,
+            5.3
+          ],
+          "eight1P": [
+            4.3,
+            0.6
+          ],
+          "score1P": [
+            4.3,
+            0.6
+          ],
+          "u2n1a": [
+            6.4,
+            1.5
+          ],
+          "u2n1b": [
+            7.6000000000000005,
+            1.5
+          ],
+          "u2n1c": [
+            7.6000000000000005,
+            1.94
+          ],
+          "u2n1d": [
+            6.4,
+            1.94
+          ],
+          "u2n2a": [
+            6.4,
+            1.98
+          ],
+          "u2n2b": [
+            7.6000000000000005,
+            1.98
+          ],
+          "u2n2c": [
+            7.6000000000000005,
+            2.42
+          ],
+          "u2n2d": [
+            6.4,
+            2.42
+          ],
+          "u2n3a": [
+            6.4,
+            2.46
+          ],
+          "u2n3b": [
+            7.6000000000000005,
+            2.46
+          ],
+          "u2n3c": [
+            7.6000000000000005,
+            2.9
+          ],
+          "u2n3d": [
+            6.4,
+            2.9
+          ],
+          "u2n4a": [
+            6.4,
+            2.94
+          ],
+          "u2n4b": [
+            7.6000000000000005,
+            2.94
+          ],
+          "u2n4c": [
+            7.6000000000000005,
+            3.38
+          ],
+          "u2n4d": [
+            6.4,
+            3.38
+          ],
+          "u2n5a": [
+            6.4,
+            3.42
+          ],
+          "u2n5b": [
+            7.6000000000000005,
+            3.42
+          ],
+          "u2n5c": [
+            7.6000000000000005,
+            3.86
+          ],
+          "u2n5d": [
+            6.4,
+            3.86
+          ],
+          "u2n6a": [
+            6.4,
+            3.9
+          ],
+          "u2n6b": [
+            7.6000000000000005,
+            3.9
+          ],
+          "u2n6c": [
+            7.6000000000000005,
+            4.34
+          ],
+          "u2n6d": [
+            6.4,
+            4.34
+          ],
+          "u2n7a": [
+            6.4,
+            4.38
+          ],
+          "u2n7b": [
+            7.6000000000000005,
+            4.38
+          ],
+          "u2n7c": [
+            7.6000000000000005,
+            4.82
+          ],
+          "u2n7d": [
+            6.4,
+            4.82
+          ],
+          "u2n8a": [
+            6.4,
+            4.859999999999999
+          ],
+          "u2n8b": [
+            7.6000000000000005,
+            4.859999999999999
+          ],
+          "u2n8c": [
+            7.6000000000000005,
+            5.3
+          ],
+          "u2n8d": [
+            6.4,
+            5.3
+          ],
+          "eight2P": [
+            7,
+            0.6
+          ],
+          "score2P": [
+            7,
+            0.6
+          ],
+          "u3n1a": [
+            9.1,
+            1.5
+          ],
+          "u3n1b": [
+            10.299999999999999,
+            1.5
+          ],
+          "u3n1c": [
+            10.299999999999999,
+            1.94
+          ],
+          "u3n1d": [
+            9.1,
+            1.94
+          ],
+          "u3n2a": [
+            9.1,
+            1.98
+          ],
+          "u3n2b": [
+            10.299999999999999,
+            1.98
+          ],
+          "u3n2c": [
+            10.299999999999999,
+            2.42
+          ],
+          "u3n2d": [
+            9.1,
+            2.42
+          ],
+          "u3n3a": [
+            9.1,
+            2.46
+          ],
+          "u3n3b": [
+            10.299999999999999,
+            2.46
+          ],
+          "u3n3c": [
+            10.299999999999999,
+            2.9
+          ],
+          "u3n3d": [
+            9.1,
+            2.9
+          ],
+          "u3n4a": [
+            9.1,
+            2.94
+          ],
+          "u3n4b": [
+            10.299999999999999,
+            2.94
+          ],
+          "u3n4c": [
+            10.299999999999999,
+            3.38
+          ],
+          "u3n4d": [
+            9.1,
+            3.38
+          ],
+          "u3n5a": [
+            9.1,
+            3.42
+          ],
+          "u3n5b": [
+            10.299999999999999,
+            3.42
+          ],
+          "u3n5c": [
+            10.299999999999999,
+            3.86
+          ],
+          "u3n5d": [
+            9.1,
+            3.86
+          ],
+          "u3n6a": [
+            9.1,
+            3.9
+          ],
+          "u3n6b": [
+            10.299999999999999,
+            3.9
+          ],
+          "u3n6c": [
+            10.299999999999999,
+            4.34
+          ],
+          "u3n6d": [
+            9.1,
+            4.34
+          ],
+          "u3n7a": [
+            9.1,
+            4.38
+          ],
+          "u3n7b": [
+            10.299999999999999,
+            4.38
+          ],
+          "u3n7c": [
+            10.299999999999999,
+            4.82
+          ],
+          "u3n7d": [
+            9.1,
+            4.82
+          ],
+          "u3n8a": [
+            9.1,
+            4.859999999999999
+          ],
+          "u3n8b": [
+            10.299999999999999,
+            4.859999999999999
+          ],
+          "u3n8c": [
+            10.299999999999999,
+            5.3
+          ],
+          "u3n8d": [
+            9.1,
+            5.3
+          ],
+          "eight3P": [
+            9.7,
+            0.6
+          ],
+          "score3P": [
+            9.7,
+            0.6
+          ],
+          "tenP": [
+            9.7,
+            0.6
+          ],
+          "totA": [
+            0.8,
+            0
+          ],
+          "totB": [
+            10.5,
+            0
+          ],
+          "missingA": [
+            8.88,
+            1.28
+          ],
+          "missingB": [
+            10.52,
+            1.28
+          ],
+          "missingC": [
+            10.52,
+            5.52
+          ],
+          "missingD": [
+            8.88,
+            5.52
+          ]
+        },
+        "parts": [
+          {
+            "id": "title",
+            "label": "\\text{Four scores; mean }8\\text{ points}",
+            "at": "titleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "copy",
+            "label": "\\text{Equal shares}",
+            "at": "copyP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "actual",
+            "label": "\\text{Actual scores}",
+            "at": "actualP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "u0n1",
+            "poly": [
+              "u0n1a",
+              "u0n1b",
+              "u0n1c",
+              "u0n1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col0"
+          },
+          {
+            "id": "u0n2",
+            "poly": [
+              "u0n2a",
+              "u0n2b",
+              "u0n2c",
+              "u0n2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col0"
+          },
+          {
+            "id": "u0n3",
+            "poly": [
+              "u0n3a",
+              "u0n3b",
+              "u0n3c",
+              "u0n3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col0"
+          },
+          {
+            "id": "u0n4",
+            "poly": [
+              "u0n4a",
+              "u0n4b",
+              "u0n4c",
+              "u0n4d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col0"
+          },
+          {
+            "id": "u0n5",
+            "poly": [
+              "u0n5a",
+              "u0n5b",
+              "u0n5c",
+              "u0n5d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col0"
+          },
+          {
+            "id": "u0n6",
+            "poly": [
+              "u0n6a",
+              "u0n6b",
+              "u0n6c",
+              "u0n6d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col0"
+          },
+          {
+            "id": "u0n7",
+            "poly": [
+              "u0n7a",
+              "u0n7b",
+              "u0n7c",
+              "u0n7d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col0"
+          },
+          {
+            "id": "u0n8",
+            "poly": [
+              "u0n8a",
+              "u0n8b",
+              "u0n8c",
+              "u0n8d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col0"
+          },
+          {
+            "id": "eight0",
+            "label": "8",
+            "at": "eight0P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true,
+            "group": "eights",
+            "flies": true
+          },
+          {
+            "id": "score0",
+            "label": "6",
+            "at": "score0P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "u1n1",
+            "poly": [
+              "u1n1a",
+              "u1n1b",
+              "u1n1c",
+              "u1n1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col1"
+          },
+          {
+            "id": "u1n2",
+            "poly": [
+              "u1n2a",
+              "u1n2b",
+              "u1n2c",
+              "u1n2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col1"
+          },
+          {
+            "id": "u1n3",
+            "poly": [
+              "u1n3a",
+              "u1n3b",
+              "u1n3c",
+              "u1n3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col1"
+          },
+          {
+            "id": "u1n4",
+            "poly": [
+              "u1n4a",
+              "u1n4b",
+              "u1n4c",
+              "u1n4d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col1"
+          },
+          {
+            "id": "u1n5",
+            "poly": [
+              "u1n5a",
+              "u1n5b",
+              "u1n5c",
+              "u1n5d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col1"
+          },
+          {
+            "id": "u1n6",
+            "poly": [
+              "u1n6a",
+              "u1n6b",
+              "u1n6c",
+              "u1n6d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col1"
+          },
+          {
+            "id": "u1n7",
+            "poly": [
+              "u1n7a",
+              "u1n7b",
+              "u1n7c",
+              "u1n7d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col1"
+          },
+          {
+            "id": "u1n8",
+            "poly": [
+              "u1n8a",
+              "u1n8b",
+              "u1n8c",
+              "u1n8d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col1"
+          },
+          {
+            "id": "eight1",
+            "label": "8",
+            "at": "eight1P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true,
+            "group": "eights",
+            "flies": true
+          },
+          {
+            "id": "score1",
+            "label": "7",
+            "at": "score1P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "u2n1",
+            "poly": [
+              "u2n1a",
+              "u2n1b",
+              "u2n1c",
+              "u2n1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col2"
+          },
+          {
+            "id": "u2n2",
+            "poly": [
+              "u2n2a",
+              "u2n2b",
+              "u2n2c",
+              "u2n2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col2"
+          },
+          {
+            "id": "u2n3",
+            "poly": [
+              "u2n3a",
+              "u2n3b",
+              "u2n3c",
+              "u2n3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col2"
+          },
+          {
+            "id": "u2n4",
+            "poly": [
+              "u2n4a",
+              "u2n4b",
+              "u2n4c",
+              "u2n4d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col2"
+          },
+          {
+            "id": "u2n5",
+            "poly": [
+              "u2n5a",
+              "u2n5b",
+              "u2n5c",
+              "u2n5d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col2"
+          },
+          {
+            "id": "u2n6",
+            "poly": [
+              "u2n6a",
+              "u2n6b",
+              "u2n6c",
+              "u2n6d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col2"
+          },
+          {
+            "id": "u2n7",
+            "poly": [
+              "u2n7a",
+              "u2n7b",
+              "u2n7c",
+              "u2n7d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col2"
+          },
+          {
+            "id": "u2n8",
+            "poly": [
+              "u2n8a",
+              "u2n8b",
+              "u2n8c",
+              "u2n8d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col2"
+          },
+          {
+            "id": "eight2",
+            "label": "8",
+            "at": "eight2P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true,
+            "group": "eights",
+            "flies": true
+          },
+          {
+            "id": "score2",
+            "label": "9",
+            "at": "score2P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "u3n1",
+            "poly": [
+              "u3n1a",
+              "u3n1b",
+              "u3n1c",
+              "u3n1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col3"
+          },
+          {
+            "id": "u3n2",
+            "poly": [
+              "u3n2a",
+              "u3n2b",
+              "u3n2c",
+              "u3n2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col3"
+          },
+          {
+            "id": "u3n3",
+            "poly": [
+              "u3n3a",
+              "u3n3b",
+              "u3n3c",
+              "u3n3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col3"
+          },
+          {
+            "id": "u3n4",
+            "poly": [
+              "u3n4a",
+              "u3n4b",
+              "u3n4c",
+              "u3n4d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col3"
+          },
+          {
+            "id": "u3n5",
+            "poly": [
+              "u3n5a",
+              "u3n5b",
+              "u3n5c",
+              "u3n5d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col3"
+          },
+          {
+            "id": "u3n6",
+            "poly": [
+              "u3n6a",
+              "u3n6b",
+              "u3n6c",
+              "u3n6d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col3"
+          },
+          {
+            "id": "u3n7",
+            "poly": [
+              "u3n7a",
+              "u3n7b",
+              "u3n7c",
+              "u3n7d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col3"
+          },
+          {
+            "id": "u3n8",
+            "poly": [
+              "u3n8a",
+              "u3n8b",
+              "u3n8c",
+              "u3n8d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "col3"
+          },
+          {
+            "id": "eight3",
+            "label": "8",
+            "at": "eight3P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true,
+            "group": "eights",
+            "flies": true
+          },
+          {
+            "id": "score3",
+            "label": "?",
+            "at": "score3P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "gold",
+            "start": false
+          },
+          {
+            "id": "ten",
+            "label": "10",
+            "at": "tenP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "gold",
+            "start": false
+          },
+          {
+            "id": "total",
+            "dim": [
+              "totA",
+              "totB"
+            ],
+            "side": "s",
+            "tex": "32\\text{ points}",
+            "ink": "blue"
+          },
+          {
+            "id": "missingOutline",
+            "poly": [
+              "missingA",
+              "missingB",
+              "missingC",
+              "missingD"
+            ],
+            "ink": "gold",
+            "w": 2.5
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Four quiz scores have a mean of eight points. Three scores are six, seven, and nine. What is the missing score?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A mean fixes the total"
+            },
+            {
+              "do": "text",
+              "text": "4 quiz scores; mean 8 points.",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "6,\\ 7,\\ 9,\\ ?",
+              "at": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": "missingOutline",
+              "at": "missing"
+            },
+            {
+              "do": "show",
+              "target": "missingOutline",
+              "at": "missing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four equal shares of eight make thirty-two points. Mean times count gives the total. The count includes the missing score.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "missingOutline"
+            },
+            {
+              "do": "write",
+              "tex": "8\\times4=32\\text{ points}",
+              "at": "thirty-two"
+            },
+            {
+              "do": "show",
+              "target": "total",
+              "at": "make"
+            },
+            {
+              "do": "text",
+              "text": "Mean × count = total.",
+              "at": "Mean"
+            },
+            {
+              "do": "highlight",
+              "target": "missingOutline",
+              "at": "missing"
+            },
+            {
+              "do": "show",
+              "target": "missingOutline",
+              "at": "missing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now rearrange those points to match the known scores: six, seven, and nine. Whatever remains belongs to the fourth score.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "missingOutline"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "copy",
+                "eights"
+              ],
+              "at": "rearrange"
+            },
+            {
+              "do": "show",
+              "target": [
+                "actual",
+                "score0",
+                "score1",
+                "score2",
+                "score3"
+              ],
+              "at": "known"
+            },
+            {
+              "do": "slide",
+              "target": "u0n7",
+              "by": [
+                8.1,
+                0.96
+              ],
+              "at": "six"
+            },
+            {
+              "do": "slide",
+              "target": "u0n8",
+              "by": [
+                8.1,
+                0.96
+              ],
+              "at": "six"
+            },
+            {
+              "do": "slide",
+              "target": "u1n8",
+              "by": [
+                2.7,
+                0.48
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "col3",
+                "score3"
+              ],
+              "at": "remains"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The known scores add to twenty-two. Subtract that from the total, thirty-two. Ten points are left, so the missing score is ten points.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "twenty-two"
+            },
+            {
+              "do": "write",
+              "tex": "6+7+9=22",
+              "fresh": true,
+              "at": "twenty-two"
+            },
+            {
+              "do": "write",
+              "tex": "32-22=10",
+              "fresh": true,
+              "at": "Ten"
+            },
+            {
+              "do": "hide",
+              "target": "score3",
+              "at": "Ten"
+            },
+            {
+              "do": "show",
+              "target": "ten",
+              "at": "Ten"
+            },
+            {
+              "do": "answer",
+              "tex": "10\\text{ points}",
+              "at": "missing"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: six plus seven plus nine plus ten is thirty-two. Thirty-two divided by four is eight points, the mean we were given.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "6+7+9+10=32",
+              "fresh": true,
+              "at": "thirty-two"
+            },
+            {
+              "do": "highlight",
+              "target": "ten",
+              "at": "ten",
+              "until": "Thirty-two"
+            },
+            {
+              "do": "write",
+              "tex": "32\\div4=8",
+              "at": "eight"
+            }
+          ],
+          "pause": 1
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -1.65,
+          12,
+          11.3
+        ],
+        "points": {
+          "titleP": [
+            5.8,
+            10.85
+          ],
+          "c0boxa": [
+            0.2,
+            7.75
+          ],
+          "c0boxb": [
+            1.8,
+            7.75
+          ],
+          "c0boxc": [
+            1.8,
+            8.85
+          ],
+          "c0boxd": [
+            0.2,
+            8.85
+          ],
+          "c0numP": [
+            1,
+            8.3
+          ],
+          "c1boxa": [
+            2.6,
+            7.75
+          ],
+          "c1boxb": [
+            4.2,
+            7.75
+          ],
+          "c1boxc": [
+            4.2,
+            8.85
+          ],
+          "c1boxd": [
+            2.6,
+            8.85
+          ],
+          "c1numP": [
+            3.4,
+            8.3
+          ],
+          "c2boxa": [
+            5.0,
+            7.75
+          ],
+          "c2boxb": [
+            6.6,
+            7.75
+          ],
+          "c2boxc": [
+            6.6,
+            8.85
+          ],
+          "c2boxd": [
+            5.0,
+            8.85
+          ],
+          "c2numP": [
+            5.8,
+            8.3
+          ],
+          "c3boxa": [
+            7.4,
+            7.75
+          ],
+          "c3boxb": [
+            9.0,
+            7.75
+          ],
+          "c3boxc": [
+            9.0,
+            8.85
+          ],
+          "c3boxd": [
+            7.4,
+            8.85
+          ],
+          "c3numP": [
+            8.2,
+            8.3
+          ],
+          "c4boxa": [
+            9.8,
+            7.75
+          ],
+          "c4boxb": [
+            11.4,
+            7.75
+          ],
+          "c4boxc": [
+            11.4,
+            8.85
+          ],
+          "c4boxd": [
+            9.8,
+            8.85
+          ],
+          "c4numP": [
+            10.6,
+            8.3
+          ],
+          "medianP": [
+            5.8,
+            8.3
+          ],
+          "u0n1a": [
+            0.44999999999999996,
+            1.6
+          ],
+          "u0n1b": [
+            1.55,
+            1.6
+          ],
+          "u0n1c": [
+            1.55,
+            1.9300000000000002
+          ],
+          "u0n1d": [
+            0.44999999999999996,
+            1.9300000000000002
+          ],
+          "u1n1a": [
+            2.8499999999999996,
+            1.6
+          ],
+          "u1n1b": [
+            3.9499999999999997,
+            1.6
+          ],
+          "u1n1c": [
+            3.9499999999999997,
+            1.9300000000000002
+          ],
+          "u1n1d": [
+            2.8499999999999996,
+            1.9300000000000002
+          ],
+          "u2n1a": [
+            5.25,
+            1.6
+          ],
+          "u2n1b": [
+            6.35,
+            1.6
+          ],
+          "u2n1c": [
+            6.35,
+            1.9300000000000002
+          ],
+          "u2n1d": [
+            5.25,
+            1.9300000000000002
+          ],
+          "u2n2a": [
+            5.25,
+            1.96
+          ],
+          "u2n2b": [
+            6.35,
+            1.96
+          ],
+          "u2n2c": [
+            6.35,
+            2.29
+          ],
+          "u2n2d": [
+            5.25,
+            2.29
+          ],
+          "u2n3a": [
+            5.25,
+            2.3200000000000003
+          ],
+          "u2n3b": [
+            6.35,
+            2.3200000000000003
+          ],
+          "u2n3c": [
+            6.35,
+            2.6500000000000004
+          ],
+          "u2n3d": [
+            5.25,
+            2.6500000000000004
+          ],
+          "u3n1a": [
+            7.6499999999999995,
+            1.6
+          ],
+          "u3n1b": [
+            8.75,
+            1.6
+          ],
+          "u3n1c": [
+            8.75,
+            1.9300000000000002
+          ],
+          "u3n1d": [
+            7.6499999999999995,
+            1.9300000000000002
+          ],
+          "u3n2a": [
+            7.6499999999999995,
+            1.96
+          ],
+          "u3n2b": [
+            8.75,
+            1.96
+          ],
+          "u3n2c": [
+            8.75,
+            2.29
+          ],
+          "u3n2d": [
+            7.6499999999999995,
+            2.29
+          ],
+          "u3n3a": [
+            7.6499999999999995,
+            2.3200000000000003
+          ],
+          "u3n3b": [
+            8.75,
+            2.3200000000000003
+          ],
+          "u3n3c": [
+            8.75,
+            2.6500000000000004
+          ],
+          "u3n3d": [
+            7.6499999999999995,
+            2.6500000000000004
+          ],
+          "u3n4a": [
+            7.6499999999999995,
+            2.68
+          ],
+          "u3n4b": [
+            8.75,
+            2.68
+          ],
+          "u3n4c": [
+            8.75,
+            3.0100000000000002
+          ],
+          "u3n4d": [
+            7.6499999999999995,
+            3.0100000000000002
+          ],
+          "u3n5a": [
+            7.6499999999999995,
+            3.04
+          ],
+          "u3n5b": [
+            8.75,
+            3.04
+          ],
+          "u3n5c": [
+            8.75,
+            3.37
+          ],
+          "u3n5d": [
+            7.6499999999999995,
+            3.37
+          ],
+          "u4n1a": [
+            10.049999999999999,
+            1.6
+          ],
+          "u4n1b": [
+            11.149999999999999,
+            1.6
+          ],
+          "u4n1c": [
+            11.149999999999999,
+            1.9300000000000002
+          ],
+          "u4n1d": [
+            10.049999999999999,
+            1.9300000000000002
+          ],
+          "u4n2a": [
+            10.049999999999999,
+            1.96
+          ],
+          "u4n2b": [
+            11.149999999999999,
+            1.96
+          ],
+          "u4n2c": [
+            11.149999999999999,
+            2.29
+          ],
+          "u4n2d": [
+            10.049999999999999,
+            2.29
+          ],
+          "u4n3a": [
+            10.049999999999999,
+            2.3200000000000003
+          ],
+          "u4n3b": [
+            11.149999999999999,
+            2.3200000000000003
+          ],
+          "u4n3c": [
+            11.149999999999999,
+            2.6500000000000004
+          ],
+          "u4n3d": [
+            10.049999999999999,
+            2.6500000000000004
+          ],
+          "u4n4a": [
+            10.049999999999999,
+            2.68
+          ],
+          "u4n4b": [
+            11.149999999999999,
+            2.68
+          ],
+          "u4n4c": [
+            11.149999999999999,
+            3.0100000000000002
+          ],
+          "u4n4d": [
+            10.049999999999999,
+            3.0100000000000002
+          ],
+          "u4n5a": [
+            10.049999999999999,
+            3.04
+          ],
+          "u4n5b": [
+            11.149999999999999,
+            3.04
+          ],
+          "u4n5c": [
+            11.149999999999999,
+            3.37
+          ],
+          "u4n5d": [
+            10.049999999999999,
+            3.37
+          ],
+          "u4n6a": [
+            10.049999999999999,
+            3.4
+          ],
+          "u4n6b": [
+            11.149999999999999,
+            3.4
+          ],
+          "u4n6c": [
+            11.149999999999999,
+            3.73
+          ],
+          "u4n6d": [
+            10.049999999999999,
+            3.73
+          ],
+          "u4n7a": [
+            10.049999999999999,
+            3.7600000000000002
+          ],
+          "u4n7b": [
+            11.149999999999999,
+            3.7600000000000002
+          ],
+          "u4n7c": [
+            11.149999999999999,
+            4.09
+          ],
+          "u4n7d": [
+            10.049999999999999,
+            4.09
+          ],
+          "u4n8a": [
+            10.049999999999999,
+            4.12
+          ],
+          "u4n8b": [
+            11.149999999999999,
+            4.12
+          ],
+          "u4n8c": [
+            11.149999999999999,
+            4.45
+          ],
+          "u4n8d": [
+            10.049999999999999,
+            4.45
+          ],
+          "u4n9a": [
+            10.049999999999999,
+            4.48
+          ],
+          "u4n9b": [
+            11.149999999999999,
+            4.48
+          ],
+          "u4n9c": [
+            11.149999999999999,
+            4.8100000000000005
+          ],
+          "u4n9d": [
+            10.049999999999999,
+            4.8100000000000005
+          ],
+          "u4n10a": [
+            10.049999999999999,
+            4.84
+          ],
+          "u4n10b": [
+            11.149999999999999,
+            4.84
+          ],
+          "u4n10c": [
+            11.149999999999999,
+            5.17
+          ],
+          "u4n10d": [
+            10.049999999999999,
+            5.17
+          ],
+          "u4n11a": [
+            10.049999999999999,
+            5.199999999999999
+          ],
+          "u4n11b": [
+            11.149999999999999,
+            5.199999999999999
+          ],
+          "u4n11c": [
+            11.149999999999999,
+            5.529999999999999
+          ],
+          "u4n11d": [
+            10.049999999999999,
+            5.529999999999999
+          ],
+          "u4n12a": [
+            10.049999999999999,
+            5.5600000000000005
+          ],
+          "u4n12b": [
+            11.149999999999999,
+            5.5600000000000005
+          ],
+          "u4n12c": [
+            11.149999999999999,
+            5.890000000000001
+          ],
+          "u4n12d": [
+            10.049999999999999,
+            5.890000000000001
+          ],
+          "u4n13a": [
+            10.049999999999999,
+            5.92
+          ],
+          "u4n13b": [
+            11.149999999999999,
+            5.92
+          ],
+          "u4n13c": [
+            11.149999999999999,
+            6.25
+          ],
+          "u4n13d": [
+            10.049999999999999,
+            6.25
+          ],
+          "u4n14a": [
+            10.049999999999999,
+            6.279999999999999
+          ],
+          "u4n14b": [
+            11.149999999999999,
+            6.279999999999999
+          ],
+          "u4n14c": [
+            11.149999999999999,
+            6.609999999999999
+          ],
+          "u4n14d": [
+            10.049999999999999,
+            6.609999999999999
+          ],
+          "u4n15a": [
+            10.049999999999999,
+            6.640000000000001
+          ],
+          "u4n15b": [
+            11.149999999999999,
+            6.640000000000001
+          ],
+          "u4n15c": [
+            11.149999999999999,
+            6.970000000000001
+          ],
+          "u4n15d": [
+            10.049999999999999,
+            6.970000000000001
+          ],
+          "imaginedP": [
+            5.8,
+            0.7
+          ],
+          "la": [
+            0.2,
+            3.55
+          ],
+          "lb": [
+            11.4,
+            3.55
+          ],
+          "ma": [
+            0.3,
+            7.35
+          ],
+          "mb": [
+            4.1,
+            7.35
+          ],
+          "modeLabelP": [
+            2.2,
+            6.6
+          ],
+          "ra": [
+            1,
+            -0.45
+          ],
+          "rb": [
+            10.6,
+            -0.45
+          ],
+          "oneP": [
+            1,
+            -1.0
+          ],
+          "fifteenP": [
+            10.6,
+            -1.0
+          ],
+          "rangeLabelP": [
+            5.8,
+            -1.0
+          ],
+          "cmpAP": [
+            1.0,
+            9.85
+          ],
+          "cmpBP": [
+            3.4,
+            9.85
+          ],
+          "cmpCP": [
+            5.8,
+            9.85
+          ],
+          "cmpDP": [
+            8.2,
+            9.85
+          ],
+          "cmpEP": [
+            10.6,
+            9.85
+          ]
+        },
+        "parts": [
+          {
+            "id": "title",
+            "label": "\\text{Recorded waits (minutes)}",
+            "at": "titleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "c0box",
+            "poly": [
+              "c0boxa",
+              "c0boxb",
+              "c0boxc",
+              "c0boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "c0"
+          },
+          {
+            "id": "c0num",
+            "label": "5",
+            "at": "c0numP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true,
+            "group": "c0",
+            "flies": true
+          },
+          {
+            "id": "c1box",
+            "poly": [
+              "c1boxa",
+              "c1boxb",
+              "c1boxc",
+              "c1boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "c1"
+          },
+          {
+            "id": "c1num",
+            "label": "1",
+            "at": "c1numP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true,
+            "group": "c1",
+            "flies": true
+          },
+          {
+            "id": "c2box",
+            "poly": [
+              "c2boxa",
+              "c2boxb",
+              "c2boxc",
+              "c2boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "c2"
+          },
+          {
+            "id": "c2num",
+            "label": "15",
+            "at": "c2numP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true,
+            "group": "c2",
+            "flies": true
+          },
+          {
+            "id": "c3box",
+            "poly": [
+              "c3boxa",
+              "c3boxb",
+              "c3boxc",
+              "c3boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "c3"
+          },
+          {
+            "id": "c3num",
+            "label": "3",
+            "at": "c3numP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true,
+            "group": "c3",
+            "flies": true
+          },
+          {
+            "id": "c4box",
+            "poly": [
+              "c4boxa",
+              "c4boxb",
+              "c4boxc",
+              "c4boxd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "c4"
+          },
+          {
+            "id": "c4num",
+            "label": "1",
+            "at": "c4numP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true,
+            "group": "c4",
+            "flies": true
+          },
+          {
+            "id": "median",
+            "circle": "medianP",
+            "r": 1.05,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "u0n1",
+            "poly": [
+              "u0n1a",
+              "u0n1b",
+              "u0n1c",
+              "u0n1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u1n1",
+            "poly": [
+              "u1n1a",
+              "u1n1b",
+              "u1n1c",
+              "u1n1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u2n1",
+            "poly": [
+              "u2n1a",
+              "u2n1b",
+              "u2n1c",
+              "u2n1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u2n2",
+            "poly": [
+              "u2n2a",
+              "u2n2b",
+              "u2n2c",
+              "u2n2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u2n3",
+            "poly": [
+              "u2n3a",
+              "u2n3b",
+              "u2n3c",
+              "u2n3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u3n1",
+            "poly": [
+              "u3n1a",
+              "u3n1b",
+              "u3n1c",
+              "u3n1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u3n2",
+            "poly": [
+              "u3n2a",
+              "u3n2b",
+              "u3n2c",
+              "u3n2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u3n3",
+            "poly": [
+              "u3n3a",
+              "u3n3b",
+              "u3n3c",
+              "u3n3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u3n4",
+            "poly": [
+              "u3n4a",
+              "u3n4b",
+              "u3n4c",
+              "u3n4d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u3n5",
+            "poly": [
+              "u3n5a",
+              "u3n5b",
+              "u3n5c",
+              "u3n5d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u4n1",
+            "poly": [
+              "u4n1a",
+              "u4n1b",
+              "u4n1c",
+              "u4n1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u4n2",
+            "poly": [
+              "u4n2a",
+              "u4n2b",
+              "u4n2c",
+              "u4n2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u4n3",
+            "poly": [
+              "u4n3a",
+              "u4n3b",
+              "u4n3c",
+              "u4n3d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u4n4",
+            "poly": [
+              "u4n4a",
+              "u4n4b",
+              "u4n4c",
+              "u4n4d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u4n5",
+            "poly": [
+              "u4n5a",
+              "u4n5b",
+              "u4n5c",
+              "u4n5d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u4n6",
+            "poly": [
+              "u4n6a",
+              "u4n6b",
+              "u4n6c",
+              "u4n6d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u4n7",
+            "poly": [
+              "u4n7a",
+              "u4n7b",
+              "u4n7c",
+              "u4n7d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u4n8",
+            "poly": [
+              "u4n8a",
+              "u4n8b",
+              "u4n8c",
+              "u4n8d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u4n9",
+            "poly": [
+              "u4n9a",
+              "u4n9b",
+              "u4n9c",
+              "u4n9d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u4n10",
+            "poly": [
+              "u4n10a",
+              "u4n10b",
+              "u4n10c",
+              "u4n10d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u4n11",
+            "poly": [
+              "u4n11a",
+              "u4n11b",
+              "u4n11c",
+              "u4n11d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u4n12",
+            "poly": [
+              "u4n12a",
+              "u4n12b",
+              "u4n12c",
+              "u4n12d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u4n13",
+            "poly": [
+              "u4n13a",
+              "u4n13b",
+              "u4n13c",
+              "u4n13d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u4n14",
+            "poly": [
+              "u4n14a",
+              "u4n14b",
+              "u4n14c",
+              "u4n14d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u4n15",
+            "poly": [
+              "u4n15a",
+              "u4n15b",
+              "u4n15c",
+              "u4n15d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.2,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "imagined",
+            "label": "\\text{Total shared equally}",
+            "at": "imaginedP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "level",
+            "seg": [
+              "la",
+              "lb"
+            ],
+            "ink": "blue",
+            "dash": true,
+            "w": 2
+          },
+          {
+            "id": "mode",
+            "seg": [
+              "ma",
+              "mb"
+            ],
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "modeLabel",
+            "label": "\\text{Mode }1\\text{ min}",
+            "at": "modeLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "start": false
+          },
+          {
+            "id": "range",
+            "seg": [
+              "ra",
+              "rb"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "one",
+            "label": "1",
+            "at": "oneP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "fifteen",
+            "label": "15",
+            "at": "fifteenP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "rangeLabel",
+            "label": "\\text{Range }14\\text{ min}",
+            "at": "rangeLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold",
+            "start": false
+          },
+          {
+            "id": "cmpA",
+            "label": "<5",
+            "at": "cmpAP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "cmpB",
+            "label": "<5",
+            "at": "cmpBP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "cmpC",
+            "label": "<5",
+            "at": "cmpCP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "cmpD",
+            "label": "=5",
+            "at": "cmpDP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "cmpE",
+            "label": ">5",
+            "at": "cmpEP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to the five waits, in order. The median, the middle in order, is three minutes. The mean shares the total equally: five minutes.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What is a typical wait?"
+            },
+            {
+              "do": "move",
+              "at": "order",
+              "points": {
+                "c0boxa": [
+                  7.4,
+                  7.75
+                ],
+                "c0boxb": [
+                  9.0,
+                  7.75
+                ],
+                "c0boxc": [
+                  9.0,
+                  8.85
+                ],
+                "c0boxd": [
+                  7.4,
+                  8.85
+                ],
+                "c0numP": [
+                  8.2,
+                  8.3
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "order",
+              "points": {
+                "c1boxa": [
+                  0.2,
+                  7.75
+                ],
+                "c1boxb": [
+                  1.8,
+                  7.75
+                ],
+                "c1boxc": [
+                  1.8,
+                  8.85
+                ],
+                "c1boxd": [
+                  0.2,
+                  8.85
+                ],
+                "c1numP": [
+                  1,
+                  8.3
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "order",
+              "points": {
+                "c2boxa": [
+                  9.8,
+                  7.75
+                ],
+                "c2boxb": [
+                  11.4,
+                  7.75
+                ],
+                "c2boxc": [
+                  11.4,
+                  8.85
+                ],
+                "c2boxd": [
+                  9.8,
+                  8.85
+                ],
+                "c2numP": [
+                  10.6,
+                  8.3
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "order",
+              "points": {
+                "c3boxa": [
+                  5.0,
+                  7.75
+                ],
+                "c3boxb": [
+                  6.6,
+                  7.75
+                ],
+                "c3boxc": [
+                  6.6,
+                  8.85
+                ],
+                "c3boxd": [
+                  5.0,
+                  8.85
+                ],
+                "c3numP": [
+                  5.8,
+                  8.3
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "order",
+              "points": {
+                "c4boxa": [
+                  2.6,
+                  7.75
+                ],
+                "c4boxb": [
+                  4.2,
+                  7.75
+                ],
+                "c4boxc": [
+                  4.2,
+                  8.85
+                ],
+                "c4boxd": [
+                  2.6,
+                  8.85
+                ],
+                "c4numP": [
+                  3.4,
+                  8.3
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "median",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "1,\\ 1,\\ 3,\\ 5,\\ 15",
+              "fresh": true,
+              "at": "order"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Median}=3\\text{ min}",
+              "at": "three",
+              "id": "finMed"
+            },
+            {
+              "do": "slide",
+              "target": "u4n12",
+              "by": [
+                -9.6,
+                -3.5999999999999996
+              ],
+              "at": "shares"
+            },
+            {
+              "do": "slide",
+              "target": "u4n13",
+              "by": [
+                -9.6,
+                -3.5999999999999996
+              ],
+              "at": "shares"
+            },
+            {
+              "do": "slide",
+              "target": "u4n14",
+              "by": [
+                -9.6,
+                -3.5999999999999996
+              ],
+              "at": "shares"
+            },
+            {
+              "do": "slide",
+              "target": "u4n15",
+              "by": [
+                -9.6,
+                -3.5999999999999996
+              ],
+              "at": "shares"
+            },
+            {
+              "do": "slide",
+              "target": "u4n8",
+              "by": [
+                -7.199999999999999,
+                -2.16
+              ],
+              "at": "shares"
+            },
+            {
+              "do": "slide",
+              "target": "u4n9",
+              "by": [
+                -7.199999999999999,
+                -2.16
+              ],
+              "at": "shares"
+            },
+            {
+              "do": "slide",
+              "target": "u4n10",
+              "by": [
+                -7.199999999999999,
+                -2.16
+              ],
+              "at": "shares"
+            },
+            {
+              "do": "slide",
+              "target": "u4n11",
+              "by": [
+                -7.199999999999999,
+                -2.16
+              ],
+              "at": "shares"
+            },
+            {
+              "do": "slide",
+              "target": "u4n6",
+              "by": [
+                -4.8,
+                -0.72
+              ],
+              "at": "shares"
+            },
+            {
+              "do": "slide",
+              "target": "u4n7",
+              "by": [
+                -4.8,
+                -0.72
+              ],
+              "at": "shares"
+            },
+            {
+              "do": "show",
+              "target": "level",
+              "at": "five",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Mean}=5\\text{ min}",
+              "at": "five",
+              "nth": 2,
+              "id": "finMean"
+            },
+            {
+              "do": "show",
+              "target": "imagined",
+              "at": "shares"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The mode, the most common value, is one minute. The range, greatest minus least, is fourteen minutes.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "mode",
+                "modeLabel"
+              ],
+              "at": "mode"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Mode}=1\\text{ min}",
+              "id": "finMode",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "range",
+                "one",
+                "fifteen",
+                "rangeLabel"
+              ],
+              "at": "range"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Range}=14\\text{ min}",
+              "id": "finRange",
+              "at": "fourteen"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Compare each wait with the mean of five. Three waits are less than five, one is exactly five, and only one, fifteen, is longer. That one long wait pulls the mean up.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "finMean",
+              "at": "mean",
+              "until": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c4",
+                "c3"
+              ],
+              "at": "less",
+              "until": "exactly"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cmpA",
+                "cmpB",
+                "cmpC"
+              ],
+              "at": "less"
+            },
+            {
+              "do": "highlight",
+              "target": "c0",
+              "at": "exactly",
+              "until": "only"
+            },
+            {
+              "do": "show",
+              "target": "cmpD",
+              "at": "exactly"
+            },
+            {
+              "do": "highlight",
+              "target": "c2",
+              "at": "fifteen",
+              "until": "That"
+            },
+            {
+              "do": "show",
+              "target": "cmpE",
+              "at": "longer"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "level",
+                "finMean"
+              ],
+              "at": "pulls"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "say": "In general, a value far from the rest pulls the mean toward it, but not the median. Then the median usually describes a typical value better.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "c2",
+              "at": "far",
+              "until": "pulls"
+            },
+            {
+              "do": "clear",
+              "at": "far"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{A far value pulls}",
+              "fresh": true,
+              "at": "far"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{the mean,}",
+              "fresh": true,
+              "at": "mean"
+            },
+            {
+              "do": "highlight",
+              "target": "level",
+              "at": "pulls",
+              "until": "median"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{not the median.}",
+              "fresh": true,
+              "at": "median"
+            },
+            {
+              "do": "highlight",
+              "target": "median",
+              "at": "median",
+              "until": "Then"
+            },
+            {
+              "do": "highlight",
+              "target": "median",
+              "at": "better"
+            }
+          ]
+        },
+        {
+          "say": "When no value is far from the rest, the mean and median are close, and either one works. For two, three and four, both are three.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{No far value: }2,\\ 3,\\ 4",
+              "fresh": true,
+              "at": "far"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{mean }3,\\ \\text{median }3",
+              "at": "both"
+            }
+          ]
+        },
+        {
+          "say": "These waits have one far value, so report the median. A typical wait is three minutes: at least half of the waits were three minutes or less.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": "c2",
+              "at": "far",
+              "until": "report"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{One far value:}",
+              "fresh": true,
+              "at": "far"
+            },
+            {
+              "do": "highlight",
+              "target": "median",
+              "at": "median"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{report the median.}",
+              "fresh": true,
+              "at": "report"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Typical wait}=3\\text{ min}",
+              "at": "three"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

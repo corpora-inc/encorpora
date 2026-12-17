@@ -14,6 +14,4 @@ export const probabilityRulesFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: facetId!,
   extent: "partial",
-  rationale:
-    "Items give two events as counts in a Venn diagram, a two-way table, a list of whole-number outcomes, a standard deck, a two-stage story or stated probabilities, and ask for one exact count or probability. Three or more events, written set-builder notation, interpreting independence from data and justifying the rules in writing require separate assessment.",
 }));

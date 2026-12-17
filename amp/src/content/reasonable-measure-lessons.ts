@@ -79,7 +79,5 @@ export const reasonableMeasureFacetMappings: FacetMapping[] = [
     templateId: "reasonable-measure-choice",
     facetId: "unit-conversion.core",
     extent: "partial",
-    rationale:
-      "Single choice of the reasonable length, mass or capacity of 16 everyday objects, or of the unit for a stated amount, among customary and metric units that differ from the right unit by at least a factor of four. Does not assess drawn objects or containers, choosing the object for a stated amount, or converting between units.",
   },
 ];

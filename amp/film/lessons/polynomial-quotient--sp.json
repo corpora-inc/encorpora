@@ -1,0 +1,5870 @@
+{
+  "id": "polynomial-quotient--sp",
+  "title": "Dividing polynomials",
+  "teaches": [
+    "remainder-theorem",
+    "cubic-quotient-remainder",
+    "remainder-zero-graph",
+    "remainder-steps"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -4.1,
+          -1.9,
+          8.5,
+          6.4
+        ],
+        "points": {
+          "H": [
+            -0.8,
+            4
+          ],
+          "T": [
+            0,
+            5
+          ],
+          "L": [
+            5.2,
+            2
+          ],
+          "A": [
+            -0.08,
+            -0.08
+          ],
+          "B": [
+            3.08,
+            -0.08
+          ],
+          "C": [
+            3.08,
+            5.08
+          ],
+          "D": [
+            -0.08,
+            5.08
+          ],
+          "r1a": [
+            5.28,
+            1.08
+          ],
+          "r1b": [
+            6.12,
+            1.08
+          ],
+          "r1c": [
+            6.12,
+            1.92
+          ],
+          "r1d": [
+            5.28,
+            1.92
+          ],
+          "r2a": [
+            5.28,
+            0.08
+          ],
+          "r2b": [
+            6.12,
+            0.08
+          ],
+          "r2c": [
+            6.12,
+            0.92
+          ],
+          "r2d": [
+            5.28,
+            0.92
+          ],
+          "side": [
+            -0.2,
+            2.5
+          ],
+          "top": [
+            1.5,
+            5.15
+          ],
+          "rem": [
+            5.7,
+            2.1
+          ],
+          "all": [
+            2.2,
+            -0.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "heap",
+            "grid": [
+              6,
+              3
+            ],
+            "at": "H",
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "rect",
+            "grid": [
+              3,
+              5
+            ],
+            "at": "T",
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "left",
+            "grid": [
+              1,
+              2
+            ],
+            "at": "L",
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "c",
+            "counters": "heap",
+            "n": 17,
+            "shape": "square",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "outline",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "rsq1",
+            "poly": [
+              "r1a",
+              "r1b",
+              "r1c",
+              "r1d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "rsq2",
+            "poly": [
+              "r2a",
+              "r2b",
+              "r2c",
+              "r2d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "lside",
+            "label": "\\text{divisor }5",
+            "at": "side",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "ltop",
+            "label": "\\text{quotient }3",
+            "at": "top",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "lrem",
+            "label": "\\text{remainder }2",
+            "at": "rem",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "lall",
+            "label": "\\text{dividend: all }17",
+            "at": "all",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This lesson is about dividing polynomials. To divide is to rebuild something as a multiplication, plus a leftover. By the end, you will find that leftover without dividing at all.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "header",
+              "text": "What does it mean to divide?"
+            },
+            {
+              "do": "text",
+              "text": "Rebuild it as a multiplication, plus a leftover.",
+              "at": "rebuild"
+            },
+            {
+              "do": "highlight",
+              "target": "c",
+              "at": "end"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, numbers. Divide seventeen by five by building columns of five. One. Two. Three. A fourth will not fill, so two squares are left over.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "problem",
+              "text": "$17 \\div 5$",
+              "at": "Divide"
+            },
+            {
+              "do": "move",
+              "points": {
+                "c1": {
+                  "cell": [
+                    "rect",
+                    1
+                  ]
+                },
+                "c2": {
+                  "cell": [
+                    "rect",
+                    4
+                  ]
+                },
+                "c3": {
+                  "cell": [
+                    "rect",
+                    7
+                  ]
+                },
+                "c4": {
+                  "cell": [
+                    "rect",
+                    10
+                  ]
+                },
+                "c5": {
+                  "cell": [
+                    "rect",
+                    13
+                  ]
+                }
+              },
+              "at": "One",
+              "dur": 0.8
+            },
+            {
+              "do": "move",
+              "points": {
+                "c6": {
+                  "cell": [
+                    "rect",
+                    2
+                  ]
+                },
+                "c7": {
+                  "cell": [
+                    "rect",
+                    5
+                  ]
+                },
+                "c8": {
+                  "cell": [
+                    "rect",
+                    8
+                  ]
+                },
+                "c9": {
+                  "cell": [
+                    "rect",
+                    11
+                  ]
+                },
+                "c10": {
+                  "cell": [
+                    "rect",
+                    14
+                  ]
+                }
+              },
+              "at": "Two",
+              "dur": 0.8
+            },
+            {
+              "do": "move",
+              "points": {
+                "c11": {
+                  "cell": [
+                    "rect",
+                    3
+                  ]
+                },
+                "c12": {
+                  "cell": [
+                    "rect",
+                    6
+                  ]
+                },
+                "c13": {
+                  "cell": [
+                    "rect",
+                    9
+                  ]
+                },
+                "c14": {
+                  "cell": [
+                    "rect",
+                    12
+                  ]
+                },
+                "c15": {
+                  "cell": [
+                    "rect",
+                    15
+                  ]
+                }
+              },
+              "at": "Three",
+              "dur": 0.8
+            },
+            {
+              "do": "move",
+              "points": {
+                "c16": {
+                  "cell": [
+                    "left",
+                    1
+                  ]
+                },
+                "c17": {
+                  "cell": [
+                    "left",
+                    2
+                  ]
+                }
+              },
+              "at": "fourth",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": [
+                "rsq1",
+                "rsq2"
+              ],
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seventeen, the amount being divided, is the dividend. Five, what we divide by, is the divisor: one side of the rectangle.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "lall",
+              "at": "dividend"
+            },
+            {
+              "do": "show",
+              "target": "outline",
+              "at": "divisor"
+            },
+            {
+              "do": "show",
+              "target": "lside",
+              "at": "divisor"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other side, three, is the quotient. The two that did not fit are the remainder.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "ltop",
+              "at": "quotient"
+            },
+            {
+              "do": "show",
+              "target": "lrem",
+              "at": "remainder"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rsq1",
+                "rsq2"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So seventeen equals five times three, plus two. Dividend equals divisor times quotient, plus remainder. Everything today comes from that.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "17 = 5\\cdot 3 + 2",
+              "at": "seventeen"
+            },
+            {
+              "do": "text",
+              "text": "dividend $=$ divisor $\\times$ quotient $+$ remainder",
+              "at": "Dividend"
+            },
+            {
+              "do": "highlight",
+              "target": "lall",
+              "at": "Dividend",
+              "until": "divisor"
+            },
+            {
+              "do": "highlight",
+              "target": "lside",
+              "at": "divisor",
+              "until": "quotient"
+            },
+            {
+              "do": "highlight",
+              "target": "ltop",
+              "at": "quotient",
+              "until": "remainder"
+            },
+            {
+              "do": "highlight",
+              "target": "lrem",
+              "at": "remainder",
+              "until": "Everything"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "outline",
+                "rsq1",
+                "rsq2"
+              ],
+              "at": "Everything"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          0.2,
+          12.4,
+          11.8
+        ],
+        "points": {
+          "pn": [
+            2.3,
+            8
+          ],
+          "t3": [
+            4.9,
+            8
+          ],
+          "t1": [
+            7.1,
+            8
+          ],
+          "t0": [
+            9.1,
+            8
+          ],
+          "deg": [
+            4.9,
+            7.1
+          ],
+          "k0": [
+            4.3,
+            7.4
+          ],
+          "k1": [
+            5.5,
+            7.4
+          ],
+          "A": [
+            2.4,
+            2
+          ],
+          "B": [
+            8.4,
+            2
+          ],
+          "C": [
+            8.4,
+            5
+          ],
+          "D": [
+            2.4,
+            5
+          ],
+          "E": [
+            9.6,
+            2
+          ],
+          "F": [
+            10.8,
+            2
+          ],
+          "G": [
+            10.8,
+            3.2
+          ],
+          "I": [
+            9.6,
+            3.2
+          ],
+          "side": [
+            2.4,
+            3.5
+          ],
+          "top": [
+            5.4,
+            5
+          ],
+          "mid": [
+            5.4,
+            3.5
+          ],
+          "rin": [
+            10.2,
+            2.6
+          ],
+          "rlab": [
+            10.2,
+            2
+          ],
+          "qlab": [
+            5.4,
+            2
+          ]
+        },
+        "parts": [
+          {
+            "id": "pn",
+            "label": "p(x)=",
+            "at": "pn",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "t3",
+            "label": "x^3",
+            "at": "t3",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "t1",
+            "label": "-\\,3x",
+            "at": "t1",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "t0",
+            "label": "+\\,5",
+            "at": "t0",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "under",
+            "seg": [
+              "k0",
+              "k1"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "deg",
+            "label": "\\text{highest power: degree }3",
+            "at": "deg",
+            "dir": "s",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "box",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "sq",
+            "poly": [
+              "E",
+              "F",
+              "G",
+              "I"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "lside",
+            "label": "x-2",
+            "at": "side",
+            "dir": "w",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "ltop",
+            "label": "q(x)",
+            "at": "top",
+            "dir": "n",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lmid",
+            "label": "(x-2)\\,q(x)",
+            "at": "mid",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "lrin",
+            "label": "R",
+            "at": "rin",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lrlab",
+            "label": "\\text{remainder}",
+            "at": "rlab",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "lqlab",
+            "label": "\\text{divisor}\\times\\text{quotient}",
+            "at": "qlab",
+            "dir": "s",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Polynomials divide the same way. Here is one: *x* cubed, minus three *x*, plus five. A polynomial adds up numbers times whole-number powers of *x*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The words we need"
+            },
+            {
+              "do": "term",
+              "word": "polynomial",
+              "meaning": "a sum of numbers times whole-number powers of $x$"
+            },
+            {
+              "do": "show",
+              "target": "t3",
+              "at": "cubed"
+            },
+            {
+              "do": "show",
+              "target": "t1",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "t0",
+              "at": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "t1",
+              "at": "numbers"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We call it *p* of *x*: its value at the input *x*. At three: twenty-seven, minus nine, plus five, is twenty-three. Remember that number.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "pn",
+              "at": "call",
+              "until": "At",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "p(3)=27-9+5",
+              "at": "twenty-seven"
+            },
+            {
+              "do": "write",
+              "tex": "p(3)=23",
+              "at": "twenty-three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its degree is the highest power: three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "under",
+              "at": "highest"
+            },
+            {
+              "do": "show",
+              "target": "deg",
+              "at": "highest"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now divide it by *x* minus two. That means finding a quotient, *q* of *x*, and a remainder, *R*, that rebuild it.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Divide $p(x)$ by $x-2$"
+            },
+            {
+              "do": "text",
+              "text": "Find $q(x)$ and $R$."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "deg",
+                "under"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "box",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "lside",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "ltop",
+              "at": "quotient"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sq",
+                "lrin",
+                "lrlab"
+              ],
+              "at": "remainder"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*p* of *x* equals *x* minus two, times *q* of *x*, plus *R*, for every *x*. The remainder must have a lower degree than the divisor, so here *R* is just a number.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "p(x)=(x-2)\\,q(x)+R",
+              "at": "equals",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "lmid",
+                "lqlab"
+              ],
+              "at": "times"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "plus"
+            },
+            {
+              "do": "text",
+              "text": "True for every $x$.",
+              "at": "every"
+            },
+            {
+              "do": "text",
+              "text": "$R$ has lower degree than $x-2$: a number.",
+              "at": "lower"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -0.4,
+          12.2,
+          11.8
+        ],
+        "points": {
+          "dv": [
+            0,
+            8.7
+          ],
+          "b0": [
+            1.25,
+            8.1
+          ],
+          "b1": [
+            1.45,
+            8.75
+          ],
+          "b2": [
+            1.25,
+            9.45
+          ],
+          "bar0": [
+            1.25,
+            9.45
+          ],
+          "bar1": [
+            11.8,
+            9.45
+          ],
+          "d3": [
+            3,
+            8.7
+          ],
+          "d2": [
+            5.6,
+            8.7
+          ],
+          "d1": [
+            8.2,
+            8.7
+          ],
+          "d0": [
+            10.6,
+            8.7
+          ],
+          "q2": [
+            5.6,
+            10.3
+          ],
+          "q1": [
+            8.2,
+            10.3
+          ],
+          "q0": [
+            10.6,
+            10.3
+          ],
+          "m3": [
+            2.85,
+            7.3
+          ],
+          "m2": [
+            5.7,
+            7.3
+          ],
+          "u1a": [
+            1.9,
+            6.65
+          ],
+          "u1b": [
+            6.8,
+            6.65
+          ],
+          "e2": [
+            5.6,
+            5.9
+          ],
+          "e1": [
+            8.2,
+            7.3
+          ],
+          "e0": [
+            10.6,
+            7.3
+          ],
+          "n2": [
+            5.45,
+            4.5
+          ],
+          "n1": [
+            8.35,
+            4.5
+          ],
+          "u2a": [
+            4.5,
+            3.85
+          ],
+          "u2b": [
+            9.4,
+            3.85
+          ],
+          "f1": [
+            8.2,
+            3.1
+          ],
+          "f0": [
+            10.6,
+            4.5
+          ],
+          "o1": [
+            8.1,
+            1.7
+          ],
+          "o0": [
+            10.8,
+            1.7
+          ],
+          "u3a": [
+            7.2,
+            1.05
+          ],
+          "u3b": [
+            11.8,
+            1.05
+          ],
+          "s0": [
+            10.6,
+            0.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "dv",
+            "label": "x-2",
+            "at": "dv",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "brk",
+            "curve": [
+              "b0",
+              "b1",
+              "b2"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "bar",
+            "seg": [
+              "bar0",
+              "bar1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "d3",
+            "label": "x^3",
+            "at": "d3",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "label": "+0x^2",
+            "at": "d2",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "d1",
+            "label": "-3x",
+            "at": "d1",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "d0",
+            "label": "+5",
+            "at": "d0",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "q2",
+            "label": "x^2",
+            "at": "q2",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "q1",
+            "label": "+2x",
+            "at": "q1",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "q0",
+            "label": "+1",
+            "at": "q0",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "m3",
+            "label": "-(x^3",
+            "at": "m3",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "m2",
+            "label": "-2x^2)",
+            "at": "m2",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "u1",
+            "seg": [
+              "u1a",
+              "u1b"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "r2",
+            "label": "2x^2",
+            "at": "e2",
+            "dir": "c",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "r1",
+            "label": "-3x",
+            "at": "e1",
+            "dir": "c",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "r0",
+            "label": "+5",
+            "at": "e0",
+            "dir": "c",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "n2",
+            "label": "-(2x^2",
+            "at": "n2",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "n1",
+            "label": "-4x)",
+            "at": "n1",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "u2",
+            "seg": [
+              "u2a",
+              "u2b"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "g1",
+            "label": "x",
+            "at": "f1",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "g0",
+            "label": "+5",
+            "at": "f0",
+            "dir": "c",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "o1",
+            "label": "-(x",
+            "at": "o1",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "o0",
+            "label": "-2)",
+            "at": "o0",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "u3",
+            "seg": [
+              "u3a",
+              "u3b"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "s0",
+            "label": "7",
+            "at": "s0",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "We find them by long division, as with numbers. Four steps repeat: divide, multiply, subtract, bring down. There is no *x* squared term, so write zero *x* squared to hold its place.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear", "at": "Four"
+            },
+            {
+              "do": "header",
+              "text": "Divide, multiply, subtract, bring down",
+              "label": "Long division",
+              "at": "Four"
+            },
+            {
+              "do": "text",
+              "text": "A missing power gets a $0$ to hold its place.",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "dv",
+              "at": "long",
+              "until": "There"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "d1",
+                "d0"
+              ],
+              "at": "There",
+              "until": "zero"
+            },
+            {
+              "do": "show",
+              "target": "d2",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "d2",
+              "at": "hold"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide: what times *x* gives *x* cubed? *x* squared. It goes on top.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dv",
+                "d3"
+              ],
+              "at": "times",
+              "until": "goes"
+            },
+            {
+              "do": "show",
+              "target": "q2",
+              "at": "goes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply it by the whole divisor: *x* cubed, minus two *x* squared.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dv",
+              "at": "Multiply",
+              "until": "cubed"
+            },
+            {
+              "do": "show",
+              "target": "m3",
+              "at": "cubed"
+            },
+            {
+              "do": "show",
+              "target": "m2",
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract all of it. *x* cubed cancels. Zero *x* squared, minus negative two *x* squared, is two *x* squared. Bring down the rest.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": "u1",
+              "at": "Subtract"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "m3"
+              ],
+              "at": "cancels",
+              "until": "Zero"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d2",
+                "m2"
+              ],
+              "at": "Zero",
+              "until": "Bring"
+            },
+            {
+              "do": "show",
+              "target": "r2",
+              "at": "is"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r1",
+                "r0"
+              ],
+              "at": "Bring",
+              "dur": 0.15
+            },
+            {
+              "do": "move",
+              "points": {
+                "e1": [
+                  8.2,
+                  5.9
+                ],
+                "e0": [
+                  10.6,
+                  5.9
+                ]
+              },
+              "at": "down",
+              "dur": 1.1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So far, *p* is *x* minus two, times *x* squared, plus a leftover of degree two.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Each rewrite still equals $p(x)$:",
+              "tone": "muted"
+            },
+            {
+              "do": "write",
+              "tex": "(x-2)x^2+(2x^2-3x+5)",
+              "at": "is"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r2",
+                "r1",
+                "r0"
+              ],
+              "at": "leftover"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Again. What times *x* gives two *x* squared? Two *x*. Multiply: two *x* squared, minus four *x*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dv",
+                "r2"
+              ],
+              "at": "times",
+              "until": "Multiply"
+            },
+            {
+              "do": "show",
+              "target": "q1",
+              "at": "Multiply"
+            },
+            {
+              "do": "show",
+              "target": "n2",
+              "at": "squared",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "n1",
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract: negative three *x*, minus negative four *x*, is *x*. Bring down the five. Now *x* plus five is left.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "u2",
+              "at": "Subtract"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "n1"
+              ],
+              "at": "Negative",
+              "until": "Bring"
+            },
+            {
+              "do": "show",
+              "target": "g1",
+              "at": "is"
+            },
+            {
+              "do": "show",
+              "target": "g0",
+              "at": "Bring",
+              "dur": 0.15
+            },
+            {
+              "do": "move",
+              "points": {
+                "f0": [
+                  10.6,
+                  3.1
+                ]
+              },
+              "at": "Bring",
+              "dur": 0.9
+            },
+            {
+              "do": "write",
+              "tex": "(x-2)(x^2+2x)+(x+5)",
+              "at": "Now"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Once more. *x* divided by *x* is one. Multiply: *x* minus two. Subtract: five, minus negative two, is seven.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dv",
+                "g1"
+              ],
+              "at": "divided",
+              "until": "Multiply"
+            },
+            {
+              "do": "show",
+              "target": "q0",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o1",
+                "o0"
+              ],
+              "at": "minus"
+            },
+            {
+              "do": "draw",
+              "target": "u3",
+              "at": "Subtract"
+            },
+            {
+              "do": "show",
+              "target": "s0",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "(x-2)(x^2+2x+1)+7",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stop. Seven has degree zero, lower than the divisor's degree, one. We stop because of degree, not because seven is small.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "s0",
+              "at": "Seven",
+              "until": "lower"
+            },
+            {
+              "do": "highlight",
+              "target": "dv",
+              "at": "divisor's",
+              "until": "stop",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "Stop when the leftover's degree is lower than the divisor's.",
+              "at": "lower"
+            },
+            {
+              "do": "highlight",
+              "target": "s0",
+              "at": "seven",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check by rebuilding: multiply *x* minus two by the quotient, then add the seven. We get *p* of *x* back.",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Check by rebuilding"
+            },
+            {
+              "do": "write",
+              "tex": "(x-2)(x^2+2x+1)",
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "=x^3-3x-2",
+              "at": "quotient"
+            },
+            {
+              "do": "write",
+              "tex": "x^3-3x-2+7",
+              "at": "add",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=x^3-3x+5\\;\\checkmark",
+              "at": "back"
+            },
+            {
+              "do": "highlight",
+              "target": "bar",
+              "at": "quotient",
+              "until": "add"
+            },
+            {
+              "do": "highlight",
+              "target": "s0",
+              "at": "seven"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.9,
+          -7.9,
+          16.5,
+          7.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P": {
+            "on": "wplot",
+            "x": 16
+          },
+          "B": {
+            "foot": "P"
+          },
+          "M": {
+            "mid": [
+              "O",
+              "P"
+            ]
+          },
+          "D": {
+            "along": [
+              "B",
+              "M"
+            ],
+            "t": 2
+          },
+          "LS": {
+            "mid": [
+              "O",
+              "D"
+            ]
+          },
+          "TS": {
+            "mid": [
+              "D",
+              "P"
+            ]
+          },
+          "G": [
+            0,
+            1
+          ],
+          "X": {
+            "on": "xplot",
+            "x": 16
+          },
+          "Ar": {
+            "on": "aplot",
+            "x": 16
+          },
+          "To": {
+            "on": "tplot",
+            "x": 16
+          },
+          "rx": [
+            7,
+            6.4
+          ],
+          "rs": [
+            7,
+            4.5
+          ],
+          "ra": [
+            7,
+            -4.5
+          ],
+          "rt": [
+            7,
+            -6.6
+          ],
+          "sl": [
+            9.2,
+            -2.3
+          ],
+          "s1a": [
+            0,
+            -2.8
+          ],
+          "s1b": [
+            1,
+            -2.8
+          ],
+          "s1c": [
+            1,
+            -1.8
+          ],
+          "s1d": [
+            0,
+            -1.8
+          ],
+          "s2a": [
+            1.25,
+            -2.8
+          ],
+          "s2b": [
+            2.25,
+            -2.8
+          ],
+          "s2c": [
+            2.25,
+            -1.8
+          ],
+          "s2d": [
+            1.25,
+            -1.8
+          ],
+          "s3a": [
+            2.5,
+            -2.8
+          ],
+          "s3b": [
+            3.5,
+            -2.8
+          ],
+          "s3c": [
+            3.5,
+            -1.8
+          ],
+          "s3d": [
+            2.5,
+            -1.8
+          ],
+          "s4a": [
+            3.75,
+            -2.8
+          ],
+          "s4b": [
+            4.75,
+            -2.8
+          ],
+          "s4c": [
+            4.75,
+            -1.8
+          ],
+          "s4d": [
+            3.75,
+            -1.8
+          ],
+          "s5a": [
+            5,
+            -2.8
+          ],
+          "s5b": [
+            6,
+            -2.8
+          ],
+          "s5c": [
+            6,
+            -1.8
+          ],
+          "s5d": [
+            5,
+            -1.8
+          ],
+          "s6a": [
+            6.25,
+            -2.8
+          ],
+          "s6b": [
+            7.25,
+            -2.8
+          ],
+          "s6c": [
+            7.25,
+            -1.8
+          ],
+          "s6d": [
+            6.25,
+            -1.8
+          ],
+          "s7a": [
+            7.5,
+            -2.8
+          ],
+          "s7b": [
+            8.5,
+            -2.8
+          ],
+          "s7c": [
+            8.5,
+            -1.8
+          ],
+          "s7d": [
+            7.5,
+            -1.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "wplot",
+            "plot": "sqrt(x)-3",
+            "from": 9,
+            "to": 16
+          },
+          {
+            "id": "xplot",
+            "plot": "sqrt(x)-1",
+            "from": 9,
+            "to": 16
+          },
+          {
+            "id": "aplot",
+            "plot": "x*(sqrt(x)-3)",
+            "from": 9,
+            "to": 16
+          },
+          {
+            "id": "tplot",
+            "plot": "x*(sqrt(x)-3)+7",
+            "from": 9,
+            "to": 16
+          },
+          {
+            "id": "box",
+            "poly": [
+              "O",
+              "B",
+              "P",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "units",
+            "grid": [
+              16,
+              1
+            ],
+            "at": "G",
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "base",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "endO",
+            "group": "ends",
+            "dot": "O",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "endB",
+            "group": "ends",
+            "dot": "B",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "s1",
+            "group": "seven",
+            "poly": [
+              "s1a",
+              "s1b",
+              "s1c",
+              "s1d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "s2",
+            "group": "seven",
+            "poly": [
+              "s2a",
+              "s2b",
+              "s2c",
+              "s2d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "s3",
+            "group": "seven",
+            "poly": [
+              "s3a",
+              "s3b",
+              "s3c",
+              "s3d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "s4",
+            "group": "seven",
+            "poly": [
+              "s4a",
+              "s4b",
+              "s4c",
+              "s4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "s5",
+            "group": "seven",
+            "poly": [
+              "s5a",
+              "s5b",
+              "s5c",
+              "s5d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "s6",
+            "group": "seven",
+            "poly": [
+              "s6a",
+              "s6b",
+              "s6c",
+              "s6d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "s7",
+            "group": "seven",
+            "poly": [
+              "s7a",
+              "s7b",
+              "s7c",
+              "s7d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "lside",
+            "label": "x-2",
+            "at": "LS",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "ltop",
+            "label": "x^2+2x+1",
+            "at": "TS",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "ltopv",
+            "label": "x^2+2x+1=@x",
+            "of": "P",
+            "at": "TS",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "lseven",
+            "label": "\\text{7 squares}",
+            "at": "sl",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "rx",
+            "label": "x=@y",
+            "of": "X",
+            "at": "rx",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "rs",
+            "label": "x-2=@y",
+            "of": "P",
+            "at": "rs",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "ra",
+            "label": "\\text{rectangle area}=@y",
+            "of": "Ar",
+            "at": "ra",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "rt",
+            "label": "\\text{total area}=@y",
+            "of": "To",
+            "at": "rt",
+            "dir": "c",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now picture it as area, for *x* at least two: a rectangle with sides *x* minus two and the quotient, plus seven loose squares.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "p=(x-2)(x^2+2x+1)+7"
+            },
+            {
+              "do": "text",
+              "text": "Rectangle: divisor $\\times$ quotient. Squares: remainder."
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "rectangle",
+              "until": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "seven",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At *x* equals three, the sides are one and sixteen. Sixteen plus seven is twenty-three: that is *p* of three.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "rx",
+              "at": "three"
+            },
+            {
+              "do": "hide",
+              "target": "ltop",
+              "at": "sides",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "rs",
+                "ltopv",
+                "units"
+              ],
+              "at": "sides"
+            },
+            {
+              "do": "show",
+              "target": "ra",
+              "at": "Sixteen"
+            },
+            {
+              "do": "show",
+              "target": "rt",
+              "at": "twenty-three"
+            },
+            {
+              "do": "write",
+              "tex": "p(3)=1\\cdot 16+7=23",
+              "at": "twenty-three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Can the whole rectangle disappear while all seven squares stay? Which value of *x* would do it?",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Can the rectangle vanish while all $7$ squares stay?"
+            },
+            {
+              "do": "hide",
+              "target": "units",
+              "at": "Can"
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "rectangle",
+              "until": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "seven",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide *x* down to two and a half. The short side thins to one half.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rs",
+              "at": "short"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 12.25,
+              "at": "down",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "X",
+              "x": 12.25,
+              "at": "down",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "Ar",
+              "x": 12.25,
+              "at": "down",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "To",
+              "x": 12.25,
+              "at": "down",
+              "dur": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Down to two point one: almost nothing.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 9.61,
+              "at": "Down",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "X",
+              "x": 9.61,
+              "at": "Down",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "Ar",
+              "x": 9.61,
+              "at": "Down",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "To",
+              "x": 9.61,
+              "at": "Down",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And at exactly two, it is zero.",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 9,
+              "at": "at",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "X",
+              "x": 9,
+              "at": "at",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "Ar",
+              "x": 9,
+              "at": "at",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "To",
+              "x": 9,
+              "at": "at",
+              "dur": 2
+            },
+            {
+              "do": "hide",
+              "target": "lside",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The long side is nine, but a side of zero means no area. The rectangle is gone. The seven squares never changed.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "ends",
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "base",
+              "at": "nine",
+              "until": "but"
+            },
+            {
+              "do": "highlight",
+              "target": "ra",
+              "at": "area",
+              "until": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "seven",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *p* of two is zero times nine, plus seven. Seven: the remainder.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "p(2)=0\\cdot 9+7",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "p(2)=7",
+              "at": "remainder"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check with *p* itself: eight, minus six, plus five, is seven. The remainder, without dividing.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "p(2)=8-6+5=7",
+              "at": "eight",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "The remainder, with no division.",
+              "at": "without"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This works for any divisor *x* minus *a*. Put in *a*: *x* minus *a* becomes zero, so the whole product is zero, and only *R* is left.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Any divisor $x-a$"
+            },
+            {
+              "do": "write",
+              "tex": "p(x)=(x-a)\\,q(x)+R"
+            },
+            {
+              "do": "write",
+              "tex": "p(a)=(a-a)\\,q(a)+R",
+              "at": "Put"
+            },
+            {
+              "do": "write",
+              "tex": "p(a)=0+R",
+              "at": "product"
+            },
+            {
+              "do": "write",
+              "tex": "p(a)=R",
+              "at": "only"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the Remainder Theorem: dividing by *x* minus *a* leaves the remainder *p* of *a*.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Remainder Theorem",
+              "meaning": "dividing $p(x)$ by $x-a$ leaves the remainder $p(a)$",
+              "at": "Remainder"
+            },
+            {
+              "do": "answer",
+              "tex": "R=p(a)",
+              "at": "leaves"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now a remainder that would take a hundred steps of long division comes at once. Divide *x* to the hundredth power, plus four, by *x* minus one. Put in one: one plus four. The remainder is five.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Divide"
+            },
+            {
+              "do": "text",
+              "text": "Divide $x^{100}+4$ by $x-1$.",
+              "at": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "1^{100}+4=1+4",
+              "at": "Put",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "R=5",
+              "at": "five",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -1.1,
+          10.6,
+          8.5
+        ],
+        "points": {
+          "a": [
+            0.8,
+            5.9
+          ],
+          "va": [
+            1.9,
+            7.1
+          ],
+          "vb": [
+            1.9,
+            3.1
+          ],
+          "ha": [
+            1.9,
+            3.1
+          ],
+          "hb": [
+            10.2,
+            3.1
+          ],
+          "w3": [
+            3.1,
+            7.4
+          ],
+          "w2": [
+            5.1,
+            7.4
+          ],
+          "w1": [
+            7.1,
+            7.4
+          ],
+          "w0": [
+            9.1,
+            7.4
+          ],
+          "c3": [
+            3.1,
+            5.9
+          ],
+          "c2": [
+            5.1,
+            5.9
+          ],
+          "c1": [
+            7.1,
+            5.9
+          ],
+          "c0": [
+            9.1,
+            5.9
+          ],
+          "m2": [
+            5.1,
+            4.1
+          ],
+          "m1": [
+            7.1,
+            4.1
+          ],
+          "m0": [
+            9.1,
+            4.1
+          ],
+          "b3": [
+            3.1,
+            2
+          ],
+          "b2": [
+            5.1,
+            2
+          ],
+          "b1": [
+            7.1,
+            2
+          ],
+          "b0": [
+            9.1,
+            2
+          ],
+          "x1a": [
+            3.5,
+            2.5
+          ],
+          "x1b": [
+            4.65,
+            3.85
+          ],
+          "x2a": [
+            5.5,
+            2.5
+          ],
+          "x2b": [
+            6.65,
+            3.85
+          ],
+          "x3a": [
+            7.5,
+            2.5
+          ],
+          "x3b": [
+            8.65,
+            3.85
+          ],
+          "ra": [
+            8.25,
+            1.3
+          ],
+          "rb": [
+            9.95,
+            1.3
+          ],
+          "rc": [
+            9.95,
+            2.7
+          ],
+          "rd": [
+            8.25,
+            2.7
+          ],
+          "t2": [
+            3.1,
+            1.0
+          ],
+          "t1": [
+            5.1,
+            1.0
+          ],
+          "t0": [
+            7.1,
+            1.0
+          ],
+          "qa": [
+            2.3,
+            0.35
+          ],
+          "qb": [
+            7.9,
+            0.35
+          ],
+          "qn": [
+            5.1,
+            0.25
+          ],
+          "rn": [
+            9.1,
+            0.25
+          ]
+        },
+        "parts": [
+          {
+            "id": "v",
+            "seg": [
+              "va",
+              "vb"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "h",
+            "seg": [
+              "ha",
+              "hb"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "w3",
+            "label": "x^3",
+            "at": "w3",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "w2",
+            "label": "x^2",
+            "at": "w2",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "w1",
+            "label": "x",
+            "at": "w1",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "w0",
+            "label": "1",
+            "at": "w0",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "a",
+            "label": "2",
+            "at": "a",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "c3",
+            "label": "1",
+            "at": "c3",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "c2",
+            "label": "0",
+            "at": "c2",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "c1",
+            "label": "-3",
+            "at": "c1",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "c0",
+            "label": "5",
+            "at": "c0",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "m2",
+            "label": "2",
+            "at": "m2",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "m1",
+            "label": "4",
+            "at": "m1",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "m0",
+            "label": "2",
+            "at": "m0",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "x1",
+            "vector": [
+              "x1a",
+              "x1b"
+            ],
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "x2",
+            "vector": [
+              "x2a",
+              "x2b"
+            ],
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "x3",
+            "vector": [
+              "x3a",
+              "x3b"
+            ],
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "rbox",
+            "poly": [
+              "ra",
+              "rb",
+              "rc",
+              "rd"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "b3",
+            "label": "1",
+            "at": "b3",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "b2",
+            "label": "2",
+            "at": "b2",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "b1",
+            "label": "1",
+            "at": "b1",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "b0",
+            "label": "7",
+            "at": "b0",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "qline",
+            "seg": [
+              "qa",
+              "qb"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "qn",
+            "label": "\\text{quotient}",
+            "at": "qn",
+            "dir": "s",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "rn",
+            "label": "\\text{remainder}",
+            "at": "rn",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "t2",
+            "label": "x^2",
+            "at": "t2",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "t1",
+            "label": "+2x",
+            "at": "t1",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "t0",
+            "label": "+1",
+            "at": "t0",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "When the divisor is *x* minus a number, there is an easier layout: synthetic division. It keeps only the coefficients, the numbers in front of each power: one, zero, negative three, five.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Synthetic division"
+            },
+            {
+              "do": "text",
+              "text": "Only for a divisor $x-a$."
+            },
+            {
+              "do": "text",
+              "text": "Bring down, multiply, add, repeat.",
+              "at": "keeps"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "v",
+                "h"
+              ],
+              "at": "easier"
+            },
+            {
+              "do": "show",
+              "target": [
+                "w3",
+                "w2",
+                "w1",
+                "w0"
+              ],
+              "at": "keeps"
+            },
+            {
+              "do": "show",
+              "target": "c3",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "c2",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "c1",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "c0",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At the side goes two, the number that makes *x* minus two equal zero.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "a",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "x-2=0\\;\\Rightarrow\\; x=2",
+              "at": "makes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bring down the one. Multiply by two and add: zero plus two is two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "b3",
+              "at": "Bring"
+            },
+            {
+              "do": "draw",
+              "target": "x1",
+              "at": "Multiply"
+            },
+            {
+              "do": "show",
+              "target": "m2",
+              "at": "add"
+            },
+            {
+              "do": "show",
+              "target": "b2",
+              "at": "is"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why add? Long division subtracted negative two *x* squared, and that is adding two *x* squared.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "Subtracting $-2x^2$ is adding $+2x^2$.",
+              "at": "adding"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m2",
+                "c2"
+              ],
+              "at": "subtracted"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Again: two times two is four. Negative three plus four is one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "x2",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "m1",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "b1",
+              "at": "is",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And once more: one times two is two. Five plus two is seven.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "x3",
+              "at": "times"
+            },
+            {
+              "do": "show",
+              "target": "m0",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "b0",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The last number is the remainder, seven. The others are the quotient, each one power lower than the column it sits in: *x* squared, plus two *x*, plus one, as before.",
+          "pause": 2.24,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "rbox",
+                "rn"
+              ],
+              "at": "remainder"
+            },
+            {
+              "do": "draw",
+              "target": "qline",
+              "at": "others"
+            },
+            {
+              "do": "show",
+              "target": "qn",
+              "at": "quotient"
+            },
+            {
+              "do": "show",
+              "target": "t2",
+              "at": "squared"
+            },
+            {
+              "do": "show",
+              "target": "t1",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "t0",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "clear",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "q(x)=x^2+2x+1",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "R=7",
+              "at": "before",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Some questions want a fraction. Divide the rebuilt polynomial by *x* minus two, and split it into two fractions.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Written as a fraction"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{p}{x-2}=\\frac{(x-2)\\,q+7}{x-2}",
+              "at": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{(x-2)\\,q}{x-2}+\\frac{7}{x-2}",
+              "at": "split",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In the first, *x* minus two over *x* minus two is one, so it is just the quotient. The remainder, seven, stays over the divisor.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "=x^2{+}2x{+}1+\\frac{7}{x-2}",
+              "at": "just",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b3",
+                "b2",
+                "b1"
+              ],
+              "at": "quotient",
+              "until": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "b0",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And *x* cannot be two, since that would divide by zero.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "a",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "x\\neq 2",
+              "at": "cannot",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -1.1,
+          10.6,
+          8.5
+        ],
+        "points": {
+          "a": [
+            0.8,
+            5.9
+          ],
+          "va": [
+            1.9,
+            7.1
+          ],
+          "vb": [
+            1.9,
+            3.1
+          ],
+          "ha": [
+            1.9,
+            3.1
+          ],
+          "hb": [
+            10.2,
+            3.1
+          ],
+          "w3": [
+            3.1,
+            7.4
+          ],
+          "w2": [
+            5.1,
+            7.4
+          ],
+          "w1": [
+            7.1,
+            7.4
+          ],
+          "w0": [
+            9.1,
+            7.4
+          ],
+          "c3": [
+            3.1,
+            5.9
+          ],
+          "c2": [
+            5.1,
+            5.9
+          ],
+          "c1": [
+            7.1,
+            5.9
+          ],
+          "c0": [
+            9.1,
+            5.9
+          ],
+          "m2": [
+            5.1,
+            4.1
+          ],
+          "m1": [
+            7.1,
+            4.1
+          ],
+          "m0": [
+            9.1,
+            4.1
+          ],
+          "b3": [
+            3.1,
+            2
+          ],
+          "b2": [
+            5.1,
+            2
+          ],
+          "b1": [
+            7.1,
+            2
+          ],
+          "b0": [
+            9.1,
+            2
+          ],
+          "x1a": [
+            3.5,
+            2.5
+          ],
+          "x1b": [
+            4.6,
+            3.85
+          ],
+          "x2a": [
+            5.5,
+            2.5
+          ],
+          "x2b": [
+            6.65,
+            3.85
+          ],
+          "x3a": [
+            7.5,
+            2.5
+          ],
+          "x3b": [
+            8.6,
+            3.85
+          ],
+          "ra": [
+            8.2,
+            1.3
+          ],
+          "rb": [
+            10,
+            1.3
+          ],
+          "rc": [
+            10,
+            2.7
+          ],
+          "rd": [
+            8.2,
+            2.7
+          ],
+          "t2": [
+            3.1,
+            1.0
+          ],
+          "t1": [
+            5.1,
+            1.0
+          ],
+          "t0": [
+            7.1,
+            1.0
+          ],
+          "qa": [
+            2.3,
+            0.35
+          ],
+          "qb": [
+            7.9,
+            0.35
+          ],
+          "qn": [
+            5.1,
+            0.25
+          ],
+          "rn": [
+            9.1,
+            0.25
+          ]
+        },
+        "parts": [
+          {
+            "id": "v",
+            "seg": [
+              "va",
+              "vb"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "h",
+            "seg": [
+              "ha",
+              "hb"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "w3",
+            "label": "x^3",
+            "at": "w3",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "w2",
+            "label": "x^2",
+            "at": "w2",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "w1",
+            "label": "x",
+            "at": "w1",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "w0",
+            "label": "1",
+            "at": "w0",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "a",
+            "label": "-2",
+            "at": "a",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "c3",
+            "label": "2",
+            "at": "c3",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "c2",
+            "label": "3",
+            "at": "c2",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "c1",
+            "label": "1",
+            "at": "c1",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "c0",
+            "label": "2",
+            "at": "c0",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "m2",
+            "label": "-4",
+            "at": "m2",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "m1",
+            "label": "2",
+            "at": "m1",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "m0",
+            "label": "-6",
+            "at": "m0",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "x1",
+            "vector": [
+              "x1a",
+              "x1b"
+            ],
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "x2",
+            "vector": [
+              "x2a",
+              "x2b"
+            ],
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "x3",
+            "vector": [
+              "x3a",
+              "x3b"
+            ],
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "rbox",
+            "poly": [
+              "ra",
+              "rb",
+              "rc",
+              "rd"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "b3",
+            "label": "2",
+            "at": "b3",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "b2",
+            "label": "-1",
+            "at": "b2",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "b1",
+            "label": "3",
+            "at": "b1",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "b0",
+            "label": "-4",
+            "at": "b0",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "qline",
+            "seg": [
+              "qa",
+              "qb"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "qn",
+            "label": "\\text{quotient}",
+            "at": "qn",
+            "dir": "s",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "rn",
+            "label": "\\text{remainder}",
+            "at": "rn",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "t2",
+            "label": "2x^2",
+            "at": "t2",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "t1",
+            "label": "-x",
+            "at": "t1",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "t0",
+            "label": "+3",
+            "at": "t0",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a plus sign. Divide *f* of *x*, with coefficients two, three, one, two, by *x* plus two. What makes that divisor zero?",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Divide $f(x)$ by $x+2$"
+            },
+            {
+              "do": "problem",
+              "text": "Divide $f(x)$, which is $2x^3+3x^2+x+2$, by $x+2$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c3",
+                "c2",
+                "c1",
+                "c0"
+              ],
+              "at": "coefficients",
+              "until": "What"
+            },
+            {
+              "do": "highlight",
+              "target": "v",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative two, since negative two plus two is zero. So negative two goes at the side.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x+2=0\\;\\Rightarrow\\; x=-2",
+              "at": "since"
+            },
+            {
+              "do": "show",
+              "target": "a",
+              "at": "goes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bring down two. Two times negative two is negative four, and three plus negative four is negative one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "b3",
+              "at": "Bring"
+            },
+            {
+              "do": "draw",
+              "target": "x1",
+              "at": "times"
+            },
+            {
+              "do": "show",
+              "target": "m2",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "b2",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative one times negative two is two, and one plus two is three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "x2",
+              "at": "times"
+            },
+            {
+              "do": "show",
+              "target": "m1",
+              "at": "is"
+            },
+            {
+              "do": "show",
+              "target": "b1",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three times negative two is negative six, and two plus negative six is negative four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "x3",
+              "at": "times"
+            },
+            {
+              "do": "show",
+              "target": "m0",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "b0",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quotient is two *x* squared, minus *x*, plus three; the remainder, negative four. As a fraction: the quotient, minus four over *x* plus two.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "qn",
+                "rbox",
+                "rn"
+              ],
+              "at": "quotient"
+            },
+            {
+              "do": "draw",
+              "target": "qline",
+              "at": "quotient"
+            },
+            {
+              "do": "show",
+              "target": "t2",
+              "at": "squared"
+            },
+            {
+              "do": "show",
+              "target": "t1",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "t0",
+              "at": "three"
+            },
+            {
+              "do": "clear",
+              "at": "As"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{f(x)}{x+2}=2x^2-x+3-\\frac{4}{x+2}",
+              "at": "fraction"
+            },
+            {
+              "do": "write",
+              "tex": "x\\neq -2",
+              "at": "over",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.3,
+          -11,
+          1.9,
+          11
+        ],
+        "stretch": true,
+        "points": {
+          "va": [
+            -2,
+            -10.2
+          ],
+          "vb": [
+            -2,
+            10.2
+          ],
+          "vm": [
+            -2,
+            0
+          ],
+          "vg": [
+            -2,
+            -2.4
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "XE": [
+            1.85,
+            0
+          ],
+          "XW": [
+            -3.25,
+            0
+          ],
+          "YN": [
+            0,
+            10.9
+          ],
+          "YS": [
+            0,
+            -10.9
+          ],
+          "N3": [
+            -3,
+            0
+          ],
+          "N2": [
+            -2,
+            0
+          ],
+          "N1": [
+            -1,
+            0
+          ],
+          "N0": [
+            1,
+            0
+          ],
+          "P": [
+            -2,
+            -4
+          ],
+          "xl": [
+            -2,
+            -10
+          ],
+          "K": [
+            -1.1,
+            9
+          ],
+          "H": [
+            0.95,
+            -6
+          ],
+          "fa": [
+            -2.3,
+            -8.764
+          ],
+          "fb": [
+            -2.36,
+            -9.939
+          ],
+          "fc": [
+            1.05,
+            8.67
+          ],
+          "fd": [
+            1.11,
+            9.54
+          ],
+          "za": [
+            -2.3,
+            -6.464
+          ],
+          "zb": [
+            -2.36,
+            -7.579
+          ],
+          "zc": [
+            1.05,
+            7.62
+          ],
+          "zd": [
+            1.11,
+            8.43
+          ],
+          "ga": [
+            -2.3,
+            -4.164
+          ],
+          "gb": [
+            -2.36,
+            -5.219
+          ],
+          "gc": [
+            1.05,
+            6.57
+          ],
+          "gd": [
+            1.11,
+            7.32
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 10,
+            "ystep": 2,
+            "yevery": 4,
+            "xrange": [
+              -3.25,
+              1.85
+            ],
+            "yrange": [
+              -10.9,
+              10.9
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "axE",
+            "vector": [
+              "O",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axW",
+            "vector": [
+              "O",
+              "XW"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axN",
+            "vector": [
+              "O",
+              "YN"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axS",
+            "vector": [
+              "O",
+              "YS"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "-3",
+            "at": "N3",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "n1",
+            "label": "-1",
+            "at": "N1",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "n0",
+            "label": "1",
+            "at": "N0",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "-2",
+            "at": "N2",
+            "dir": "nw",
+            "size": "m",
+            "ink": "blue",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "at2up",
+            "group": "at2",
+            "vector": [
+              "vm",
+              "vb"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "at2down",
+            "group": "at2",
+            "vector": [
+              "vm",
+              "va"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "xl",
+            "label": "x=-2",
+            "at": "xl",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "ghost1",
+            "plot": "2*x^3+3*x^2+x+2",
+            "from": -2.3,
+            "to": 1.05,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "ghost0",
+            "plot": "2*x^3+3*x^2+2",
+            "from": -2.3,
+            "to": 1.05,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "ghost1a",
+            "group": "tail1",
+            "vector": [
+              "fa",
+              "fb"
+            ],
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "ghost1b",
+            "group": "tail1",
+            "vector": [
+              "fc",
+              "fd"
+            ],
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "ghost0a",
+            "group": "tail0",
+            "vector": [
+              "za",
+              "zb"
+            ],
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "ghost0b",
+            "group": "tail0",
+            "vector": [
+              "zc",
+              "zd"
+            ],
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "f1",
+            "group": "one",
+            "plot": "2*x^3+3*x^2+x+2",
+            "from": -2.3,
+            "to": 1.05,
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "f1a",
+            "group": "one",
+            "vector": [
+              "fa",
+              "fb"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "f1b",
+            "group": "one",
+            "vector": [
+              "fc",
+              "fd"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "k1",
+            "group": "one",
+            "label": "k=1",
+            "at": "K",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "f0",
+            "group": "zero",
+            "plot": "2*x^3+3*x^2+2",
+            "from": -2.3,
+            "to": 1.05,
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "f0a",
+            "group": "zero",
+            "vector": [
+              "za",
+              "zb"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "f0b",
+            "group": "zero",
+            "vector": [
+              "zc",
+              "zd"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "k0",
+            "group": "zero",
+            "label": "k=0",
+            "at": "K",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "fm",
+            "group": "neg",
+            "plot": "2*x^3+3*x^2-x+2",
+            "from": -2.3,
+            "to": 1.05,
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "fma",
+            "group": "neg",
+            "vector": [
+              "ga",
+              "gb"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "fmb",
+            "group": "neg",
+            "vector": [
+              "gc",
+              "gd"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "km",
+            "group": "neg",
+            "label": "k=-1",
+            "at": "K",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "dot",
+            "dot": "P",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "h4",
+            "label": "\\text{height }{-4}",
+            "at": "H",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "h2",
+            "label": "\\text{height }{-2}",
+            "at": "H",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "h0",
+            "label": "\\text{height }0",
+            "at": "H",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now replace the number in front of *x* with an unknown, *k*. For which *k* is *x* plus two a factor? A factor divides with nothing left over: the polynomial is *x* plus two, times another polynomial.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Make $x+2$ a factor"
+            },
+            {
+              "do": "problem",
+              "text": "For which $k$ is $x+2$ a factor of $2x^3+3x^2+kx+2$?"
+            },
+            {
+              "do": "draw",
+              "target": "at2",
+              "at": "replace"
+            },
+            {
+              "do": "show",
+              "target": "xl",
+              "at": "plus"
+            },
+            {
+              "do": "text",
+              "text": "A factor leaves remainder $0$.",
+              "at": "divides"
+            },
+            {
+              "do": "highlight",
+              "target": "at2",
+              "at": "times"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "By the Remainder Theorem, the remainder is the value at negative two. Negative two cubed is negative eight, and negative two squared is four.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "at2",
+              "at": "value"
+            },
+            {
+              "do": "write",
+              "tex": "(-2)^3=-8,\\quad(-2)^2=4",
+              "at": "cubed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the remainder is negative sixteen, plus twelve, minus two *k*, plus two. Together: negative two, minus two *k*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "R=-16+12-2k+2",
+              "at": "sixteen",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "R=-2-2k",
+              "at": "Together"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each curve is the graph of *y* equals the polynomial, so its height at negative two is the value there: the remainder. *k* equal to one is our old *f*: height negative four, the remainder we found.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": "f1",
+              "at": "Each"
+            },
+            {
+              "do": "show",
+              "target": [
+                "f1a",
+                "f1b"
+              ],
+              "at": "graph"
+            },
+            {
+              "do": "show",
+              "target": "dot",
+              "at": "height"
+            },
+            {
+              "do": "show",
+              "target": "k1",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "h4",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lower *k* to zero, and the height rises to negative two.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "one",
+                "h4"
+              ],
+              "at": "Lower"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ghost1",
+                "tail1",
+                "zero"
+              ],
+              "at": "Lower"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  -2,
+                  -2
+                ]
+              },
+              "at": "height"
+            },
+            {
+              "do": "show",
+              "target": "h2",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lower it to negative one, and the curve passes exactly through the axis there. Height zero.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "zero",
+                "h2"
+              ],
+              "at": "Lower"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ghost0",
+                "tail0",
+                "neg"
+              ],
+              "at": "Lower"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  -2,
+                  0
+                ]
+              },
+              "at": "curve"
+            },
+            {
+              "do": "show",
+              "target": "h0",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Algebra agrees: negative two minus two *k* is zero when *k* is negative one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-2-2k=0",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "k=-1",
+              "at": "when"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Synthetic division, with negative two at the side, finds the other factor.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{array}{r|rrrr}-2&2&3&-1&2\\\\&&-4&2&-2\\\\\\hline&\\ca{2}&\\ca{-1}&\\ca{1}&\\cw{0}\\end{array}",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bottom row is two, negative one, one, and the remainder is zero.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Bottom row: $\\ca{2},\\ \\ca{-1},\\ \\ca{1}$, remainder $\\cw{0}$."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So two *x* cubed, plus three *x* squared, minus *x*, plus two, is *x* plus two, times two *x* squared, minus *x*, plus one.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2x^3+3x^2-x+2",
+              "at": "So",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=(x+2)(\\ca{2x^2-x+1})",
+              "at": "is"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the Factor Theorem. Dividing by *x* minus *a* leaves the remainder *p* of *a*. So if *p* of *a* is zero, nothing is left over, and *x* minus *a* is a factor.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Factor Theorem"
+            },
+            {
+              "do": "write",
+              "tex": "p(a)=R",
+              "at": "Dividing"
+            },
+            {
+              "do": "text",
+              "text": "If $p(a)=0$, nothing is left over: $x-a$ is a factor.",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And if *x* minus *a* is a factor, nothing is left over, so *p* of *a* is zero.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "If $x-a$ is a factor, nothing is left over: $p(a)=0$.",
+              "at": "And"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.3,
+          -11,
+          1.9,
+          11
+        ],
+        "stretch": true,
+        "points": {
+          "va": [
+            -2,
+            -10.2
+          ],
+          "vb": [
+            -2,
+            10.2
+          ],
+          "vm": [
+            -2,
+            0
+          ],
+          "vg": [
+            -2,
+            -2.4
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "XE": [
+            1.85,
+            0
+          ],
+          "XW": [
+            -3.25,
+            0
+          ],
+          "YN": [
+            0,
+            10.9
+          ],
+          "YS": [
+            0,
+            -10.9
+          ],
+          "N3": [
+            -3,
+            0
+          ],
+          "N2": [
+            -2,
+            0
+          ],
+          "N1": [
+            -1,
+            0
+          ],
+          "N0": [
+            1,
+            0
+          ],
+          "P": [
+            -2,
+            0
+          ],
+          "Q": [
+            -2,
+            -4
+          ],
+          "N": [
+            -1.583,
+            0
+          ],
+          "xl": [
+            -2,
+            -10
+          ],
+          "V": [
+            1.18,
+            -6
+          ],
+          "fa": [
+            -2.3,
+            -8.764
+          ],
+          "fb": [
+            -2.36,
+            -9.939
+          ],
+          "fc": [
+            1.05,
+            8.67
+          ],
+          "fd": [
+            1.11,
+            9.54
+          ],
+          "ga": [
+            -2.3,
+            -4.164
+          ],
+          "gb": [
+            -2.36,
+            -5.219
+          ],
+          "gc": [
+            1.05,
+            6.57
+          ],
+          "gd": [
+            1.11,
+            7.32
+          ],
+          "ha": [
+            -2.7,
+            0.98
+          ],
+          "hb": [
+            -2.8,
+            1.28
+          ],
+          "hc": [
+            0.1,
+            8.82
+          ],
+          "hd": [
+            0.16,
+            9.33
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 10,
+            "ystep": 2,
+            "yevery": 4,
+            "xrange": [
+              -3.25,
+              1.85
+            ],
+            "yrange": [
+              -10.9,
+              10.9
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "axE",
+            "vector": [
+              "O",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axW",
+            "vector": [
+              "O",
+              "XW"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axN",
+            "vector": [
+              "O",
+              "YN"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axS",
+            "vector": [
+              "O",
+              "YS"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "-3",
+            "at": "N3",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "n1",
+            "label": "-1",
+            "at": "N1",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "n0",
+            "label": "1",
+            "at": "N0",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "-2",
+            "at": "N2",
+            "dir": "nw",
+            "size": "m",
+            "ink": "blue",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "at2up",
+            "group": "at2",
+            "vector": [
+              "vm",
+              "vb"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "at2down",
+            "group": "at2",
+            "vector": [
+              "vm",
+              "va"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "xl",
+            "label": "x=-2",
+            "at": "xl",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "fm",
+            "group": "cross",
+            "plot": "2*x^3+3*x^2-x+2",
+            "from": -2.3,
+            "to": 1.05,
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "fma",
+            "group": "cross",
+            "vector": [
+              "ga",
+              "gb"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "fmb",
+            "group": "cross",
+            "vector": [
+              "gc",
+              "gd"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "hh",
+            "group": "touch",
+            "plot": "2*(x+2)^2",
+            "from": -2.7,
+            "to": 0.1,
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "hha",
+            "group": "touch",
+            "vector": [
+              "ha",
+              "hb"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "hhb",
+            "group": "touch",
+            "vector": [
+              "hc",
+              "hd"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "f1",
+            "group": "near",
+            "plot": "2*x^3+3*x^2+x+2",
+            "from": -2.3,
+            "to": 1.05,
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "f1a",
+            "group": "near",
+            "vector": [
+              "fa",
+              "fb"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "f1b",
+            "group": "near",
+            "vector": [
+              "fc",
+              "fd"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "dot",
+            "dot": "P",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "ndot",
+            "dot": "N",
+            "ink": "warm",
+            "r": 12
+          },
+          {
+            "id": "qdot",
+            "dot": "Q",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "qlab",
+            "label": "-4",
+            "at": "Q",
+            "dir": "w",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "yes",
+            "label": "p(-2)=0\\;\\checkmark",
+            "at": "V",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "touchyes",
+            "label": "p(-2)=0\\;\\checkmark",
+            "at": "V",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "no",
+            "label": "p(-2)=-4\\;\\times",
+            "at": "V",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Some questions show only graphs. Find where *x* plus two is zero, at negative two, and read the height there.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Reading a graph"
+            },
+            {
+              "do": "problem",
+              "text": "Which graphs show a polynomial with remainder $0$ on division by $x+2$?"
+            },
+            {
+              "do": "highlight",
+              "target": "axes",
+              "at": "graphs",
+              "until": "Find"
+            },
+            {
+              "do": "draw",
+              "target": "at2",
+              "at": "Find"
+            },
+            {
+              "do": "show",
+              "target": "xl",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "at2",
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This one crosses the axis right at negative two. Height zero, so remainder zero.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "fm"
+            },
+            {
+              "do": "show",
+              "target": [
+                "fma",
+                "fmb"
+              ],
+              "at": "crosses"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dot",
+                "yes"
+              ],
+              "at": "Height"
+            },
+            {
+              "do": "text",
+              "text": "Crosses at $-2$: yes.",
+              "at": "remainder"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This one only touches the axis there. Height zero still counts.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "cross",
+                "yes"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "hh"
+            },
+            {
+              "do": "show",
+              "target": [
+                "hha",
+                "hhb"
+              ],
+              "at": "touches"
+            },
+            {
+              "do": "show",
+              "target": "touchyes",
+              "at": "zero"
+            },
+            {
+              "do": "text",
+              "text": "Touches at $-2$: yes.",
+              "at": "counts"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This one crosses nearby, but at negative two it is four units below the axis, so the remainder is negative four. Close does not count.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "touch",
+                "touchyes",
+                "dot"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "f1"
+            },
+            {
+              "do": "show",
+              "target": [
+                "f1a",
+                "f1b"
+              ],
+              "at": "crosses"
+            },
+            {
+              "do": "show",
+              "target": "ndot",
+              "at": "nearby"
+            },
+            {
+              "do": "show",
+              "target": [
+                "qdot",
+                "qlab"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "no",
+              "at": "below"
+            },
+            {
+              "do": "text",
+              "text": "Only near $-2$: no.",
+              "at": "Close"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          0.2,
+          12.4,
+          9
+        ],
+        "points": {
+          "dv": [
+            0.8,
+            6
+          ],
+          "b0": [
+            2.45,
+            5.4
+          ],
+          "b1": [
+            2.65,
+            6.05
+          ],
+          "b2": [
+            2.45,
+            6.75
+          ],
+          "bar0": [
+            2.45,
+            6.75
+          ],
+          "bar1": [
+            11.8,
+            6.75
+          ],
+          "d3": [
+            4.1,
+            6
+          ],
+          "d2": [
+            6.4,
+            6
+          ],
+          "d1": [
+            8.7,
+            6
+          ],
+          "d0": [
+            10.8,
+            6
+          ],
+          "q1": [
+            8.7,
+            7.6
+          ],
+          "m3": [
+            3.95,
+            4.5
+          ],
+          "m2": [
+            6.4,
+            4.5
+          ],
+          "m1": [
+            8.85,
+            4.5
+          ],
+          "u1a": [
+            3,
+            3.8
+          ],
+          "u1b": [
+            10,
+            3.8
+          ],
+          "r1": [
+            8.7,
+            2.9
+          ],
+          "r0": [
+            10.8,
+            2.9
+          ],
+          "deg": [
+            6,
+            1.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "dv",
+            "label": "x^2+1",
+            "at": "dv",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "brk",
+            "curve": [
+              "b0",
+              "b1",
+              "b2"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "bar",
+            "seg": [
+              "bar0",
+              "bar1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "d3",
+            "label": "x^3",
+            "at": "d3",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "label": "+0x^2",
+            "at": "d2",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "label": "+2x",
+            "at": "d1",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "d0",
+            "label": "+1",
+            "at": "d0",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "q1",
+            "label": "x",
+            "at": "q1",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "m3",
+            "label": "-(x^3",
+            "at": "m3",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "m2",
+            "label": "+0x^2",
+            "at": "m2",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "m1",
+            "label": "+x)",
+            "at": "m1",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "u1",
+            "seg": [
+              "u1a",
+              "u1b"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "r1",
+            "label": "x",
+            "at": "r1",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "r0",
+            "label": "+1",
+            "at": "r0",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "deg",
+            "label": "\\text{degree }1\\,<\\,\\text{degree }2",
+            "at": "deg",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One last divisor: *x* squared plus one. It is not *x* minus a number, so we use long division.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Divide $x^3+2x+1$ by $x^2+1$"
+            },
+            {
+              "do": "text",
+              "text": "Synthetic division is only for divisors $x-a$."
+            },
+            {
+              "do": "highlight",
+              "target": "dv",
+              "at": "squared",
+              "until": "use"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "d2",
+                "d1",
+                "d0"
+              ],
+              "at": "long"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What times *x* squared gives *x* cubed? Just *x*. Multiply: *x* cubed plus *x*. Subtract, and *x* plus one is left.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dv",
+                "d3"
+              ],
+              "at": "times",
+              "until": "Just"
+            },
+            {
+              "do": "show",
+              "target": "q1",
+              "at": "Just"
+            },
+            {
+              "do": "show",
+              "target": [
+                "m3",
+                "m2",
+                "m1"
+              ],
+              "at": "cubed",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "u1",
+              "at": "Subtract"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r1",
+                "r0"
+              ],
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its degree, one, is below the divisor's degree, two, so we stop. The remainder is a whole expression.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "deg",
+              "at": "below"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r0"
+              ],
+              "at": "degree",
+              "until": "below"
+            },
+            {
+              "do": "highlight",
+              "target": "dv",
+              "at": "below",
+              "until": "stop"
+            },
+            {
+              "do": "text",
+              "text": "Rebuilt: $(x^2+1)\\,x+(x+1)$",
+              "at": "remainder"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "As a fraction: the quotient, *x*, plus the remainder, *x* plus one, over the divisor.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{x^3+2x+1}{x^2+1}",
+              "at": "fraction",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=x+\\frac{x+1}{x^2+1}",
+              "at": "quotient",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In general, *p* over *b* equals *q*, plus *r* over *b*, wherever *b* is not zero. Either *r* is zero, or its degree is lower than that of *b*.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Every polynomial division"
+            },
+            {
+              "do": "answer",
+              "tex": "\\frac{p(x)}{b(x)}=q(x)+\\frac{r(x)}{b(x)}",
+              "at": "equals"
+            },
+            {
+              "do": "text",
+              "text": "wherever $b(x)\\neq 0$",
+              "at": "wherever"
+            },
+            {
+              "do": "text",
+              "text": "$r=0$, or $\\deg r<\\deg b$",
+              "at": "Either"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.9,
+          -7.9,
+          16.5,
+          7.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P": {
+            "on": "wplot",
+            "x": 16
+          },
+          "B": {
+            "foot": "P"
+          },
+          "M": {
+            "mid": [
+              "O",
+              "P"
+            ]
+          },
+          "D": {
+            "along": [
+              "B",
+              "M"
+            ],
+            "t": 2
+          },
+          "LS": {
+            "mid": [
+              "O",
+              "D"
+            ]
+          },
+          "TS": {
+            "mid": [
+              "D",
+              "P"
+            ]
+          },
+          "X": {
+            "on": "xplot",
+            "x": 16
+          },
+          "Ar": {
+            "on": "aplot",
+            "x": 16
+          },
+          "To": {
+            "on": "tplot",
+            "x": 16
+          },
+          "rx": [
+            7,
+            6.4
+          ],
+          "rs": [
+            7,
+            4.5
+          ],
+          "ra": [
+            7,
+            -4.5
+          ],
+          "rt": [
+            7,
+            -6.6
+          ],
+          "sl": [
+            9.2,
+            -2.3
+          ],
+          "s1a": [
+            0,
+            -2.8
+          ],
+          "s1b": [
+            1,
+            -2.8
+          ],
+          "s1c": [
+            1,
+            -1.8
+          ],
+          "s1d": [
+            0,
+            -1.8
+          ],
+          "s2a": [
+            1.25,
+            -2.8
+          ],
+          "s2b": [
+            2.25,
+            -2.8
+          ],
+          "s2c": [
+            2.25,
+            -1.8
+          ],
+          "s2d": [
+            1.25,
+            -1.8
+          ],
+          "s3a": [
+            2.5,
+            -2.8
+          ],
+          "s3b": [
+            3.5,
+            -2.8
+          ],
+          "s3c": [
+            3.5,
+            -1.8
+          ],
+          "s3d": [
+            2.5,
+            -1.8
+          ],
+          "s4a": [
+            3.75,
+            -2.8
+          ],
+          "s4b": [
+            4.75,
+            -2.8
+          ],
+          "s4c": [
+            4.75,
+            -1.8
+          ],
+          "s4d": [
+            3.75,
+            -1.8
+          ],
+          "s5a": [
+            5,
+            -2.8
+          ],
+          "s5b": [
+            6,
+            -2.8
+          ],
+          "s5c": [
+            6,
+            -1.8
+          ],
+          "s5d": [
+            5,
+            -1.8
+          ],
+          "s6a": [
+            6.25,
+            -2.8
+          ],
+          "s6b": [
+            7.25,
+            -2.8
+          ],
+          "s6c": [
+            7.25,
+            -1.8
+          ],
+          "s6d": [
+            6.25,
+            -1.8
+          ],
+          "s7a": [
+            7.5,
+            -2.8
+          ],
+          "s7b": [
+            8.5,
+            -2.8
+          ],
+          "s7c": [
+            8.5,
+            -1.8
+          ],
+          "s7d": [
+            7.5,
+            -1.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "wplot",
+            "plot": "sqrt(x)-3",
+            "from": 9,
+            "to": 16
+          },
+          {
+            "id": "xplot",
+            "plot": "sqrt(x)-1",
+            "from": 9,
+            "to": 16
+          },
+          {
+            "id": "aplot",
+            "plot": "x*(sqrt(x)-3)",
+            "from": 9,
+            "to": 16
+          },
+          {
+            "id": "tplot",
+            "plot": "x*(sqrt(x)-3)+7",
+            "from": 9,
+            "to": 16
+          },
+          {
+            "id": "box",
+            "poly": [
+              "O",
+              "B",
+              "P",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "base",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "endO",
+            "group": "ends",
+            "dot": "O",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "endB",
+            "group": "ends",
+            "dot": "B",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "s1",
+            "group": "seven",
+            "poly": [
+              "s1a",
+              "s1b",
+              "s1c",
+              "s1d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "s2",
+            "group": "seven",
+            "poly": [
+              "s2a",
+              "s2b",
+              "s2c",
+              "s2d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "s3",
+            "group": "seven",
+            "poly": [
+              "s3a",
+              "s3b",
+              "s3c",
+              "s3d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "s4",
+            "group": "seven",
+            "poly": [
+              "s4a",
+              "s4b",
+              "s4c",
+              "s4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "s5",
+            "group": "seven",
+            "poly": [
+              "s5a",
+              "s5b",
+              "s5c",
+              "s5d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "s6",
+            "group": "seven",
+            "poly": [
+              "s6a",
+              "s6b",
+              "s6c",
+              "s6d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "s7",
+            "group": "seven",
+            "poly": [
+              "s7a",
+              "s7b",
+              "s7c",
+              "s7d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "lside",
+            "label": "x-2",
+            "at": "LS",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "ltopv",
+            "label": "x^2+2x+1=@x",
+            "of": "P",
+            "at": "TS",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lseven",
+            "label": "\\text{7 squares}",
+            "at": "sl",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "rx",
+            "label": "x=@y",
+            "of": "X",
+            "at": "rx",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "rs",
+            "label": "x-2=@y",
+            "of": "P",
+            "at": "rs",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "ra",
+            "label": "\\text{rectangle area}=@y",
+            "of": "Ar",
+            "at": "ra",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "rt",
+            "label": "\\text{total area}=@y",
+            "of": "To",
+            "at": "rt",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to the rectangle. Division rebuilds a polynomial as divisor times quotient, plus what is left.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "p=(x-2)(x^2+2x+1)+7"
+            },
+            {
+              "do": "text",
+              "text": "Polynomial $=$ divisor $\\times$ quotient $+$ remainder"
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "times",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "seven",
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For a divisor *x* minus *a*, choose *x* equals *a*, and watch the product vanish.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "At $x=a$, the product with $(x-a)$ is zero.",
+              "at": "choose"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 9,
+              "at": "watch",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "X",
+              "x": 9,
+              "at": "watch",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "Ar",
+              "x": 9,
+              "at": "watch",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "To",
+              "x": 9,
+              "at": "watch",
+              "dur": 3.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only the remainder survives.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "show",
+              "target": "ends"
+            },
+            {
+              "do": "hide",
+              "target": "lside"
+            },
+            {
+              "do": "highlight",
+              "target": "seven",
+              "at": "remainder"
+            },
+            {
+              "do": "answer",
+              "tex": "p(a)=R",
+              "at": "survives"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

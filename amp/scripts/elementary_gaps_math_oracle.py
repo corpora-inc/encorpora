@@ -100,8 +100,45 @@ def nearest_benchmark(value):
     return min((Fraction(0), Fraction(1, 2), Fraction(1)), key=lambda b: abs(value - b))
 
 
+def quarter_bounds(label):
+    """An interval phrase as (low, high), open."""
+    more = re.fullmatch(r'a little more than (.+) but less than (.+)', label)
+    less = re.fullmatch(r'a little less than (.+) but more than (.+)', label)
+
+    def parse(token):
+        token = token.strip()
+        if token in ('0', '1'):
+            return Fraction(token)
+        found = re.fullmatch(r'\\frac\{(\d+)\}\{(\d+)\}', token)
+        require(found is not None, f'Not a quarter bound: {token!r}')
+        return Fraction(int(found[1]), int(found[2]))
+
+    if more:
+        return parse(more[1]), parse(more[2])
+    if less:
+        return parse(less[2]), parse(less[1])
+    raise ValueError(f'Not an interval: {label!r}')
+
+
+def solve_quarter_interval(public):
+    prompt = public['prompt']
+    fractions = [Fraction(int(a), int(b)) for a, b in re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', prompt)]
+    require(len(fractions) == 2, 'Two fractions in a quarter estimate')
+    require('left' in prompt, 'The question asks what is left')
+    left = 1 - (fractions[0] + fractions[1])
+    require(0 < left < 1, 'Leftover must be part of the whole')
+    options = options_of(public, 4)
+    flags = []
+    for option in options:
+        low, high = quarter_bounds(option['label'].replace('$', ''))
+        flags.append(low < left < high)
+    return only(options, flags, 'quarter interval')
+
+
 def solve_benchmark(public):
     prompt = public['prompt']
+    if 'Use benchmark fractions' in prompt:
+        return solve_quarter_interval(public)
     fractions = [Fraction(int(a), int(b)) for a, b in re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', prompt)]
     require(len(fractions) == 3 and fractions[2] == Fraction(1, 2), 'Two fractions and the benchmark one half expected')
     first, second = fractions[0], fractions[1]
@@ -403,7 +440,87 @@ def solve_standard_to_expanded(public):
 
 
 # ------------------------------------------------------------------ fraction comparison
+def _fracs(text):
+    return [(int(a), int(b)) for a, b in re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', text)]
+
+
+def _cmp(a, b):
+    return a[0] * b[1] - b[0] * a[1]
+
+
+def _statement(label):
+    found = re.fullmatch(
+        r'\\frac\{(\d+)\}\{(\d+)\} ([<>=]) \\frac\{(\d+)\}\{(\d+)\}',
+        label.replace('$', '').strip(),
+    )
+    require(found is not None, f'Unreadable comparison {label!r}')
+    left, right = (int(found[1]), int(found[2])), (int(found[4]), int(found[5]))
+    op = found[3]
+    gap = _cmp(left, right)
+    return op == '<' and gap < 0 or op == '>' and gap > 0 or op == '=' and gap == 0
+
+
+def _filled(elements, prefix):
+    parts = [e for e in elements if str(e.get('id', '')).startswith(prefix)]
+    require(parts, prefix)
+    shaded = [e for e in parts if e.get('fill') == 'accent-fill']
+    return len(shaded), len(parts)
+
+
+def solve_drawn_compare(public):
+    prompt = public['prompt']
+    options = options_of(public, 4)
+    if prompt.startswith('Which statement compares the fraction of each set'):
+        drawn = elements(public)
+        a, n1 = _filled(drawn, 's1c')
+        c, n2 = _filled(drawn, 's2c')
+        require(n1 == n2 and 0 < a < n1 and 0 < c < n2 and a != c, 'Two partial sets')
+        flags = [_statement(o['label']) for o in options]
+        # The true statement is the filled counts over the set size.
+        true = [o for o, flag in zip(options, flags) if flag]
+        require(len(true) == 1, 'One true set statement')
+        fr = _fracs(true[0]['label'])
+        require(fr[0] == (a, n1) and fr[1] == (c, n2), 'Statement matches the drawing')
+        return true[0]['id']
+    if prompt.startswith('Bag 1 has'):
+        drawn = elements(public)
+        a, d1 = _filled(drawn, 'g1c')
+        c, d2 = _filled(drawn, 'g2c')
+        require(_cmp((a, d1), (c, d2)) != 0, 'Bags differ')
+        winner = 'Bag 1' if _cmp((a, d1), (c, d2)) > 0 else 'Bag 2'
+        flags = []
+        for o in options:
+            body = o['label'].replace('$', '')
+            who = re.match(r'(Bag [12]), because ', body)
+            require(who is not None, 'Bag choice')
+            fr = _fracs(body)
+            require(fr == [(a, d1), (c, d2)], 'Choice uses both bags')
+            true_sign = '>' if _cmp((a, d1), (c, d2)) > 0 else '<'
+            sign = '>' if ' > ' in body else '<' if ' < ' in body else ''
+            flags.append(who[1] == winner and sign == true_sign)
+        return only(options, flags, 'greater bag')
+    if prompt.startswith('Which fraction is less than the shaded') or prompt.startswith('Which fraction is greater than the shaded'):
+        ask = 'less' if ' less ' in prompt else 'greater'
+        parts = [e for e in elements(public) if str(e.get('id', '')).startswith('p') or str(e.get('id', '')).startswith('w')]
+        require(parts, 'Shaded model')
+        shaded = [e for e in parts if e.get('fill') == 'accent-fill']
+        value = Fraction(len(shaded), len(parts))
+        values = [quantity(o['label']) for o in options]
+        flags = [v < value if ask == 'less' else v > value for v in values]
+        return only(options, flags, 'shaded comparison')
+    if prompt.startswith('Four ') and 'Which comparison is true?' in prompt:
+        rows = _fracs(prompt)
+        require(len(rows) == 4, 'Four lengths')
+        require(len({Fraction(*row) for row in rows}) == 4, 'Distinct lengths')
+        flags = [_statement(o['label']) for o in options]
+        return only(options, flags, 'improper comparison')
+    return None
+
+
 def solve_fraction_compare(public):
+    drawn = solve_drawn_compare(public)
+    if drawn is not None:
+        return drawn
     prompt = plain(public['prompt']) if '\\frac' not in public['prompt'] else public['prompt'].replace('$', '')
     options = options_of(public, 4)
     values = [quantity(o['label']) for o in options]
@@ -617,7 +734,26 @@ def solve_cut_pieces(public):
 
 # ------------------------------------------------------------------ between bounds
 def solve_between(public):
-    m = re.fullmatch(r'Which value of n makes the statement ([\d,]+)<n<([\d,]+) true\?', plain(public['prompt']))
+    text = plain(public['prompt'])
+    digit = re.search(r'Its (ones|tens|hundreds|thousands) digit is (?:(greater|less) than )?(\d)\.', text)
+    bounds = re.search(r'greater than ([\d,]+) and less than ([\d,]+)', text)
+    if digit and bounds:
+        low, high = number_of(bounds[1]), number_of(bounds[2])
+        unit = {'ones': 1, 'tens': 10, 'hundreds': 100, 'thousands': 1000}[digit[1]]
+        wanted = int(digit[3])
+        def holds(got):
+            if digit[2] == 'greater':
+                return got > wanted
+            if digit[2] == 'less':
+                return got < wanted
+            return got == wanted
+        options = options_of(public, 4)
+        flags = []
+        for option in options:
+            value = number_of(plain(option['label']))
+            flags.append(low < value < high and holds((int(value) // unit) % 10))
+        return only(options, flags, 'digit clue')
+    m = re.fullmatch(r'Which value of n makes the statement ([\d,]+)<n<([\d,]+) true\?', text)
     require(m is not None, 'Unreadable bounds')
     low, high = number_of(m[1]), number_of(m[2])
     require(low < high, 'Bounds ordered')
@@ -1274,37 +1410,59 @@ def solve_true_comparison(public):
 
 
 # ------------------------------------------------------------------ variables and constants
-SITUATIONS = {
-    'Ana saves': {'constant': ['days in a week', 'cents in a dollar', 'dollars Ana saves each week'],
+# Each story fixes exactly one quantity of its own (the rate the prompt states) and names the
+# quantities that change as the story goes on. World facts (hours in a day, ...) also never
+# change, but they are not part of the story: the question asks about the story, so a world
+# fact is a non-changing distractor when a variable is asked and a second defensible
+# constant when a constant is asked.
+STORIES = {
+    'Ana saves': {'pattern': r'Ana saves (\d+) dollars every week and keeps a count of the weeks',
+                  'constant': 'dollars Ana saves each week',
                   'variable': ['weeks Ana has been saving', 'total dollars Ana has saved so far', 'dollars Ana would still need for a bike']},
-    'Sam reads': {'constant': ['hours in a day', 'minutes in an hour', 'pages Sam reads each night'],
+    'Sam reads': {'pattern': r'Sam reads (\d+) pages every night, night after night',
+                  'constant': 'pages Sam reads each night',
                   'variable': ['nights Sam has been reading', 'pages left to read in the book', 'total pages Sam has read so far']},
-    'A teacher shares': {'constant': ['months in a year', 'markers the teacher has'],
+    'A teacher shares': {'pattern': r'A teacher shares (\d+) markers equally among the groups in a class',
+                         'constant': 'markers the teacher has',
                          'variable': ['groups in the class', 'markers each group gets', 'markers left over after sharing']},
 }
-
-
-UNIVERSAL = {'constant': ['days in a week', 'hours in a day', 'minutes in an hour', 'months in a year', 'cents in a dollar'], 'variable': []}
+WORLD_FACTS = {'days in a week': 7, 'hours in a day': 24, 'minutes in an hour': 60, 'months in a year': 12, 'cents in a dollar': 100}
 
 
 def solve_variable(public):
     prompt = plain(public['prompt'])
     m = re.fullmatch(r'(.*)\. Which quantity (can change, so it is a variable|stays the same, so it is a constant)\?', prompt)
     require(m is not None, 'Unreadable question')
-    situation = next((k for k in SITUATIONS if m[1].startswith(k)), None)
+    situation = next((k for k in STORIES if m[1].startswith(k)), None)
     require(situation is not None, 'Known situation')
+    story = STORIES[situation]
+    given = re.fullmatch(story['pattern'], m[1])
+    require(given is not None, f'Unreadable story {m[1]!r}')
     want = 'variable' if m[2].startswith('can change') else 'constant'
-    table = {k: names + UNIVERSAL[k] for k, names in SITUATIONS[situation].items()}
     options = options_of(public, 4)
-    flags = []
+    kinds = []
     for o in options:
-        label = plain(o['label']).split(':')[0].replace('The number of ', '').replace('The ', '')
-        kinds = [k for k, names in table.items() if label in names]
-        require(len(kinds) == 1, f'Quantity {label!r} is not classified')
-        stated = ':' in o['label']
-        require(stated == (kinds[0] == 'constant' and label in table['constant']) or kinds[0] == 'variable' and not stated, 'Constants state their value')
-        flags.append(kinds[0] == want)
-    return only(options, flags, 'variable or constant')
+        name, _, value = plain(o['label']).partition(':')
+        name = name.replace('The number of ', '').replace('The ', '')
+        if name == story['constant']:
+            kind, truth = 'story constant', int(given[1])
+        elif name in WORLD_FACTS:
+            kind, truth = 'world fact', WORLD_FACTS[name]
+        elif name in story['variable']:
+            kind, truth = 'variable', None
+        else:
+            raise ValueError(f'Quantity {name!r} is not classified for this story')
+        # A constant states its value after a colon; a changing quantity has no single value.
+        require((':' in o['label']) == (truth is not None), 'Constants state their value')
+        if truth is not None:
+            require(number_of(value) == truth, f'{name!r} is stated as {value.strip()!r}, not {truth}')
+        kinds.append(kind)
+    if want == 'variable':
+        return only(options, [k == 'variable' for k in kinds], 'variable')
+    # The keyed constant is the story's own; a world fact offered beside it also never changes.
+    require('story constant' in kinds, "The story's own constant is not offered")
+    require('world fact' not in kinds, 'A world fact is a second quantity that stays the same')
+    return only(options, [k == 'story constant' for k in kinds], 'constant')
 
 
 # ------------------------------------------------------------------ dispatch
@@ -1330,6 +1488,10 @@ require(set(SOLVERS) == SUPPORTED, 'Every supported template has a solver')
 
 
 def solve(public):
+    from fraction_clause_math_oracle import solve_clause
+    clause = solve_clause(public)
+    if clause is not None:
+        return clause
     template = public['templateId']
     require(template in SUPPORTED, f'Unexpected template {template}')
     value = SOLVERS[template](public)
@@ -1459,4 +1621,25 @@ def self_test():
     rejects(p, 'no single rule')
     p = copy.deepcopy(good[9][0]); p['prompt'] = p['prompt'].replace('100 bike', '40 bike')
     rejects(p, 'supply equals demand')
+    # Variables and constants: the story's own constant is keyed; a world fact beside it is a
+    # second constant (the production case keyed "hours in a day" and omitted the story's rate).
+    sam = 'Sam reads 7 pages every night, night after night. Which quantity {}?'
+    asked = _public('variable-in-situation', sam.format('stays the same, so it is a constant'),
+                    _choice(['The number of nights Sam has been reading', 'The pages Sam reads each night: 7',
+                             'The pages left to read in the book', 'The total pages Sam has read so far']))
+    require(solve(asked) == 'option-b', 'The story constant is keyed')
+    varied = _public('variable-in-situation', sam.format('can change, so it is a variable'),
+                     _choice(['The number of hours in a day: 24', 'The pages Sam reads each night: 7',
+                              'The total pages Sam has read so far', 'The number of minutes in an hour: 60']))
+    require(solve(varied) == 'option-c', 'The changing story quantity is keyed')
+    p = copy.deepcopy(asked); p['response']['options'][1]['label'] = 'The number of hours in a day: 24'
+    rejects(p, 'a world fact keyed as the constant while the story constant is missing')
+    p = copy.deepcopy(asked); p['response']['options'][0]['label'] = 'The number of hours in a day: 24'
+    rejects(p, 'a world fact offered beside the story constant')
+    p = copy.deepcopy(asked); p['response']['options'][1]['label'] = 'The pages Sam reads each night: 8'
+    rejects(p, 'a story constant stated with the wrong value')
+    p = copy.deepcopy(asked); p['response']['options'][1]['label'] = 'The pages Sam reads each night'
+    rejects(p, 'a constant without its value')
+    p = copy.deepcopy(varied); p['response']['options'][1]['label'] = 'The number of nights Sam has been reading'
+    rejects(p, 'two changing quantities')
     return True

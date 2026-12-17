@@ -136,15 +136,39 @@ def solve_equal_groups(public):
         require(total > 0 and trays >= 2, 'Sharing needs positive stock and nonzero trays')
         return whole_division(total, trays)
     if template == 'measure-whole-pieces':
+        shelves = re.fullmatch(tolerant(r'(\d+) shirts are put on shelves, (\d+) on each shelf\. How many shelves are filled\?'), prompt)
+        if shelves:
+            total, size = (int(value) for value in shelves.groups())
+            require(11 <= size <= 25 and total <= 100, 'Shelf groups are 11 to 25 and the total is at most 100')
+            pieces = whole_division(total, size)
+            require(2 <= pieces <= 9, 'The number of shelves is from 2 to 9')
+            return pieces
         length, size = counts(r'A ribbon is ([0-9]+) cm long\. Cut it into pieces exactly ([0-9]+) cm long\. How many pieces will you have\?', prompt)
         require(length > 0 and size > 0, 'Ribbon lengths must be positive')
-        return whole_division(length, size)
+        pieces = whole_division(length, size)
+        if size >= 11:
+            require(size <= 25 and length <= 100 and 2 <= pieces <= 9, 'Two-digit pieces stay within 100')
+        return pieces
     if template == 'small-array-total':
         require(prompt == 'How many unit squares are in the whole array?', 'Wrong array question')
         rows, columns, split = array(figure)
         require(rows <= 5 and columns <= 5 and split is None, 'Small-array scope or partition mismatch')
         return sum(columns for _ in range(rows))
     if template == 'pairing-leftover':
+        if prompt == 'Count the cups by 2s. How many cups are there?':
+            require(figure and figure['kind'] == 'grouped-counters', 'The cups are shown in pairs')
+            grouped(figure, figure['total'], 2, 'cups')
+            require(5 <= figure['total'] <= 16, 'Counting by twos shows 5 to 16 cups')
+            return figure['total']
+        named = re.fullmatch(r'Put the (\d+) cups? into pairs\. How many are left without a partner\?', prompt)
+        if named:
+            total = int(named.group(1))
+            require(1 <= total <= 20, 'Pairing scope is one through twenty')
+            if figure is not None:
+                grouped(figure, total, 2, 'cups')
+            else:
+                require(total > 16, 'A small group of cups is shown')
+            return total % 2
         total, = counts(r'Put ([0-9]+) counters into pairs\. How many counters will be left without a partner\?', prompt)
         require(1 <= total <= 20, 'Pairing scope is one through twenty')
         if figure is not None:

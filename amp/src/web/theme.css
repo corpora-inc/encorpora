@@ -1,5 +1,7 @@
 @import "./ui/tokens.css";
+@import "./ui/glossary-term.css";
 @import "./ui/glossary.css";
+@import "./ui/scrim.css";
 /* AMP visual system. Loaded after the structural stylesheets: it owns colour,
    type and surface treatment. Neutral surfaces, one accent, colour only where
    it carries meaning (strand, correct, incorrect). */
@@ -53,8 +55,11 @@ body,
   font-weight: 700;
   letter-spacing: -0.015em;
 }
-/* Display headings keep the editorial serif of the paper-and-green studio. */
+/* Display headings keep the editorial serif of the paper-and-green studio.
+   A lesson's title and its parts are page and section titles too. */
 .shell:not(.reading-shell) h1,
+.shell:not(.reading-shell) .lesson-reader > h2,
+.shell:not(.reading-shell) .reference-lesson h3,
 .lesson-sheet h2,
 .dialog-heading h2 {
   font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
@@ -174,9 +179,6 @@ header {
 .shell.immersive > nav {
   display: none;
 }
-.shell.immersive .practice-workspace {
-  padding-top: 8px;
-}
 /* "Your level": the way out of immersive practice leads to the level map,
    so it reads as a place to check, not a close button. A tinted pill with a
    chart glyph; the label drops below 384px and the pill becomes a circle. */
@@ -267,6 +269,82 @@ header {
   border-radius: 50%;
   background: var(--strand, var(--color-primary));
 }
+/* The problem's grade before its skill ("Gr 6 ↑"): where practice is in the
+   curriculum, and which way it moved in this area since its last problem.
+   A step up arrives from below, a step back from above; the arrow is the
+   accent for up and stays quiet for back (a step back is not a mark). */
+.workspace-topic > .problem-grade {
+  flex: none;
+  white-space: nowrap;
+}
+.problem-grade {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 0 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-on-surface);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.problem-grade-step {
+  font-weight: 700;
+  color: var(--color-muted-text);
+}
+.problem-grade[data-step="up"] .problem-grade-step {
+  color: var(--color-success-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .problem-grade[data-step] {
+    animation: grade-step-up 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .problem-grade[data-step="down"] {
+    animation-name: grade-step-down;
+  }
+}
+@keyframes grade-step-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+}
+@keyframes grade-step-down {
+  from {
+    opacity: 0;
+    transform: translateY(-0.6em);
+  }
+}
+/* On a phone the full topic gets the width of the problem, while the shared
+   bar keeps its logo and tools in their fixed positions. */
+.practice-surface > .practice-topic {
+  display: none;
+}
+@media (max-width: 639px) {
+  .practice-surface > .practice-topic {
+    display: flex;
+    flex: none;
+    min-height: 40px;
+    margin: 0;
+    padding: 4px 0;
+    font-size: 14px;
+  }
+  /* The grade chip shares the phone's one topic line with the skill's
+     name, so the row (and the stage under it) keeps its height: the chip
+     is compact and carries the area's colour on its edge in place of the
+     dot. A name too long for the line still wraps, whole. */
+  .practice-surface > .practice-topic:has(> .problem-grade) {
+    gap: 6px;
+  }
+  .practice-surface > .practice-topic:has(> .problem-grade)::before {
+    display: none;
+  }
+  .practice-surface > .practice-topic > .problem-grade {
+    padding: 0 4px;
+    border-color: var(--strand, var(--color-border));
+    font-size: 12px;
+  }
+}
 .problem-content .question {
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -340,6 +418,16 @@ header {
 .compact-answer-action:hover {
   background: var(--color-secondary);
 }
+/* Opens the choices: a raised button with a solid edge. The dashed, sunken
+   slot reads as an empty field to type in, or as a disabled control. */
+.compact-answer-action[data-choices] {
+  background: var(--color-surface-raised);
+  border-style: solid;
+  box-shadow: 0 1px 2px var(--color-shadow);
+}
+.compact-answer-action[data-choices]:hover {
+  background: var(--color-secondary);
+}
 
 /* Feedback is a sheet over the bottom of the card: the problem never moves.
    A screen too short for the question and the answer dock together (a phone
@@ -365,18 +453,6 @@ header {
     transform: translateY(24px);
   }
 }
-.practice-celebration span {
-  width: 72px;
-  height: 72px;
-  background: var(--color-success-accent);
-  color: var(--color-surface-raised);
-  border: 0;
-  font-size: 36px;
-  font-weight: 700;
-  box-shadow: 0 0 0 10px
-    color-mix(in srgb, var(--color-success-accent) 14%, transparent);
-  animation-duration: 0.8s;
-}
 
 /* Dialogs and lessons share the practice surface treatment. */
 .practice-dialog {
@@ -385,9 +461,6 @@ header {
   background: var(--color-surface-raised);
   color: var(--color-on-surface);
   box-shadow: 0 20px 60px var(--color-shadow);
-}
-.practice-dialog::backdrop {
-  background: var(--color-scrim);
 }
 .dialog-heading {
   border-bottom: 1px solid var(--color-border);
@@ -402,142 +475,7 @@ header {
   border: 1px solid var(--color-border);
   border-radius: 50%;
 }
-.problem-lesson {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space);
-  font-size: 16px;
-  line-height: 1.55;
-}
-.problem-lesson h3 {
-  margin: 0 0 6px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-subtle-text);
-}
-.problem-lesson ol {
-  margin: 0;
-  padding-left: 22px;
-}
-.problem-lesson li + li {
-  margin-top: 4px;
-}
-.lesson-goal {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 400;
-  line-height: 1.6;
-}
-.lesson-terms {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-}
-.lesson-terms div {
-  display: grid;
-  grid-template-columns: minmax(90px, auto) 1fr;
-  gap: 12px;
-}
-.lesson-terms dt {
-  font-weight: 700;
-}
-.lesson-terms dd {
-  margin: 0;
-  color: var(--color-muted-text);
-}
-/* A long term would squeeze its meaning into a sliver: stack them instead. */
-@media (max-width: 520px) {
-  .lesson-terms div {
-    grid-template-columns: 1fr;
-    gap: 2px;
-  }
-}
-.lesson-example {
-  padding: 14px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 14px;
-  background: var(--color-surface);
-  color: var(--color-on-surface);
-}
-.lesson-example .figure {
-  display: block;
-  width: 100%;
-  max-height: min(200px, var(--figure-cap-height, 200px));
-  margin: 8px 0;
-}
-.lesson-example-prompt {
-  margin: 0 0 8px;
-  font-weight: 600;
-}
-.lesson-example-answer {
-  margin: 8px 0 0;
-}
-/* A multi-part example, read-only: a sentence with numbered boxes, then
-   what each box asks for and offers. Nothing here looks pressable. */
-.lesson-example-parts {
-  display: grid;
-  gap: 8px;
-  margin: 0 0 8px;
-}
-.lesson-example-sentence {
-  margin: 0;
-  white-space: pre-line;
-}
-.lesson-blank {
-  display: inline-block;
-  min-width: 2em;
-  margin: 0 2px;
-  padding: 0 6px;
-  border-bottom: 2px solid var(--color-border-strong);
-  color: var(--color-subtle-text);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.5;
-  text-align: center;
-  vertical-align: baseline;
-}
-.problem-lesson .lesson-example-blanks {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.problem-lesson .lesson-example-blanks li {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 8px;
-  align-items: baseline;
-  margin: 0;
-}
-.lesson-example-blanks .lesson-blank {
-  margin: 0;
-}
-.lesson-example-options {
-  display: block;
-  color: var(--color-muted-text);
-}
-.lesson-example-shared {
-  margin: 0;
-}
-.lesson-example-shared-label {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-subtle-text);
-}
-.lesson-watch {
-  margin: 0;
-  padding: 10px 14px;
-  border-left: 3px solid var(--color-primary);
-  border-radius: 0 10px 10px 0;
-  background: var(--color-secondary);
-  font-size: 15px;
-}
+/* The lesson sheet's parts: lesson-sheet.css. */
 .lesson-return,
 .lesson-practice {
   width: 100%;
@@ -612,16 +550,65 @@ header {
   border-color: var(--color-primary);
   color: var(--color-on-primary);
 }
+/* The years are a listbox (BirthYearPrompt): the grid keeps focus and the
+   active year wears the focus ring, for a keyboard only. */
+.year-grid:focus {
+  outline: none;
+}
+.year-grid:focus-visible [data-active] {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
 
-/* Lessons tab */
+/* Lessons tab: plain sections on the page, no card around them
+   (docs/design/ia.md). */
 .lesson-index,
 .lesson-sheet,
 .book-list {
-  margin-bottom: 20px;
-  padding: 20px;
-  border: 1px solid var(--color-border);
-  border-radius: 20px;
-  background: var(--color-surface-raised);
+  margin-bottom: var(--space-6);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+/* The library browses at the content width; a lesson reads at a measure
+   from the same left edge. */
+.shell.app-shell.flow > main.library-main {
+  width: min(calc(100% - 32px), var(--width-content-wide));
+}
+@media (min-width: 768px) {
+  .shell.app-shell.flow > main.library-main {
+    width: min(calc(100% - 48px), var(--width-content-wide));
+  }
+}
+.library-main > .lesson-sheet,
+.library-main > .lesson-reader {
+  max-width: 720px;
+}
+.lesson-reader > h2 {
+  margin: var(--space-5) 0 var(--space-3);
+  font-size: var(--text-heading-1);
+  line-height: 1.15;
+}
+@media (max-width: 650px) {
+  .lesson-reader > h2 {
+    font-size: 28px;
+  }
+}
+/* Quiet actions in the lessons: a tint on hover, never an underline. */
+.lesson-reader .card-top .text-button,
+.book-list .text-button {
+  padding-inline: var(--space-2);
+  margin-inline: calc(-1 * var(--space-2));
+}
+.lesson-reader .card-top .text-button:hover,
+.book-list .text-button:hover {
+  text-decoration: none;
+  background: var(--color-surface-hover);
+}
+/* The download menu sits at the row's end, as quiet as "All lessons". */
+.lesson-reader .card-top {
+  align-items: center;
 }
 .lesson-sheet {
   max-width: 720px;
@@ -781,10 +768,7 @@ header {
   box-shadow: none;
 }
 @media (max-width: 650px) {
-  .start-card,
-  .lesson-index,
-  .lesson-sheet,
-  .book-list {
+  .start-card {
     padding: 16px;
     border-radius: 16px;
   }
@@ -803,8 +787,7 @@ header {
     font-size: 19px;
   }
 }
-.dialog-content,
-.problem-lesson {
+.dialog-content {
   color: var(--color-on-surface);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -886,6 +869,52 @@ header {
   font-size: clamp(32px, 6vw, 48px);
   line-height: 1.05;
 }
+/* Whose Overview: a quiet label, not a profile's title. The level leads. */
+.home-hero h1.home-learner {
+  font-family: inherit;
+  font-size: var(--text-heading-3);
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+/* The level view's slot carries the old map's marker class, none of its
+   frame: the view draws its own. */
+.home > .frontier-map.home-level-slot,
+[data-shell-content] .home > .frontier-map.home-level-slot {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+/* Day 0's Start practicing: prominent, at its natural width. */
+.home [data-level-start] .go-button {
+  width: auto;
+  min-height: 56px;
+  padding-inline: 32px;
+  font-size: var(--text-heading-3);
+}
+/* The free problems left, quiet under the learner's label. */
+.home-free-line {
+  margin: 6px 0 0;
+}
+/* A learner's own Overview: the page's title, not a label. */
+.home-hero h1.home-learner-own {
+  font-family: var(--font-display);
+  font-size: var(--text-heading-1);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+/* The level's place while the estimate loads: the height of the view. */
+.home-level-wait {
+  min-height: 420px;
+  border-radius: var(--radius-panel);
+}
+.home-free {
+  margin: 6px 0 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+}
 .frontier-map {
   padding: 20px 24px 24px;
   border: 1px solid var(--color-border);
@@ -934,6 +963,8 @@ header {
 }
 .home-birth-year {
   align-self: center;
+  justify-self: center;
+  margin-inline: auto;
   font-size: 13px;
 }
 /* The Overview under the app frame's bar: the learner and Go are the page's
@@ -973,6 +1004,13 @@ header {
 .figure .base-cell {
   stroke: var(--color-figure-paper);
   stroke-width: 0.6;
+}
+/* A place with no blocks: a faint slot under its label. */
+.figure .base-empty {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
 }
 
 /* ── Page layout ──────────────────────────────────────────────────────────
@@ -1046,23 +1084,6 @@ button:focus:not(:focus-visible) {
   height: 100%;
   line-height: 1.3;
 }
-.lesson-example .figure {
-  max-width: 460px;
-  margin-inline: auto;
-}
-.lesson-watch strong {
-  display: block;
-  margin-bottom: 2px;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-primary);
-}
-.lesson-example,
-.lesson-watch {
-  background: var(--color-surface);
-  color: var(--color-on-surface);
-}
 .frontier-heading {
   margin-bottom: 16px;
 }
@@ -1091,8 +1112,7 @@ button:focus:not(:focus-visible) {
   height: 44px;
 }
 
-/* Every screen shares one column so the header and tabs never move; practice
-   gets a wider, centred focus column. */
+/* Every screen shares one column so the header and tabs never move. */
 .shell.app-shell:not(.flow):not(.reading-shell):not(.immersive) {
   left: 0;
   right: 0;
@@ -1100,11 +1120,26 @@ button:focus:not(:focus-visible) {
   margin-inline: auto;
   padding-inline: 16px;
 }
+/* Practice is immersive at every width: the stage runs edge to edge under the
+   bar, inside the safe area, with no card, margin or radius around it. */
 .shell.app-shell.immersive {
   left: 0;
   right: 0;
-  max-width: 960px;
-  margin-inline: auto;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+.shell.immersive .practice-workspace {
+  padding: 0;
+}
+.shell.immersive .practice-surface {
+  border: 0;
+  border-radius: 0;
+  background: var(--color-surface);
+  box-shadow: none;
+}
+.shell.immersive .problem-stage {
+  --stage-paper: var(--color-surface);
 }
 
 /* One header geometry on every screen. Scrolling pages draw no window
@@ -1350,22 +1385,6 @@ html[data-input="pointer"] :focus-visible {
     padding: 8px 12px;
   }
 }
-.lesson-principle {
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--color-secondary);
-  font-size: 15px;
-  line-height: 1.5;
-}
-.lesson-principle strong {
-  display: block;
-  margin-bottom: 2px;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-primary);
-}
 /* The empty state adapts to the space the card area actually has. */
 .progress-card-stage {
   container-type: size;
@@ -1383,9 +1402,6 @@ html[data-input="pointer"] :focus-visible {
 /* Typeset math sits on the text baseline at the text's size. */
 .math .katex {
   font-size: 1.08em;
-}
-.lesson-principle .math .katex {
-  font-size: 1.05em;
 }
 
 /* Calculator: allowed where computation is not the skill (as on the SAT). */
@@ -1416,8 +1432,9 @@ html[data-input="pointer"] :focus-visible {
   background: var(--color-secondary);
   color: var(--color-primary);
 }
-/* A status, not an action: the same footprint as the calculator button, so
-   the title never shifts between problems, but with no fill. */
+/* No calculator: the calculator button's footprint, so the title never
+   shifts between problems, but nothing drawn. A crossed-out icon in a
+   button's place read as a control that did nothing. */
 .no-calculator {
   flex: none;
   display: grid;
@@ -1425,6 +1442,7 @@ html[data-input="pointer"] :focus-visible {
   width: 44px;
   height: 44px;
   color: var(--color-subtle-text);
+  visibility: hidden;
 }
 .no-calculator svg {
   width: 22px;
@@ -1558,9 +1576,8 @@ html[data-input="pointer"] :focus-visible {
   font-size: 15px;
 }
 
-/* Labels in tabs and segmented filters never wrap, whatever the font. */
-.app-shell > nav button,
-.progress-filters button {
+/* The legacy native tab strip keeps its labels on one line. */
+.app-shell > nav button {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1568,10 +1585,6 @@ html[data-input="pointer"] :focus-visible {
 @media (max-width: 360px) {
   .app-shell > nav button {
     padding: 6px 4px;
-    font-size: 13px;
-  }
-  .progress-filters button {
-    padding-inline: 6px;
     font-size: 13px;
   }
   .shell .progress-card-title {
@@ -1618,81 +1631,10 @@ html[data-input="pointer"] :focus-visible {
   }
 }
 
-/* Family: its tabs sit exactly where the app's tabs sit, with Back inline.
-   The heading stays for screen readers but takes no space. */
-.shell .family-center {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-auto-rows: auto;
-  column-gap: 8px;
-  width: 100%;
-  padding: 0 0 24px;
-  color: var(--color-on-surface);
-}
-.shell .family-center > * {
-  grid-column: 1 / -1;
-}
-.shell .family-center > .family-heading {
-  display: contents;
-}
-.shell .family-heading > div {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.shell .family-center .family-back {
-  grid-column: 1;
-  grid-row: 1;
-  height: 44px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-surface-raised);
-  color: var(--color-on-surface);
-  font-size: 14px;
-  font-weight: 600;
-}
-.shell .family-center .family-back:hover {
-  background: var(--color-surface-sunken);
-}
-.shell .family-center > .family-tabs {
-  grid-column: 2;
-  grid-row: 1;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 12px;
-  background: var(--color-surface-sunken);
-}
-.shell .family-tabs button {
-  min-height: 44px;
-  padding: 6px 8px;
-  border-radius: 9px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-muted-text);
-  white-space: nowrap;
-}
-.shell .family-tabs button[aria-current] {
-  background: var(--color-surface-raised);
-  color: var(--color-on-surface);
-  box-shadow: 0 1px 2px var(--color-shadow);
-}
-.shell .family-center > .family-body,
-.shell .family-center > section,
-.shell .family-center > p {
-  margin-top: 16px;
-}
 .family-add-toggle {
   width: 100%;
   min-height: 44px;
   margin-top: 12px;
-}
-.shell .family-center > .family-body {
-  padding-inline: 0;
 }
 /* Answer messages float just above the answer row; nothing moves. */
 .answer-dock {
@@ -1722,56 +1664,12 @@ html[data-input="pointer"] :focus-visible {
   font-variant-numeric: lining-nums proportional-nums;
 }
 
-/* Try free: map and paywall pages */
-.app-shell > main.trial-result {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px 0 64px;
-}
-.paywall {
-  display: grid;
-  gap: 12px;
-  padding: 24px;
-  border: 1px solid var(--color-border);
-  border-radius: 20px;
-  background: var(--color-surface-raised);
-}
-.paywall h2 {
-  margin: 0;
-  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  font-weight: 400;
-  font-size: 28px;
-}
-.paywall ul {
-  margin: 0;
-  padding-left: 20px;
-  color: var(--color-muted-text);
-  line-height: 1.6;
-}
-.paywall-note {
-  margin: 0;
-  font-size: 14px;
-  color: var(--color-subtle-text);
-  text-align: center;
-}
 .welcome .go-button,
 .welcome .go-button + .secondary {
   width: 100%;
 }
 .welcome .go-button {
   margin-bottom: 8px;
-}
-.trial-save form,
-.trial-save label {
-  display: grid;
-  gap: 8px;
-}
-.trial-save form {
-  gap: 12px;
-}
-.trial-save input {
-  width: 100%;
 }
 @media (max-width: 360px) {
   .frontier-row {
@@ -1802,6 +1700,9 @@ html[data-input="pointer"] :focus-visible {
 }
 .welcome .go-button {
   border-color: var(--color-primary);
+}
+.welcome .go-button + .secondary {
+  border-color: var(--button-secondary-edge);
 }
 /* Brand mark and name read as one unit beside the menu. */
 .shell > header > .brand {
@@ -1954,15 +1855,29 @@ html[data-input="pointer"] :focus-visible {
   font-weight: 600;
 }
 /* The grid gap spaces fields; inherited label/welcome margins would double it. */
-.account-form input,
-.trial-save input {
+.account-form input {
   margin: 0;
 }
-.account-form input {
+/* The one field style (tokens.css): on the page, never the answer paper's
+   white that bare inputs take. */
+.account-form input:not([type="checkbox"], [type="radio"]) {
+  box-sizing: border-box;
   width: 100%;
-  min-height: 48px;
-  padding: 0 12px;
+  min-height: var(--field-height);
+  padding: 0 var(--field-padding-inline);
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--field-surface);
+  color: var(--field-on);
   font-size: 16px;
+}
+.account-form input:not([type="checkbox"], [type="radio"])::placeholder {
+  color: var(--field-placeholder);
+}
+/* A field with its rule under it: as close as a label's own parts. */
+.account-field {
+  display: grid;
+  gap: 6px;
 }
 .account-form small {
   font-weight: 400;
@@ -1999,36 +1914,31 @@ html[data-input="pointer"] :focus-visible {
 }
 
 .secondary {
-  color: var(--color-primary);
-  background: transparent;
-  border-color: var(--color-border-strong);
+  color: var(--button-on-secondary);
+  background: var(--button-secondary);
+  border-color: var(--button-secondary-edge);
 }
-.secondary:hover {
-  color: var(--color-primary);
-  background: var(--color-secondary);
+.secondary:hover:not(:disabled) {
+  color: var(--button-on-secondary);
+  background: var(--button-secondary-hover);
+  border-color: var(--button-secondary-edge-hover);
+  filter: none;
+}
+.secondary:active:not(:disabled) {
+  background: var(--button-secondary-active);
 }
 
-/* ── Phones: practice is full-bleed ───────────────────────────────────────
-   The paper card needs room around it; on a phone it only wastes the edges.
-   The problem runs edge to edge inside the safe area, and feedback rises as
-   a bottom sheet from the screen edge. Tablets and desktops keep the card. */
+/* ── Phones: one toolbar row, tighter insets ──────────────────────────────
+   The problem runs edge to edge inside the safe area (as at every width),
+   and feedback rises as a bottom sheet from the screen edge. */
 @media (max-width: 650px) {
   /* The practice surface, not the shell, reserves the home indicator's
      inset, so docked sheets (calculator, feedback) reach the screen's edge
      and pad their own controls above it: no band below them. */
   .shell.app-shell.immersive {
-    padding-inline: env(safe-area-inset-left, 0px)
-      env(safe-area-inset-right, 0px);
     padding-bottom: 0;
   }
-  .shell.immersive .practice-workspace {
-    padding: 0;
-  }
   .shell.immersive .practice-surface {
-    border: 0;
-    border-radius: 0;
-    background: var(--color-surface);
-    box-shadow: none;
     padding: 4px 16px env(safe-area-inset-bottom, 0px);
   }
   .shell.immersive .workspace-toolbar {

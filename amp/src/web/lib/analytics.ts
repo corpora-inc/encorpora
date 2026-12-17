@@ -1,5 +1,7 @@
-import { errorDetails } from "../../analytics/error-details";
-import { entryContext as captureEntryContext } from "../../analytics/entry-context";
+import {
+  entryContext as captureEntryContext,
+  type EntryContext,
+} from "../../analytics/entry-context";
 export { referrerCategory, deviceClass } from "../../analytics/entry-context";
 import {
   browserIdentity,
@@ -21,6 +23,19 @@ import type { TrafficKind } from "../../analytics/engagement";
 import { nativeRuntime } from "../native-runtime";
 import { createGoogleAnalytics } from "../../analytics/google-analytics";
 import { isStudentDevice } from "./student-device";
+import { arrivalTitleLabels } from "./program-choice";
+import { currentBrowserKind } from "../../analytics/browser-kind";
+import { keepaliveFetch } from "./keepalive";
+import { mediaMatches } from "./media-query";
+
+/** Storage is optional: a refusal is logged once per kind, then the queue
+ * lives in memory. */
+const storageFailures = new Set<string>();
+function logStorageFailure(what: string, error: unknown) {
+  if (storageFailures.has(what)) return;
+  storageFailures.add(what);
+  console.warn(`Analytics: ${what}`, error);
+}
 
 let pitchShown = false;
 /** Set by the `/` route before it resolves: a signed-out web visitor there
@@ -38,12 +53,15 @@ let google: ReturnType<typeof createGoogleAnalytics> | undefined;
 export function googleSignupContext() {
   return google?.signupContext();
 }
-export function trackGooglePage(): void {
+/** Measure this page in GA. `ownTitle`: a page that titles itself (a
+ * comparison) passes its document title once it has written it. */
+export function trackGooglePage(ownTitle?: string): void {
   if (nativeRuntime || (!analyticsAllowed() && !google)) return;
   (google ??= createGoogleAnalytics({
     home: () => (pitchShown ? "pitch" : "app"),
     blocked: isStudentDevice,
-  })).navigate();
+    arrival: arrivalTitleLabels,
+  })).navigate(ownTitle);
 }
 
 /** First-party journey collection. A bounded tab queue survives reloads;
@@ -132,7 +150,9 @@ export function setAnalyticsSession(next: AuthSession | null) {
           trackPageView(location.pathname);
         }
       })
-      .catch(() => {});
+      .catch((error: unknown) =>
+        console.warn("Analytics: the account's generation wasn’t read", error),
+      );
   } else if (!next) contextVersion++;
   restore();
   buffer = buffer.filter((e) => !e.scope || e.scope === next?.accountId);
@@ -162,8 +182,8 @@ function restore() {
       )
         buffer.push({ ...parsed.data, scope, generation } as Queued);
     }
-  } catch {
-    /* Storage is optional. */
+  } catch (error) {
+    logStorageFailure("the queued events weren’t restored", error);
   }
 }
 let persistenceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -173,8 +193,8 @@ function persist(immediate = false) {
     persistenceTimer = null;
     try {
       sessionStorage.setItem(queueKey, JSON.stringify(buffer));
-    } catch {
-      /* Memory fallback. */
+    } catch (error) {
+      logStorageFailure("the event queue is kept in memory only", error);
     }
     return;
   }
@@ -189,10 +209,7 @@ export function trackPageView(path: string) {
     "/sign-up": "sign-up",
     "/sign-in": "sign-in",
     "/reset-password": "reset-password",
-    "/try": "trial-start",
-    "/try/practice": "trial-practice",
-    "/try/map": "trial-map",
-    "/try/plans": "trial-plans",
+    "/start": "starter",
     "/purchase/arizona-esa": "funding-az",
     "/purchase/arkansas-efa": "funding-ar",
     "/purchase/new-hampshire-efa": "funding-nh",
@@ -211,21 +228,21 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 let identity: ReturnType<typeof browserIdentity> | undefined;
 const currentIdentity = () => (identity ??= browserIdentity());
 let listening = false;
-let entryContext: FunnelProps<"landing_view"> | undefined;
+let entryContext: EntryContext | undefined;
 export const trafficKey = TRAFFIC_KEY;
 export function analyticsTraffic(): TrafficKind {
-  if (currentIdentity().internal()) return "internal";
-  return navigator.webdriver ? "automated" : "external";
+  return currentIdentity().traffic(navigator.webdriver === true);
 }
 export function initializeAnalyticsContext(): void {
-  if (analyticsAllowed())
-    entryContext ??= currentIdentity().context(landingProps());
+  if (!analyticsAllowed()) return;
+  // First touch is shared with corpora.inc; the browser stays on the event.
+  const { browser: _browser, ...landing } = landingProps();
+  entryContext ??= currentIdentity().context(landing);
 }
 export function analyticsAllowed(): boolean {
   return (
     !nativeRuntime &&
     !isStudentDevice() &&
-    navigator.doNotTrack !== "1" &&
     !(navigator as Navigator & { globalPrivacyControl?: boolean })
       .globalPrivacyControl
   );
@@ -295,8 +312,9 @@ export function trackOnce<E extends ClientEvent>(
   try {
     if (sessionStorage.getItem(slot)) return;
     sessionStorage.setItem(slot, "1");
-  } catch {
+  } catch (error) {
     // Without session storage the event may count twice; never block on it.
+    logStorageFailure("a once-per-tab event may count twice", error);
   }
   (track as (event: E, props: FunnelProps<E>) => void)(event, props);
 }
@@ -304,6 +322,7 @@ export function trackOnce<E extends ClientEvent>(
 /** Fetch acknowledges delivery; keepalive also permits navigation-time sends.
  * A blocked/offline/overloaded collector retries with the same event IDs. */
 export function flush(unloading = false): void {
+  flushExternalRuntimeErrors();
   if (timer) clearTimeout(timer);
   timer = null;
   if (!analyticsAllowed()) {
@@ -354,10 +373,9 @@ export function flush(unloading = false): void {
     }
     const ids = new Set(events.map((e) => e.id));
     sending++;
-    void fetch(endpoint, {
+    void keepaliveFetch(endpoint, {
       method: "POST",
       body,
-      keepalive: true,
       headers: {
         "Content-Type": "application/json",
         ...(first.scope && account
@@ -380,7 +398,8 @@ export function flush(unloading = false): void {
           nextSendAt = Date.now() + retryMs;
         }
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        console.warn("Analytics: events not sent; they'll be retried", error);
         retryMs = Math.min(60000, retryMs * 2);
         nextSendAt = Date.now() + retryMs;
       })
@@ -401,21 +420,58 @@ function listen(): void {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flush(true);
   });
-  // Fixed categories and app bundle coordinates; no error text or private URLs.
-  window.addEventListener("error", (event) =>
-    track("client_error", {
-      ...errorDetails(event.error, event, location.origin),
-      kind: "error",
-      screen: screenOf(location.pathname),
-    }),
-  );
-  window.addEventListener("unhandledrejection", (event) =>
-    track("client_error", {
-      ...errorDetails(event.reason, undefined, location.origin),
-      kind: "unhandled_rejection",
-      screen: screenOf(location.pathname),
-    }),
-  );
+}
+
+// Coalesce bridge polling errors into counts, outside the client_error stream.
+const externalCounts = new Map<
+  string,
+  {
+    browser: ReturnType<typeof currentBrowserKind>;
+    screen: ReturnType<typeof screenOf>;
+    count: number;
+  }
+>();
+let externalTimer: ReturnType<typeof setTimeout> | undefined;
+export function countExternalRuntimeError() {
+  if (!analyticsAllowed()) return;
+  const browser = currentBrowserKind(),
+    screen = screenOf(location.pathname);
+  const key = `${browser}:${screen}`;
+  const entry = externalCounts.get(key) ?? { browser, screen, count: 0 };
+  entry.count = Math.min(1_000_000, entry.count + 1);
+  externalCounts.set(key, entry);
+  listen();
+  externalTimer ??= setTimeout(flushExternalRuntimeErrors, flushDelayMs);
+}
+function flushExternalRuntimeErrors() {
+  clearTimeout(externalTimer);
+  externalTimer = undefined;
+  const entries = [...externalCounts.values()];
+  externalCounts.clear();
+  for (const entry of entries) track("external_runtime_error", entry);
+}
+
+/** Per page load: the first few of each error (kind, origin and position) are
+ * enough to find it; a loop or a webview's polling bridge must not flood the
+ * queue or the collector. The rest are only counted here. */
+const ERRORS_PER_KIND = 3;
+const errorCounts = new Map<string, number>();
+/** Record a `client_error`, tagged with the kind of browser it happened in. */
+export function trackClientError(
+  props: Omit<FunnelProps<"client_error">, "browser">,
+): void {
+  const key = JSON.stringify([
+    props.kind,
+    props.code,
+    props.source,
+    props.asset,
+    props.line,
+    props.column,
+  ]);
+  const count = (errorCounts.get(key) ?? 0) + 1;
+  errorCounts.set(key, count);
+  if (count > ERRORS_PER_KIND) return;
+  track("client_error", { ...props, browser: currentBrowserKind() });
 }
 
 /** Whole days since this browser's first visit. */
@@ -425,7 +481,8 @@ export function daysSinceFirstVisit(now = Date.now()): number {
     const first = Number(localStorage.getItem(firstVisitKey));
     if (!Number.isFinite(first) || first <= 0 || first > now) return 0;
     return Math.min(3650, Math.floor((now - first) / 86_400_000));
-  } catch {
+  } catch (error) {
+    logStorageFailure("the first visit's date wasn’t read", error);
     return 0;
   }
 }
@@ -436,8 +493,9 @@ export function trackSessionStart(): void {
   try {
     if (sessionStorage.getItem(sessionKey)) return;
     sessionStorage.setItem(sessionKey, "1");
-  } catch {
+  } catch (error) {
     // Without session storage, count each page load as a session.
+    logStorageFailure("each page load counts as a session", error);
   }
   track("session_start", { daysSinceFirstVisit: daysSinceFirstVisit() });
 }
@@ -446,16 +504,17 @@ export function trackSessionStart(): void {
 export function landingProps(
   location: Pick<Location, "search" | "hostname"> = window.location,
   referrer = document.referrer,
-): FunnelProps<"landing_view"> {
-  return captureEntryContext({
-    search: location.search,
-    hostname: location.hostname,
-    referrer,
-    width: window.innerWidth,
-    coarse:
-      typeof matchMedia === "function" &&
-      matchMedia("(pointer: coarse)").matches,
-  });
+): FunnelProps<"landing_view"> & EntryContext {
+  return {
+    ...captureEntryContext({
+      search: location.search,
+      hostname: location.hostname,
+      referrer,
+      width: window.innerWidth,
+      coarse: mediaMatches("(pointer: coarse)"),
+    }),
+    browser: currentBrowserKind(),
+  };
 }
 
 /** Test seam: forget buffered events and the in-memory visitor. */
@@ -475,4 +534,8 @@ export function resetAnalyticsForTests(): void {
   identity = undefined;
   entryContext = undefined;
   pitchShown = false;
+  errorCounts.clear();
+  externalCounts.clear();
+  clearTimeout(externalTimer);
+  externalTimer = undefined;
 }

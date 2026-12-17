@@ -16,14 +16,37 @@ import { mkdir } from "node:fs/promises";
 import { chromium as rawChromium, webkit, type Page } from "playwright";
 const chromium = secureChromium(rawChromium);
 import { hoverHugs, probe, settle, shellRecord } from "./app-shell-probe";
-import { shellScenarios, startShellFixture } from "./app-shell-fixture";
+import {
+  handOver,
+  shellScenarios,
+  startShellFixture,
+} from "./app-shell-fixture";
+import { verifyShellReview } from "./app-shell-review";
+import { chooseLearner } from "./ui-controls";
+import { openHome } from "./launcher";
 
 const argument = (name: string) => {
   const index = process.argv.indexOf(`--${name}`);
   return index > 0 ? process.argv[index + 1] : undefined;
 };
 const selectedCase = argument("case");
-if (selectedCase && selectedCase !== "frontier-switch")
+if (
+  selectedCase &&
+  ![
+    "frontier-switch",
+    "drawer-learner",
+    "learner-return",
+    "practice-title",
+    "library-reader-loading",
+    "progress-loading",
+    "progress-filters",
+    "progress-large-text",
+    "review-loading",
+    "review-edges",
+    "family-security",
+    "polish",
+  ].includes(selectedCase)
+)
   throw new Error(`Unknown app-shell case: ${selectedCase}`);
 const engine = argument("engine") ?? "chromium";
 const shots = argument("shots");
@@ -63,6 +86,7 @@ async function open(
   page.setDefaultTimeout(30000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  if (scenario.child) await handOver(page, origin, scenario.child);
   // The load event can wait on slow third-party-free assets under load; the
   // ready check below is what decides the screen has settled.
   await page.goto(origin + scenario.path, { waitUntil: "domcontentloaded" });
@@ -85,7 +109,6 @@ async function open(
 
 const box = (page: Page, selector: string) =>
   page.locator(selector).first().boundingBox();
-
 async function verifyShell() {
   // 1. Every screen: no overflow, no overlapping controls, no broken words.
   for (const scenario of shellScenarios(fixture))
@@ -97,8 +120,27 @@ async function verifyShell() {
           viewport,
           theme,
         );
+        const inset = await page.evaluate(() => {
+          if (!document.querySelector("[data-app-frame]")) return null;
+          return {
+            reserved: Number.parseFloat(
+              getComputedStyle(document.documentElement).scrollPaddingTop,
+            ),
+            bar: document
+              .querySelector("[data-app-bar]")!
+              .getBoundingClientRect().height,
+          };
+        });
+        if (inset)
+          check(
+            Math.abs(inset.reserved - inset.bar) < 1,
+            `${tag}: focus inset ${inset.reserved}px differs from app bar ${inset.bar}px`,
+          );
         const found = await probe(page);
-        check(found.overflow === 0, `${tag}: overflows by ${found.overflow}px`);
+        check(
+          found.overflow === 0,
+          `${tag}: overflows by ${found.overflow}px ${found.overflowing.join("; ")}`,
+        );
         check(
           !found.overlaps.length,
           `${tag}: overlapping controls ${found.overlaps.join("; ")}`,
@@ -169,9 +211,9 @@ async function verifyShell() {
   }
 
   // 3. Bare links are never the browser's default blue or visited purple;
-  //    the landing footer and "Other programs" use the brand ink.
+  //    the landing footer uses the brand ink.
   for (const theme of ["light", "dark"] as const)
-    for (const id of ["landing", "trial-plans"]) {
+    for (const id of ["landing"]) {
       const { page, context } = await open(
         id,
         { width: 390, height: 844 },
@@ -199,7 +241,7 @@ async function verifyShell() {
         );
       }
       // The links this review moved off browser blue use the brand ink.
-      const brand = id === "landing" ? "For schools" : "Other programs";
+      const brand = "For schools";
       const fixed = links.find((l) => l.text === brand);
       check(
         fixed && fixed.color === fixed.primary,
@@ -228,67 +270,44 @@ async function verifyShell() {
     await context.close();
   }
 
-  // 5. Trial map: the next step is on the first screen of a phone; the map's
-  //    axis labels never collide and every dot stays inside the card.
+  // 5. A new learner's Overview: the free count and the next step are on the
+  //    first screen of a phone; the map's axis labels never collide and
+  //    every dot stays inside the card.
   for (const width of [320, 390]) {
+    const height = width === 320 ? 640 : 844;
     const { page, context } = await open(
-      "trial-map",
-      { width, height: width === 320 ? 640 : 844 },
+      "starter-overview",
+      { width, height },
       "light",
     );
-    const next = await page
-      .getByRole("link", { name: /Continue placement|Keep practicing/ })
-      .boundingBox();
+    const free = await page.locator(".home-free").boundingBox();
     check(
-      next && next.y + next.height <= (width === 320 ? 640 : 844),
-      `trial-map ${width}: the next step is below the fold`,
+      free && free.y + free.height <= height,
+      `starter-overview ${width}: the free problems left are below the fold`,
+    );
+    const next = await page.locator(".go-button").boundingBox();
+    check(
+      next && next.y + next.height <= height,
+      `starter-overview ${width}: the next step is below the fold`,
     );
     await context.close();
   }
-  for (const id of ["trial-map", "home"])
+  // The level view (ui/level-range), grade numbers shown:
+  // bars on one scale, axis labels that never collide, and every dot
+  // inside the card.
+  for (const id of ["starter-overview", "home"])
     for (const width of [320, 390, 768, 1280]) {
       const { page, context } = await open(id, { width, height: 900 }, "light");
-      const chart = () =>
-        page.locator(".frontier-track").evaluateAll((tracks) =>
-          tracks.map((track) => {
-            const r = track.getBoundingClientRect();
-            return {
-              width: r.width,
-              height: r.height,
-              parts: [...track.children].map((child) => {
-                const b = child.getBoundingClientRect();
-                const style = getComputedStyle(child);
-                return {
-                  kind: child.className,
-                  x: b.x - r.x,
-                  y: b.y - r.y,
-                  width: b.width,
-                  height: b.height,
-                  color: style.background,
-                };
-              }),
-            };
-          }),
-        );
-      const before = await chart();
-      check(before.length > 0, `${id} ${width}: default charts are missing`);
       check(
-        (await page.locator(".frontier-axis").innerText()).trim() === "",
-        `${id} ${width}: grade labels visible by default`,
+        (await page.locator(".frontier-map [data-level-bar]").count()) > 0,
+        `${id} ${width}: the level bars are missing`,
       );
-      await page.getByRole("checkbox", { name: "Show grade numbers" }).check();
-      check(
-        JSON.stringify(await chart()) === JSON.stringify(before),
-        `${id} ${width}: revealing numbers changed the charts`,
-      );
+      // A grown-up's view always names grades.
       const geometry = await page.evaluate(() => {
-        const labels = [...document.querySelectorAll(".frontier-axis span")]
-          .filter(
-            (s) =>
-              !s.children.length &&
-              s.textContent &&
-              getComputedStyle(s).visibility !== "hidden",
-          )
+        const labels = [
+          ...document.querySelectorAll(".frontier-map [data-level-axis-label]"),
+        ]
+          .filter((s) => getComputedStyle(s).visibility !== "hidden")
           .map((s) => s.getBoundingClientRect())
           .filter((r) => r.width > 0);
         const collide = labels.some((a, i) =>
@@ -299,7 +318,9 @@ async function verifyShell() {
         const map = document
           .querySelector(".frontier-map")!
           .getBoundingClientRect();
-        const outside = [...document.querySelectorAll(".frontier-dot")]
+        const outside = [
+          ...document.querySelectorAll(".frontier-map [data-level-dot]"),
+        ]
           .map((d) => d.getBoundingClientRect())
           .filter((d) => d.left < map.left || d.right > map.right).length;
         return { collide, outside, labels: labels.length };
@@ -313,19 +334,23 @@ async function verifyShell() {
       await context.close();
     }
 
-  // 6. Home: one way to each view, and a button with a button's shape.
+  // 6. Home: one way to each view. A day-0 learner's start (the page's
+  //    one Practice; later the bar's) has a button's shape, and a failed
+  //    request shows a fixed toast and moves nothing.
   {
-    const { page, context } = await open(
-      "home",
-      { width: 1280, height: 800 },
-      "light",
-    );
-    const duplicate = await page
+    const home = await open("home", { width: 1280, height: 800 }, "light");
+    const duplicate = await home.page
       .locator("main.home > a[href='/pathways']")
       .count();
     check(duplicate === 0, "home: a second pathways link repeats the tab");
-    const go = await box(page, ".home-hero .go-button");
-    check(go && go.width <= 260, `home 1280: Go is ${go?.width}px wide`);
+    await home.context.close();
+    const { page, context } = await open(
+      "starter-overview",
+      { width: 1280, height: 800 },
+      "light",
+    );
+    const go = await box(page, ".frontier-map .go-button");
+    check(go && go.width <= 260, `starter 1280: Go is ${go?.width}px wide`);
     // A failed request shows a fixed toast and moves nothing.
     await page.route("**/api/v1/learners/*/batches", (route) =>
       route.fulfill({
@@ -334,7 +359,7 @@ async function verifyShell() {
       }),
     );
     const before = await box(page, ".frontier-map");
-    await page.locator(".home-hero .go-button").click();
+    await page.locator(".frontier-map .go-button").click();
     const alert = page.getByRole("alert");
     await alert.waitFor();
     const position = await alert.evaluate((node) => {
@@ -360,6 +385,7 @@ async function verifyShell() {
     });
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
+    if (scenario.child) await handOver(page, origin, scenario.child);
     await page.route("**/api/v1/me", (route) =>
       route.fulfill({
         status: 503,
@@ -368,7 +394,9 @@ async function verifyShell() {
     );
     await page.goto(origin + scenario.path, { waitUntil: "domcontentloaded" });
     await page.getByRole("alert").first().waitFor();
-    await page.getByRole("button", { name: "Dismiss message" }).click();
+    // A toast is dismissed; an inline error stays beside its recovery.
+    const dismiss = page.getByRole("button", { name: "Dismiss message" });
+    if (await dismiss.count()) await dismiss.first().click();
     await page.waitForTimeout(500);
     check(
       await page.getByRole("button", { name: "Try again" }).isVisible(),
@@ -377,13 +405,17 @@ async function verifyShell() {
     await context.close();
   }
 
-  // 8. Pathway callouts show whole or not at all.
+  // 8. Pathway callouts show whole or not at all. They are the 3D map's
+  // (the grades view is the default; a device keeps its choice).
   for (const width of [320, 390, 768]) {
     const { page, context } = await open(
       "pathway-skill",
       { width, height: 844 },
       "light",
     );
+    await page.evaluate(() => localStorage.setItem("amp.pathways-view", "3d"));
+    await page.reload();
+    await page.locator(".pathways-map-labels .area-label").first().waitFor();
     await page.waitForTimeout(1500);
     const cut = await page.evaluate(() => {
       const host = document
@@ -426,140 +458,103 @@ async function verifyShell() {
     );
     await context.close();
   }
-  for (const id of ["account-ready", "workbooks"]) {
-    // The branded bar keeps the wordmark beside the menu.
+  // Account ready: an address moves to its own line whole, never split at
+  // a hyphen. (Its card's brand yields to the app frame's one logo, which is
+  // the menu: FrameBrand.test.tsx.)
+  {
     const { page, context } = await open(
-      id,
+      "account-ready",
       { width: 390, height: 844 },
       "light",
     );
-    const trigger = await box(page, "[data-navigation-trigger]");
-    const brand = await box(page, 'a[aria-label$="home"]');
-    check(
-      trigger && brand && brand.x - (trigger.x + trigger.width) < 24,
-      `${id} 390: wordmark is ${trigger && brand ? Math.round(brand.x - trigger.x - trigger.width) : "?"}px from the menu`,
-    );
-    if (id === "account-ready") {
-      // An address moves to its own line whole, never split at a hyphen.
-      const lines = await page.evaluate(() => {
-        const range = document.createRange();
-        const address = [...document.querySelectorAll("p span")].find((e) =>
-          e.textContent?.includes("@"),
-        )!;
-        range.selectNodeContents(address);
-        return new Set(
-          [...range.getClientRects()].map((r) => Math.round(r.top)),
-        ).size;
-      });
-      check(lines === 1, `account-ready 390: the address spans ${lines} lines`);
-    }
+    const lines = await page.evaluate(() => {
+      const range = document.createRange();
+      const address = [...document.querySelectorAll("p span")].find((e) =>
+        e.textContent?.includes("@"),
+      )!;
+      range.selectNodeContents(address);
+      return new Set([...range.getClientRects()].map((r) => Math.round(r.top)))
+        .size;
+    });
+    check(lines === 1, `account-ready 390: the address spans ${lines} lines`);
     await context.close();
   }
 }
 
+/** Switching children in the family: a child's page paints whole, with its
+ * own level (features/family Child), so nothing of the last child's level
+ * shows under the next child's name while theirs loads; the loaded view is
+ * theirs (an unpracticed child's level is not measured yet). */
 async function verifyFrontierSwitch() {
   const { page, context } = await open(
-    "home",
+    "child-page",
     { width: 390, height: 844 },
     "light",
   );
-  const map = page.locator(".frontier-map");
-  const preference = page.getByRole("checkbox", { name: "Show grade numbers" });
-  await preference.check();
-  const oldBox = await map.boundingBox();
-  const oldDots = await map
-    .locator(".frontier-dot")
-    .evaluateAll((nodes) =>
-      nodes.map((node) => (node as HTMLElement).style.left),
-    );
+  const dots = () =>
+    page
+      .locator("[data-child-page] [data-level-dot]")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => (node as HTMLElement).style.left),
+      );
+  // The child's name is the page's title, in its header over the content.
+  const heading = () =>
+    page.getByRole("heading", { level: 1 }).first().innerText();
+  assert.equal(await heading(), fixture.paid.jordan.name);
+  const oldDots = await dots();
   let release!: () => void;
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
   await page.route(
-    `**/api/v1/learners/${fixture.paid.avery.id}/frontier`,
+    `**/api/v1/families/*/children/${fixture.paid.avery.id}/progress`,
     async (route) => {
       await held;
       await route.continue();
     },
   );
-  async function selectHome(id: string) {
-    await page.getByRole("button", { name: "Open AMP menu" }).click();
-    await page
-      .getByRole("listbox", { name: "Current learner" })
-      .locator(`[role="option"][data-value="${id}"]`)
-      .click();
-    await page.getByRole("button", { name: "Open AMP menu" }).click();
-    await page.getByRole("link", { name: "Progress", exact: true }).click();
-  }
   try {
-    await selectHome(fixture.paid.avery.id);
-    await page
-      .getByRole("heading", { name: fixture.paid.avery.name, exact: true })
-      .waitFor();
-    assert.equal(
-      await map.getAttribute("aria-busy"),
-      "true",
-      "a new learner must not inherit the previous learner's chart while loading",
-    );
-    assert.equal(
-      await map
-        .locator(".frontier-dot,.frontier-range,.frontier-center")
-        .count(),
-      0,
-      "loading retains tracks without fabricated or stale estimates",
-    );
-    assert.equal(
-      await preference.isChecked(),
-      false,
-      "the new learner starts with their own number preference",
-    );
-    const loadingBox = await map.boundingBox();
-    assert.equal(loadingBox?.width, oldBox?.width);
-    assert.equal(
-      loadingBox?.height,
-      oldBox?.height,
-      "loading preserves the chart's reserved space",
-    );
+    await chooseLearner(page, fixture.paid.avery.id);
+    await page.waitForTimeout(400);
+    // While Avery's record is on its way, whichever page shows is whole:
+    // Jordan's with Jordan's level, never Avery's name over Jordan's level.
+    if ((await heading()) === fixture.paid.avery.name)
+      assert.notDeepEqual(
+        await dots(),
+        oldDots,
+        "a new child must not inherit the previous child's level while loading",
+      );
     if (shots)
       await page.screenshot({
         path: `${shots}/${engine}-frontier-switch-loading.png`,
       });
     release();
-    await page.locator('.frontier-map[aria-busy="false"]').waitFor();
-    const newDots = await map
-      .locator(".frontier-dot")
-      .evaluateAll((nodes) =>
-        nodes.map((node) => (node as HTMLElement).style.left),
-      );
-    assert.equal(newDots.length, oldDots.length);
-    assert.notDeepEqual(
-      newDots,
-      oldDots,
-      "the completed map belongs to the new learner",
+    await page
+      .locator(`[data-child-page="${fixture.paid.avery.id}"]`)
+      .waitFor();
+    assert.equal(await heading(), fixture.paid.avery.name);
+    assert.ok(
+      (await page.locator("[data-child-page] [data-level-bar]").count()) > 0,
+      "the loaded level is shown",
     );
     assert.equal(
-      await map.locator(".frontier-track.estimated").count(),
-      newDots.length,
-      "the unpracticed learner's areas remain explicitly unmeasured",
+      await page
+        .locator(
+          "[data-child-page] [data-level-bar]:not([data-unmeasured]):not([data-estimated])",
+        )
+        .count(),
+      0,
+      "an unpracticed child's level is not measured yet",
     );
-    await map.locator(".frontier-row").first().click();
-    assert.match(
-      await map.locator(".frontier-detail").innerText(),
-      /Not practiced yet/,
-    );
-    assert.equal(await preference.isChecked(), false);
     if (shots)
       await page.screenshot({
         path: `${shots}/${engine}-frontier-switch-loaded.png`,
       });
-    await selectHome(fixture.paid.jordan.id);
-    await page.locator('.frontier-map[aria-busy="false"]').waitFor();
-    assert.equal(
-      await preference.isChecked(),
-      true,
-      "returning restores the original learner's number preference",
-    );
+    await chooseLearner(page, fixture.paid.jordan.id);
+    await page
+      .locator(`[data-child-page="${fixture.paid.jordan.id}"]`)
+      .waitFor();
+    assert.deepEqual(await dots(), oldDots, "Jordan's level is Jordan's");
   } finally {
     release();
     await page.unrouteAll({ behavior: "wait" });
@@ -567,15 +562,193 @@ async function verifyFrontierSwitch() {
   }
 }
 
+/** "Sign in again" on Security is a designed control, at least 44px tall. */
+async function verifySecurityTarget() {
+  for (const viewport of viewports)
+    for (const colorScheme of ["light", "dark"] as const) {
+      const tag = `family-security ${viewport.width} ${colorScheme}`;
+      const { page, context } = await open(
+        "family-security",
+        viewport,
+        colorScheme,
+      );
+      try {
+        // Sign in again is the one action once a sign-in is past its fresh
+        // window (it shows only then): the fixture's sign-in is new, so the
+        // summary says it has gone stale.
+        await page.route("**/api/auth/security/summary", async (route) => {
+          const response = await route.fetch();
+          await route.fulfill({
+            response,
+            json: { ...(await response.json()), freshForMs: 0 },
+          });
+        });
+        await page.reload();
+        const link = page.getByRole("link", {
+          name: "Sign in again",
+          exact: true,
+        });
+        await link.waitFor();
+        const box = await link.boundingBox();
+        check(
+          !!box && box.height >= 44,
+          `${tag}: Sign in again is ${box ? Math.round(box.height) : 0}px tall`,
+        );
+        if (shots)
+          await page.screenshot({
+            path: `${shots}/${engine}-family-security-${viewport.width}-${colorScheme}.png`,
+          });
+        console.log(`${tag}: ${box ? Math.round(box.height) : 0}px`);
+      } finally {
+        await context.close();
+      }
+    }
+}
+
+/** The family's drawer names its children from its first frame, and that
+ * list is never replaced once it shows: one child is "Your child", a family
+ * of children is "Your kids", and a parent's first (unnamed) child is named
+ * like any other (features/navigation/DrawerContents). */
+async function verifyDrawerLearner() {
+  for (const viewport of viewports)
+    for (const colorScheme of ["light", "dark"] as const)
+      for (const kind of ["single", "family", "starter"] as const) {
+        const context = await fixture.context(
+          browser,
+          kind === "starter" ? "starter" : "paid",
+          { viewport, colorScheme },
+        );
+        // The single-child case uses the same real paid family, with the
+        // second child omitted from this browser's account and family reads.
+        if (kind === "single") {
+          await context.route("**/api/v1/me", async (route) => {
+            const response = await route.fetch();
+            const me = await response.json();
+            me.learners = me.learners.slice(0, 1);
+            me.family.learners = me.family.learners.filter(
+              (learner: { id: string }) => learner.id === me.learners[0].id,
+            );
+            await route.fulfill({ response, json: me });
+          });
+          await context.route("**/api/v1/families/*", async (route) => {
+            const response = await route.fetch();
+            const family = await response.json();
+            family.children = family.children.filter(
+              (child: { id: string }) => child.id === fixture.paid.jordan.id,
+            );
+            await route.fulfill({ response, json: family });
+          });
+        }
+        const expected =
+          kind === "starter"
+            ? [fixture.starter.learnerId]
+            : kind === "single"
+              ? [fixture.paid.jordan.id]
+              : [fixture.paid.jordan.id, fixture.paid.avery.id];
+        const page = await context.newPage();
+        try {
+          await openHome(page, origin);
+          await page.locator("[data-today-title]").first().waitFor();
+          await page.getByRole("button", { name: "Open AMP menu" }).click();
+          const drawer = page.getByRole("dialog", {
+            name: "Adaptive Math Pathways",
+          });
+          await drawer.waitFor();
+          const nav = drawer.locator('nav[aria-label="AMP navigation"]');
+          // Exactly one item is current: never the router's prefix match
+          // as well as the drawer's own choice (founder: no double highlight).
+          const currentItems = await nav
+            .locator('[aria-current="page"]')
+            .count();
+          check(
+            currentItems === 1,
+            `drawer ${kind} ${viewport.width} ${colorScheme}: ${currentItems} items are current`,
+          );
+          await nav.locator("[data-drawer-kids]").waitFor();
+          const text = await drawer.innerText();
+          const before = await nav.innerHTML();
+          const rows = await nav
+            .locator('a[href*="/kids/"]')
+            .evaluateAll((links) =>
+              links.map(
+                (link) => link.getAttribute("href")!.split("/kids/")[1],
+              ),
+            );
+          assert.deepEqual(
+            [...rows].sort(),
+            [...expected].sort(),
+            `${kind}: the drawer names the family's children`,
+          );
+          // Its words; the drawer draws section labels in capitals.
+          assert.equal(
+            (await nav.locator("[data-drawer-kids]").textContent())?.trim(),
+            expected.length === 1 ? "Your child" : "Your kids",
+            `${kind}: the children's heading`,
+          );
+          // The account and family reads that were still out land here.
+          await settle(page, 1500);
+          assert.equal(
+            await drawer.innerText(),
+            text,
+            `${kind}: drawer text changed`,
+          );
+          assert.equal(
+            await nav.innerHTML(),
+            before,
+            `${kind}: the children's list was replaced`,
+          );
+          if (shots)
+            await page.screenshot({
+              path: `${shots}/${engine}-drawer-${kind}-${viewport.width}-${colorScheme}.png`,
+            });
+          console.log(
+            `Drawer learner: ${kind}, ${viewport.width}, ${colorScheme}`,
+          );
+        } finally {
+          await context.unrouteAll({ behavior: "wait" });
+          await context.close();
+        }
+      }
+}
+
 try {
+  if (
+    !selectedCase ||
+    selectedCase === "family-security" ||
+    selectedCase === "polish"
+  )
+    await verifySecurityTarget();
+  if (
+    !selectedCase ||
+    [
+      "learner-return",
+      "practice-title",
+      "library-reader-loading",
+      "progress-loading",
+      "progress-filters",
+      "progress-large-text",
+      "review-loading",
+      "review-edges",
+      "polish",
+    ].includes(selectedCase)
+  )
+    await verifyShellReview({
+      browser,
+      fixture,
+      viewports,
+      shots,
+      engine,
+      only: selectedCase === "review-loading" ? undefined : selectedCase,
+    });
   if (!selectedCase) await verifyShell();
-  await verifyFrontierSwitch();
+  if (!selectedCase || selectedCase === "frontier-switch")
+    await verifyFrontierSwitch();
+  if (!selectedCase || selectedCase === "drawer-learner")
+    await verifyDrawerLearner();
 } finally {
   await browser.close();
   await fixture.close();
 }
 assert.deepEqual(failures, [], `App-shell polish:\n${failures.join("\n")}`);
-console.log(
-  `${selectedCase ? "Frontier learner switching" : "App-shell polish"} verified in ${engine}.`,
-);
+console.log(`${selectedCase ?? "App-shell polish"} verified in ${engine}.`);
 process.exit(0);

@@ -12,6 +12,7 @@
  *     AMP_TEST_DATABASE_URL=... npx tsx scripts/verify-schools-public-ui.ts \
  *       [--engine chromium|webkit] [--widths 390,1280] [--skip-sweep] [--skip-journeys] [--port 4406]
  */
+import type { LinkedMessage } from "../src/email/email.js";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -106,7 +107,7 @@ await registerSchoolRoutes(api, {
     origin,
     learning,
     renderer,
-    mail: async (to: string, subject: string, text: string) => {
+    mail: async (to: string, { subject, text }: LinkedMessage) => {
       mailed.push({ to, subject, text });
     },
   },
@@ -118,6 +119,8 @@ await api.listen({ host: "127.0.0.1", port: apiPort });
 const vite = await createServer({
   cacheDir: "node_modules/.vite-schools-public",
   server: {
+    // Other work edits the source while a check runs: no live reloads mid-check.
+    hmr: false,
     host: "127.0.0.1",
     port: webPort,
     strictPort: true,
@@ -490,10 +493,14 @@ async function journeys(browser: Browser, engine: string) {
       `${label} no mail links`,
       (await visitor.page.locator('a[href^="mailto:"]').count()) === 0,
     );
-    await visitor.page
-      .getByRole("link", { name: "Talk to us" })
-      .first()
-      .click();
+    // Talk to us is the page's close, never its first step.
+    check(
+      `${label} sets up a school before talking`,
+      (await visitor.page
+        .getByRole("link", { name: "Set up your school" })
+        .count()) >= 1,
+    );
+    await visitor.page.goto(`${origin}/schools#talk`);
     await visitor.page.waitForURL("**/schools#talk");
     const talk = visitor.page.locator("#talk");
     const before = await talk.boundingBox();
@@ -504,9 +511,11 @@ async function journeys(browser: Browser, engine: string) {
     );
     await talk.getByLabel("Your name").fill("Fixture Head");
     await talk.getByLabel("Your email").fill("head@fixture-academy.example");
-    await talk.getByLabel("School").fill("Fixture Academy");
-    await talk.getByLabel("Students (about)").fill("1,200");
-    await talk.getByLabel("Anything we should know").fill("Two campuses.");
+    await talk.getByLabel("School or organization").fill("Fixture Academy");
+    await talk.getByLabel("Approximate number of students").fill("1,200");
+    await talk
+      .getByLabel("What you’d like to talk about (optional)")
+      .fill("Two campuses.");
     const sentBefore = mailed.length;
     await talk.getByRole("button", { name: "Send" }).click();
     await talk.getByRole("heading", { name: "Thank you." }).waitFor();
@@ -525,28 +534,20 @@ async function journeys(browser: Browser, engine: string) {
         sentMail[0]!.text.includes("Students: 1200"),
       sentMail,
     );
-    // The address is there to read and copy, and copying moves nothing.
-    const copy = visitor.page
+    // Support is a mail icon in the footer's row, named by its address.
+    const mail = visitor.page
       .locator("footer")
-      .getByRole("button", { name: "Copy support@corpora.inc" });
-    const copyBox = await copy.boundingBox();
-    await copy.click();
-    if (engine === "chromium")
-      await visitor.page
-        .locator("footer")
-        .getByText("Copied", { exact: true })
-        .waitFor();
-    const copiedBox = await copy.boundingBox();
+      .getByRole("link", { name: "Email support@corpora.inc", exact: true });
     check(
-      `${label} copy keeps its place`,
-      !!copyBox && !!copiedBox && copyBox.width === copiedBox.width,
-      [copyBox?.width, copiedBox?.width],
+      `${label} footer email link`,
+      (await mail.getAttribute("href")) === "mailto:support@corpora.inc" &&
+        ((await mail.boundingBox())?.height ?? 0) >= 44,
     );
     // AMP's other places, from the footer.
     const socials = visitor.page.getByRole("list", { name: "AMP elsewhere" });
     check(
       `${label} footer socials`,
-      (await socials.getByRole("link").count()) === 5,
+      (await socials.getByRole("link").count()) === 6,
     );
 
     // On to the curriculum, by the link a school would follow.
@@ -662,7 +663,9 @@ async function journeys(browser: Browser, engine: string) {
         .getByRole("link", { name: "Start a class" })
         .count()) === 0,
     );
-    await visitor.page.goto(`${origin}/school/new`);
+    // The app redirects while the page loads: wait for the redirect, not
+    // for the first document's load (WebKit reports it interrupted).
+    await visitor.page.goto(`${origin}/school/new`, { waitUntil: "commit" });
     await visitor.page.waitForURL(`${origin}/schools`);
     await heading(visitor.page, /complete math curriculum/).waitFor();
 
@@ -722,8 +725,8 @@ async function journeys(browser: Browser, engine: string) {
       "Grade 5 Math",
       "Where Amara is",
       "Active time",
-      "Objectives gained",
-      "Recent objectives",
+      "Skills shown on their own",
+      "Recently shown on their own",
       "Final grades",
       "A-",
     ])
@@ -780,29 +783,30 @@ async function journeys(browser: Browser, engine: string) {
       name: "Print a group sheet",
     });
     await sheet.waitFor();
-    const href = new URL((await sheet.getAttribute("href"))!, origin)
-      .searchParams;
+    // The link names the screen only: the skill and the students are the
+    // view the click opens (features/school/ViewLink.tsx), never the
+    // address's query (amp/AGENTS.md, "URLs name screens, not state").
+    const stack = `/school/${fixture.org.id}/classes/${fixture.period.id}/workbooks`;
+    const href = new URL((await sheet.getAttribute("href"))!, origin);
     check(
-      `${label} sheet names the skill`,
-      href.get("skill") === fixture.gapSkill.id,
-    );
-    check(
-      `${label} sheet names the students`,
-      [...(href.get("students") ?? "").split(",")].sort().join() ===
-        fixture.others
-          .map((student) => student.personId)
-          .sort()
-          .join(),
-      href.get("students"),
+      `${label} sheet links the class's workbooks, no query`,
+      href.pathname === stack && href.search === "",
+      href.href,
     );
     await sheet.click();
-    await teacher.page.waitForURL(/\/workbooks\?/);
+    await teacher.page.waitForURL(`${origin}${stack}`);
     await heading(teacher.page, "Workbooks").waitFor();
+    // The skill chosen: the group's gap.
     await teacher.page
       .getByText("Group sheet: each workbook leans on")
+      .getByText(fixture.gapSkill.title, { exact: true })
       .waitFor();
+    // The students chosen: Print says how many (the stack has no count
+    // heading; the boxes show who).
     await teacher.page
-      .getByRole("heading", { name: "3 of 4 students" })
+      .getByRole("button", {
+        name: `Print ${fixture.others.length} workbooks`,
+      })
       .waitFor();
 
     // Device mode: one control at class scope, and a lock from above shows.
@@ -812,7 +816,12 @@ async function journeys(browser: Browser, engine: string) {
     const devices = teacher.page.getByRole("radiogroup", { name: "Devices" });
     await devices.waitFor();
     await devices.getByRole("radio", { name: "Personal" }).click();
-    await teacher.page.getByText("Set by Grade 5 Math").last().waitFor();
+    // Chosen here: a quiet way back to what it would follow, never a
+    // "Set by" naming this class itself (SettingMeta).
+    await teacher.page
+      .getByRole("button", { name: /^Use (?!Personal)/ })
+      .first()
+      .waitFor();
     const principal = await start({ account: fixture.orgAdmin });
     await principal.page.goto(`${origin}/school/${fixture.org.id}/experience`);
     const orgDevices = principal.page.getByRole("radiogroup", {

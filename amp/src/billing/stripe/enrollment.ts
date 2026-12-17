@@ -1,3 +1,4 @@
+import { accessGrantsFor, grantReserved } from "../../account/adult-access.js";
 import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import { z } from "zod";
@@ -6,10 +7,7 @@ import {
   currentPolicy,
   policyGeneration,
 } from "../../parent-consent/policy.js";
-import {
-  learningConsentActive,
-  parentAddressConfirmed,
-} from "../../server/account-access.js";
+import { learningConsentActive } from "../../server/account-access.js";
 import { applyCommerceEventInTransaction } from "../../commerce/postgres.js";
 import { assertFinancialIdentity } from "../evidence/repository.js";
 import { parseDocumentProfile } from "../evidence/profile.js";
@@ -39,8 +37,9 @@ export async function reserveEnrollment(
   purchaseAcknowledgement.parse(acknowledgement);
   const selected = planConfig(repository.config, interval);
   return repository.transaction(account, async (client) => {
-    if (!(await parentAddressConfirmed(client, account)))
-      throw new BillingError("email_unconfirmed", 403);
+    // No confirmed-email gate: card-backed consent rests on the card
+    // transaction notifying the account holder (16 CFR 312.5(b)(2)(ii)), and
+    // Stripe sends that receipt. Nothing requires a confirmation link first.
     const policy = await currentPolicy(client, repository.consentPolicy);
     if (!policy.review.paymentNotificationsReviewed)
       throw new BillingError("purchase_consent_unavailable", 503);
@@ -393,9 +392,11 @@ export async function claimEnrollment(
         [checkoutId],
       )
     ).rows[0];
-    // A fresh, independently verified current consent may authorize assignment
-    // after withdrawal or policy replacement. Never reactivate the old snapshot.
-    if (!(await learningConsentActive(client, account)))
+    // The license goes to its learner on the basis they already learn on
+    // (an adult, 13 or older, the restricted basis of 16 CFR 312.5(c)(7), or
+    // verified consent). After a withdrawal, a named child under 13 needs a
+    // fresh, independently verified consent; the old snapshot never returns.
+    if (!(await learningConsentActive(client, account, false, learnerId)))
       throw new BillingError("purchase_consent_required");
     if (checkout.assigned_learner_id) {
       if (checkout.assigned_learner_id !== learnerId)
@@ -409,10 +410,13 @@ export async function claimEnrollment(
       )
     ).rows;
     if (!terms.length) throw new BillingError("paid_license_unavailable");
-    const grants = await client.query(
-      "SELECT 1 FROM amp_grants WHERE learner_id=$1 AND status='active' AND ends_at>now()",
-      [learnerId],
+    const access = await accessGrantsFor(
+      client,
+      learnerId === null ? [] : [learnerId],
     );
+    const grants = {
+      rowCount: access.grants.some((g) => grantReserved(g, access.now)),
+    };
     if (grants.rowCount) throw new BillingError("learner_already_licensed");
     // Refresh under the same lock as settlement; a refund received before claim cannot grant access.
     for (const term of terms) {

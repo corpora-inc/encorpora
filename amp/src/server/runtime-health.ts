@@ -3,7 +3,7 @@ import type { FastifyBaseLogger, FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { generateProblem, templates } from "../math/engine.js";
 import { estimatorFingerprint } from "./learner-frontier";
-import { builtGuessChances } from "../math/guess-chance";
+import { builtGuessChances, guessChanceTable } from "../math/guess-chance";
 import { workbookWorker } from "../workbook/off-thread.js";
 import { hintSupport } from "./app.js";
 
@@ -83,7 +83,10 @@ export function registerDatabaseHealth(
  * Does the work the first parent after a deploy would otherwise wait for, before
  * this process accepts traffic: the public catalog, the glossary lexicon behind
  * every hint, the problem generators, a database connection and the workbook
- * worker. A failure only
+ * worker. A server run from source has no built guessing chances; with
+ * `AMP_GUESS_CHANCES_BEFORE_LISTEN` set, as the browser checks set it, it
+ * computes them here as `build:server` does, for itself and its worker. Local
+ * dev leaves it unset and starts in seconds. A failure only
  * costs that speed, so it is logged and startup continues.
  */
 export async function warmServer(
@@ -92,6 +95,12 @@ export async function warmServer(
 ) {
   const started = performance.now();
   try {
+    // First, so no other warm-up step's failure leaves requests sampling.
+    const guessChances =
+      !builtGuessChances && process.env.AMP_GUESS_CHANCES_BEFORE_LISTEN
+        ? guessChanceTable()
+        : undefined;
+    const guessMs = Math.round(performance.now() - started);
     await app.inject({ method: "GET", url: "/api/v1/catalog" });
     const step = Math.max(1, Math.ceil(templates.length / 24));
     for (let index = 0; index < templates.length; index += step)
@@ -99,7 +108,7 @@ export async function warmServer(
     // Also compiles the estimator, which most requests for problems run.
     estimatorFingerprint();
     await pool.query("SELECT 1");
-    await workbookWorker(app.log).warm();
+    await workbookWorker(app.log).warm(guessChances);
     if (import.meta.url.endsWith(".mjs") && !builtGuessChances)
       app.log.error(
         "this server was built without guessing chances: requests will compute them, blocking the API for up to 2 s each",
@@ -107,7 +116,9 @@ export async function warmServer(
     app.log.info(
       {
         ms: Math.round(performance.now() - started),
-        guessChances: builtGuessChances,
+        guessChances:
+          builtGuessChances || Object.keys(guessChances ?? {}).length,
+        ...(guessChances && { guessMs }),
       },
       "server warmed",
     );

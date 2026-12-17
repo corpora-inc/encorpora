@@ -1,0 +1,5626 @@
+{
+  "id": "fl-integer-multiply-divide--sf",
+  "title": "A negative multiplier reverses direction",
+  "skill": "signed-multiplication",
+  "teaches": [
+    "mcas-negative-fraction-forms",
+    "fraction-to-decimal-long-division"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -8.2,
+          -2.3,
+          8.2,
+          12.8
+        ],
+        "points": {
+          "lL0": [
+            -7,
+            0
+          ],
+          "lL1": [
+            -7.95,
+            0
+          ],
+          "lR0": [
+            7,
+            0
+          ],
+          "lR1": [
+            7.95,
+            0
+          ],
+          "home": [
+            0,
+            0
+          ],
+          "ga0": [
+            0,
+            5.2
+          ],
+          "ga1": [
+            3,
+            5.2
+          ],
+          "gb0": [
+            3,
+            2.5
+          ],
+          "gb1": [
+            0,
+            2.5
+          ],
+          "a0": [
+            0,
+            5.2
+          ],
+          "a1": [
+            3,
+            5.2
+          ],
+          "b0": [
+            3,
+            2.5
+          ],
+          "b1": [
+            0,
+            2.5
+          ],
+          "u0": [
+            3,
+            0
+          ],
+          "u1": [
+            3,
+            5.2
+          ],
+          "pA": [
+            1.5,
+            5.2
+          ],
+          "pB": [
+            1.5,
+            2.5
+          ],
+          "h0": [
+            0,
+            8.2
+          ],
+          "h2": [
+            -2,
+            8.2
+          ],
+          "h4": [
+            -4,
+            8.2
+          ],
+          "h6": [
+            -6,
+            8.2
+          ],
+          "m1": [
+            -1,
+            8.2
+          ],
+          "m3": [
+            -3,
+            8.2
+          ],
+          "m5": [
+            -5,
+            8.2
+          ],
+          "pAn": [
+            -3,
+            5.2
+          ],
+          "q": [
+            -6,
+            2.5
+          ],
+          "v0": [
+            -6,
+            0
+          ],
+          "v1": [
+            -6,
+            5.2
+          ],
+          "c0": [
+            -6,
+            2.5
+          ],
+          "c1": [
+            0,
+            2.5
+          ],
+          "pC": [
+            -3,
+            2.5
+          ],
+          "mul": [
+            0,
+            11.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              -7,
+              7
+            ],
+            "step": 1,
+            "every": 3,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lineL",
+            "vector": [
+              "lL0",
+              "lL1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "lR0",
+              "lR1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "zero",
+            "dot": "home",
+            "ink": "ink",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "u0",
+              "u1"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "ghostA",
+            "vector": [
+              "ga0",
+              "ga1"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 5
+          },
+          {
+            "id": "ghostB",
+            "vector": [
+              "gb0",
+              "gb1"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 5
+          },
+          {
+            "id": "A",
+            "vector": [
+              "a0",
+              "a1"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "B",
+            "vector": [
+              "b0",
+              "b1"
+            ],
+            "ink": "warm",
+            "w": 11
+          },
+          {
+            "id": "lA",
+            "label": "+3",
+            "at": "pA",
+            "dir": "n",
+            "ink": "blue",
+            "size": "l"
+          },
+          {
+            "id": "lB",
+            "label": "-3",
+            "at": "pB",
+            "dir": "s",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "k1",
+            "vector": [
+              "h0",
+              "h2"
+            ],
+            "ink": "violet",
+            "w": 8
+          },
+          {
+            "id": "k2",
+            "vector": [
+              "h2",
+              "h4"
+            ],
+            "ink": "violet",
+            "w": 8
+          },
+          {
+            "id": "k3",
+            "vector": [
+              "h4",
+              "h6"
+            ],
+            "ink": "violet",
+            "w": 8
+          },
+          {
+            "id": "n1",
+            "label": "-2",
+            "at": "m1",
+            "dir": "n",
+            "ink": "violet",
+            "size": "m"
+          },
+          {
+            "id": "n2",
+            "label": "-2",
+            "at": "m3",
+            "dir": "n",
+            "ink": "violet",
+            "size": "m"
+          },
+          {
+            "id": "n3",
+            "label": "-2",
+            "at": "m5",
+            "dir": "n",
+            "ink": "violet",
+            "size": "m"
+          },
+          {
+            "id": "lAn",
+            "label": "-6",
+            "at": "pAn",
+            "dir": "n",
+            "ink": "blue",
+            "size": "l"
+          },
+          {
+            "id": "guide2",
+            "seg": [
+              "v0",
+              "v1"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "qdot",
+            "dot": "q",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "qm",
+            "label": "?",
+            "at": "q",
+            "dir": "e",
+            "ink": "warm",
+            "size": "xl"
+          },
+          {
+            "id": "C",
+            "vector": [
+              "c0",
+              "c1"
+            ],
+            "ink": "warm",
+            "w": 11
+          },
+          {
+            "id": "lC",
+            "label": "+6",
+            "at": "pC",
+            "dir": "s",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "neg",
+            "label": "\\times\\,(-2)",
+            "at": "mul",
+            "dir": "c",
+            "ink": "ink",
+            "size": "xl"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Start at zero. One arrow is a change of three units to the right: positive three. The next is three units to the left: negative three. These are opposites, and together they bring you home.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "A",
+              "at": "One",
+              "dur": 1.3
+            },
+            {
+              "do": "text",
+              "text": "$+3$: three units right",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lA",
+                "guide"
+              ],
+              "at": "positive"
+            },
+            {
+              "do": "draw",
+              "target": "B",
+              "at": "next",
+              "dur": 1.3
+            },
+            {
+              "do": "text",
+              "text": "$-3$: three units left",
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": "lB",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "A",
+                "B"
+              ],
+              "at": "opposites",
+              "until": "together"
+            },
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "home"
+            },
+            {
+              "do": "write",
+              "tex": "3+(-3)=0",
+              "note": "\\text{opposites add to zero}",
+              "at": "together",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now multiply both changes by negative two. The numbers you multiply are called factors, and the answer is the product. Will the two new arrows still bring us home?",
+          "pause": 2.06,
+          "do": [
+            {
+              "do": "show",
+              "target": "neg",
+              "at": "negative"
+            },
+            {
+              "do": "clear",
+              "at": "factors"
+            },
+            {
+              "do": "text",
+              "text": "factor $\\times$ factor $=$ product",
+              "at": "factors"
+            },
+            {
+              "do": "problem",
+              "text": "Multiply both changes by $-2$. Will they still bring us home?",
+              "at": "Will"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "A",
+                "B"
+              ],
+              "at": "arrows",
+              "until": "home"
+            },
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "home"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first arrow we can work out. Negative two times three equals three times negative two: factors can change order, even when one is negative. That is three copies of negative two: negative six.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "The"
+            },
+            {
+              "do": "problem",
+              "text": "$(-2)\\times(+3)=\\;?$",
+              "at": "The"
+            },
+            {
+              "do": "highlight",
+              "target": "A",
+              "at": "first",
+              "until": "Negative"
+            },
+            {
+              "do": "write",
+              "tex": "(-2)\\times3=3\\times(-2)",
+              "note": "\\text{order can change}",
+              "at": "equals",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "neg",
+              "at": "negative",
+              "nth": 3,
+              "until": "That"
+            },
+            {
+              "do": "draw",
+              "target": "k1",
+              "at": "copies",
+              "dur": 0.5
+            },
+            {
+              "do": "show",
+              "target": "n1",
+              "at": "copies"
+            },
+            {
+              "do": "draw",
+              "target": "k2",
+              "at": "of",
+              "dur": 0.5
+            },
+            {
+              "do": "show",
+              "target": "n2",
+              "at": "of"
+            },
+            {
+              "do": "draw",
+              "target": "k3",
+              "at": "two",
+              "nth": 3,
+              "dur": 0.5
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "two",
+              "nth": 3
+            },
+            {
+              "do": "write",
+              "tex": "=-6",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the first arrow stretches to twice its length, and it turns all the way around.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lA",
+                "guide"
+              ],
+              "at": "So"
+            },
+            {
+              "do": "show",
+              "target": "ghostA",
+              "at": "stretches"
+            },
+            {
+              "do": "move",
+              "points": {
+                "a1": [
+                  6,
+                  5.2
+                ]
+              },
+              "at": "stretches",
+              "dur": 1.2
+            },
+            {
+              "do": "turn",
+              "target": "A",
+              "about": "a0",
+              "deg": 180,
+              "at": "turns",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "lAn",
+              "at": "around",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the second arrow. It has to start where the first one ends, at negative six. Where must it go?",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "ghostB",
+              "at": "second"
+            },
+            {
+              "do": "clear",
+              "at": "second"
+            },
+            {
+              "do": "problem",
+              "text": "$(-2)\\times(-3)=\\;?$",
+              "at": "second"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "B",
+                "lB",
+                "k1",
+                "k2",
+                "k3",
+                "n1",
+                "n2",
+                "n3"
+              ],
+              "at": "second"
+            },
+            {
+              "do": "show",
+              "target": [
+                "guide2",
+                "qdot"
+              ],
+              "at": "ends"
+            },
+            {
+              "do": "show",
+              "target": "qm",
+              "at": "Where"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is the reason. Three plus negative three is zero, and negative two times zero is still zero.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(-2)\\times\\bigl(3+(-3)\\bigr)=0",
+              "at": "Three",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "still"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The distributive property says that multiplying a sum gives the same answer as multiplying each part, then adding. We require that to stay true for negative numbers.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(-2)(3)+(-2)(-3)=0",
+              "note": "\\text{distributive property}",
+              "at": "multiplying",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "A",
+              "at": "part",
+              "until": "We"
+            },
+            {
+              "do": "highlight",
+              "target": "qdot",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first part is negative six. So what must we add to negative six to make zero? Only positive six.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "A",
+              "at": "first",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "-6+\\;?\\;=0",
+              "at": "add",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "(-2)\\times(-3)=+6",
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the second arrow has no choice. It must run from negative six all the way back to zero: six units, pointing right. Twice as long as before, and turned around.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "qm",
+              "at": "run"
+            },
+            {
+              "do": "draw",
+              "target": "C",
+              "at": "run",
+              "dur": 2.2
+            },
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "lC",
+              "at": "units"
+            },
+            {
+              "do": "highlight",
+              "target": "ghostB",
+              "at": "Twice",
+              "until": "turned"
+            },
+            {
+              "do": "highlight",
+              "target": "C",
+              "at": "turned"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide it, without turning it, so that it starts at zero. Its tip lands on positive six. Negative two times negative three is positive six.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ghostA",
+                "ghostB",
+                "guide2",
+                "qdot"
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "C",
+                "lC"
+              ],
+              "by": [
+                6,
+                0
+              ],
+              "at": "without",
+              "dur": 2.2
+            },
+            {
+              "do": "highlight",
+              "target": "C",
+              "at": "lands",
+              "until": "Negative"
+            },
+            {
+              "do": "highlight",
+              "target": "lC",
+              "at": "Negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A negative factor reverses direction. Negative three points left, so multiplying it by a negative turns it to point right: the product is positive. For factors that are not zero, remember it like this. Same signs, positive. Different signs, negative.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "negative"
+            },
+            {
+              "do": "text",
+              "text": "A negative factor reverses direction.",
+              "at": "reverses"
+            },
+            {
+              "do": "highlight",
+              "target": "neg",
+              "at": "negative",
+              "nth": 3,
+              "until": "right"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "C",
+                "lC"
+              ],
+              "at": "right",
+              "until": "For"
+            },
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "zero",
+              "until": "Same"
+            },
+            {
+              "do": "text",
+              "text": "Same signs $\\to$ positive",
+              "at": "Same"
+            },
+            {
+              "do": "write",
+              "tex": "(-2)(-3)=+6",
+              "at": "positive",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Different signs $\\to$ negative",
+              "at": "Different"
+            },
+            {
+              "do": "write",
+              "tex": "(-2)(+3)=-6",
+              "at": "negative",
+              "nth": 4,
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.2,
+          -1.7,
+          8.2,
+          8.5
+        ],
+        "points": {
+          "lL0": [
+            -7,
+            0
+          ],
+          "lL1": [
+            -7.95,
+            0
+          ],
+          "lR0": [
+            7,
+            0
+          ],
+          "lR1": [
+            7.95,
+            0
+          ],
+          "home": [
+            0,
+            0
+          ],
+          "tn": [
+            -6,
+            0
+          ],
+          "tp": [
+            6,
+            0
+          ],
+          "d0": [
+            0,
+            2
+          ],
+          "d2": [
+            -2,
+            2
+          ],
+          "d4": [
+            -4,
+            2
+          ],
+          "d6": [
+            -6,
+            2
+          ],
+          "m1": [
+            -1,
+            2
+          ],
+          "m3": [
+            -3,
+            2
+          ],
+          "m5": [
+            -5,
+            2
+          ],
+          "r1": [
+            1,
+            2
+          ],
+          "r3": [
+            3,
+            2
+          ],
+          "r5": [
+            5,
+            2
+          ],
+          "cn": [
+            -3,
+            5.4
+          ],
+          "cp": [
+            2.6,
+            5.4
+          ],
+          "w0": [
+            0,
+            2
+          ],
+          "w1": [
+            6,
+            2
+          ],
+          "wp": [
+            3,
+            2
+          ],
+          "wn": [
+            -3,
+            2
+          ],
+          "top": [
+            0,
+            6.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              -7,
+              7
+            ],
+            "step": 1,
+            "every": 3,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lineL",
+            "vector": [
+              "lL0",
+              "lL1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "lR0",
+              "lR1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "zero",
+            "dot": "home",
+            "ink": "ink",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "goalN",
+            "dot": "tn",
+            "ink": "gold",
+            "r": 17
+          },
+          {
+            "id": "goalP",
+            "dot": "tp",
+            "ink": "gold",
+            "r": 17
+          },
+          {
+            "id": "s1",
+            "vector": [
+              "d0",
+              "d2"
+            ],
+            "ink": "violet",
+            "w": 10,
+            "group": "three"
+          },
+          {
+            "id": "s2",
+            "vector": [
+              "d2",
+              "d4"
+            ],
+            "ink": "violet",
+            "w": 10,
+            "group": "three"
+          },
+          {
+            "id": "s3",
+            "vector": [
+              "d4",
+              "d6"
+            ],
+            "ink": "violet",
+            "w": 10,
+            "group": "three"
+          },
+          {
+            "id": "n1",
+            "label": "-2",
+            "at": "m1",
+            "dir": "n",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "n2",
+            "label": "-2",
+            "at": "m3",
+            "dir": "n",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "n3",
+            "label": "-2",
+            "at": "m5",
+            "dir": "n",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "p1",
+            "label": "+2",
+            "at": "r1",
+            "dir": "n",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "p2",
+            "label": "+2",
+            "at": "r3",
+            "dir": "n",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "p3",
+            "label": "+2",
+            "at": "r5",
+            "dir": "n",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "countN",
+            "label": "3\\text{ of them}",
+            "at": "cn",
+            "dir": "c",
+            "ink": "ink",
+            "size": "l"
+          },
+          {
+            "id": "countP",
+            "label": "3\\text{ of them, reversed}",
+            "at": "cp",
+            "dir": "c",
+            "ink": "ink",
+            "size": "l"
+          },
+          {
+            "id": "W",
+            "vector": [
+              "w0",
+              "w1"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "lW",
+            "label": "6",
+            "at": "wp",
+            "dir": "n",
+            "ink": "blue",
+            "size": "l"
+          },
+          {
+            "id": "lWn",
+            "label": "-6",
+            "at": "wn",
+            "dir": "n",
+            "ink": "blue",
+            "size": "l"
+          },
+          {
+            "id": "byneg",
+            "label": "\\div\\,(-1)",
+            "at": "top",
+            "dir": "c",
+            "ink": "ink",
+            "size": "xl"
+          },
+          {
+            "id": "zany",
+            "label": "0\\times\\text{any number}=0",
+            "at": "top",
+            "dir": "c",
+            "ink": "ink",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Division asks for a missing factor. Negative six divided by negative two asks: negative two times what number makes negative six?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Division"
+            },
+            {
+              "do": "problem",
+              "text": "$-6\\div(-2)=\\;?$",
+              "at": "Division"
+            },
+            {
+              "do": "write",
+              "tex": "(-2)\\times\\,?=-6",
+              "at": "times"
+            },
+            {
+              "do": "show",
+              "target": "goalN",
+              "at": "makes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Count out changes of negative two: one, two, three. Three of them reach negative six, so the missing factor is three. Negative six divided by negative two is positive three.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "s1",
+              "at": "one",
+              "dur": 0.5
+            },
+            {
+              "do": "show",
+              "target": "n1",
+              "at": "one"
+            },
+            {
+              "do": "draw",
+              "target": "s2",
+              "at": "two",
+              "nth": 2,
+              "dur": 0.5
+            },
+            {
+              "do": "show",
+              "target": "n2",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "s3",
+              "at": "three",
+              "dur": 0.5
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "countN",
+              "at": "them"
+            },
+            {
+              "do": "answer",
+              "tex": "-6\\div(-2)=3",
+              "at": "divided"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now six divided by negative two: negative two times what makes positive six? These arrows have the right length but the wrong direction, so reverse all three. The missing factor is negative three. Six divided by negative two is negative three.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Now"
+            },
+            {
+              "do": "hide",
+              "target": "goalN",
+              "at": "Now"
+            },
+            {
+              "do": "problem",
+              "text": "$6\\div(-2)=\\;?$",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "(-2)\\times\\,?=6",
+              "at": "times"
+            },
+            {
+              "do": "show",
+              "target": "goalP",
+              "at": "positive"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "n1",
+                "n2",
+                "n3",
+                "countN"
+              ],
+              "at": "reverse"
+            },
+            {
+              "do": "turn",
+              "target": "three",
+              "about": "d0",
+              "deg": -180,
+              "at": "reverse",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "p1",
+                "p2",
+                "p3",
+                "countP"
+              ],
+              "at": "factor",
+              "dur": 0.8
+            },
+            {
+              "do": "answer",
+              "tex": "6\\div(-2)=-3",
+              "at": "divided",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So to divide, divide the numbers without their signs. Then the same rule: same signs, positive; different signs, negative.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Divide"
+            },
+            {
+              "do": "text",
+              "text": "Divide the numbers without their signs.",
+              "at": "Divide"
+            },
+            {
+              "do": "text",
+              "text": "Same signs $\\to$ positive",
+              "at": "positive"
+            },
+            {
+              "do": "text",
+              "text": "Different signs $\\to$ negative",
+              "at": "different"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three friends share a debt of six dollars. Negative six divided by three is negative two: each one owes two dollars.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "p1",
+                "p2",
+                "p3",
+                "countP",
+                "goalP"
+              ],
+              "at": "Three"
+            },
+            {
+              "do": "turn",
+              "target": "three",
+              "about": "d0",
+              "deg": 180,
+              "at": "Three",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "goalN",
+              "at": "debt"
+            },
+            {
+              "do": "write",
+              "tex": "-6\\div3=-2",
+              "note": "\\text{each friend owes 2 dollars}",
+              "at": "Negative",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "n1",
+                "n2",
+                "n3"
+              ],
+              "at": "each",
+              "dur": 0.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Dividing by negative one gives the opposite. Six divided by negative one is negative six, since negative one times negative six is six.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "s1",
+                "s2",
+                "s3",
+                "n1",
+                "n2",
+                "n3",
+                "goalN"
+              ],
+              "at": "Dividing"
+            },
+            {
+              "do": "show",
+              "target": [
+                "W",
+                "lW"
+              ],
+              "at": "Dividing"
+            },
+            {
+              "do": "clear",
+              "at": "Six"
+            },
+            {
+              "do": "hide",
+              "target": "lW",
+              "at": "opposite"
+            },
+            {
+              "do": "show",
+              "target": "byneg",
+              "at": "opposite"
+            },
+            {
+              "do": "turn",
+              "target": "W",
+              "about": "w0",
+              "deg": 180,
+              "at": "opposite",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "lWn",
+              "at": "negative",
+              "nth": 3
+            },
+            {
+              "do": "write",
+              "tex": "6\\div(-1)=-6",
+              "at": "Six",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "(-1)\\times(-6)=6",
+              "note": "\\text{the check}",
+              "at": "since",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero divided by negative two is zero, because negative two times zero is zero.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "W",
+                "lWn",
+                "byneg"
+              ],
+              "at": "Zero"
+            },
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "Zero"
+            },
+            {
+              "do": "write",
+              "tex": "0\\div(-2)=0",
+              "note": "\\text{because }(-2)\\times0=0",
+              "at": "is",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But six divided by zero asks: zero times what makes six? Zero times any number is zero, so nothing works.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "asks"
+            },
+            {
+              "do": "write",
+              "tex": "6\\div0:\\;\\;0\\times\\,?=6",
+              "note": "\\text{no number works}",
+              "at": "asks",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "zany",
+              "at": "any"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero divided by zero asks: zero times what makes zero? Every number works, so there is no single answer. Both are undefined. Never divide by zero.",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "0\\div0:\\;\\;0\\times\\,?=0",
+              "note": "\\text{every number works}",
+              "at": "asks",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "zany",
+              "at": "Every"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Never divide by }0.",
+              "at": "Both"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.4,
+          -4.6,
+          8.4,
+          10.6
+        ],
+        "points": {
+          "o": [
+            0,
+            0
+          ],
+          "xl": [
+            -8.1,
+            0
+          ],
+          "xr": [
+            8.1,
+            0
+          ],
+          "k0a": [
+            0,
+            -0.28
+          ],
+          "k0b": [
+            0,
+            0.28
+          ],
+          "k1a": [
+            1.25,
+            -0.2
+          ],
+          "k1b": [
+            1.25,
+            0.2
+          ],
+          "k2a": [
+            2.5,
+            -0.2
+          ],
+          "k2b": [
+            2.5,
+            0.2
+          ],
+          "k3a": [
+            3.75,
+            -0.2
+          ],
+          "k3b": [
+            3.75,
+            0.2
+          ],
+          "k4a": [
+            5,
+            -0.28
+          ],
+          "k4b": [
+            5,
+            0.28
+          ],
+          "j1a": [
+            -1.25,
+            -0.2
+          ],
+          "j1b": [
+            -1.25,
+            0.2
+          ],
+          "j2a": [
+            -2.5,
+            -0.2
+          ],
+          "j2b": [
+            -2.5,
+            0.2
+          ],
+          "j3a": [
+            -3.75,
+            -0.2
+          ],
+          "j3b": [
+            -3.75,
+            0.2
+          ],
+          "j4a": [
+            -5,
+            -0.28
+          ],
+          "j4b": [
+            -5,
+            0.28
+          ],
+          "z": [
+            0,
+            -0.2
+          ],
+          "one": [
+            5,
+            -0.2
+          ],
+          "mone": [
+            -5,
+            -0.2
+          ],
+          "pn": [
+            -3.75,
+            -0.2
+          ],
+          "pp": [
+            3.75,
+            -0.2
+          ],
+          "v0": [
+            0,
+            1.8
+          ],
+          "v1": [
+            3.75,
+            1.8
+          ],
+          "e1": [
+            -6.3,
+            7.6
+          ],
+          "e2": [
+            -2.9,
+            7.6
+          ],
+          "e3": [
+            0.5,
+            7.6
+          ],
+          "s1": [
+            -6,
+            6.1
+          ],
+          "s2": [
+            -3,
+            6.1
+          ],
+          "s3": [
+            0.1,
+            6.1
+          ],
+          "tn": [
+            -3.75,
+            2.2
+          ],
+          "f1": [
+            1.4,
+            8
+          ],
+          "f2": [
+            5.8,
+            8
+          ],
+          "t1": [
+            1.6,
+            6.5
+          ],
+          "t2": [
+            5.5,
+            6.5
+          ],
+          "tpp": [
+            3.75,
+            2.2
+          ],
+          "ft": [
+            -6.667,
+            0
+          ],
+          "ftl": [
+            -6.667,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "lineL",
+            "vector": [
+              "o",
+              "xl"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "o",
+              "xr"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "t0",
+            "seg": [
+              "k0a",
+              "k0b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "u1",
+            "seg": [
+              "k1a",
+              "k1b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "u2",
+            "seg": [
+              "k2a",
+              "k2b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "u3",
+            "seg": [
+              "k3a",
+              "k3b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "u4",
+            "seg": [
+              "k4a",
+              "k4b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "q1",
+            "seg": [
+              "j1a",
+              "j1b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "q2",
+            "seg": [
+              "j2a",
+              "j2b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "q3",
+            "seg": [
+              "j3a",
+              "j3b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "q4",
+            "seg": [
+              "j4a",
+              "j4b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "lz",
+            "label": "0",
+            "at": "z",
+            "dir": "s",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "lo",
+            "label": "1",
+            "at": "one",
+            "dir": "s",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "lm",
+            "label": "-1",
+            "at": "mone",
+            "dir": "s",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "V",
+            "vector": [
+              "v0",
+              "v1"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "lpp",
+            "label": "\\frac{3}{4}",
+            "at": "pp",
+            "dir": "s",
+            "far": 2.7,
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lpn",
+            "label": "-\\frac{3}{4}",
+            "at": "pn",
+            "dir": "s",
+            "far": 2.7,
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "c1",
+            "seg": [
+              "s1",
+              "tn"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "c2",
+            "seg": [
+              "s2",
+              "tn"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "c3",
+            "seg": [
+              "s3",
+              "tn"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "E1",
+            "label": "-\\frac{3}{4}",
+            "at": "e1",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "E2",
+            "label": "\\frac{-3}{4}",
+            "at": "e2",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "E3",
+            "label": "\\frac{3}{-4}",
+            "at": "e3",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "g1",
+            "seg": [
+              "t1",
+              "tpp"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "g2",
+            "seg": [
+              "t2",
+              "tpp"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "F1",
+            "label": "\\frac{-3}{-4}",
+            "at": "f1",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "F2",
+            "label": "-\\left(-\\frac{3}{4}\\right)",
+            "at": "f2",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "ftd",
+            "dot": "ft",
+            "ink": "warm",
+            "r": 14
+          },
+          {
+            "id": "ftlab",
+            "label": "-\\frac{4}{3}",
+            "at": "ft",
+            "dir": "n",
+            "far": 1.3,
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Three divided by four is three fourths. In a fraction, the top number is the numerator, the bottom number is the denominator, and the bar means divide.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "3\\div4=\\frac{3}{4}",
+              "at": "Three",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "V",
+              "at": "fourths",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "lpp",
+              "at": "fourths"
+            },
+            {
+              "do": "text",
+              "text": "top: numerator; bottom: denominator",
+              "at": "numerator"
+            },
+            {
+              "do": "text",
+              "text": "The fraction bar means divide.",
+              "at": "bar"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now take its opposite. The arrow turns around to negative three fourths. That is the minus sign out in front.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "lpp",
+              "at": "turns"
+            },
+            {
+              "do": "turn",
+              "target": "V",
+              "about": "v0",
+              "deg": 180,
+              "at": "turns",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "lpn",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": [
+                "E1",
+                "c1"
+              ],
+              "at": "front"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put the minus sign on top: negative three divided by four is negative. Put it on the bottom: three divided by negative four is negative too. The same point.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "E2",
+                "c2"
+              ],
+              "at": "top"
+            },
+            {
+              "do": "clear",
+              "at": "divided"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{-3}{4}=(-3)\\div4",
+              "at": "divided",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "E3",
+                "c3"
+              ],
+              "at": "bottom"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{3}{-4}=3\\div(-4)",
+              "at": "divided",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "lpn",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So all three forms are one number. It is also negative one times three fourths.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "V",
+              "at": "three",
+              "until": "It"
+            },
+            {
+              "do": "write",
+              "tex": "-\\frac{3}{4}=\\frac{-3}{4}=\\frac{3}{-4}",
+              "at": "three",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "V",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "-\\frac{3}{4}=(-1)\\times\\frac{3}{4}",
+              "at": "negative",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A second minus sign reverses a second time. Negative three over negative four is positive three fourths. The opposite of negative three fourths is positive three fourths, too.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "E1",
+                "E2",
+                "E3",
+                "c1",
+                "c2",
+                "c3",
+                "lpn"
+              ],
+              "at": "second"
+            },
+            {
+              "do": "turn",
+              "target": "V",
+              "about": "v0",
+              "deg": -180,
+              "at": "reverses",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "F1",
+                "g1"
+              ],
+              "at": "over"
+            },
+            {
+              "do": "show",
+              "target": "lpp",
+              "at": "positive"
+            },
+            {
+              "do": "clear",
+              "at": "Negative"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{-3}{-4}=\\frac{3}{4}",
+              "at": "over",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "F2",
+                "g2"
+              ],
+              "at": "opposite"
+            },
+            {
+              "do": "write",
+              "tex": "-\\left(-\\frac{3}{4}\\right)=\\frac{3}{4}",
+              "at": "opposite",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "lpp",
+              "at": "positive",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "When you only multiply and divide, count the minus signs. One or three of them: negative. None or two: positive, because reversals undo each other in pairs.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "count"
+            },
+            {
+              "do": "text",
+              "text": "Only $\\times$ and $\\div$: count the minus signs.",
+              "at": "count"
+            },
+            {
+              "do": "text",
+              "text": "Odd count (1 or 3): negative",
+              "at": "One"
+            },
+            {
+              "do": "text",
+              "text": "Even count (0 or 2): positive",
+              "at": "None"
+            },
+            {
+              "do": "highlight",
+              "target": "V",
+              "at": "pairs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Signs can move, but the numbers cannot trade places. Negative four thirds has one minus sign too, yet it lies past negative one. It is a different number.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "watch",
+              "text": "Do not swap top and bottom: $-\\frac{4}{3}\\ne-\\frac{3}{4}$.",
+              "at": "cannot"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "F1",
+                "F2",
+                "g1",
+                "g2",
+                "lpp"
+              ],
+              "at": "cannot"
+            },
+            {
+              "do": "turn",
+              "target": "V",
+              "about": "v0",
+              "deg": 180,
+              "at": "cannot",
+              "dur": 1.5
+            },
+            {
+              "do": "show",
+              "target": "lpn",
+              "at": "trade"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ftd",
+                "ftlab"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "lm",
+              "at": "past"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Integers are the counting numbers, their negatives, and zero. A rational number is any number that can be written as a fraction of integers, with a denominator that is not zero.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Integers"
+            },
+            {
+              "do": "term",
+              "word": "integers",
+              "meaning": "$\\ldots,-2,-1,0,1,2,\\ldots$",
+              "at": "Integers"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lm",
+                "lz",
+                "lo"
+              ],
+              "at": "Integers",
+              "until": "rational"
+            },
+            {
+              "do": "term",
+              "word": "rational number",
+              "meaning": "can be written as a fraction of integers, denominator not $0$",
+              "at": "rational"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lpn",
+                "ftlab"
+              ],
+              "at": "written"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.4,
+          -5.6,
+          8.4,
+          9.4
+        ],
+        "points": {
+          "o": [
+            0,
+            0
+          ],
+          "xl": [
+            -8.2,
+            0
+          ],
+          "xr": [
+            8.2,
+            0
+          ],
+          "k0a": [
+            0,
+            -0.3
+          ],
+          "k0b": [
+            0,
+            0.3
+          ],
+          "a1a": [
+            1.75,
+            -0.22
+          ],
+          "a1b": [
+            1.75,
+            0.22
+          ],
+          "a2a": [
+            3.5,
+            -0.22
+          ],
+          "a2b": [
+            3.5,
+            0.22
+          ],
+          "a3a": [
+            5.25,
+            -0.22
+          ],
+          "a3b": [
+            5.25,
+            0.22
+          ],
+          "a4a": [
+            7,
+            -0.3
+          ],
+          "a4b": [
+            7,
+            0.3
+          ],
+          "b1a": [
+            -1.75,
+            -0.22
+          ],
+          "b1b": [
+            -1.75,
+            0.22
+          ],
+          "b2a": [
+            -3.5,
+            -0.22
+          ],
+          "b2b": [
+            -3.5,
+            0.22
+          ],
+          "b3a": [
+            -5.25,
+            -0.22
+          ],
+          "b3b": [
+            -5.25,
+            0.22
+          ],
+          "b4a": [
+            -7,
+            -0.3
+          ],
+          "b4b": [
+            -7,
+            0.3
+          ],
+          "z": [
+            0,
+            -0.2
+          ],
+          "one": [
+            7,
+            -0.2
+          ],
+          "mone": [
+            -7,
+            -0.2
+          ],
+          "mtq": [
+            -5.25,
+            -0.2
+          ],
+          "half": [
+            3.5,
+            -0.2
+          ],
+          "gm0": [
+            0,
+            2.6
+          ],
+          "gm1": [
+            -5.25,
+            2.6
+          ],
+          "m0": [
+            0,
+            2.6
+          ],
+          "m1": [
+            -5.25,
+            2.6
+          ],
+          "d1a": [
+            -1.75,
+            2.2
+          ],
+          "d1b": [
+            -1.75,
+            3
+          ],
+          "d2a": [
+            -3.5,
+            2.2
+          ],
+          "d2b": [
+            -3.5,
+            3
+          ],
+          "w1": [
+            -0.875,
+            2.6
+          ],
+          "w2": [
+            -2.625,
+            2.6
+          ],
+          "w3": [
+            -4.375,
+            2.6
+          ],
+          "fac": [
+            0,
+            8.2
+          ],
+          "res": [
+            3.5,
+            2.6
+          ],
+          "c0": [
+            0,
+            0.35
+          ],
+          "c1": [
+            0.5833,
+            0.35
+          ],
+          "c2": [
+            1.1667,
+            0.35
+          ],
+          "c3": [
+            1.75,
+            0.35
+          ],
+          "c4": [
+            2.3333,
+            0.35
+          ],
+          "c5": [
+            2.9167,
+            0.35
+          ],
+          "c6": [
+            3.5,
+            0.35
+          ],
+          "c7": [
+            4.0833,
+            0.35
+          ],
+          "c8": [
+            4.6667,
+            0.35
+          ],
+          "c9": [
+            5.25,
+            0.35
+          ],
+          "c10": [
+            5.8333,
+            0.35
+          ],
+          "c11": [
+            6.4167,
+            0.35
+          ],
+          "c12": [
+            7,
+            0.35
+          ],
+          "C0": [
+            0,
+            1.3
+          ],
+          "C1": [
+            0.5833,
+            1.3
+          ],
+          "C2": [
+            1.1667,
+            1.3
+          ],
+          "C3": [
+            1.75,
+            1.3
+          ],
+          "C4": [
+            2.3333,
+            1.3
+          ],
+          "C5": [
+            2.9167,
+            1.3
+          ],
+          "C6": [
+            3.5,
+            1.3
+          ],
+          "C7": [
+            4.0833,
+            1.3
+          ],
+          "C8": [
+            4.6667,
+            1.3
+          ],
+          "C9": [
+            5.25,
+            1.3
+          ],
+          "C10": [
+            5.8333,
+            1.3
+          ],
+          "C11": [
+            6.4167,
+            1.3
+          ],
+          "C12": [
+            7,
+            1.3
+          ],
+          "cnt": [
+            -3.4,
+            -4.4
+          ],
+          "g1a": [
+            0,
+            0.35
+          ],
+          "g1b": [
+            0.5833,
+            0.35
+          ],
+          "G1b": [
+            0.5833,
+            1.3
+          ],
+          "G1a": [
+            0,
+            1.3
+          ],
+          "g2a": [
+            0.5833,
+            0.35
+          ],
+          "g2b": [
+            1.1667,
+            0.35
+          ],
+          "G2b": [
+            1.1667,
+            1.3
+          ],
+          "G2a": [
+            0.5833,
+            1.3
+          ],
+          "g4a": [
+            1.75,
+            0.35
+          ],
+          "g4b": [
+            2.3333,
+            0.35
+          ],
+          "G4b": [
+            2.3333,
+            1.3
+          ],
+          "G4a": [
+            1.75,
+            1.3
+          ],
+          "g5a": [
+            2.3333,
+            0.35
+          ],
+          "g5b": [
+            2.9167,
+            0.35
+          ],
+          "G5b": [
+            2.9167,
+            1.3
+          ],
+          "G5a": [
+            2.3333,
+            1.3
+          ],
+          "g7a": [
+            3.5,
+            0.35
+          ],
+          "g7b": [
+            4.0833,
+            0.35
+          ],
+          "G7b": [
+            4.0833,
+            1.3
+          ],
+          "G7a": [
+            3.5,
+            1.3
+          ],
+          "g8a": [
+            4.0833,
+            0.35
+          ],
+          "g8b": [
+            4.6667,
+            0.35
+          ],
+          "G8b": [
+            4.6667,
+            1.3
+          ],
+          "G8a": [
+            4.0833,
+            1.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "lineL",
+            "vector": [
+              "o",
+              "xl"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "o",
+              "xr"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "t0",
+            "seg": [
+              "k0a",
+              "k0b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "u1",
+            "seg": [
+              "a1a",
+              "a1b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "u2",
+            "seg": [
+              "a2a",
+              "a2b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "u3",
+            "seg": [
+              "a3a",
+              "a3b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "u4",
+            "seg": [
+              "a4a",
+              "a4b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "q1",
+            "seg": [
+              "b1a",
+              "b1b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "q2",
+            "seg": [
+              "b2a",
+              "b2b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "q3",
+            "seg": [
+              "b3a",
+              "b3b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "q4",
+            "seg": [
+              "b4a",
+              "b4b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "lz",
+            "label": "0",
+            "at": "z",
+            "dir": "s",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "lo",
+            "label": "1",
+            "at": "one",
+            "dir": "s",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "lm",
+            "label": "-1",
+            "at": "mone",
+            "dir": "s",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x1",
+            "poly": [
+              "c0",
+              "c1",
+              "C1",
+              "C0"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "group": "rest12"
+          },
+          {
+            "id": "x2",
+            "poly": [
+              "c1",
+              "c2",
+              "C2",
+              "C1"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "group": "rest12"
+          },
+          {
+            "id": "x3",
+            "poly": [
+              "c2",
+              "c3",
+              "C3",
+              "C2"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "group": "rest12"
+          },
+          {
+            "id": "x4",
+            "poly": [
+              "c3",
+              "c4",
+              "C4",
+              "C3"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "group": "rest12"
+          },
+          {
+            "id": "x5",
+            "poly": [
+              "c4",
+              "c5",
+              "C5",
+              "C4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "group": "rest12"
+          },
+          {
+            "id": "x6",
+            "poly": [
+              "c5",
+              "c6",
+              "C6",
+              "C5"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "group": "rest12"
+          },
+          {
+            "id": "x7",
+            "poly": [
+              "c6",
+              "c7",
+              "C7",
+              "C6"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "group": "rest12"
+          },
+          {
+            "id": "x8",
+            "poly": [
+              "c7",
+              "c8",
+              "C8",
+              "C7"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "group": "rest12"
+          },
+          {
+            "id": "x9",
+            "poly": [
+              "c8",
+              "c9",
+              "C9",
+              "C8"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "group": "rest12"
+          },
+          {
+            "id": "x10",
+            "poly": [
+              "c9",
+              "c10",
+              "C10",
+              "C9"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "group": "rest12"
+          },
+          {
+            "id": "x11",
+            "poly": [
+              "c10",
+              "c11",
+              "C11",
+              "C10"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "group": "rest12"
+          },
+          {
+            "id": "x12",
+            "poly": [
+              "c11",
+              "c12",
+              "C12",
+              "C11"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "group": "rest12"
+          },
+          {
+            "id": "y1",
+            "poly": [
+              "g1a",
+              "g1b",
+              "G1b",
+              "G1a"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "kA"
+          },
+          {
+            "id": "y2",
+            "poly": [
+              "g2a",
+              "g2b",
+              "G2b",
+              "G2a"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "kA"
+          },
+          {
+            "id": "y4",
+            "poly": [
+              "g4a",
+              "g4b",
+              "G4b",
+              "G4a"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "kB"
+          },
+          {
+            "id": "y5",
+            "poly": [
+              "g5a",
+              "g5b",
+              "G5b",
+              "G5a"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "kB"
+          },
+          {
+            "id": "y7",
+            "poly": [
+              "g7a",
+              "g7b",
+              "G7b",
+              "G7a"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "kC"
+          },
+          {
+            "id": "y8",
+            "poly": [
+              "g8a",
+              "g8b",
+              "G8b",
+              "G8a"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "kC"
+          },
+          {
+            "id": "ghost",
+            "vector": [
+              "gm0",
+              "gm1"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 5
+          },
+          {
+            "id": "M",
+            "vector": [
+              "m0",
+              "m1"
+            ],
+            "ink": "blue",
+            "w": 11,
+            "group": "kept"
+          },
+          {
+            "id": "dv1",
+            "seg": [
+              "d1a",
+              "d1b"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "kept"
+          },
+          {
+            "id": "dv2",
+            "seg": [
+              "d2a",
+              "d2b"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "f1",
+            "label": "\\frac14",
+            "at": "w1",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue",
+            "group": "kept"
+          },
+          {
+            "id": "f2",
+            "label": "\\frac14",
+            "at": "w2",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue",
+            "group": "kept"
+          },
+          {
+            "id": "f3",
+            "label": "\\frac14",
+            "at": "w3",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lmt",
+            "label": "-\\frac{3}{4}",
+            "at": "mtq",
+            "dir": "s",
+            "far": 2.7,
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lh",
+            "label": "\\frac{1}{2}",
+            "at": "half",
+            "dir": "s",
+            "far": 1.2,
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "fac",
+            "label": "\\times\\left(-\\frac{2}{3}\\right)",
+            "at": "fac",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "cnt",
+            "label": "\\text{12 twelfths in one whole}",
+            "at": "cnt",
+            "dir": "c",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A fraction can be a factor too. Here is an arrow to negative three fourths, in three pieces of one fourth. Multiply it by negative two thirds.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "fraction"
+            },
+            {
+              "do": "problem",
+              "text": "$(-\\tfrac{2}{3})\\times(-\\tfrac{3}{4})=\\;?$",
+              "at": "fraction"
+            },
+            {
+              "do": "draw",
+              "target": "M",
+              "at": "arrow",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "lmt",
+              "at": "fourths"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dv1",
+                "dv2",
+                "f1",
+                "f2",
+                "f3"
+              ],
+              "at": "pieces"
+            },
+            {
+              "do": "show",
+              "target": "fac",
+              "at": "Multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First the size: keep two thirds of the length. That is two of the three pieces, so two fourths, or one half.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "ghost",
+              "at": "size"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "f3",
+                "dv2"
+              ],
+              "at": "keep"
+            },
+            {
+              "do": "move",
+              "points": {
+                "m1": [
+                  -3.5,
+                  2.6
+                ]
+              },
+              "at": "keep",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f1",
+                "f2"
+              ],
+              "at": "pieces"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then the sign: the factor is negative, so reverse direction. We land on positive one half.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ghost",
+                "lmt"
+              ],
+              "at": "reverse"
+            },
+            {
+              "do": "turn",
+              "target": "kept",
+              "about": "m0",
+              "deg": -180,
+              "at": "reverse",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "lh",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the numbers. Multiply the numerators: negative two times negative three is six. Multiply the denominators: three times four is twelve.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{-2}{3}\\times\\frac{-3}{4}=\\frac{(-2)\\times(-3)}{3\\times4}",
+              "at": "numerators",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "lh",
+              "at": "six",
+              "until": "Multiply",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{6}{12}",
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why twelfths? Cut every fourth into three, and one whole has twelve equal parts. Two thirds of one fourth is two of its three twelfths. Take two from each of the three fourths: three times two, six twelfths. Slide them together, and they fill the half we kept.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "rest12",
+              "at": "Cut"
+            },
+            {
+              "do": "show",
+              "target": "cnt",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "kA",
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "kB",
+              "at": "each"
+            },
+            {
+              "do": "show",
+              "target": "kC",
+              "at": "fourths"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "kA",
+                "kB",
+                "kC"
+              ],
+              "at": "six",
+              "until": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": "kB",
+              "by": [
+                -0.5833,
+                0
+              ],
+              "at": "Slide",
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": "kC",
+              "by": [
+                -1.1667,
+                0
+              ],
+              "at": "Slide",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": "kept",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide top and bottom by six, and six twelfths is one half. So: multiply the tops, multiply the bottoms, check the sign, then reduce.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "(-\\tfrac{2}{3})\\times(-\\tfrac{3}{4})=\\tfrac{6}{12}",
+              "at": "Divide",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{6\\div6}{12\\div6}=\\frac{1}{2}",
+              "at": "six",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "lh",
+              "at": "half"
+            },
+            {
+              "do": "text",
+              "text": "Multiply tops, multiply bottoms, check the sign, reduce.",
+              "at": "So"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.2,
+          -0.7,
+          15.8,
+          14.6
+        ],
+        "points": {
+          "L0": [
+            0.85,
+            0
+          ],
+          "L1": [
+            0.85,
+            12.6
+          ],
+          "R0": [
+            5.15,
+            0
+          ],
+          "R1": [
+            5.15,
+            12.6
+          ],
+          "a0": [
+            1,
+            0
+          ],
+          "a1": [
+            5,
+            0
+          ],
+          "a2": [
+            5,
+            3
+          ],
+          "a3": [
+            1,
+            3
+          ],
+          "A2": [
+            1,
+            6
+          ],
+          "B2": [
+            5,
+            6
+          ],
+          "A3": [
+            1,
+            9
+          ],
+          "B3": [
+            5,
+            9
+          ],
+          "A4": [
+            1,
+            12
+          ],
+          "B4": [
+            5,
+            12
+          ],
+          "m4": [
+            3,
+            1.5
+          ],
+          "m3": [
+            3,
+            4.5
+          ],
+          "m2": [
+            3,
+            7.5
+          ],
+          "m1": [
+            3,
+            10.5
+          ],
+          "s1a": [
+            1,
+            12
+          ],
+          "s1b": [
+            5,
+            12
+          ],
+          "s2a": [
+            1,
+            9
+          ],
+          "s2b": [
+            5,
+            9
+          ],
+          "s3a": [
+            1,
+            6
+          ],
+          "s3b": [
+            5,
+            6
+          ],
+          "s4a": [
+            1,
+            3
+          ],
+          "s4b": [
+            5,
+            3
+          ],
+          "h1": [
+            3,
+            13.5
+          ],
+          "h2": [
+            9,
+            13.5
+          ],
+          "h3": [
+            13.4,
+            13.5
+          ],
+          "t1": [
+            13.4,
+            10.5
+          ],
+          "t2": [
+            13.4,
+            7.5
+          ],
+          "t3": [
+            13.4,
+            4.5
+          ],
+          "br0": [
+            11.4,
+            12
+          ],
+          "br1": [
+            11.4,
+            6
+          ]
+        },
+        "parts": [
+          {
+            "id": "wallL",
+            "seg": [
+              "L0",
+              "L1"
+            ],
+            "ink": "ink",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "wallR",
+            "seg": [
+              "R0",
+              "R1"
+            ],
+            "ink": "ink",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "floor",
+            "seg": [
+              "L0",
+              "R0"
+            ],
+            "ink": "ink",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "g1",
+            "seg": [
+              "s1a",
+              "s1b"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "g2",
+            "seg": [
+              "s2a",
+              "s2b"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "g3",
+            "seg": [
+              "s3a",
+              "s3b"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "g4",
+            "seg": [
+              "s4a",
+              "s4b"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "P4",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "P3",
+            "poly": [
+              "a3",
+              "a2",
+              "B2",
+              "A2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "P2",
+            "poly": [
+              "A2",
+              "B2",
+              "B3",
+              "A3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "P1",
+            "poly": [
+              "A3",
+              "B3",
+              "B4",
+              "A4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "q4",
+            "label": "\\frac14\\text{ L}",
+            "at": "m4",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "q3",
+            "label": "\\frac14\\text{ L}",
+            "at": "m3",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "q2",
+            "label": "\\frac14\\text{ L}",
+            "at": "m2",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "q1",
+            "label": "\\frac14\\text{ L}",
+            "at": "m1",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "tankH",
+            "label": "\\text{tank}",
+            "at": "h1",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "outH",
+            "label": "\\text{drained}",
+            "at": "h2",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "timeH",
+            "label": "\\text{time}",
+            "at": "h3",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "T1",
+            "label": "\\frac13\\text{ min}",
+            "at": "t1",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "T2",
+            "label": "\\frac13\\text{ min}",
+            "at": "t2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "T3",
+            "label": "\\frac13\\text{ min}",
+            "at": "t3",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "two",
+            "dim": [
+              "br0",
+              "br1"
+            ],
+            "side": "e",
+            "tex": "\\dfrac23\\text{ min}",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This tank drains three fourths of a liter every minute, at a steady rate. How long does it take to lose one half of a liter? Losing water is a negative change: negative one half liter in all, at negative three fourths of a liter each minute. Divide them, and the answer is a number of minutes.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "This"
+            },
+            {
+              "do": "problem",
+              "text": "A tank drains $\\tfrac34$ liter each minute. How long to lose $\\tfrac12$ liter?",
+              "at": "This"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "P1",
+                "P2",
+                "P3"
+              ],
+              "at": "fourths",
+              "until": "How"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "P1",
+                "P2"
+              ],
+              "at": "half",
+              "until": "Losing"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "P1",
+                "P2"
+              ],
+              "at": "half",
+              "nth": 2,
+              "until": "fourths",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "P1",
+                "P2",
+                "P3"
+              ],
+              "at": "fourths",
+              "nth": 2,
+              "until": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "(-\\tfrac{1}{2})\\div(-\\tfrac{3}{4})=\\,?",
+              "at": "Divide",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch a full minute drain: a first quarter liter, a second, a third. The flow is steady, so each quarter takes one third of a minute.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "outH",
+                "timeH"
+              ],
+              "at": "Watch"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "P1",
+                "q1"
+              ],
+              "by": [
+                6,
+                0
+              ],
+              "at": "first",
+              "dur": 0.8
+            },
+            {
+              "do": "slide",
+              "target": [
+                "P2",
+                "q2"
+              ],
+              "by": [
+                6,
+                0
+              ],
+              "at": "second",
+              "dur": 0.8
+            },
+            {
+              "do": "slide",
+              "target": [
+                "P3",
+                "q3"
+              ],
+              "by": [
+                6,
+                0
+              ],
+              "at": "third",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "T1",
+                "T2",
+                "T3"
+              ],
+              "at": "each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We need to lose only one half liter. That is two of those quarters, so it takes two thirds of a minute. Negative one half divided by negative three fourths is positive two thirds.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "slide",
+              "target": [
+                "P3",
+                "q3"
+              ],
+              "by": [
+                -6,
+                0
+              ],
+              "at": "only",
+              "dur": 1
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "P1",
+                "P2"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "T1",
+                "T2",
+                "T3",
+                "timeH"
+              ],
+              "at": "takes"
+            },
+            {
+              "do": "show",
+              "target": "two",
+              "at": "takes"
+            },
+            {
+              "do": "answer",
+              "tex": "(-\\tfrac{1}{2})\\div(-\\tfrac{3}{4})=\\tfrac{2}{3}",
+              "at": "divided"
+            },
+            {
+              "do": "highlight",
+              "target": "two",
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the easy way. Two numbers whose product is one are called reciprocals. Flip negative three fourths to get negative four thirds: a different number, as we saw. Multiply the two, and the product is one.",
+          "pause": 2.05,
+          "do": [
+            {
+              "do": "clear",
+              "at": "reciprocals"
+            },
+            {
+              "do": "term",
+              "word": "reciprocals",
+              "meaning": "two numbers whose product is $1$",
+              "at": "reciprocals"
+            },
+            {
+              "do": "text",
+              "text": "Flip $-\\tfrac{3}{4}$: $-\\tfrac{4}{3}$, a different number.",
+              "at": "different"
+            },
+            {
+              "do": "write",
+              "tex": "(-\\tfrac{3}{4})\\times(-\\tfrac{4}{3})",
+              "at": "Multiply",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=\\tfrac{12}{12}=1",
+              "at": "one",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Our question: what number times negative three fourths makes negative one half? Multiply both sides by that reciprocal. On the left the pair makes one, leaving the missing number alone.",
+          "pause": 2.78,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Our"
+            },
+            {
+              "do": "write",
+              "tex": "?\\times(-\\tfrac{3}{4})=-\\tfrac{1}{2}",
+              "at": "Our",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "?\\times\\cg{(-\\tfrac{3}{4})(-\\tfrac{4}{3})}=(-\\tfrac{1}{2})(-\\tfrac{4}{3})",
+              "at": "Multiply",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "?\\times\\cg{1}=(-\\tfrac{1}{2})(-\\tfrac{4}{3})",
+              "at": "pair",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "?=(-\\tfrac{1}{2})(-\\tfrac{4}{3})",
+              "at": "alone",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So dividing by a fraction is multiplying by its reciprocal. Negative one half times negative four thirds is four sixths, which is two thirds, just as the tank showed.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "(-\\tfrac{1}{2})\\div(-\\tfrac{3}{4})",
+              "at": "dividing",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=(-\\tfrac{1}{2})\\times(-\\tfrac{4}{3})",
+              "at": "multiplying"
+            },
+            {
+              "do": "write",
+              "tex": "=\\tfrac{4}{6}=\\tfrac{2}{3}",
+              "at": "sixths"
+            },
+            {
+              "do": "highlight",
+              "target": "two",
+              "at": "tank"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Remember it as keep, change, flip. Keep the first fraction. Change divide to multiply. Flip only the divisor, the number you divide by.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Remember"
+            },
+            {
+              "do": "text",
+              "text": "Keep, change, flip:",
+              "at": "Remember"
+            },
+            {
+              "do": "text",
+              "text": "keep the first fraction,",
+              "at": "Keep",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "change $\\div$ to $\\times$,",
+              "at": "Change",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "flip only the divisor.",
+              "at": "Flip",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And multiply back to check: negative three fourths liter per minute, for two thirds of a minute, changes the tank by negative one half liter.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(-\\frac{3}{4}\\right)\\times\\frac{2}{3}",
+              "at": "multiply",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "two",
+              "at": "thirds"
+            },
+            {
+              "do": "write",
+              "tex": "=-\\frac{6}{12}=-\\frac{1}{2}",
+              "note": "\\text{the change we wanted}",
+              "at": "changes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -0.2,
+          12.8,
+          13.2
+        ],
+        "points": {
+          "hO": [
+            4.5,
+            12.4
+          ],
+          "hT": [
+            7.4,
+            12.4
+          ],
+          "hH": [
+            10.7,
+            12.4
+          ],
+          "qO": [
+            4.5,
+            11
+          ],
+          "qP": [
+            5.95,
+            11
+          ],
+          "qT": [
+            7.4,
+            11
+          ],
+          "qH": [
+            10.7,
+            11
+          ],
+          "br0": [
+            2.9,
+            10
+          ],
+          "br1": [
+            12,
+            10
+          ],
+          "br2": [
+            2.9,
+            8.1
+          ],
+          "dv": [
+            1.6,
+            9
+          ],
+          "nO": [
+            4.5,
+            9
+          ],
+          "nP": [
+            5.95,
+            9
+          ],
+          "nT": [
+            7.4,
+            9
+          ],
+          "nH": [
+            10.7,
+            9
+          ],
+          "m1": [
+            3,
+            7
+          ],
+          "a1": [
+            4.5,
+            7
+          ],
+          "b1": [
+            7.4,
+            7
+          ],
+          "l1a": [
+            2.6,
+            5.95
+          ],
+          "l1b": [
+            8.4,
+            5.95
+          ],
+          "r1": [
+            7.4,
+            4.9
+          ],
+          "r1z": [
+            10.7,
+            4.9
+          ],
+          "ar0": [
+            10.7,
+            8.15
+          ],
+          "ar1": [
+            10.7,
+            5.9
+          ],
+          "m2": [
+            5.8,
+            2.9
+          ],
+          "a2": [
+            7.4,
+            2.9
+          ],
+          "b2": [
+            10.7,
+            2.9
+          ],
+          "l2a": [
+            5.4,
+            1.85
+          ],
+          "l2b": [
+            11.8,
+            1.85
+          ],
+          "r2": [
+            10.7,
+            0.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "hO",
+            "label": "\\text{ones}",
+            "at": "hO",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "hT",
+            "label": "\\text{tenths}",
+            "at": "hT",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "hH",
+            "label": "\\text{hundredths}",
+            "at": "hH",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "bar",
+            "seg": [
+              "br0",
+              "br1"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "side",
+            "seg": [
+              "br0",
+              "br2"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "dv",
+            "label": "4",
+            "at": "dv",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "nO",
+            "label": "3",
+            "at": "nO",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "nP",
+            "label": ".",
+            "at": "nP",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "nT",
+            "label": "0",
+            "at": "nT",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "nH",
+            "label": "0",
+            "at": "nH",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "qO",
+            "label": "0",
+            "at": "qO",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "qP",
+            "label": ".",
+            "at": "qP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "qT",
+            "label": "7",
+            "at": "qT",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "qH",
+            "label": "5",
+            "at": "qH",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "m1",
+            "label": "-",
+            "at": "m1",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "a1",
+            "label": "2",
+            "at": "a1",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "b1",
+            "label": "8",
+            "at": "b1",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "l1",
+            "seg": [
+              "l1a",
+              "l1b"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "r1",
+            "label": "2",
+            "at": "r1",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "down",
+            "vector": [
+              "ar0",
+              "ar1"
+            ],
+            "ink": "blue",
+            "dash": true,
+            "w": 4
+          },
+          {
+            "id": "r1z",
+            "label": "0",
+            "at": "r1z",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "m2",
+            "label": "-",
+            "at": "m2",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "a2",
+            "label": "2",
+            "at": "a2",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "b2",
+            "label": "0",
+            "at": "b2",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "l2",
+            "seg": [
+              "l2a",
+              "l2b"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "r2",
+            "label": "0",
+            "at": "r2",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Fractions can be decimals, too. Write negative three fourths as a decimal: divide three by four, then put the minus sign back.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Fractions"
+            },
+            {
+              "do": "problem",
+              "text": "Write $-\\tfrac34$ as a decimal.",
+              "at": "Fractions"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dv",
+                "nO"
+              ],
+              "at": "divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four goes into three ones zero times, with all three ones left over.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "qO",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "nO",
+              "at": "left"
+            },
+            {
+              "do": "write",
+              "tex": "3=4\\times0+3",
+              "at": "left",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Trade the three ones for thirty tenths. Four goes into thirty seven times. Seven fours are twenty eight, and two tenths are left.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "nP",
+                "qP",
+                "nT"
+              ],
+              "at": "thirty"
+            },
+            {
+              "do": "show",
+              "target": "qT",
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": [
+                "m1",
+                "a1",
+                "b1"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l1",
+                "r1"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "30=4\\times7+2",
+              "at": "left",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bring down a zero: two tenths are twenty hundredths. Four goes into twenty exactly five times, with nothing left.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "nH",
+              "at": "Bring"
+            },
+            {
+              "do": "draw",
+              "target": "down",
+              "at": "down"
+            },
+            {
+              "do": "show",
+              "target": "r1z",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "qH",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "m2",
+                "a2",
+                "b2"
+              ],
+              "at": "times"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l2",
+                "r2"
+              ],
+              "at": "nothing"
+            },
+            {
+              "do": "write",
+              "tex": "20=4\\times5+0",
+              "at": "left",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A remainder of zero means every later digit is zero, so the decimal ends. Put the sign back: negative three fourths is negative zero point seven five.",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "r2",
+              "at": "zero",
+              "until": "Put"
+            },
+            {
+              "do": "clear",
+              "at": "ends"
+            },
+            {
+              "do": "text",
+              "text": "Remainder $0$: the decimal ends.",
+              "at": "ends"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "qO",
+                "qP",
+                "qT",
+                "qH"
+              ],
+              "at": "Put"
+            },
+            {
+              "do": "answer",
+              "tex": "-\\frac{3}{4}=-0.75",
+              "at": "Put"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "qT",
+                "qH"
+              ],
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The steps go round: divide, multiply, subtract, bring down. Many people remember them as Dad, Mom, Sister, Brother.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "divide"
+            },
+            {
+              "do": "text",
+              "text": "Divide (Dad)",
+              "at": "divide"
+            },
+            {
+              "do": "text",
+              "text": "Multiply (Mom)",
+              "at": "multiply"
+            },
+            {
+              "do": "text",
+              "text": "Subtract (Sister)",
+              "at": "subtract"
+            },
+            {
+              "do": "text",
+              "text": "Bring down (Brother)",
+              "at": "bring"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -0.2,
+          15.2,
+          13.2
+        ],
+        "points": {
+          "hO": [
+            3.6,
+            12.4
+          ],
+          "hT": [
+            6.6,
+            12.4
+          ],
+          "hH": [
+            10.5,
+            12.4
+          ],
+          "qO": [
+            3.9,
+            11
+          ],
+          "qP": [
+            5.35,
+            11
+          ],
+          "qT": [
+            6.8,
+            11
+          ],
+          "qH": [
+            10,
+            11
+          ],
+          "qK": [
+            12.4,
+            11
+          ],
+          "qD": [
+            14.1,
+            11
+          ],
+          "br0": [
+            2.6,
+            10
+          ],
+          "br1": [
+            14.8,
+            10
+          ],
+          "br2": [
+            2.6,
+            8.1
+          ],
+          "dv": [
+            1.4,
+            9
+          ],
+          "nO": [
+            3.9,
+            9
+          ],
+          "nP": [
+            5.35,
+            9
+          ],
+          "nT": [
+            6.8,
+            9
+          ],
+          "nH": [
+            10,
+            9
+          ],
+          "m1": [
+            4.9,
+            7
+          ],
+          "b1": [
+            6.8,
+            7
+          ],
+          "l1a": [
+            4.4,
+            5.95
+          ],
+          "l1b": [
+            7.8,
+            5.95
+          ],
+          "r1": [
+            6.8,
+            4.9
+          ],
+          "r1z": [
+            10,
+            4.9
+          ],
+          "ar0": [
+            10,
+            8.15
+          ],
+          "ar1": [
+            10,
+            5.9
+          ],
+          "m2": [
+            5,
+            2.9
+          ],
+          "a2": [
+            6.8,
+            2.9
+          ],
+          "b2": [
+            10,
+            2.9
+          ],
+          "l2a": [
+            4.5,
+            1.85
+          ],
+          "l2b": [
+            11,
+            1.85
+          ],
+          "r2": [
+            10,
+            0.8
+          ],
+          "p0": [
+            10.9,
+            0.8
+          ],
+          "p1": [
+            12.6,
+            1.3
+          ],
+          "p2": [
+            13.1,
+            2.9
+          ],
+          "p3": [
+            12.5,
+            4.5
+          ],
+          "p4": [
+            11.6,
+            4.9
+          ],
+          "e0": [
+            11.6,
+            4.9
+          ],
+          "e1": [
+            10.85,
+            4.95
+          ],
+          "again": [
+            14,
+            1.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "hO",
+            "label": "\\text{ones}",
+            "at": "hO",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "hT",
+            "label": "\\text{tenths}",
+            "at": "hT",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "hH",
+            "label": "\\text{hundredths}",
+            "at": "hH",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "bar",
+            "seg": [
+              "br0",
+              "br1"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "side",
+            "seg": [
+              "br0",
+              "br2"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "dv",
+            "label": "6",
+            "at": "dv",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "nO",
+            "label": "1",
+            "at": "nO",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "nP",
+            "label": ".",
+            "at": "nP",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "nT",
+            "label": "0",
+            "at": "nT",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "nH",
+            "label": "0",
+            "at": "nH",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "qO",
+            "label": "0",
+            "at": "qO",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "qP",
+            "label": ".",
+            "at": "qP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "qT",
+            "label": "1",
+            "at": "qT",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "qH",
+            "label": "6",
+            "at": "qH",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "qK",
+            "label": "6",
+            "at": "qK",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "qD",
+            "label": "\\cdots",
+            "at": "qD",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "m1",
+            "label": "-",
+            "at": "m1",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "b1",
+            "label": "6",
+            "at": "b1",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "l1",
+            "seg": [
+              "l1a",
+              "l1b"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "r1",
+            "label": "4",
+            "at": "r1",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "down",
+            "vector": [
+              "ar0",
+              "ar1"
+            ],
+            "ink": "blue",
+            "dash": true,
+            "w": 4
+          },
+          {
+            "id": "r1z",
+            "label": "0",
+            "at": "r1z",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "m2",
+            "label": "-",
+            "at": "m2",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "a2",
+            "label": "3",
+            "at": "a2",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "b2",
+            "label": "6",
+            "at": "b2",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "l2",
+            "seg": [
+              "l2a",
+              "l2b"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "r2",
+            "label": "4",
+            "at": "r2",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "loop",
+            "curve": [
+              "p0",
+              "p1",
+              "p2",
+              "p3",
+              "p4"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "head",
+            "vector": [
+              "e0",
+              "e1"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "again",
+            "label": "\\text{again}",
+            "at": "again",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now write negative one sixth as a decimal. Six goes into one whole zero times, with one left.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Now"
+            },
+            {
+              "do": "problem",
+              "text": "Write $-\\tfrac16$ as a decimal.",
+              "at": "write"
+            },
+            {
+              "do": "show",
+              "target": "qO",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "1=6\\times0+1",
+              "at": "left",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That one is ten tenths. Six goes into ten once, and four tenths are left.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "nP",
+                "qP",
+                "nT"
+              ],
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": [
+                "qT",
+                "m1",
+                "b1"
+              ],
+              "at": "once"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l1",
+                "r1"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "10=6\\times1+4",
+              "at": "left",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four tenths are forty hundredths. Six goes in six times, which uses thirty six, and four are left.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "nH",
+              "at": "forty"
+            },
+            {
+              "do": "draw",
+              "target": "down",
+              "at": "forty"
+            },
+            {
+              "do": "show",
+              "target": "r1z",
+              "at": "hundredths"
+            },
+            {
+              "do": "show",
+              "target": "qH",
+              "at": "times"
+            },
+            {
+              "do": "show",
+              "target": [
+                "m2",
+                "a2",
+                "b2"
+              ],
+              "at": "uses"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l2",
+                "r2"
+              ],
+              "at": "left"
+            },
+            {
+              "do": "write",
+              "tex": "40=6\\times6+4",
+              "at": "left",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stop and look. The remainder is four, and it was four before. So we are about to do exactly the same division again: another six, another four, forever.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "r2",
+              "at": "four",
+              "until": "before"
+            },
+            {
+              "do": "highlight",
+              "target": "r1",
+              "at": "before"
+            },
+            {
+              "do": "draw",
+              "target": "loop",
+              "at": "same",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "head",
+              "at": "division"
+            },
+            {
+              "do": "show",
+              "target": "again",
+              "at": "division"
+            },
+            {
+              "do": "show",
+              "target": "qK",
+              "at": "another"
+            },
+            {
+              "do": "show",
+              "target": "qD",
+              "at": "forever"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A bar goes over the repeating digit only. With the sign back, negative one sixth is negative zero point one, six repeating. Negative zero point one seven is only rounded.",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "bar"
+            },
+            {
+              "do": "text",
+              "text": "A bar marks the digits that repeat.",
+              "at": "bar"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "qH",
+                "qK"
+              ],
+              "at": "repeating",
+              "until": "With"
+            },
+            {
+              "do": "answer",
+              "tex": "-\\frac{1}{6}=-0.1\\overline{6}",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "qT",
+              "at": "point",
+              "until": "Negative",
+              "untilNth": 3
+            },
+            {
+              "do": "write",
+              "tex": "-\\frac{1}{6}\\approx-0.17",
+              "note": "\\text{rounded, not exact}",
+              "at": "seven",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every fraction's decimal either ends or repeats. Here is why. Dividing by six, a remainder can only be zero through five. So you either reach zero and stop, or meet an old remainder and repeat. Dividing by any whole number works the same way: only the remainders below it can appear.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dv",
+              "at": "Dividing",
+              "until": "remainder"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2"
+              ],
+              "at": "remainder",
+              "until": "So"
+            },
+            {
+              "do": "clear",
+              "at": "Dividing"
+            },
+            {
+              "do": "text",
+              "text": "Dividing by $6$, the only remainders are $0$ to $5$.",
+              "at": "Dividing"
+            },
+            {
+              "do": "text",
+              "text": "Reach $0$: the decimal ends.",
+              "at": "stop"
+            },
+            {
+              "do": "highlight",
+              "target": "loop",
+              "at": "old"
+            },
+            {
+              "do": "text",
+              "text": "Meet an old remainder: the digits repeat.",
+              "at": "old"
+            },
+            {
+              "do": "text",
+              "text": "Any whole-number divisor: only remainders below it.",
+              "at": "any"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.2,
+          -2.3,
+          8.2,
+          11
+        ],
+        "points": {
+          "lL0": [
+            -7,
+            0
+          ],
+          "lL1": [
+            -7.95,
+            0
+          ],
+          "lR0": [
+            7,
+            0
+          ],
+          "lR1": [
+            7.95,
+            0
+          ],
+          "home": [
+            0,
+            0
+          ],
+          "a0": [
+            0,
+            5.2
+          ],
+          "a1": [
+            3,
+            5.2
+          ],
+          "b0": [
+            3,
+            2.5
+          ],
+          "b1": [
+            0,
+            2.5
+          ],
+          "mul": [
+            0,
+            9
+          ],
+          "pA": [
+            -3,
+            5.2
+          ],
+          "pB": [
+            -3,
+            2.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              -7,
+              7
+            ],
+            "step": 1,
+            "every": 3,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lineL",
+            "vector": [
+              "lL0",
+              "lL1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "lR0",
+              "lR1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "zero",
+            "dot": "home",
+            "ink": "ink",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "A",
+            "vector": [
+              "a0",
+              "a1"
+            ],
+            "ink": "blue",
+            "w": 11,
+            "start": true
+          },
+          {
+            "id": "B",
+            "vector": [
+              "b0",
+              "b1"
+            ],
+            "ink": "warm",
+            "w": 11,
+            "start": true
+          },
+          {
+            "id": "x1",
+            "label": "\\times\\,1",
+            "at": "mul",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "x2",
+            "label": "\\times\\,2",
+            "at": "mul",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "x0",
+            "label": "\\times\\,0",
+            "at": "mul",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "xn",
+            "label": "\\times\\,(-2)",
+            "at": "mul",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "lA",
+            "label": "-6",
+            "at": "pA",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lB",
+            "label": "+6",
+            "at": "pB",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to our two opposite arrows. Change the multiplier: two, then zero, then negative two. Every single time, they bring us home. The arrow pointing right is positive six.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Back"
+            },
+            {
+              "do": "write",
+              "tex": "3+(-3)=0",
+              "at": "opposite",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": "x1",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "x2",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "a1": [
+                  6,
+                  5.2
+                ],
+                "b0": [
+                  6,
+                  2.5
+                ]
+              },
+              "at": "two",
+              "nth": 2,
+              "dur": 0.9
+            },
+            {
+              "do": "hide",
+              "target": "x2",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "x0",
+              "at": "zero"
+            },
+            {
+              "do": "move",
+              "points": {
+                "a1": [
+                  0,
+                  5.2
+                ],
+                "b0": [
+                  0,
+                  2.5
+                ]
+              },
+              "at": "zero",
+              "dur": 0.9
+            },
+            {
+              "do": "hide",
+              "target": "x0",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "xn",
+              "at": "negative"
+            },
+            {
+              "do": "move",
+              "points": {
+                "a1": [
+                  -6,
+                  5.2
+                ],
+                "b0": [
+                  -6,
+                  2.5
+                ]
+              },
+              "at": "negative",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "lA",
+                "lB"
+              ],
+              "at": "time"
+            },
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "home"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "B",
+                "lB"
+              ],
+              "at": "pointing"
+            },
+            {
+              "do": "clear",
+              "at": "positive"
+            },
+            {
+              "do": "answer",
+              "tex": "(-2)\\times(-3)=6",
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiplying by a negative reverses direction, so two negative factors give a positive product.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Multiplying by a negative reverses direction, so two negative factors give a positive product.",
+              "at": "reverses"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And division finds the factor that makes the multiplication true.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "text",
+              "text": "Division finds the factor that makes the multiplication true.",
+              "at": "factor"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
