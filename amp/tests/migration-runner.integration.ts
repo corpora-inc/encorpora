@@ -179,14 +179,24 @@ test(
         await writer.query(
           "INSERT INTO amp_learners(id,account_id,name) VALUES('writer','amp|writer','Writer')",
         );
-        const run = migrate(url);
+        // Listen before the connection ends: the error can arrive while the
+        // query that ended it is still answering, and a rejection nobody
+        // handles yet fails the test.
+        const lost = assert.rejects(
+          migrate(url),
+          (error: { code?: string }) => {
+            assert.equal(error.code, "57P01");
+            return true;
+          },
+        );
         // The runner is waiting for the writer: end its connection. Only this
         // test's runner: another file building the same index in its own
         // schema must not be ended. Ending it once left this runner holding
         // the database's migration lock behind the writer, and every other
         // file's migration waited for that lock until the job was cancelled.
         let terminated = 0;
-        for (let i = 0; i < 100 && !terminated; i++) {
+        // Up to a minute: a busy CI machine took more than five seconds.
+        for (let i = 0; i < 1200 && !terminated; i++) {
           await new Promise((resolve) => setTimeout(resolve, 50));
           terminated = (
             await db.query(
@@ -199,10 +209,7 @@ test(
           ).rowCount!;
         }
         assert.equal(terminated, 1);
-        await assert.rejects(run, (error: { code?: string }) => {
-          assert.equal(error.code, "57P01");
-          return true;
-        });
+        await lost;
         await writer.query("ROLLBACK");
       } finally {
         writer.release();
