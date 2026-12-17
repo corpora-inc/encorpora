@@ -28,6 +28,18 @@ export function licenseSummary(
     ? { kind: "scheduled", license: scheduled }
     : { kind: "none" };
 }
+/** What the date beside a learner's plan means: the day a card plan renews,
+ * the day a cancelled one ends, or, for anything else, how long it lasts. */
+export function planTerm(
+  learner: Pick<FamilyLearner, "cardRenews">,
+  license: Pick<FamilyAccess, "channel">,
+): "renews" | "ends" | "through" {
+  return license.channel !== "stripe" || learner.cardRenews === undefined
+    ? "through"
+    : learner.cardRenews
+      ? "renews"
+      : "ends";
+}
 /** What a learner's access is called. Study access (docs/research-join.md)
  * has no term: it is shown by name, never with a date. */
 export function licenseChannel(

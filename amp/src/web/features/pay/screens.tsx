@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, type ReactNode } from "react";
 import { track } from "../../lib/analytics";
-import { licenseChannel, licenseSummary } from "../../family-access";
+import { licenseChannel, licenseSummary, planTerm } from "../../family-access";
 import { useSettingsHref } from "../spaces/settings-hub";
 import { Button, buttonClass } from "../../ui/Button";
 import { EmptyState } from "../../ui/EmptyState";
@@ -213,6 +213,13 @@ function Methods() {
   );
 }
 
+/** What the plan's date is: a card plan renews or, once cancelled, ends. */
+const TERM = {
+  renews: "Renews",
+  ends: "Ends, won’t renew",
+  through: "Access through",
+};
+
 /** A learner who already has access: their plan as it is (what it is and
  * its dates), and Billing, where its receipts and changes are. */
 function HasAccess() {
@@ -233,7 +240,9 @@ function HasAccess() {
           {!license.study && (
             <div>
               <dt>
-                {access.kind === "scheduled" ? "Starts" : "Access through"}
+                {access.kind === "scheduled"
+                  ? "Starts"
+                  : TERM[planTerm(learner, license)]}
               </dt>
               <dd>
                 {longDate(

@@ -1,6 +1,7 @@
 import { BillingError, planForPrice } from "./config.js";
 import type { StripeGateway } from "./gateway.js";
 import type { StripeRepository, InboxEvent } from "./repository.js";
+import { endsWithPeriod } from "./renewal.js";
 
 /** Cancellation changes renewal, never the paid invoice's access window. */
 export async function recordSubscriptionEvent(
@@ -50,7 +51,7 @@ export async function recordSubscriptionEvent(
         binding.id,
         subscription.id,
         subscription.status,
-        subscription.cancel_at_period_end,
+        endsWithPeriod(subscription, item.current_period_end),
         item.current_period_start,
         item.current_period_end,
       ],

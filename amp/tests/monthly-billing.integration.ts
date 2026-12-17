@@ -5,6 +5,8 @@ import { randomUUID } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { Pool } from "pg";
 import Stripe from "stripe";
+import { FamilyRepository } from "../src/family/repository.js";
+import { renewsSql } from "../src/billing/stripe/renewal.js";
 import { StripeRepository } from "../src/billing/stripe/repository.js";
 import { StripeGateway } from "../src/billing/stripe/gateway.js";
 import { StripeBilling } from "../src/billing/stripe/service.js";
@@ -55,6 +57,7 @@ test(
       const repository = new StripeRepository(pool, settings);
       let subscriptionStatus = "active",
         cancelAtEnd = false,
+        cancelAt: number | null = null,
         checkoutId = "";
       const subscription = () => ({
         id: payment.subscriptionId,
@@ -63,6 +66,7 @@ test(
         metadata: { amp_checkout_id: checkoutId },
         status: subscriptionStatus,
         cancel_at_period_end: cancelAtEnd,
+        cancel_at: cancelAt,
         items: {
           has_more: false,
           data: [
@@ -269,12 +273,30 @@ test(
         ).rows[0].n,
         2,
       );
-      cancelAtEnd = true;
+      // The billing portal cancels a flexible-billing subscription with
+      // `cancel_at`, the period's end, and leaves the flag false: the form
+      // the first live cancellation took (2026-12-17).
+      const renews = async () =>
+        (
+          await pool.query(
+            `SELECT ${renewsSql("c")} AS renews FROM amp_stripe_checkouts c WHERE c.id=$1`,
+            [checkoutId],
+          )
+        ).rows[0].renews;
+      assert.equal(await renews(), true, "a paid plan renews");
+      // What Billing reads: the parent's own account page says the same.
+      const shown = async () =>
+        (await new FamilyRepository(pool).summary("parent")).learners[0]!
+          .cardRenews;
+      assert.equal(await shown(), true);
+      cancelAt = 1580515200;
       await deliver(
         "evt_cancel_scheduled",
         "customer.subscription.updated",
         payment.subscriptionId,
       );
+      assert.equal(await renews(), false, "a cancelled plan does not renew");
+      assert.equal(await shown(), false);
       assert.equal(
         (
           await pool.query(

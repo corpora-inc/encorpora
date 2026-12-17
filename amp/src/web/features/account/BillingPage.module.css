@@ -49,6 +49,14 @@
   gap: 4px;
   min-width: 0;
 }
+.planRow > .planActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+  max-width: 60%;
+}
 .planRow p {
   color: var(--color-muted-text);
   font-size: 15px;
@@ -139,6 +147,10 @@
     align-items: start;
     flex-direction: column;
     gap: 12px;
+  }
+  .planRow > .planActions {
+    justify-content: flex-start;
+    max-width: none;
   }
 }
 

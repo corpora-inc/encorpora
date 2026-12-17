@@ -33,6 +33,8 @@ export const familySummarySchema = z.object({
         }),
       ),
       stripeLinked: z.boolean(),
+      /** A card plan: whether it renews. Absent without one. */
+      cardRenews: z.boolean().optional(),
       canPractice: z.boolean().optional(),
       learningAllowed: z.boolean().optional(),
       hasAccess: z.boolean().optional(),

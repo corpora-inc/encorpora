@@ -9,7 +9,7 @@ import { Disclosure } from "../../ui/Disclosure";
 import { Loading } from "../../ui/Loading";
 import { paymentUrl } from "../billing";
 import { rememberContinuation } from "../continue/memory";
-import { licenseChannel, licenseSummary } from "../../family-access";
+import { licenseChannel, licenseSummary, planTerm } from "../../family-access";
 import { FundingInvoices } from "../funding/FundingInvoices";
 import { secondParentOnly } from "../second-parent/api";
 import { SecondParentNote } from "../second-parent/SecondParentNote";
@@ -30,7 +30,17 @@ import styles from "./BillingPage.module.css";
  */
 export function BillingPanel() {
   const session = useSession();
-  const me = useQuery(meOptions(session));
+  // Stripe's word on a change made there arrives by webhook, within about a
+  // minute: a card plan's row is read again while Billing is open, so it
+  // never goes on saying what the parent just changed.
+  const me = useQuery({
+    ...meOptions(session),
+    refetchInterval: (query) =>
+      query.state.data?.signedIn &&
+      query.state.data.family.learners.some((l) => l.cardRenews !== undefined)
+        ? 10_000
+        : false,
+  });
   const hub = useOverlayHub();
   const toPay = useReplaceWithPay();
   const [panel, setPanel] = usePanel(session.accountId, "billing");
@@ -102,6 +112,12 @@ export function BillingPanel() {
             <ul className={styles.plans}>
               {learners.map((learner) => {
                 const access = licenseSummary(learner.access);
+                // Cancelled but still running: Stripe's page turns renewal
+                // back on until the plan's last day, with no charge today.
+                const ended =
+                  access.kind === "active" &&
+                  !learner.deletedAt &&
+                  planTerm(learner, access.license!) === "ends";
                 const label = learner.deletedAt
                   ? "Deleted learner"
                   : learner.adult
@@ -119,7 +135,11 @@ export function BillingPanel() {
                                 access.license,
                               )
                             : access.license
-                              ? `${access.kind === "scheduled" ? "Starts" : "Access through"} ${date(access.kind === "scheduled" ? access.license.startsAt : access.license.endsAt)}`
+                              ? access.kind === "scheduled"
+                                ? `Starts ${date(access.license.startsAt)}`
+                                : TERM[planTerm(learner, access.license)](
+                                    date(access.license.endsAt),
+                                  )
                               : "Free practice"}
                         </p>
                       </div>
@@ -138,18 +158,33 @@ export function BillingPanel() {
                         >
                           Choose a plan
                         </Button>
-                      ) : learner.access.length > 1 ? (
-                        <Button
-                          variant="quiet"
-                          onClick={() =>
-                            setDatesFor(
-                              datesFor === learner.id ? null : learner.id,
-                            )
-                          }
-                          aria-expanded={datesFor === learner.id}
-                        >
-                          Plan history
-                        </Button>
+                      ) : ended || learner.access.length > 1 ? (
+                        <div className={styles.planActions}>
+                          {ended && (
+                            <Button
+                              variant="primary"
+                              aria-label={`Renew the plan for ${label}`}
+                              aria-busy={portal.isPending || undefined}
+                              disabled={portal.isPending}
+                              onClick={() => portal.mutate()}
+                            >
+                              Renew plan
+                            </Button>
+                          )}
+                          {learner.access.length > 1 && (
+                            <Button
+                              variant="quiet"
+                              onClick={() =>
+                                setDatesFor(
+                                  datesFor === learner.id ? null : learner.id,
+                                )
+                              }
+                              aria-expanded={datesFor === learner.id}
+                            >
+                              Plan history
+                            </Button>
+                          )}
+                        </div>
                       ) : null}
                     </div>
                     {datesFor === learner.id && (
@@ -193,6 +228,13 @@ export function BillingPanel() {
     </div>
   );
 }
+/** A plan's date in words: a card plan renews or, once cancelled, ends. */
+const TERM = {
+  renews: (day: string) => `Renews ${day}`,
+  // Held together, so a narrow row breaks before "It", never inside it.
+  ends: (day: string) => `Ends ${day}. It\u00a0won’t\u00a0renew.`,
+  through: (day: string) => `Access through ${day}`,
+};
 const date = (value: string) =>
   new Date(value).toLocaleDateString(undefined, {
     month: "short",

@@ -18,6 +18,9 @@ export interface FamilyLearner {
     study?: true;
   }[];
   stripeLinked: boolean;
+  /** A card plan: whether it renews at the end of the period paid for. Absent
+   * without one. */
+  cardRenews?: boolean;
   /** Server-clock capability; absent on older/native providers. Authorization is still enforced on each request. */
   canPractice?: boolean;
   /** Permission to collect learning data, independently of the allowance. */

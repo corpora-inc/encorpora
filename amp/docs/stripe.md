@@ -48,13 +48,13 @@ The offer the parent saw is part of the check: `offerId` must be the offer for t
 
 **Settings.** The six settings below are all or none (`stripe-extra` in [`infra/secrets.ts`](../infra/secrets.ts)). Until an environment has them, every child is sold the full price. The API refuses partial or mismatched values at startup.
 
-| Setting | Value |
-|---|---|
-| `AMP_STRIPE_EXTRA_PRICE_ID` | The `amp-extra-year-39900` price id |
-| `AMP_STRIPE_EXTRA_AMOUNT_MINOR` | `39900` |
-| `AMP_STRIPE_EXTRA_MONTHLY_PRICE_ID` | The `amp-extra-month-3900` price id |
-| `AMP_STRIPE_EXTRA_MONTHLY_AMOUNT_MINOR` | `3900` |
-| `AMP_PAYMENT_EXTRA_DOCUMENT_PROFILE` | The annual profile with that `priceId` and `unitAmountMinor: 39900` |
+| Setting                                      | Value                                                               |
+| -------------------------------------------- | ------------------------------------------------------------------- |
+| `AMP_STRIPE_EXTRA_PRICE_ID`                  | The `amp-extra-year-39900` price id                                 |
+| `AMP_STRIPE_EXTRA_AMOUNT_MINOR`              | `39900`                                                             |
+| `AMP_STRIPE_EXTRA_MONTHLY_PRICE_ID`          | The `amp-extra-month-3900` price id                                 |
+| `AMP_STRIPE_EXTRA_MONTHLY_AMOUNT_MINOR`      | `3900`                                                              |
+| `AMP_PAYMENT_EXTRA_DOCUMENT_PROFILE`         | The annual profile with that `priceId` and `unitAmountMinor: 39900` |
 | `AMP_PAYMENT_EXTRA_MONTHLY_DOCUMENT_PROFILE` | The monthly profile with that `priceId` and `unitAmountMinor: 3900` |
 
 Switch-over follows the list-price order: deploy (apply creates the prices and prints the ids to set), set the six settings, then roll the API. Keep them while any subscription renews on these prices.
@@ -87,7 +87,7 @@ The authenticated annual offer and owned learner status endpoints support the [p
 
 ## Cancellation and refunds
 
-Subscribe to `customer.subscription.updated` and `customer.subscription.deleted` in addition to invoice/refund events. Verified renewal and cancellation observations are retained in `amp_stripe_subscription_events`. Cancellation at period end preserves the invoice grant through its recorded end; a failed renewal creates no new access. Final cancellation, or an `incomplete_expired` subscription whose first payment never settled, closes the checkout binding so an unlicensed learner can purchase again.
+Subscribe to `customer.subscription.updated` and `customer.subscription.deleted` in addition to invoice/refund events. Verified renewal and cancellation observations are retained in `amp_stripe_subscription_events`. The billing portal cancels a flexible-billing subscription by setting `cancel_at` to the period's end and leaves `cancel_at_period_end` false, so both are read (`src/billing/stripe/renewal.ts`); the stored `cancel_at_period_end` means "will not renew". Billing then says the plan ends and won't renew. **Renew plan** beside it opens the portal, where the parent can turn renewal back on until the plan's last day; AMP's key only reads subscriptions. Cancellation at period end preserves the invoice grant through its recorded end; a failed renewal creates no new access. Final cancellation, or an `incomplete_expired` subscription whose first payment never settled, closes the checkout binding so an unlicensed learner can purchase again.
 
 Parents can request a refund through support within 30 days of payment. Authorized support issues the refund to the original payment method in Stripe and cancels renewal when ending the subscription. A purchase a scholarship program reimbursed is refunded to that program instead, never to the card ([refunds after reimbursement](commerce-experience.md#refunds-after-reimbursement)). Successful full refunds revoke only the corresponding invoice grant; partial refunds preserve access and retain financial evidence. A refund does not itself cancel future renewal.
 
@@ -95,12 +95,10 @@ Checkout persists the selected interval. Retries cannot silently switch plans. A
 
 Access follows settled invoices without an unpaid grace period. While a renewal awaits finalization or payment, the parent sees “No current paid access” and can check access or billing. A late-settled invoice retains its original service dates and receipt; it never shifts the license period forward. Keep both configured price mappings while subscriptions or refund obligations exist. Disabling a sales route is not a migration for historical billing evidence.
 
-
 ## Purchase before learner enrollment
 
 The [purchase consent workflow](parent-consent.md#purchase-backed-transaction-notification-method) accepts a parent acknowledgement and creates an adult-only checkout. Its receipt has no learner reference. Verified initial settlement creates consent and an account entitlement together; the learner is created afterward and the paid entitlement is assigned once. Existing learner purchases keep their consent and ownership checks. Account entitlements use the same annual/monthly price and term validation as learner grants.
 
 Subscribe to `charge.dispute.created`, `charge.dispute.updated` and `charge.dispute.closed` for purchase-backed entitlements, in addition to invoice, refund and subscription events. A provider-confirmed dispute holds this entitlement for reconciliation and revokes assigned access without withdrawing consent. Closing a dispute does not automatically restore a held license. Payment and cancellation management stays available while an entitlement is unassigned.
-
 
 Definitively rejected first enrollment payments queue renewal cancellation without proration or an additional invoice. The worker verifies the stored account, checkout, customer and subscription binding before cancellation. Each action has a stable idempotency key; ambiguous success is reconciled by retrieving the subscription. A failed action backs off independently and cannot starve later accounts. Cancellation never invents a refund or erases the original payment evidence. An already consented parent's withdrawal keeps the existing explicit billing-management semantics.
