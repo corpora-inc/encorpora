@@ -140,6 +140,7 @@ export async function experienceView(
       measure: setting("measure"),
       deviceMode: setting("deviceMode"),
       look: setting("look"),
+      aiHelp: setting("aiHelp"),
     },
     ...(students ? { students } : {}),
     ...(own ? { teacherLine: { shown: own.shown } } : {}),

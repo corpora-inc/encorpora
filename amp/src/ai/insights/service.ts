@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { Pool } from "pg";
 import { accessGrantsFor, grantInForce } from "../../account/adult-access";
 import { FamilyError } from "../../family/contracts";
+import { isSchoolAccount } from "../../schools/principal";
 import { aiAudience } from "../audience";
 import type { AiClient } from "../client";
 import type { AiConfiguration } from "../config";
@@ -43,7 +44,10 @@ export function insightService(options: {
   config: Pick<AiConfiguration, "audience" | "dailyBudgetMicros" | "models">;
 }) {
   const { pool, client, config } = options;
-  const { internal, available } = aiAudience(pool, config);
+  const { internal, available: hasAi } = aiAudience(pool, config);
+  /** A parent's to ask, never a school student's. */
+  const available = async (account: string) =>
+    !isSchoolAccount(account) && (await hasAi(account));
 
   /** What this account may still ask. A plan for any child is the family's. */
   async function limits(

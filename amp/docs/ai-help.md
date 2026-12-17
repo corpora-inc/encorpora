@@ -32,7 +32,7 @@ Claude on Amazon Bedrock, through the `bedrock-runtime` endpoint and the US prof
 | Setting                                           | Meaning                                                                                                  |
 | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `AMP_AI_BEDROCK_API_KEY`, `AMP_AI_BEDROCK_REGION` | Both or neither. Without them AI help is off                                                             |
-| `AMP_AI_AUDIENCE`                                 | `internal` (default), or `all` signed-in accounts. Never school students                                 |
+| `AMP_AI_AUDIENCE`                                 | `internal` (default), or `all` signed-in accounts, students included                                     |
 | `AMP_AI_DAILY_BUDGET_USD`                         | Default 50. When a day's calls have cost this much, everyone gets prebaked help until the next day (UTC) |
 
 ## Limits
@@ -41,13 +41,25 @@ Claude on Amazon Bedrock, through the `bedrock-runtime` endpoint and the US prof
 
 ## Explain in the app
 
-The server offers the questions with the answer (`explain` on `/attempts` and `/skips`), only where asking will work: AI help is on for the account, the learner's "Allow AI help" switch is on, and the learner is not a school's. The panel shows the reply, up to three questions to tap next, "Live AI may have errors" and "Report". With no reply, it shows the worked steps and a way to the lesson or the next problem.
+The server offers the questions with the answer (`explain` on `/attempts` and `/skips`), only where asking will work: AI help is on for the account, the learner's "Allow AI help" switch is on, and every class the learner is in has AI help on. The panel shows the reply, up to three questions to tap next, "Live AI may have errors" and "Report". With no reply, it shows the worked steps and a way to the lesson or the next problem.
 
 `amp_ai_replies` holds each reply, its request and its cost. It is the cache, the retry and the quality log. It names no learner or account and stores the day, not the time. A reported reply is never shown again. Rows go after 90 days. `npm run report:ai-replies` lists replies, cost and what people reported.
 
 An opened explanation is recorded as help of kind `ai`. It follows the answer, so it never makes one assisted.
 
 `npm run test:explain-ui` runs the whole path in a browser with a stand-in for the model on this machine.
+
+## For school students
+
+The school decides. "AI help" is one of the settings that cascade district → school → class ([schools](schools.md#student-experience-is-the-schools-choice)): on until someone turns it off, and a district or school can lock it either way. A student in two classes has it only if both do. The server reads it at every answer and every tap.
+
+It starts on because nothing requires otherwise. A tap sends no name, ID, grade or date, so it discloses no personally identifiable information from an education record (FERPA, 34 CFR 99.3 and 99.30), and it isn't "student data" under our [agreement](../src/schools/agreement.ts), which covers information about an identifiable student. Teacher Insights would send student records, so it needs its own look before it is built.
+
+`tests/ai-help-school.integration.ts` checks each level, the lock, two classes and what is sent.
+
+## Before an account
+
+In the warm-up before an account (`/try-it`), Explain shows after an answer too. It opens a short panel: what they could ask, "Create a free account" and "Sign in". No model is called. The server names the questions with the answer (`explain` on `/visit/attempt`) only where a new account has AI help (`AMP_AI_AUDIENCE=all`). A new account keeps the answers given so far. `visit_keep_click` carries `from: explain` when it was chosen there.
 
 ## Insights in the app
 

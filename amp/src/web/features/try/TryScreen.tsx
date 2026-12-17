@@ -291,8 +291,8 @@ export function TryScreen() {
     keepSignUpIntent(null);
     void navigate(authStep("sign-in"));
   };
-  const keep = () => {
-    track("visit_keep_click", { to: "account" });
+  const keep = (from?: "explain") => {
+    track("visit_keep_click", { to: "account", ...(from && { from }) });
     keepSignUpIntent({ entry: "pitch-try" });
     void navigate(authStep("sign-up"));
   };
@@ -342,6 +342,10 @@ export function TryScreen() {
           exit={() => toRoot()}
           exitHref="/"
           status={<LevelDots answered={visit.entries.length} />}
+          explainWall={{
+            signUp: () => keep("explain"),
+            signIn,
+          }}
           response={response}
           setResponse={setResponse}
           outcome={outcome}
@@ -452,7 +456,7 @@ export function TryScreen() {
             retry={() => {
               if (visit) void loadResult(visit);
             }}
-            keep={keep}
+            keep={() => keep()}
             study={study}
             signIn={signIn}
           />

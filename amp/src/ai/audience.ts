@@ -1,6 +1,5 @@
 import type { Pool } from "pg";
 import { isTrialAccount } from "../server/trials";
-import { isSchoolAccount } from "../schools/principal";
 import type { AiConfiguration } from "./config";
 
 /** Who AI help is for: `AMP_AI_AUDIENCE`, read for one account. */
@@ -15,10 +14,9 @@ export function aiAudience(
         [account],
       )
     ).rowCount;
-  /** School students wait for their school's own switch and agreement
-   * (34 CFR 99.31(a)(1)). A visitor who hasn't signed in has none. */
+  /** Everyone signed in. A student's school decides for them in its own
+   * settings (schools/settings.ts `aiHelp`), read where Explain is offered. */
   const available = async (account: string) =>
-    !isSchoolAccount(account) &&
     !isTrialAccount(account) &&
     (config.audience === "all" || (await internal(account)));
   return { internal, available };

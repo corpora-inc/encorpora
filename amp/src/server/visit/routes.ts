@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
+import { questionsFor } from "../../ai/explain/request.js";
 import { finishSetup } from "../../account/first-run.js";
 import { startPlace } from "../../account/starter.js";
 import { areaOf } from "../../curriculum/areas.js";
@@ -108,6 +109,9 @@ export type VisitRouteOptions = {
   authenticate: Authenticator;
   practicePolicy?: PracticePolicy;
   development?: boolean;
+  /** A new account here has AI help, so an answer names what signing in
+   * would let them ask (docs/ai-help.md, "Before an account"). */
+  aiHelp?: boolean;
 };
 
 export async function registerVisitRoutes(
@@ -241,9 +245,16 @@ export async function registerVisitRoutes(
         visitEnded,
       );
       const recorded = tx.recorded;
+      const explain = options.aiHelp && {
+        explain: questionsFor({
+          response: outcome.response,
+          correct: outcome.correct,
+        }),
+      };
       // A retry of an answer already in the visit: the same outcome, and
       // nothing new to sign.
-      if (!recorded) return { outcome, entry: null, answered: index };
+      if (!recorded)
+        return { outcome, ...explain, entry: null, answered: index };
       const answered = await tx.problem(problem.public.id);
       const sealed = seal(keys, place, answered ?? problem);
       const record = JSON.stringify(recorded);
@@ -251,6 +262,7 @@ export async function registerVisitRoutes(
       const after = new VisitTransaction(visit.start, [...outcomes, recorded]);
       return {
         outcome,
+        ...explain,
         entry: {
           problem: sealed,
           digest,
