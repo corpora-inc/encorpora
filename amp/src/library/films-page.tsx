@@ -237,7 +237,7 @@ export function renderFilmsPage(
         <FindField
           place="films"
           label="Search lesson films"
-          placeholder="Topic, standard or phrase"
+          placeholder="Topic, code or phrase"
         />
         <div className="library-find-body">
           <ul
