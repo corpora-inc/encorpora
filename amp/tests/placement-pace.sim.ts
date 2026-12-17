@@ -192,9 +192,10 @@ test("a learner behind their grade is found as fast as before", (t) => {
       level,
       model: { kind: "probit", slip: 0.03 },
     };
-    // Twice the usual seeds: at 12 the error at 20 is known only to ±0.15.
-    const before = runs(who, paceEngines.before, 30, 2 * SEEDS);
-    const after = runs(who, paceEngines.after, 30, 2 * SEEDS);
+    // More seeds than the rest: at 12 the problems to work are known only to
+    // ±1 and the error at 20 to ±0.15, as wide as the limits leave.
+    const before = runs(who, paceEngines.before, 30, 5 * SEEDS);
+    const after = runs(who, paceEngines.after, 30, 5 * SEEDS);
     const work = compare(before, after, (run) => answersToWork(run) ?? 31);
     const at10 = compare(before, after, (run) => errorAt(run, 10));
     const at20 = compare(before, after, (run) => errorAt(run, 20));
