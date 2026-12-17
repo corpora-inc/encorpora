@@ -1,4 +1,5 @@
 # What `uni check` already found here. Fix one, delete its line; add none.
+lock corpus-reader/src-tauri/Cargo.lock
 readme aha/aha-app
 readme aha/aha-app/src-tauri
 readme amp/mobile/session-core
@@ -52,3 +53,9 @@ readme dynawalla/packs/shared/game-soundscape
 readme homeschool-offline/app/src-tauri
 readme homeschool-offline/app/src-tauri/plugins/tauri-plugin-ios-share
 readme panko/pako/src-tauri
+unowned corpan/corpan-app:corpan/packs
+unowned corpan/infra/terraform/lambda:corpan/infra/terraform/tls-trust/ca-certificates.pem
+unowned dynawalla/dynawalla-app:dynawalla/games
+unowned dynawalla/packs/sdk:dynawalla/games
+unowned dynawalla/packs/sdk:dynawalla/packs/authoring.mjs
+unowned panko/pako/src-tauri:panko/djpanko/db.sqlite3

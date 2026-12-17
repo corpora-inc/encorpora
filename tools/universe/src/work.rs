@@ -141,7 +141,11 @@ pub fn work(ws: &Ws, slug: &str, names: &[String]) -> Result<()> {
     }
     // Upstreams, and theirs.
     let mut todo: Vec<String> = names.to_vec();
+    let mut seen = BTreeSet::new();
     while let Some(n) = todo.pop() {
+        if !seen.insert(n.clone()) {
+            continue;
+        }
         let Ok(r) = read_repo(&set.join(&n)) else { continue };
         for up in r.upstream.keys() {
             if !set.join(up).join(".git").exists() && root.join(up).join(".git").exists() {
@@ -282,10 +286,25 @@ pub fn done(ws: &Ws, slug: &str) -> Result<()> {
     Ok(())
 }
 
-/// True when exactly this commit of the branch was merged on GitHub.
+/// True when exactly this commit of the branch was merged into main on GitHub.
 fn merged(gh: &str, branch: &str, head: &str) -> Result<bool> {
     let out = Command::new("gh")
-        .args(["pr", "list", "-R", gh, "--head", branch, "--state", "merged", "--json", "headRefOid", "--jq", ".[].headRefOid"])
+        .args([
+            "pr",
+            "list",
+            "-R",
+            gh,
+            "--head",
+            branch,
+            "--state",
+            "merged",
+            "--base",
+            "main",
+            "--json",
+            "headRefOid",
+            "--jq",
+            ".[].headRefOid",
+        ])
         .output()
         .context("running gh")?;
     if !out.status.success() {

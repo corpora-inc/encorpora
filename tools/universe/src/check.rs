@@ -4,11 +4,13 @@
 //! - copyleft: no GPL or AGPL code in what we ship under our own license
 //! - provenance, license: what a directory's license file or manifest says matches its provenance
 //! - readme: every project says what it is for
+//! - unowned: a project's imports lead to other projects, so a change there reaches it
+//! - lock: a committed Cargo.lock is up to date, so the licenses it ships can be read
 //! - name: an Nx `project.json` uses the project's name
 //! - pin: each upstream is pinned to a commit on its main branch
 //! - denylist: nothing the universe's private `denylist.txt` names is added to a public repository
 //!
-//! Findings of the license, provenance and readme rules can be listed in a repository's
+//! Findings of the license, readme, unowned and lock rules can be listed in a repository's
 //! `.uni-baseline`, so a repository that predates them fails only on something new.
 use crate::graph::{Graph, Project};
 use crate::prov;
@@ -17,7 +19,7 @@ use anyhow::{Context, Result, bail};
 use rayon::prelude::*;
 use regex::Regex;
 use serde_json::Value;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -49,6 +51,7 @@ impl Finding {
 
 pub fn all(ws: &Ws, g: &Graph) -> Result<Vec<Finding>> {
     let mut out = direction(ws, g);
+    out.extend(unowned(ws, g));
     for r in &ws.repos {
         out.extend(licenses(r)?);
         out.extend(pins(ws, r));
@@ -68,7 +71,7 @@ fn project(ws: &Ws, g: &Graph, p: &Project) -> Result<Vec<Finding>> {
     let at = |file: &str| rel(repo, &p.dir.join(file));
     let find = |rule, path, says| Finding { repo: p.repo.clone(), rule, path, says };
     let pr = prov::resolve(repo, &p.dir)?;
-    if pr.original() && !p.dir.join("README.md").is_file() {
+    if pr.original() && !p.root() && !p.dir.join("README.md").is_file() {
         out.push(find("readme", at(""), "has no README.md saying what it is for".into()));
     }
     if let Some(n) = p.nx.as_ref() {
@@ -96,7 +99,14 @@ fn project(ws: &Ws, g: &Graph, p: &Project) -> Result<Vec<Finding>> {
         }
     }
     if pr.original() && !prov::copyleft(&pr.license) {
-        for (what, l) in third_party(ws, p)? {
+        let mut ships = third_party(ws, &p.dir)?;
+        if p.cargo && p.dir.join("Cargo.lock").is_file() {
+            match crates(&p.dir)? {
+                Some(c) => ships.extend(c),
+                None => out.push(find("lock", at("Cargo.lock"), "is out of date: cargo build --locked fails".into())),
+            }
+        }
+        for (what, l) in ships {
             if prov::copyleft(&l) {
                 out.push(find("copyleft", format!("{}:{what}", at("")), format!("ships {what}, licensed {l}")));
             }
@@ -130,16 +140,30 @@ fn direction(ws: &Ws, g: &Graph) -> Vec<Finding> {
             continue;
         }
         let to = ws.repo_of(&e.path);
-        let allowed = to.is_some_and(|t| t.tier <= from.tier && from.upstream.contains_key(&t.name));
+        let allowed = to.is_some_and(|t| t.tier < from.tier && from.upstream.contains_key(&t.name));
         if !allowed {
             let says = match to {
-                Some(t) if t.tier > from.tier => {
+                Some(t) if t.tier >= from.tier => {
                     format!("{} code cannot depend on {} code: {}", from.tier.name(), t.tier.name(), e.path.display())
                 }
                 Some(t) => format!("depends on {}, which repo.toml does not list under [upstream]", t.name),
                 None => format!("depends on a path outside every repository checked out here: {}", e.path.display()),
             };
             out.push(Finding { repo: from.name.clone(), rule: "direction", path: rel(from, &e.file), says });
+        }
+    }
+    out
+}
+
+/// Imports of code that is in no project of its repository: nothing tells the importer it changed.
+fn unowned(ws: &Ws, g: &Graph) -> Vec<Finding> {
+    let mut out = Vec::new();
+    for e in g.edges.iter().filter(|e| e.to.is_none() && !g.projects[&e.from].root()) {
+        let repo = ws.repo(&g.projects[&e.from].repo).unwrap();
+        if e.path.starts_with(&repo.path) {
+            let (from, to) = (rel(repo, &g.projects[&e.from].dir), rel(repo, &e.path));
+            let says = format!("imports {to}, which is in no project; give its directory a project.json");
+            out.push(Finding { repo: repo.name.clone(), rule: "unowned", path: format!("{from}:{to}"), says });
         }
     }
     out
@@ -168,11 +192,13 @@ fn licenses(r: &Repo) -> Result<Vec<Finding>> {
     Ok(out)
 }
 
-/// The third-party packages a project ships and their licenses: from npm's and Cargo's lock files,
-/// and for pnpm and uv, whose lock files leave licenses out, from the installed packages.
-fn third_party(ws: &Ws, p: &Project) -> Result<BTreeMap<String, String>> {
-    let (dir, cargo) = (p.dir.as_path(), p.cargo);
-    let mut out = BTreeMap::new();
+/// Packages and their licenses.
+type Packages = BTreeSet<(String, String)>;
+
+/// The npm, pnpm and Python packages a project ships: from npm's lock file, and for pnpm and uv,
+/// whose lock files leave licenses out, from the installed packages.
+fn third_party(ws: &Ws, dir: &Path) -> Result<Packages> {
+    let mut out = Packages::new();
     if dir.join("pnpm-lock.yaml").is_file() {
         crate::slot::install(ws, dir)?;
         let v: Value = serde_json::from_str(&output(dir, &["pnpm", "licenses", "list", "--prod", "--json"])?).unwrap_or_default();
@@ -215,32 +241,32 @@ fn third_party(ws: &Ws, p: &Project) -> Result<BTreeMap<String, String>> {
             if let (Some((_, name)), false, Some(l)) =
                 (k.rsplit_once("node_modules/"), dev, p.get("license").and_then(Value::as_str))
             {
-                out.insert(name.to_string(), l.to_string());
-            }
-        }
-    }
-    if cargo && dir.join("Cargo.lock").is_file() {
-        let meta = |offline: &[&str]| {
-            Command::new("cargo").args(["metadata", "--locked", "--format-version", "1"]).args(offline).current_dir(dir).output()
-        };
-        let mut o = meta(&["--offline"])?;
-        if !o.status.success() {
-            o = meta(&[])?;
-        }
-        if !o.status.success() {
-            let text = String::from_utf8_lossy(&o.stderr).into_owned();
-            let e = text.lines().find(|l| l.starts_with("error")).unwrap_or("cargo metadata failed");
-            eprintln!("warning: crate licenses not checked in {}: {e}", dir.display());
-            return Ok(out);
-        }
-        let v: Value = serde_json::from_slice(&o.stdout)?;
-        for p in v["packages"].as_array().into_iter().flatten().filter(|p| !p["source"].is_null()) {
-            if let (Some(n), Some(l)) = (p["name"].as_str(), p["license"].as_str()) {
-                out.insert(n.to_string(), l.to_string());
+                out.insert((name.to_string(), l.to_string()));
             }
         }
     }
     Ok(out)
+}
+
+/// The crates a package is built from, or None when its lock file is out of date.
+fn crates(dir: &Path) -> Result<Option<Packages>> {
+    let meta = |offline: &[&str]| {
+        Command::new("cargo").args(["metadata", "--locked", "--format-version", "1"]).args(offline).current_dir(dir).output()
+    };
+    let mut o = meta(&["--offline"])?;
+    if !o.status.success() {
+        o = meta(&[])?;
+    }
+    if !o.status.success() {
+        let text = String::from_utf8_lossy(&o.stderr);
+        if text.contains("--locked") {
+            return Ok(None);
+        }
+        bail!("cargo metadata in {}: {}", dir.display(), text.trim());
+    }
+    let v: Value = serde_json::from_slice(&o.stdout)?;
+    let others = v["packages"].as_array().into_iter().flatten().filter(|p| !p["source"].is_null());
+    Ok(Some(others.filter_map(|p| Some((p["name"].as_str()?.into(), p["license"].as_str()?.into()))).collect()))
 }
 
 fn output(dir: &Path, args: &[&str]) -> Result<String> {

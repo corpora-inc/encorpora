@@ -42,7 +42,7 @@ agents = ["claude", "codex"]   # which AI wrote it; exact models where known
 
 Put one at a repository's root and in each directory that differs. `uni check` fails when a `LICENSE` file or a manifest contradicts it, and when GPL or AGPL code would ship in something we license ourselves. For that it reads npm, pnpm, Cargo and uv lock files; a project without one is not covered. `uni provenance <path>` lists everything a directory is built from.
 
-Every project has a `README.md` that says what it is for.
+Every project has a `README.md` that says what it is for. Code that other projects import is in a project too: where there is no manifest, a `project.json` with a name is enough.
 
 ## Known findings
 

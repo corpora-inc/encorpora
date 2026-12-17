@@ -175,6 +175,52 @@ fn aliases_and_workspace_packages_are_dependencies() {
 }
 
 #[test]
+fn a_manifest_at_the_root_is_checked_too() {
+    let u = Universe::new();
+    write(&u.p("low/package.json"), "{\"dependencies\": {\"x\": \"file:../mid/engine\"}}");
+    u.check_fails("direction: low/package.json public code cannot depend on private code");
+}
+
+#[test]
+fn loose_files_are_checked_too() {
+    let u = Universe::new();
+    write(&u.p("mid/engine/data.ts"), "");
+    write(&u.p("low/scripts/a.mjs"), "import \"../../mid/engine/data.ts\";\n");
+    u.check_fails("direction: low/scripts/a.mjs public code cannot depend on private code");
+}
+
+#[test]
+fn imports_of_code_in_no_project_are_reported() {
+    let u = Universe::new();
+    write(&u.p("low/shared/util.ts"), "");
+    write(&u.p("low/web/src/a.ts"), "import \"../../shared/util\";\n");
+    u.check_fails("unowned: low/web:shared/util");
+    write(&u.p("low/shared/project.json"), "{\"name\": \"low/shared\", \"targets\": {}}");
+    write(&u.p("low/shared/README.md"), "shared");
+    let (ok, out) = u.uni(&["check"]);
+    assert!(ok, "{out}");
+    assert!(u.uni(&["graph"]).1.contains("low/web\n    low/shared"));
+}
+
+#[test]
+fn a_project_inside_another_is_a_dependency() {
+    let u = Universe::new();
+    write(&u.p("low/web/parts/button/package.json"), "{}");
+    write(&u.p("low/web/parts/button/b.ts"), "");
+    write(&u.p("low/web/src/a.ts"), "import \"../parts/button/b\";\n");
+    assert!(u.uni(&["graph"]).1.contains("low/web\n    low/web/parts/button"));
+}
+
+#[test]
+fn an_out_of_date_cargo_lock_is_reported() {
+    let u = Universe::new();
+    let old = "version = 4\n\n[[package]]\nname = \"other\"\nversion = \"0.1.0\"\n";
+    write(&u.p("low/plug/Cargo.lock"), old);
+    write(&u.p("low/plug/src/lib.rs"), "");
+    u.check_fails("lock: low/plug/Cargo.lock is out of date");
+}
+
+#[test]
 fn upstreams_must_be_listed_and_pinned() {
     let u = Universe::new();
     write(&u.p("mid/repo.toml"), "name = \"mid\"\ntier = \"private\"\n");

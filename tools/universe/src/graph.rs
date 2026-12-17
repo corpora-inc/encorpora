@@ -28,6 +28,13 @@ pub struct Project {
     pub nx: Option<Value>,
 }
 
+impl Project {
+    /// The repository itself, see `Graph::build`.
+    pub fn root(&self) -> bool {
+        self.name == self.repo
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Kind {
     Manifest,
@@ -83,7 +90,13 @@ impl Graph {
                 g.aliases.insert(p.name.clone(), found);
             }
         }
-        for p in g.projects.values() {
+        for r in &ws.repos {
+            // The repository itself stands for what is in no project: its root manifests and loose
+            // files. It has no targets, and Nx does not see it.
+            let root = Project { name: r.name.clone(), repo: r.name.clone(), dir: r.path.clone(), ..Default::default() };
+            g.projects.entry(r.name.clone()).or_insert(root);
+        }
+        for p in g.projects.values().filter(|p| !p.root()) {
             g.by_dir.insert(p.dir.clone(), p.name.clone());
         }
         let mut edges: Vec<Edge> = g.projects.values().map(|p| g.manifest_edges(ws, p)).collect::<Result<Vec<_>>>()?.concat();
@@ -97,7 +110,7 @@ impl Graph {
     }
 
     fn add(&mut self, r: &Repo, file: &str) -> Result<()> {
-        let Some((dir, name)) = file.rsplit_once('/') else { return Ok(()) }; // the root's own files are no project
+        let (dir, name) = file.rsplit_once('/').unwrap_or(("", file));
         if !MANIFESTS.contains(&name) || dir.split('/').any(|c| c.starts_with('.')) {
             return Ok(());
         }
@@ -113,7 +126,7 @@ impl Graph {
         } else {
             None
         };
-        let id = format!("{}/{dir}", r.name);
+        let id = format!("{}/{dir}", r.name).trim_end_matches('/').to_string();
         let p = self.projects.entry(id.clone()).or_insert_with(|| Project {
             name: id,
             repo: r.name.clone(),
@@ -202,14 +215,13 @@ impl Graph {
         if !code && !(name.starts_with("tsconfig") && ext == "json") {
             return Vec::new();
         }
-        let Some(from) = self.owner(file) else { return Vec::new() };
+        let Some(repo) = ws.repo_of(file) else { return Vec::new() };
+        let from = self.owner(file).unwrap_or(&repo.name);
         if fs::metadata(file).map(|m| m.len() > 1_000_000).unwrap_or(true) {
             return Vec::new(); // a bundle or data, not source
         }
         let Ok(text) = fs::read_to_string(file) else { return Vec::new() };
         let dir = file.parent().unwrap();
-        let project = &self.projects[from].dir;
-        let Some(repo) = ws.repo_of(file) else { return Vec::new() };
         let aliases = self.aliases.get(from).map(Vec::as_slice).unwrap_or_default();
         let there = |p: &Path| p.exists() || ["ts", "tsx", "js", "mjs"].iter().any(|e| p.with_added_extension(e).exists());
         TEXT.captures_iter(&text)
@@ -220,7 +232,7 @@ impl Graph {
                 }
                 aliases.iter().find_map(|(prefix, to)| s.strip_prefix(prefix.as_str()).map(|rest| normalize(&to.join(rest))))
             })
-            .filter(|p| !p.starts_with(project) && !repo.path.starts_with(p))
+            .filter(|p| !repo.path.starts_with(p))
             .filter(|p| {
                 // A repository that is not checked out here cannot be looked into. Its directory would
                 // be beside this one, so that is what counts as leading to it.
@@ -254,7 +266,7 @@ impl Graph {
 
     /// What the Nx plugin needs: the projects under the workspace root, their targets and edges.
     pub fn json(&self, ws: &Ws) -> Result<Value> {
-        let here = |p: &Project| p.dir.starts_with(&ws.root);
+        let here = |p: &Project| p.dir.starts_with(&ws.root) && !p.root();
         let mut projects = Vec::new();
         for p in self.projects.values().filter(|p| here(p)) {
             let repo = ws.repo(&p.repo).unwrap();
