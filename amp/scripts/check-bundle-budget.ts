@@ -109,8 +109,11 @@ const budget = {
    * the copy was up, and knows the session before that screen.
    * 2026-12-16: 309,377 B, +418 B: Ask AMP's question mark in the family bar
    * (features/family/insights/Entry.tsx). It paints with the bar, so nothing
-   * moves; the conversation loads with its own screen. */
-  entryJs: 302.2 * KB,
+   * moves; the conversation loads with its own screen.
+   * 2026-12-17: 309,534 B, +155 B: a lesson film opened by its address waits
+   * for its title, so the page paints once under it (app/router.tsx
+   * `filmArrival`), and the map leaves its title to the skill open over it. */
+  entryJs: 302.4 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:

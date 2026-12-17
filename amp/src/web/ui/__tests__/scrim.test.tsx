@@ -81,7 +81,12 @@ test("every modal layer's backdrop is held by the one scrim", () => {
     .map(name);
   expect(loose).toEqual([]);
   // A native modal dialog holds the scrim as it opens.
-  const modal = code.filter((file) => /\.showModal\(\)/.test(read(file)));
+  // The open library's static pages run no app: their one dialog never
+  // covers another, and dims through its own ::backdrop.
+  const modal = code.filter(
+    (file) =>
+      name(file) !== "library-entry.ts" && /\.showModal\(\)/.test(read(file)),
+  );
   expect(modal.length).toBeGreaterThan(0);
   expect(
     modal.filter((file) => !/holdScrim\(/.test(read(file))).map(name),

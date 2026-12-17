@@ -75,7 +75,9 @@ export function mountFilmPlayer(
   host: HTMLElement,
   options: PlayerOptions,
 ): () => void {
-  const shell = el("section", "live", host);
+  // Framed from the first paint: the poster's title is where it stays when
+  // the picture comes in under it.
+  const shell = el("section", "live framed", host);
   shell.tabIndex = -1;
   shell.setAttribute("aria-label", options.title ?? "Lesson film");
   const frame = el("div", "live-frame", shell);
@@ -655,7 +657,7 @@ export function mountFilmPlayer(
       if (disposed || controller.signal.aborted) return;
       draw(t);
       showPoster();
-      shell.classList.add("ready", "framed");
+      shell.classList.add("ready");
       // What the narration did meanwhile, as its events say once a film shows.
       if (audio.error)
         fail("The narration could not load. Check your connection and retry.");

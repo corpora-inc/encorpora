@@ -1,13 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import {
-  lessonFilmSchema,
-  FILM_CAPABILITY,
-} from "../../../content/lesson-film-schema";
 import { request } from "../../lib/api";
-import { qk } from "../../lib/keys";
 import { skillCatalogOptions } from "../../lib/learning-view";
 import { filmClock, mountFilmPlayer } from "../../../../film/player";
 import { FocusDialog } from "../../FocusDialog";
@@ -22,6 +17,7 @@ import {
   filmReportReasons,
   type FilmMoment,
 } from "./film-flag";
+import { filmDocumentTitle, lessonFilmOptions } from "./lesson-film";
 import { Loading } from "../../ui/Loading";
 import { noteHelp } from "../../lib/help-events";
 import { attendWhilePlaying, useHelpSurface } from "../../lib/use-help";
@@ -84,16 +80,7 @@ export function FilmScreen() {
   // lesson. Closing goes Back there (closeTo).
   const opener = previousEntry(router.history.location.state);
   const host = useRef<HTMLDivElement>(null);
-  const metadata = useQuery({
-    queryKey: qk.lessonFilm(templateId),
-    queryFn: ({ signal }) =>
-      request(
-        `/problem-lessons/${encodeURIComponent(templateId)}?film=${FILM_CAPABILITY}`,
-        z.object({ lesson: z.object({ film: lessonFilmSchema.optional() }) }),
-        { signal },
-      ),
-    staleTime: 0,
-  });
+  const metadata = useQuery(lessonFilmOptions(templateId));
   // The current server decides which edition is published, even in an older open tab.
   const film = metadata.data?.lesson.film;
   // The skill the film teaches, for closing to it when nothing opened it
@@ -130,10 +117,18 @@ export function FilmScreen() {
         problemId,
       });
   }, [!!film, templateId, problemId]);
+  // Before the film paints, so the title never lags a frame behind it.
+  const filmTitle = film?.title;
+  useLayoutEffect(() => {
+    if (!filmTitle) return;
+    const previous = document.title;
+    document.title = filmDocumentTitle(filmTitle);
+    return () => {
+      document.title = previous;
+    };
+  }, [filmTitle]);
   useEffect(() => {
     if (!film || !ready || !host.current) return;
-    const previous = document.title;
-    document.title = `${film.title} · AMP`;
     let attending: (() => void) | null = null;
     let played = false;
     let completed = false;
@@ -167,7 +162,6 @@ export function FilmScreen() {
     return () => {
       attending?.();
       dispose();
-      document.title = previous;
     };
   }, [film, ready, back, opener, skill, router, templateId, problemId]);
   return (
