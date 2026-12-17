@@ -125,7 +125,7 @@ Clever's provider-differences, testing and API reference pages say `term_id` (th
 | Teacher must accept the class | Matches. The 404 maps to `lms_class_not_accepted`. The assignment says "Accept this class in Google Classroom to send grades." and retries hourly. "Could not find assignment" still reads as deleted. |
 | `grade_points` only | Matches. AMP never sends `grade` or `grade_comment`. |
 | No null clear | Matches. AMP never sends `grade_points: null`. Classroom work AMP turned in that no longer counts is reclaimed. Other LMSs show `lms_reclaim_unsupported` to the teacher. |
-| Reclaim and the old grade | **Open.** Whether a reclaim leaves the old `grade_points` in place is unconfirmed. |
+| Reclaim and the old grade | Confirmed live 2026-12-17: a reclaim leaves the old `grade_points` in place, and turning the work in again with a new grade replaces it. |
 | LTI 1.3 | **Not built.** AMP accepts no LTI launch and reads no course context. Today, Clever sign-in lands a teacher on `/school` and a student on their practice. |
 | Store the create ID at once | Matches. |
 | Timeouts | Matches. 30 s on reads, 60 s on writes (`LmsClient`). |
@@ -138,7 +138,7 @@ Clever's provider-differences, testing and API reference pages say `term_id` (th
 1. Done (2026-12-15). Map Classroom's "ensure first that the section is active" 404 to its own code, shown to the teacher as "Accept this class in Google Classroom", with a slower retry.
 2. Build the LTI 1.3 launch: validate Clever's ID token, map its course or section to the AMP class, and land a teacher on that class's Today (`/school/<org>/classes/<class>/today`) and a student on their practice. An unmapped course lands a teacher on their classes. Clever still has to say where the launch arrives (the existing Clever redirect URI or a separate launch URL) and which claim carries the section.
 3. Done (2026-12-15). Give an unconfirmed create an operator path: ask integrations@clever.com for the ID, then attach it to the AMP assignment, instead of a second publish when the column already exists in the LMS.
-4. Ask Clever whether a Classroom reclaim keeps the old `grade_points`, and what an ungrade should do.
+4. Ask Clever what an ungrade should do. (A Classroom reclaim keeps the old `grade_points`: tested 2026-12-17.)
 
 ## Configuration
 
@@ -164,7 +164,7 @@ Tests: `tests/clever-lms.test.ts` and `tests/clever-lms-probe.test.ts` run again
 
 ## Limits
 
-- **Live sandbox status (2026-11-25; Canvas and Schoology rechecked 2026-12-15).** Canvas and Schoology pass the probe end to end: create, read, update, list submissions, grade, delete. Both set submission state themselves. A `state` sent through Clever answers 200 and changes nothing; a grade makes the submission `returned`. Canvas lists a new assignment's submissions a few seconds after the create. Google Classroom creates, reads, updates, lists, writes a grade and deletes, but refuses to turn work in, return it or reclaim it (404 "failed to turn in student submission"; a return answers 400 "has not been turned in"). The grade in the same request is still written, so the work stays `created` with AMP's points and the pass reports a failure. Clever says this is the class not yet accepted by its teacher in Google Classroom (see [Clever's guidance](#google-classroom-turn-in-return-reclaim)); it needs a teacher login to verify. An assignment Clever no longer has answers 404 "Could not find assignment" (Classroom) or 500 "Assignment mapping not found" (Schoology); both read as deleted.
+- **Live sandbox status (Canvas and Schoology 2026-12-15; Google Classroom 2026-12-17).** Canvas and Schoology pass the probe end to end: create, read, update, list submissions, grade, delete. Both set submission state themselves. A `state` sent through Clever answers 200 and changes nothing; a grade makes the submission `returned`. Canvas lists a new assignment's submissions a few seconds after the create. Google Classroom passes end to end in a class its teacher has accepted (2026-12-17): create, read, update, list, turn in with a grade, reclaim, turn in again, return, regrade after the return, delete. In a class not yet accepted, turning in answers 404 and a return answers 400 "has not been turned in" (see [Clever's guidance](#google-classroom-turn-in-return-reclaim)). An assignment Clever no longer has answers 404 "Could not find assignment" (Classroom) or 500 "Assignment mapping not found" (Schoology); both read as deleted.
 - **One-way.** AMP doesn't import teacher edits made in the LMS. A teacher's regrade there is overwritten only when AMP's own grade for that student changes.
 - **Schoology grading category.** A grade can return success yet not appear in Schoology until the teacher sets the assignment's Category in Schoology. Clever gives no signal for this.
 - **LTI 1.3.** Students reach AMP through the assignment link and Clever sign-in. AMP doesn't accept an LTI launch yet ([follow-up 2](#follow-ups)). Schoology still needs each student to launch AMP from Schoology once before their grade can be written.
