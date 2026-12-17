@@ -1,0 +1,293 @@
+//! `uni check`: the rules the workspace rests on.
+//!
+//! - direction: code depends only on code its readers can also read (gov, then private, then public)
+//! - copyleft: no GPL or AGPL code in what we ship under our own license
+//! - provenance, license: what a directory's license file or manifest says matches its provenance
+//! - readme: every project says what it is for
+//! - name: an Nx `project.json` uses the project's name
+//! - pin: each upstream is pinned to a commit on its main branch
+//! - denylist: nothing the universe's private `denylist.txt` names is added to a public repository
+//!
+//! Findings of the license, provenance and readme rules can be listed in a repository's
+//! `.uni-baseline`, so a repository that predates them fails only on something new.
+use crate::graph::{Graph, Kind, Project};
+use crate::prov;
+use crate::ws::{Repo, Tier, Ws, files, git, git_ok};
+use anyhow::{Context, Result};
+use rayon::prelude::*;
+use regex::Regex;
+use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::Path;
+use std::process::Command;
+
+pub const BASELINE: &str = ".uni-baseline";
+
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Finding {
+    pub repo: String,
+    pub rule: &'static str,
+    /// The path the finding is about, in its repository.
+    pub path: String,
+    pub says: String,
+}
+
+impl Finding {
+    /// One line in the baseline. It leaves the message out, so rewording one changes nothing.
+    pub fn key(&self) -> String {
+        format!("{} {}", self.rule, self.path)
+    }
+    fn can_wait(&self, ws: &Ws) -> bool {
+        match self.rule {
+            "direction" | "pin" | "name" | "denylist" => false,
+            "copyleft" => ws.repo(&self.repo).is_some_and(|r| r.tier == Tier::Public),
+            _ => true,
+        }
+    }
+}
+
+pub fn all(ws: &Ws, g: &Graph) -> Result<Vec<Finding>> {
+    let mut out = direction(ws, g);
+    for r in &ws.repos {
+        out.extend(licenses(r)?);
+        out.extend(pins(ws, r));
+        out.extend(denied(ws, r)?);
+    }
+    let each: Vec<Vec<Finding>> =
+        g.projects.values().collect::<Vec<_>>().par_iter().map(|p| project(ws, g, p)).collect::<Result<_>>()?;
+    out.extend(each.into_iter().flatten());
+    out.sort();
+    out.dedup();
+    Ok(out)
+}
+
+fn project(ws: &Ws, g: &Graph, p: &Project) -> Result<Vec<Finding>> {
+    let mut out = Vec::new();
+    let repo = ws.repo(&p.repo).unwrap();
+    let at = |file: &str| rel(repo, &p.dir.join(file));
+    let find = |rule, path, says| Finding { repo: p.repo.clone(), rule, path, says };
+    let pr = prov::resolve(repo, &p.dir)?;
+    if pr.original() && !p.dir.join("README.md").is_file() {
+        out.push(find("readme", at(""), "has no README.md saying what it is for".into()));
+    }
+    if let Some(n) = p.nx.as_ref() {
+        let name = n.get("name").and_then(Value::as_str).unwrap_or_default();
+        if name != p.name {
+            out.push(find("name", at("project.json"), format!("must have \"name\": \"{}\"", p.name)));
+        }
+    }
+    let mut stated = Vec::new();
+    if let Some(l) = p.node.as_ref().and_then(|n| n.get("license")).and_then(Value::as_str) {
+        stated.push(("package.json", l.to_string()));
+    }
+    for (file, table, on) in [("Cargo.toml", "package", p.cargo), ("pyproject.toml", "project", p.python)] {
+        if on {
+            let v: toml::Value = toml::from_str(&fs::read_to_string(p.dir.join(file))?)?;
+            if let Some(l) = v.get(table).and_then(|t| t.get("license")).and_then(|l| l.as_str()) {
+                stated.push((file, l.to_string()));
+            }
+        }
+    }
+    for (file, l) in stated {
+        // These two say "see the license file", which the license rule reads.
+        if !l.is_empty() && !l.starts_with("SEE LICENSE IN") && l != "UNLICENSED" && l != pr.license {
+            out.push(find("license", at(file), format!("says {l}; its provenance says {}", pr.license)));
+        }
+    }
+    if pr.original() && !prov::copyleft(&pr.license) {
+        for (what, l) in third_party(&p.dir, p.cargo)? {
+            if prov::copyleft(&l) {
+                out.push(find("copyleft", format!("{}:{what}", at("")), format!("ships {what}, licensed {l}")));
+            }
+        }
+        for d in g.closure(&p.name).into_iter().filter(|d| *d != p.name) {
+            let dp = &g.projects[&d];
+            let l = prov::resolve(ws.repo(&dp.repo).unwrap(), &dp.dir)?.license;
+            if prov::copyleft(&l) {
+                out.push(find("copyleft", format!("{}:{d}", at("")), format!("depends on {d}, licensed {l}")));
+            }
+        }
+    }
+    Ok(out)
+}
+
+fn rel(r: &Repo, p: &Path) -> String {
+    p.strip_prefix(&r.path).unwrap_or(p).to_string_lossy().trim_end_matches('/').into()
+}
+
+fn direction(ws: &Ws, g: &Graph) -> Vec<Finding> {
+    let mut out = Vec::new();
+    for e in &g.edges {
+        let from = ws.repo(&g.projects[&e.from].repo).unwrap();
+        if e.path.starts_with(&from.path) {
+            continue;
+        }
+        let to = ws.repo_of(&e.path);
+        let allowed = to.is_some_and(|t| t.tier <= from.tier && from.upstream.contains_key(&t.name));
+        if !allowed && (e.kind == Kind::Manifest || to.is_some()) {
+            let says = match to {
+                Some(t) if t.tier > from.tier => {
+                    format!("{} code cannot depend on {} code: {}", from.tier.name(), t.tier.name(), e.path.display())
+                }
+                Some(t) => format!("depends on {}, which repo.toml does not list under [upstream]", t.name),
+                None => format!("depends on a path outside every repository checked out here: {}", e.path.display()),
+            };
+            out.push(Finding { repo: from.name.clone(), rule: "direction", path: rel(from, &e.file), says });
+        }
+    }
+    out
+}
+
+/// License files that contradict the provenance of their directory.
+fn licenses(r: &Repo) -> Result<Vec<Finding>> {
+    let mut out = Vec::new();
+    for f in files(&r.path)? {
+        let path = Path::new(&f);
+        let name = path.file_name().unwrap_or_default().to_string_lossy().to_uppercase();
+        if !matches!(name.as_str(), "LICENSE" | "LICENSE.TXT" | "LICENSE.MD" | "COPYING") {
+            continue;
+        }
+        let file = r.path.join(&f);
+        let pr = prov::resolve(r, file.parent().unwrap())?;
+        let text = String::from_utf8_lossy(&fs::read(&file).unwrap_or_default()).into_owned();
+        let says = match prov::of_text(&text) {
+            Some(id) if prov::names(&pr.license, id) => continue,
+            Some(id) => format!("is {id}; its provenance says {}", pr.license),
+            None if file.parent().unwrap().join(prov::FILE).is_file() => continue,
+            None => format!("has terms of its own; say which in a {} beside it", prov::FILE),
+        };
+        out.push(Finding { repo: r.name.clone(), rule: "license", path: f, says });
+    }
+    Ok(out)
+}
+
+/// The third-party packages a project ships and their licenses, from its lock files.
+fn third_party(dir: &Path, cargo: bool) -> Result<BTreeMap<String, String>> {
+    let mut out = BTreeMap::new();
+    let lock = dir.join("package-lock.json");
+    if lock.is_file() {
+        let v: Value = serde_json::from_str(&fs::read_to_string(&lock)?).with_context(|| format!("{}", lock.display()))?;
+        for (k, p) in v.get("packages").and_then(Value::as_object).into_iter().flatten() {
+            let dev = p.get("dev").and_then(Value::as_bool) == Some(true);
+            if let (Some((_, name)), false, Some(l)) =
+                (k.rsplit_once("node_modules/"), dev, p.get("license").and_then(Value::as_str))
+            {
+                out.insert(name.to_string(), l.to_string());
+            }
+        }
+    }
+    if cargo && dir.join("Cargo.lock").is_file() {
+        let meta = |offline: &[&str]| {
+            Command::new("cargo").args(["metadata", "--locked", "--format-version", "1"]).args(offline).current_dir(dir).output()
+        };
+        let mut o = meta(&["--offline"])?;
+        if !o.status.success() {
+            o = meta(&[])?;
+        }
+        if !o.status.success() {
+            let text = String::from_utf8_lossy(&o.stderr).into_owned();
+            let e = text.lines().find(|l| l.starts_with("error")).unwrap_or("cargo metadata failed");
+            eprintln!("warning: crate licenses not checked in {}: {e}", dir.display());
+            return Ok(out);
+        }
+        let v: Value = serde_json::from_slice(&o.stdout)?;
+        for p in v["packages"].as_array().into_iter().flatten().filter(|p| !p["source"].is_null()) {
+            if let (Some(n), Some(l)) = (p["name"].as_str(), p["license"].as_str()) {
+                out.insert(n.to_string(), l.to_string());
+            }
+        }
+    }
+    Ok(out)
+}
+
+fn pins(ws: &Ws, r: &Repo) -> Vec<Finding> {
+    let mut out = Vec::new();
+    for (up, sha) in &r.upstream {
+        let says = if sha.len() != 40 || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
+            format!("pins {up} to {sha:?}, not a full commit id")
+        } else if let Some(u) = ws.repo(up)
+            && ws.universe.is_some()
+            && !git_ok(&u.path, &["merge-base", "--is-ancestor", sha, "origin/main"])
+        {
+            format!("pins {up} to {}, which is not on its main branch", &sha[..9])
+        } else {
+            continue;
+        };
+        out.push(Finding { repo: r.name.clone(), rule: "pin", path: "repo.toml".into(), says });
+    }
+    out
+}
+
+/// Lines a public repository adds to its main branch that the universe's `denylist.txt` names. The
+/// list is private, so this runs only in the universe, before anything is pushed.
+fn denied(ws: &Ws, r: &Repo) -> Result<Vec<Finding>> {
+    let list = fs::read_to_string(ws.root.join("denylist.txt")).unwrap_or_default();
+    if ws.universe.is_none() || r.tier != Tier::Public {
+        return Ok(Vec::new());
+    }
+    let rules: Vec<Regex> = list
+        .lines()
+        .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
+        .map(|l| Regex::new(l).with_context(|| format!("denylist.txt: {l}")))
+        .collect::<Result<_>>()?;
+    let from = git(&r.path, &["merge-base", "origin/main", "HEAD"])?;
+    let mut added: Vec<(String, String)> = Vec::new();
+    let mut file = String::new();
+    for l in git(&r.path, &["-c", "core.quotepath=off", "diff", "-U0", "--no-color", "--no-renames", &from])?.lines() {
+        if let Some(f) = l.strip_prefix("+++ b/") {
+            file = f.into();
+            added.push((file.clone(), file.clone()));
+        } else if let Some(text) = l.strip_prefix('+') {
+            added.push((file.clone(), text.into()));
+        }
+    }
+    for f in git(&r.path, &["-c", "core.quotepath=off", "ls-files", "-o", "--exclude-standard"])?.lines() {
+        added.push((f.into(), f.into()));
+        let text = fs::read(r.path.join(f)).unwrap_or_default();
+        added.extend(String::from_utf8_lossy(&text).lines().map(|l| (f.to_string(), l.to_string())));
+    }
+    let mut out = Vec::new();
+    for (path, line) in added {
+        if let Some(rule) = rules.iter().find(|x| x.is_match(&line)) {
+            let says = format!("adds something private to a public repository (denylist: {rule})");
+            out.push(Finding { repo: r.name.clone(), rule: "denylist", path, says });
+        }
+    }
+    Ok(out)
+}
+
+fn baseline(r: &Repo) -> BTreeSet<String> {
+    let text = fs::read_to_string(r.path.join(BASELINE)).unwrap_or_default();
+    text.lines().filter(|l| !l.is_empty() && !l.starts_with('#')).map(String::from).collect()
+}
+
+/// Prints what is wrong and returns how many findings fail the check.
+pub fn report(ws: &Ws, found: &[Finding], write: bool) -> Result<usize> {
+    let mut failing = 0;
+    for r in &ws.repos {
+        // On its own, a repository answers for itself, not for the upstreams beside it.
+        if ws.universe.is_none() && r.path != ws.root {
+            continue;
+        }
+        let mine: Vec<&Finding> = found.iter().filter(|f| f.repo == r.name).collect();
+        if write {
+            let keys: BTreeSet<String> = mine.iter().filter(|f| f.can_wait(ws)).map(|f| f.key()).collect();
+            let head = "# What `uni check` already found here. Fix one, delete its line; add none.\n";
+            let body: String = keys.iter().map(|k| format!("{k}\n")).collect();
+            fs::write(r.path.join(BASELINE), format!("{head}{body}"))?;
+        }
+        let known = baseline(r);
+        let (old, new): (Vec<_>, Vec<_>) = mine.into_iter().partition(|f| f.can_wait(ws) && known.contains(&f.key()));
+        for f in &new {
+            println!("{}: {}/{} {}", f.rule, r.name, f.path, f.says);
+        }
+        let keys: BTreeSet<String> = old.iter().map(|f| f.key()).collect();
+        for gone in known.difference(&keys) {
+            println!("note: {}/{BASELINE} lists something that is fixed: {gone}", r.name);
+        }
+        println!("{}: {} new, {} known", r.name, new.len(), old.len());
+        failing += new.len();
+    }
+    Ok(failing)
+}

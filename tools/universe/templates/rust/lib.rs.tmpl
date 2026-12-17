@@ -1,0 +1,13 @@
+//! TODO: what this crate is for, in a sentence.
+
+pub fn name() -> &'static str {
+    "@name@"
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn has_a_name() {
+        assert_eq!(super::name(), "@name@");
+    }
+}

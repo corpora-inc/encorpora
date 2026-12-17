@@ -1,0 +1,4 @@
+owner = "Tauri Programme within The Commons Conservancy"
+license = "Apache-2.0 OR MIT"
+origin = "vendored: https://github.com/tauri-apps/tauri"
+agents = []
