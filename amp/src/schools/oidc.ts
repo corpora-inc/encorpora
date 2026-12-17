@@ -22,7 +22,11 @@ import type { SchoolRepository } from "./repository.js";
 import type { SchoolServices } from "./routes.js";
 import { SchoolSignIn, type LiveClass } from "./sign-in.js";
 import { limited } from "./sign-in-routes.js";
-import { ssoLookupHash } from "./sso-credentials.js";
+import {
+  GOOGLE_ID_REF,
+  googleIdLookupHash,
+  ssoLookupHash,
+} from "./sso-credentials.js";
 
 /** Google and Microsoft sign-in for students: an authorization code flow with
  * PKCE, state and nonce, using the client IDs the parent sign-in already has. The
@@ -228,6 +232,25 @@ async function studentFor(
   return rows.length === 1 ? rows[0].person_id : null;
 }
 
+/** The one student Google Classroom brought in under this Google ID. Asked before
+ * the address: an address can pass to someone else, and an ID can't. */
+async function studentByGoogleId(
+  repository: SchoolRepository,
+  found: LiveClass,
+  googleId: string,
+): Promise<string | null> {
+  const tenant = found.path[0]!;
+  const { rows } = await repository.pool.query(
+    `SELECT DISTINCT k.person_id FROM amp_person_credentials k JOIN amp_people p ON p.id=k.person_id
+     WHERE k.kind='sso' AND k.lookup_hash=$1 AND k.revoked_at IS NULL
+       AND p.tenant_id=$2 AND p.deleted_at IS NULL
+       AND EXISTS(SELECT 1 FROM amp_external_refs x WHERE x.local_id=p.id AND x.tenant_id=$2
+         AND x.sourced_id=$3 AND ${GOOGLE_ID_REF})`,
+    [googleIdLookupHash(tenant, googleId), tenant, googleId],
+  );
+  return rows.length === 1 ? rows[0].person_id : null;
+}
+
 const redirectUriFor = (origin: string, provider: SsoProvider) =>
   `${origin}${COOKIE_PATH}/${provider}/callback`;
 /** Every redirect URI a console has to accept, from one origin. */
@@ -363,9 +386,15 @@ export function registerOidcRoutes(
         );
         const email =
           typeof claims.email === "string" ? claims.email.toLowerCase() : "";
-        if (!email || !config.emailVerified(claims))
-          throw new Refused("email_unverified");
-        const personId = await studentFor(repository, found, provider, email);
+        let personId =
+          provider === "google" && claims.sub
+            ? await studentByGoogleId(repository, found, claims.sub)
+            : null;
+        if (!personId) {
+          if (!email || !config.emailVerified(claims))
+            throw new Refused("email_unverified");
+          personId = await studentFor(repository, found, provider, email);
+        }
         if (!personId) throw new Refused("not_on_roster");
         const grant = await signIn.signInPerson(personId);
         if (!grant) throw new Refused("not_on_roster");

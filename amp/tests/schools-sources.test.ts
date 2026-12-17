@@ -315,12 +315,11 @@ test("google classroom: students become person rows in one class, source per cou
       userId: "u-1",
       profile: {
         name: { givenName: "Ana", familyName: "Ruiz", fullName: "Ana Ruiz" },
-        emailAddress: " Ana.Ruiz@School.Example ",
       },
     },
     { userId: "u-2", profile: { name: { fullName: "Noor Haddad" } } },
     { userId: "u-1", profile: { name: { givenName: "Ana" } } },
-    { userId: "u-3", profile: { name: {}, emailAddress: "not-an-email" } },
+    { userId: "u-3", profile: { name: {} } },
     { profile: { name: { givenName: "No Id" } } },
   ]);
   assert.deepEqual(
@@ -331,7 +330,7 @@ test("google classroom: students become person rows in one class, source per cou
       row.email,
     ]),
     [
-      ["u-1", "Ana", "Ruiz", "ana.ruiz@school.example"],
+      ["u-1", "Ana", "Ruiz", undefined],
       ["u-2", "Noor", "Haddad", undefined],
     ],
   );

@@ -1,5 +1,5 @@
 import type { RosterIssue, RosterRow, SourceResult } from "./rows.js";
-import { cleanCell, looksLikeEmail, splitName } from "./rows.js";
+import { cleanCell, splitName } from "./rows.js";
 
 /** The outside-ID source for one Classroom course. Each course is its own
  * source, so a student ID or a class ID from Classroom can never meet another
@@ -14,14 +14,13 @@ export type ClassroomStudent = {
   profile?: {
     id?: string;
     name?: { givenName?: string; familyName?: string; fullName?: string };
-    emailAddress?: string;
   };
 };
 export type ClassroomCourse = { id: string; name: string };
 
 /** Students of one course as roster rows: Google's user ID is the person's
- * outside ID, the course is the class, and the address is the student's email
- * (their Google sign-in). Students without a usable name are issues, not rows. */
+ * outside ID and their Google sign-in, and the course is the class. AMP doesn't
+ * ask Classroom for an address. Students without a usable name are issues, not rows. */
 export function classroomRows(
   course: ClassroomCourse,
   students: readonly ClassroomStudent[],
@@ -49,8 +48,6 @@ export function classroomRows(
               : {}),
           }
         : splitName(name?.fullName ?? "");
-    const rawEmail = (student.profile?.emailAddress ?? "").trim().toLowerCase();
-    const email = looksLikeEmail(rawEmail) ? rawEmail : undefined;
     const base = {
       line,
       role: "student" as const,
@@ -58,7 +55,6 @@ export function classroomRows(
       ...(parts.familyName
         ? { familyName: parts.familyName.slice(0, 100) }
         : {}),
-      ...(email ? { email } : {}),
       classes: [
         {
           sourcedId: course.id,
@@ -72,13 +68,6 @@ export function classroomRows(
       return;
     }
     rows.push({ ...base, givenName: parts.givenName.slice(0, 100) });
-    if (rawEmail && !email)
-      issues.push({
-        line,
-        code: "invalid_email",
-        value: rawEmail,
-        row: { ...base, givenName: parts.givenName.slice(0, 100) },
-      });
   });
   return { rows, issues, skipped, inactive: 0 };
 }
