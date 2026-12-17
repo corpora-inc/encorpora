@@ -14,6 +14,7 @@ import {
 import { clearFirstName } from "../src/parent-followup/mail.js";
 import {
   ACQUISITION_MAIL_LIVE,
+  SCHOOL_DOMAIN,
   stopReason,
 } from "../src/parent-followup/worker.js";
 
@@ -65,6 +66,32 @@ test("the job's default sends a verified prospect's approved row", () => {
       ACQUISITION_MAIL_LIVE,
     ),
     null,
+  );
+});
+
+test("student subdomains count as school addresses", () => {
+  // A district's student domain (stu.sandi.net, 2026-12-16) got a welcome.
+  for (const domain of [
+    "stu.sandi.net",
+    "stu.example.net",
+    "students.example.org",
+    "student.district.example.net",
+    "district.k12.example.us",
+  ])
+    assert.ok(SCHOOL_DOMAIN.test(domain), domain);
+  for (const domain of ["gmail.com", "study.com", "stuart.net", "sandi.net"])
+    assert.ok(!SCHOOL_DOMAIN.test(domain), domain);
+  assert.equal(
+    stopReason(
+      {
+        ...ready("welcome"),
+        email: "123@stu.example.net",
+        current_email: "123@stu.example.net",
+        persona: "myself",
+      },
+      ACQUISITION_MAIL_LIVE,
+    ),
+    "school-address",
   );
 });
 
