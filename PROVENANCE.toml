@@ -1,0 +1,7 @@
+# The default for every directory here; a directory that differs has its own PROVENANCE.toml
+# (tools/universe/README.md). NOTICE covers single files and trademarks.
+owner = "Corpora Inc"
+license = "BUSL-1.1"
+funding = ["private"]
+origin = "original"
+agents = ["claude", "codex", "grok"]

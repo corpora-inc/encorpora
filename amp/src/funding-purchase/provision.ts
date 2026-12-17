@@ -307,23 +307,21 @@ export async function provisionFundingRequest(
           !followed)
       )
         throw new FundingPurchaseError(409, "funded_term_start_unsupported");
-      // Current paid access replaces this learner's unpaid bridges. An expired
-      // invoice settles only its own bridge: a newer invoice may cover today.
+      // Paid access replaces this invoice's own unpaid bridge, and only that
+      // one: every invoice starts its own (renewals too), and another unpaid
+      // invoice keeps its bridge and its reminders until it is paid or ends.
       // Validation and replacement share the transaction.
-      const expiredInvoiceId = invoiceTerm && !activation ? request.id : null;
       await client.query(
         `UPDATE amp_grants SET status='revoked'
-         WHERE learner_id=$1 AND id LIKE 'funded-pending:%'
-           AND ($2::text IS NULL OR id IN (
-             SELECT grant_id FROM amp_access_gifts WHERE funding_invoice_id=$2
-           ))`,
-        [request.learnerId, expiredInvoiceId],
+         WHERE learner_id=$1 AND id IN (
+           SELECT grant_id FROM amp_access_gifts WHERE funding_invoice_id=$2 AND source='funded-pending'
+         )`,
+        [request.learnerId, request.id],
       );
       await client.query(
         `UPDATE amp_access_gifts SET revoked_at=COALESCE(revoked_at,now())
-         WHERE learner_id=$1 AND source='funded-pending'
-           AND ($2::text IS NULL OR funding_invoice_id=$2)`,
-        [request.learnerId, expiredInvoiceId],
+         WHERE learner_id=$1 AND source='funded-pending' AND funding_invoice_id=$2`,
+        [request.learnerId, request.id],
       );
       // The exclusive account lock is acquired before request/order/learner locks.
       // It serializes this bounded operator import with other grant and privacy writers.
