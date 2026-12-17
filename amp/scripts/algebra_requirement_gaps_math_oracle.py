@@ -531,7 +531,65 @@ def rule_forms_truth_sets(public):
     return ('explicit' if m[4].startswith('rule gives') else 'recursive'), seq
 
 
+def listed_terms(text):
+    """Numbers in one math list, commas outside braces."""
+    parts, depth, start = [], 0, 0
+    for i, ch in enumerate(text):
+        if ch == '{':
+            depth += 1
+        elif ch == '}':
+            depth -= 1
+        elif ch == ',' and depth == 0:
+            parts.append(text[start:i])
+            start = i + 1
+    parts.append(text[start:])
+    return [ev(part).real() for part in parts if part.strip()]
+
+
+def solve_listed_sequence(public):
+    """First four terms from a recursive rule, or an nth-term expression from four terms."""
+    prompt = public['prompt']
+    options = None
+    m = re.fullmatch(
+        r'A sequence is defined by \$a_1 = ([^$]+)\$ and \$a_n = ([^$]+)a_\{n-1\}\$ for every whole number \$n\$ greater than \$1\$\. Which list gives the first four terms\?',
+        prompt,
+    )
+    if m:
+        first, ratio = ev(m[1]).real(), ev(m[2]).real()
+        require(first != 0 and ratio not in (0, 1), 'A geometric rule')
+        seq = [first * ratio ** k for k in range(4)]
+        options = choice_options(public)
+
+        def truth(o):
+            inner = re.findall(r'\$([^$]*)\$', o['label'])
+            require(len(inner) == 1, 'One list')
+            return listed_terms(inner[0]) == seq
+
+        return only_true(options, truth, 'first four terms')
+    m = re.fullmatch(
+        r'The first four terms of a geometric sequence are (.+)\. Which expression gives term \$n\$, where \$n \\ge 1\$\?',
+        prompt,
+    )
+    if m is None:
+        return None
+    shown = [ev(part).real() for part in re.findall(r'\$([^$]+)\$', m[1])]
+    require(len(shown) == 4 and shown[0] != 0, 'Four terms')
+    ratio = shown[1] / shown[0]
+    require(all(shown[i + 1] / shown[i] == ratio for i in range(3)) and ratio not in (0, 1), 'Constant ratio')
+    options = choice_options(public)
+
+    def truth(o):
+        inner = re.findall(r'\$([^$]*)\$', o['label'])
+        require(len(inner) == 1, 'One expression')
+        return [ev(inner[0], n=G(n)).real() for n in range(1, 5)] == shown
+
+    return only_true(options, truth, 'nth term')
+
+
 def solve_geometric_rule(public):
+    listed = solve_listed_sequence(public)
+    if listed is not None:
+        return listed
     mode, seq = rule_forms_truth_sets(public)
     options = choice_options(public)
 

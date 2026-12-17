@@ -1,0 +1,4727 @@
+{
+  "id": "segment-partition--ss",
+  "title": "Dividing a segment in a given ratio",
+  "skill": "segment-division",
+  "teaches": [
+    "geo-segment-partition-point"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -3.5,
+          -7.5,
+          21,
+          9.5
+        ],
+        "points": {
+          "A": [
+            2,
+            -3
+          ],
+          "B": [
+            17,
+            7
+          ],
+          "P": [
+            2,
+            -3
+          ],
+          "M": [
+            9.5,
+            2
+          ],
+          "S40": [
+            8,
+            1
+          ],
+          "D1": [
+            4.44,
+            -3.06
+          ],
+          "D2": [
+            15.26,
+            4.16
+          ],
+          "DE": [
+            15.26,
+            4.16
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -1,
+              20
+            ],
+            "yrange": [
+              -1,
+              9
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "half1",
+            "seg": [
+              "A",
+              "S40"
+            ],
+            "ink": "warm",
+            "w": 12
+          },
+          {
+            "id": "trip",
+            "vector": [
+              "D1",
+              "D2"
+            ],
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "tripl",
+            "label": "\\text{direction of travel}",
+            "at": "DE",
+            "dir": "se",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "dM",
+            "dot": "M",
+            "ink": "muted",
+            "r": 8
+          },
+          {
+            "id": "lM",
+            "label": "\\text{middle}",
+            "at": "M",
+            "dir": "nw",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "l"
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "cA",
+            "label": "A(2,\\,-3)",
+            "at": "A",
+            "dir": "sw",
+            "size": "m"
+          },
+          {
+            "id": "cB",
+            "label": "B(17,\\,7)",
+            "at": "B",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "lP",
+            "label": "P",
+            "at": "P",
+            "dir": "se",
+            "size": "l",
+            "ink": "accent",
+            "flies": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Where is the point that splits a segment in a given ratio? Start with the picture.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Find the point that splits a segment in a given ratio."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "AB",
+                "dA",
+                "dB"
+              ],
+              "at": "segment"
+            },
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "picture"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "A segment is the straight path between two endpoints. Here the endpoints are *A* and *B*.",
+          "do": [
+            {
+              "do": "term",
+              "word": "Segment",
+              "meaning": "the straight path between two endpoints",
+              "at": "segment"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "endpoints"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lA",
+                "lB"
+              ],
+              "at": "Here"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each endpoint has coordinates, *x* first, then *y*. *A* is at two, negative three, and *B* is at seventeen, seven.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Coordinates $(x,\\ y)$: across first, then up.",
+              "at": "coordinates"
+            },
+            {
+              "do": "hide",
+              "target": "lA",
+              "at": "two",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "cA",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "cA"
+              ],
+              "at": "two",
+              "until": "seventeen"
+            },
+            {
+              "do": "hide",
+              "target": "lB",
+              "at": "seventeen",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "cB",
+              "at": "seventeen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dB",
+                "cB"
+              ],
+              "at": "seventeen"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now read the segment as a trip that starts at *A* and finishes at *B*. A segment with a start and a finish is called a directed segment.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "trip",
+              "at": "trip",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "starts",
+              "until": "finishes"
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "finishes",
+              "until": "called"
+            },
+            {
+              "do": "show",
+              "target": "tripl",
+              "at": "start"
+            },
+            {
+              "do": "clear",
+              "at": "directed"
+            },
+            {
+              "do": "term",
+              "word": "Directed segment",
+              "meaning": "a segment with a start and a finish",
+              "at": "directed"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "A point *P* sets off from *A* and travels along it, all the way to *B*.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "trip",
+                "tripl"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": "B"
+              },
+              "at": "travels",
+              "dur": 3.2
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "We want *P* to stop where the distance already traveled, *A* *P*, and the distance still to go, *P* *B*, compare as two to three. That means: for every two equal parts before *P*, there are three equal parts after it.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "trip",
+                "tripl",
+                "dP",
+                "lP"
+              ]
+            },
+            {
+              "do": "header",
+              "tex": "AP:PB=2:3",
+              "label": "Where should P stop?",
+              "at": "stop"
+            },
+            {
+              "do": "text",
+              "text": "$AP$ traveled, $PB$ to go.",
+              "at": "traveled"
+            },
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "still"
+            },
+            {
+              "do": "term",
+              "word": "Ratio $AP:PB=2:3$",
+              "meaning": "$AP$ is 2 equal parts when $PB$ is 3 of the same parts",
+              "at": "means"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Before any arithmetic, make a guess. Should *P* stop before the middle, at the middle, or past it?",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "Before"
+            },
+            {
+              "do": "clear",
+              "at": "guess"
+            },
+            {
+              "do": "text",
+              "text": "Before the middle, at it, or past it?",
+              "at": "guess"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dM",
+                "lM"
+              ],
+              "at": "middle"
+            },
+            {
+              "do": "highlight",
+              "target": "dM",
+              "at": "middle",
+              "nth": 2
+            }
+          ],
+          "pause": 2.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two is less than three, so the part already traveled is the shorter part. *P* stops before the middle.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "half1",
+              "at": "shorter",
+              "dur": 1.2
+            },
+            {
+              "do": "text",
+              "text": "$2<3$: $P$ stops before the middle.",
+              "at": "stops"
+            },
+            {
+              "do": "highlight",
+              "target": "dM",
+              "at": "middle"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "And since *P* stays between the endpoints, this is called internal division. Now find exactly where.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "between",
+              "until": "Now"
+            },
+            {
+              "do": "term",
+              "word": "Internal division",
+              "meaning": "$P$ lies between the endpoints",
+              "at": "internal"
+            },
+            {
+              "do": "highlight",
+              "target": "half1",
+              "at": "exactly"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.5,
+          -7.5,
+          21,
+          9.5
+        ],
+        "points": {
+          "A": [
+            2,
+            -3
+          ],
+          "B": [
+            17,
+            7
+          ],
+          "P": [
+            2,
+            -3
+          ],
+          "T1": [
+            2,
+            -3
+          ],
+          "C1": [
+            5,
+            -3
+          ],
+          "H1": [
+            5,
+            -1
+          ],
+          "T2": [
+            5,
+            -1
+          ],
+          "C2": [
+            8,
+            -1
+          ],
+          "H2": [
+            8,
+            1
+          ],
+          "T3": [
+            8,
+            1
+          ],
+          "C3": [
+            11,
+            1
+          ],
+          "H3": [
+            11,
+            3
+          ],
+          "T4": [
+            11,
+            3
+          ],
+          "C4": [
+            14,
+            3
+          ],
+          "H4": [
+            14,
+            5
+          ],
+          "T5": [
+            14,
+            5
+          ],
+          "C5": [
+            17,
+            5
+          ],
+          "H5": [
+            17,
+            7
+          ],
+          "K": [
+            17,
+            -3
+          ],
+          "Q": [
+            8,
+            -3
+          ],
+          "R": [
+            17,
+            1
+          ],
+          "PP": [
+            8,
+            1
+          ],
+          "M": [
+            9.5,
+            2
+          ],
+          "L2": [
+            3.6,
+            1.7
+          ],
+          "L3": [
+            11,
+            5.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -1,
+              17.5
+            ],
+            "yrange": [
+              -1,
+              9
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "trav",
+            "seg": [
+              "A",
+              "PP"
+            ],
+            "ink": "accent",
+            "w": 13
+          },
+          {
+            "id": "ahead",
+            "seg": [
+              "PP",
+              "B"
+            ],
+            "ink": "violet",
+            "w": 13
+          },
+          {
+            "id": "q1",
+            "dot": "H1",
+            "ink": "ink",
+            "r": 7,
+            "group": "qs"
+          },
+          {
+            "id": "q2",
+            "dot": "H2",
+            "ink": "ink",
+            "r": 7,
+            "group": "qs"
+          },
+          {
+            "id": "q3",
+            "dot": "H3",
+            "ink": "ink",
+            "r": 7,
+            "group": "qs"
+          },
+          {
+            "id": "q4",
+            "dot": "H4",
+            "ink": "ink",
+            "r": 7,
+            "group": "qs"
+          },
+          {
+            "id": "dTwo",
+            "label": "2",
+            "at": "L2",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "dThree",
+            "label": "3",
+            "at": "L3",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "dM",
+            "dot": "M",
+            "ink": "muted",
+            "r": 10
+          },
+          {
+            "id": "lM",
+            "label": "\\text{average}\\ (9.5,\\,2)",
+            "at": "M",
+            "dir": "e",
+            "size": "m",
+            "ink": "muted",
+            "halo": true
+          },
+          {
+            "id": "dropX",
+            "seg": [
+              "PP",
+              "Q"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "dropY",
+            "seg": [
+              "PP",
+              "R"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "rn1",
+            "seg": [
+              "T1",
+              "C1"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "group": "g1"
+          },
+          {
+            "id": "rs1",
+            "seg": [
+              "C1",
+              "H1"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "g1"
+          },
+          {
+            "id": "mv1",
+            "seg": [
+              "T1",
+              "H1"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "g1"
+          },
+          {
+            "id": "l3",
+            "label": "3",
+            "at": "rn1",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "group": "g1"
+          },
+          {
+            "id": "l2",
+            "label": "2",
+            "at": "rs1",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "group": "g1"
+          },
+          {
+            "id": "rn2",
+            "seg": [
+              "T2",
+              "C2"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "group": "g2"
+          },
+          {
+            "id": "rs2",
+            "seg": [
+              "C2",
+              "H2"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "g2"
+          },
+          {
+            "id": "mv2",
+            "seg": [
+              "T2",
+              "H2"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "g2"
+          },
+          {
+            "id": "rn3",
+            "seg": [
+              "T3",
+              "C3"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "group": "g3"
+          },
+          {
+            "id": "rs3",
+            "seg": [
+              "C3",
+              "H3"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "g3"
+          },
+          {
+            "id": "mv3",
+            "seg": [
+              "T3",
+              "H3"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "g3"
+          },
+          {
+            "id": "rn4",
+            "seg": [
+              "T4",
+              "C4"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "group": "g4"
+          },
+          {
+            "id": "rs4",
+            "seg": [
+              "C4",
+              "H4"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "g4"
+          },
+          {
+            "id": "mv4",
+            "seg": [
+              "T4",
+              "H4"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "g4"
+          },
+          {
+            "id": "rn5",
+            "seg": [
+              "T5",
+              "C5"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "group": "g5"
+          },
+          {
+            "id": "rs5",
+            "seg": [
+              "C5",
+              "H5"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "g5"
+          },
+          {
+            "id": "mv5",
+            "seg": [
+              "T5",
+              "H5"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "g5"
+          },
+          {
+            "id": "d15",
+            "dim": [
+              "A",
+              "K"
+            ],
+            "side": "s",
+            "far": 6.2,
+            "tex": "15",
+            "ink": "blue"
+          },
+          {
+            "id": "d10",
+            "dim": [
+              "K",
+              "B"
+            ],
+            "side": "e",
+            "far": 3.6,
+            "tex": "10",
+            "ink": "warm"
+          },
+          {
+            "id": "d6",
+            "dim": [
+              "A",
+              "Q"
+            ],
+            "side": "s",
+            "far": 3.2,
+            "tex": "6",
+            "ink": "blue"
+          },
+          {
+            "id": "d4",
+            "dim": [
+              "K",
+              "R"
+            ],
+            "side": "e",
+            "far": 1.5,
+            "tex": "4",
+            "ink": "warm"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A(2,\\,-3)",
+            "at": "A",
+            "dir": "sw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B(17,\\,7)",
+            "at": "B",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "lP",
+            "label": "P",
+            "at": "P",
+            "dir": "nw",
+            "size": "l",
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "pc",
+            "label": "P(8,\\,1)",
+            "at": "PP",
+            "dir": "nw",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the key idea. Two parts before *P* and three parts after make five equal parts in all. So cut the trip into five equal moves: each part is one move.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "AP:PB=2:3",
+              "label": "Where should P stop?"
+            },
+            {
+              "do": "slide",
+              "target": "g2",
+              "by": [
+                -3,
+                -2
+              ],
+              "dur": 0.05
+            },
+            {
+              "do": "slide",
+              "target": "g3",
+              "by": [
+                -3,
+                -2
+              ],
+              "dur": 0.05
+            },
+            {
+              "do": "slide",
+              "target": "g4",
+              "by": [
+                -3,
+                -2
+              ],
+              "dur": 0.05
+            },
+            {
+              "do": "slide",
+              "target": "g5",
+              "by": [
+                -3,
+                -2
+              ],
+              "dur": 0.05
+            },
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "key",
+              "until": "five"
+            },
+            {
+              "do": "show",
+              "target": "dTwo",
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "dThree",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "qs",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "2+3=5\\ \\text{parts}",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "cut"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, the whole trip. A change is always final minus initial. Across, seventeen minus two is fifteen. Up, seven minus negative three is ten.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "dTwo",
+                "dThree"
+              ],
+              "at": "First",
+              "dur": 0.4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "whole"
+            },
+            {
+              "do": "text",
+              "text": "Change = final − initial",
+              "at": "final"
+            },
+            {
+              "do": "show",
+              "target": "d15",
+              "at": "Across"
+            },
+            {
+              "do": "write",
+              "tex": "17-2=15",
+              "at": "fifteen",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "d10",
+              "at": "Up"
+            },
+            {
+              "do": "write",
+              "tex": "7-(-3)=10",
+              "at": "ten",
+              "fresh": true
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Split each change into five. Fifteen divided by five is three, and ten divided by five is two. So one move is three right and two up.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "15\\div5=3",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "10\\div5=2",
+              "at": "two",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "g1",
+              "at": "move",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": "g1",
+              "at": "right"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Copy the move, end to end. Two. Three. Four. Five. Five identical moves land exactly on *B*.",
+          "do": [
+            {
+              "do": "show",
+              "target": "g2",
+              "at": "Two",
+              "dur": 0.2
+            },
+            {
+              "do": "slide",
+              "target": "g2",
+              "by": [
+                3,
+                2
+              ],
+              "at": "Two",
+              "dur": 0.7
+            },
+            {
+              "do": "show",
+              "target": "g3",
+              "at": "Three",
+              "dur": 0.2
+            },
+            {
+              "do": "slide",
+              "target": "g3",
+              "by": [
+                3,
+                2
+              ],
+              "at": "Three",
+              "dur": 0.7
+            },
+            {
+              "do": "show",
+              "target": "g4",
+              "at": "Four",
+              "dur": 0.2
+            },
+            {
+              "do": "slide",
+              "target": "g4",
+              "by": [
+                3,
+                2
+              ],
+              "at": "Four",
+              "dur": 0.7
+            },
+            {
+              "do": "show",
+              "target": "g5",
+              "at": "Five",
+              "dur": 0.2
+            },
+            {
+              "do": "slide",
+              "target": "g5",
+              "by": [
+                3,
+                2
+              ],
+              "at": "Five",
+              "dur": 0.7
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "land"
+            },
+            {
+              "do": "text",
+              "text": "Five equal moves join $A$ to $B$.",
+              "at": "identical"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now let *P* travel. One move. Two moves. Stop.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "Now"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": "H1"
+              },
+              "at": "One",
+              "dur": 0.9
+            },
+            {
+              "do": "highlight",
+              "target": "g1",
+              "at": "One"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": "H2"
+              },
+              "at": "Two",
+              "dur": 0.9
+            },
+            {
+              "do": "highlight",
+              "target": "g2",
+              "at": "Two"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Behind *P*, two moves. Ahead of it, three. Two to three, exactly as asked.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "trav",
+                "dTwo"
+              ],
+              "at": "Behind"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ahead",
+                "dThree"
+              ],
+              "at": "Ahead"
+            },
+            {
+              "do": "text",
+              "text": "Behind $P$: 2 moves. Ahead: 3.",
+              "at": "exactly"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now look at what those two moves did. Along the segment, *P* has gone two fifths of the way. Across, it has gone two of the five threes: six of the fifteen. Up, two of the five twos: four of the ten.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ahead",
+                "dTwo",
+                "dThree"
+              ],
+              "dur": 0.4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2"
+              ],
+              "at": "look",
+              "until": "Along"
+            },
+            {
+              "do": "highlight",
+              "target": "trav",
+              "at": "Along",
+              "until": "Across"
+            },
+            {
+              "do": "clear",
+              "at": "fifths"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac25\\ \\text{of the way}",
+              "at": "fifths"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rn1",
+                "rn2"
+              ],
+              "at": "Across",
+              "until": "Up"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dropX",
+                "d6"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac25\\times15=6",
+              "at": "six",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rs1",
+                "rs2"
+              ],
+              "at": "Up"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dropY",
+                "d4"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac25\\times10=4",
+              "at": "four",
+              "fresh": true
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two fifths along, two fifths across, two fifths up. Equal moves make every change share the same fraction.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "trav",
+              "at": "along",
+              "until": "across"
+            },
+            {
+              "do": "highlight",
+              "target": "d6",
+              "at": "across",
+              "until": "up"
+            },
+            {
+              "do": "highlight",
+              "target": "d4",
+              "at": "up",
+              "until": "Equal"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "trav",
+                "d6",
+                "d4"
+              ],
+              "at": "Equal"
+            },
+            {
+              "do": "text",
+              "text": "Every change: the same fraction.",
+              "at": "Equal"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now add the traveled change to the start. Two plus six is eight. Negative three plus four is one.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "lA"
+              ],
+              "at": "start"
+            },
+            {
+              "do": "clear",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "x=2+6=8",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "y=-3+4=1",
+              "at": "Negative",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": "lP",
+              "at": "one",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "pc",
+              "at": "one"
+            },
+            {
+              "do": "answer",
+              "tex": "P=(8,\\,1)",
+              "at": "one"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Notice the height. *P* climbed four units, but it ends at height one, because it started at negative three.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d4",
+                "rs1",
+                "rs2"
+              ],
+              "at": "climbed",
+              "until": "ends"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "pc"
+              ],
+              "at": "ends",
+              "until": "because"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "lA"
+              ],
+              "at": "started"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "A tempting shortcut is to average the endpoints. That gives nine and a half, two: the middle of the segment. But *P* is only two fifths of the way, so it stops before the middle.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "g1",
+                "g2",
+                "g3",
+                "g4",
+                "g5",
+                "d15",
+                "d10",
+                "d6",
+                "d4",
+                "dropX",
+                "dropY"
+              ],
+              "at": "tempting",
+              "dur": 0.5
+            },
+            {
+              "do": "show",
+              "target": [
+                "dM",
+                "lM"
+              ],
+              "at": "average"
+            },
+            {
+              "do": "clear",
+              "at": "middle"
+            },
+            {
+              "do": "text",
+              "text": "Average: $(9.5,\\,2)$, the middle.",
+              "at": "middle",
+              "tone": "muted"
+            },
+            {
+              "do": "text",
+              "text": "$P(8,\\,1)$ stops before it.",
+              "at": "before"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dM",
+                "lM"
+              ],
+              "at": "middle",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "trav",
+                "dP",
+                "pc"
+              ],
+              "at": "fifths"
+            }
+          ],
+          "pause": 1.35
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is the quick way, and it works for every segment. Call the fraction of the trip that has been taken *t*. Here, *t* is two fifths.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Start + fraction × change",
+              "label": "The quick way"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dM",
+                "lM"
+              ],
+              "dur": 0.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "g1",
+                "g2",
+                "g3",
+                "g4",
+                "g5"
+              ],
+              "at": "quick"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2",
+                "trav"
+              ],
+              "at": "fraction"
+            },
+            {
+              "do": "term",
+              "word": "$t$",
+              "meaning": "the fraction of the trip from $A$ to $B$ already taken",
+              "at": "Call"
+            },
+            {
+              "do": "write",
+              "tex": "t=\\tfrac25",
+              "at": "Here"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then each coordinate is where you start, plus *t* times that coordinate's change.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "lA"
+              ],
+              "at": "start"
+            },
+            {
+              "do": "write",
+              "id": "fx",
+              "tex": "x=x_A+t\\,(x_B-x_A)",
+              "at": "start",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "id": "fy",
+              "tex": "y=y_A+t\\,(y_B-y_A)",
+              "at": "change",
+              "fresh": true
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "For a point between the endpoints, the ratio *m* to *n* gives *t* equals *m* over *m* plus *n*: the parts before *P*, over all the parts.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "between"
+            },
+            {
+              "do": "clear",
+              "at": "gives"
+            },
+            {
+              "do": "write",
+              "id": "ruleIn",
+              "tex": "AP:PB=m:n\\ \\Rightarrow\\ t=\\dfrac{m}{m+n}",
+              "at": "gives"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2"
+              ],
+              "at": "before",
+              "until": "all"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2",
+                "g3",
+                "g4",
+                "g5"
+              ],
+              "at": "all"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Remember it as part over whole, never part over part. Two to three means two fifths of the trip, not two thirds.",
+          "do": [
+            {
+              "do": "watch",
+              "text": "Part over whole: $2:3$ means $\\tfrac25$ of the trip, not $\\tfrac23$.",
+              "at": "part"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2",
+                "g3",
+                "g4",
+                "g5"
+              ],
+              "at": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2"
+              ],
+              "at": "fifths"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.5,
+          -7.5,
+          21,
+          9.5
+        ],
+        "points": {
+          "A": [
+            2,
+            -3
+          ],
+          "B": [
+            17,
+            7
+          ],
+          "P": [
+            11,
+            3
+          ],
+          "S1": [
+            5,
+            -1
+          ],
+          "S2": [
+            8,
+            1
+          ],
+          "S3": [
+            11,
+            3
+          ],
+          "S4": [
+            14,
+            5
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -1,
+              20
+            ],
+            "yrange": [
+              -1,
+              9
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "lenPA",
+            "seg": [
+              "A",
+              "P"
+            ],
+            "ink": "blue",
+            "w": 14
+          },
+          {
+            "id": "lenBP",
+            "seg": [
+              "P",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 14
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "dot": "S1",
+            "ink": "ink",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "dot": "S2",
+            "ink": "ink",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "k3",
+            "dot": "S3",
+            "ink": "ink",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "k4",
+            "dot": "S4",
+            "ink": "ink",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "nBP",
+            "label": "BP:\\ 2\\text{ moves}",
+            "at": "lenBP",
+            "dir": "se",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "nPA",
+            "label": "PA:\\ 3\\text{ moves}",
+            "at": "lenPA",
+            "dir": "se",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A(2,\\,-3)",
+            "at": "A",
+            "dir": "sw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B(17,\\,7)",
+            "at": "B",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "lP",
+            "label": "P",
+            "at": "P",
+            "dir": "nw",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "pc",
+            "label": "P(11,\\,3)",
+            "at": "P",
+            "dir": "nw",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Same segment, but the ratio names the lengths the other way, so the point changes. Find *P* so that *B* *P* to *P* *A* is two to three.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "BP:PA=2:3",
+              "label": "Same A and B, a different point"
+            },
+            {
+              "do": "problem",
+              "text": "Find $P$ on $\\overline{AB}$ with $BP:PA=2:3$, for $A(2,-3)$ and $B(17,7)$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dB",
+                "lB"
+              ],
+              "at": "other"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read the letters before the numbers. *B* *P* is the length from *B* to *P*. It gets the two: two moves, counted from *B*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dB",
+                "lB"
+              ],
+              "at": "letters",
+              "until": "It"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lenBP",
+                "nBP"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lenBP",
+                "k4"
+              ],
+              "at": "counted"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "*P* *A* is the length from *P* back to *A*. It gets the three: three moves, counted from *A*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "lA"
+              ],
+              "at": "back"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lenPA",
+                "nPA"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lenPA",
+                "k1",
+                "k2"
+              ],
+              "at": "counted"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *P* sits two moves short of *B*, and that makes it three moves from *A*: three fifths of the trip.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "sits"
+            },
+            {
+              "do": "highlight",
+              "target": "lenPA",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "t=\\tfrac35\\ \\text{from } A",
+              "at": "fifths"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three fifths of fifteen is nine, and three fifths of ten is six. Two plus nine is eleven. Negative three plus six is three.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac35\\times15=9",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac35\\times10=6",
+              "at": "six",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x=2+9=11",
+              "at": "eleven",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "y=-3+6=3",
+              "at": "Negative",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": "lP",
+              "at": "Negative",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "pc",
+              "at": "Negative"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check from the other end. Start at *B* and head toward *A*: that change is negative fifteen, negative ten. Two fifths of it is negative six, negative four.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dB",
+                "lB"
+              ],
+              "at": "Start",
+              "until": "that"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lenBP",
+                "lenPA"
+              ],
+              "at": "that",
+              "until": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": "lenBP",
+              "at": "Two"
+            },
+            {
+              "do": "clear",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac25\\times(-15)=-6",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac25\\times(-10)=-4",
+              "at": "four",
+              "fresh": true
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seventeen minus six is eleven, and seven minus four is three. The same point.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "(17-6,\\ 7-4)",
+              "at": "Seventeen",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "same"
+            },
+            {
+              "do": "answer",
+              "tex": "P=(11,\\,3)",
+              "at": "same"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the numbers alone never tell you where to start. The letters do: each length is measured from its own first letter.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "nBP",
+              "at": "letters",
+              "until": "each"
+            },
+            {
+              "do": "clear",
+              "at": "measured"
+            },
+            {
+              "do": "text",
+              "text": "Each length is measured from its own first letter.",
+              "at": "measured"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lenBP",
+                "dB"
+              ],
+              "at": "measured"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7,
+          -10,
+          5,
+          1.5
+        ],
+        "points": {
+          "A": [
+            2,
+            -8
+          ],
+          "B": [
+            -2,
+            -4
+          ],
+          "P": [
+            2,
+            -8
+          ],
+          "C1": [
+            1,
+            -8
+          ],
+          "H1": [
+            1,
+            -7
+          ],
+          "C2": [
+            0,
+            -7
+          ],
+          "H2": [
+            0,
+            -6
+          ],
+          "C3": [
+            -1,
+            -6
+          ],
+          "H3": [
+            -1,
+            -5
+          ],
+          "C4": [
+            -2,
+            -5
+          ],
+          "PL": [
+            -3.7,
+            -6.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -4,
+              4
+            ],
+            "yrange": [
+              -9,
+              1
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "r1",
+            "seg": [
+              "A",
+              "C1"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "group": "mvs"
+          },
+          {
+            "id": "u1",
+            "seg": [
+              "C1",
+              "H1"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "mvs"
+          },
+          {
+            "id": "v1",
+            "seg": [
+              "A",
+              "H1"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "mvs"
+          },
+          {
+            "id": "r2",
+            "seg": [
+              "H1",
+              "C2"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "group": "mvs"
+          },
+          {
+            "id": "u2",
+            "seg": [
+              "C2",
+              "H2"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "mvs"
+          },
+          {
+            "id": "v2",
+            "seg": [
+              "H1",
+              "H2"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "mvs"
+          },
+          {
+            "id": "r3",
+            "seg": [
+              "H2",
+              "C3"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "group": "mvs"
+          },
+          {
+            "id": "u3",
+            "seg": [
+              "C3",
+              "H3"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "mvs"
+          },
+          {
+            "id": "v3",
+            "seg": [
+              "H2",
+              "H3"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "mvs"
+          },
+          {
+            "id": "r4",
+            "seg": [
+              "H3",
+              "C4"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "group": "mvs"
+          },
+          {
+            "id": "u4",
+            "seg": [
+              "C4",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "mvs"
+          },
+          {
+            "id": "v4",
+            "seg": [
+              "H3",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "mvs"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A(2,\\,-8)",
+            "at": "A",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B(-2,\\,-4)",
+            "at": "B",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "lP",
+            "label": "P",
+            "at": "P",
+            "dir": "sw",
+            "size": "l",
+            "ink": "accent",
+            "flies": true,
+            "halo": true
+          },
+          {
+            "id": "pc",
+            "label": "P(-1,\\,-5)",
+            "at": "PL",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Your turn. Sometimes the fraction of the trip is given directly. *P* is three fourths of the way from *A* to *B*. What is the *x* coordinate of *P*? Pause and try it.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "A(2,-8)\\ \\to\\ B(-2,-4)",
+              "label": "Your turn: P is 3/4 of the way"
+            },
+            {
+              "do": "problem",
+              "text": "$P$ is $\\tfrac34$ of the way from $A(2,-8)$ to $B(-2,-4)$. What is the $x$-coordinate of $P$?"
+            },
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "fraction"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "lA"
+              ],
+              "at": "from",
+              "until": "What"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dB",
+                "lB"
+              ],
+              "at": "What",
+              "until": "Pause"
+            },
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "Pause"
+            }
+          ],
+          "pause": 3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three fourths: cut the trip into four equal moves, and take three of them.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "mvs",
+              "at": "cut",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "take"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": "H3"
+              },
+              "at": "take",
+              "dur": 2.2
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Across, the change is final minus initial: negative two minus two, which is negative four. It is negative because the trip runs to the left.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dB",
+                "lB"
+              ],
+              "at": "final",
+              "until": "initial"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "lA"
+              ],
+              "at": "initial",
+              "until": "which"
+            },
+            {
+              "do": "clear",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "-2-2=-4",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2",
+                "r3",
+                "r4"
+              ],
+              "at": "left"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three fourths of negative four is negative three. So start at two, and go three to the left, to negative one.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2",
+                "r3"
+              ],
+              "at": "Three",
+              "until": "start"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac34\\times(-4)=-3",
+              "at": "Three",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x=2-3",
+              "at": "start",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "left"
+            },
+            {
+              "do": "answer",
+              "tex": "x=-1",
+              "at": "one"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The height follows the same rule. Negative eight, plus three fourths of four, is negative five. So *P* is negative one, negative five.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Negative"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u1",
+                "u2",
+                "u3"
+              ],
+              "at": "height",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "y=-8+\\tfrac34\\times4",
+              "at": "Negative"
+            },
+            {
+              "do": "write",
+              "tex": "y=-8+3=-5",
+              "at": "five"
+            },
+            {
+              "do": "hide",
+              "target": "lP",
+              "at": "So",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "pc",
+              "at": "So"
+            },
+            {
+              "do": "answer",
+              "tex": "P=(-1,\\,-5)",
+              "at": "So"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -3.5,
+          10,
+          8.5
+        ],
+        "points": {
+          "A": [
+            4,
+            -2
+          ],
+          "B": [
+            4,
+            7
+          ],
+          "P": [
+            4,
+            -2
+          ],
+          "V1": [
+            4,
+            -0.5
+          ],
+          "V2": [
+            4,
+            1
+          ],
+          "V3": [
+            4,
+            2.5
+          ],
+          "V4": [
+            4,
+            4
+          ],
+          "V5": [
+            4,
+            5.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -1,
+              9
+            ],
+            "yrange": [
+              -3,
+              8
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "w1",
+            "seg": [
+              "A",
+              "V1"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "six"
+          },
+          {
+            "id": "w2",
+            "seg": [
+              "V1",
+              "V2"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "six"
+          },
+          {
+            "id": "w3",
+            "seg": [
+              "V2",
+              "V3"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "six"
+          },
+          {
+            "id": "w4",
+            "seg": [
+              "V3",
+              "V4"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "six"
+          },
+          {
+            "id": "w5",
+            "seg": [
+              "V4",
+              "V5"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "six"
+          },
+          {
+            "id": "w6",
+            "seg": [
+              "V5",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "six"
+          },
+          {
+            "id": "e1",
+            "dot": "V1",
+            "ink": "ink",
+            "r": 7,
+            "group": "six"
+          },
+          {
+            "id": "e2",
+            "dot": "V2",
+            "ink": "ink",
+            "r": 7,
+            "group": "six"
+          },
+          {
+            "id": "e3",
+            "dot": "V3",
+            "ink": "ink",
+            "r": 7,
+            "group": "six"
+          },
+          {
+            "id": "e4",
+            "dot": "V4",
+            "ink": "ink",
+            "r": 7,
+            "group": "six"
+          },
+          {
+            "id": "e5",
+            "dot": "V5",
+            "ink": "ink",
+            "r": 7,
+            "group": "six"
+          },
+          {
+            "id": "d9",
+            "dim": [
+              "A",
+              "B"
+            ],
+            "side": "w",
+            "far": 1.6,
+            "tex": "9",
+            "ink": "warm"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A(4,\\,-2)",
+            "at": "A",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B(4,\\,7)",
+            "at": "B",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "lP",
+            "label": "P",
+            "at": "P",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "pc",
+            "label": "P(4,\\,2.5)",
+            "at": "V3",
+            "dir": "e",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a vertical segment, from four, negative two, up to four, seven. Find *P* so that *A* *P* to *P* *B* is three to three.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "AP:PB=3:3",
+              "label": "A vertical segment"
+            },
+            {
+              "do": "problem",
+              "text": "Find $P$ on $\\overline{AB}$ with $AP:PB=3:3$, for $A(4,-2)$ and $B(4,7)$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "lA"
+              ],
+              "at": "from",
+              "until": "up"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dB",
+                "lB"
+              ],
+              "at": "up",
+              "until": "Find"
+            },
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "Find"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three plus three is six equal moves, and *P* is three of them from *A*. Three sixths is one half.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "six",
+              "at": "six",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "them"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": "V3"
+              },
+              "at": "them",
+              "dur": 1.6
+            },
+            {
+              "do": "write",
+              "tex": "t=\\dfrac{3}{3+3}=\\dfrac12",
+              "at": "half"
+            }
+          ],
+          "pause": 1.95
+        },
+        {
+          "speaker": "teacher",
+          "say": "The change is zero across, because the segment is vertical, and nine up.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{across: } 4-4=0",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "d9",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{up: } 7-(-2)=9",
+              "at": "nine",
+              "fresh": true
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Half of that is zero across and four and a half up. So *x* stays four, and *y* is negative two plus four and a half: two and a half.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "w1",
+                "w2",
+                "w3"
+              ],
+              "at": "Half"
+            },
+            {
+              "do": "write",
+              "tex": "y=-2+\\tfrac12\\times9",
+              "at": "Half",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "y=-2+4.5",
+              "at": "negative"
+            },
+            {
+              "do": "hide",
+              "target": "lP",
+              "at": "two",
+              "nth": 2,
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "pc",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "P=(4,\\,2.5)",
+              "at": "two",
+              "nth": 2
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Equal parts put *P* exactly in the middle: it is the midpoint. That is the one case where you can simply average the endpoints. For any other ratio, the average lands in the wrong place.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "midpoint"
+            },
+            {
+              "do": "clear",
+              "at": "average"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{4+4}{2}=4",
+              "at": "average"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{-2+7}{2}=2.5",
+              "at": "endpoints",
+              "nth": 1,
+              "fresh": true
+            },
+            {
+              "do": "watch",
+              "text": "Average the endpoints only when the parts are equal.",
+              "at": "other"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7,
+          -10,
+          32,
+          18
+        ],
+        "points": {
+          "A": [
+            2,
+            -3
+          ],
+          "B": [
+            17,
+            7
+          ],
+          "P": [
+            23,
+            11
+          ],
+          "S1": [
+            5,
+            -1
+          ],
+          "S2": [
+            8,
+            1
+          ],
+          "S3": [
+            11,
+            3
+          ],
+          "S4": [
+            14,
+            5
+          ],
+          "S6": [
+            20,
+            9
+          ],
+          "L0": [
+            12.5,
+            4
+          ],
+          "LW": [
+            -4,
+            -7
+          ],
+          "LE": [
+            29,
+            15
+          ]
+        },
+        "parts": [
+          {
+            "id": "ln1",
+            "vector": [
+              "L0",
+              "LE"
+            ],
+            "ink": "muted",
+            "w": 8,
+            "group": "line"
+          },
+          {
+            "id": "ln2",
+            "vector": [
+              "L0",
+              "LW"
+            ],
+            "ink": "muted",
+            "w": 8,
+            "group": "line"
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "ab5",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 11
+          },
+          {
+            "id": "bp2",
+            "seg": [
+              "B",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 11
+          },
+          {
+            "id": "j1",
+            "dot": "S1",
+            "ink": "ink",
+            "r": 7,
+            "group": "joints"
+          },
+          {
+            "id": "j2",
+            "dot": "S2",
+            "ink": "ink",
+            "r": 7,
+            "group": "joints"
+          },
+          {
+            "id": "j3",
+            "dot": "S3",
+            "ink": "ink",
+            "r": 7,
+            "group": "joints"
+          },
+          {
+            "id": "j4",
+            "dot": "S4",
+            "ink": "ink",
+            "r": 7,
+            "group": "joints"
+          },
+          {
+            "id": "j6",
+            "dot": "S6",
+            "ink": "ink",
+            "r": 7
+          },
+          {
+            "id": "dAP",
+            "dim": [
+              "A",
+              "P"
+            ],
+            "side": "nw",
+            "far": 2.6,
+            "tex": "AP=7\\text{ moves}",
+            "ink": "accent"
+          },
+          {
+            "id": "dPB",
+            "dim": [
+              "B",
+              "P"
+            ],
+            "side": "nw",
+            "far": 5,
+            "tex": "PB=2\\text{ moves}",
+            "ink": "warm"
+          },
+          {
+            "id": "dAB",
+            "dim": [
+              "A",
+              "B"
+            ],
+            "side": "se",
+            "far": 2.6,
+            "tex": "AB=5\\text{ moves}",
+            "ink": "blue"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "lP",
+            "label": "P",
+            "at": "P",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "pc",
+            "label": "P(23,\\,11)",
+            "at": "P",
+            "dir": "e",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So far, *P* has stayed between the endpoints. Now extend the segment into a whole line through *A* and *B*. A line goes on forever both ways, so it gets an arrow at each end.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Points outside the segment"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "between"
+            },
+            {
+              "do": "text",
+              "text": "Segment: a dot at each end.",
+              "at": "between"
+            },
+            {
+              "do": "draw",
+              "target": "line",
+              "at": "extend",
+              "dur": 1.6
+            },
+            {
+              "do": "text",
+              "text": "Line: an arrow at each end.",
+              "at": "forever"
+            },
+            {
+              "do": "highlight",
+              "target": "line",
+              "at": "arrow"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "A point on this line, but outside the segment, still has two lengths to compare: *A* *P* and *P* *B*. Dividing a segment by such a point is called external division.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ln1",
+              "at": "outside"
+            },
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "compare"
+            },
+            {
+              "do": "term",
+              "word": "External division",
+              "meaning": "$P$ on line $AB$, outside the segment",
+              "at": "external"
+            }
+          ],
+          "pause": 2.11
+        },
+        {
+          "speaker": "teacher",
+          "say": "Find *P* outside the segment with *A* *P* to *P* *B* equal to seven to two. Both are ordinary, positive lengths.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "AP:PB=7:2",
+              "label": "Outside: A(2, −3), B(17, 7)"
+            },
+            {
+              "do": "text",
+              "text": "Find $P$ outside $\\overline{AB}$."
+            },
+            {
+              "do": "highlight",
+              "target": "ln1",
+              "at": "outside"
+            },
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "ordinary"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "*A* *P* is the longer length, so *P* lies beyond *B*. Measure in the same moves as before: three across and two up.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ln1",
+              "at": "beyond"
+            },
+            {
+              "do": "text",
+              "text": "One move: $3$ across, $2$ up.",
+              "at": "same"
+            },
+            {
+              "do": "show",
+              "target": "joints",
+              "at": "moves"
+            },
+            {
+              "do": "highlight",
+              "target": "joints",
+              "at": "three"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five moves reach *B*. Two more reach *P*. So *A* *P* is seven moves.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "ab5",
+              "at": "Five",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "bp2",
+              "at": "Two",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "j6",
+                "dP",
+                "lP"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "dAP",
+              "at": "seven"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "*P* *B* is measured back from *P*: just the last two moves.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "back"
+            },
+            {
+              "do": "highlight",
+              "target": "bp2",
+              "at": "last"
+            },
+            {
+              "do": "show",
+              "target": "dPB",
+              "at": "last"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two lengths overlap. *A* *P* runs from *A* all the way to *P*, and *P* *B* is its last part. Take that part away, and what is left is *A* *B*: seven minus two, five moves.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ab5",
+                "bp2"
+              ],
+              "at": "runs",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "bp2",
+              "at": "last",
+              "until": "left"
+            },
+            {
+              "do": "highlight",
+              "target": "ab5",
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": "dAB",
+              "at": "left"
+            },
+            {
+              "do": "write",
+              "tex": "7-2=5\\ \\text{moves}",
+              "at": "seven"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "*t* is the fraction of the trip from *A* to *B* that *P* travels: seven moves for every five. So *t* is seven fifths, more than one whole trip.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ab5",
+                "bp2"
+              ],
+              "at": "seven",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "ab5",
+              "at": "five",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "id": "tOut",
+              "tex": "t=\\dfrac{AP}{AB}=\\dfrac75",
+              "at": "So",
+              "fresh": true
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven fifths of fifteen is twenty-one, so *x* is two plus twenty-one: twenty-three. Seven fifths of ten is fourteen, so *y* is negative three plus fourteen: eleven.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dAP",
+                "dPB",
+                "dAB"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "lA"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "x=2+\\tfrac75\\times15",
+              "at": "Seven"
+            },
+            {
+              "do": "write",
+              "tex": "x=2+21=23",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "y=-3+\\tfrac75\\times10",
+              "at": "Seven",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "y=-3+14=11",
+              "at": "plus",
+              "nth": 2
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *P* is twenty-three, eleven: seven moves out from *A*.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "P=(23,\\,11)",
+              "at": "So"
+            },
+            {
+              "do": "hide",
+              "target": "lP",
+              "at": "So",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "pc",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ab5",
+                "bp2"
+              ],
+              "at": "seven"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "The same reasoning works for any ratio. *A* *P* is *m* parts and *P* *B* is *n* parts. They overlap, so *A* *B* is *m* minus *n* parts. And *t* is *A* *P* over *A* *B*: *m* over *m* minus *n*.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "pc",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "lP",
+              "dur": 0.3
+            },
+            {
+              "do": "clear",
+              "at": "parts"
+            },
+            {
+              "do": "write",
+              "tex": "AP=m\\ \\text{parts}",
+              "at": "parts"
+            },
+            {
+              "do": "write",
+              "tex": "PB=n\\ \\text{parts}",
+              "at": "parts",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ab5",
+                "bp2"
+              ],
+              "at": "parts",
+              "until": "overlap"
+            },
+            {
+              "do": "highlight",
+              "target": "ab5",
+              "at": "overlap"
+            },
+            {
+              "do": "write",
+              "tex": "AB=m-n\\ \\text{parts}",
+              "at": "overlap",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "id": "ruleOut",
+              "tex": "\\text{outside: } t=\\dfrac{AP}{AB}=\\dfrac{m}{m-n}",
+              "at": "over",
+              "fresh": true
+            }
+          ],
+          "pause": 1
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -13,
+          -14,
+          26,
+          14
+        ],
+        "points": {
+          "A": [
+            2,
+            -3
+          ],
+          "B": [
+            17,
+            7
+          ],
+          "F": [
+            -1,
+            -5
+          ],
+          "P": [
+            -4,
+            -7
+          ],
+          "S1": [
+            5,
+            -1
+          ],
+          "S2": [
+            8,
+            1
+          ],
+          "S3": [
+            11,
+            3
+          ],
+          "S4": [
+            14,
+            5
+          ],
+          "L0": [
+            6.5,
+            0
+          ],
+          "LW": [
+            -10,
+            -11
+          ],
+          "LE": [
+            23,
+            11
+          ]
+        },
+        "parts": [
+          {
+            "id": "ln1",
+            "vector": [
+              "L0",
+              "LE"
+            ],
+            "ink": "muted",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "ln2",
+            "vector": [
+              "L0",
+              "LW"
+            ],
+            "ink": "muted",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "bk",
+            "seg": [
+              "A",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 11
+          },
+          {
+            "id": "ab5",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 11
+          },
+          {
+            "id": "k1",
+            "dot": "S1",
+            "ink": "ink",
+            "r": 7,
+            "group": "joints"
+          },
+          {
+            "id": "k2",
+            "dot": "S2",
+            "ink": "ink",
+            "r": 7,
+            "group": "joints"
+          },
+          {
+            "id": "k3",
+            "dot": "S3",
+            "ink": "ink",
+            "r": 7,
+            "group": "joints"
+          },
+          {
+            "id": "k4",
+            "dot": "S4",
+            "ink": "ink",
+            "r": 7,
+            "group": "joints"
+          },
+          {
+            "id": "kF",
+            "dot": "F",
+            "ink": "ink",
+            "r": 7
+          },
+          {
+            "id": "dAP",
+            "dim": [
+              "P",
+              "A"
+            ],
+            "side": "nw",
+            "far": 4.2,
+            "tex": "AP=2\\text{ moves}",
+            "ink": "accent"
+          },
+          {
+            "id": "dPB",
+            "dim": [
+              "P",
+              "B"
+            ],
+            "side": "se",
+            "far": 2.6,
+            "tex": "PB=7\\text{ moves}",
+            "ink": "warm"
+          },
+          {
+            "id": "dAB",
+            "dim": [
+              "A",
+              "B"
+            ],
+            "side": "nw",
+            "far": 4.2,
+            "tex": "AB=5\\text{ moves}",
+            "ink": "blue"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "nw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "nw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "lP",
+            "label": "P",
+            "at": "P",
+            "dir": "nw",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "pc",
+            "label": "P(-4,\\,-7)",
+            "at": "P",
+            "dir": "nw",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "tA",
+            "label": "t=0",
+            "at": "A",
+            "dir": "se",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "tB",
+            "label": "t=1",
+            "at": "B",
+            "dir": "se",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "tP",
+            "label": "t=-\\tfrac25",
+            "at": "P",
+            "dir": "se",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "tBig",
+            "label": "t>1",
+            "at": "LE",
+            "dir": "se",
+            "size": "m",
+            "ink": "violet",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now flip it: *A* *P* to *P* *B* is two to seven. This time *A* *P* is the shorter length, so *P* lies beyond *A*, on the other side.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "AP:PB=2:7",
+              "label": "Outside: A(2, −3), B(17, 7)"
+            },
+            {
+              "do": "text",
+              "text": "Find $P$ outside $\\overline{AB}$."
+            },
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "flip"
+            },
+            {
+              "do": "show",
+              "target": "joints",
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "lA"
+              ],
+              "at": "beyond"
+            },
+            {
+              "do": "highlight",
+              "target": "ln2",
+              "at": "other"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "*A* *P* is two moves, laid backward from *A*. *P* *B* runs from *P*, through *A*, to *B*: seven moves.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "bk",
+              "at": "two",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": [
+                "kF",
+                "dP",
+                "lP"
+              ],
+              "at": "backward"
+            },
+            {
+              "do": "show",
+              "target": "dAP",
+              "at": "backward"
+            },
+            {
+              "do": "draw",
+              "target": "ab5",
+              "at": "through",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "dPB",
+              "at": "seven"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The lengths overlap again, so *A* *B* is seven minus two: five moves. The rule gives *t* equals two over two minus seven, negative two fifths. Negative means the trip runs backward, away from *B*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "bk",
+              "at": "overlap",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "ab5",
+              "at": "five",
+              "until": "rule"
+            },
+            {
+              "do": "show",
+              "target": "dAB",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "7-2=5\\ \\text{moves}",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "id": "tBack",
+              "tex": "t=\\dfrac{2}{2-7}=-\\dfrac25",
+              "at": "rule",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "tBack",
+              "at": "fifths",
+              "until": "means"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "means",
+              "until": "backward"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bk",
+                "dP"
+              ],
+              "at": "backward"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative two fifths of fifteen is negative six, so *x* is two minus six: negative four.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dAP",
+                "dPB",
+                "dAB"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "lA"
+              ],
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "x=2+\\left(-\\tfrac25\\right)\\times15",
+              "at": "Negative"
+            },
+            {
+              "do": "write",
+              "tex": "x=2-6=-4",
+              "at": "minus"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative two fifths of ten is negative four, so *y* is negative three minus four: negative seven.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "y=-3+\\left(-\\tfrac25\\right)\\times10",
+              "at": "Negative",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "y=-3-4=-7",
+              "at": "minus"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *P* is negative four, negative seven: two moves back from *A*.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "P=(-4,\\,-7)",
+              "at": "So"
+            },
+            {
+              "do": "hide",
+              "target": "lP",
+              "at": "So",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "pc",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "bk",
+              "at": "two"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read *t* along the line. *A* is zero and *B* is one. A *t* bigger than one lands beyond *B*, and a negative *t* lands beyond *A*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ln1",
+                "ln2"
+              ],
+              "at": "along"
+            },
+            {
+              "do": "show",
+              "target": "tA",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "tB",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "tBig",
+              "at": "bigger"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ln1",
+                "tBig"
+              ],
+              "at": "bigger",
+              "until": "negative"
+            },
+            {
+              "do": "clear",
+              "at": "bigger"
+            },
+            {
+              "do": "text",
+              "text": "$t>1$: beyond $B$.",
+              "at": "bigger"
+            },
+            {
+              "do": "show",
+              "target": "tP",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "tP"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "text",
+              "text": "$t<0$: beyond $A$.",
+              "at": "negative"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "And when the two numbers are equal, *m* minus *n* is zero, and *m* over zero has no value. No point outside the segment is equally far from both ends, so there is no external point at all.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ln1",
+                "ln2"
+              ],
+              "at": "outside"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "equally"
+            },
+            {
+              "do": "text",
+              "text": "$m=n$: no point outside the segment.",
+              "at": "equal"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.5,
+          -7.5,
+          21,
+          9.5
+        ],
+        "points": {
+          "A": [
+            2,
+            -3
+          ],
+          "B": [
+            17,
+            7
+          ],
+          "P": [
+            2,
+            -3
+          ],
+          "C1": [
+            5,
+            -3
+          ],
+          "H1": [
+            5,
+            -1
+          ],
+          "C2": [
+            8,
+            -1
+          ],
+          "H2": [
+            8,
+            1
+          ],
+          "C3": [
+            11,
+            1
+          ],
+          "H3": [
+            11,
+            3
+          ],
+          "C4": [
+            14,
+            3
+          ],
+          "H4": [
+            14,
+            5
+          ],
+          "C5": [
+            17,
+            5
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -1,
+              20
+            ],
+            "yrange": [
+              -1,
+              9
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rn1",
+            "seg": [
+              "A",
+              "C1"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": true,
+            "group": "g1"
+          },
+          {
+            "id": "rs1",
+            "seg": [
+              "C1",
+              "H1"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "start": true,
+            "group": "g1"
+          },
+          {
+            "id": "mv1",
+            "seg": [
+              "A",
+              "H1"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "g1"
+          },
+          {
+            "id": "rn2",
+            "seg": [
+              "H1",
+              "C2"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": true,
+            "group": "g2"
+          },
+          {
+            "id": "rs2",
+            "seg": [
+              "C2",
+              "H2"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "start": true,
+            "group": "g2"
+          },
+          {
+            "id": "mv2",
+            "seg": [
+              "H1",
+              "H2"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "g2"
+          },
+          {
+            "id": "rn3",
+            "seg": [
+              "H2",
+              "C3"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": true,
+            "group": "g3"
+          },
+          {
+            "id": "rs3",
+            "seg": [
+              "C3",
+              "H3"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "start": true,
+            "group": "g3"
+          },
+          {
+            "id": "mv3",
+            "seg": [
+              "H2",
+              "H3"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "g3"
+          },
+          {
+            "id": "rn4",
+            "seg": [
+              "H3",
+              "C4"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": true,
+            "group": "g4"
+          },
+          {
+            "id": "rs4",
+            "seg": [
+              "C4",
+              "H4"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "start": true,
+            "group": "g4"
+          },
+          {
+            "id": "mv4",
+            "seg": [
+              "H3",
+              "H4"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "g4"
+          },
+          {
+            "id": "rn5",
+            "seg": [
+              "H4",
+              "C5"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": true,
+            "group": "g5"
+          },
+          {
+            "id": "rs5",
+            "seg": [
+              "C5",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "start": true,
+            "group": "g5"
+          },
+          {
+            "id": "mv5",
+            "seg": [
+              "H4",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "g5"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A(2,\\,-3)",
+            "at": "A",
+            "dir": "sw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B(17,\\,7)",
+            "at": "B",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "lP",
+            "label": "P",
+            "at": "P",
+            "dir": "nw",
+            "size": "l",
+            "ink": "accent",
+            "flies": true,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One last look at the key idea. Equal moves join *A* to *B*. *B* minus *A* is the whole change: fifteen across and ten up. *P* takes two of the five moves, so *t* is two fifths, and *P* gets two fifths of each change.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The same share of every change"
+            },
+            {
+              "do": "write",
+              "id": "core",
+              "tex": "P=A+t\\,(B-A)"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2",
+                "g3",
+                "g4",
+                "g5"
+              ],
+              "at": "Equal",
+              "until": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "minus",
+              "until": "takes"
+            },
+            {
+              "do": "write",
+              "tex": "B-A=(15,\\,10)",
+              "at": "fifteen",
+              "fresh": true
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": "H1"
+              },
+              "at": "takes",
+              "dur": 1
+            },
+            {
+              "do": "highlight",
+              "target": "g1",
+              "at": "takes"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": "H2"
+              },
+              "at": "five",
+              "dur": 1
+            },
+            {
+              "do": "highlight",
+              "target": "g2",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "t=\\tfrac25",
+              "at": "fifths",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rn1",
+                "rn2",
+                "rs1",
+                "rs2"
+              ],
+              "at": "each"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "To divide any segment, first read which lengths the ratio compares, and which endpoint each one is measured from.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "read"
+            },
+            {
+              "do": "text",
+              "text": "1. Read what the ratio compares.",
+              "at": "read"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "lA"
+              ],
+              "at": "endpoint"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then turn the ratio into the fraction of the trip: *m* over *m* plus *n* between the endpoints, and *m* over *m* minus *n* outside them.",
+          "do": [
+            {
+              "do": "text",
+              "text": "2. Turn the ratio into $t$:",
+              "at": "turn"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{between: } t=\\dfrac{m}{m+n}",
+              "at": "plus",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2"
+              ],
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{outside: } t=\\dfrac{m}{m-n}",
+              "at": "outside",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "outside"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start at the named endpoint, and take the same share of both coordinate changes.",
+          "do": [
+            {
+              "do": "text",
+              "text": "3. Start at the named endpoint; take the same share of the $x$ and $y$ changes.",
+              "at": "Start"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "lA"
+              ],
+              "at": "Start",
+              "until": "share"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rn1",
+                "rn2",
+                "rs1",
+                "rs2"
+              ],
+              "at": "share"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    }
+  ]
+}

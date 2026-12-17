@@ -8,6 +8,7 @@ import {
 import { scene, table, graph, f } from "./scene/author";
 import { dataGraph } from "./algebra-statistics-scenes";
 import { defineAxis, versionGatedAxes, type AxisValues } from "./variation/axes";
+import { literalIsolate } from "./literal-radical-reciprocal";
 import { generateWithAxes } from "./variation/legacy";
 
 /** Surface axes of the SAT-completion families that share one model across
@@ -114,6 +115,15 @@ export const satCompletionExtraAxes = {
       { legacy: "combine", silentLegacy: true, since: 2 },
     ),
   },
+  /** Squared formulas stay the stored task. A radical or a reciprocal is later. */
+  "nonlinear-formula-isolate": {
+    task: defineAxis("task", ["squared", "radical", "reciprocal"] as const, {
+      legacy: "squared",
+      weights: [1, 2, 2],
+      silentLegacy: true,
+      since: 2,
+    }),
+  },
 } as const;
 type SatAxes = Record<string, string>;
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
@@ -174,7 +184,7 @@ const definitions = [
     "nonlinear-formula-isolate",
     "Rearrange a nonlinear formula",
     "formula-rearrangement",
-    "Isolate a positive quantity appearing squared, retaining the stated domain.",
+    "Isolate a positive quantity appearing squared, under a square root, or in a reciprocal, retaining the stated domain.",
   ],
   [
     "quadratic-context-model",
@@ -232,11 +242,16 @@ export const satCompletionTemplates: readonly TemplateMetadata[] =
     title,
     skillId,
     description,
-    version: id === "rational-expression-operation" ? 2 : 1,
+    version:
+      id === "rational-expression-operation" || id === "nonlinear-formula-isolate"
+        ? 2
+        : 1,
     ...(id === "exponential-time-scale"
       ? { hasNumericVariants: true as const }
       : {}),
-    ...(id === "rational-expression-operation" ? { reprintsFrom: 1 as const } : {}),
+    ...(id === "rational-expression-operation" || id === "nonlinear-formula-isolate"
+      ? { reprintsFrom: 1 as const }
+      : {}),
     gradeBand: "9–12",
     ...(!numeric.has(id)
       ? { requiredResponseCapability: "single-choice-v1" as const }
@@ -751,6 +766,8 @@ function draft(
     };
   }
   if (id === "nonlinear-formula-isolate") {
+    const task = axes.task ?? "squared";
+    if (task !== "squared") return literalIsolate(r, task);
     const variant = r(0, 2);
     const cases = [
       {
@@ -1439,10 +1456,15 @@ export function generateSatCompletionProblem(
         build(values),
       )
     : build({});
-  if (id !== "rational-expression-operation") return problem;
+  if (
+    id !== "rational-expression-operation" &&
+    id !== "nonlinear-formula-isolate"
+  )
+    return problem;
   const gated = versionGatedAxes().some((axis) => axis.id === "task");
   const task = problem.variant?.axes?.task;
-  const silent = task === undefined || task === "combine";
+  const legacyTask = id === "nonlinear-formula-isolate" ? "squared" : "combine";
+  const silent = task === undefined || task === legacyTask;
   const printed = silent
     ? (() => {
         const { variant: _variant, ...rest } = problem;

@@ -1,0 +1,471 @@
+/**
+ * Joining the AMP study in a real browser, on the real accounts, family,
+ * learning and research APIs and a real database (docs/research-join.md).
+ * Everyone here is synthetic; nothing is mailed.
+ *
+ *   1. A parent, signed out, at /research/pilot: the application, the
+ *      existing sign-up (which says joining continues after it), back to the
+ *      sharing step with its box unticked and its button waiting, Join the
+ *      study, the kids step, and the child's first problem, answered. The
+ *      database then holds the choice with its words' version, the study
+ *      access gift, the child's enrolment and the first answer. Account,
+ *      Privacy shows Research study; Stop sharing says free study access
+ *      ends too, stops it, ends the child's study grant within minutes (an
+ *      answer in flight still counts) and offers the way back.
+ *   2. A learner who says they are 13 to 17: the page sends them to a
+ *      parent and offers no way on.
+ *   3. An adult learner, signed out: the application, sign-up, sharing,
+ *      their birth year, their first problem.
+ *
+ * Chromium at 390 and 1280. Screenshots of each step go to --shots
+ * (default artifacts/research-join).
+ *
+ *     AMP_TEST_DATABASE_URL=... npx tsx scripts/verify-research-join-ui.ts [--port 4520] [--shots dir] [--widths 390,1280]
+ */
+import { randomBytes, randomUUID } from "node:crypto";
+import { mkdir } from "node:fs/promises";
+import pg from "pg";
+import { chromium as rawChromium, type Browser, type Page } from "playwright";
+import { createServer } from "vite";
+import { secureChromium } from "../browser-security.mjs";
+import { registerAnalyticsRoutes } from "../src/analytics/routes";
+import { registerFamilyRoutes } from "../src/family/routes";
+import { researchConsent } from "../src/research/join-terms";
+import { registerResearchJoinRoutes } from "../src/research/join-routes";
+import { registerSchoolRoutes } from "../src/schools/routes";
+import {
+  accountsAuth,
+  accountsConfiguration,
+  createAccounts,
+  registerAccountRoutes,
+} from "../src/server/accounts";
+import { buildApp } from "../src/server/app";
+import { refuseStudentTokens } from "../src/server/auth";
+import { PostgresRepository } from "../src/server/repository";
+import { probe, settle, shellRecord, shiftRecorder } from "./app-shell-probe";
+import { migrate } from "./migrate";
+import { assertTestDatabaseTarget } from "./test-database-preflight";
+import { returnToParent } from "./ui-controls";
+import { answerOne, trackPracticeProblems } from "./ui-practice-answer";
+
+const chromium = secureChromium(rawChromium);
+const argument = (name: string) => {
+  const at = process.argv.indexOf(name);
+  return at >= 0 ? process.argv[at + 1] : undefined;
+};
+const webPort = Number(argument("--port") ?? 4520);
+const apiPort = webPort + 1;
+const origin = `http://127.0.0.1:${webPort}`;
+const shots = argument("--shots") ?? "artifacts/research-join";
+const widths = (argument("--widths") ?? "390,1280").split(",").map(Number);
+await mkdir(shots, { recursive: true });
+
+const url = process.env.AMP_TEST_DATABASE_URL;
+if (!url) throw new Error("AMP_TEST_DATABASE_URL is required");
+assertTestDatabaseTarget(url);
+const schema = `amp_join_ui_${randomUUID().replaceAll("-", "")}`;
+const admin = new pg.Pool({ connectionString: url, max: 1 });
+await admin.query(`CREATE SCHEMA ${schema}`);
+const scoped = new URL(url);
+scoped.searchParams.set("options", `-c search_path=${schema}`);
+await migrate(scoped.href);
+
+const repository = new PostgresRepository(scoped.href, { development: false });
+const db = repository.pool;
+const accounts = await createAccounts(
+  db,
+  accountsConfiguration({
+    AMP_ACCOUNTS_URL: origin,
+    // A fresh secret each run: nothing here outlives the process.
+    AMP_ACCOUNTS_SECRET: randomBytes(32).toString("hex"),
+    NODE_ENV: "development",
+  } as unknown as NodeJS.ProcessEnv),
+);
+const authenticate = refuseStudentTokens(accountsAuth(accounts));
+const info = console.info.bind(console);
+console.info = (...args: unknown[]) => {
+  if (!String(args[0] ?? "").startsWith("[accounts]")) info(...args);
+};
+const app = buildApp({ repository, authenticate, publicUrl: origin });
+await registerAccountRoutes(app, accounts, authenticate);
+const families = await registerFamilyRoutes(app, { pool: db, authenticate });
+await registerSchoolRoutes(app, {
+  pool: db,
+  authenticate,
+  services: { secret: accounts.config.secret, origin },
+});
+await registerAnalyticsRoutes(app, { pool: db, authenticate });
+// No mail: the company mailbox's notice is not part of this walk.
+await registerResearchJoinRoutes(app, {
+  pool: db,
+  families,
+  authenticate,
+  origin,
+});
+await app.listen({ host: "127.0.0.1", port: apiPort });
+const vite = await createServer({
+  cacheDir:
+    process.env.AMP_VITE_CACHE_DIR ?? "node_modules/.vite-research-join",
+  server: {
+    hmr: false,
+    host: "127.0.0.1",
+    port: webPort,
+    strictPort: true,
+    proxy: { "/api": `http://127.0.0.1:${apiPort}` },
+  },
+});
+await vite.listen();
+
+const failures: string[] = [];
+const check = (label: string, ok: boolean, detail: unknown = "") => {
+  if (!ok) failures.push(`${label}: ${JSON.stringify(detail).slice(0, 400)}`);
+};
+const PASSWORD = "synthetic long fixture passphrase";
+
+async function newPage(browser: Browser, width: number) {
+  const context = await browser.newContext({
+    viewport: { width, height: width < 720 ? 844 : 900 },
+    timezoneId: "America/Phoenix",
+  });
+  await context.addInitScript(shiftRecorder);
+  const page = await context.newPage();
+  page.on("pageerror", (error) =>
+    failures.push(`page error at ${page.url()}: ${error.message}`),
+  );
+  page.on("console", (message) => {
+    if (message.type() === "error")
+      console.error(`[browser] ${message.text().slice(0, 300)}`);
+  });
+  page.on("response", (response) => {
+    if (response.status() >= 500)
+      failures.push(
+        `${response.status()} from ${new URL(response.url()).pathname}`,
+      );
+  });
+  return page;
+}
+
+/** Nothing spills, nothing overlaps, every target is big enough, and the
+ * page did not move under the reader. */
+async function measured(page: Page, label: string) {
+  await settle(page, 300);
+  const geometry = await probe(page);
+  check(`${label} overflow`, geometry.overflow === 0, geometry.overflow);
+  check(
+    `${label} targets`,
+    geometry.smallTargets.length === 0,
+    geometry.smallTargets,
+  );
+  check(`${label} overlaps`, geometry.overlaps.length === 0, geometry.overlaps);
+  const { cls, shifts } = await shellRecord(page);
+  check(`${label} CLS`, cls <= 0.01, { cls, shifts: shifts.slice(-6) });
+}
+async function shot(page: Page, name: string, full = false) {
+  await settle(page, 400);
+  await page.screenshot({ path: `${shots}/${name}.png`, fullPage: full });
+}
+
+/** A premium select (ui/Select): its button, then the option. */
+async function pick(page: Page, label: string, option: string) {
+  await page.getByRole("button", { name: label, exact: true }).click();
+  await page
+    .getByRole("listbox")
+    .getByRole("option", { name: option, exact: true })
+    .click();
+}
+
+/** The search ad's labels (analytics/campaign-names.ts `research-search`). */
+const AD = "utm_campaign=research-search&utm_source=google&utm_medium=cpc";
+
+async function application(page: Page, as: "parent" | "learner", tag: string) {
+  // The parent arrives from the study's search ad.
+  await page.goto(`${origin}/research/pilot${as === "parent" ? `?${AD}` : ""}`);
+  await page
+    .getByRole("heading", { name: "Join the AMP pilot study" })
+    .waitFor();
+  await page.getByRole("heading", { name: "Apply to join" }).waitFor();
+  await measured(page, `${tag} application`);
+  await shot(page, `${tag}-1-page`);
+  const card = page.locator("[data-join-step=apply]");
+  await card.scrollIntoViewIfNeeded();
+  await card
+    .getByRole("radio", {
+      name: as === "parent" ? "Parent" : "Learner",
+      exact: true,
+    })
+    .click();
+  if (as === "parent") {
+    await card.getByLabel("How many children").fill("1");
+    await card.getByRole("button", { name: "3–5" }).click();
+  } else await card.getByRole("radio", { name: "18+" }).click();
+  await pick(
+    page,
+    as === "parent" ? "Where they learn math" : "Where you learn math",
+    "At home (including ESA families)",
+  );
+  await pick(page, "State", "Arizona");
+  await shot(page, `${tag}-2-application`);
+  await shot(page, `${tag}-2-application-full`, true);
+  await card.getByRole("button", { name: "Continue", exact: true }).click();
+}
+
+/** The existing sign-up, with its password option, as any new account. */
+async function signUp(page: Page, tag: string) {
+  await page.waitForURL(
+    (address) =>
+      address.pathname === "/sign-up" &&
+      address.searchParams.get("return") === "research",
+  );
+  const fallback = page.getByRole("button", { name: "Use a password instead" });
+  const password = page.getByLabel("Password", { exact: true });
+  await Promise.race([
+    fallback.waitFor({ timeout: 20_000 }),
+    password.waitFor({ timeout: 20_000 }),
+  ]);
+  check(
+    `${tag} sign-up says joining continues`,
+    await page.locator("[data-research-signup]").isVisible(),
+  );
+  await shot(page, `${tag}-3-sign-up`);
+  if (await fallback.isVisible()) await fallback.click();
+  const email = `${tag}-${randomUUID().slice(0, 8)}@join.example`;
+  await page.getByLabel("Email").fill(email);
+  await password.fill(PASSWORD);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.waitForURL((address) => address.pathname === "/research/pilot");
+  const session = await (
+    await page.context().request.get(`${origin}/api/auth/get-session`)
+  ).json();
+  return `amp|${session.user.id as string}`;
+}
+
+/** The sharing step: unticked, its button waiting, then Join the study. */
+async function agree(page: Page, tag: string) {
+  const step = page.locator("[data-join-agree]");
+  await step.waitFor();
+  await page.getByRole("heading", { name: researchConsent.heading }).waitFor();
+  const box = page.getByRole("checkbox", { name: researchConsent.agree });
+  const join = page.getByRole("button", { name: researchConsent.action });
+  check(`${tag} box starts unticked`, !(await box.isChecked()));
+  check(`${tag} join waits for the box`, await join.isDisabled());
+  await measured(page, `${tag} share`);
+  await shot(page, `${tag}-4-share`);
+  await box.check();
+  await shot(page, `${tag}-5-agreed`);
+  await join.click();
+}
+
+async function recorded(account: string, tag: string) {
+  const consent = await db.query(
+    "SELECT version,withdrawn_at FROM amp_research_consents WHERE account_id=$1",
+    [account],
+  );
+  check(`${tag} one choice recorded`, consent.rowCount === 1, consent.rows);
+  check(
+    `${tag} the choice carries the words' version`,
+    consent.rows[0]?.version === researchConsent.version,
+    consent.rows[0],
+  );
+  const gift = await db.query(
+    "SELECT source,reference FROM amp_access_gifts WHERE account_id=$1",
+    [account],
+  );
+  check(
+    `${tag} study access granted`,
+    gift.rows[0]?.source === "research" &&
+      gift.rows[0]?.reference === `rr3:${account}`,
+    gift.rows,
+  );
+}
+
+async function firstProblem(page: Page, account: string, tag: string) {
+  await page.waitForURL((address) =>
+    /^\/practice\/[^/]+$/.test(address.pathname),
+  );
+  await page.locator(".problem-stage").waitFor();
+  await measured(page, `${tag} first problem`);
+  await shot(page, `${tag}-7-first-problem`);
+  await answerOne(page, true);
+  await shot(page, `${tag}-8-first-answer`);
+  const answered = await db.query(
+    "SELECT 1 FROM amp_activation_milestones WHERE account_id=$1 AND step='first_answer'",
+    [account],
+  );
+  check(`${tag} first answer recorded`, answered.rowCount === 1);
+  const enrolled = await db.query(
+    `SELECT count(*)::int AS n FROM amp_research_participants p
+     JOIN amp_learners l ON l.id=p.learner_id
+     WHERE l.account_id=$1 AND p.withdrawn_at IS NULL`,
+    [account],
+  );
+  check(`${tag} learner enrolled`, enrolled.rows[0].n === 1, enrolled.rows);
+}
+
+const browser = await chromium.launch({ args: ["--no-proxy-server"] });
+try {
+  for (const width of widths) {
+    // 1. A parent.
+    {
+      const tag = `parent-${width}`;
+      const page = await newPage(browser, width);
+      trackPracticeProblems(page);
+      await application(page, "parent", tag);
+      const account = await signUp(page, tag);
+      await agree(page, tag);
+      await page.waitForURL((address) => address.pathname === "/start/parent");
+      await recorded(account, tag);
+      // Each step carries the ad's campaign, through the sign-up.
+      await page.evaluate(async () => {
+        const analytics = await import("/src/web/lib/analytics.ts" as string);
+        analytics.flush();
+      });
+      let tagged: string[] = [];
+      for (let wait = 0; wait < 40; wait++) {
+        tagged = (
+          await db.query<{ step: string }>(
+            "SELECT DISTINCT props->>'step' AS step FROM amp_funnel_events WHERE event='research_join' AND props->>'campaign'='research-search'",
+          )
+        ).rows.map((row) => row.step);
+        if (
+          ["start", "apply", "account", "agree"].every((step) =>
+            tagged.includes(step),
+          )
+        )
+          break;
+        await page.waitForTimeout(250);
+      }
+      check(
+        `${tag} steps carry the ad's campaign`,
+        ["start", "apply", "account", "agree"].every((step) =>
+          tagged.includes(step),
+        ),
+        tagged,
+      );
+      await page.getByRole("heading", { name: "Add your kids" }).waitFor();
+      await shot(page, `${tag}-6-kids`);
+      await page.getByRole("button", { name: "Birth year, Child 1" }).click();
+      await page
+        .getByRole("listbox", { name: "Birth year, Child 1" })
+        .getByRole("option", {
+          name: String(new Date().getFullYear() - 9),
+          exact: true,
+        })
+        .click();
+      await page.getByRole("button", { name: "Next", exact: true }).click();
+      await firstProblem(page, account, tag);
+
+      // Account, Privacy: the study's panel, and stopping. The device goes
+      // back to the parent first.
+      await returnToParent(page);
+      await page.goto(`${origin}/account/privacy/research`);
+      const panel = page.locator("[data-research-panel]");
+      await panel.waitFor();
+      await shot(page, `${tag}-9-privacy`);
+      await panel.getByRole("button", { name: "Stop sharing" }).click();
+      await page.locator("[data-research-confirm]").waitFor();
+      check(
+        `${tag} the stop says access ends`,
+        (await page.locator("[data-research-confirm]").innerText()).includes(
+          "Free study access ends too.",
+        ),
+      );
+      await shot(page, `${tag}-10-stop-confirm`);
+      await page.locator("[data-research-stop-confirm]").click();
+      await page
+        .getByText("You stopped sharing with the AMP study on", {
+          exact: false,
+        })
+        .waitFor();
+      await shot(page, `${tag}-11-stopped`);
+      const stopped = await db.query(
+        "SELECT withdrawn_at FROM amp_research_consents WHERE account_id=$1",
+        [account],
+      );
+      check(`${tag} stop recorded`, !!stopped.rows[0]?.withdrawn_at);
+      // Stopping ends the child's study access, minutes from now, so a
+      // problem already open can still be answered.
+      const access = await db.query(
+        `SELECT count(*) FILTER (WHERE g.ends_at>now())::int AS now,
+           count(*) FILTER (WHERE g.ends_at>now()+interval '11 minutes')::int AS later
+         FROM amp_grants g JOIN amp_learners l ON l.id=g.learner_id
+         WHERE l.account_id=$1 AND NOT l.adult AND g.status='active' AND g.id LIKE 'email-gift:%'`,
+        [account],
+      );
+      check(
+        `${tag} study access ends after stopping`,
+        access.rows[0].now >= 1 && access.rows[0].later === 0,
+        access.rows,
+      );
+      // The way back: agreeing again on the study page.
+      await page.locator("[data-research-rejoin]").click();
+      await page.waitForURL(
+        (address) => address.pathname === "/research/pilot",
+      );
+      await page.getByRole("heading", { name: "Apply to join" }).waitFor();
+      await shot(page, `${tag}-12-rejoin`);
+      await page.context().close();
+    }
+    // 2. A learner of 13 to 17.
+    {
+      const tag = `minor-${width}`;
+      const page = await newPage(browser, width);
+      await page.goto(`${origin}/research/pilot`);
+      const card = page.locator("[data-join-step=apply]");
+      await card.waitFor();
+      await card.scrollIntoViewIfNeeded();
+      await card.getByRole("radio", { name: "Learner" }).click();
+      await card.getByRole("radio", { name: "13–17" }).click();
+      await page.locator("[data-join-minor]").waitFor();
+      await page.locator("[data-join-minor]").scrollIntoViewIfNeeded();
+      check(
+        `${tag} no way on`,
+        (await card.getByRole("button", { name: "Continue" }).count()) === 0,
+      );
+      await measured(page, `${tag} minor`);
+      await shot(page, `${tag}-1-ask-a-parent`);
+      await page.context().close();
+    }
+    // 3. An adult learner.
+    {
+      const tag = `adult-${width}`;
+      const page = await newPage(browser, width);
+      trackPracticeProblems(page);
+      await application(page, "learner", tag);
+      const account = await signUp(page, tag);
+      await agree(page, tag);
+      await page.waitForURL((address) => address.pathname === "/start/myself");
+      await recorded(account, tag);
+      await page
+        .getByRole("heading", { name: "What year were you born?" })
+        .waitFor();
+      await shot(page, `${tag}-6-birth-year`);
+      await page.getByRole("radio", { name: "Adult", exact: true }).click();
+      await page.getByRole("button", { name: "Start practicing" }).click();
+      await firstProblem(page, account, tag);
+      await page.context().close();
+    }
+  }
+} catch (error) {
+  failures.push(`walk stopped: ${String(error)}`);
+  for (const context of browser.contexts())
+    for (const page of context.pages()) {
+      failures.push(`open at ${page.url()}`);
+      await page
+        .screenshot({ path: `${shots}/stuck.png` })
+        .catch((cause: unknown) => console.error("no stuck screenshot", cause));
+    }
+} finally {
+  await browser.close();
+  await vite.close();
+  await app.close();
+  await repository.close();
+  await admin.query(`DROP SCHEMA ${schema} CASCADE`);
+  await admin.end();
+}
+if (failures.length) {
+  console.error(failures.join("\n"));
+  process.exit(1);
+}
+console.info = info;
+console.log(`Research join walk passed. Screenshots in ${shots}.`);
+process.exit(0);

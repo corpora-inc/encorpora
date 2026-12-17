@@ -12,6 +12,7 @@ import {
   insightsCsv,
   insightsReport,
 } from "../src/analytics/insights.js";
+import { storedProblem } from "./helpers/served-problem.js";
 
 test(
   "the insights report counts right, wrong, left and reported problems per family, skill, strand and trial, without identifiers or notes by default",
@@ -62,7 +63,7 @@ test(
           const problem = batch.json().problems[0];
           ids.push(problem.id);
           if (correct === null) continue; // served, never answered
-          const solution = generateProblem(problem.templateId, problem.seed);
+          const solution = await storedProblem(pool, problem.id);
           const attempt = await post(
             `/api/v1/learners/${learnerId}/attempts`,
             headers,

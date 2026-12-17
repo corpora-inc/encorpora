@@ -52,7 +52,7 @@ export const staar2024Grade4 = defineLedger(
       status: "partial",
       templateIds: ["digit-value-ratio"],
       limitations:
-        "STAAR interaction: hot spot, 2 points. digit-value-ratio is the grade 4 large-place-value skill and finds the factor between two places of one whole number; selecting the matching numbers from a set by hot spot has no response protocol.",
+        "digit-value-ratio (select-every) selects every four- to six-digit number in which a boxed digit is worth 10 times the underlined digit. The released item is a hot-spot selection, and a multi-select response does not take a graph or drag response.",
     },
     {
       item: { number: "3", page: "rationale PDF p.3" },
@@ -229,10 +229,10 @@ export const staar2024Grade4 = defineLedger(
       archetypeIds: ["fractions.number-line", "fractions.equivalent"],
       demand:
         "Choose the two fractions that name a point two thirds along a zero-to-one number line",
-      status: "partial",
-      templateIds: ["fraction-line-position", "fraction-equivalence-choice"],
+      status: "covered",
+      templateIds: ["fraction-line-names-select"],
       limitations:
-        "fraction-line-position reads one fraction at a point; naming it also as an equivalent fraction in sixths is not practiced.",
+        "fraction-line-names-select chooses the pair of fractions that name a point on a line cut into 3, 4, or 5 equal parts, including the name made by cutting each part in half.",
     },
     {
       item: { number: "18", page: "rationale PDF p.19" },
@@ -291,10 +291,10 @@ export const staar2024Grade4 = defineLedger(
       archetypeIds: ["fractions.compare"],
       demand:
         "Choose the true comparison of improper fractions in a table by changing them to mixed numbers",
-      status: "partial",
-      templateIds: ["fraction-choice-compare", "compare-unlike-fractions"],
+      status: "covered",
+      templateIds: ["fraction-choice-compare"],
       limitations:
-        "fraction-choice-compare compares four fractions with a stated fraction or whole number; changing improper fractions in a table to mixed numbers to compare them is not practiced.",
+        "fraction-choice-compare shows a table of four improper lengths with denominators 2, 3, 4, 6, 8 or 12 and whole-number parts from 5 to 11, two of them sharing a whole and sometimes one a whole number, and chooses the one true comparison.",
     },
     {
       item: { number: "23", page: "rationale PDF p.25" },

@@ -4,6 +4,8 @@ import { reportFrontier } from "../learning/frontier-report";
 import { CHECKPOINTS, type Checkpoint } from "../learning/checkpoints";
 import { practiceChangeSchema } from "../learning/practice-settings";
 import { changePractice, practiceState } from "./practice-settings";
+import { explainAskSchema, explainReportSchema } from "../ai/explain/contracts";
+import type { ExplainService } from "../ai/explain/service";
 import {
   assertPracticePolicy,
   type PracticePolicy,
@@ -25,7 +27,12 @@ import { templates } from "../math/engine";
 import { skills } from "../curriculum/catalog";
 import { areaOf } from "../curriculum/areas";
 import { auditCurriculum } from "../curriculum/audit";
-import { ApiError, type Outcome, type Repository } from "./repository";
+import {
+  ApiError,
+  type LearnerTransaction,
+  type Outcome,
+  type Repository,
+} from "./repository";
 import { HEARTBEAT_BODY_LIMIT } from "../schools/evidence.js";
 import type { Authenticator } from "./auth";
 import { skillDifficulty } from "./mixed-practice";
@@ -54,6 +61,7 @@ import {
   sendPublicJson,
   type PublicJson,
 } from "./public-content-cache";
+import { answerStream } from "./answer-stream.js";
 import { logSlowRequests } from "./slow-requests.js";
 import {
   attemptSchema,
@@ -107,6 +115,8 @@ type AppOptions = {
   trustedProxies?: readonly string[];
   /** Renders workbook PDFs (src/workbook/pdf.ts); null: none configured. */
   workbookRenderer?: WorkbookRenderer | null;
+  /** AI explanations after an answer (docs/ai-help.md); absent: off. */
+  explain?: ExplainService;
   /** Public https origin, for links printed on paper (workbook QR codes). */
   publicUrl?: string;
 };
@@ -523,7 +533,8 @@ function routes(app: FastifyInstance, options: AppOptions) {
     if (
       change.kind === "reset" ||
       change.kind === "gradeLevel" ||
-      change.kind === "allowColorful"
+      change.kind === "allowColorful" ||
+      change.kind === "allowAiHelp"
     )
       assertFamilyManaged(account, request);
     const madeIn =
@@ -644,7 +655,7 @@ function routes(app: FastifyInstance, options: AppOptions) {
       .object({ problemId: z.string().min(1).max(160) })
       .strict()
       .parse(request.body);
-    return options.repository.transaction(account, learnerId, async (tx) => {
+    return withExplain(account, learnerId, async (tx) => {
       const problem = await tx.problem(problemId);
       if (!problem) throw new ApiError(404, "Problem not found");
       if (await tx.attemptByProblem(problemId))
@@ -744,10 +755,50 @@ function routes(app: FastifyInstance, options: AppOptions) {
     const account = await parent(request);
     const { learnerId } = paramsSchema.parse(request.params);
     const input = attemptSchema.parse(request.body);
-    return options.repository.transaction(account, learnerId, (tx) =>
+    return withExplain(account, learnerId, (tx) =>
       recordAttempt(tx, input, options),
     );
   });
+  /** An answer's or skip's response, with the AI questions it can be asked.
+   * Read once the answer is saved, so it can never cost the answer. */
+  async function withExplain(
+    account: string,
+    learnerId: string,
+    run: (tx: LearnerTransaction) => Promise<Outcome>,
+  ): Promise<Outcome> {
+    const { outcome, settings } = await options.repository.transaction(
+      account,
+      learnerId,
+      async (tx) => ({
+        outcome: await run(tx),
+        settings: await tx.practiceSettings(),
+      }),
+    );
+    const explain = await options.explain
+      ?.offer(account, learnerId, settings, outcome)
+      .catch((error: unknown) => {
+        app.log.error({ err: error }, "AI help was not offered");
+        return [];
+      });
+    return explain?.length ? { ...outcome, explain } : outcome;
+  }
+  if (options.explain) {
+    const explain = options.explain;
+    app.post("/api/v1/learners/:learnerId/explain", async (request, reply) => {
+      const account = await parent(request);
+      const { learnerId } = paramsSchema.parse(request.params);
+      const ask = explainAskSchema.parse(request.body);
+      return answerStream(request, reply, (show) =>
+        explain.answer(account, learnerId, ask, show),
+      );
+    });
+    app.post("/api/v1/learners/:learnerId/explain-reports", async (request) => {
+      await parent(request);
+      paramsSchema.parse(request.params);
+      await explain.report(explainReportSchema.parse(request.body));
+      return { reported: true };
+    });
+  }
   /** "Report a problem" on a resolved problem. First-party only. */
   app.post(
     "/api/v1/learners/:learnerId/problem-flags",

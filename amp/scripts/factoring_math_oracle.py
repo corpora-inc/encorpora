@@ -5,6 +5,7 @@ No generator functions or private factor metadata enter the solver.
 import ast
 import copy
 import json
+import math
 from fractions import Fraction
 from pathlib import Path
 import re
@@ -161,12 +162,12 @@ def read_factorization(template, label):
 # Each template's prompt frames; each states one polynomial.
 FRAMES = {
     'greatest-monomial-factor': (
-        r'Factor out the greatest common monomial factor with positive coefficient: (.+)\.',
+        r'Factor out the greatest common monomial factor with positive coefficient: (.+?)\.?$',
         r'Which expression shows (.+) with its greatest common monomial factor \(positive coefficient\) taken out\?',
         r'Rewrite (.+) as its greatest common monomial factor, with positive coefficient, times a polynomial\.',
     ),
     'quadratic': (
-        r'Factor completely over the integers: (.+)\.',
+        r'Factor completely over the integers: (.+?)\.?$',
         r'Which product equals (.+)\? Choose the complete factorization over the integers\.',
         r'Write (.+), factored completely, as a product of integer-coefficient factors\.',
     ),
@@ -180,10 +181,155 @@ def polynomial_of(template, prompt):
     return found[0]
 
 
+def two_variable_prompt(prompt):
+    return '$' in prompt
+
+
+def _mono(text):
+    """One monomial in x and y, optional leading sign. Returns (coef, x, y)."""
+    text = text.strip().replace('$', '')
+    require(text, 'Empty monomial')
+    sign = 1
+    if text[0] in '+-':
+        sign = -1 if text[0] == '-' else 1
+        text = text[1:]
+    match = re.fullmatch(r'(\d+)?((?:[xy](?:\^\{(\d+)\})?)*)', text)
+    require(match is not None and (match[1] or match[2]), 'Unreadable monomial ' + text)
+    coef = sign * int(match[1] or '1')
+    exps = {'x': 0, 'y': 0}
+    for name, power in re.findall(r'([xy])(?:\^\{(\d+)\})?', match[2] or ''):
+        require(exps[name] == 0, 'Repeated variable in ' + text)
+        require(power != '1', 'Printed power of 1')
+        exps[name] = int(power or '1')
+    return coef, exps['x'], exps['y']
+
+
+def _collect(terms):
+    totals = {}
+    for coef, x, y in terms:
+        if coef == 0:
+            continue
+        totals[(x, y)] = totals.get((x, y), 0) + coef
+    return {key: value for key, value in totals.items() if value}
+
+
+def _mul(left, right):
+    return left[0] * right[0], left[1] + right[1], left[2] + right[2]
+
+
+def parse_bivariate(text):
+    """A sum of monomials, or one monomial times a binomial, as an exponent map."""
+    text = text.strip().replace('$', '').replace(' ', '')
+    require(text and '\\' not in text.replace('\\div', ''), 'Unexpected command in ' + text)
+    if '\\div' in text:
+        dividend, divisor = text.split('\\div')
+        quotient_space = divisor  # caller handles equations; a bare division is not a value
+        require(False, 'Division is not a value')
+    if '(' in text:
+        match = re.fullmatch(r'([^+-]+)\(([^()]+)\)', text)
+        require(match is not None, 'Unreadable product ' + text)
+        outer = _mono(match[1])
+        parts = re.findall(r'[+-]?[^+-]+', match[2])
+        require(len(parts) == 2, 'A factored choice has two inside terms')
+        return _collect(_mul(outer, _mono(part)) for part in parts)
+    parts = re.findall(r'[+-]?[^+-]+', text)
+    require(parts and parts[0], 'Unreadable expression ' + text)
+    return _collect(_mono(part) for part in parts)
+
+
+def _equation_holds(text):
+    body = text.strip().replace('$', '').replace(' ', '')
+    if '\\div' in body:
+        left, right = body.split('=')
+        dividend, divisor = left.split('\\div')
+        product = _mul(_mono(divisor), _mono(right))
+        require(_collect([product]) == _collect([_mono(dividend)]), 'False division: ' + text)
+        return
+    left, right = body.split('=')
+    require(parse_bivariate(left) == parse_bivariate(right), 'False equality: ' + text)
+
+
+def bivariate_gcd(terms):
+    require(len(terms) == 2, 'A two-variable item is a binomial')
+    coef = 0
+    for value in terms.values():
+        coef = abs(value) if coef == 0 else math.gcd(coef, abs(value))
+    xs = [x for (x, _y) in terms]
+    ys = [y for (_x, y) in terms]
+    return coef, min(xs), min(ys)
+
+
+def solve_two_variable(public):
+    prompt = public['prompt']
+    shown = re.findall(r'\$([^$]+)\$', prompt)
+    require(shown, 'Missing expression')
+    target = parse_bivariate(shown[0])
+    greatest = 'greatest common' in prompt
+    g, mx, my = bivariate_gcd(target)
+    response = public['response']
+    require(response.get('kind') == 'choice', 'Factoring requires a choice response')
+    options = response['options']
+    require(len(options) == 4, 'Require four choices')
+    parsed = []
+    for option in options:
+        value = parse_bivariate(option['label'])
+        outer = _mono(option['label'].replace('$', '').replace(' ', '').split('(')[0])
+        parsed.append((option, value, outer))
+    require(len({tuple(sorted(value.items())) for _, value, _ in parsed}) == len(parsed)
+            or greatest, 'Equivalent choices on an equivalence item')
+    # Distinct labels even when two products are equal (a partial factorization).
+    require(len({option['label'] for option, _, _ in parsed}) == 4, 'Duplicate choice labels')
+    hits = []
+    for option, value, outer in parsed:
+        if value != target:
+            continue
+        if greatest and outer != (g, mx, my):
+            continue
+        hits.append(option['id'])
+    require(len(hits) == 1, 'Require one matching factorization')
+    return hits[0]
+
+
+def review_two_variable(problem):
+    public = problem['public']
+    key = solve_two_variable(public)
+    require(problem['answer'] == key, 'Mismatch: incorrect two-variable factoring answer')
+    steps = problem['explanation']
+    require(isinstance(steps, list) and len(steps) >= 3, 'Missing worked factoring steps')
+    shown = re.findall(r'\$([^$]+)\$', public['prompt'])[0]
+    target = parse_bivariate(shown)
+    g, _mx, _my = bivariate_gcd(target)
+    chains = 0
+    for step in steps:
+        if re.search(r'The greatest is (\d+)', step):
+            require(int(re.search(r'The greatest is (\d+)', step)[1]) == g, 'Wrong stated GCF')
+        stated = re.search(r'greatest number that divides both is (\d+)', step)
+        if stated:
+            require(int(stated[1]) == g, 'Wrong stated coefficient GCF')
+        for piece in re.findall(r'\$([^$]*=[^$]*)\$', step):
+            _equation_holds(piece)
+            chains += piece.count('=')
+    require(chains >= 2, 'Factoring explanation lacks explicit equality steps')
+    labels = {option['id']: option['label'] for option in public['response']['options']}
+    require(labels[key] in ' '.join(steps), 'Explanation omits the factored answer')
+    feedback = problem.get('choiceFeedback', {})
+    require(set(feedback) == set(labels) - {key}, 'Missing or extraneous choice feedback')
+    for option, text in feedback.items():
+        require('expands to ' in text or 'not the greatest' in text, 'Feedback names no mistake')
+        if 'expands to ' in text:
+            claim = re.search(r'expands to (.+?)\.', text)
+            require(claim is not None, 'Unreadable expansion feedback')
+            require(parse_bivariate(claim[1]) == parse_bivariate(labels[option]),
+                    'Feedback expansion is false')
+    return chains
+
+
 def solve_factoring(public):
     template = public['templateId']
     require(template in FACTORING, 'Unknown factoring template')
     require(public.get('figure') is None, 'Unexpected runtime factoring figure')
+    if template == 'greatest-monomial-factor' and two_variable_prompt(public['prompt']):
+        return solve_two_variable(public)
     target = read_polynomial(polynomial_of(template, public['prompt']))
     response = public['response']
     require(response.get('kind') == 'choice', 'Factoring requires a choice response')
@@ -233,6 +379,8 @@ def review_equalities(text, coefficients=None):
 
 def review_explanation(problem):
     public = problem['public']
+    if public['templateId'] == 'greatest-monomial-factor' and two_variable_prompt(public['prompt']):
+        return review_two_variable(problem)
     key = solve_factoring(public)
     require(problem['answer'] == key, 'Mismatch: incorrect factoring answer')
     target = read_polynomial(polynomial_of(public['templateId'], public['prompt']))
@@ -294,6 +442,10 @@ class FactoringReview:
     def record(self, public, key):
         from polynomial_math_oracle import CHOICE_SHORTCUTS, unique_extreme
         template = public['templateId']; counts = self.counts[template]
+        if template == 'greatest-monomial-factor' and two_variable_prompt(public['prompt']):
+            counts['cases'] += 1
+            counts['two-variable'] += 1
+            return
         options = public['response']['options']
         polynomials = [expand(option['label']) for option in options]
         answer = next(value for option, value in zip(options, polynomials) if option['id'] == key)
@@ -336,7 +488,7 @@ class FactoringReview:
             require(counts['cases'] == expected, 'Incomplete factoring corpus')
             required = ['positive-leading', 'negative-leading'] if template != 'monic-quadratic-factorization' else []
             if template == 'greatest-monomial-factor':
-                required += ['coefficient-only','variable-only','combined','degree-1','degree-2','degree-3','terms-2','terms-3']
+                required += ['coefficient-only','variable-only','combined','degree-1','degree-2','degree-3','terms-2','terms-3','two-variable']
             else:
                 required += ['zero-middle','positive-middle','negative-middle','negative-constant','positive-constant','repeated','distinct']
                 if template == 'nonmonic-quadratic-factorization':
@@ -436,8 +588,10 @@ def check_worksheet(record):
     problems = record['problems']
     require(len(problems) == 12 and record['replayed'] == problems, 'Worksheet cases do not replay')
     require(all(problem['public']['templateId'] == record['templateId'] for problem in problems), 'Wrong worksheet template')
-    targets = [read_polynomial(polynomial_of(record['templateId'], problem['public']['prompt'])) for problem in problems]
-    require(len(set(targets)) == 12, 'Duplicate worksheet polynomials')
+    legacy = [problem for problem in problems if not two_variable_prompt(problem['public']['prompt'])]
+    bivariate = [problem for problem in problems if two_variable_prompt(problem['public']['prompt'])]
+    targets = [read_polynomial(polynomial_of(record['templateId'], problem['public']['prompt'])) for problem in legacy]
+    require(len(set(targets)) == len(targets) and len(legacy) + len(bivariate) == 12, 'Duplicate worksheet polynomials')
     if record['templateId'] == 'greatest-monomial-factor':
         factors = [greatest_monomial(target) for target in targets]
         require({len(target)-1 for target in targets} == {1,2,3}, 'Worksheet lacks polynomial degrees')
@@ -555,9 +709,14 @@ def review_factoring_content(records=None):
     templates = manifest['templates']
     require(len(templates) == 3 and {template['id'] for template in templates} == FACTORING,
             'Missing factoring runtime registration')
-    require(all(template['version'] == 1 and template['skillId'] == 'factor-quadratics'
-                and template['requiredResponseCapability'] == 'single-choice-v1' for template in templates),
+    require(all(template['skillId'] == 'factor-quadratics'
+                and template['requiredResponseCapability'] == 'single-choice-v1'
+                and template['version'] == (2 if template['id'] == 'greatest-monomial-factor' else 1)
+                for template in templates),
             'Wrong factoring metadata')
+    require(next(template['reprintsFrom'] for template in templates
+                 if template['id'] == 'greatest-monomial-factor') == 1,
+            'Two-variable factoring must keep version-1 reprints')
     require(manifest['coverageValid'] and manifest['defaultCoverage'] == manifest['overrideCoverage'],
             'Factoring coverage missing under empty override')
     skill = manifest['skill']
@@ -662,6 +821,21 @@ def review_factoring_fixtures():
         except ValueError:
             continue
         raise ValueError('Invalid factoring fixture accepted: '+str(public))
+    # Authored acceptance identity for the two-variable task, not a released item.
+    given = {
+        'templateId': 'greatest-monomial-factor',
+        'prompt': 'Which expression is equivalent to $42x^{4}y^{2} - 30x^{2}y^{5}$?',
+        'response': {'kind': 'choice', 'options': [
+            {'id': 'option-0', 'label': '$6x^{2}y^{2}(7x^{2} - 5y^{3})$'},
+            {'id': 'option-1', 'label': '$6x^{2}y^{2}(7x^{2} - 5y^{5})$'},
+            {'id': 'option-2', 'label': '$6xy^{2}(7x^{2} - 5y^{3})$'},
+            {'id': 'option-3', 'label': '$6x^{2}y^{2}(7x^{2} + 5y^{3})$'},
+        ]},
+    }
+    require(solve_factoring(given) == 'option-0', 'Two-variable acceptance identity failed')
+    greatest = copy.deepcopy(given)
+    greatest['prompt'] = 'Factor out the greatest common monomial factor with positive coefficient: $42x^{4}y^{2} - 30x^{2}y^{5}$.'
+    require(solve_factoring(greatest) == 'option-0', 'Greatest-factor identity failed')
     return {**review_arithmetic_fixtures(), 'publicFixtures': len(cases), 'rejectedPublicMutations': len(invalid)}
 
 

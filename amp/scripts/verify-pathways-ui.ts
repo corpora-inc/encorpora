@@ -153,6 +153,7 @@ function familyProjection(learnerCount: number) {
     rename: false,
     changeBirthYear: false,
     changePracticeSettings: false,
+    allowAiHelp: false,
     manageConsent: false,
     delete: false,
     readGrades: false,
@@ -199,6 +200,7 @@ function familyProjection(learnerCount: number) {
       inviteSecondParent: true,
       manageSecondParent: true,
       readTeaching: false,
+      askInsights: false,
     },
     children: [
       child("parent-one-a", "Sample learner A", 2016),

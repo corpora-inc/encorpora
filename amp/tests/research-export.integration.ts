@@ -80,6 +80,13 @@ test(
     await learner(withdrawn!, pii.familyB, pii.names[2]!);
     await learner(unenrolled!, pii.familyB, pii.names[3]!);
     await learner(otherStudy!, pii.familyB, "Other Study Fixturechild");
+    // Children under 13 are exported only while their family has verified
+    // parental consent (tests/research-join.integration.ts covers without).
+    for (const family of [pii.familyA, pii.familyB])
+      await pool.query(
+        "INSERT INTO amp_parent_consents(account_id,policy_version,verification_method,evidence_reference) VALUES($1,'fixture','manual','fixture')",
+        [family],
+      );
     await pool.query(
       `INSERT INTO amp_auth_users(id,name,email,"emailVerified","createdAt","updatedAt")
        VALUES($1,'Fixture Parent',$2,true,now(),now())`,

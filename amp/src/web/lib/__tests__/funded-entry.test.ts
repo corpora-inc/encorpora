@@ -152,6 +152,26 @@ test("funded attribution cannot label a different program's purchase", () => {
   ).toBe("az-esa-launch");
 });
 
+test("a campaign with no program is never funded attribution, with or without a program", () => {
+  for (const utm_campaign of [
+    "lessons-search",
+    "compare-search",
+    "programs-search",
+    "free-search",
+    "research-search",
+    "parents-video",
+    "parents-social",
+    "world-search",
+    "growth-pmax",
+  ]) {
+    const search = { ...campaign, utm_campaign };
+    expect(fundedAttribution(search)).toBeUndefined();
+    expect(
+      fundedAttribution(search, { programId: "ar-efa", jurisdiction: "AR" }),
+    ).toBeUndefined();
+  }
+});
+
 test("gift invitations survive sign-in without sharing a recipient address or token", () => {
   expect(
     continuationSearch({

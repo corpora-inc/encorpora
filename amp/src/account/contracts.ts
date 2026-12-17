@@ -28,6 +28,8 @@ export const familySummarySchema = z.object({
           status: z.string(),
           startsAt: z.string(),
           endsAt: z.string(),
+          /** Study access: no term, so no date is shown. */
+          study: z.literal(true).optional(),
         }),
       ),
       stripeLinked: z.boolean(),
@@ -223,6 +225,18 @@ export const meSchema = z.discriminatedUnion("signedIn", [
       .object({
         persona: z.enum(STARTER_ANSWERS).nullable(),
         done: z.boolean(),
+      })
+      .optional(),
+    /** The AMP study (docs/research-join.md): the account's newest
+     * data-sharing choice and whether its study access is in force. Absent
+     * when it never joined. */
+    research: z
+      .object({
+        study: z.string(),
+        sharing: z.boolean(),
+        since: z.string(),
+        stoppedAt: z.string().nullable(),
+        access: z.boolean(),
       })
       .optional(),
     /** The education-funds program the account pays with

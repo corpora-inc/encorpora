@@ -7,6 +7,7 @@ import {
 } from "../src/advertising/google-data-manager.js";
 import {
   GOOGLE_MILESTONES,
+  NOTICE_GATED_MILESTONES,
   assertSeparateFromSignup,
   configuredMilestones,
   milestoneMeasurementConfig,
@@ -24,16 +25,92 @@ const event = (prefix: string) => ({
   adIdentifiers: { gclid: "fixture-click" },
 });
 
-test("only account-holder milestones ship; learner activity has no switch", () => {
+test("the notice names five events; the three it named last need their own start", () => {
   assert.deepEqual(
     [...GOOGLE_MILESTONES],
-    ["learner_added", "invoice_started"],
+    [
+      "learner_added",
+      "invoice_started",
+      "first_answer",
+      "answers_20",
+      "study_joined",
+    ],
   );
-  for (const learning of ["first_answer", "answers_20", "workbook_opened"])
+  assert.deepEqual(
+    [...NOTICE_GATED_MILESTONES],
+    ["first_answer", "answers_20", "study_joined"],
+  );
+  // Other learning activity has no switch at all.
+  for (const learning of ["workbook_opened", "class_answers_20", "mastery"])
     assert.throws(
-      () => milestoneMeasurementConfig.parse({ [learning]: destination }),
+      () =>
+        milestoneMeasurementConfig.parse({
+          [learning]: { ...destination, notBefore: "2026-12-15T12:00:00Z" },
+        }),
       `${learning} cannot be configured`,
     );
+  // A notice-gated event without its own notBefore is refused, even with
+  // the configuration's: it could backfill from before the notice named it.
+  for (const gated of NOTICE_GATED_MILESTONES) {
+    assert.throws(
+      () => milestoneMeasurementConfig.parse({ [gated]: destination }),
+      `${gated} needs its own notBefore`,
+    );
+    assert.throws(
+      () =>
+        milestoneMeasurementConfig.parse({
+          notBefore: "2026-12-06T22:45:00Z",
+          [gated]: destination,
+        }),
+      `${gated} needs its own notBefore, not the shared one`,
+    );
+    assert.deepEqual(
+      configuredMilestones(
+        milestoneMeasurementConfig.parse({
+          [gated]: { ...destination, notBefore: "2026-12-15T12:00:00Z" },
+        }),
+      ),
+      [[gated, destination, "2026-12-15T12:00:00Z"]],
+    );
+  }
+});
+
+test("an event's start is the later of its own and the shared one", () => {
+  const config = milestoneMeasurementConfig.parse({
+    notBefore: "2026-12-06T22:45:00Z",
+    learner_added: destination,
+    invoice_started: {
+      ...destination,
+      conversionActionId: "222",
+      notBefore: "2026-12-01T00:00:00Z",
+    },
+    answers_20: {
+      ...destination,
+      conversionActionId: "333",
+      notBefore: "2026-12-15T12:00:00Z",
+    },
+  });
+  assert.deepEqual(configuredMilestones(config), [
+    ["learner_added", destination, "2026-12-06T22:45:00Z"],
+    [
+      "invoice_started",
+      { ...destination, conversionActionId: "222" },
+      "2026-12-06T22:45:00Z",
+    ],
+    [
+      "answers_20",
+      { ...destination, conversionActionId: "333" },
+      "2026-12-15T12:00:00Z",
+    ],
+  ]);
+  // The destination handed to Google carries no notBefore.
+  for (const [, target] of configuredMilestones(config))
+    assert.equal("notBefore" in target, false);
+  assert.throws(() =>
+    milestoneMeasurementConfig.parse({
+      study_joined: { ...destination, notBefore: "2026-12-15T12:00:00" },
+    }),
+  );
 });
 
 test("milestones are off by default: no destination, nothing configured", () => {
@@ -189,8 +266,21 @@ test("a milestone event carries the click, a random reference and the time: noth
         error instanceof GoogleConversionError &&
         error.code === "invalid_milestone",
     );
-  // A learning milestone's reference, or a signup's, is not a milestone.
-  for (const prefix of ["amp_first_answer_", "amp_answers_20_", "amp_signup_"])
+  // The new events' references are milestones; a signup's, or another
+  // learning step's, is not.
+  for (const prefix of [
+    "amp_first_answer_",
+    "amp_answers_20_",
+    "amp_study_joined_",
+  ])
+    assert.doesNotThrow(() =>
+      googleMilestoneRequest(destination, event(prefix), "ingest", now),
+    );
+  for (const prefix of [
+    "amp_workbook_opened_",
+    "amp_class_answers_20_",
+    "amp_signup_",
+  ])
     assert.throws(() =>
       googleMilestoneRequest(destination, event(prefix), "ingest", now),
     );

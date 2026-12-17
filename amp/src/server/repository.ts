@@ -1,3 +1,4 @@
+import type { ExplainQuestionId } from "../ai/explain/contracts";
 import {
   recordActivation,
   recordLearnerActivation,
@@ -204,6 +205,9 @@ export type Outcome = {
    * never stored with the attempt. */
   glossary?: GlossaryCard[];
   glossaryLexicon?: GlossaryLexicon;
+  /** The AI questions this answer can be asked (docs/ai-help.md). Added to
+   * the response only, never stored with the attempt. */
+  explain?: ExplainQuestionId[];
 };
 export type SavedProblem = GeneratedProblem & {
   /** Serving context is private and immutable for evidence interpretation. */

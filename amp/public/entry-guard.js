@@ -79,9 +79,14 @@
     var root = document.getElementById("root");
     var wave = root && root.querySelector(".app-loading[aria-busy]");
     // Only the first paint's wave is showing, before any app code runs: the
-    // message takes its place. Anything else on screen (React's own) stays,
-    // under a fixed notice that moves nothing.
-    var inPlace = !started() && !!wave && root.children.length === 1;
+    // message takes its place. Anything else on screen (React's own, or a
+    // public page's static copy over the wave: src/web/app/static-paint.ts)
+    // stays, under a fixed notice that moves nothing.
+    var painted =
+      html.getAttribute("data-static-paint") === "on" &&
+      !!document.querySelector("[data-static-words]");
+    var inPlace =
+      !started() && !!wave && root.children.length === 1 && !painted;
     var box = document.createElement("div");
     box.className = inPlace ? "app-loading" : "app-recovery-toast";
     box.setAttribute("role", "alert");

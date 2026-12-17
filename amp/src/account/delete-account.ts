@@ -63,6 +63,9 @@ export type TableHandling =
 
 export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_academic_sessions: "place",
+  // Learners' rows go with the learner, the account's own here.
+  amp_ai_usage: "account",
+  amp_ai_replies: "none",
   amp_access_gifts: "account",
   amp_activation_milestones: "account",
   amp_first_runs: "account",
@@ -80,6 +83,7 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_ad_click_journeys: "account",
   amp_ad_collection_withdrawals: "account",
   amp_ad_order_attribution: "account",
+  amp_ad_study_join_attribution: "account",
   amp_adult_activity: "learner",
   amp_adult_checkins: "learner",
   amp_advertising_permissions: "account",
@@ -219,6 +223,10 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_provider_oauth_flows: "account",
   amp_purchase_consents: "consent-evidence",
   amp_research_pilot_interest: "account",
+  // Joining the study (migration 0177): the application and the
+  // data-sharing choices go with the account.
+  amp_research_applications: "account",
+  amp_research_consents: "account",
   // Study enrolment (migration 0156) goes with the learner, by cascade.
   amp_research_participants: "learner",
   amp_school_events: "place",
@@ -738,6 +746,7 @@ export async function deleteAccount(
         "DELETE FROM amp_demo_visitors WHERE account_id=$1",
         "DELETE FROM amp_export_tickets WHERE account_id=$1",
         "DELETE FROM amp_privacy_events WHERE account_id=$1",
+        "DELETE FROM amp_ai_usage WHERE owner=$1",
         "DELETE FROM amp_journey_generations WHERE account_id=$1",
         "DELETE FROM amp_visitor_journeys WHERE account_id=$1",
         "DELETE FROM amp_activation_milestones WHERE account_id=$1",
@@ -746,6 +755,7 @@ export async function deleteAccount(
         "DELETE FROM amp_ad_click_journeys WHERE account_id=$1",
         "DELETE FROM amp_ad_collection_withdrawals WHERE account_id=$1",
         "DELETE FROM amp_ad_order_attribution WHERE account_id=$1",
+        "DELETE FROM amp_ad_study_join_attribution WHERE account_id=$1",
         "DELETE FROM amp_advertising_permissions WHERE account_id=$1",
         "DELETE FROM amp_meta_advertising_permissions WHERE account_id=$1",
         "DELETE FROM amp_openai_advertising_permissions WHERE account_id=$1",
@@ -770,6 +780,15 @@ export async function deleteAccount(
           "DELETE FROM amp_research_pilot_interest WHERE lower(email)=lower($1)",
           [plan.email],
         );
+      // Its study application and data-sharing choices go with it.
+      await client.query(
+        "DELETE FROM amp_research_applications WHERE account_id=$1",
+        [accountId],
+      );
+      await client.query(
+        "DELETE FROM amp_research_consents WHERE account_id=$1",
+        [accountId],
+      );
       // A study application goes with the account that made it, and with
       // the account's address.
       await client.query(

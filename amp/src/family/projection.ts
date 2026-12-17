@@ -247,6 +247,8 @@ export async function familyProjection(
   familyId: string,
   development = false,
   billingConfig: StripeBillingConfig | null = null,
+  /** AI help is available to this account (docs/ai-help.md). */
+  aiHelp = false,
 ) {
   const { row, role } = await authorize(pool, account, familyId);
   if (role === "co-teacher") throw new FamilyError(403, "family_parent_only");
@@ -409,6 +411,7 @@ export async function familyProjection(
       rename: names,
       changeBirthYear: holder,
       changePracticeSettings: holder && child.learningAllowed === true,
+      allowAiHelp: holder && child.learningAllowed === true && aiHelp,
       manageConsent: holder,
       delete: holder,
       readGrades: teaching("grades.read"),
@@ -490,6 +493,7 @@ export async function familyProjection(
       readTeaching:
         !!row.classId &&
         can(actor, "students.read", targetFor(row.orgId!, row.classId)),
+      askInsights: aiHelp,
     },
     children: projected,
     today: { date: today.today, tasks: today.todos, week: today.week },
@@ -529,7 +533,7 @@ export async function familyDashboard(
       grade_level_shown: boolean;
     }>(
       `SELECT l.id,l.name,
-         COALESCE((s.state->>'gradeLevelShown')::boolean,true) AS grade_level_shown
+         COALESCE((s.state->>'gradeLevelShown')::boolean,false) AS grade_level_shown
        FROM amp_learners l LEFT JOIN amp_practice_settings s ON s.learner_id=l.id
        WHERE l.account_id=$1 AND l.deleted_at IS NULL AND NOT l.adult
        ORDER BY l.created_at,l.id LIMIT 1001`,

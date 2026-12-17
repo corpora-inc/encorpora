@@ -139,10 +139,10 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["sequence.rule-forms", "sequence.geometric"],
       demand:
         "Choose the expression for the nth term of a geometric sequence from its first four terms",
-      status: "partial",
-      templateIds: ["geometric-sequence-rule", "geometric-rule-forms"],
+      status: "covered",
+      templateIds: ["geometric-rule-forms"],
       limitations:
-        "geometric-rule-forms builds the explicit rule from a story or a recursive rule; reading the rule from four listed terms is not practiced.",
+        "geometric-rule-forms chooses the nth-term expression from four listed geometric terms, including the swapped coefficient and two arithmetic expressions.",
     },
     {
       section: "Session 1",

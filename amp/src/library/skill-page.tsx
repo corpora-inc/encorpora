@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { PrintMathText } from "../content/PrintMathText";
-import { PrintExerciseBody } from "../content/print-exercise";
 import type { ProblemLessonView } from "../content/problem-lessons";
 import type { GeneratedProblem } from "../math/contracts";
-import { answerText } from "../math/selection-response";
 import { skills } from "../curriculum/catalog";
 import { neighborLabel, skillNeighbors } from "../web/features/pathways/neighbors";
 import {
@@ -18,12 +15,12 @@ import {
 } from "./catalog";
 import { FilmPlayer } from "./film-player";
 import { DATA } from "./contract";
+import { CheckedProblem } from "./checked-problem";
 import { tryProblems, workedExamples } from "./problems";
 import { ExampleSheet, ReferenceSheet, ShortSheet } from "./lesson-sheet";
 import { LessonSheet } from "../content/LessonSheet";
-import { shareMathPaths } from "./math-paths";
-import { markPaper } from "./paper";
-import { LibraryDocument, type LibraryAssets, type ShareImage } from "./shell";
+import { renderLibraryDocument } from "./document";
+import type { LibraryAssets, ShareImage } from "./shell";
 import { Pitch } from "./pitch";
 import { skillPageData } from "./structured-data";
 
@@ -200,33 +197,7 @@ function TryThese({ problems }: { problems: GeneratedProblem[] }) {
       <p>Work each one on paper. Then check.</p>
       <ol className="library-problems">
         {problems.map((problem, i) => (
-          <li className="library-problem" key={i}>
-            <PrintExerciseBody
-              number={i + 1}
-              problem={problem}
-              solutions={false}
-              workspace={<></>}
-              questionHeading="h3"
-            />
-            <details className="library-check" {...{ [DATA.check]: i + 1 }}>
-              <summary>Check</summary>
-              <div className="library-check-body">
-                <ol className="library-steps">
-                  {problem.explanation.map((step, j) => (
-                    <li key={j}>
-                      <PrintMathText text={step} />
-                    </li>
-                  ))}
-                </ol>
-                <p className="library-answer">
-                  <strong>Answer:</strong>{" "}
-                  <PrintMathText
-                    text={answerText(problem.public.response, problem.answer)}
-                  />
-                </p>
-              </div>
-            </details>
-          </li>
+          <CheckedProblem key={i} problem={problem} number={i + 1} check={i + 1} />
         ))}
       </ol>
     </section>
@@ -265,28 +236,64 @@ function Neighbors({ page }: { page: SkillPage }) {
   );
 }
 
+function Intro({ page }: { page: SkillPage }) {
+  return (
+    <header className="library-intro">
+      <h1>{page.heading}</h1>
+      <p className="library-lead">{page.skill.description}</p>
+      <p className="library-placement">
+        Curriculum placement: {page.gradeLabel}, {page.strandLabel}. This
+        describes the skill, not a learner estimate.
+      </p>
+    </header>
+  );
+}
+
+function LessonSection({
+  page,
+  examples,
+}: {
+  page: SkillPage;
+  examples: readonly ProblemLessonView[];
+}) {
+  return (
+    <section className="library-section" aria-label="Lesson">
+      {page.lessons.length ? (
+        <Lessons page={page} />
+      ) : (
+        examples[0] && <ShortLesson lesson={examples[0]} />
+      )}
+    </section>
+  );
+}
+
+/** What shows in a page's first screen on a phone and a laptop: its opening
+ * and "On this page", then its film, or, with no film, the start of its
+ * lesson. Measured on every skill page at 390×844, 768×1024 and 1280×800:
+ * each one with a formula in its first screen has it there. A taller screen
+ * (a tablet held upright) can also show the lesson's first lines under the
+ * film; there KaTeX's stylesheet asks for the faces as the page is laid out,
+ * right after the stylesheets arrive, and they look the same. */
+export function SkillFirstScreen({ page }: { page: SkillPage }) {
+  const examples = workedExamples(page.skill.id, page.templates);
+  return (
+    <>
+      <Intro page={page} />
+      <OnThisPage page={page} examples={examples} />
+      {!page.films.length && <LessonSection page={page} examples={examples} />}
+    </>
+  );
+}
+
 export function SkillPageView({ page }: { page: SkillPage }) {
   const problems = tryProblems(page.skill.id, page.templates);
   const examples = workedExamples(page.skill.id, page.templates);
   return (
     <>
-      <header className="library-intro">
-        <h1>{page.heading}</h1>
-        <p className="library-lead">{page.skill.description}</p>
-        <p className="library-placement">
-          Curriculum placement: {page.gradeLabel}, {page.strandLabel}. This
-          describes the skill, not a learner estimate.
-        </p>
-      </header>
+      <Intro page={page} />
       <OnThisPage page={page} examples={examples} />
       <Films films={page.films} />
-      <section className="library-section" aria-label="Lesson">
-        {page.lessons.length ? (
-          <Lessons page={page} />
-        ) : (
-          examples[0] && <ShortLesson lesson={examples[0]} />
-        )}
-      </section>
+      <LessonSection page={page} examples={examples} />
       {examples.length > 0 && <Examples examples={examples} />}
       <TryThese problems={problems} />
       <Pitch kind="skill" skillId={page.skill.id} />
@@ -310,29 +317,13 @@ export function renderSkillPage(
   assets: LibraryAssets,
   image?: ShareImage,
 ): string {
-  const shared = shareMathPaths(
-    markPaper(renderToStaticMarkup(<SkillPageView page={page} />)),
-  );
-  // At the end: an absolute <svg> adds nothing to the flow, and a <use> finds
-  // its path anywhere in the document.
-  const main = shared.html + shared.defs;
-  // Math decides the document's head (KaTeX's stylesheet and fonts), so the
-  // page renders first and goes into its slot.
-  const math = main.includes('class="katex');
-  const slot = '<div data-library-slot=""></div>';
-  const html = renderToStaticMarkup(
-    <LibraryDocument
-      page={page}
-      assets={assets}
-      image={image}
-      data={skillPageData(page)}
-      math={math}
-      film={page.films.length > 0}
-    >
-      <div data-library-slot="" />
-    </LibraryDocument>,
-  );
-  if (html.split(slot).length !== 2)
-    throw new Error(`${page.path}: the page shell has no single content slot`);
-  return `<!doctype html>${html.replace(slot, () => main)}`;
+  return renderLibraryDocument({
+    page,
+    assets,
+    image,
+    data: skillPageData(page),
+    film: page.films.length > 0,
+    view: <SkillPageView page={page} />,
+    firstScreen: <SkillFirstScreen page={page} />,
+  });
 }

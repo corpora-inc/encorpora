@@ -26,6 +26,7 @@ export function AnswerFeedback({
   choose,
   busy,
   finding,
+  warmUp,
 }: {
   outcome: Outcome;
   skills: readonly AnswerSkill[];
@@ -38,6 +39,8 @@ export function AnswerFeedback({
   /** The learner's answers with this one, while they count toward the
    * first result (features/level/first-result.ts). */
   finding?: number;
+  /** A visit's: its first answers are a warm-up (`FindingLevel`). */
+  warmUp?: boolean;
 }) {
   const { shown, scope } = useCurriculumDetails();
   const [reveal, setReveal] = useState<string | null>(null);
@@ -150,6 +153,7 @@ export function AnswerFeedback({
         <FindingLevel
           answered={finding}
           missed={!outcome.correct || !!outcome.assisted}
+          warmUp={warmUp}
         />
       )}
       {choose &&

@@ -17,7 +17,8 @@
  *
  * - the child's block on Today, every link and opener in it: their line of
  *   last problems (the sheet of the skills behind them, each skill and its
- *   lesson), the skills not asked yet, their skills by grade, their name;
+ *   lesson), the skills not asked yet, their links (workbooks, reports,
+ *   skills by grade, practice on another device), their name;
  * - each "For today" entry that names that one child;
  * - the child's page, every link and opener on it, and their Pathways and
  *   Inventory under it;
@@ -297,7 +298,10 @@ const CONTROLS = `(scope) => {
         entity: element.getAttribute("data-entity"),
         practice:
           // A table's column named "Practice" sorts; it starts nothing.
-          !element.closest("th, [role=columnheader]") && (
+          !element.closest("th, [role=columnheader]") &&
+          // "Practice on another device" opens the devices sheet; it starts
+          // nothing on this one.
+          !element.hasAttribute("data-own-devices") && (
           !!element.closest("[data-curriculum-practice]") ||
           element.hasAttribute("data-practice-here") ||
           element.hasAttribute("data-practice-skill") ||
@@ -843,7 +847,7 @@ async function limited(job: () => Promise<void>) {
 /** Controls that are no way into anything a child's: a download, a setting,
  * the family's own live session, the menu. */
 const LEAVE =
-  /^(download|copy|copied|start practice|reset|change|lock|calm|colorful|withdraw|delete|working together|show grade level|daily|weekly|no limit|\d+ min|birth year|close|back|menu|open menu|sign out|print)/i;
+  /^(download|copy|copied|start live session|reset|change|lock|calm|colorful|withdraw|delete|working together|show grade level|daily|weekly|no limit|\d+ min|birth year|close|back|menu|open menu|sign out|print)/i;
 /** What a step opened, as where its controls are: a layer's panel, an
  * answer's replay (a base of its own), a sheet, or another page. */
 const scopeOf = (now: Shown, before: Shown): string | null => {
@@ -967,7 +971,6 @@ async function walk(
       const practice = controls.filter(
         (control) =>
           control.practice &&
-          !/^start practice/i.test(control.name) &&
           // The adult's own row is the adult's walk.
           (expect.kind === "self" || !/as yourself/i.test(control.name)),
       );

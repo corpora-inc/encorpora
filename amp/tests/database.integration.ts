@@ -4,8 +4,8 @@ import { randomUUID } from "node:crypto";
 import { migrate } from "../scripts/migrate";
 import { PostgresRepository } from "../src/server/repository";
 import { buildApp } from "../src/server/app";
-import { generateProblemFor } from "../src/math/engine";
 import { skills } from "../src/curriculum/catalog";
+import { storedProblem } from "./helpers/served-problem";
 const url = process.env.AMP_TEST_DATABASE_URL;
 test(
   "PostgreSQL API ownership, durable attempts, idempotency, hints and access grants",
@@ -50,12 +50,8 @@ test(
       const publicProblem = batch.json().problems[0];
       assert.ok(!("answer" in publicProblem));
       assert.ok(!("explanation" in publicProblem));
-      // No response formats are declared; match the requested scene support.
-      const answer = generateProblemFor(
-        publicProblem.templateId,
-        publicProblem.seed,
-        ["scenes-v1"],
-      ).answer;
+      const answer = (await storedProblem(repository.pool, publicProblem.id))
+        .answer;
       const input = {
         problemId: publicProblem.id,
         requestId: randomUUID(),
@@ -105,9 +101,7 @@ test(
         payload: {
           problemId: second.id,
           requestId: randomUUID(),
-          response: generateProblemFor(second.templateId, second.seed, [
-            "scenes-v1",
-          ]).answer,
+          response: (await storedProblem(repository.pool, second.id)).answer,
         },
       });
       assert.equal(helped.json().assisted, true);
@@ -170,11 +164,8 @@ test(
         payload: {
           problemId: supportProblem.id,
           requestId: randomUUID(),
-          response: generateProblemFor(
-            supportProblem.templateId,
-            supportProblem.seed,
-            [],
-          ).answer,
+          response: (await storedProblem(repository.pool, supportProblem.id))
+            .answer,
         },
       });
       assert.equal(supportedAnswer.statusCode, 200);

@@ -1,0 +1,66 @@
+{
+  "l1": "jpn",
+  "l1Members": ["ja"],
+  "target": "en",
+  "memberScope": "Single-language group; row grade A with multiple direct ja→en study lines.",
+  "paceModifier": 1.0,
+  "positiveProperties": [
+    {
+      "id": "gairaigo-bridge",
+      "statement": "Thousands of gairaigo (English loanwords) give a real lexical head start — ship the loanword-bridge deck with systematic semantic-shift flags, since shifted meanings are predictable false friends.",
+      "engines": ["E3", "E12"],
+      "grade": "B",
+      "refs": [
+        { "source": "Daulton 2008", "note": "T4, ja-L1 → en" },
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 JPN row" }
+      ]
+    }
+  ],
+  "negativeProperties": [
+    {
+      "id": "r-l-contrast",
+      "statement": "/r/–/l/ is the best-validated perception-training target in the literature; identification format with multi-talker input.",
+      "engines": ["E2"],
+      "grade": "A",
+      "refs": [
+        { "source": "HVPT research line (Logan/Lively/Pisoni through 2020s meta-analyses)", "note": "T2, ja-L1 → en" },
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 JPN row + ge§3.3" }
+      ]
+    },
+    {
+      "id": "cluster-epenthesis",
+      "statement": "CV phonotactics → vowel epenthesis in English clusters; perception and production targets.",
+      "engines": ["E2", "E7"],
+      "grade": "B",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 JPN row", "note": "T4" }
+      ]
+    },
+    {
+      "id": "article-fluctuation",
+      "statement": "Article fluctuation as for other article-less L1s.",
+      "engines": ["E10"],
+      "grade": "B",
+      "refs": [
+        { "source": "Hawkins et al. 2006", "note": "T4, ja-L1 → en" },
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 JPN row" }
+      ]
+    },
+    {
+      "id": "article-gains-decay",
+      "statement": "Explicit article instruction gains are only partially retained — schedule aggressive spaced re-exposure through the review loop rather than treating the capsule as done.",
+      "engines": ["E10", "E1"],
+      "grade": "A",
+      "refs": [
+        { "source": "Umeda et al. 2019", "note": "T2/T3, ja-L1 → en" },
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 JPN row" }
+      ]
+    }
+  ],
+  "falseFriendSets": [],
+  "fastTrack": false,
+  "evidenceGrade": "A",
+  "evidenceRefs": [
+    { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 JPN row (English-target restriction)" }
+  ]
+}

@@ -18,10 +18,16 @@ import {
 import { exponentialPeriodRateExtensions } from "./exponential-period-rate-clauses";
 import { fractionalExpressionPairExtensions } from "./fractional-expression-pair-clauses";
 import { geometricClauseExtensions } from "./geometric-proof-clauses";
+import {
+  letteredPartProblem,
+  withLetteredPartMetadata,
+} from "./lettered-part-variants";
 import { patternClauseExtensions } from "./pattern-function-clauses";
+import { partsGapProblem, withPartsGapMetadata } from "./parts-gap-variants";
 import { rightTriangleTestExtensions } from "./right-triangle-test-clauses";
 import { specialTriangleTestExtensions } from "./special-triangle-test-clauses";
 import { structureTestExtensions } from "./structure-test-clauses";
+import { standardPartsProblem, withStandardPartsMetadata } from "./standard-parts-variants";
 import { radianTestExtensions } from "./radian-test-clauses";
 import { transformationGapExtensions } from "./transformation-gap-clauses";
 import { forcingLegacySurfaces } from "./number-domain-axes";
@@ -82,7 +88,13 @@ export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
       }
     : meta;
   return withCongruenceArcMetadata(
-    withAdvancedAlgebraGapMetadata(withCircleGapMetadata(extended)),
+    withAdvancedAlgebraGapMetadata(
+      withPartsGapMetadata(
+        withLetteredPartMetadata(
+          withStandardPartsMetadata(withCircleGapMetadata(extended)),
+        ),
+      ),
+    ),
   );
 }
 export function clauseProblem(
@@ -95,6 +107,12 @@ export function clauseProblem(
   meta = beforeCongruenceArcMetadata(meta);
   const algebraGap = advancedAlgebraGapProblem(meta, seed, force);
   if (algebraGap) return algebraGap;
+  const standardPart = standardPartsProblem(meta, seed, force);
+  if (standardPart) return standardPart;
+  const lettered = letteredPartProblem(meta, seed, force);
+  if (lettered) return lettered;
+  const partsGap = partsGapProblem(meta, seed, force);
+  if (partsGap) return partsGap;
   const circleGap = circleGapProblem(meta, seed, force);
   if (circleGap) return circleGap;
   const extension = clauseExtensions[meta.id];

@@ -28,7 +28,8 @@ import { FIND_PATH } from "./search/format";
 export type LibraryAssets = {
   /** The library stylesheet (`/assets/library-<hash>.css`). */
   css: string;
-  /** KaTeX's stylesheet for documents with math, and its fonts to preload. */
+  /** KaTeX's stylesheet for documents with math, and the fonts a page
+   * with math in its first screen preloads. */
   mathCss: string;
   mathFonts: readonly string[];
   /** The pre-paint gate, a classic blocking script. */
@@ -136,12 +137,13 @@ export function breadcrumbData(page: LibraryPageBase) {
 
 /** The skip link's words: where it lands on each kind of page. */
 const skipWords: Record<LibraryKind, string> = {
-  hub: "Skip to the skills",
+  hub: "Skip to the grades",
   grade: "Skip to the skills",
   skill: "Skip to the lesson",
   film: "Skip to the film",
   worksheet: "Skip to the worksheet",
   find: "Skip to the search",
+  guide: "Skip to the page",
 };
 
 /** A whole library document. `children` is the page's `<main>` content. */
@@ -151,6 +153,7 @@ export function LibraryDocument({
   image,
   data,
   math,
+  mathFirst = false,
   poster,
   film,
   noindex,
@@ -161,8 +164,13 @@ export function LibraryDocument({
   image?: ShareImage;
   /** One `@graph` for the page (design §3.2). */
   data: object;
-  /** The page shows KaTeX math: link its stylesheet and preload its fonts. */
+  /** The page shows KaTeX math: link its stylesheet. */
   math: boolean;
+  /** Its first screen shows math too: preload the common faces, so the
+   * formulas there paint with the page. Lower down, KaTeX's stylesheet
+   * loads each face as its text is laid out, well before it is seen, and
+   * the preloads would only take bandwidth from the first paint. */
+  mathFirst?: boolean;
   /** The page's main image, fetched first (a watch page's poster). */
   poster?: string;
   /** The page plays a film: name the player's files, for when it's wanted. */
@@ -216,6 +224,7 @@ export function LibraryDocument({
           <link rel="stylesheet" href={assets.mathCss} data-library-css="" />
         )}
         {math &&
+          mathFirst &&
           assets.mathFonts.map((font) => (
             <link
               key={font}

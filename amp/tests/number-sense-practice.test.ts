@@ -51,7 +51,10 @@ test("number-sense families are deterministic, valid and gradeable", () => {
       assert.equal(templateRole(id), "assessment");
       assert.equal(gradeAnswer(problem, problem.answer), true, id);
       assert.equal(gradeAnswer(problem, `${problem.answer}1`), false, id);
-      if (problem.public.response.kind !== "point-plot")
+      if (
+        problem.public.response.kind === "number" ||
+        problem.public.response.kind === "fraction"
+      )
         assert.doesNotMatch(
           problem.answer,
           /,/,

@@ -17,6 +17,7 @@ count-to-100|K.CC.A.1|count-sequence-missing,hundred-chart-missing
 count-to-100|K.CC.A.2|count-sequence-missing
 tens-and-ones|K.CC.A.2|continue-count-to-120
 write-numerals|K.CC.A.3|numeral-for-quantity
+// count-objects: rearranged-total and recount-order practice conservation of count in part 4b.
 count-to-20|K.CC.B.4|count-objects,count-out-objects
 count-to-20|K.CC.B.5|count-objects
 write-numerals|K.CC.B.5|numeral-for-quantity
@@ -154,6 +155,7 @@ fractions-number-line|3.NF.A.2|fraction-line-names-select,fraction-line-position
 compare-fractions|3.NF.A.3|compare-like-denominators,compare-like-numerators
 equivalent-fractions|3.NF.A.3|fraction-whole-as-parts
 fraction-comparison|3.NF.A.3|compare-fractions-reason-blanks,compare-fractions-symbol-blanks
+// fraction-equivalence-choice: strip-equality-reason and line-equality-reason supply model explanations for part 3b.
 fraction-equivalence|3.NF.A.3|equivalent-fractions-number-line,equivalent-fractions-select,equivalent-numerator,fraction-equivalence-choice
 fractions-number-line|3.NF.A.3|fraction-line-names-select
 multiplication-facts|3.OA.A.1|multiply-facts
@@ -279,6 +281,7 @@ fraction-plot-computation|5.MD.B.2|fraction-plot-equal-share
 volume-cubes|5.MD.C.3|cube-layer-count,named-unit-cube-choice,unit-cube-volume
 prism-volume|5.MD.C.4|mcas-prism-range-select
 volume-cubes|5.MD.C.4|unit-cube-volume
+// prism-volume-edges: base-area-volume and base-area-height, with the three-edge task, close part 5b fully.
 prism-volume|5.MD.C.5|composite-prism-volume,mcas-prism-range-select,prism-missing-edge,prism-volume-edges
 large-place-value|5.NBT.A.1|place-shift-value
 powers-of-ten|5.NBT.A.1|digit-value-blanks,multiply-power-of-ten
@@ -350,6 +353,7 @@ decimal-algorithms|6.NS.B.3|decimal-rename-chain,multidigit-decimal-product,mult
 signed-numbers|6.NS.B.3|check-register-balance
 gcf-lcm|6.NS.B.4|gcf-factor-sum,greatest-common-factor,least-common-multiple
 signed-numbers|6.NS.C.5|signed-quantity
+// point-on-signed-grid: rational-horizontal/vertical/pair recognize locations (partial 6c); direct rational placement is unassessed.
 coordinate-four-quadrants|6.NS.C.6|coordinate-point-reading,plot-points,point-on-signed-grid
 signed-numbers|6.NS.C.6|opposite-on-line,signed-quantity
 absolute-value|6.NS.C.7|inequality-number-blanks,number-line-distance,order-rationals-slots,signed-context-order
@@ -365,12 +369,15 @@ measurement-conversions|6.RP.A.3|metric-length-reverse
 percent-change|6.RP.A.3|credit-cost-concepts,loan-offer-compare-blanks,mcas-markup-price-select,percent-applications,percent-change-final,percent-change-original,simple-interest-blanks
 percentages|6.RP.A.3|percent-forms-and-parts,percent-of,show-work-percent-count
 proportional-relationships|6.RP.A.3|graph-of-proportional-rate,unit-price,variation-constant
+// ratio-table-missing: plot-table-pairs and compare-two-tables, with the missing-value table, close part 3a fully.
 ratio-tables|6.RP.A.3|double-number-line-missing,ratio-table-missing
 ratios|6.RP.A.3|conversion-proportion-blanks,equivalent-ratios-select,staar-ratio-statements
 unit-rates|6.RP.A.3|better-buy,unit-price-sentence-slots,unit-rate,unit-rate-pair-blanks
 units-and-precision|6.RP.A.3|fl-metric-customary-conversion,unit-chain-conversion
 statistical-questions|6.SP.A.1|mcas-statistical-question-select,statistical-question-choice
 describe-distributions|6.SP.A.2|distribution-describe-dot-plot,distribution-match-description,distribution-read-description,statistical-question-distribution-answer
+// measurement-description practices 5b: measured attribute, procedure, units and precision.
+describe-distributions|6.SP.B.5|statistical-question-distribution-answer
 mean-median|6.SP.A.3|measure-meaning-choice
 distribution-plots|6.SP.B.4|choose-the-plot
 distribution-plots|6.SP.B.5|histogram-read
@@ -378,6 +385,7 @@ fraction-plot-arithmetic|6.SP.B.5|line-plot-center-range
 mean-median|6.SP.B.5|dot-plot-statement-select
 signed-data-summaries|6.SP.B.5|interquartile-range-data
 statistics-mean|6.SP.B.5|mean-data
+// typical-value-choice: center-spread-reason closes part 5d fully: the pair follows the stated purpose, the reason follows the plot's shape.
 variability|6.SP.B.5|dot-plot-iqr,dot-plot-mad,typical-value-choice
 // Grade 7
 angle-relationships|7.EE.A.1|angle-claim-reasoning
@@ -475,6 +483,7 @@ linear-models|8.F.B.4|graph-equation-choice,graph-of-linear-rule,inline-linear-f
 scatterplots|8.F.B.4|trend-line-predict,trend-slope-meaning
 slope|8.F.B.4|graphed-line-slope,line-slope,mcas-slope-sign-description,slope-triangle-statements,staar-line-from-points,unequal-step-rate
 qualitative-graphs|8.F.B.5|distance-graph-meaning,story-graph-match
+// rigid-motion-measure-verify: nonright-angle-measure closes part 1b fully (slide, flip and turn).
 rigid-motion-properties|8.G.A.1|rigid-motion-measure-verify,rigid-motion-property-claims
 rigid-motions|8.G.A.1|identify-rigid-motion
 rigid-motions|8.G.A.2|identify-rigid-motion

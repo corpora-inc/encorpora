@@ -24,6 +24,8 @@ import {
   type ExtractFileName,
 } from "./codebook.js";
 import { assertStudyCode } from "./participants.js";
+import { pastCoppaAgeSql } from "../privacy/coppa-age.js";
+import { recordedConsentActiveSql } from "../server/account-access.js";
 import { studyIdMapper, type StudyIdKey } from "./study-id.js";
 
 export const EXTRACT_BATCH = 1000;
@@ -50,7 +52,14 @@ export type ExtractManifest = {
 /** The study's participants as each query sees them: enrolled by the
  * snapshot, not withdrawn, learner not deleted, with the learner's local
  * calendar zone and enrolment day. Week n of a participant is local days
- * [enrolled_day + 7(n-1), enrolled_day + 7n). */
+ * [enrolled_day + 7(n-1), enrolled_day + 7n).
+ *
+ * A child who may be under 13 is in an extract only while their account has
+ * verified parental consent (16 CFR 312.5; docs/parent-consent.md): sharing
+ * is a disclosure, and the adult's data-sharing choice is a checkbox, which
+ * the privacy notice says does not by itself establish that consent. The
+ * account's own adult and a learner 13 or older by birth year are in on the
+ * choice alone (docs/research-join.md). */
 const PARTICIPANTS = `WITH p AS MATERIALIZED (
   SELECT r.learner_id,r.account_id,r.enrolled_at,z.zone,
     (r.enrolled_at AT TIME ZONE z.zone)::date AS enrolled_day
@@ -58,6 +67,9 @@ const PARTICIPANTS = `WITH p AS MATERIALIZED (
   JOIN amp_learners l ON l.id=r.learner_id AND l.deleted_at IS NULL
   CROSS JOIN LATERAL (SELECT amp_learner_zone(r.learner_id) AS zone) z
   WHERE r.study=$1 AND r.withdrawn_at IS NULL AND r.enrolled_at<=now()
+    AND (l.adult OR ${pastCoppaAgeSql("l.birth_year")}
+      OR EXISTS(SELECT 1 FROM amp_parent_consents c
+        WHERE c.account_id=l.account_id AND ${recordedConsentActiveSql("c")}))
 )`;
 const weekOf = (at: string) =>
   `((((${at}) AT TIME ZONE p.zone)::date-p.enrolled_day)/7+1)`;

@@ -534,11 +534,13 @@ export const tree = (
 export const protractor = (
   rays: [number, number],
   labels?: [string, string, string],
+  at?: [number, number],
 ) =>
   new Simple<Protractor>({
     type: "protractor",
     rays,
     ...(labels ? { labels } : {}),
+    ...(at ? { at } : {}),
   });
 /** Rays from one vertex with angle marks between chosen pairs. */
 export const angle = (spec: Omit<Angle, "type">) =>

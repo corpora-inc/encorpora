@@ -18,7 +18,14 @@ import {
 import { afterEach, expect, test, vi } from "vitest";
 import type { LmsResponse } from "../../../../../schools/lms-contracts";
 import { queryClient, sessionOptions } from "../../../../lib/query";
-import { districtProblem, LmsSheet, lmsLabel } from "../LmsSheet";
+import {
+  districtProblem,
+  inFlight,
+  issue,
+  LMS_POLL_MS,
+  LmsSheet,
+  lmsLabel,
+} from "../LmsSheet";
 
 const O = "11111111-1111-4111-8111-111111111111";
 const C = "22222222-2222-4222-8222-222222222222";
@@ -93,8 +100,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function mount() {
+/** Renders the open sheet. `reads` answers each GET in turn, the last one
+ * from then on. */
+async function mount(reads: LmsResponse[] = [data]) {
   const posts: { url: string; body: unknown }[] = [];
+  const queue = [...reads];
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = String(input instanceof Request ? input.url : input);
     if (init?.method === "POST") {
@@ -104,7 +114,8 @@ async function mount() {
         headers: { "content-type": "application/json" },
       });
     }
-    return new Response(JSON.stringify(data), {
+    const read = queue.length > 1 ? queue.shift()! : queue[0]!;
+    return new Response(JSON.stringify(read), {
       status: 200,
       headers: { "content-type": "application/json" },
     });
@@ -139,7 +150,7 @@ async function mount() {
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
-  await screen.findByText("Practice this week");
+  await screen.findByText(reads[0]!.assignments[0]!.title);
   return { posts };
 }
 
@@ -175,6 +186,11 @@ test("each assignment says where it stands, and what a teacher can do about it",
   ).toBeTruthy();
   expect(within(third).getByText("Unconfirmed")).toBeTruthy();
   expect(
+    within(third).getByText(
+      "Clever didn’t confirm it. If it’s in Canvas, write to support@corpora.inc to link it. If not, publish again.",
+    ),
+  ).toBeTruthy();
+  expect(
     within(third).getByRole("button", { name: "Publish again" }),
   ).toBeTruthy();
   expect(within(third).queryByRole("button", { name: "Send now" })).toBeNull();
@@ -182,6 +198,41 @@ test("each assignment says where it stands, and what a teacher can do about it",
   expect(
     within(fourth).getByText(/Fall final grades, due Dec 20/),
   ).toBeTruthy();
+});
+
+test("a row is in flight while it publishes, sends or deletes", () => {
+  for (const status of ["pending", "creating", "deleting"] as const)
+    expect(inFlight([row({ status })])).toBe(true);
+  expect(inFlight([row({ syncRequested: true })])).toBe(true);
+  for (const status of ["published", "unknown", "missing", "deleted"] as const)
+    expect(inFlight([row({ status })])).toBe(false);
+  expect(inFlight([])).toBe(false);
+});
+
+test("an open sheet shows the LMS's answer without being reopened", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const publishing = {
+      ...data,
+      assignments: [row({ status: "pending", graded: 0 })],
+    };
+    const published = { ...data, assignments: [row({ graded: 3 })] };
+    await mount([publishing, published]);
+    expect(screen.getByText("Publishing")).toBeTruthy();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(LMS_POLL_MS);
+    });
+    expect(await screen.findByText("In Canvas")).toBeTruthy();
+    expect(screen.getByText(/100 points · 3 graded/)).toBeTruthy();
+    // Settled: no more reads until something changes.
+    const reads = vi.mocked(globalThis.fetch).mock.calls.length;
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(LMS_POLL_MS * 3);
+    });
+    expect(vi.mocked(globalThis.fetch).mock.calls.length).toBe(reads);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test("a status line is reserved even when there is nothing to say", async () => {
@@ -249,5 +300,17 @@ test("the district's own state is what the sheet says", () => {
   );
   expect(districtProblem({ ...ok, failureCode: "lms_network_failed" })).toMatch(
     /couldn’t be reached/,
+  );
+});
+
+test("each failure names the step that fixes it", () => {
+  expect(issue("lms_class_not_accepted", "Google Classroom")).toBe(
+    "Accept this class in Google Classroom to send grades.",
+  );
+  expect(issue("lms_create_outcome_unknown", "Schoology")).toBe(
+    "Clever didn’t confirm it. If it’s in Schoology, write to support@corpora.inc to link it. If not, publish again.",
+  );
+  expect(issue("lms_unavailable", "Canvas")).toBe(
+    "Sending failed. AMP retries automatically.",
   );
 });

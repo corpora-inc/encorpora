@@ -21,6 +21,7 @@ import { approvalOptions, approvals } from "./api";
 import { teacherLine } from "./ApproveLinkScreen";
 import styles from "./Approval.module.css";
 import { Form } from "../../ui/Form";
+import { isStudyAccessEnd } from "../../../access-grants/study-end";
 
 const DAY = new Intl.DateTimeFormat("en-US", {
   month: "long",
@@ -143,7 +144,9 @@ export function ApprovalScreen() {
               <>
                 <span>Access</span>
                 <strong>
-                  Through {DAY.format(new Date(view.access.endsAt))}
+                  {isStudyAccessEnd(view.access.endsAt)
+                    ? "Study access"
+                    : `Through ${DAY.format(new Date(view.access.endsAt))}`}
                 </strong>
               </>
             ) : view.canPractice && view.freeAllowance ? (

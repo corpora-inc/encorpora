@@ -21,6 +21,7 @@
  *    loads them as it opens.
  */
 import { filmBoxes } from "../library/film-host";
+import { cleanArrivalAddress } from "../library/collect";
 import { flushNow, record, recordLanding } from "../library/collect";
 import {
   ASK_ATTR,
@@ -110,9 +111,13 @@ function handMapSkill(link: HTMLAnchorElement) {
   }
 }
 
-/** The pitch's page: a lesson or a film, and its skill. */
+/** The pitch's page: a lesson or a film and its skill, or a search page
+ * (a worksheet page, their hub, or a guide). */
 const pitched = {
-  kind: kind === "film" ? ("film" as const) : ("skill" as const),
+  kind:
+    kind === "film" || kind === "worksheet" || kind === "hub" || kind === "guide"
+      ? kind
+      : ("skill" as const),
   ...(skill ? { skill } : {}),
 };
 
@@ -238,9 +243,12 @@ function start() {
   // The pitch seen: once a page view, when its heading is on screen
   // (the section itself is taller than a phone's screen). A reader's only:
   // the gate hides it from anyone else.
-  const heading = document.querySelector(`[${DATA.pitch}] h2`);
+  // A search page's first hand-off counts too: a click on it is a pitch's.
+  const headings = document.querySelectorAll(
+    `[${DATA.pitch}] h2, [${DATA.pitchAction}]`,
+  );
   if (
-    heading &&
+    headings.length > 0 &&
     html.getAttribute(ASK_ATTR) === "reader" &&
     "IntersectionObserver" in window
   ) {
@@ -252,7 +260,7 @@ function start() {
       },
       { threshold: 0.9 },
     );
-    seen.observe(heading);
+    headings.forEach((heading) => seen.observe(heading));
   }
   // No request to `/api/v1/visit` until Try it free is chosen: a class
   // reading these pages from one address must not spend the visit allowance
@@ -263,4 +271,12 @@ try {
   start();
 } catch (error) {
   console.error("AMP library: the page script stopped", error);
+}
+
+// An ad's arrival: its campaign labels read, the address left as the
+// page's own (library/collect.ts).
+try {
+  cleanArrivalAddress();
+} catch (error) {
+  console.warn("AMP library: the address wasn’t tidied", error);
 }

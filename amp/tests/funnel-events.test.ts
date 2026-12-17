@@ -23,7 +23,7 @@ test("the transport contains the fixed milestones and separate engagement and ma
     Object.keys(funnelPropsSchemas).sort(),
     [...FUNNEL_EVENTS, "page_engagement", "site_action"].sort(),
   );
-  assert.equal(FUNNEL_EVENTS.length, 72);
+  assert.equal(FUNNEL_EVENTS.length, 73);
 });
 
 test("a visit's events carry only where it started and counts", () => {
@@ -179,6 +179,40 @@ test("the doors on /schools carry only their step", () => {
   ])
     assert.equal(
       batch([{ event: "school_door", at: 1, ...(props ? { props } : {}) }])
+        .success,
+      false,
+      JSON.stringify(props),
+    );
+});
+
+test("joining the study carries only its step, never an answer", () => {
+  assert.ok(
+    batch(
+      ["start", "apply", "account", "agree", "ask-parent"].map((step, at) => ({
+        event: "research_join",
+        at: at + 1,
+        props: { step },
+      })),
+    ).success,
+  );
+  assert.ok(
+    batch([
+      {
+        event: "research_join",
+        at: 1,
+        props: { step: "agree", campaign: "research-search" },
+      },
+    ]).success,
+  );
+  for (const props of [
+    undefined,
+    { step: "consent" },
+    { step: "apply", role: "parent" },
+    { step: "apply", place: "AZ" },
+    { step: "apply", campaign: "someone@example.com" },
+  ])
+    assert.equal(
+      batch([{ event: "research_join", at: 1, ...(props ? { props } : {}) }])
         .success,
       false,
       JSON.stringify(props),

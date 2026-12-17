@@ -221,11 +221,22 @@ function NewCode({
   );
 }
 
+/** The line under the QR: the other device, and whose name to tap there. */
+export const anotherDeviceLead = (about?: string) =>
+  about
+    ? `Scan it on the other device, or open the link there, then tap ${about}.`
+    : "Scan it on the other device, or open the link there. Each child taps their name.";
+
+/** What the sheet is called wherever it opens. */
+export const ANOTHER_DEVICE = "Practice on another device";
+
 /**
- * Their own devices (a sheet, `sheet: "devices"`): for children who practice
- * on a device of their own rather than the parent's. The QR and its link
- * first (JoinWays); under Other ways, the family code to type, a new code,
- * and sign-in cards (a PDF) with, per child, a new card, new pictures or
+ * Practice on another device (a sheet, `sheet: "devices"`, or
+ * `devices:<learner>` opened from one child): for a child who practices on
+ * a device other than the one the parent is on. Most families never need
+ * it: Practice on a child's row starts them here. The QR and its link first
+ * (JoinWays); under Other ways, the family code to type, a new code, and
+ * sign-in cards (a PDF) with, per child, a new card, new pictures or
  * signing out everywhere, each confirmed in its own row. Only the family's
  * own children, by the roster people of its own class.
  */
@@ -234,11 +245,14 @@ export function DevicesSheet({
   classId,
   open,
   onOpenChange,
+  about,
 }: {
   place: FamilyPlace;
   classId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The one child it was opened for, by name: the name to tap. */
+  about?: string;
 }) {
   const { session, family, data } = place;
   // The class's own org: a family's id need not be it.
@@ -316,7 +330,7 @@ export function DevicesSheet({
       <Sheet
         open={open}
         onOpenChange={onOpenChange}
-        title="Their own devices"
+        title={ANOTHER_DEVICE}
         tall
       >
         <div className={styles.devices} data-devices-sheet="">
@@ -328,12 +342,13 @@ export function DevicesSheet({
             />
           ) : !code ? (
             <p className={styles.footnote}>
-              Their own devices didn’t load. Close this and try again.
+              This didn’t load. Close it and try again.
             </p>
           ) : (
             <JoinWays
               code={code}
               words={place.words}
+              lead={anotherDeviceLead(about)}
               notice={
                 locked && (
                   <p className={styles.footnote} role="status">

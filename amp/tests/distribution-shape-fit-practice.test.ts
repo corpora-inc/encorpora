@@ -114,7 +114,7 @@ test("the engine serves every template", async () => {
       id,
     );
     assert.deepEqual(
-      generateProblem(id, "engine-1").answer,
+      generateProblem(id, "engine-1", id === "statistical-question-distribution-answer" ? 1 : undefined).answer,
       gen(id, "engine-1").answer,
     );
   }

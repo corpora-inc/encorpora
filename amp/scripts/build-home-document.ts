@@ -1,9 +1,11 @@
-import { readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { brand } from "../src/brand";
-import { FIND_PATH } from "../src/library/search/format";
 import { showcaseSlides } from "../src/web/features/pitch/showcase-slides";
+import { publicOrigin } from "../src/web/app/route-head";
+import { withoutMathFontPreloads } from "./lib/math-font-preloads";
+import { prerenderedWords, sheetsFor, withStaticWords } from "./lib/static-words";
+import { homeJsonLd } from "./lib/structured-data";
 
 /**
  * `/` gets its own document: the app's shell, with the light home entry
@@ -11,7 +13,9 @@ import { showcaseSlides } from "../src/web/features/pitch/showcase-slides";
  * an ad gets the pitch from that entry's small bundle; the app loads after
  * the pitch is up. The browser starts the film's poster, the pitch's code,
  * the prices and the two boot answers with the document. It also carries the
- * canonical link and structured data that only `/` needs.
+ * canonical link and structured data that only `/` needs, and the pitch's
+ * own markup, prerendered (scripts/build-prerender.ts), for readers that
+ * never run it (docs/seo.md).
  */
 // AMP_DIST_DIR: a build elsewhere (scripts/verify-hostile-entry-ui.ts).
 const dist = process.env.AMP_DIST_DIR
@@ -20,8 +24,9 @@ const dist = process.env.AMP_DIST_DIR
 const shell = await readFile(new URL("index.html", dist), "utf8");
 const assets = await readdir(new URL("assets/", dist));
 type Chunk = { file: string; imports?: string[]; css?: string[] };
-// Vite's build manifest (vite.config.ts), read here and then removed: the
-// documents name every file a page loads, and nothing else is served.
+// Vite's build manifest (vite.config.ts), read here; build-public-documents
+// reads it next and removes it: the documents name every file a page loads,
+// and nothing else is served.
 const manifestUrl = new URL(".vite/manifest.json", dist);
 const manifest = JSON.parse(
   await readFile(manifestUrl, "utf8").catch(() => {
@@ -57,56 +62,8 @@ const firstSlide = [
   [`${first.id}-wide-light`, `${wide} and ${light}`],
   [`${first.id}-wide-dark`, `${wide} and ${dark}`],
 ] as const;
-const origin = "https://amp.corpora.inc";
-const organization = "https://corpora.inc/#organization";
-const structured = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": organization,
-      name: brand.company,
-      url: "https://corpora.inc/",
-      logo: `${origin}/icon-512.png`,
-      email: "support@corpora.inc",
-      sameAs: [
-        "https://www.youtube.com/@corporainc",
-        "https://www.instagram.com/adaptivemathpathways",
-        "https://x.com/corporainc",
-        "https://www.tiktok.com/@adaptivemathpathways",
-      ],
-    },
-    {
-      // The site and its search (library/find-page.tsx): a search's address
-      // is its words, `/find/<words>` (library/search/format.ts).
-      "@type": "WebSite",
-      "@id": `${origin}/#website`,
-      name: brand.name,
-      url: `${origin}/`,
-      publisher: { "@id": organization },
-      potentialAction: {
-        "@type": "SearchAction",
-        target: {
-          "@type": "EntryPoint",
-          urlTemplate: `${origin}${FIND_PATH}/{search_term_string}`,
-        },
-        "query-input": "required name=search_term_string",
-      },
-    },
-    {
-      "@type": "WebApplication",
-      name: brand.name,
-      alternateName: brand.expansion,
-      url: `${origin}/`,
-      applicationCategory: "EducationalApplication",
-      operatingSystem: "Web",
-      description: brand.description,
-      publisher: { "@id": organization },
-    },
-  ],
-};
 const tags = [
-  `<link rel="canonical" href="${origin}/" />`,
+  `<link rel="canonical" href="${publicOrigin}/" />`,
   // The showcase's first slide, in the shape and theme its <picture> picks
   // (features/pitch/Showcase.tsx): one of the four, never all.
   ...firstSlide.map(
@@ -120,20 +77,9 @@ const tags = [
   // credentials, the session with the account client's "include".
   `<link rel="preload" as="fetch" crossorigin="anonymous" href="/api/v1/auth-config" />`,
   `<link rel="preload" as="fetch" crossorigin="use-credentials" href="/api/auth/get-session" />`,
-  // `<` can't appear in the values, but escaping keeps a data block a data block.
-  `<script type="application/ld+json">${JSON.stringify(structured).replaceAll("<", "\\u003c")}</script>`,
 ];
 if (!shell.includes("</head>"))
   throw new Error("build-home-document: the shell has no </head>");
-// The pitch shows no math: its math-font preloads (index.html, for problem
-// screens) would take a phone's first seconds of bandwidth from the pitch.
-// The app (app/boot.tsx) preloads them once `/` resolves to it instead.
-const mathFont = /<link\b[^>]*\bas="font"[^>]*KaTeX_[^>]*>\s*/g;
-const fonts = shell.match(mathFont)?.length ?? 0;
-if (fonts !== 3)
-  throw new Error(
-    `build-home-document: expected 3 math font preloads, found ${fonts}`,
-  );
 // The app's own script and the chunks it preloads are what the pitch doesn't
 // wait for: the home entry imports the app once the pitch is up.
 const appScript =
@@ -152,8 +98,10 @@ const stylesheets = new Set(
 const pitchStyles = [
   ...new Set(closure.flatMap((chunk) => chunk.css ?? [])),
 ].filter((css) => !stylesheets.has(css));
-const home = shell
-  .replace(mathFont, "")
+// The pitch shows no math: its math-font preloads (index.html, for problem
+// screens) would take a phone's first seconds of bandwidth from the pitch.
+// The app (app/boot.tsx) preloads them once `/` resolves to it instead.
+const home = withoutMathFontPreloads(shell, "build-home-document")
   .replace(/<link rel="modulepreload"[^>]*>\s*/g, "")
   .replace(
     appScript,
@@ -181,6 +129,24 @@ const home = shell
 for (const [tag] of home.matchAll(/<script\b[^>]*>/gi))
   if (!/\bsrc=/.test(tag) && !/\btype="application\/ld\+json"/.test(tag))
     throw new Error(`build-home-document: inline script ${tag}`);
-await writeFile(new URL("home.html", dist), home);
-await rm(new URL(".vite/", dist), { recursive: true });
+// The pitch's words, as its first paint shows them, after `#root`
+// (lib/static-words.ts). Its stylesheets are the document's own.
+const pitch = (
+  JSON.parse(
+    await readFile(new URL("../artifacts/prerendered-pages.json", import.meta.url), "utf8"),
+  ) as Record<string, string>
+)["/"];
+if (!pitch) throw new Error("build-home-document: run build-prerender first");
+const sheets = new Map(
+  await Promise.all(
+    assets
+      .filter((file) => file.endsWith(".css"))
+      .map(async (file) => [`/assets/${file}`, await readFile(new URL(`assets/${file}`, dist), "utf8")] as const),
+  ),
+);
+const linked = new Set([...home.matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"/g)].map((match) => match[1]!));
+await writeFile(
+  new URL("home.html", dist),
+  withStaticWords(home, prerenderedWords(pitch, [homeJsonLd()], sheetsFor(pitch, sheets, linked))),
+);
 console.log("Built the home document.");

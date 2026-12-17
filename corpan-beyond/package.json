@@ -1,0 +1,16 @@
+{
+  "name": "corpan-beyond",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Evidence-based modular learning engine for Corpán's 51 languages",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "tsc": "npm run tsc --workspaces --if-present",
+    "test": "npm test --workspaces --if-present"
+  }
+}

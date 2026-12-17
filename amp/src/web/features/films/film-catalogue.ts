@@ -2,8 +2,10 @@ import { queryOptions } from "@tanstack/react-query";
 import type { LessonFilm } from "../../../content/lesson-film-schema";
 import { qk } from "../../lib/keys";
 
+/** A film and its picture, for a card (content/film-posters.ts). */
+export type CatalogueFilm = LessonFilm & { poster?: string };
 /** Every published film, by the problem type it plays for. */
-export type FilmCatalogue = Readonly<Record<string, LessonFilm>>;
+export type FilmCatalogue = Readonly<Record<string, CatalogueFilm>>;
 
 /**
  * The film catalogue (content/films/manifest.json) is its own chunk, loaded
@@ -14,10 +16,18 @@ export type FilmCatalogue = Readonly<Record<string, LessonFilm>>;
  */
 export const filmCatalogueOptions = queryOptions({
   queryKey: qk.filmCatalogue(),
-  queryFn: (): Promise<FilmCatalogue> =>
-    import("../../../content/lesson-films").then(
-      (module) => module.lessonFilms,
-    ),
+  queryFn: async (): Promise<FilmCatalogue> => {
+    const [{ lessonFilms }, { filmPosterUrl }] = await Promise.all([
+      import("../../../content/lesson-films"),
+      import("../../../content/film-posters"),
+    ]);
+    return Object.fromEntries(
+      Object.entries(lessonFilms).map(([type, film]) => {
+        const poster = filmPosterUrl(film.id);
+        return [type, poster ? { ...film, poster } : film];
+      }),
+    );
+  },
   staleTime: Infinity,
   gcTime: Infinity,
   retry: 2,

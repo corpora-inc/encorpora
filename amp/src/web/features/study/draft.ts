@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { StudyApplication } from "../../../research/school-application";
+import { STUDY_DRAFT_SLOT } from "../../lib/page-state-keys";
 
 /*
  * The study application's draft, one owner (docs/architecture/web-app.md):
@@ -63,6 +64,6 @@ export const useStudyDraft = create<DraftState>()(
         set((state) => ({ draft: { ...state.draft, [field]: value } })),
       clear: () => set({ draft: {} }),
     }),
-    { name: "amp.study-application", storage, version: 1 },
+    { name: STUDY_DRAFT_SLOT, storage, version: 1 },
   ),
 );

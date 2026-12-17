@@ -4,6 +4,7 @@ import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
 import { Segmented } from "../../ui/Segmented";
 import { Stepper } from "../../ui/Stepper";
+import { TileChoice } from "../../ui/TileChoice";
 import { clockText, sessionLength } from "./format";
 import styles from "./SessionControl.module.css";
 
@@ -49,8 +50,12 @@ export type SessionControlProps = {
   stopping?: boolean;
   /** Whether this adult may start and stop (`can.manage`). */
   canManage: boolean;
-  /** The start button's words: "Start class", "Start practice". */
+  /** The start button's words: "Start class", "Start live session". */
   startLabel: string;
+  /** What a session is, for someone who may not know: Start opens it, with
+   * the length under it, and starts from there. Without it (a teacher), the
+   * length stands beside Start. */
+  about?: ReactNode;
   /** What Stop's question tells the adult stays safe, after how long it
    * ran: a class's words by default. */
   keptWords?: string;
@@ -75,7 +80,8 @@ const timeOfDay = (at: number) =>
 
 /**
  * The session's one control, a fixed bar (56 px on a phone). At rest: Start,
- * with an optional length (no limit, 10, 15, 20 or 30 minutes). Running: a
+ * with an optional length (no limit, 10, 15, 20 or 30 minutes), in the bar
+ * or in the dialog that says what a session is (`about`). Running: a
  * live mark, the clock (counting down to a planned end, else up, in
  * tabular figures) and Stop, which asks first in the app's own dialog.
  */
@@ -126,8 +132,59 @@ function Resting({
   onStart,
   starting = false,
   startLabel,
+  about,
 }: SessionControlProps) {
+  const [asking, setAsking] = useState(false);
   const index = Math.max(0, SESSION_LENGTHS.indexOf(length));
+  if (about)
+    return (
+      <>
+        <Button
+          variant="secondary"
+          className={styles.start}
+          aria-busy={starting || undefined}
+          disabled={starting}
+          onClick={() => setAsking(true)}
+        >
+          {startLabel}
+        </Button>
+        <Dialog open={asking} onOpenChange={setAsking} title="Live session">
+          <div className={styles.about} data-live-about="">
+            {about}
+            <div className={styles.length}>
+              <h3 id="live-length">Length</h3>
+              <TileChoice
+                labelledBy="live-length"
+                tiles={SESSION_LENGTHS.map((minutes) => ({
+                  value: String(minutes),
+                  label: lengthWord(minutes),
+                }))}
+                value={String(length)}
+                onChange={(value) =>
+                  onLengthChange(
+                    value === null || value === "null"
+                      ? null
+                      : (Number(value) as SessionLength),
+                  )
+                }
+                columns={{ narrow: 3, wide: 5 }}
+              />
+            </div>
+            <div className={styles.confirmActions}>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setAsking(false);
+                  onStart(length);
+                }}
+              >
+                Start
+              </Button>
+            </div>
+          </div>
+        </Dialog>
+      </>
+    );
   return (
     <>
       <Button

@@ -29,7 +29,8 @@ export type MilestoneOperation = (typeof MILESTONE_OPERATIONS)[number];
  * with at least one destination. `report` and `dry-run` read the database
  * only; `run` collects, delivers and diagnoses; `diagnostics` only checks
  * Google's processing of accepted conversions. `notBefore` in the
- * configuration makes every operation forward-only. The result holds counts
+ * configuration, and each event's own (`starts`, the later of the two),
+ * make every operation forward-only. The result holds counts
  * and that start time only: no payloads, emails, account ids, click ids or
  * receipts.
  */
@@ -60,10 +61,17 @@ export async function milestoneJob(
     statement_timeout: 15000,
   });
   try {
+    const starts = Object.fromEntries(
+      configured.map(([milestone, , notBefore]) => [
+        milestone,
+        notBefore ?? null,
+      ]),
+    );
     if (operation === "report")
       return {
         configured: configured.map(([milestone]) => milestone),
         notBefore: config?.notBefore ?? null,
+        starts,
         queue: await milestoneReport(pool),
         meaning:
           "Queue rows by state. Accepted means Google received the event, not that it matched a click or attributed a conversion.",
@@ -71,6 +79,7 @@ export async function milestoneJob(
     if (operation === "dry-run")
       return {
         notBefore: config!.notBefore ?? null,
+        starts,
         milestones: await milestoneDryRun(pool, config!),
         meaning:
           "reached: accounts with the milestone inside Google's window and not before notBefore; eligible: those the next run would queue. Nothing was written or sent.",

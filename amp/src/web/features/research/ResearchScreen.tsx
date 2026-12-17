@@ -71,7 +71,7 @@ export function ResearchScreen() {
               to="/research/pilot"
               className={buttonClass("primary", styles.join)}
             >
-              Join the pilot list
+              Join the pilot study
             </Link>
             <Link
               to="/schools/study"

@@ -92,6 +92,10 @@ export function SkillLayer({
     !filmCatalogue.data ||
     (!!learner && own.isPending && !!session);
   const failed = catalog.isError || filmCatalogue.isError;
+  // Opened before its title is known (a refresh, a shared link): the heading
+  // and the body are drawn together, once both are in.
+  const [untitled] = useState(!catalog.data);
+  const unnamed = untitled && waiting && !failed;
   const types =
     catalog.data?.templates.filter((template) => template.skillId === skill) ??
     [];
@@ -109,18 +113,22 @@ export function SkillLayer({
     <Sheet
       open={open}
       tall
+      unnamed={unnamed}
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
-      title={found?.title ?? "Skill"}
+      title={(!unnamed && found?.title) || "Skill"}
       back={back}
       // Its grade or course, and its area: a probability skill in the
       // Geometry course reads "Geometry · Data & probability". Its line is
-      // held while the catalog loads, so the body never moves down.
+      // held while the catalog loads, so the body never moves down. Opened
+      // from that area, the trail above the title already names it.
       description={
-        found
-          ? `${bandLabel(found.gradeBand)} · ${areas[areaSlot(found)]!.title}`
-          : !catalog.data && !catalog.isError
+        found && !unnamed
+          ? [bandLabel(found.gradeBand), areas[areaSlot(found)]!.title]
+              .filter((part) => part !== back)
+              .join(" · ")
+          : unnamed || (!catalog.data && !catalog.isError)
             ? "\u00a0"
             : undefined
       }

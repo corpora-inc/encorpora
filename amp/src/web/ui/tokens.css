@@ -715,6 +715,14 @@
     #000 calc(100% - 36px),
     rgb(0 0 0 / 0.18)
   );
+  /* A full-screen thread: its words leave at both ends, never at a hard edge. */
+  --scroll-fade-ends: linear-gradient(
+    to bottom,
+    transparent,
+    #000 16px,
+    #000 calc(100% - 24px),
+    transparent
+  );
   --radius-control: 12px;
   --radius-panel: 20px;
   --target-size: 48px;
@@ -854,6 +862,9 @@
    Text/surface roles stay paired; subject hues encode the five areas of math
    (curriculum/areas.ts, in order), not results. */
 :root {
+  /* The page a lesson film is drawn on, light in either theme: the ground
+     under its picture on a card (features/films/FilmCards.module.css). */
+  --film-paper: #f7f6f0;
   --atlas-surface: #071019;
   --atlas-on-surface: #edf4fa;
   --atlas-panel: #101d2b;

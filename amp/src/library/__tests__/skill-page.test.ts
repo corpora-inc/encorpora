@@ -75,7 +75,7 @@ describe.each(fixtures)("the skill page for %s", (id) => {
       [...doc.querySelectorAll(".library-header nav a")].map((a) =>
         a.getAttribute("href"),
       ),
-    ).toEqual(["/pathways", "/sign-in", "/"]);
+    ).toEqual(["/find", "/pathways", "/sign-in", "/"]);
     // No inline script but structured data.
     for (const script of scripts.filter((s) => !s.hasAttribute("src")))
       expect(script.getAttribute("type")).toBe("application/ld+json");
@@ -127,7 +127,12 @@ describe.each(fixtures)("the skill page for %s", (id) => {
     expect(text).not.toMatch(/your (?:child|kid)|\bprice\b|per month|\/mo\b/i);
     const terms = doc.querySelector(".library-pitch-terms")!.textContent!;
     expect(text.replace(terms, "")).not.toMatch(/\$\d/);
-    expect(doc.querySelector("form,input,textarea")).toBeNull();
+    // The search over the page is the one field.
+    expect(
+      [...doc.querySelectorAll("form,input,textarea")].filter(
+        (el) => !el.closest(".library-find-dialog"),
+      ),
+    ).toEqual([]);
   });
 
   it("describes itself as a lesson with breadcrumbs, never a video object", () => {
@@ -260,11 +265,23 @@ describe("what differs between the three", () => {
     const { doc, html } = render("exponent-laws");
     expect(html).toContain('class="katex');
     expect(doc.querySelector(`link[href="${assets.mathCss}"]`)).not.toBeNull();
-    expect(doc.querySelector('link[rel="preload"][as="font"]')).not.toBeNull();
     const plain = fixtures
       .map(render)
       .filter(({ html }) => !html.includes('class="katex'));
     for (const { doc } of plain)
       expect(doc.querySelector(`link[href="${assets.mathCss}"]`)).toBeNull();
+  });
+
+  it("preloads math fonts only where the first screen shows math", () => {
+    const fonts = (id: string) =>
+      render(id).doc.querySelectorAll('link[rel="preload"][as="font"]').length;
+    // Its film fills the first screen; the formulas start below it.
+    expect((pageAt("/pathways/exponent-laws") as SkillPage).films.length).toBeGreaterThan(0);
+    expect(fonts("exponent-laws")).toBe(0);
+    // No film: the lesson, formulas and all, starts in the first screen.
+    expect((pageAt("/pathways/binomial-theorem") as SkillPage).films).toEqual([]);
+    expect(fonts("binomial-theorem")).toBe(assets.mathFonts.length);
+    // A formula in "On this page", above any film.
+    expect(fonts("matrix-inverses")).toBe(assets.mathFonts.length);
   });
 });

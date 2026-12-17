@@ -12,7 +12,10 @@
  * load only when a visitor reaches for search; the search screen, `/find`,
  * is one more document.
  *
- *   tsx scripts/build-library.tsx [--only <skill-id>|films/<slug>,…]
+ * The search pages (library/search-pages.ts: the worksheet pages, their hub
+ * and the guides) are library documents too, built here after the library's.
+ *
+ *   tsx scripts/build-library.tsx [--only <skill-id>|films/<slug>|/<search-page-path>,…]
  */
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
@@ -34,6 +37,8 @@ import { renderSkillPage } from "../src/library/skill-page";
 import { renderWatchPage } from "../src/library/watch-page";
 import { renderFindPage } from "../src/library/find-page";
 import { librarySearchIndex } from "./lib/library-search-index";
+import { renderSearchPage } from "../src/library/search-page";
+import { searchPages, type SearchPage } from "../src/library/search-pages";
 import {
   PAGES_SITEMAP,
   publicPagePaths,
@@ -264,10 +269,16 @@ const cards = JSON.parse(
 ) as Record<string, string>;
 
 /** `--only` names a skill page by its skill's id, a watch page by
- * `films/<slug>`. */
-const onlyKey = (page: LibraryPage) =>
-  page.kind === "film" ? `films/${page.film.slug}` : page.skillId!;
-const pages = libraryPages().filter((page) => !only || only.has(onlyKey(page)));
+ * `films/<slug>`, a search page by its path. */
+const onlyKey = (page: LibraryPage | SearchPage) =>
+  page.kind === "film"
+    ? `films/${page.film.slug}`
+    : page.kind === "skill"
+      ? page.skillId!
+      : page.path;
+const pages = [...libraryPages(), ...searchPages()].filter(
+  (page) => !only || only.has(onlyKey(page)),
+);
 
 /** A page's whole document. */
 /** A skill's share card, for its page and for a watch page with no still. */
@@ -280,7 +291,17 @@ function shareCard(skillId: string, title: string): ShareImage {
   };
 }
 
-async function render(page: LibraryPage): Promise<string> {
+/** A search page's share card (scripts/build-public-pathways.ts), by its
+ * path. */
+function searchCard(page: SearchPage): ShareImage {
+  const card = cards[page.path];
+  if (!card) throw new Error(`${page.path}: no share card`);
+  return { url: `https://amp.corpora.inc${card}`, alt: page.card.alt };
+}
+
+async function render(page: LibraryPage | SearchPage): Promise<string> {
+  if (page.kind !== "skill" && page.kind !== "film")
+    return linkImages(renderSearchPage(page, assets, searchCard(page)), coins, page.path);
   if (page.kind === "film") {
     // The transcript as a file too, immutable beside the library's assets.
     const transcript =
@@ -343,7 +364,7 @@ if (!only) {
 const gz = (text: string) => gzipSync(text, { level: 6 }).length;
 sizes.sort((a, b) => a - b);
 console.log(
-  `Built ${pages.length} library pages (${pages.filter((page) => page.kind === "film").length} of them watch pages) in ${((performance.now() - started) / 1000).toFixed(1)} s. ` +
+  `Built ${pages.length} library pages (${pages.filter((page) => page.kind === "film").length} of them watch pages, ${pages.filter((page) => page.kind !== "film" && page.kind !== "skill").length} search pages) in ${((performance.now() - started) / 1000).toFixed(1)} s. ` +
     `Page gzip: median ${sizes[sizes.length >> 1]} B, largest ${sizes.at(-1)} B. ` +
     `Stylesheet ${gz(css)} B gzip. Film player ${gz(String(filmPlayer.js.contents))} B gzip, its stylesheet ${gz(String(filmPlayer.css.contents))} B. ` +
     `Search: script ${gz(searchScript)} B gzip, index ${gz(searchIndex)} B gzip (${search.stats.pages} pages, ${search.stats.terms} words, ${search.stats.nearEntries} with nearest pages${search.index.semantic ? "" : "; words only"}).`,

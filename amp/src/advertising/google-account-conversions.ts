@@ -25,15 +25,19 @@ export interface AccountConversionQueue {
   milestone?: string;
   /** The transaction reference's prefix, e.g. `amp_signup_`. */
   prefix: string;
-  /** Rows (user_id, occurred_at, identifiers, evidence_id) not yet queued.
+  /** Rows (user_id, occurred_at, identifiers, evidence_id, and for a
+   * milestone `occurrence`: '' when one per account, else which one) not
+   * yet queued.
    * `$1` is the destination key, then a milestone's name, then `notBefore`
    * when set; the query leaves out events earlier than it. */
   candidates: string;
   /** An ISO instant: an event earlier than this is never sent. Rows queued
    * before it was set stop as `before-not-before`. */
   notBefore?: string;
-  /** A row while the account is still eligible to share. `$1` is user_id. */
+  /** A row while the account is still eligible to share. `$1` is user_id;
+   * with `currentByOccurrence`, `$2` is the row's occurrence. */
   current: string;
+  currentByOccurrence?: boolean;
   /** A row while the milestone's own record, at the exported time, still
    * exists. `$1` is user_id, `$2` the event time. */
   source?: string;
@@ -87,10 +91,10 @@ export async function collectAccountConversions(
       count +=
         (
           await db.query(
-            `INSERT INTO ${queue.table}(id,user_id,destination_key,payload,evidence_id${queue.milestone ? ",milestone" : ""})
-        SELECT $1,$2,$3,$4,$5${queue.milestone ? ",$6" : ""} WHERE EXISTS(SELECT 1 FROM amp_ad_click_evidence WHERE id=$5)
+            `INSERT INTO ${queue.table}(id,user_id,destination_key,payload,evidence_id${queue.milestone ? ",milestone,occurrence" : ""})
+        SELECT $1,$2,$3,$4,$5${queue.milestone ? ",$6,$7" : ""} WHERE EXISTS(SELECT 1 FROM amp_ad_click_evidence WHERE id=$5)
         AND NOT EXISTS(SELECT 1 FROM amp_ad_collection_withdrawals WHERE account_id='amp|'||$2 AND provider='google')
-        ON CONFLICT(user_id,${queue.milestone ? "milestone," : ""}destination_key) DO NOTHING`,
+        ON CONFLICT(user_id,${queue.milestone ? "milestone," : ""}destination_key${queue.milestone ? ",occurrence" : ""}) DO NOTHING`,
             [
               id,
               lead.user_id,
@@ -98,6 +102,7 @@ export async function collectAccountConversions(
               payload,
               lead.evidence_id,
               ...scoped(queue),
+              ...(queue.milestone ? [lead.occurrence ?? ""] : []),
             ],
           )
         ).rowCount ?? 0;
@@ -148,7 +153,10 @@ export async function deliverAccountConversion(
       await db.query("COMMIT");
       return true;
     }
-    const current = await db.query(queue.current, [job.user_id]);
+    const current = await db.query(queue.current, [
+      job.user_id,
+      ...(queue.currentByOccurrence ? [job.occurrence] : []),
+    ]);
     const stop = !current.rowCount
       ? "attribution-withdrawn"
       : queue.source &&

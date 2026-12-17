@@ -3,6 +3,7 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import { finishSetup } from "../../account/first-run.js";
 import { startPlace } from "../../account/starter.js";
+import { areaOf } from "../../curriculum/areas.js";
 import { skills } from "../../curriculum/catalog.js";
 import { FamilyRepository } from "../../family/repository.js";
 import { reportFrontier } from "../../learning/frontier-report.js";
@@ -473,10 +474,24 @@ export async function visitResult(
     console.warn("A visit's next problem wasn't planned", error);
     return null;
   });
-  const skillId = batch?.problems[0]?.skillId;
+  const upNext = skills.find(
+    (skill) => skill.id === batch?.problems[0]?.skillId,
+  );
   return {
     frontier,
-    upNext: skills.find((skill) => skill.id === skillId)?.title ?? null,
+    upNext: upNext?.title ?? null,
+    /** The area the next problem is in, so the result shows it there. */
+    upNextArea: upNext ? areaOf(upNext) : null,
+    /** Each answer's skill and area, in order, and whether it was right:
+     * what the result shows of the answers themselves, never a grade. */
+    answers: outcomes.map((outcome) => {
+      const skill = skills.find((entry) => entry.id === outcome.skillId);
+      return {
+        skill: skill?.title ?? null,
+        area: skill ? areaOf(skill) : null,
+        correct: outcome.correct,
+      };
+    }),
     answered: outcomes.length,
   };
 }

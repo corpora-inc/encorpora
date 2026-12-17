@@ -1,0 +1,73 @@
+{
+  "l1": "tv",
+  "l1Members": [
+    "th",
+    "lo",
+    "vi",
+    "km"
+  ],
+  "target": "en",
+  "memberScope": "Row grade B (T4 descriptive; no th/vi/km→Germanic instruction studies found). Property statements name members where they differ.",
+  "paceModifier": 1.0,
+  "positiveProperties": [],
+  "negativeProperties": [
+    {
+      "id": "final-stop-codas",
+      "statement": "Final-stop unrelease/neutralization plus tight cluster limits → English codas are the headline perception/production target (training studies thin).",
+      "engines": [
+        "E2",
+        "E7"
+      ],
+      "grade": "B",
+      "refs": [
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 TV row",
+          "note": "T4 descriptive"
+        }
+      ]
+    },
+    {
+      "id": "analytic-form-function",
+      "statement": "Articles and inflection absent, but the L1 is analytic — the load is form-function mapping, not paradigm memory; drill meaning-to-form, not tables.",
+      "engines": [
+        "E10"
+      ],
+      "grade": "C",
+      "refs": [
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 TV row",
+          "note": "contrastive inference"
+        }
+      ]
+    },
+    {
+      "id": "th-stress-final",
+      "statement": "th: stress-final tendency transferred into English word stress.",
+      "engines": [
+        "E2"
+      ],
+      "members": [
+        "th"
+      ],
+      "grade": "B",
+      "refs": [
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 TV row",
+          "note": "T4, th scope"
+        }
+      ]
+    }
+  ],
+  "falseFriendSets": [],
+  "fastTrack": false,
+  "evidenceGrade": "B",
+  "evidenceRefs": [
+    {
+      "source": "internal corpus: l1-transfer-matrix.md",
+      "locator": "§2.2 TV row (English-target restriction)"
+    }
+  ]
+}

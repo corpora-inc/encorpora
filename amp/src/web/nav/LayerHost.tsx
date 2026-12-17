@@ -41,6 +41,7 @@ import {
   type OpenedFor,
 } from "../features/practice/CurriculumPractice";
 import { logAhead } from "../lib/ahead";
+import styles from "./layers.module.css";
 
 /**
  * The layers open over a page (nav/layer-store.ts), the page under them
@@ -284,13 +285,13 @@ function Layer({
           {skillActions?.(entity.id) ?? (
             // Practice on the skill, and a workbook held to it, for whoever
             // the layer is about.
-            <>
+            <div className={styles.pair} data-skill-actions="">
               <CurriculumPractice
                 filter={{ skill: entity.id }}
                 opened={opened}
               />
               <SkillWorkbook skill={entity.id} opened={opened} />
-            </>
+            </div>
           )}
         </SkillLayer>
       );

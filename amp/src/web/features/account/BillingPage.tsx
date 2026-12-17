@@ -9,7 +9,7 @@ import { Disclosure } from "../../ui/Disclosure";
 import { Loading } from "../../ui/Loading";
 import { paymentUrl } from "../billing";
 import { rememberContinuation } from "../continue/memory";
-import { licenseSummary } from "../../family-access";
+import { licenseChannel, licenseSummary } from "../../family-access";
 import { FundingInvoices } from "../funding/FundingInvoices";
 import { secondParentOnly } from "../second-parent/api";
 import { SecondParentNote } from "../second-parent/SecondParentNote";
@@ -113,9 +113,14 @@ export function BillingPanel() {
                       <div>
                         <h3>{label}</h3>
                         <p>
-                          {access.license
-                            ? `${access.kind === "scheduled" ? "Starts" : "Access through"} ${date(access.kind === "scheduled" ? access.license.startsAt : access.license.endsAt)}`
-                            : "Free practice"}
+                          {access.license?.study
+                            ? licenseChannel(
+                                access.license.channel,
+                                access.license,
+                              )
+                            : access.license
+                              ? `${access.kind === "scheduled" ? "Starts" : "Access through"} ${date(access.kind === "scheduled" ? access.license.startsAt : access.license.endsAt)}`
+                              : "Free practice"}
                         </p>
                       </div>
                       {access.kind === "none" && !learner.deletedAt ? (
@@ -151,7 +156,9 @@ export function BillingPanel() {
                       <ul className={styles.dates}>
                         {learner.access.map((entry, i) => (
                           <li key={i}>
-                            {date(entry.startsAt)} – {date(entry.endsAt)}
+                            {entry.study
+                              ? `${licenseChannel(entry.channel, entry)}, from ${date(entry.startsAt)}`
+                              : `${date(entry.startsAt)} – ${date(entry.endsAt)}`}
                             {entry.status === "revoked" ? " · Ended" : ""}
                           </li>
                         ))}

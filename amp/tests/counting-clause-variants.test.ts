@@ -26,7 +26,9 @@ function collect(
 ) {
   const found = [];
   for (let i = 0; found.length < take && i < 8000; i++) {
-    const problem = generateProblem(id, `clause-${i}`);
+    // These assertions describe the v2 family draw. The v3 task axis has its
+    // own sweep in count-rearranged-set.test.ts and leaves this draw intact.
+    const problem = generateProblem(id, `clause-${i}`, id === "count-objects" ? 2 : undefined);
     if (match(problem)) found.push(problem);
   }
   assert.equal(found.length, take, `${id} produced ${found.length} of ${take}`);

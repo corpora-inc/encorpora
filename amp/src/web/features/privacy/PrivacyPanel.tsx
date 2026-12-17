@@ -20,10 +20,12 @@ import { ExportData } from "./ExportData";
 import { LearningDataDelete } from "./LearningDataDelete";
 import styles from "./Privacy.module.css";
 import { PurchaseMeasurement } from "./PurchaseMeasurement";
+import { ResearchPanel } from "./ResearchPanel";
 import { RetentionNote } from "./RetentionNote";
 
 const TITLES: Record<PrivacyPanelId, string> = {
   consent: "Learning permission",
+  research: "Research study",
   export: "Download your data",
   delete: "Delete learning data",
   retention: "Data retention",
@@ -52,6 +54,7 @@ function holdings(me: SignedInMe) {
  * - Learning permission: the account holder, when the family has children
  *   or its consent is withdrawn. A second parent's family's consent is the
  *   holder's, and an adult on their own has nothing to consent to.
+ * - Research study: an account that joined the study, sharing or stopped.
  * - Delete learning data: the holder of children's records, or an adult
  *   with their own learning record.
  * - Advertising preferences: the web, when any recipient is available
@@ -65,6 +68,7 @@ export function privacyPanelsFor(
   const { children, own, holder } = holdings(me);
   const shown: Record<PrivacyPanelId, boolean> = {
     consent: holder && (children || me.family.consent.status === "withdrawn"),
+    research: !!me.research,
     export: true,
     delete: (holder && children) || own,
     retention: true,
@@ -117,6 +121,10 @@ export function PrivacyPanel() {
     switch (id) {
       case "consent":
         return <ConsentPanel />;
+      case "research":
+        return account.research ? (
+          <ResearchPanel research={account.research} />
+        ) : null;
       case "export":
         return <ExportData family={children} />;
       case "delete":

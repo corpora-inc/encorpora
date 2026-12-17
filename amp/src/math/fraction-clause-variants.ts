@@ -187,6 +187,19 @@ export function clauseTask(id: string, seed: string): string {
   return chooseAxes(id, seed, { task: axis }).task;
 }
 
+/** The surface a problem is on: its clause task, or the stored one. */
+export const taskOf = (problem: GeneratedProblem) =>
+  problem.variant?.axes?.task ?? "legacy";
+
+/** The `k`th seed near `seed`: `seed` itself, then `seed:task:1`… A lesson
+ * draws its worked example from the nearest one on the learner's own
+ * surface (content/problem-lessons.ts). */
+export const nearSeed = (seed: string, k: number) =>
+  k === 0 ? seed : `${seed}:task:${k}`;
+/** How many near seeds a lesson tries. The rarest task is drawn about one
+ * seed in twelve, so 120 miss it three times in a hundred thousand. */
+export const NEAR_SEEDS = 120;
+
 /** Grade-3 denominator band on the rename families. Legacy keeps the old draw. */
 export function grade3Band(id: string, seed: string): boolean {
   const since = id === "equivalent-numerator" ? 3 : 2;

@@ -96,7 +96,28 @@ def target_amount(text, denominator):
     return int(whole[1]) * denominator
 
 
+def three_groups(public):
+    if "shaded part of the grid" not in public["prompt"]:
+        return None
+    scene = public.get("figure", {}).get("scene", {})
+    rects = [e for e in scene.get("elements", []) if e.get("type") == "rect"]
+    total = len(rects)
+    shaded = sum(1 for e in rects if e.get("fill") not in (None, "paper", "none"))
+    require(0 < shaded < total, "Shaded groups")
+    options = public["response"]["options"]
+    flags = [same_amount(fractions_in(o["label"]), shaded, total) for o in options]
+    if public["response"]["kind"] == "choice":
+        hits = [o["id"] for o, ok in zip(options, flags) if ok]
+        require(len(hits) == 1, "One true sum")
+        return hits[0]
+    require(sum(flags) == public["response"]["selectionCount"], "True sums")
+    return selected_ids(options, flags)
+
+
 def decompositions(public):
+    groups = three_groups(public)
+    if groups is not None:
+        return groups
     prompt = untex(public["prompt"])
     den = re.search(r"denominator (\d+)", prompt)
     choose = re.search(r"Choose (\d+)\.", prompt)
@@ -171,7 +192,40 @@ def sum_story(public):
     return rational(a + b, d)
 
 
+def model_equation(public):
+    _, blanks = response_of(public, "inline", ["shaded", "groups", "total"])
+    sentence = untex(sentence_of(public["response"]))
+    found = re.search(r"\\frac\{n\}\{(\d+)\} with n =", sentence)
+    require(found is not None, "Model equation")
+    parts = int(found[1])
+    require(parts in {4, 5, 6, 8}, "Model denominator")
+    figure = public["figure"]["scene"]["elements"]
+    groups = {}
+    for element in figure:
+        match = re.fullmatch(r"g(\d+)c(\d+)", element.get("id", ""))
+        if not match or element.get("type") != "rect":
+            continue
+        groups.setdefault(int(match[1]), []).append(element)
+    require(len(groups) >= 2, "At least two rectangles")
+    shaded_counts = []
+    for cells in groups.values():
+        require(len(cells) == parts, "Each rectangle has the denominator's parts")
+        shaded_counts.append(sum(1 for cell in cells if cell.get("fill") == "accent-fill"))
+    require(len(set(shaded_counts)) == 1, "The rectangles match")
+    shaded = shaded_counts[0]
+    copies = len(groups)
+    product = copies * shaded
+    require(0 < shaded < parts and product != parts, "A proper product")
+    return compact([
+        ("shaded", pick(blanks["shaded"], ("n", Fraction(shaded)))),
+        ("groups", pick(blanks["groups"], ("n", Fraction(copies)))),
+        ("total", pick(blanks["total"], ("n", Fraction(product)))),
+    ])
+
+
 def unit_multiple(public):
+    if any(blank["id"] == "shaded" for blank in public["response"]["blanks"]):
+        return model_equation(public)
     _, blanks = response_of(public, "inline", ["copies", "pieces"])
     sentence = untex(sentence_of(public["response"]))
     found = re.fullmatch(

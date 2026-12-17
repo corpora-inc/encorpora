@@ -233,46 +233,7 @@ export function familyRoutes(root: AnyRoute) {
     loader: async ({ context, params }) => {
       const { session } = context as unknown as { session: AuthSession };
       const id = (params as { family: string }).family;
-      const [data, me] = await Promise.all([
-        queryClient
-          .ensureQueryData(familyOptions(session, id))
-          .catch(orNull("The family")),
-        queryClient
-          .ensureQueryData(meOptions(session))
-          .catch(orNull("Your account")),
-      ]);
-      const own = ownClassOf(me?.signedIn ? me : null, id, data);
-      if (!own) return;
-      const [
-        { orgOptions, calendarOptions, classesOptions },
-        { presenceOptions },
-        { experienceOptions },
-        { secondParentOptions },
-      ] = await Promise.all([
-        import("../features/school/api"),
-        import("../features/school/classes/api"),
-        import("../features/school/classroom/api"),
-        import("../features/second-parent/api"),
-      ]);
-      const org = await queryClient
-        .ensureQueryData(orgOptions(session, own.org))
-        .catch(orNull("The family"));
-      // Every section's data, so the page paints whole (no section arrives
-      // late and pushes the next down): the school year, the devices, the
-      // second parent.
-      await Promise.all([
-        org?.can?.includes("calendar.read")
-          ? preload(calendarOptions(session, own.org))
-          : null,
-        org?.can?.includes("calendar.read")
-          ? preload(classesOptions(session, own.org))
-          : null,
-        preload(presenceOptions(session, { org: own.org, class: own.id })),
-        preload(experienceOptions(session, { kind: "class", id: own.id })),
-        data?.capabilities.manageSecondParent
-          ? preload(secondParentOptions(session))
-          : null,
-      ]);
+      await (await import("./family-live-loaders")).settingsLoader(session, id);
     },
     component: lazyRouteComponent(payHosts, "SettingsHost"),
   });
@@ -304,6 +265,18 @@ export function familyRoutes(root: AnyRoute) {
       "FamilyReportScreen",
     ),
   });
+  /** Questions about the kids' practice. Its loader is in its own code. */
+  const insightsScreen = () => import("../features/family/insights/Insights");
+  const insights = createRoute({
+    getParentRoute: () => family,
+    path: "ask",
+    loader: async ({ context, params }) =>
+      (await insightsScreen()).loadInsights(
+        (context as unknown as { session: AuthSession }).session,
+        (params as { family: string }).family,
+      ),
+    component: lazyRouteComponent(insightsScreen, "FamilyInsightsScreen"),
+  });
   return [
     landing,
     // `/family/learners(/new)`, `/family/security(/…)` and
@@ -313,6 +286,7 @@ export function familyRoutes(root: AnyRoute) {
       // (`pay/<learner>`, features/pay): Today stays mounted behind.
       today.addChildren([...payOverlays(today, "pay/$learner")]),
       sessionReport,
+      insights,
       childPage.addChildren([...payOverlays(childPage, "pay")]),
       // A child's workbook day and results: overlays over their page, at
       // their own addresses, closing (✕) back to it. Over the page, never a

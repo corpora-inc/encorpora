@@ -31,6 +31,9 @@ export type ShellFrame =
       active: string;
       /** The rest of the address (`map`, `kids/<learner>`, `reports/grades`). */
       leaf: string;
+      /** A full-screen view (Insights): still this family's, with a bar of
+       * its own in place of the app's. */
+      immersive?: true;
     }
   | { kind: "practice" }
   /** `practice`: a learning screen (lessons, books) whose bar keeps the
@@ -160,9 +163,16 @@ export function shellFrame(
           time: "today",
           reports: "today",
           workbooks: "today",
+          ask: "today",
         } as Record<string, string>
       )[first] ?? first;
-    return { kind: "family", family: family[1]!.toLowerCase(), active, leaf };
+    return {
+      kind: "family",
+      family: family[1]!.toLowerCase(),
+      active,
+      leaf,
+      ...(leaf === "ask" ? { immersive: true } : {}),
+    };
   }
   // The landing alias, while it decides which family to open.
   if (path === "/family") return { kind: "plain" };

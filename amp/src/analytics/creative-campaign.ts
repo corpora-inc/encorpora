@@ -1,13 +1,13 @@
 import type { PoolClient } from "pg";
 import type {
-  CAMPAIGN_NAMES,
+  FUNDED_CAMPAIGN_NAMES,
   CAMPAIGN_CREATIVES,
   CAMPAIGN_MEDIA,
   CAMPAIGN_SOURCES,
 } from "./campaign.js";
 
 type Labels = {
-  campaign: (typeof CAMPAIGN_NAMES)[number] | "none";
+  campaign: (typeof FUNDED_CAMPAIGN_NAMES)[number] | "none";
   source: (typeof CAMPAIGN_SOURCES)[number];
   medium: (typeof CAMPAIGN_MEDIA)[number];
   creative?: (typeof CAMPAIGN_CREATIVES)[number];
