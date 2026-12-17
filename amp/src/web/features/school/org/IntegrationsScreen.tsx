@@ -111,7 +111,7 @@ function SetUpWithUs({
 
 function reachWords(provider: IntegrationsResponse["providers"][number]) {
   const parts = [
-    `${number(provider.eligible)} ${provider.eligible === 1 ? "student has" : "students have"} a roster email that works with it`,
+    `${number(provider.eligible)} ${provider.eligible === 1 ? "student" : "students"} can sign in with it`,
   ];
   if (provider.noEmail)
     parts.push(`${number(provider.noEmail)} without an email keep cards`);

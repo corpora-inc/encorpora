@@ -54,7 +54,7 @@ async function fakeProvider() {
           .setProtectedHeader({ alg: "RS256", kid: "k1" })
           .setIssuer("https://fake.test")
           .setAudience((next.claims?.aud as string) ?? CLIENT)
-          .setSubject("subject-1")
+          .setSubject((next.claims?.sub as string) ?? "subject-1")
           .setIssuedAt()
           .setExpirationTime("5m")
           .sign(next.key ?? privateKey)
@@ -389,6 +389,91 @@ test(
           assert.equal(
             grantFrom(own.location!).accountId,
             `school:${elsewhere.personId}`,
+          );
+        },
+      );
+      await t.test(
+        "a student imported from Google Classroom signs in by Google ID, with no email",
+        async () => {
+          const imported = await add(alder, "Classroom Kid");
+          const rowed = async (personId: string, course: string, sub: string) =>
+            db.query(
+              `INSERT INTO amp_external_refs(tenant_id,source,kind,sourced_id,local_id)
+               VALUES($1,$2,'person',$3,$4)`,
+              [alder.id, `google-classroom:${course}`, sub, personId],
+            );
+          await rowed(imported.personId, "c-1", "g-100");
+          const reach = async () =>
+            (await turn(alder, "google", true))
+              .json()
+              .providers.map(
+                (row: { id: string; eligible: number; noEmail: number }) => [
+                  row.id,
+                  row.eligible,
+                  row.noEmail,
+                ],
+              );
+          // Google reaches the imported student; Microsoft knows only emails.
+          assert.deepEqual(await reach(), [
+            ["google", 2, 1],
+            ["microsoft", 1, 2],
+          ]);
+          // Their address is on no roster, and Google needn't vouch for it.
+          google.sayNext({
+            claims: {
+              sub: "g-100",
+              email: "kid@alder.example",
+              email_verified: false,
+            },
+          });
+          assert.equal(
+            grantFrom((await flow(alder.klass.joinCode)).location!).accountId,
+            `school:${imported.personId}`,
+          );
+          // The ID outranks an address that has since passed to someone else.
+          google.sayNext({
+            claims: { sub: "g-100", email: "amara@alder.example" },
+          });
+          assert.equal(
+            grantFrom((await flow(alder.klass.joinCode)).location!).accountId,
+            `school:${imported.personId}`,
+          );
+          // Another tenant's flow, and another provider, know nothing of it.
+          google.sayNext({
+            claims: { sub: "g-100", email: "kid@alder.example" },
+          });
+          assert.equal(
+            (await flow(other.klass.joinCode)).location,
+            `/join/${other.klass.joinCode}?sso=not_on_roster`,
+          );
+          await turn(alder, "microsoft", true);
+          microsoft.sayNext({
+            claims: {
+              sub: "g-100",
+              email: "kid@alder.example",
+              xms_edov: true,
+            },
+          });
+          assert.equal(
+            (await flow(alder.klass.joinCode, "microsoft")).location,
+            `/join/${alder.klass.joinCode}?sso=not_on_roster`,
+          );
+          await turn(alder, "microsoft", false);
+          // The same student in a second course still signs in. One Google ID on
+          // two students names neither.
+          await rowed(imported.personId, "c-2", "g-100");
+          await turn(alder, "google", true);
+          assert.ok(
+            (await flow(alder.klass.joinCode)).location!.startsWith(
+              "/join/continue#",
+            ),
+          );
+          const copy = await add(alder, "Classroom Copy");
+          await rowed(copy.personId, "c-3", "g-100");
+          assert.deepEqual((await reach())[0], ["google", 1, 3]);
+          assert.equal(
+            (await flow(alder.klass.joinCode)).location,
+            `/join/${alder.klass.joinCode}?sso=not_on_roster`,
           );
         },
       );

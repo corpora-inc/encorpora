@@ -19,14 +19,16 @@ import {
 import { limited } from "./sign-in-routes.js";
 
 /** Google Classroom roster import, behind `AMP_GOOGLE_CLASSROOM_IMPORT=true`.
- * A school's admin, or a class's own teacher, consents to three read-only
+ * A school's admin, or a class's own teacher, consents to two read-only
  * scopes, AMP lists their active courses, and the one they pick becomes ordinary roster rows
  * for the usual dry run. The access token is kept server-side, encrypted, for
  * minutes, and deleted the moment the students are read. */
+/** Google classes both as non-sensitive, so neither needs its scope review. The
+ * students' addresses (`classroom.profile.emails`) are sensitive, and AMP does
+ * without them: a student signs in by Google ID (`sso-credentials.ts`). */
 export const CLASSROOM_SCOPES = [
   "https://www.googleapis.com/auth/classroom.courses.readonly",
   "https://www.googleapis.com/auth/classroom.rosters.readonly",
-  "https://www.googleapis.com/auth/classroom.profile.emails",
 ] as const;
 
 export type ClassroomImport = {
@@ -429,7 +431,7 @@ export function registerClassroomCallback(
       } | null;
       if (!response.ok || typeof body?.access_token !== "string")
         throw new Error(`token endpoint ${response.status}`);
-      // Consent can be unticked scope by scope: all three or nothing.
+      // Consent can be unticked scope by scope: both or nothing.
       const granted = String(body.scope ?? "").split(" ");
       if (!CLASSROOM_SCOPES.every((scopeName) => granted.includes(scopeName)))
         return back("scopes");

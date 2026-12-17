@@ -30,7 +30,6 @@ function fakeGoogle(grantedScope: () => string) {
         givenName: ["Ana", "Noor", "Lena"][n - 1],
         familyName: "Fixture",
       },
-      emailAddress: `student${n}@school.example`,
     },
   }));
   const server: Server = createServer((request, response) => {
@@ -197,7 +196,7 @@ test(
       assert.equal((await post(`${base}/${path}`, head, body)).statusCode, 200);
 
     await t.test(
-      "status, then consent with exactly the three scopes",
+      "status, then consent with exactly the two scopes, and no student email",
       async () => {
         assert.deepEqual((await get(`${base}/google-classroom`, head)).json(), {
           enabled: true,
@@ -214,7 +213,6 @@ test(
         assert.deepEqual(target.searchParams.get("scope")!.split(" "), [
           "https://www.googleapis.com/auth/classroom.courses.readonly",
           "https://www.googleapis.com/auth/classroom.rosters.readonly",
-          "https://www.googleapis.com/auth/classroom.profile.emails",
         ]);
         assert.equal(
           target.searchParams.get("redirect_uri"),
@@ -233,7 +231,7 @@ test(
           String((await callback("wrong")).headers.location),
           /\/import\/google-failed$/,
         );
-        granted = CLASSROOM_SCOPES.slice(0, 2).join(" ");
+        granted = CLASSROOM_SCOPES[0];
         assert.match(
           String(
             (await callback(target.searchParams.get("state")!)).headers
@@ -329,7 +327,7 @@ test(
       );
       assert.deepEqual(
         people.rows.map((r) => [r.email, r.source, r.sourced_id]),
-        [1, 2, 3].map((n) => [`student${n}@school.example`, source, `g-${n}`]),
+        [1, 2, 3].map((n) => [null, source, `g-${n}`]),
       );
       const classes = await db.query(
         "SELECT count(*)::int AS n FROM amp_external_refs WHERE kind='class' AND source=$1",

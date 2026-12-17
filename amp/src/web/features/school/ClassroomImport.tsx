@@ -12,7 +12,7 @@ import styles from "./ClassroomImport.module.css";
 const returned: Record<string, string> = {
   "google-declined": "Google Classroom access wasn’t granted.",
   "google-scopes":
-    "AMP needs all three read-only permissions to list your courses and students. Leave them ticked.",
+    "AMP needs both read-only permissions to list your courses and students. Leave them ticked.",
   "google-failed": "Google Classroom couldn’t be connected. Try again.",
 };
 

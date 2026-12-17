@@ -1,7 +1,7 @@
 /**
  * Google Classroom roster import in a real browser, against the real API and a
  * real database, with Google mocked by a local server: from a class's Add
- * students, connect (the consent redirect carries the three read-only scopes),
+ * students, connect (the consent redirect carries the two read-only scopes),
  * pick a course, review, import; then the school's import, and consent turned
  * down. Geometry at 320, 390, 768 and 1280, light and dark.
  *
@@ -85,10 +85,7 @@ const google = createHttp((request, response) => {
       JSON.stringify({
         students: ["Ana", "Noor", "Lena", "Diego"].map((name, index) => ({
           userId: `g-${index}`,
-          profile: {
-            name: { givenName: name, familyName: "Fixture" },
-            emailAddress: `${name.toLowerCase()}@school.example`,
-          },
+          profile: { name: { givenName: name, familyName: "Fixture" } },
         })),
       }),
     );
@@ -217,7 +214,7 @@ try {
       await connect.click();
       await page.waitForURL(`${home}/google-ready`);
       check(
-        `${label} three read-only scopes`,
+        `${label} two read-only scopes`,
         asked.at(-1) === CLASSROOM_SCOPES.join(" "),
         asked.at(-1),
       );
