@@ -9,6 +9,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { FUNDED_PENDING_LIMIT } from "../src/funding-purchase/pending-access.js";
 import type { Pool } from "pg";
 import { runPipelineCommand } from "../src/acquisition/pipeline.js";
 import {
@@ -414,8 +415,8 @@ test(
       const accounts: [string, "parent" | "myself", "az-esa" | undefined][] = [
         ["card", "myself", undefined],
         ["esa", "myself", "az-esa"],
-        // Had its access while the program pays, on an invoice since
-        // cancelled: once per program.
+        // At the limit of unpaid access while the program pays
+        // (pending-access.ts): three accesses that ended unpaid.
         ["esaused", "myself", "az-esa"],
         ["invoiced", "myself", undefined],
         ["handsince", "myself", undefined],
@@ -437,9 +438,17 @@ test(
       assert.equal((await both(pool)).trialEnd, 7);
       await drain(pool, { stages: ALL, offers });
       assert.equal(Object.keys(await reasons(pool, "trial_end")).length, 7);
+      // One that ended unpaid is under the limit: still told it starts at
+      // the invoice.
       await pool.query(
-        "INSERT INTO amp_funded_pending_eligibility(account_id,recipient_email,program_id) VALUES ('amp|esaused','esaused@example.com','az-esa')",
+        "INSERT INTO amp_funded_pending_eligibility(account_id,recipient_email,program_id,invoice_id) VALUES ('amp|esa','esa@example.com','az-esa',$1)",
+        [randomUUID()],
       );
+      for (let i = 0; i < FUNDED_PENDING_LIMIT; i++)
+        await pool.query(
+          "INSERT INTO amp_funded_pending_eligibility(account_id,recipient_email,program_id,invoice_id) VALUES ('amp|esaused','esaused@example.com','az-esa',$1)",
+          [randomUUID()],
+        );
       // Three days and an hour later.
       await backdateSends(pool, "73 hours");
       assert.equal((await planReminders(pool)).afterTrial, 0, "off by default");

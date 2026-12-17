@@ -24,6 +24,15 @@ primary="$(dirname "${common}")"          # the primary (non-worktree) checkout
 here="$(pwd -P)"
 branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo HEAD)"
 wt_root="$(dirname "${primary}")/wt"      # sibling of the repo, NOT inside it
+new_at="${wt_root}/<branch>"
+new_by="git -C ${primary} worktree add -b <branch> ${wt_root}/<branch> origin/main"
+# In Corpora's universe (tools/universe) a worktree set sits beside the universe, one directory per repository.
+if [ -f "$(dirname "${primary}")/repos.toml" ]; then
+  universe="$(dirname "${primary}")"
+  wt_root="$(dirname "${universe}")/wt"
+  new_at="${wt_root}/<branch>/$(basename "${primary}")"
+  new_by="(cd ${universe} && uni work <branch> $(basename "${primary}"))"
+fi
 
 printf 'worktree-guard\n'
 
@@ -45,8 +54,8 @@ if [ "${in_primary}" = 1 ] && [ "${branch}" = "main" ]; then
   printf '  ! inside the primary checkout on main (%s) — treat as READ-ONLY.\n' "${primary}"
   printf '    Work belongs in a worktree:\n'
   printf '      git -C %s fetch origin\n' "${primary}"
-  printf '      git -C %s worktree add -b <branch> %s/<branch> origin/main\n' "${primary}" "${wt_root}"
-  printf '    Then drive it as `git -C %s/<branch> ...` — a bare `cd <repo> && git`\n' "${wt_root}"
+  printf '      %s\n' "${new_by}"
+  printf '    Then drive it as `git -C %s ...` — a bare `cd <repo> && git`\n' "${new_at}"
   printf '    in a later tool call lands back here, because cwd resets between calls.\n'
 fi
 
@@ -61,7 +70,7 @@ if [ "${wt_count:-0}" -gt 12 ]; then
   printf '    Prune yours when its PR merges, after the trunk-pr skill section 11 preflight.\n'
   printf '    Never force-remove a worktree; ignored local state can look clean.\n'
 fi
-printf '  new worktrees go OUTSIDE the repo: %s/<branch>\n' "${wt_root}"
+printf '  new worktrees go OUTSIDE the repo: %s\n' "${new_at}"
 
 # 3. Disk. Measured 2026-07-25 on the founder machine:
 #      corpan/                                179G

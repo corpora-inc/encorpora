@@ -1,0 +1,4 @@
+owner = "utilityai and the ggml authors"
+license = "MIT OR Apache-2.0"
+origin = "vendored: https://github.com/utilityai/llama-cpp-rs"
+agents = []

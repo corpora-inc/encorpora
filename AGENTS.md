@@ -53,6 +53,37 @@ prompt, data limit, warning or disclaimer "just to be safe".
 - Reviews, human and adversarial, reject self-imposed friction the same way
   they reject bugs.
 
+## Product standards
+
+Corpora builds educational products. Use concise, direct, complete explanations and beautiful diagrams that teach. Reject filler, affirmations, vague headings, decorative stories, and page-count targets. Cover the conceptual breadth before expanding individual materials. Review real learner interactions and obtain early feedback before bulk production.
+
+For AMP/AHA mathematics, the app's adaptive mixed practice is the primary product. Track multiple skill frontiers and revisit earlier problems through spaced practice. Attach concise explanations and optional printable lessons/worksheets to the problems they support. A learner who succeeds in the app should never need to open a book. Preserve the full-screen mobile experience, clear controls, padding, and visible feedback.
+
+## Premium UI standard (non-negotiable for every product)
+
+A product sold at a premium price must feel premium in every interaction. These are hard rules, enforced by review and by browser tests:
+
+1. **No layout shift, ever.** No jumping content on state change, async load, redirect, error or validation. Reserve space, overlay transient messages, keep skeletons the same size as the content, and never flash unstyled pages during auth redirects.
+2. **No buttons that are guaranteed to fail.** If an action can't succeed in the current state, don't offer it. Show the next step that will succeed instead (e.g. "Get started" leads into the flow that makes it possible), never a button that returns 403.
+3. **One error pattern.** Errors appear inline next to their cause, or in a fixed-position toast that overlays content without moving it. Messages say what happened and what to do. Never show a generic "could not be completed" banner. Every error is also logged.
+4. **Premium inputs.** No raw native selects or bare form controls. Use designed controls: segmented and stepper pickers, large touch targets (44 px or more), clear focus and selection states, consistent sizes, and labels that never wrap mid-word.
+5. **Real routes.** Every screen has a URL. Back and forward work, refresh restores the screen, and links can be shared. No hidden single-URL state machines.
+6. **State is always consistent.** Data changed in one place shows everywhere immediately (one store, invalidated on change). Nothing appears missing after navigating away and back.
+7. **First run is guided.** A new user is walked straight to value (e.g. sign up → add learner → first problem) with no dead ends, no unexplained gates, and the fewest possible steps. Required compliance steps are part of the flow, never a separate page.
+8. **Pixel-level finish.** Nothing overlaps, truncates or wraps awkwardly at 320/390/768/1280 px, in light or dark. Spacing, type scale and radii come from shared tokens.
+9. **Verified in a real browser** at those widths for every UI change. Screenshots are attached to the PR, and tests assert the above (no horizontal overflow, no layout shift on state changes).
+
+## Workspace, licenses and provenance
+
+This repository is the public tier of Corpora's workspace: it depends on no
+other repository. [`tools/universe`](tools/universe/README.md) has the rules and
+the `uni` command.
+
+- Run `uni check` before you push. It also runs in `ci-gate`.
+- A directory with a license, owner, funding or origin of its own says so in a
+  `PROVENANCE.toml`. Everything below it inherits that.
+- Every project has a `README.md` that says what it is for.
+
 ## Public repository: protect operational information
 
 This repository, its issues, PRs, review comments, CI logs, screenshots, and
@@ -106,7 +137,8 @@ and `needs-human` (the rare item parked for the device/CDP sweep). That's it.
 
 1. **Claim** one Inbox issue → move it to Doing. WIP = 1.
 2. **Worktree.** Work in your own git worktree off the latest `main`:
-   `git worktree add ../wt-<issue> -b <branch> origin/main`.
+   `git worktree add ../wt-<issue> -b <branch> origin/main`, or `uni work <branch> encorpora`
+   in the [universe](tools/universe/README.md).
    Branch name: `<verb>-<short-slug>` (e.g. `fix-catalog-dedupe`,
    `add-stargate-zh`). Your branch lives hours, not weeks. Never open a PR from
    one branch into another — every PR targets `main`.

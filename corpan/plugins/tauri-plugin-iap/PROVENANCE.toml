@@ -1,0 +1,4 @@
+owner = "Vladimir Pankratov"
+license = "MIT"
+origin = "vendored: tauri-plugin-iap"
+agents = []
