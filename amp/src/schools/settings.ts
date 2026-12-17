@@ -8,12 +8,15 @@ export const standingsScopes = ["off", "class", "school", "district"] as const;
 export const standingsMeasures = ["growth", "practice", "level"] as const;
 /** Shared: a cart of devices, signed out when idle. Personal: a student's own. */
 export const deviceModes = ["shared", "personal"] as const;
+/** Live AI explanations after an answer (docs/ai-help.md). */
+export const aiHelps = ["on", "off"] as const;
 export const schoolSettingsSchema = z.strictObject({
   levels: z.enum(levelVisibilities),
   standings: z.enum(standingsScopes),
   measure: z.enum(standingsMeasures),
   deviceMode: z.enum(deviceModes),
   look: z.enum(looks),
+  aiHelp: z.enum(aiHelps),
   weeklyTargetMinutes: z.number().int().min(1).max(10_080).optional(),
 });
 export type SchoolSettings = z.infer<typeof schoolSettingsSchema>;
@@ -27,6 +30,7 @@ export const defaultSettings = {
   measure: "growth",
   deviceMode: "shared",
   look: "calm",
+  aiHelp: "on",
 } as const satisfies SchoolSettings;
 
 export type ScopeKind = "org" | "class" | "person";
@@ -158,6 +162,11 @@ export function studentLevelVisibility(
     },
   );
 }
+
+/** A student in two classes has AI help unless either has it off. */
+export const studentAiHelp = (
+  perEnrollment: readonly Pick<ResolvedSettings, "aiHelp">[],
+): boolean => perEnrollment.every(({ aiHelp }) => aiHelp.value === "on");
 
 export type DeviceMode = SchoolSettings["deviceMode"];
 /** A student in two classes signs in the safer way if either says so. */

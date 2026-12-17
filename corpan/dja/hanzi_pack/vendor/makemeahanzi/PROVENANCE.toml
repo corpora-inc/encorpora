@@ -1,0 +1,5 @@
+# dictionary.txt is LGPL-3.0-or-later; graphics.txt is under the Arphic Public License (COPYING).
+owner = "Make Me a Hanzi and its sources"
+license = "LGPL-3.0-or-later AND Arphic-1999"
+origin = "vendored: https://github.com/skishore/makemeahanzi"
+agents = []

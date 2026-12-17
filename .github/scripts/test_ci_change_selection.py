@@ -17,7 +17,9 @@ ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = yaml.safe_load((ROOT / '.github/workflows/ci.yml').read_text())
 CHANGES = WORKFLOW['jobs']['changes']
 SCRIPT = next(step['run'] for step in CHANGES['steps'] if step.get('id') == 'filter')
-AREAS = set(re.findall(r'^\s*set_output (\w+) ', SCRIPT, re.M))
+# Every area but `universe`: it reads every source file for the paths it imports, so nearly every
+# change turns it on. It has a test of its own.
+AREAS = set(re.findall(r'^\s*set_output (\w+) ', SCRIPT, re.M)) - {'universe'}
 # Areas that are not AMP and must stay off for an AMP-only change.
 OTHER = AREAS - {'amp_native', 'amp_film', 'corpora_site'}
 
@@ -79,7 +81,19 @@ def repo(tmp_path):
 
 
 def on(values):
-    return {name for name, value in values.items() if value == 'true'}
+    return {name for name, value in values.items() if value == 'true'} - {'universe'}
+
+
+@pytest.mark.parametrize('path, runs', [
+    ('tools/universe/src/check.rs', True), ('amp/src/math/engine.ts', True),
+    ('corpan/plugins/tauri-plugin-tts/Cargo.toml', True), ('corpan/dja/README.md', True),
+    ('amp/film/lessons/rectangle-area.json', False), ('docs/youtube-publishing.md', False),
+])
+def test_the_workspace_rules_run_for_what_they_read(tmp_path, repo, path, runs):
+    base = repo.git('rev-parse', 'HEAD')
+    head = repo.commit([path])
+    values = repo.select(tmp_path, 'pull_request', base, head)
+    assert (values['universe'] == 'true') is runs
 
 
 @pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
@@ -150,6 +164,25 @@ def test_pull_request_behind_main_is_compared_from_its_fork_point(tmp_path, repo
     # Every AMP PR, including documentation changes, runs completeness in core.
     assert on(values) == {'amp', 'amp_core'}, 'main\'s own changes leaked into the PR selection'
     assert fork != main_tip
+
+
+def test_pull_request_that_merged_main_is_compared_with_main_not_its_first_base(tmp_path, repo):
+    # GitHub keeps the base it recorded for an older pull request. Once the
+    # branch merges main, everything main changed since sits between the two.
+    recorded = repo.git('rev-parse', 'HEAD')
+    repo.git('checkout', '-q', '-b', 'feature')
+    repo.commit(['web/scripts/amp-ads/render.mjs'])
+    repo.git('checkout', '-q', 'main')
+    repo.commit(['corpan/corpan-app/src/main.tsx', '.github/workflows/ci.yml'])
+    repo.git('checkout', '-q', 'feature')
+    repo.git('merge', '-q', '--no-edit', 'main')
+    head = repo.git('rev-parse', 'HEAD')
+    # What actions/checkout checks out: the head merged into main's tip.
+    repo.git('checkout', '-q', 'main')
+    repo.commit(['dynawalla/engine/src/index.ts'])
+    repo.git('merge', '-q', '--no-ff', '--no-edit', head)
+    values = repo.select(tmp_path, 'pull_request', recorded, head)
+    assert on(values) == {'amp_ads', 'web'}
 
 
 def test_merge_group_entry_is_compared_with_the_entry_ahead_of_it(tmp_path, repo):

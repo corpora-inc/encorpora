@@ -87,11 +87,14 @@ test("an adult working at grade 10 who starts at grade 2 reaches their level wit
 
 test("a struggling 7th grader working at grade 4 comes down to their level within 15 problems", () => {
   const learner = { level: 4, birthYear: 2013 };
-  const run = simulateClimb(learner, { seed: "seventh", count: PROBLEMS });
-  assert.equal(run.start, 7);
-  const served = answersToServe(run);
-  // Near level from the 9th problem on this seed; it was the 1st.
-  assert.ok(served !== null && served <= 10, `${served}: ${trace(run)}`);
+  // Near level by the 10th problem on at least four seeds in five: one seed
+  // alone turns on which way a single answer fell.
+  const served = Array.from({ length: 16 }, (_, seed) => {
+    const run = simulateClimb(learner, { seed: `seventh:${seed}`, count: PROBLEMS });
+    assert.equal(run.start, 7);
+    return answersToServe(run) ?? PROBLEMS + 1;
+  }).sort((a, b) => a - b);
+  assert.ok(served[12]! <= 10, `near level from problems ${served.join(", ")}`);
   const withinGrade = medianToEstimate(learner, 1);
   const withinHalf = medianToEstimate(learner, 0.5);
   const before = medianToEstimate(

@@ -7,7 +7,7 @@ import {
 } from "../src/learning/frontier";
 import type { StartingChoice } from "../src/learning/starting-point";
 import { generateProblem, gradeAnswer, templates } from "../src/math/engine";
-import { guessChanceOf } from "../src/math/guess-chance";
+import { problemGuessChance } from "../src/math/guess-chance";
 import {
   clientCanDraw,
   figureCapabilities,
@@ -139,7 +139,7 @@ export function simulateClimb(
     const ceiling =
       frontier.confirmation?.[strand]?.level ?? frontier.unconfirmedCeiling;
     const ability = learner.strands?.[strand] ?? learner.level;
-    const guess = guessChanceOf(template.id);
+    const guess = problemGuessChance(problem);
     const chance =
       guess + (1 - guess) * chanceOfRight(ability, template.skillId);
     const intends = uniform(`${key}:answer:${i}`) < chance;
@@ -168,6 +168,7 @@ export function simulateClimb(
         correct,
         assisted: false,
         createdAt,
+        guessChance: guess,
         practiceRevision: 0,
         sequence: String(i + 1),
       },

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // After each web release, production's public entry in a real browser:
-// `/` and `/sign-up` in Chromium (Android) and WebKit (iOS), as a standard
+// `/`, `/sign-up` and the three state invoice pages (how ESA/EFA families
+// pay), in Chromium (Android) and WebKit (iOS), as a standard
 // browser and inside the Facebook, Instagram and TikTok apps. The API's own
 // health check can pass while the web tier serves nothing (2026-11-17: nginx
 // crash-looped on its route map and nothing noticed), so this loads the pages
@@ -57,6 +58,12 @@ const pages = [
     path: "/sign-up",
     ready: (page) => page.getByRole("button", { name: "Continue with Google" }),
   },
+  // The email field shows only once the program's prices have loaded, so this
+  // covers the page's own files and the offers it sells from.
+  ...["arkansas-efa", "arizona-esa", "new-hampshire-efa"].map((program) => ({
+    path: `/invoice/${program}`,
+    ready: (page) => page.getByLabel(/^Email for the AMP account/),
+  })),
 ];
 
 const release = await fetch(`${base}/version.json`, { cache: "no-store" })

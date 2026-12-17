@@ -29,7 +29,7 @@ import { skills } from "../curriculum/catalog";
 import { templates } from "../math/engine";
 import { historicalTemplates } from "../math/historical-templates";
 import { recordPrint } from "../schools/help-events.js";
-import { learnerClassLooks } from "../schools/learner-look.js";
+import { learnerClassLooks } from "../schools/learner-class-settings.js";
 import type { ClassLook, ShownLook } from "../learning/look.js";
 import { recordLearnerActivity } from "../schools/evidence.js";
 import {
@@ -201,6 +201,9 @@ export type Outcome = {
   /** Below 1 for evidence weaker than a graded answer (a parent's mark
    * without the answer). Absent means 1. */
   evidenceWeight?: number;
+  /** The chance a guess answers this problem right, for the level
+   * (`FrontierObservation.guessChance`); absent before 2026-12-17. */
+  guessChance?: number;
   /** Term cards for the explanation's words. Added to the response only,
    * never stored with the attempt. */
   glossary?: GlossaryCard[];
@@ -789,7 +792,8 @@ function visitStartOf(learner: Record<string, unknown> | undefined) {
   return isVisitStart(start) ? start : null;
 }
 const observationColumns = `a.outcome->>'templateId' AS "templateId",(outcome->>'correct')::boolean AS correct,
-        (outcome->>'assisted')::boolean AS assisted,outcome->>'createdAt' AS "createdAt",(outcome->>'evidenceWeight')::float8 AS "evidenceWeight", COALESCE((i.content->>'practiceRevision')::int,0) AS "practiceRevision"`;
+        (outcome->>'assisted')::boolean AS assisted,outcome->>'createdAt' AS "createdAt",(outcome->>'evidenceWeight')::float8 AS "evidenceWeight",
+        (outcome->>'guessChance')::float8 AS "guessChance", COALESCE((i.content->>'practiceRevision')::int,0) AS "practiceRevision"`;
 const workbookColumns = `id,to_char(workbook_date,'YYYY-MM-DD') AS date,number,minutes,paper,spec,code,created_at AS "createdAt"`;
 function workbookRow(row: Record<string, unknown>): WorkbookRecord {
   return {

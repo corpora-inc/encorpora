@@ -1,0 +1,4 @@
+owner = "2Z Inc and Free2Z contributors"
+license = "MIT"
+origin = "vendored: Free2Z SDK packages (README.md)"
+agents = []

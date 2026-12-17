@@ -9,7 +9,11 @@ import {
   staffResource,
   type RosterSource,
 } from "../../../schools/setup-contracts";
-import type { RosterRow } from "../../../schools/sources/rows";
+import {
+  rosterRowSchema,
+  type RosterIssue,
+  type RosterRow,
+} from "../../../schools/sources/rows";
 import type { AuthSession } from "../../auth";
 import { call, keyFor } from "./core-api";
 import {
@@ -17,6 +21,60 @@ import {
   planResultSchema,
 } from "../../../schools/setup-contracts";
 
+/** A school's Google Classroom import, or one class's. */
+const classroomBase = (orgId: string, classId?: string) =>
+  `${classId ? `/classes/${classId}` : `/orgs/${orgId}`}/google-classroom`;
+export const classroomStatusOptions = (
+  session: AuthSession,
+  orgId: string,
+  classId?: string,
+) =>
+  queryOptions({
+    queryKey: keyFor(session, "org", orgId, "google-classroom", classId ?? ""),
+    queryFn: ({ signal }) =>
+      call(
+        classroomBase(orgId, classId),
+        z.object({ enabled: z.boolean(), authorized: z.boolean() }),
+        session,
+        { signal },
+      ),
+  });
+export const classroomApi = {
+  authorize: (session: AuthSession, orgId: string, classId?: string) =>
+    call(
+      `${classroomBase(orgId, classId)}/authorize`,
+      z.object({ url: z.url() }),
+      session,
+      { body: {} },
+    ),
+  courses: (session: AuthSession, orgId: string, classId?: string) =>
+    call(
+      `${classroomBase(orgId, classId)}/courses`,
+      z.object({
+        courses: z.array(z.object({ id: z.string(), name: z.string() })),
+      }),
+      session,
+    ).then((data) => data.courses),
+  students: (
+    session: AuthSession,
+    orgId: string,
+    courseId: string,
+    classId?: string,
+  ) =>
+    call(
+      `${classroomBase(orgId, classId)}/students`,
+      z.object({
+        source: z.string(),
+        courseName: z.string(),
+        rows: z.array(rosterRowSchema),
+        issues: z.array(z.custom<RosterIssue>()),
+        skipped: z.number(),
+        inactive: z.number(),
+      }),
+      session,
+      { body: { courseId } },
+    ),
+};
 export const setupOptions = (session: AuthSession, orgId: string) =>
   queryOptions({
     queryKey: keyFor(session, "org", orgId, "setup"),

@@ -44,6 +44,12 @@ export type FrontierObservation = {
    * the answer weighs less (src/workbook/results.ts) and never confirms a
    * band on its own. */
   evidenceWeight?: number;
+  /** The chance a guess answers this very problem right
+   * (`problemGuessChance` in math/guess-chance.ts): 0 for a typed answer,
+   * even on a type that also asks with choices. Absent on answers stored
+   * before 2026-12-17, which keep their type's (`FrontierCatalog.guessOf`),
+   * the value they were scored with, so a level already shown never moves. */
+  guessChance?: number;
 };
 /** Curriculum coordinate, uncertainty width, and evidence counts. `sd` is
  * the posterior width, including a bounded surprise reserve, and it is what
@@ -450,7 +456,8 @@ export type FrontierCatalog = {
   gradeOf: (templateId: string) => number | undefined;
   strandOf: (templateId: string) => string;
   /** Chance that guessing answers the item correctly (`guessChance` in
-   * math/guess-chance.ts). Required, so no caller silently scores a 1-in-3
+   * math/guess-chance.ts), for an answer that doesn't carry its own problem's.
+   * Required, so no caller silently scores a 1-in-3
    * pick as a typed answer. */
   guessOf: (templateId: string) => number;
 };
@@ -464,7 +471,13 @@ function evidenceOf(
   return {
     templateId: observation.templateId,
     grade,
-    guess: Math.min(0.5, Math.max(0, catalog.guessOf(observation.templateId))),
+    guess: Math.min(
+      0.5,
+      Math.max(
+        0,
+        observation.guessChance ?? catalog.guessOf(observation.templateId),
+      ),
+    ),
     strand: catalog.strandOf(observation.templateId),
     success: observation.correct,
     assisted: observation.assisted,

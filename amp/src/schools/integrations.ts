@@ -9,7 +9,7 @@ import {
 import { activeToday } from "./principal.js";
 import type { SchoolRepository } from "./repository.js";
 import type { SchoolServices } from "./routes.js";
-import { syncSsoCredentials } from "./sso-credentials.js";
+import { GOOGLE_ID_REF, syncSsoCredentials } from "./sso-credentials.js";
 import { YEAR_IN_USE } from "./years.js";
 import { anySchoolState } from "./clever/anyschool.js";
 
@@ -42,11 +42,23 @@ export async function readIntegrations(
          JOIN amp_org_roles r ON r.person_id=p.id AND r.role='student' JOIN amp_orgs o ON o.id=r.org_id
          WHERE p.tenant_id=(SELECT path[1] FROM amp_orgs WHERE id=$1) AND p.deleted_at IS NULL AND p.email IS NOT NULL AND ${activeToday("r", "o")}
          GROUP BY lower(p.email) HAVING count(DISTINCT p.id)>1
+       ), google_id AS (
+         SELECT x.sourced_id,min(p.id::text)::uuid AS id FROM amp_people p
+         JOIN amp_external_refs x ON x.local_id=p.id AND x.tenant_id=p.tenant_id AND ${GOOGLE_ID_REF}
+         JOIN amp_org_roles r ON r.person_id=p.id AND r.role='student' JOIN amp_orgs o ON o.id=r.org_id
+         WHERE p.tenant_id=(SELECT path[1] FROM amp_orgs WHERE id=$1) AND p.deleted_at IS NULL
+           AND p.learner_id IS NOT NULL AND ${activeToday("r", "o")}
+         GROUP BY x.sourced_id HAVING count(DISTINCT p.id)=1
+       ), reach AS (
+         SELECT email IS NULL AS missing,email IS NOT NULL AND email IN (SELECT email FROM shared) AS doubled,
+           id IN (SELECT id FROM google_id) AS by_id FROM here
        )
        SELECT count(*)::int AS rostered,
-         count(*) FILTER (WHERE email IS NULL)::int AS "noEmail",
-         count(*) FILTER (WHERE email IN (SELECT email FROM shared))::int AS "sharedEmail"
-       FROM here`,
+         count(*) FILTER (WHERE missing)::int AS "noEmail",
+         count(*) FILTER (WHERE doubled)::int AS "sharedEmail",
+         count(*) FILTER (WHERE missing AND NOT by_id)::int AS "noEmailGoogle",
+         count(*) FILTER (WHERE doubled AND NOT by_id)::int AS "sharedEmailGoogle"
+       FROM reach`,
       [orgId],
     ),
     pool.query(
@@ -67,7 +79,6 @@ export async function readIntegrations(
     requests.rows.map((row) => [row.id, row.at]),
   );
   const facts = students.rows[0];
-  const eligible = facts.rostered - facts.noEmail - facts.sharedEmail;
   const total = schools.rows.length;
   const at = (id: string) => requested.get(id)?.toISOString() ?? null;
   return {
@@ -78,15 +89,20 @@ export async function readIntegrations(
       const schoolsOn = schools.rows.filter((row) =>
         row.providers.includes(id),
       ).length;
+      // Google also knows a student Classroom brought in by their Google ID.
+      const [noEmail, sharedEmail] =
+        id === "google"
+          ? [facts.noEmailGoogle, facts.sharedEmailGoogle]
+          : [facts.noEmail, facts.sharedEmail];
       return {
         id,
         available: !!services.oidc?.[id],
         on: total > 0 && schoolsOn === total,
         schoolsOn,
         schools: total,
-        eligible,
-        noEmail: facts.noEmail,
-        sharedEmail: facts.sharedEmail,
+        eligible: facts.rostered - noEmail - sharedEmail,
+        noEmail,
+        sharedEmail,
         requestedAt: at(id),
       };
     }),

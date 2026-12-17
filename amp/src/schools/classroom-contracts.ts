@@ -6,6 +6,7 @@ import {
   workbookSectionKinds,
 } from "../workbook/contracts.js";
 import {
+  aiHelps,
   deviceModes,
   levelVisibilities,
   standingsMeasures,
@@ -26,11 +27,16 @@ export const experienceKeys = [
   "measure",
   "deviceMode",
   "look",
+  "aiHelp",
 ] as const;
 export type ExperienceKey = (typeof experienceKeys)[number];
 /** A starting point decides what students see. Device mode is about the
- * devices, and look is a taste, so both stay as they are. */
-export type PresetKey = Exclude<ExperienceKey, "deviceMode" | "look">;
+ * devices, look is a taste and AI help is a policy, so all three stay as
+ * they are. */
+export type PresetKey = Exclude<
+  ExperienceKey,
+  "deviceMode" | "look" | "aiHelp"
+>;
 export type ExperienceValues = Pick<SchoolSettings, PresetKey>;
 
 /** What each starting point sets. */
@@ -77,6 +83,7 @@ export const experienceResource = z.object({
     measure: experienceSetting(z.enum(standingsMeasures)),
     deviceMode: experienceSetting(z.enum(deviceModes)),
     look: experienceSetting(z.enum(looks)),
+    aiHelp: experienceSetting(z.enum(aiHelps)),
   }),
   /** A class's roster, with who the teacher left off standings. */
   students: z
@@ -95,6 +102,7 @@ const writableValues = z.strictObject({
   measure: z.enum(standingsMeasures).nullable().optional(),
   deviceMode: z.enum(deviceModes).nullable().optional(),
   look: z.enum(looks).nullable().optional(),
+  aiHelp: z.enum(aiHelps).nullable().optional(),
 });
 /** What a class may lock for its own students. Every other setting is a
  * school's to lock, so a class that sends one is refused. */
@@ -112,6 +120,7 @@ export const orgExperienceWriteSchema = z.strictObject({
       measure: z.boolean().optional(),
       deviceMode: z.boolean().optional(),
       look: z.boolean().optional(),
+      aiHelp: z.boolean().optional(),
     })
     .optional(),
 });

@@ -1,8 +1,8 @@
 name: AMP production check
 
 # After each web release, production's public entry in real browsers
-# (amp/scripts/check-production-entry.mjs): `/` and `/sign-up`, standard and
-# in-app user agents. The deploy (free2z/tuzi, deploy-corpora-amp) smoke-checks
+# (amp/scripts/check-production-entry.mjs): `/`, `/sign-up` and the state
+# invoice pages, standard and in-app user agents. The deploy (free2z/tuzi, deploy-corpora-amp) smoke-checks
 # the API and that `/` answers 200; this loads the pages as visitors do. A poll
 # finds each new release by its version and checks it once; a failure fails
 # this workflow and files or updates one issue. It never rolls back or gates a
@@ -136,6 +136,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
+            .github/scripts/browser-deps.sh
             amp/scripts/check-production-entry.mjs
             amp/package-lock.json
           sparse-checkout-cone-mode: false
@@ -149,7 +150,8 @@ jobs:
           version=$(jq -r '.packages["node_modules/playwright"].version' "$GITHUB_WORKSPACE/amp/package-lock.json")
           npm init -y > /dev/null
           npm install --no-audit --no-fund "playwright@$version"
-          npx playwright install --with-deps chromium webkit
+          bash "$GITHUB_WORKSPACE/.github/scripts/browser-deps.sh" chromium webkit
+          npx playwright install chromium webkit
       - name: Load the public entry
         run: |
           cp amp/scripts/check-production-entry.mjs "$RUNNER_TEMP/"

@@ -246,6 +246,42 @@ export function ExplainSheet({
   );
 }
 
+export type ExplainWallActions = {
+  signUp: () => void;
+  signIn: () => void;
+};
+/** Explain for someone who isn't signed in (docs/ai-help.md, "Before an
+ * account"): the questions they could ask, and the way to ask them. */
+export function ExplainWall({
+  questions,
+  actions,
+}: {
+  questions: readonly ExplainQuestionId[];
+  actions: ExplainWallActions;
+}) {
+  return (
+    <div className="explain-wall" data-explain-wall="">
+      <ul aria-label="What you can ask">
+        {questions.map((id) => (
+          <li key={id}>{explainQuestions[id]}</li>
+        ))}
+      </ul>
+      <p>
+        Tap a question and AI explains your answer, live. An account is free,
+        and a new one keeps the answers you’ve given.
+      </p>
+      <div className="explain-wall-actions">
+        <Button variant="primary" onClick={actions.signUp}>
+          Create a free account
+        </Button>
+        <Button variant="secondary" onClick={actions.signIn}>
+          Sign in
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 /** What can be asked now: the latest reply's follow-ups, then AMP's own
  * questions not asked yet, three at most. */
 export function options(
