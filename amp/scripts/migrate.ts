@@ -1,5 +1,6 @@
 import { backfillFamilyIdentities } from "./backfill-family-identities.js";
 import { createDatabasePool } from "../src/server/database.js";
+import { assertTestDatabaseTarget } from "./test-database-preflight.js";
 import { readFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 
@@ -108,6 +109,10 @@ export async function migrate(
   connectionString: string,
   { lockTimeoutMs = 5000 }: { lockTimeoutMs?: number } = {},
 ) {
+  // Every database test and browser check migrates its fixture through here,
+  // so one check covers them all: a test run never migrates the shared `/amp`
+  // preview. Nothing that serves AMP sets this variable.
+  assertTestDatabaseTarget(process.env.AMP_TEST_DATABASE_URL);
   for (let attempt = 0; ; attempt++) {
     try {
       return await migrateOnce(connectionString, lockTimeoutMs);
