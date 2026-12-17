@@ -33,11 +33,17 @@ The tool binds only to `127.0.0.1`; `AMP_REVIEW_PORT` changes its default port. 
 
 ## Verify and publish documents
 
+Create a dedicated fixture database once. Database tests and browser checks refuse the `/amp` development preview.
+
+```sh
+docker compose -p amp-foundation exec -T database createdb -U amp amp_test
+```
+
 ```sh
 npm test
 npm run build
 npm run audit
-export AMP_TEST_DATABASE_URL=postgres://amp:amp@127.0.0.1:55439/amp
+export AMP_TEST_DATABASE_URL=postgres://amp:amp@127.0.0.1:55439/amp_test
 npm run test:db
 node scripts/install-browser.mjs
 npm run test:ui
