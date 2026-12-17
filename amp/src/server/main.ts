@@ -191,6 +191,7 @@ await registerVisitRoutes(app, {
   pool: repository.pool,
   authenticate,
   development,
+  aiHelp: aiConfig?.audience === "all",
 });
 if (accounts) await registerAccountRoutes(app, accounts, authenticate);
 // Without AMP accounts, the browser uses the development or OIDC flow.

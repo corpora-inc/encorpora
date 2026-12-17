@@ -44,6 +44,7 @@ import {
   type SavedProblem,
 } from "./repository";
 import { answerHelpKinds, type AnswerHelp } from "../schools/help-events.js";
+import { problemGuessChance } from "../math/guess-chance";
 import { planMixedPractice } from "./mixed-practice";
 import {
   hasProblemLesson,
@@ -624,6 +625,7 @@ export async function recordAttempt(
         }
       : {}),
     ...(problem.variant ? { variant: problem.variant } : {}),
+    guessChance: problemGuessChance(problem),
   };
   const before = await tx.masteredSkills();
   await tx.saveAttempt(outcome);

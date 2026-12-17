@@ -103,7 +103,11 @@ import type { Lesson } from "../content/lessons";
 import { Figure } from "./Figure";
 import { ScenePlayer } from "./scene/ScenePlayer";
 import { visibleSteps, type Step } from "../math/scene/timeline";
-import type { ExplainActions, ExplainExchange } from "./ExplainSheet";
+import type {
+  ExplainActions,
+  ExplainExchange,
+  ExplainWallActions,
+} from "./ExplainSheet";
 import type { ProblemFlagInput } from "../feedback/problem-flags";
 import { problemFlagBody } from "./problem-flag";
 import { ReportProblemButton, type ReportResult } from "./ProblemFlag";
@@ -229,6 +233,8 @@ type Props = {
   /** Asks the AI about an answer, where the answer says it can be asked
    * (`outcome.explain`). Absent: never offered. */
   explain?: ExplainActions;
+  /** Not signed in: Explain says live AI comes with signing in, instead. */
+  explainWall?: ExplainWallActions;
   /** The report offers its optional note (see `noteAllowed`). */
   reportNote?: boolean;
   /** An answer already given, read as it looked after Check (a teacher's
@@ -557,7 +563,8 @@ export function PracticeWorkspace(props: Props) {
     () => explainHere,
   );
   const [exchanges, setExchanges] = useState<readonly ExplainExchange[]>([]);
-  const offersExplain = !review && !!props.explain && !!outcome?.explain;
+  const offersExplain =
+    !review && !!(props.explain ?? props.explainWall) && !!outcome?.explain;
   async function openExplain() {
     try {
       const sheet = explainSheet ?? (await loadExplain());
@@ -2410,6 +2417,22 @@ export function PracticeWorkspace(props: Props) {
           />
         </FocusDialog>
       )}
+      {explaining &&
+        explainSheet &&
+        outcome?.explain &&
+        !props.explain &&
+        props.explainWall && (
+          <FocusDialog
+            className="explain-wall-dialog"
+            title="Sign in for live AI"
+            close={() => setExplaining(false)}
+          >
+            <explainSheet.ExplainWall
+              questions={outcome.explain}
+              actions={props.explainWall}
+            />
+          </FocusDialog>
+        )}
       {reportOpen && reportSheet && outcome && props.reportProblem && (
         <FocusDialog
           className="report-dialog"

@@ -25,6 +25,7 @@ async function fixture(
   options: {
     keys?: VisitKeys | null;
     limits?: { address: number; pod: number };
+    aiHelp?: boolean;
   } = {},
 ) {
   const url = process.env.AMP_TEST_DATABASE_URL!;
@@ -57,6 +58,7 @@ async function fixture(
     pool: db,
     authenticate,
     ...(options.limits ? { limits: options.limits } : {}),
+    ...(options.aiHelp ? { aiHelp: true } : {}),
   });
   await app.ready();
   t.after(async () => {
@@ -103,6 +105,8 @@ async function answer(
   visit: Visit,
   count: number,
   headers: Record<string, string> = {},
+  /** Each answer's questions, as offered. */
+  explain: unknown[] = [],
 ) {
   for (let i = 0; i < count; i++) {
     const batch = await app.inject({
@@ -159,6 +163,8 @@ async function answer(
     const answered = attempt.json();
     assert.equal(answered.answered, visit.entries.length + 1);
     assert.equal(answered.progress.skills[0].skillId, answered.outcome.skillId);
+    explain.push(answered.explain);
+    assert.ok(!answered.entry.record.includes("why-w"), "never in the record");
     visit.entries.push(answered.entry);
   }
   return visit;
@@ -223,6 +229,28 @@ test(
     if (result.json().upNext)
       assert.ok(areaIds.includes(result.json().upNextArea));
     assert.deepEqual(await rowCounts(), before);
+  },
+);
+
+test(
+  "where a new account has AI help, each answer names what it could ask",
+  database,
+  async (t) => {
+    for (const aiHelp of [true, false]) {
+      const { app, keys } = await fixture(t, { aiHelp });
+      const offered: unknown[] = [];
+      const visit = { start: "3-5", nonce: "", entries: [] };
+      await answer(app, keys, visit, 2, {}, offered);
+      assert.deepEqual(
+        offered,
+        aiHelp
+          ? [
+              ["why-works", "smaller-steps"],
+              ["why-wrong", "smaller-steps"],
+            ]
+          : [undefined, undefined],
+      );
+    }
   },
 );
 

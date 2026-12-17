@@ -111,10 +111,13 @@ jobs:
 
           # The range is exactly this change, so each job runs only when the
           # change can affect it:
-          #   pull_request  merge-base(base, head)..head. `pull_request.base.sha`
-          #                 is main's tip when the event fired; diffing a branch
-          #                 that is behind main against it adds every file main
-          #                 changed since the fork point.
+          #   pull_request  merge-base(main, head)..head: diffing a branch that
+          #                 is behind main against its tip adds every file main
+          #                 changed since the fork point. Main is the first
+          #                 parent of the merge checked out here.
+          #                 `pull_request.base.sha` is not: GitHub keeps the
+          #                 one it recorded, so an older branch that merged main
+          #                 would carry all of main's changes since.
           #   merge_group   base_sha..head_sha. The queue builds each entry as
           #                 one squash commit whose parent is base_sha (main, or
           #                 the entry ahead of it), so this is the entry's own
@@ -129,6 +132,10 @@ jobs:
           fi
           base="${BASE_SHA}"
           head="${HEAD_SHA}"
+          if [ "${EVENT_NAME}" = "pull_request" ] &&
+             [ "$(git rev-parse -q --verify HEAD^2 || true)" = "${head}" ]; then
+            base="$(git rev-parse HEAD^1)"
+          fi
           if [ -z "${base}" ] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
             amp_full=true
             run_all=true
@@ -888,7 +895,7 @@ jobs:
           python -m pip install -r requirements.txt
           python -m unittest discover -s test -p 'test_*.py' -v
           npm ci
-          npx playwright install-deps chromium && node ../../../amp/scripts/install-browser.mjs --configure-linux-sandbox
+          bash "$GITHUB_WORKSPACE/.github/scripts/browser-deps.sh" chromium && node ../../../amp/scripts/install-browser.mjs --configure-linux-sandbox
           sudo apt-get update && sudo apt-get install -y ffmpeg
           npm test
 
@@ -1803,7 +1810,7 @@ jobs:
       - run: npm run tsc
       - run: npm run build
       - name: Install browser for controller regressions
-        run: npx playwright install-deps chromium && node ../../amp/scripts/install-browser.mjs --configure-linux-sandbox
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/browser-deps.sh" chromium && node ../../amp/scripts/install-browser.mjs --configure-linux-sandbox
       - run: npm run test:ui
       - name: Release verifier tests
         working-directory: .
@@ -1908,7 +1915,7 @@ jobs:
           cache-dependency-path: amp/package-lock.json
       - run: npm ci
       - name: Patched Chrome for the film frame check
-        run: npx playwright install-deps chromium && node scripts/install-browser.mjs --configure-linux-sandbox
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/browser-deps.sh" chromium && node scripts/install-browser.mjs --configure-linux-sandbox
       - name: Lesson-film kit tests
         run: npm run film:test
       - uses: actions/setup-python@v5
@@ -2261,7 +2268,7 @@ jobs:
         working-directory: amp
       - run: npm ci --no-audit --no-fund
         working-directory: corpora-site
-      - run: npx playwright install-deps chromium && node ../amp/scripts/install-browser.mjs --configure-linux-sandbox
+      - run: bash "$GITHUB_WORKSPACE/.github/scripts/browser-deps.sh" chromium && node ../amp/scripts/install-browser.mjs --configure-linux-sandbox
         working-directory: corpora-site
       - run: npm test && npm run tsc && npm run build && npm run test:ui
         working-directory: corpora-site

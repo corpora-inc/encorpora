@@ -323,9 +323,11 @@ export const funnelPropsSchemas = {
   visit_result_view: none,
   /** A way to keep a visit's answers, chosen on its result: "Create a free
    * account" (`account`) or "Join the study" (`study`). None before
-   * 2026-12-15, when the account was the only way. */
+   * 2026-12-15, when the account was the only way. `from`: chosen where
+   * Explain was tapped, not on the result. */
   visit_keep_click: z.strictObject({
     to: z.enum(["account", "study"]).optional(),
+    from: z.enum(["explain"]).optional(),
   }),
   /** "Sign in" from a visit. */
   visit_sign_in_click: none,

@@ -30,19 +30,19 @@ export function RouterView() {
           match.routeId === homeRouteId() &&
           (match.loaderData as { pitch?: unknown } | undefined)?.pitch === true,
       );
-      return `${pitch ? "pitch" : "app"} ${resolved.pathname}${resolved.searchStr}`;
+      // A screen named by what it shows (a film) brings its own title.
+      const title =
+        (leaf.loaderData as { title?: string } | undefined)?.title ?? "";
+      return `${pitch ? "pitch" : "app"}\n${resolved.pathname}${resolved.searchStr}\n${title}`;
     },
   });
   // Before the browser paints the screen it names: the title never lags a
   // frame behind the screen (a hop from `/` to a place, say).
   useLayoutEffect(() => {
     if (!head) return;
-    const split = head.indexOf(" ");
-    const next = routeHead(
-      head.slice(split + 1),
-      head.slice(0, split) as HomeScreen,
-    );
-    if (next) applyRouteHead(document, next);
+    const [home, location = "", title] = head.split("\n");
+    const next = routeHead(location, home as HomeScreen);
+    if (next) applyRouteHead(document, title ? { ...next, title } : next);
   }, [head]);
   const awaitingFirstMatch = useRouterState({
     router,

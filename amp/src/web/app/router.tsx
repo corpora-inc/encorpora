@@ -1855,6 +1855,21 @@ const practicePay = practicePayOverlays(appScreen, {
       PracticeSheet.preload?.(),
     ]),
 });
+/** A document's first screen waits, on the boot wave, for its film: it then
+ * paints once, under the film's own title (`title`, which RouterView writes).
+ * From inside the app the film opens at once and its details follow. */
+async function filmArrival(
+  id: string,
+  preload: boolean,
+): Promise<{ title?: string }> {
+  await legacy.preload?.();
+  if (preload || router.state.resolvedLocation) return {};
+  return {
+    title: await (
+      await import("../features/films/lesson-film")
+    ).filmTitleAhead(id),
+  };
+}
 const lessonFilm = createRoute({
   getParentRoute: () => appScreen,
   path: "/lessons/$templateId/watch",
@@ -1863,9 +1878,7 @@ const lessonFilm = createRoute({
     () => import("../features/films/FilmScreen"),
     "FilmScreen",
   ),
-  loader: async () => {
-    await legacy.preload?.();
-  },
+  loader: ({ params, preload }) => filmArrival(params.templateId, preload),
 });
 /** A film watched as help for one problem (`<problem>`): the same film,
  * and watching it counts as help for that problem. */
@@ -1877,9 +1890,7 @@ const lessonFilmProblem = createRoute({
     () => import("../features/films/FilmScreen"),
     "FilmScreen",
   ),
-  loader: async () => {
-    await legacy.preload?.();
-  },
+  loader: ({ params, preload }) => filmArrival(params.templateId, preload),
 });
 /** Development only: the design preview's persona switcher
  * (`scripts/design-preview.sh`). `import.meta.env.DEV` is false in a build,

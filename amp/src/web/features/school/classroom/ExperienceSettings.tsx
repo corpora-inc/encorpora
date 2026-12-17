@@ -127,6 +127,18 @@ const deviceRow: Row<"deviceMode"> = {
   ],
   describe: { shared: DEVICE_LINE, personal: DEVICE_LINE },
 };
+/** One line whatever it's set to: what students get, and what is sent. */
+const AI_LINE =
+  "After an answer, students can tap for a live AI explanation. Nothing that identifies them is sent.";
+const aiHelpRow: Row<"aiHelp"> = {
+  key: "aiHelp",
+  title: "AI help",
+  options: [
+    { value: "on", label: "On" },
+    { value: "off", label: "Off" },
+  ],
+  describe: { on: AI_LINE, off: AI_LINE },
+};
 /** The settings that are a choice between values, each a row. The look is
  * not one: it is one switch, "Allow Colorful" (`AllowColorful`, below). */
 type ChoiceKey = Exclude<ExperienceKey, "look">;
@@ -135,6 +147,7 @@ const rowOf: { [K in ChoiceKey]: Row<K> } = {
   standings: standingsRow,
   measure: measureRow,
   deviceMode: deviceRow,
+  aiHelp: aiHelpRow,
 };
 
 /**
@@ -308,6 +321,7 @@ export function ExperienceSettings({
       (key) =>
         key !== "deviceMode" &&
         key !== "look" &&
+        key !== "aiHelp" &&
         settings[key].value !== experienceValues[preset][key],
     );
   const choose = (preset: ExperiencePreset) => {
@@ -447,6 +461,7 @@ export function ExperienceSettings({
             )
           }
         />
+        {row("aiHelp")}
         {row("deviceMode")}
       </div>
       {experience.students && (

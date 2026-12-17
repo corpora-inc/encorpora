@@ -169,10 +169,10 @@ export const satPractice7 = defineLedger(
       archetypeIds: ["nonlinear.system"],
       demand:
         "Choose the intersection of a graphed absolute-value function and line",
-      status: "partial",
+      status: "covered",
       templateIds: ["nonlinear-system-read"],
       limitations:
-        "Template reads integer intersection coordinates of a line and a parabola with equations; item has an absolute-value graph without equations and a non-lattice intersection chosen by location.",
+        "ordered-pair shows only the graph of a line and an absolute-value graph and asks for their shared point as an ordered pair, including a crossing halfway between integer ticks.",
     },
     {
       section: "Math module 1",
@@ -724,10 +724,10 @@ export const satPractice7 = defineLedger(
       archetypeIds: ["nonlinear.system", "nonlinear.root-count"],
       demand:
         "Find the least integer constant for which a horizontal line and a parabola do not intersect",
-      status: "partial",
-      templateIds: ["nonlinear-system-count", "quadratic-parameter-root"],
+      status: "covered",
+      templateIds: ["nonlinear-system-count"],
       limitations:
-        "Templates count intersections for given constants or find the constant for exactly one root; none solves a discriminant inequality for a least integer.",
+        "least-k asks for the least positive integer constant term that puts an upward parabola strictly above a given horizontal line, including a signed decimal height.",
     },
   ],
 );
