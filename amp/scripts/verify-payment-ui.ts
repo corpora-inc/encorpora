@@ -360,16 +360,30 @@ try {
     await page.getByRole("button", { name: "Download receipt" }).click();
     await page
       .getByRole("alert")
-      .filter({ hasText: "Save the student name your program requires." })
+      .filter({ hasText: "Enter the student name your program requires." })
       .waitFor();
     const field = page.getByRole("textbox", { name: "Student name" });
+    const saveAndDownload = page.getByRole("button", {
+      name: "Save name and download",
+    });
     await field.fill("测试");
-    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await saveAndDownload.click();
     await page.getByText(/basic Latin letters/).waitFor();
     assert.equal(studentName, null, "an unprintable name is not sent");
     await field.fill("Élodie Muñoz");
     await shot(`student-name-${size.width}`);
-    await page.getByRole("button", { name: "Save", exact: true }).click();
+    // One press: the first receipt already carries the name on screen.
+    const first = page.waitForEvent("download");
+    await saveAndDownload.click();
+    const firstPath = new URL(`named-receipt-${size.width}-0.pdf`, directory)
+      .pathname;
+    await (await first).saveAs(firstPath);
+    assert.ok(
+      execFileSync("pdftotext", [firstPath, "-"], {
+        encoding: "utf8",
+      }).includes("Élodie Muñoz"),
+      "the receipt carries the name typed above its button",
+    );
     await page.getByText("To correct it, email support@corpora.inc.").waitFor();
     assert.equal(await field.count(), 0, "a saved name is not asked again");
     await shot(`student-name-saved-${size.width}`);

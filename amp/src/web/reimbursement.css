@@ -69,8 +69,8 @@
   line-height: 1.6;
 }
 
-/* The student's name for one payment (ReceiptDetails.tsx): a field and its
-   Save until it is saved, then the name, fixed. At most a form's width
+/* The student's name for one payment (ReceiptDetails.tsx): a field until
+   the download saves it, then the name, fixed. At most a form's width
    (it lives in Billing's sheet, which is narrower, so it fills the sheet). */
 .receipt-student {
   display: grid;
@@ -78,13 +78,6 @@
   max-width: var(--width-form);
   margin-block: 4px 20px;
   overflow-wrap: anywhere;
-}
-.receipt-student-form {
-  gap: 8px;
-  justify-items: start;
-}
-.receipt-student-form > label {
-  width: 100%;
 }
 .receipt-student-label {
   color: var(--color-muted-text);
