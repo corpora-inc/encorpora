@@ -895,7 +895,7 @@ jobs:
           python -m pip install -r requirements.txt
           python -m unittest discover -s test -p 'test_*.py' -v
           npm ci
-          npx playwright install-deps chromium && node ../../../amp/scripts/install-browser.mjs --configure-linux-sandbox
+          bash "$GITHUB_WORKSPACE/.github/scripts/browser-deps.sh" chromium && node ../../../amp/scripts/install-browser.mjs --configure-linux-sandbox
           sudo apt-get update && sudo apt-get install -y ffmpeg
           npm test
 
@@ -1810,7 +1810,7 @@ jobs:
       - run: npm run tsc
       - run: npm run build
       - name: Install browser for controller regressions
-        run: npx playwright install-deps chromium && node ../../amp/scripts/install-browser.mjs --configure-linux-sandbox
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/browser-deps.sh" chromium && node ../../amp/scripts/install-browser.mjs --configure-linux-sandbox
       - run: npm run test:ui
       - name: Release verifier tests
         working-directory: .
@@ -1915,7 +1915,7 @@ jobs:
           cache-dependency-path: amp/package-lock.json
       - run: npm ci
       - name: Patched Chrome for the film frame check
-        run: npx playwright install-deps chromium && node scripts/install-browser.mjs --configure-linux-sandbox
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/browser-deps.sh" chromium && node scripts/install-browser.mjs --configure-linux-sandbox
       - name: Lesson-film kit tests
         run: npm run film:test
       - uses: actions/setup-python@v5
@@ -2268,7 +2268,7 @@ jobs:
         working-directory: amp
       - run: npm ci --no-audit --no-fund
         working-directory: corpora-site
-      - run: npx playwright install-deps chromium && node ../amp/scripts/install-browser.mjs --configure-linux-sandbox
+      - run: bash "$GITHUB_WORKSPACE/.github/scripts/browser-deps.sh" chromium && node ../amp/scripts/install-browser.mjs --configure-linux-sandbox
         working-directory: corpora-site
       - run: npm test && npm run tsc && npm run build && npm run test:ui
         working-directory: corpora-site
