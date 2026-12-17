@@ -1,7 +1,8 @@
 import type { AiModel } from "./models";
 
 /** Who sees AI help: accounts classified `internal`, or everyone
- * signed in. Never a school student (`audience.ts`). */
+ * signed in. A school decides for
+ * its own students (schools/settings.ts `aiHelp`). */
 export type AiAudience = "internal" | "all";
 export type AiConfiguration = {
   region: string;

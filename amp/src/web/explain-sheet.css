@@ -106,6 +106,39 @@
     border-color: var(--button-secondary-edge-hover);
   }
 }
+/* Explain before an account: what could be asked, then the way to it. */
+.practice-dialog.explain-wall-dialog {
+  width: min(460px, calc(100% - 32px));
+}
+.explain-wall {
+  display: grid;
+  gap: var(--space-4);
+}
+.explain-wall ul {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Said, not tapped: a speech bubble, never a button. */
+.explain-wall li {
+  padding: var(--space-2) var(--space-4);
+  border-radius: 18px 18px 18px 4px;
+  background: var(--color-surface-sunken);
+  font-size: var(--text-body);
+  line-height: 1.4;
+}
+.explain-wall p {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+.explain-wall-actions {
+  display: grid;
+  gap: var(--space-2);
+}
 /* Phones and small tablets: a sheet from the bottom edge. */
 @media (max-width: 840px) {
   dialog.practice-dialog.explain-dialog {
@@ -116,6 +149,16 @@
     max-height: none;
     margin: 0;
     padding-top: 0;
+    border-radius: 20px 20px 0 0;
+  }
+  dialog.practice-dialog.explain-wall-dialog {
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 92dvh;
+    padding-top: 0;
+    margin: 0;
     border-radius: 20px 20px 0 0;
   }
 }

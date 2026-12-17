@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { Pool } from "pg";
 import type { PracticeSettings } from "../../learning/practice-settings";
 import { recordAiHelp } from "../../schools/help-events";
+import { classesAllowAiHelp } from "../../schools/learner-class-settings";
 import {
   ApiError,
   type LearnerTransaction,
@@ -59,6 +60,17 @@ export function explainService(options: {
 
   const { internal, available } = aiAudience(pool, config);
 
+  /** The learner's own switch, their classes' setting, and who AI help is
+   * for here: all three. */
+  const allowed = async (
+    account: string,
+    learnerId: string,
+    settings: Pick<PracticeSettings, "aiHelp">,
+  ) =>
+    settings.aiHelp &&
+    (await available(account)) &&
+    (await classesAllowAiHelp(pool, learnerId));
+
   /** What can be asked about this answer now; empty offers nothing. */
   async function offer(
     account: string,
@@ -66,7 +78,7 @@ export function explainService(options: {
     settings: Pick<PracticeSettings, "aiHelp">,
     outcome: Pick<Outcome, "correct" | "skipped" | "response">,
   ) {
-    if (!settings.aiHelp || !(await available(account))) return [];
+    if (!(await allowed(account, learnerId, settings))) return [];
     const { rows } = await pool.query<{ calls: number; micros: string }>(
       `SELECT COALESCE(sum(GREATEST(calls,unshown)) FILTER (WHERE surface='explain' AND owner=$1),0)::int AS calls,
          COALESCE(sum(cost_micros),0)::text AS micros
@@ -147,7 +159,7 @@ export function explainService(options: {
         answeredProblem(tx, input.problemId),
       );
     const none = { reply: null };
-    if (!settings.aiHelp || !(await available(account))) return none;
+    if (!(await allowed(account, learnerId, settings))) return none;
     const context = explainContext(answered);
     const problemHash = hash(context);
     const asked = await resolve(input.ask, problemHash);

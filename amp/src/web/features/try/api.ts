@@ -94,6 +94,8 @@ export async function readServed(served: unknown): Promise<Served> {
 
 const answeredSchema = z.object({
   outcome: anything,
+  /** What signing in would let them ask; absent where there is no AI help. */
+  explain: z.array(anything).optional(),
   entry: z
     .object({
       problem: z.string(),
@@ -122,7 +124,10 @@ export async function answer(
     body: { visit: sentVisit(visit), problem: sealed, attempt },
   });
   return {
-    outcome: answered.outcome as Outcome,
+    outcome: {
+      ...(answered.outcome as Outcome),
+      explain: answered.explain as Outcome["explain"],
+    },
     entry: answered.entry,
     answered: answered.answered,
     progress: answered.progress as ProgressSnapshot | undefined,
