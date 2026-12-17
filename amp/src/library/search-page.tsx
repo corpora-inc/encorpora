@@ -52,6 +52,7 @@ import {
   type WorksheetPage,
 } from "./search-pages";
 import { DATA } from "./contract";
+import { FILMS_PATH, filmsGradeId } from "./search/format";
 import {
   breadcrumbData,
   TryLink,
@@ -127,7 +128,7 @@ function IntroAction({ note = visitLine() }: { note?: string }) {
 
 /** What AMP adds and the hand-off: the pitch's panel, without terms or
  * prices. A signed-in browser gets the plain "Practice in AMP" instead. */
-function TryPanel({
+export function TryPanel({
   heading,
   points = true,
 }: {
@@ -435,6 +436,11 @@ export function WorksheetPageView({ page }: { page: WorksheetPage }) {
         <section className="library-section" aria-labelledby={FILMS}>
           <h2 id={FILMS}>{subject} lesson films</h2>
           <FilmList films={films} />
+          <p>
+            <a href={`${FILMS_PATH}#${filmsGradeId(page.band)}`}>
+              Every {subject} film
+            </a>
+          </p>
         </section>
       )}
       <TryPanel heading={`What AMP adds to a ${subject} workbook`} />
@@ -816,6 +822,9 @@ function AlgebraView({ page }: { page: GuidePage }) {
         <section className="library-section" aria-labelledby="algebra-films">
           <h2 id="algebra-films">Algebra lesson films</h2>
           <FilmList films={films} />
+          <p>
+            <a href={FILMS_PATH}>Every lesson film</a>
+          </p>
         </section>
       )}
       <TryPanel heading="Learn algebra with AMP" />

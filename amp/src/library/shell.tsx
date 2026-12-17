@@ -16,7 +16,7 @@ import {
 } from "./contract";
 import { WaveMark } from "../web/ui/WaveMark";
 import { FinderDialog, SearchIcon } from "./find";
-import { FIND_PATH } from "./search/format";
+import { FILMS_PATH, FIND_PATH } from "./search/format";
 
 /*
  * The library's page shell: one document frame for every library page type
@@ -45,6 +45,9 @@ export type LibraryAssets = {
    * search. */
   find: string;
   findIndex: string;
+  /** The films' own index, which `/films` searches, and what they say. */
+  findFilms: string;
+  findSaid: string;
 };
 
 /** A page's share image; 1200×630 unless it says otherwise. */
@@ -144,6 +147,7 @@ const skipWords: Record<LibraryKind, string> = {
   worksheet: "Skip to the worksheet",
   find: "Skip to the search",
   guide: "Skip to the page",
+  films: "Skip to the films",
 };
 
 /** A whole library document. `children` is the page's `<main>` content. */
@@ -238,6 +242,9 @@ export function LibraryDocument({
         <script defer src={assets.script} />
         <meta name={DATA.findScriptMeta} content={assets.find} />
         <meta name={DATA.findIndexMeta} content={assets.findIndex} />
+        {page.kind === "films" && (
+          <meta name={DATA.findSaidMeta} content={assets.findSaid} />
+        )}
 
         {film && (
           <>
@@ -293,6 +300,7 @@ export function LibraryDocument({
                 <SearchIcon />
                 <span className="library-find-link-label">Search</span>
               </a>
+              <a href={FILMS_PATH} className="library-films-link">Films</a>
               <a href={MAP_PATH} className="library-map-link">Skill map</a>
               {/* One shows, chosen by the gate before first paint. */}
               <a href="/sign-in" {...{ [DATA.signInLink]: "" }}>
@@ -318,12 +326,13 @@ export function LibraryDocument({
             {children}
           </main>
         </div>
-        {page.kind !== "find" && <FinderDialog />}
+        {page.kind !== "find" && page.kind !== "films" && <FinderDialog />}
         <footer className="library-footer">
           <div className="library-bar">
             <p>{brandTitle}</p>
             <nav aria-label="More from AMP">
               <a href={MAP_PATH}>Skill map</a>
+              <a href={FILMS_PATH}>Films</a>
               <a href="/schools">For schools</a>
               <a href="https://corpora.inc/support/">Help</a>
             </nav>

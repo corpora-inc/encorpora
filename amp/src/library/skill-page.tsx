@@ -15,6 +15,7 @@ import {
 } from "./catalog";
 import { FilmPlayer } from "./film-player";
 import { DATA } from "./contract";
+import { FILMS_PATH } from "./search/format";
 import { CheckedProblem } from "./checked-problem";
 import { tryProblems, workedExamples } from "./problems";
 import { ExampleSheet, ReferenceSheet, ShortSheet } from "./lesson-sheet";
@@ -71,6 +72,9 @@ function Films({ films }: { films: readonly LibraryFilm[] }) {
             ))}
         </ul>
       )}
+      <p className="library-film-page">
+        <a href={FILMS_PATH}>Every lesson film</a>
+      </p>
     </section>
   );
 }

@@ -8,16 +8,23 @@
  * rather than ship an index with words only.
  */
 import { existsSync } from "node:fs";
-import { buildSearchIndex, type BuildStats } from "../../src/library/search/build-index";
+import {
+  buildSearchIndex,
+  type BuildStats,
+  type Embed,
+} from "../../src/library/search/build-index";
 import type { LibrarySearchIndex } from "../../src/library/search/format";
 import { loadEmbedder } from "../../src/search/embedder";
 import { modelDir } from "../../src/search/model";
 import { readVectors, textHash } from "../../src/search/vectors";
 import { sourceCorpus } from "../../src/search/source-corpus";
 
-export async function librarySearchIndex(): Promise<{
-  index: LibrarySearchIndex;
-  stats: BuildStats;
+type Built = { index: LibrarySearchIndex; stats: BuildStats };
+
+/** The library's index, and the films' own (`/films`). */
+export async function librarySearchIndexes(): Promise<{
+  library: Built;
+  films: Built;
 }> {
   const required = process.env.AMP_LIBRARY_SEARCH_SEMANTIC === "required";
   if (!existsSync(`${modelDir}/model_quantized.onnx`)) {
@@ -28,7 +35,10 @@ export async function librarySearchIndex(): Promise<{
     console.warn(
       "Library search: no embedding model here (npm run build:search fetches it); this index matches words only.",
     );
-    return buildSearchIndex();
+    return {
+      library: await buildSearchIndex(),
+      films: await buildSearchIndex({ scope: "films" }),
+    };
   }
   const embedder = await loadEmbedder();
   try {
@@ -52,7 +62,20 @@ export async function librarySearchIndex(): Promise<{
         `Library search: embedding every document (${(error as Error).message})`,
       );
     }
-    return await buildSearchIndex({ embed: embedder.embed, vectors });
+    // The two indexes share most of their words: each is embedded once.
+    const known = new Map<string, Float32Array>();
+    const embed: Embed = async (texts) => {
+      const fresh = [...new Set(texts.filter((text) => !known.has(text)))];
+      if (fresh.length)
+        (await embedder.embed(fresh)).forEach((vector, i) =>
+          known.set(fresh[i]!, vector),
+        );
+      return texts.map((text) => known.get(text)!);
+    };
+    return {
+      library: await buildSearchIndex({ embed, vectors }),
+      films: await buildSearchIndex({ embed, vectors, scope: "films" }),
+    };
   } finally {
     await embedder.close();
   }

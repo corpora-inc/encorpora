@@ -23,7 +23,7 @@ import { libraryCases } from "../src/library/search/relevance";
 import { relevanceSet } from "../src/search/relevance-set";
 import { sourceCorpus } from "../src/search/source-corpus";
 import { loadSemanticSearch } from "../src/server/search";
-import { librarySearchIndex } from "./lib/library-search-index";
+import { librarySearchIndexes } from "./lib/library-search-index";
 
 const verbose = process.argv.includes("--verbose");
 const strict = process.argv.includes("--strict");
@@ -59,7 +59,7 @@ const expected = (ids: readonly string[]) => {
   return out;
 };
 
-const { index, stats } = await librarySearchIndex();
+const { index, stats } = (await librarySearchIndexes()).library;
 const browser = createLibrarySearch(index);
 let server: Awaited<ReturnType<typeof loadSemanticSearch>> | undefined;
 try {

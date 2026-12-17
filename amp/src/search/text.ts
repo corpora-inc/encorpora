@@ -43,6 +43,14 @@ export const words = (text: string) =>
       CODE.test(token) ? [token] : token.split(".").filter(Boolean),
     );
 
+/** Text as it is said: its words in order, folded, a space between. An
+ * apostrophe joins ("don't" is "dont"), as many people type it. */
+export const saidWords = (text: string) =>
+  fold(text)
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
 /** A query word or a document word as the index stores it, or null when it
  * carries no meaning for search. */
 export function term(word: string): string | null {

@@ -55,6 +55,7 @@ const assets: LibraryAssets = {
   filmCss: "/assets/library-film-test.css",
   find: "/assets/library-search-test.js",
   findIndex: "/assets/library-search-index-test.json",
+  findFilms: "/assets/library-search-films.json", findSaid: "/assets/library-search-said.json",
 };
 const files = new Map<string, { type: string; body: string }>([
   [assets.gate, { type: "text/javascript", body: await libraryScript("src/web/library-gate.ts") }],

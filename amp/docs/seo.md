@@ -135,6 +135,7 @@ Only what the page itself says. No ratings, reviews or prices.
 | `/pathways/<skill>`, `/films/<slug>` | `LearningResource`, `BreadcrumbList` |
 | `/worksheets/<grade>` | `LearningResource` (its skills' lessons as parts), `BreadcrumbList` |
 | `/worksheets` | `CollectionPage`, `BreadcrumbList` |
+| `/films` | `CollectionPage` (its films as an `ItemList`), `BreadcrumbList` |
 | `/math-placement-test`, `/math-ai`, `/learn-algebra` | `WebPage`, `BreadcrumbList` |
 
 ## Sitemap and robots
@@ -257,6 +258,15 @@ words are the form's labels and the study's terms.
 3. Add its breadcrumb trail to `scripts/lib/structured-data.ts`, and its nginx
    location if it needs one.
 4. `npm run build` checks the result.
+
+## The films' page
+
+`/films` lists every lesson film by grade and area, as cards in the HTML
+(`src/library/films-page.tsx`, written by `scripts/build-library.tsx`). It is
+in `/sitemap-pages.xml`. The library's header and footer, every watch page,
+skill page with a film, grade's worksheet page and the home page link to it.
+A search of it is `/films/find/<words>`, kept out of search engines
+([deployment.md](deployment.md)).
 
 ## Search pages
 

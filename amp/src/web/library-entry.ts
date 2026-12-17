@@ -34,7 +34,7 @@ import {
 import { visitAvailable } from "./features/pitch/visit-available";
 import { visitPresence } from "./features/try/visit-store";
 import { keepSignUpIntent } from "./lib/program-choice";
-import type { Finder, mount } from "./library-search";
+import type { Finder, Place, mount } from "./library-search";
 
 const html = document.documentElement;
 const main = document.querySelector<HTMLElement>(`[${DATA.kind}]`);
@@ -52,6 +52,7 @@ function startFinder(root: HTMLElement) {
   if (finders.has(root)) return;
   const script = meta(DATA.findScriptMeta);
   const indexUrl = meta(DATA.findIndexMeta);
+  const saidUrl = meta(DATA.findSaidMeta);
   if (!script || !indexUrl) return;
   finderScript ??= import(/* @vite-ignore */ script) as Promise<{ mount: typeof mount }>;
   finderScript.then(
@@ -61,8 +62,9 @@ function startFinder(root: HTMLElement) {
         root,
         module.mount({
           root,
-          place: root.getAttribute(DATA.finder) === "page" ? "page" : "dialog",
+          place: (root.getAttribute(DATA.finder) ?? "dialog") as Place,
           indexUrl,
+          saidUrl,
           record,
         }),
       );
@@ -75,11 +77,15 @@ function startFinder(root: HTMLElement) {
   );
 }
 
-/** Search over this page, or the search screen's own field. */
+/** The page's own search: the search screen's, or the films'. */
+const ownFinder = document.querySelector<HTMLElement>(
+  `[${DATA.finder}]:not([${DATA.finder}="dialog"])`,
+);
+
+/** Search over this page, or the page's own field. */
 function openSearch() {
-  const page = document.querySelector<HTMLElement>(`[${DATA.finder}="page"]`);
-  if (page) {
-    page.querySelector("input")?.focus();
+  if (ownFinder) {
+    ownFinder.querySelector("input")?.focus();
     return;
   }
   const dialog = document.querySelector<HTMLDialogElement>(".library-find-dialog");
@@ -234,8 +240,13 @@ function start() {
     if (event.persisted)
       document.querySelector<HTMLDialogElement>(".library-find-dialog[open]")?.close();
   });
-  const finderPage = document.querySelector<HTMLElement>(`[${DATA.finder}="page"]`);
-  if (finderPage) startFinder(finderPage);
+  // The search screen searches at once. The films' page shows every film
+  // until its field is used, or at once at a search's own address.
+  if (ownFinder) {
+    const start = () => startFinder(ownFinder);
+    if (ownFinder.getAttribute("data-find-state") === "wait" || kind === "find") start();
+    else ownFinder.addEventListener("focusin", start, { once: true });
+  }
 
   const place = kind === "film" ? "film" : "skill";
   filmBoxes((film, step) => record("library_video", { film, place, step }));
