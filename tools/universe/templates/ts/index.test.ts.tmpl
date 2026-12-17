@@ -1,0 +1,7 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { name } from "./index.ts";
+
+test("has a name", () => {
+  assert.equal(name, "@name@");
+});

@@ -1,0 +1,29 @@
+# Facts about the contract. Where each piece lives, its license and who paid for it come from the
+# tree: `uni provenance contracts/@name@`.
+number = ""              # once awarded; the same string goes in `funding` where the contract paid
+solicitation = "@name@"
+agency = ""
+kind = ""                # SBIR Phase I, STTR Phase I, firm-fixed-price, ...
+status = "bid"           # bid, awarded, delivered, closed
+starts = ""
+ends = ""
+
+# The clauses in this contract, by number and date. They differ between contracts; read them.
+[clauses]
+data_rights = ""         # e.g. DFARS 252.227-7018 (AUG 2025)
+assertions = ""          # e.g. DFARS 252.227-7017
+deferred_ordering = ""   # DFARS 252.227-7027, if present: code the contract paid for can be ordered for 3 years
+release_approval = ""    # DFARS 252.204-7000, if present: ask before publishing anything about the work
+supply_chain = ""        # FAR 52.204-30, if present: covered sources, AI models included
+cui = ""                 # DFARS 252.204-7012, if present. CUI never enters this repository
+
+# Which AI tools may be used on this contract, when a clause or the contracting officer says.
+[ai]
+may_not_use = []
+
+# One per item the contract says we deliver.
+# [[deliverable]]
+# name = ""
+# due = ""
+# form = ""              # report, demonstration, hosted, licensed binary, source
+# from = []              # projects it is made from, such as soma/engine
