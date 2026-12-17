@@ -13,6 +13,7 @@ import {
 import type { SectionKind } from "./compose.js";
 import { resultLabel } from "./result-labels.js";
 import type { WorkbookRecord } from "./contracts.js";
+import { problemGuessChance } from "../math/guess-chance";
 import type { GeneratedProblem } from "../math/contracts.js";
 
 /**
@@ -228,6 +229,7 @@ export async function recordPaperResults(
       evidenceSource: "paper",
       ...(graded ? {} : { evidenceWeight: PAPER_MARK_WEIGHT }),
       ...(problem.variant ? { variant: problem.variant } : {}),
+      guessChance: problemGuessChance(problem),
     };
     if (graded && PAPER_GRADED_WEIGHT < 1)
       outcome.evidenceWeight = PAPER_GRADED_WEIGHT;

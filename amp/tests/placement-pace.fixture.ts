@@ -20,8 +20,8 @@ import {
   type PracticePolicy,
 } from "../src/learning/practice-policy";
 import { reportEstimate } from "../src/learning/frontier-report";
-import { templates } from "../src/math/engine";
-import { guessChanceOf } from "../src/math/guess-chance";
+import { generateProblem, templates } from "../src/math/engine";
+import { problemGuessChance } from "../src/math/guess-chance";
 import {
   clientCanDraw,
   figureCapabilities,
@@ -142,6 +142,8 @@ export function paceLearners(): PaceLearner[] {
 
 export type PaceStep = {
   templateId: string;
+  /** The chance a guess answered it right (`Outcome.guessChance`). */
+  guessChance: number;
   skillId: string;
   /** The skill's own grade (whole), and the item's on the engine's axis. */
   skillGrade: number;
@@ -241,6 +243,7 @@ export function simulatePace(
         correct: step.correct,
         assisted: false,
         createdAt,
+        guessChance: step.guessChance,
       },
       frontierCatalog,
       policy,
@@ -275,11 +278,17 @@ export function simulatePace(
     const template = choice!.template;
     const skill = nodes.get(template.skillId)!;
     const grade = gradeOfTemplate(template.id);
-    const guess = Math.max(0.03, guessChanceOf(template.id));
+    const seen = attempts.filter((a) => a.templateId === template.id).length;
+    // The problem itself, for its own guessing chance, as an answer stores
+    // it: the same one whenever this learner meets the item for that time.
+    const guessChance = problemGuessChance(
+      generateProblem(template.id, `${key}:${template.id}:${seen}`),
+    );
+    const guess = Math.max(0.03, guessChance);
     let chance: number;
     if (learner.model.kind === "flat") chance = learner.model.right;
     else if (learner.model.kind === "persona") {
-      const lucky = guessChanceOf(template.id);
+      const lucky = guessChance;
       chance =
         lucky + (1 - lucky) * chanceOfRight(learner.level, template.skillId);
     } else {
@@ -290,7 +299,6 @@ export function simulatePace(
     // Common random numbers: luck depends on the learner, the item and how
     // often they have seen it, never on what was asked before, so two engines
     // that ask the same item see the same answer.
-    const seen = attempts.filter((a) => a.templateId === template.id).length;
     const correct = hash(`${key}:${template.id}:${seen}`) < chance;
     const createdAt = new Date(at).toISOString();
     attempts.push({
@@ -308,7 +316,7 @@ export function simulatePace(
     });
     advanceFrontierState(
       state,
-      { templateId: template.id, correct, assisted: false, createdAt },
+      { templateId: template.id, correct, assisted: false, createdAt, guessChance },
       frontierCatalog,
       policy,
       STRAND_FREEZE,
@@ -318,6 +326,7 @@ export function simulatePace(
     const strand = strandEstimate(frontier, choice!.strand);
     steps.push({
       templateId: template.id,
+      guessChance,
       skillId: template.skillId,
       skillGrade: gradeNumber[skill.gradeBand],
       grade,
