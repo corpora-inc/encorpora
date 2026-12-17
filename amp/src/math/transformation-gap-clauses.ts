@@ -5,7 +5,7 @@ import {
   type ClauseExtension,
   type ClauseSurface,
 } from "./clause-kit";
-import type { Random } from "./variation/axes";
+import { wordingSince, type Random } from "./variation/axes";
 import { graph } from "./scene/author";
 import type { SemanticFigure } from "./contracts";
 import type { Element, Graph, Scene } from "./scene/spec";
@@ -419,7 +419,9 @@ export function composeCoordinates(r: Random): ClauseSurface {
       prompt: `Triangle $ABC$ has vertices ${named(original, ["A", "B", "C"])}. Reflect it over the $${axis}$-axis, then translate it ${shiftWords(shift)}. ${showWork ? "Enter the reflected coordinates and then the final coordinates." : "Enter the final coordinates of every labeled vertex."} Each small grid square is 1 unit on each axis.`,
       response: {
         kind: "structured-work",
-        label: "Enter x, then y, for each vertex",
+        label: wordingSince(4)
+          ? "Enter $x$, then $y$, for each vertex"
+          : "Enter x, then y, for each vertex",
         layout: "steps",
         mode: "build",
         banks: [],
@@ -698,6 +700,8 @@ export const transformationGapExtensions: Record<string, ClauseExtension> = {
     axisId: "task",
     variants: ["compose-all-vertices", "ungridded-reflection"],
     capability: "structured-work-v1",
+    // Version 4 only typesets the coordinate labels. These tasks arrived at 3.
+    since: 3,
     build: (r, task) =>
       task === "ungridded-reflection"
         ? ungriddedReflection(r)

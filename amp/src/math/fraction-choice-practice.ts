@@ -2,17 +2,24 @@ import type { TemplateMetadata } from "./contracts";
 import { defineAxis } from "./variation/axes";
 import { chainFamily, choiceSurface, dispatch, gcd, pick } from "./chain-kit";
 import { draw } from "./elementary-gap-kit";
+import {
+  renderShown,
+  shownModel,
+  type Shown,
+  type ShownModel,
+} from "./fraction-compare-models";
 
 export const fractionChoiceTemplate: TemplateMetadata = {
   id: "fraction-choice-compare",
-  version: 1,
+  version: 2,
+  reprintsFrom: 1,
   requiredResponseCapability: "single-choice-v1",
   title: "Choose the fraction that fits the comparison",
   skillId: "fraction-comparison",
   gradeBand: "3–5",
   difficultyOffset: 0.3,
   description:
-    "Among four fractions or mixed numbers, choose the one that is greater than or less than a stated fraction or whole number, or the greatest of four mixed numbers with unlike fraction parts.",
+    "Among four fractions or mixed numbers, choose the one that is greater than or less than a stated fraction or whole number, or the greatest of four mixed numbers with unlike fraction parts. Also compare fractions read from two drawn sets, two groups, a shaded bar or circle, or a table of improper fractions.",
 };
 
 type R = (lo: number, hi: number) => number;
@@ -33,8 +40,29 @@ const targets = [
   "less-than-whole",
   "greatest-mixed",
 ] as const;
-const axes = { target: defineAxis("target", targets) };
-interface Model {
+const shownValues = [
+  "stated",
+  "sets-statement",
+  "two-totals",
+  "model-anchor",
+  "table-improper",
+] as const;
+const axes = {
+  target: defineAxis("target", targets),
+  shown: defineAxis("shown", shownValues, {
+    legacy: "stated",
+    silentLegacy: true,
+    since: 2,
+    weights: [8, 2, 2, 2, 2],
+    needs: {
+      "sets-statement": "scenes-v1",
+      "two-totals": "scenes-v1",
+      "model-anchor": "scenes-v1",
+    },
+  }),
+};
+interface StatedModel {
+  shown: "stated";
   target: (typeof targets)[number];
   /** The stated fraction or whole number (as a fraction with d = 1). */
   anchor: Frac;
@@ -42,12 +70,14 @@ interface Model {
   choices: { f: Frac; whole: number }[];
   correct: number;
 }
+type Model = StatedModel | ShownModel;
 const properFraction = (r: R, dens: readonly number[]): Frac => {
   const d = pick(r, dens);
   const n = r(1, d - 1);
   return { n, d };
 };
-function model(r: R, a: { target: Model["target"] }): Model {
+function model(r: R, a: { target: StatedModel["target"]; shown: Shown | "stated" }): Model {
+  if (a.shown !== "stated") return shownModel(r, a.shown);
   const dens = [3, 4, 5, 6, 7, 8, 9, 10, 12];
   if (a.target === "greatest-mixed") {
     const whole = r(2, 5);
@@ -61,6 +91,7 @@ function model(r: R, a: { target: Model["target"] }): Model {
     if (picks.length < 4) throw new Error("Need three retries");
     const best = picks.reduce((i, f, k) => (cmp(f, picks[i]!) > 0 ? k : i), 0);
     return {
+      shown: "stated",
       target: a.target,
       anchor: { n: 0, d: 1 },
       choices: picks.map((f) => ({ f, whole })),
@@ -109,6 +140,7 @@ function model(r: R, a: { target: Model["target"] }): Model {
   const right = pick(r, yes);
   const four = draw(r, [right, ...wrong, ...rest], 4);
   return {
+    shown: "stated",
     target: a.target,
     anchor,
     choices: four.map((f) => ({ f, whole: 0 })),
@@ -116,19 +148,20 @@ function model(r: R, a: { target: Model["target"] }): Model {
   };
 }
 
-const label = (m: Model, i: number) =>
+const label = (m: StatedModel, i: number) =>
   m.target === "greatest-mixed"
     ? mixedTex(m.choices[i]!.whole, m.choices[i]!.f)
     : tex(m.choices[i]!.f);
-const anchorText = (m: Model) =>
+const anchorText = (m: StatedModel) =>
   m.target.endsWith("whole") ? String(m.anchor.n) : tex(m.anchor);
 
 export const fractionChoice = chainFamily({
   template: fractionChoiceTemplate,
   axes,
   model,
-  variant: (m) => m.target,
+  variant: (m) => (m.shown === "stated" ? m.target : m.shown),
   render: (m, _a, r) => {
+    if (m.shown !== "stated") return renderShown(m, r);
     const A = m.anchor;
     const isMixed = m.target === "greatest-mixed";
     const greater = m.target.startsWith("greater");

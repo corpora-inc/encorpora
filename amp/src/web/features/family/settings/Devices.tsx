@@ -4,14 +4,14 @@ import { PageSection } from "../../../ui/PageSection";
 import { RowButton, RowList } from "../../../ui/RowList";
 import { useSheet } from "../../../nav/sheet";
 import { presenceOptions } from "../../school/classes/api";
-import { DevicesSheet } from "../Devices";
+import { ANOTHER_DEVICE, DevicesSheet } from "../Devices";
 import type { FamilyPlace } from "../FamilyFrame";
 import { DeviceModeChoice } from "../Practice";
 
 /**
  * Settings › Devices (the IA v2 spec, §3.5): shared or their own devices,
- * saved on choice, then their own devices (the code and QR, a new code,
- * sign-in cards, pictures and sign-outs) in a sheet over Settings.
+ * saved on choice, then practice on another device (the code and QR, a new
+ * code, sign-in cards, pictures and sign-outs) in a sheet over Settings.
  */
 export function DevicesSection({ place }: { place: FamilyPlace }) {
   const own = place.own;
@@ -33,9 +33,9 @@ export function DevicesSection({ place }: { place: FamilyPlace }) {
       data-settings-devices=""
     >
       <DeviceModeChoice place={place} />
-      <RowList label="Their own devices">
+      <RowList label={ANOTHER_DEVICE}>
         <RowButton
-          title="Their own devices"
+          title={ANOTHER_DEVICE}
           meta={
             code
               ? `${place.words.Code} ${formatJoinCode(code)}`

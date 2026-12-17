@@ -20,7 +20,7 @@ const families: [string, (seed: string) => FinanceCase, string[]][] = [
   [
     "interest-compare-years",
     interestCompareYearsCase,
-    ["gap", "which-larger", "table", "year-two"],
+    ["gap", "which-larger", "table", "year-two", "balance-gap", "interest-gap"],
   ],
   [
     "loan-total-cost",

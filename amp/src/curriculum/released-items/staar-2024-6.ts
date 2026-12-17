@@ -399,10 +399,10 @@ export const staar2024Grade6 = defineLedger(
       archetypeIds: ["expression.polynomial"],
       demand:
         "Choose the pair of equivalent expressions after combining like terms and removing a fractional coefficient",
-      status: "partial",
+      status: "covered",
       templateIds: ["equivalent-expressions-check"],
       limitations:
-        "equivalent-expressions-check tests equivalence with integer coefficients; a pair involving a fractional coefficient is not practiced.",
+        "The fractional-expression-pairs task selects one equivalent pair after distributing signed fractional factors and collecting like terms. Each pair is checked as a polynomial identity.",
     },
     {
       item: { number: "32", page: "rationale PDF p.39" },
@@ -460,10 +460,10 @@ export const staar2024Grade6 = defineLedger(
       archetypeIds: ["finance.credit-concept"],
       demand:
         "Name the kind of government financial aid that is a loan to be repaid with interest",
-      status: "missing",
-      templateIds: [],
+      status: "covered",
+      templateIds: ["financial-terms-classify"],
       limitations:
-        "No family practices the types of financial aid or student loans.",
+        "financial-terms-classify chooses among a student loan, work study, savings and a grant for one description of money for college. The loan is money that must be repaid with interest.",
     },
   ],
 );

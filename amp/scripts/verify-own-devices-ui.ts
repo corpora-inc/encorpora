@@ -1,9 +1,13 @@
 /**
- * "Their own devices", one path first, in a real browser against a seeded
- * design preview (scripts/design-preview.sh) whose AMP_ACCOUNTS_TRUSTED_ORIGINS
- * lists http://localhost:<port> beside the preview's own 127.0.0.1 origin, as
- * a private network host is listed in the founder's preview:
+ * "Practice on another device", one path first, in a real browser against a
+ * seeded design preview (scripts/design-preview.sh) whose
+ * AMP_ACCOUNTS_TRUSTED_ORIGINS lists http://localhost:<port> beside the
+ * preview's own 127.0.0.1 origin, as a private network host is listed in the
+ * founder's preview:
  *
+ * - on a family's Today each child's block has its own "Practice on another
+ *   device", and the sheet it opens is that child's: its title, and the line
+ *   under the QR names the child to tap;
  * - the sheet shows only the QR and its link until Other ways opens, and
  *   opening it moves nothing above it;
  * - the link never wraps;
@@ -114,13 +118,36 @@ async function shoot(page: Page, name: string, fullPage = true) {
   await page.screenshot({ path: join(shots, `${name}.png`), fullPage });
 }
 
-/** The open sheet's checks: only the QR, its link and Other ways before
- * it opens; nothing above moves when it does; the link on one line. */
-async function checkSheet(page: Page, where: string, name: string) {
+/** What the sheet is called wherever it opens (family/Devices.tsx). */
+const ANOTHER_DEVICE = "Practice on another device";
+/** The line under the QR: the child it was opened for, or every child. */
+const leadFor = (child?: string) =>
+  child
+    ? `Scan it on the other device, or open the link there, then tap ${child}.`
+    : "Scan it on the other device, or open the link there. Each child taps their name.";
+
+/** The open sheet's checks: its title and the line under the QR; only the
+ * QR, its link and Other ways before it opens; nothing above moves when it
+ * does; the link on one line. */
+async function checkSheet(
+  page: Page,
+  where: string,
+  name: string,
+  child?: string,
+) {
   const sheet = page.locator("[role=dialog]").filter({ visible: true }).last();
   await sheet.locator("[data-join-link]").waitFor();
   await page.waitForTimeout(400);
   await shoot(page, `${name}-closed`, false);
+  if (
+    !(await page
+      .getByRole("dialog", { name: ANOTHER_DEVICE, exact: true })
+      .isVisible())
+  )
+    fail(where, `the sheet isn't called “${ANOTHER_DEVICE}”`);
+  const lead = leadFor(child);
+  if (!(await sheet.getByText(lead, { exact: true }).isVisible()))
+    fail(where, `the line under the QR isn't “${lead}”`);
   // Visible before Other ways: the QR, one line, the link control, Other
   // ways. No code, no cards, no Replace code.
   for (const [selector, what] of [
@@ -221,23 +248,73 @@ await db.query(
 for (const width of WIDTHS)
   for (const scheme of SCHEMES) {
     const tag = `${width}-${scheme}`;
-    // 1. A family's Today: Their own devices.
+    // 1. A family's Today, with weeks of practice: each child's block ends
+    //    with their own "Practice on another device", and nothing else on
+    //    Today opens the sheet (no side panel, no family-wide button).
     {
       const made = await context(browser, width, scheme, "family");
       const page = await made.newPage();
       watchConsole(page, `today-${tag}`);
       await page.goto(`${origin}/family`);
-      await page.locator("[data-own-devices]").first().waitFor();
+      await page
+        .locator("[data-family-kids] [data-own-devices]")
+        .first()
+        .waitFor();
       await settle(page);
-      await page.locator("[data-own-devices]").first().click();
-      // A history entry of its own (nav/sheet.ts): Back closes it, a
-      // reload keeps it, and the address stays the screen's.
+      const kids = await page.$$eval(
+        "[data-family-kids] > li[data-child]",
+        (items) => items.map((item) => item.getAttribute("data-child")!),
+      );
+      const buttons = await page.$$eval("[data-own-devices]", (nodes) =>
+        nodes.map((node) => ({
+          value: node.getAttribute("data-own-devices"),
+          row:
+            node
+              .closest("nav[data-child-links]")
+              ?.getAttribute("data-child-links") ?? null,
+          block:
+            node
+              .closest("[data-family-kids] > li")
+              ?.getAttribute("data-child") ?? null,
+        })),
+      );
+      if (
+        kids.length === 0 ||
+        buttons.length !== kids.length ||
+        kids.some(
+          (id) =>
+            buttons.filter(
+              (button) =>
+                button.value === id && button.row === id && button.block === id,
+            ).length !== 1,
+        )
+      )
+        fail(
+          `today-${tag}`,
+          `one "Practice on another device" per child's block, in their links: ${JSON.stringify({ kids, buttons })}`,
+        );
+      if (await page.locator("[data-get-in], #family-get-in").count())
+        fail(`today-${tag}`, "Today still has the side panel's way in");
+      const first = page
+        .locator("[data-family-kids] [data-own-devices]")
+        .first();
+      const learner = (await first.getAttribute("data-own-devices"))!;
+      const child = /^Practice on another device with (.+)$/.exec(
+        (await first.getAttribute("aria-label")) ?? "",
+      )?.[1];
+      if (!child)
+        fail(`today-${tag}`, "the child's button doesn't say whose it is");
+      await first.click();
+      // A history entry of its own (nav/sheet.ts), naming the child it was
+      // opened for: Back closes it, a reload keeps it, and the address
+      // stays the screen's.
       if (
         new URL(page.url()).search ||
-        (await page.evaluate(() => history.state?.sheet)) !== "devices"
+        (await page.evaluate(() => history.state?.sheet)) !==
+          `devices:${learner}`
       )
         fail(`today-${tag}`, "the sheet is not its own history entry");
-      await checkSheet(page, `today-sheet-${tag}`, `today-sheet-${tag}`);
+      await checkSheet(page, `today-sheet-${tag}`, `today-sheet-${tag}`, child);
       // The family's Settings: the code and Replace code.
       await page.keyboard.press("Escape");
       const id = new URL(page.url()).pathname.split("/")[2];
@@ -270,7 +347,10 @@ for (const width of WIDTHS)
       await settle(page);
       await shoot(page, `setup-ready-${tag}`);
       await noOverflow(page, `setup-${tag}`);
-      await page.locator("[data-own-devices]").click();
+      const row = page.locator("[data-own-devices]");
+      if (!((await row.textContent()) ?? "").includes("On another device"))
+        fail(`setup-${tag}`, `the row says “${await row.textContent()}”`);
+      await row.click();
       // A history entry of its own (nav/sheet.ts): Back closes it, a
       // reload keeps it, and the address stays the screen's.
       if (

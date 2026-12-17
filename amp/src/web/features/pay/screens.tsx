@@ -227,16 +227,23 @@ function HasAccess() {
         <dl className={styles.summary}>
           <div>
             <dt>Plan</dt>
-            <dd>{licenseChannel(license.channel)}</dd>
+            <dd>{licenseChannel(license.channel, license)}</dd>
           </div>
-          <div>
-            <dt>{access.kind === "scheduled" ? "Starts" : "Access through"}</dt>
-            <dd>
-              {longDate(
-                access.kind === "scheduled" ? license.startsAt : license.endsAt,
-              )}
-            </dd>
-          </div>
+          {/* Study access has no term to show. */}
+          {!license.study && (
+            <div>
+              <dt>
+                {access.kind === "scheduled" ? "Starts" : "Access through"}
+              </dt>
+              <dd>
+                {longDate(
+                  access.kind === "scheduled"
+                    ? license.startsAt
+                    : license.endsAt,
+                )}
+              </dd>
+            </div>
+          )}
         </dl>
       ) : (
         <p className={styles.text}>{hasFull(learner)}.</p>

@@ -29,20 +29,22 @@ import { useStartOwnPractice } from "../me/api";
 import { rememberPlace } from "../onboarding/place-memory";
 import { AddChildrenSheet } from "./AddChildren";
 import { accessUntil, sharedAccessOf } from "./access";
-import { DevicesSheet } from "./Devices";
+import { ANOTHER_DEVICE, anotherDeviceLead, DevicesSheet } from "./Devices";
 import {
   actionWidth,
   ChildDashboard,
+  ChildLinks,
   ChildWeekFacts,
   FamilyHero,
   FamilyWeekSummary,
-  GetIn,
   FocusSheet,
   NotAskedSheet,
 } from "./Dashboard";
 import dash from "./Dashboard.module.css";
-import { FamilyReportCards } from "./Records";
-import { useSheet } from "../../nav/sheet";
+import { FamilyReportCards, useFamilyReportCards } from "./Records";
+import { useOpenSheet, useSheet, useSheetNav } from "../../nav/sheet";
+import { Sheet } from "../../ui/Sheet";
+import { JoinWays } from "../school/join/JoinWays";
 import { ActionRow } from "../../ui/ActionRow";
 import { FamilyFrame, familyHref, useFamilyPlace } from "./FamilyFrame";
 import styles from "./Family.module.css";
@@ -50,7 +52,7 @@ import { PayLink } from "../pay/link";
 import { practiceParams } from "../spaces/identity";
 import { FirstWorkbookUntilMade } from "../workbooks/FirstWorkbook";
 import { startingPractice } from "../../lib/practice-starting";
-import { canMakeWorkbook } from "../workbooks/model";
+import { canMakeWorkbook, canReadWorkbooks } from "../workbooks/model";
 
 const count = (n: number, one: string, many = `${one}s`) =>
   `${n} ${n === 1 ? one : many}`;
@@ -303,7 +305,7 @@ function familyEntries(
   family: string,
   only: string | null,
   extra: (todo: TodayTodo) => ReactNode,
-  /** Opens their own devices over Today (a "start" to-do). */
+  /** Opens practice on another device over Today (a "start" to-do). */
   openDevices: () => void,
   /** The family's own child a to-do is about, when it names exactly one:
    * the lesson or skill it opens offers that child's practice. */
@@ -372,14 +374,18 @@ function familyEntries(
 }
 
 /**
- * A family's Today (`/family/<family>`), the parent's dashboard: the date,
- * then each of the family's own children as one block (their row: page,
- * this week, how many right, Practice; what AMP is working on with them and
- * why; their five areas with what was checked below each), the key to the
- * bars once, then what needs a parent today, the family's week and how the
- * children get in. Before any answer, a centred start (ia.md rule 7). Only
- * the family's own children: another family's child in a tutoring group is
- * never here (docs/architecture/family-api.md).
+ * A family's Today (`/family/<family>`), the parent's dashboard, one
+ * column: the date, a practice session to start, what needs a parent today,
+ * then each of the family's own children as one block, the key to the bars
+ * once above them. A child's block is everything of theirs: their row (their
+ * page, this week, how many right, Practice on this device), what AMP is
+ * working on with them and why, their five areas with what was checked
+ * below each, and one last line of their own links (workbooks, reports,
+ * skills by grade, practice on another device). After the children: what
+ * prints for them all at once, the family's week and its past sessions.
+ * Before any answer, a centred start (ia.md rule 7). Only the family's own
+ * children: another family's child in a tutoring group is never here
+ * (docs/architecture/family-api.md).
  */
 export function FamilyTodayScreen() {
   const place = useFamilyPlace();
@@ -398,13 +404,28 @@ export function FamilyTodayScreen() {
   // A child’s latest checkpoint in the free problems (features/ask), beside the week.
   const { ask: checkpoint, deciding } = useCheckpointAskDecision(me);
   const [done, setDone] = useChecks(`family.${family}`, data?.today.date ?? "");
-  // Their own devices and adding a child: sheets over Today, in history
-  // state (nav/sheet.ts), never an address key.
-  const devices = useSheet("devices");
+  // Practice on another device and adding a child: sheets over Today, in
+  // history state (nav/sheet.ts), never an address key. Opened from one
+  // child's block the sheet is theirs (`devices:<learner>`), and says so.
+  const sheetNav = useSheetNav();
+  const openSheet = useOpenSheet();
   const adding = useSheet("add-children");
   const children = data?.children ?? [];
   const sharedAccess = sharedAccessOf(children);
   const byId = new Map(children.map((child) => [child.id, child]));
+  const [sheetKind, sheetLearner] = (openSheet ?? "").split(":");
+  const devicesOpen = sheetKind === "devices";
+  const devicesFor = devicesOpen
+    ? byId.get(sheetLearner ?? "")?.name
+    : undefined;
+  // Whose it was stays while it closes: its words never change on the way out.
+  const [about, setAbout] = useState<string>();
+  if (devicesOpen && about !== devicesFor) setAbout(devicesFor);
+  const showDevices = (learner?: string) =>
+    sheetNav.show(learner ? `devices:${learner}` : "devices");
+  const onDevicesChange = (next: boolean) => {
+    if (!next && openSheet) sheetNav.close(openSheet);
+  };
   const boards = new Map(board?.children.map((child) => [child.id, child]));
   const own = place.own;
   // The family's class is where its practice sessions live (the live
@@ -475,7 +496,7 @@ export function FamilyTodayScreen() {
             />
           ) : null;
         },
-        devices.show,
+        () => showDevices(),
         (todo) =>
           todo.students.length === 1
             ? byId.get(todo.students[0]!.id)?.id
@@ -507,22 +528,41 @@ export function FamilyTodayScreen() {
       </svg>
     </Link>
   );
-  const moreWays =
-    own && manageDevices ? (
-      <Button
-        variant="quiet"
-        className={dash.moreWays}
-        data-own-devices=""
-        onClick={devices.show}
-      >
-        Cards, a new code and more
-      </Button>
-    ) : null;
-  const getIn = board?.join ? (
-    <GetIn join={board.join} more={moreWays} />
-  ) : moreWays ? (
-    <div>{moreWays}</div>
-  ) : null;
+  // Another device: the whole sheet (cards, a new code) for the parent who
+  // manages sign-in; for anyone else the dashboard's own code, its QR and
+  // its link.
+  const manages = !!own && manageDevices;
+  const join = !manages ? (board?.join ?? null) : null;
+  const onDevice = (child: FamilyChild) =>
+    (manages && child.capabilities.manageDevices) || join
+      ? () => showDevices(child.id)
+      : undefined;
+  // This reader reads a child's workbooks, as their page decides (Child.tsx).
+  const readsWorkbooks = (child: FamilyChild) => {
+    const learner = me?.family.learners.find(
+      (entry) => entry.id === child.id && !entry.deletedAt,
+    );
+    return (
+      child.capabilities.readWorkbooks && !!learner && canReadWorkbooks(learner)
+    );
+  };
+  const links = (child: FamilyChild) => {
+    const level = boards.get(child.id)?.level;
+    return (
+      <ChildLinks
+        child={child}
+        workbooks={readsWorkbooks(child)}
+        // What their page's Reports holds: a progress report once there is
+        // an answer to report, or the family's grades to decide.
+        reports={
+          (child.capabilities.readProgress && (level?.answered ?? 0) > 0) ||
+          (!!own && child.capabilities.editGrades)
+        }
+        skills={!!level}
+        onDevice={onDevice(child)}
+      />
+    );
+  };
   const pendingFor = (child: FamilyChild) =>
     billing.data?.requests.some(
       (invoice) =>
@@ -619,13 +659,30 @@ export function FamilyTodayScreen() {
     );
   const sheets = (
     <>
-      {own && manageDevices && (
+      {own && manages && (
         <DevicesSheet
           place={place}
           classId={own.id}
-          open={devices.open}
-          onOpenChange={devices.onOpenChange}
+          open={devicesOpen}
+          onOpenChange={onDevicesChange}
+          about={about}
         />
+      )}
+      {join && (
+        <Sheet
+          open={devicesOpen}
+          onOpenChange={onDevicesChange}
+          title={ANOTHER_DEVICE}
+          tall
+        >
+          <div className={styles.devices} data-devices-sheet="">
+            <JoinWays
+              code={join.code}
+              words={place.words}
+              lead={anotherDeviceLead(about)}
+            />
+          </div>
+        </Sheet>
       )}
       {place.holder && (
         <AddChildrenSheet
@@ -645,7 +702,6 @@ export function FamilyTodayScreen() {
   return (
     <FamilyFrame
       place={place}
-      width="wide"
       // The dashboard arrives with the route (its loader); a cold visit
       // waits for it whole rather than drawing the children twice, and for
       // a due checkpoint's card, which would otherwise push the side down.
@@ -676,7 +732,6 @@ export function FamilyTodayScreen() {
           ) : dayZero ? (
             <FamilyHero
               single={children.length === 1 ? children[0]!.name : null}
-              getIn={getIn}
             >
               <ul
                 className={dash.heroKids}
@@ -692,22 +747,38 @@ export function FamilyTodayScreen() {
                 ))}
                 {self(false)}
               </ul>
+              {(manages || join) && (
+                <Button
+                  variant="quiet"
+                  className={dash.heroMore}
+                  data-own-devices=""
+                  onClick={() => showDevices()}
+                >
+                  {ANOTHER_DEVICE}
+                </Button>
+              )}
               {sharedLine}
               {live}
             </FamilyHero>
           ) : (
-            <div
-              className={dash.layout}
-              data-side={
-                entries.length > 0 ||
-                !!board ||
-                !!getIn ||
-                !!checkpoint ||
-                undefined
-              }
-            >
+            <div className={dash.layout}>
+              {live}
+              {checkpoint && (
+                <AskCard
+                  moment={checkpoint.moment}
+                  learnerId={checkpoint.learnerId}
+                  progress
+                />
+              )}
+              {entries.length > 0 && (
+                <section aria-labelledby="family-feed">
+                  <h2 id="family-feed" className={styles.sectionTitle}>
+                    For today
+                  </h2>
+                  <Feed entries={entries} done={done} onDone={setDone} />
+                </section>
+              )}
               <section aria-labelledby="family-kids" className={dash.kids}>
-                {live}
                 <div className={dash.kidsHead}>
                   <h2 id="family-kids" className={dash.kidsTitle}>
                     {children.length === 1 ? "Your child" : "Your kids"}
@@ -767,37 +838,20 @@ export function FamilyTodayScreen() {
                             canMakeWorkbook(child.access)
                           }
                         />
+                        {links(child)}
                       </li>
                     );
                   })}
                   {self(true)}
                 </ul>
-              </section>
-              <div className={dash.side}>
-                {checkpoint && (
-                  <AskCard
-                    moment={checkpoint.moment}
-                    learnerId={checkpoint.learnerId}
-                    progress
-                  />
-                )}
-                {entries.length > 0 && (
-                  <section aria-labelledby="family-feed">
-                    <h2 id="family-feed" className={styles.sectionTitle}>
-                      For today
-                    </h2>
-                    <Feed entries={entries} done={done} onDone={setDone} />
-                  </section>
-                )}
-                {board && (
-                  <FamilyWeekSummary
-                    dashboard={board}
-                    objectives={data.today.week.objectives}
-                  />
-                )}
-                {getIn}
                 {children.length > 1 && <ForAllKids place={place} />}
-              </div>
+              </section>
+              {board && (
+                <FamilyWeekSummary
+                  dashboard={board}
+                  objectives={data.today.week.objectives}
+                />
+              )}
             </div>
           )}
           {watch && classPlace && !dayZero && (
@@ -818,30 +872,32 @@ export function FamilyTodayScreen() {
 }
 
 /**
- * For all the kids at once (several children): the family's report cards,
- * once there is term work to report on, and the workbook print for them
- * all (the family's workbooks address).
- * Nothing until one of them applies.
+ * For all the kids at once (several children), the last block of the
+ * children's list: the family's report cards, once there is term work to
+ * report on, and the workbook print for them all (the family's workbooks
+ * address). Each child's own are in their block. Nothing until one applies.
  */
 function ForAllKids({ place }: { place: ReturnType<typeof useFamilyPlace> }) {
   const children = place.data?.children ?? [];
   const several =
     !!place.own && children.some((child) => child.capabilities.createWorkbook);
-  const cards = <FamilyReportCards place={place} />;
-  if (!several) return cards;
+  const cards = useFamilyReportCards(place);
+  if (!several && !cards) return null;
   return (
-    <ActionRow label="For all your kids">
-      {cards}
-      {several && (
-        <Link
-          to="/$"
-          params={{ _splat: familyHref(place.family, "workbooks") }}
-          className={buttonClass("secondary")}
-          data-workbooks-several=""
-        >
-          Workbooks for all kids
-        </Link>
-      )}
-    </ActionRow>
+    <div className={dash.all} data-all-kids="">
+      <ActionRow label="For all your kids">
+        {several && (
+          <Link
+            to="/$"
+            params={{ _splat: familyHref(place.family, "workbooks") }}
+            className={buttonClass("secondary")}
+            data-workbooks-several=""
+          >
+            Workbooks for all kids
+          </Link>
+        )}
+        {cards && <FamilyReportCards cards={cards} />}
+      </ActionRow>
+    </div>
   );
 }

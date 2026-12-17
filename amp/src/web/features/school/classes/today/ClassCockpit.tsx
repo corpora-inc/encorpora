@@ -50,6 +50,8 @@ type Place = { org: string; class: string };
 export type CockpitWords = {
   /** The Start button: "Start class". */
   start: string;
+  /** What a session is, shown before it starts (SessionControl's `about`). */
+  about?: ReactNode;
   /** The first column: "Student". */
   nameHeader: string;
   /** The roster, for assistive technology: "Students in this session". */
@@ -319,6 +321,7 @@ export function ClassCockpit({
       stopping={stop.isPending || leaving !== null}
       canManage={snapshot.can.manage}
       startLabel={words.start}
+      about={words.about}
       stale={stale}
       keptWords={words.kept}
       ended={

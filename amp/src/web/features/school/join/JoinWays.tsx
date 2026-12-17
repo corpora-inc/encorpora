@@ -23,11 +23,14 @@ const canShare = () =>
 export function JoinWays({
   code,
   words,
+  lead = "Scan it on their device, or open the link.",
   notice,
   cards,
   more,
 }: {
   code: string;
+  /** The one line under the QR: where to scan it and what follows. */
+  lead?: string;
   /** Whose code, in the space's words: "Family code", "Class code". */
   words: Pick<SpaceWords, "Code">;
   /** Why the code isn't working right now (sign-in paused), over the QR. */
@@ -52,7 +55,7 @@ export function JoinWays({
         label={`QR code for ${text}`}
         className={styles.qr}
       />
-      <p className={styles.lead}>Scan it on their device, or open the link.</p>
+      <p className={styles.lead}>{lead}</p>
       <div className={styles.linkBox} data-join-link="">
         <span
           className={styles.link}

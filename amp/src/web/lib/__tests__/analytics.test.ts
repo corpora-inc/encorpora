@@ -233,6 +233,32 @@ test("reduces the landing context to categories", () => {
   expect(referrerCategory("https://t.co/abc", "amp.example")).toBe("social");
 });
 
+test.each([
+  "programs-search",
+  "free-search",
+  "research-search",
+  "parents-video",
+  "parents-social",
+  "world-search",
+  "growth-pmax",
+])("an ad's arrival keeps its %s campaign for the scorecard", (campaign) => {
+  // The app's own entry (home, /pathways) keeps any well-formed label; the
+  // scorecard files the browser under `ad:<campaign>`.
+  expect(
+    landingProps(
+      {
+        search: `?utm_campaign=${campaign}&utm_source=google&utm_medium=cpc`,
+        hostname: "amp.corpora.inc",
+      },
+      "https://www.google.com/",
+    ),
+  ).toMatchObject({
+    utmCampaign: campaign,
+    utmSource: "google",
+    utmMedium: "cpc",
+  });
+});
+
 test("privacy opt-out suppresses session storage and payment attribution headers", () => {
   Object.defineProperty(navigator, "globalPrivacyControl", {
     value: true,

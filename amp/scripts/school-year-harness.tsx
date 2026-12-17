@@ -38,7 +38,7 @@ function Screen() {
         />
         {/* What follows the year on Settings: it must never move. */}
         <PageSection title="Devices">
-          <Button variant="secondary">Their own devices</Button>
+          <Button variant="secondary">Practice on another device</Button>
         </PageSection>
       </Page>
     </div>

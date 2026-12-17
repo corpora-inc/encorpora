@@ -202,10 +202,10 @@ export const satPractice6 = defineLedger(
       archetypeIds: ["nonlinear.input-output"],
       demand:
         "Evaluate a rational function at an integer input to get a fractional value",
-      status: "partial",
-      templateIds: ["function-evaluation", "rational-function-representation"],
+      status: "covered",
+      templateIds: ["function-evaluation"],
       limitations:
-        "function-evaluation only evaluates quadratics with integer outputs; rational-function-representation is single-choice (table matching, solving for an input), so it cannot take a numeric entry.",
+        "rational evaluates (ax+b)/(cx+d) at an integer input, including a constant numerator, and accepts the exact fraction.",
     },
     {
       section: "Math module 1",
@@ -687,10 +687,10 @@ export const satPractice6 = defineLedger(
       archetypeIds: ["exponential.form"],
       demand:
         "Rewrite an exponential with a fractional time exponent as a per-unit factor and read the percent rate",
-      status: "partial",
+      status: "covered",
       templateIds: ["exponential-time-scale"],
       limitations:
-        "Template chooses the equivalent model form symbolically; item requires computing the per-unit factor numerically and converting it to a percent rate.",
+        "The approximate-unit-percent task takes a root of an arbitrary decimal growth factor, converts it to a percent, and chooses the nearest whole-number rate.",
     },
     {
       section: "Math module 2",

@@ -1,4 +1,6 @@
 import { LIBRARY_ORIGIN, absoluteUrl, libraryDocumentPaths } from "./catalog";
+import { searchPagePaths } from "./search-pages";
+import { FILMS_PATH } from "./search/format";
 
 /*
  * The site's sitemaps (design §3.3): `/sitemap.xml` is an index, and each
@@ -30,10 +32,17 @@ export const escapeXml = (text: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-/** Every public page's path: the site's, the comparisons (`versusPaths`, in
- * their catalog's order), then the library's. Each once. */
+/** Every public page's path: the site's, the search pages
+ * (library/search-pages.ts), the films' page, the comparisons (`versusPaths`, in their
+ * catalog's order), then the library's. Each once. */
 export function publicPagePaths(versusPaths: readonly string[]): string[] {
-  const paths = [...SITE_PAGES, ...versusPaths, ...libraryDocumentPaths()];
+  const paths = [
+    ...SITE_PAGES,
+    ...searchPagePaths(),
+    FILMS_PATH,
+    ...versusPaths,
+    ...libraryDocumentPaths(),
+  ];
   const seen = new Set<string>();
   for (const path of paths) {
     if (!path.startsWith("/") || path.includes("?") || path.includes("#"))
@@ -58,6 +67,59 @@ export function sitemapIndex(files: readonly string[]): string {
     .join("\n")}\n</sitemapindex>\n`;
 }
 
-/** robots.txt: everything open, and the index. */
+/** Signed-in screens: private, never linked from a public page, and each
+ * answered with `X-Robots-Tag: noindex` too (docker/nginx.conf). Prefixes.
+ * Never `/api/`: a crawler that renders a public page fetches what the page
+ * reads. Never a screen a public page links to (sign-in, sign-up, try it,
+ * starting a class): it says noindex itself, which a crawler kept out could
+ * never read, and Google lists a blocked address it finds linked. */
+export const PRIVATE_PREFIXES = [
+  "/account",
+  "/family",
+  "/me",
+  "/learners/",
+  "/pay/",
+  "/practice",
+  "/progress",
+  "/profile/",
+  "/inventory",
+  "/overview",
+  "/standings",
+  "/design",
+  "/join/",
+  "/continue/",
+  "/clever/",
+  "/school/",
+] as const;
+/** Within a private prefix, what public pages link to. Each ends in `$` so it
+ * opens that one address, not a school whose id starts with the same word. */
+export const LINKED_SCREENS = ["/school/start$", "/school/connect$"] as const;
+
+/** Whether robots.txt lets a crawler fetch `path`, by Google's rule: the
+ * longest matching line wins, Allow on a tie, and `$` anchors the end. */
+export function robotsAllows(robots: string, path: string): boolean {
+  const longest = (kind: "Allow" | "Disallow") =>
+    Math.max(
+      -1,
+      ...[...robots.matchAll(new RegExp(`^${kind}: (\\S+)$`, "gm"))]
+        .map((match) => match[1]!)
+        .filter((line) => (line.endsWith("$") ? path === line.slice(0, -1) : path.startsWith(line)))
+        .map((line) => line.length),
+    );
+  return longest("Allow") >= longest("Disallow");
+}
+
+/** robots.txt: the public pages open to every crawler, search engines and AI
+ * assistants alike; the signed-in screens closed; and the index. */
 export const robotsTxt = () =>
-  `User-agent: *\nAllow: /\nSitemap: ${LIBRARY_ORIGIN}/sitemap.xml\n`;
+  [
+    "# AMP's public pages are open to every crawler, search engines and AI",
+    "# assistants alike. Signed-in screens are private.",
+    "User-agent: *",
+    "Allow: /",
+    ...PRIVATE_PREFIXES.map((prefix) => `Disallow: ${prefix}`),
+    ...LINKED_SCREENS.map((path) => `Allow: ${path}`),
+    "",
+    `Sitemap: ${LIBRARY_ORIGIN}/sitemap.xml`,
+    "",
+  ].join("\n");

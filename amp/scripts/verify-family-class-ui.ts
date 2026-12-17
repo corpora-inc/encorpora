@@ -5,8 +5,9 @@ import { schoolShellReview, classShellJourney } from "./school-shell-review";
  *
  *   1. A family whose two children have access: the parent signs in and `/`
  *      opens the family's Today (`/family/<family>`), each child with "Let …
- *      practice here", the access they share, and "Their own devices" (the
- *      class code, a QR code or a printed card). Its People is its parents:
+ *      practice here", the access they share, and under them one "Practice
+ *      on another device" (the class code, a QR code or a printed card). Its
+ *      People is its parents:
  *      never a roster, a class code or a co-teacher (a co-teacher belongs to
  *      a tutoring group).
  *   2. "Let Maya practice here" starts Maya's own session on the parent's
@@ -284,9 +285,14 @@ async function family(
     `${label} the children's shared access is dated once`,
     (await page.getByText(/^Both have AMP through /).count()) === 1,
   );
+  // Day 0 (no answer yet): one quiet button under the children, for them
+  // all; no side panel, no per-child one until they have practiced.
   check(
-    `${label} their own devices are one tap away`,
-    (await page.locator("[data-own-devices]").count()) === 1,
+    `${label} another device is one tap away, once`,
+    (await page.locator("[data-family-hero] [data-own-devices='']").count()) ===
+      1 &&
+      (await page.locator("[data-own-devices]").count()) === 1 &&
+      (await page.locator("[data-get-in]").count()) === 0,
   );
   check(
     `${label} the class is named for the parent`,
@@ -308,11 +314,14 @@ async function family(
   // the open tab itself to be visible, so it walks the wider rows only.
   if (width >= 768) await classShellJourney(page);
 
-  // Their own devices: the class code, from Today.
+  // Practice on another device: the class code, from Today.
   await page.goto(familyUrl);
   await todayTitle(page);
   await page.locator("[data-own-devices]").click();
-  const devices = page.getByRole("dialog");
+  const devices = page.getByRole("dialog", {
+    name: "Practice on another device",
+    exact: true,
+  });
   await devices.waitFor();
   const code = (
     await db.query(
@@ -329,7 +338,17 @@ async function family(
         .includes(expected),
     code.replace(/[^A-Z0-9]/gi, ""),
   );
-  await measured(page, `${label} their own devices`);
+  check(
+    `${label} opened for them all, the sheet says each child taps their name`,
+    (await page.evaluate(() => history.state?.sheet)) === "devices" &&
+      (await devices
+        .getByText(
+          "Scan it on the other device, or open the link there. Each child taps their name.",
+          { exact: true },
+        )
+        .isVisible()),
+  );
+  await measured(page, `${label} another device`);
   await shot(page, "own-devices", width, theme);
   await page.keyboard.press("Escape");
   await devices.waitFor({ state: "detached" });

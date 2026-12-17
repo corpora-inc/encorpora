@@ -99,10 +99,10 @@ export const staarGrade6 = defineLedger(
       archetypeIds: ["finance.credit-concept"],
       demand:
         "Decide for each statement whether it describes a debit card or a credit card",
-      status: "partial",
-      templateIds: ["credit-cost-concepts"],
+      status: "covered",
+      templateIds: ["financial-terms-classify"],
       limitations:
-        "credit-cost-concepts practices what a debit card and a credit card cost and how the monthly rate follows from the APR, by single choice with computed amounts; deciding for each statement whether it describes a debit card or a credit card, a match table grid worth 2 points, is not practiced.",
+        "financial-terms-classify marks each of four statements as a debit card or a credit card, in a match table whose columns are those two cards.",
       labeledBy: "agent:stale-shown-work-relabel",
       labeledAt: "2026-10-27",
     },

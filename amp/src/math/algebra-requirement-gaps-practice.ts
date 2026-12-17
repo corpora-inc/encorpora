@@ -2,6 +2,11 @@ import { withArticle } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { assemble, random, type Random } from "./distribution-practice";
 import { chooseAxes, defineAxis } from "./variation/axes";
+import {
+  addedTask,
+  sequenceListAxis,
+  sequenceListDraw,
+} from "./shift-recovery-variants";
 
 /**
  * Requirement-gap templates for algebra skills whose standards facets had no
@@ -40,13 +45,17 @@ export const geometricSequenceAsFunctionTemplate = make(
   0.4,
   "Use $a(n)$ notation for a geometric sequence: domain of positive integers, evaluation, undefined inputs, discrete graph and membership of a value.",
 );
-export const geometricRuleFormsTemplate = make(
-  "geometric-rule-forms",
-  "Recursive and explicit geometric rules",
-  "geometric-sequences",
-  0.5,
-  "Translate a geometric sequence between recursive and explicit rules, from a rule, a context or two consecutive terms.",
-);
+export const geometricRuleFormsTemplate: TemplateMetadata = {
+  ...make(
+    "geometric-rule-forms",
+    "Recursive and explicit geometric rules",
+    "geometric-sequences",
+    0.5,
+    "Translate a geometric sequence between recursive and explicit rules, from a rule, a context or two consecutive terms, or between a recursive rule and its first four terms, or between four terms and an nth-term expression.",
+  ),
+  version: 2,
+  reprintsFrom: 1,
+};
 export const solveByCompletingSquareTemplate = make(
   "solve-by-completing-square",
   "Solve by completing the square",
@@ -556,6 +565,21 @@ const explicitWrong = (first: number, R: Ratio): Wrong[] => {
 
 function geometricRuleFormsCase(seed: string) {
   const meta = geometricRuleFormsTemplate;
+  const task = addedTask(meta.id, seed, sequenceListAxis, "draw");
+  if (task === "first-four" || task === "from-list") {
+    const r = begin(meta, seed);
+    const made = sequenceListDraw(r, task);
+    const problem = build(meta, seed, r, made.spec);
+    return {
+      variant: made.variant,
+      ratio: made.ratio,
+      first: made.first,
+      problem: {
+        ...problem,
+        variant: { id: task, axes: { task } },
+      },
+    };
+  }
   const r = begin(meta, seed);
   const variant = r(0, 4);
   const ratios: Ratio[] = [

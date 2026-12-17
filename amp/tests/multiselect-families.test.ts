@@ -73,6 +73,8 @@ interface Shown {
  * decoded from the public response alone, whatever the answer format. */
 function shown(p: GeneratedProblem): Shown[] {
   const r = p.public.response;
+  // A coarse line asks for one pair, not a select-all of separate names.
+  if (r.kind === "choice") return [];
   assert.equal(r.kind, "multi-select");
   if (r.kind !== "multi-select") return [];
   const picked = new Set(parseSelection(p.answer));
@@ -710,6 +712,15 @@ test("every instance satisfies the public contract and has one exact key", () =>
     for (const p of all(t.id)) {
       generatedProblemSchema.parse(p);
       const r = p.public.response;
+      if (r.kind === "choice") {
+        assert.equal(t.id, "fraction-line-names-select");
+        assert.equal(r.options.length, 4);
+        assert.equal(
+          new Set(r.options.map((o) => o.label)).size,
+          r.options.length,
+        );
+        continue;
+      }
       assert.equal(r.kind, "multi-select");
       if (r.kind !== "multi-select") continue;
       const ids = r.options.map((o) => o.id);
@@ -759,7 +770,12 @@ test("the number of true statements varies, and every variant is reached", () =>
   const variants: Record<string, string[]> = {
     "place-value-forms-select": ["five-digit", "inner-zero", "word-comparison"],
     "equivalent-fractions-select": ["even-denominator", "odd-denominator"],
-    "fraction-line-names-select": ["even-parts", "odd-parts", "whole"],
+    "fraction-line-names-select": [
+      "even-parts",
+      "odd-parts",
+      "whole",
+      "coarse",
+    ],
     "equivalent-ratios-select": ["first-part-greater", "second-part-greater"],
     "rounds-to-select": ["whole-place", "tenth-place", "hundredth-place"],
     "compare-to-pi-select": ["pi-greater", "pi-less", "root-greater"],
@@ -809,9 +825,12 @@ test("the number of true statements varies, and every variant is reached", () =>
       `${t.id} variants`,
     );
     const counts = new Set(
-      ps.map(
-        (p) => (p.public.response as { selectionCount: number }).selectionCount,
-      ),
+      ps
+        .filter((p) => p.public.response.kind === "multi-select")
+        .map(
+          (p) =>
+            (p.public.response as { selectionCount: number }).selectionCount,
+        ),
     );
     if (!fixedCount.has(t.id))
       assert.ok(

@@ -1,5 +1,5 @@
 import { withClauseVariants } from "./clause-variants";
-import { count } from "./agreement";
+import { count, isAre } from "./agreement";
 import { createHash } from "node:crypto";
 import type {
   GeneratedProblem,
@@ -13,6 +13,7 @@ import {
   chooseAxes,
   defineAxis,
   surfaceStream,
+  wordingSince,
 } from "./variation/axes";
 import { asScene, circleTenths, gridSet } from "./decimal-grid-scenes";
 import { decimal, fixed } from "./decimal-models";
@@ -139,11 +140,17 @@ function circleTenthsDraft(seed: string): Draft {
   return {
     prompt:
       "The circle is one whole, cut into 10 equal parts. What decimal names the shaded part?",
-    hint: `The circle has 10 equal parts, and ${k} of them are shaded. Each part is one tenth.`,
+    hint: wordingSince(4)
+      ? `The circle has 10 equal parts, and ${k} of them ${isAre(k)} shaded. Each part is one tenth.`
+      : `The circle has 10 equal parts, and ${k} of them are shaded. Each part is one tenth.`,
     explanation: [
       "The circle is cut into 10 equal parts, so each part is one tenth.",
-      `${k} shaded parts are ${k} tenths.`,
-      `${k} tenths is written 0.${k}.`,
+      wordingSince(4)
+        ? `${count(k, "shaded part")} ${isAre(k)} ${count(k, "tenth")}.`
+        : `${k} shaded parts are ${k} tenths.`,
+      wordingSince(4)
+        ? `${count(k, "tenth")} is written 0.${k}.`
+        : `${k} tenths is written 0.${k}.`,
       `Writing 0.0${k} would count hundredths, and writing ${k} would count wholes.`,
     ],
     answer: `0.${k}`,
@@ -182,12 +189,14 @@ function gridSumDraft(seed: string): Draft {
   const without = sum - (carry ? 100 : 0);
   return {
     prompt: "What is the sum of the decimals shown by set A and set B?",
-    hint: `Set A is ${left.wholes === 0 ? "" : `${left.wholes} full grid${left.wholes === 1 ? "" : "s"} and `}${left.partial} hundredths. Set B is ${right.wholes === 0 ? "" : `${right.wholes} full grid${right.wholes === 1 ? "" : "s"} and `}${right.partial} hundredths. Add the hundredths, then the wholes.`,
+    hint: `Set A is ${left.wholes === 0 ? "" : `${left.wholes} full grid${left.wholes === 1 ? "" : "s"} and `}${wordingSince(4) ? count(left.partial, "hundredth") : `${left.partial} hundredths`}. Set B is ${right.wholes === 0 ? "" : `${right.wholes} full grid${right.wholes === 1 ? "" : "s"} and `}${wordingSince(4) ? count(right.partial, "hundredth") : `${right.partial} hundredths`}. Add the hundredths, then the wholes.`,
     explanation: [
       `Set A is ${fixed(left.cents, 2)}. Set B is ${fixed(right.cents, 2)}.`,
       `Add the hundredths: ${left.partial} + ${right.partial} = ${left.partial + right.partial}.`,
       carry
-        ? `${left.partial + right.partial} hundredths is 1 whole and ${left.partial + right.partial - 100} hundredths. Add that whole to the full grids.`
+        ? wordingSince(4)
+          ? `${count(left.partial + right.partial, "hundredth")} is 1 whole and ${count(left.partial + right.partial - 100, "hundredth")}. Add that whole to the full grids.`
+          : `${left.partial + right.partial} hundredths is 1 whole and ${left.partial + right.partial - 100} hundredths. Add that whole to the full grids.`
         : "The hundredths sum to less than 100, so no extra whole is made.",
       `The sum is ${fixed(sum, 2)}. Forgetting the new whole would leave ${fixed(without, 2)}.`,
     ],

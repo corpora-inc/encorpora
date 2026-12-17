@@ -2,6 +2,7 @@ import { accountProfile, cleverDisplay } from "./profile.js";
 import { readSetup } from "./first-run.js";
 import { readAccountProgram } from "./program.js";
 import { accountAsks } from "./asks.js";
+import { studyState } from "../research/join.js";
 import { followDemo } from "../schools/demo/shared.js";
 import { availableGift } from "../access-grants/repository.js";
 import type { Pool } from "pg";
@@ -218,6 +219,13 @@ export async function accountSummary(
     ...(demo ? { demo: true as const } : {}),
   }));
   const asks = await accountAsks(pool, accountId);
+  // A fixture before migration 0177 has no study tables, and reads as none.
+  const research = isSchoolAccount(accountId)
+    ? null
+    : await studyState(pool, accountId).catch((error: { code?: string }) => {
+        if (error.code === "42P01") return null;
+        throw error;
+      });
   const value = {
     signedIn: true as const,
     account: {
@@ -248,6 +256,7 @@ export async function accountSummary(
     ...(adultPractice ? { adultPractice } : {}),
     ...(profiles.length ? { practiceProfiles: profiles } : {}),
     ...(gift ? { availableAccessGrant: gift } : {}),
+    ...(research ? { research } : {}),
     setup: await readSetup(pool, accountId),
     fundedProgram: await readAccountProgram(pool, accountId),
     ...(unassigned

@@ -9,7 +9,7 @@ import {
 import { picture } from "./clause-kit";
 import { f } from "./scene/author";
 import type { Fn } from "./scene/spec";
-import { defineAxis } from "./variation/axes";
+import { defineAxis, wordingSince } from "./variation/axes";
 import {
   modelCurve,
   article,
@@ -22,7 +22,8 @@ import {
 
 export const polynomialModelTemplate: TemplateMetadata = {
   id: "polynomial-model-features",
-  version: 1,
+  version: 2,
+  reprintsFrom: 1,
   title: "Features of a polynomial model in context",
   skillId: "polynomial-behavior",
   gradeBand: "9–12",
@@ -130,7 +131,7 @@ function boxStatements(model: Extract<PolynomialModel, { context: "box" }>) {
   const explanation = [
     `$x$ is the cut size in inches; $V(x)$ is the volume in cubic inches. The highest point is $(${tex(cut)}, ${tex(peak)})$.`,
     `A cut of ${cut} inches gives the greatest volume, ${n(peak)} cubic inches. Volume rises for $0 < x < ${cut}$, then falls for $${cut} < x < ${end}$.`,
-    `At $x = ${end}$, the base width is $${s} - 2(${end}) = 0$. This boundary case has zero volume and cannot make a usable box.`,
+    `At $x = ${end}$, the base width is $${s} - 2(${end}) = 0$. This boundary case has zero volume and cannot make ${wordingSince(2) ? "a box" : "a usable box"}.`,
   ];
   if (feature === "maximum")
     return {
@@ -148,7 +149,7 @@ function boxStatements(model: Extract<PolynomialModel, { context: "box" }>) {
           "The graph falls after the peak; it does not stay level.",
         ),
         no(
-          `${cut} inches is the largest cut that makes a usable box.`,
+          `${cut} inches is the largest cut that ${wordingSince(2) ? "still makes a box" : "makes a usable box"}.`,
           `Larger cuts below ${end} inches still leave a base; the peak is not the end of the domain.`,
         ),
       ],

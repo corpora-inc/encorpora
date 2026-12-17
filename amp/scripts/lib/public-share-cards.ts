@@ -117,11 +117,11 @@ function researchArt() {
  * (src/research/report.ts, `pilotPage`). */
 function pilotArt() {
   const steps = [
-    "Join the list",
-    "Enrollment opens",
-    "A math score at the start",
+    "Apply to join",
+    "Share practice records",
     "AMP, free during the study",
-    "A math score at the end",
+    "Two short surveys",
+    "A report on each learner’s growth",
     "The published results",
   ];
   const top = 110;
@@ -351,13 +351,13 @@ export const publicShareCards: Readonly<
   },
   "/research/pilot": {
     id: "research-pilot",
-    alt: "Join the AMP pilot study: math growth with AMP, measured on a national test.",
+    alt: "Join the AMP pilot study: AMP is free for learners in the study.",
     svg: cardSvg(
       {
         label: "AMP RESEARCH",
         eyebrow: "PILOT STUDY",
         lines: pilotLines,
-        subtitle: "Math growth, on a national test",
+        subtitle: "AMP is free for learners in the study",
         address: "amp.corpora.inc/research/pilot",
       },
       pilotArt(),

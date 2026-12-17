@@ -24,7 +24,12 @@ test("figures show one unknown and true-scale, increasing marks", () => {
     "fraction-unit-rate",
   ])
     for (const seed of seeds) {
-      const f = generateProblem(id, seed).public.figure;
+      // Version 1 is the missing-cell table. Later tasks plot or compare.
+      const f = generateProblem(
+        id,
+        seed,
+        id === "ratio-table-missing" ? 1 : undefined,
+      ).public.figure;
       assert.ok(f, `${id} needs its figure`);
       if (f.kind === "ratio-table") {
         const cells = f.rows.flatMap((r) => r.values);

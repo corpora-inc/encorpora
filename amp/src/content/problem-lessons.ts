@@ -1,6 +1,13 @@
 import { generateProblemFor, gradeAnswer, templates } from "../math/engine";
 import { clauseExtensions, clauseProblem } from "../math/clause-extensions";
 import { clauseMethods } from "./clause-methods";
+import { advancedAlgebraGapEntries } from "../math/advanced-algebra-gap-variants";
+import {
+  beforeCongruenceArcMetadata,
+  congruenceArcEntries,
+} from "../math/congruence-arc-variants";
+import { transformationGapExtensions } from "../math/transformation-gap-clauses";
+import { partsGapEntries } from "../math/parts-gap-variants";
 import {
   historicalTemplates,
   templateReplacements,
@@ -27,6 +34,7 @@ import {
   buildClause,
   clauseEntries,
   clauseFamilies,
+  clauseRevisions,
   clauseVariants,
   generateClauseVariant,
 } from "../math/clause-variants";
@@ -54,6 +62,12 @@ import { termsIn } from "../glossary/link";
 import type { GradeBand } from "../curriculum/types";
 import { gradeBandOrder } from "./lesson-text";
 import { clauseVariantMethods } from "./clause-variant-methods";
+import {
+  clauseSince as fractionTasks,
+  NEAR_SEEDS,
+  nearSeed,
+  taskOf,
+} from "../math/fraction-clause-variants";
 import {
   beforeCircleGapMetadata,
   circleGapEntries,
@@ -180,7 +194,14 @@ export function problemLesson(
 ): ProblemLessonView {
   const template = byId.get(templateId);
   if (!template) throw new Error(`Unknown problem type ${templateId}`);
-  const activeClause = learnerProblem?.variant?.axes?.clause;
+  // `task` is also a type's own axis (a fraction's area model): only the
+  // tasks the parts-gap entry adds are clauses it can build.
+  const task = learnerProblem?.variant?.axes?.task;
+  const activeClause =
+    learnerProblem?.variant?.axes?.clause ??
+    (task !== undefined && partsGapEntries[templateId]?.variants.includes(task)
+      ? task
+      : undefined);
   // A legacy exercise needs a legacy example even when its family also has
   // construction or explanation clauses with different methods and formats.
   const entry = clauseEntries[templateId];
@@ -189,16 +210,34 @@ export function problemLesson(
     : clauseVariants[templateId]
       ? 1
       : clauseExtensions[templateId] || clauseFamilies[templateId]
-        ? beforeCircleGapMetadata(template).version - 1
-        : circleGapEntries[templateId]?.since !== undefined
-          ? circleGapEntries[templateId]!.since - 1
-          : undefined;
+        ? beforeCircleGapMetadata(beforeCongruenceArcMetadata(template))
+            .version -
+          1 -
+          // Transformation tasks are a clause extension stacked on clause
+          // families: one more version above the families' own. A wording
+          // revision sits above that stack and must not lift the example
+          // onto the task, or the motion figure is no longer the example.
+          (clauseExtensions[templateId] && clauseFamilies[templateId]
+            ? 1 +
+              (clauseRevisions[templateId] ?? 0) +
+              (clauseExtensions[templateId].wording ?? 0)
+            : 0)
+        : partsGapEntries[templateId]?.since !== undefined
+          ? partsGapEntries[templateId]!.since - 1
+          : circleGapEntries[templateId]?.since !== undefined
+            ? circleGapEntries[templateId]!.since - 1
+            : advancedAlgebraGapEntries[templateId]?.since !== undefined
+              ? advancedAlgebraGapEntries[templateId]!.since - 1
+              : congruenceArcEntries[templateId]?.since !== undefined
+                ? congruenceArcEntries[templateId]!.since - 1
+                : undefined;
   // These clause tasks replace the figured number problem the lesson
   // animation teaches. The worked example stays on the reprint unless
   // the learner is already on that clause.
   const classicFigure =
     !!entry ||
     !!clauseFamilies[templateId] ||
+    !!transformationGapExtensions[templateId] ||
     templateId === "number-bond-missing" ||
     templateId === "three-addend-story" ||
     templateId === "unknown-addend-story";
@@ -208,7 +247,7 @@ export function problemLesson(
       : learnerProblem && (!activeClause || activeClause === "legacy")
         ? legacyVersion
         : undefined;
-  const generateProblem = (id: string, exampleSeed: string) =>
+  const drawProblem = (id: string, exampleSeed: string) =>
     learnerProblem?.variant &&
     clauseFamilies[id]?.includes(learnerProblem.variant.id)
       ? buildClause(template, exampleSeed, learnerProblem.variant.id)
@@ -223,6 +262,47 @@ export function problemLesson(
           exampleVersion,
           responseCapabilities,
         ));
+  // A fraction type holds several surfaces on its `task` axis (the stored
+  // problem and its clause variants, some harder or in another form). The
+  // example is on the learner's own: a fraction of whole liters is never
+  // taught with a mixed-number recipe. Opened with no problem (the
+  // library), the lesson teaches the stored surface, the type's own.
+  const exampleTask = fractionTasks[templateId]
+    ? learnerProblem
+      ? taskOf(learnerProblem)
+      : "legacy"
+    : undefined;
+  // A generator turns down a seed it cannot build from ("Need four sums",
+  // "Fewer than three distinct wrong options"), as its own retries expect:
+  // the next seed is tried.
+  const turnedDown = (error: unknown) =>
+    error instanceof Error && /Need |Fewer than /.test(error.message);
+  const firstDraw = (id: string, exampleSeed: string) => {
+    for (let k = 1; ; k++)
+      try {
+        return drawProblem(
+          id,
+          k === 1 ? exampleSeed : nearSeed(exampleSeed, k - 1),
+        );
+      } catch (error) {
+        if (k >= NEAR_SEEDS || !turnedDown(error)) throw error;
+      }
+  };
+  const generateProblem = (id: string, exampleSeed: string) => {
+    const first = firstDraw(id, exampleSeed);
+    if (exampleTask === undefined || taskOf(first) === exampleTask)
+      return first;
+    // The nearest seed that draws it. A surface this client cannot draw is
+    // never found, and the first draw stands.
+    for (let k = 1; k < NEAR_SEEDS; k++)
+      try {
+        const drawn = drawProblem(id, nearSeed(exampleSeed, k));
+        if (taskOf(drawn) === exampleTask) return drawn;
+      } catch (error) {
+        if (!turnedDown(error)) throw error;
+      }
+    return first;
+  };
   // The learner may see a newer figure surface than the example (which is
   // drawn for the oldest client); its legacy twin has the example's wording.
   const twin = learnerProblem

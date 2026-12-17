@@ -4,6 +4,7 @@ import {
   VISIT_DAYS,
   type VisitStart,
 } from "../../../learning/visit-start";
+import { VISIT_SLOT } from "../../lib/page-state-keys";
 
 /*
  * A visit's answers, in this browser only (docs/parent-signup.md, "Answering
@@ -15,7 +16,7 @@ import {
  * No imports beyond the shared visit facts: the light pitch reads it too.
  */
 
-const KEY = "amp.visit.v1";
+const KEY = VISIT_SLOT;
 
 /** One answer as the server signed it, with its problem sealed. */
 export type VisitEntry = {
@@ -110,5 +111,18 @@ export function visitPresence(now = Date.now()) {
   return {
     answered: visit.entries.length,
     done: visit.entries.length >= VISIT_ANSWERS,
+    /** Each answer, right or not, as the server signed it. */
+    right: visit.entries.map(answeredRight),
   };
+}
+
+/** Whether an answer was right, from its signed record. A record that can't
+ * be read shows as not right; the server checks every record when kept. */
+function answeredRight(entry: VisitEntry) {
+  try {
+    return (JSON.parse(entry.record) as { correct?: unknown }).correct === true;
+  } catch (error) {
+    console.warn("A stored answer's record couldn't be read", error);
+    return false;
+  }
 }

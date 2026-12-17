@@ -3,7 +3,7 @@
  * storage keys that its documents (built in Node, `amp/src/library/*.tsx`),
  * its stylesheet (`library.css`) and its two small scripts (the pre-paint
  * gate, `web/library-gate.ts`, and `web/library-entry.ts`) agree on. Every
- * page type (a skill page today; watch, grade and worksheet pages next)
+ * page type (skill, watch, worksheet, hub and guide pages)
  * builds on these names, so one script and one stylesheet serve them all.
  *
  * Pure constants, no imports: the gate's budget is half a kilobyte.
@@ -34,6 +34,10 @@ export const DATA = {
   /** The pitch (library/pitch.tsx): what AMP adds to the free page, with
    * its terms and the hand-off to `/try-it`. A reader's alone. */
   pitch: "data-library-pitch",
+  /** A search page's first hand-off, under its heading
+   * (library/search-page.tsx): the pitch's action, so seeing it is seeing
+   * the pitch. */
+  pitchAction: "data-library-pitch-action",
   /** A link in the pitch's terms: its value names it for the events
    * (`funds`, `refund`). */
   pitchLink: "data-pitch-link",
@@ -71,6 +75,19 @@ export const DATA = {
    * (`html[data-ask="member"]`, the gate's) "Open AMP". */
   signInLink: "data-sign-in-link",
   memberLink: "data-member-link",
+  /** Search (library/find.tsx): the header's way to it (a link to `/find`
+   * that opens the search over the page), the search itself (`dialog` over
+   * a page, `page` on `/find`, `films` on `/films`), and the files its script loads when a
+   * visitor reaches for it (meta names), never before. */
+  findLink: "data-find-link",
+  finder: "data-finder",
+  findScriptMeta: "amp-find",
+  findIndexMeta: "amp-find-index",
+  /** What each film says, on `/films` (library/search/format.ts `Narration`). */
+  findSaidMeta: "amp-find-said",
+  /** A film's card on `/films` (library/films-page.tsx): its slug. A search
+   * there shows the same cards. */
+  filmCard: "data-film-card",
   /** "See it on the map": a link to the map (`/pathways`); its value is
    * the skill whose sheet the map opens on arrival (MAP_ARRIVAL_KEY). */
   mapLink: "data-map-link",
@@ -90,5 +107,8 @@ export const LIBRARY_KINDS = [
   "skill",
   "film",
   "worksheet",
+  "find",
+  "guide",
+  "films",
 ] as const;
 export type LibraryKind = (typeof LIBRARY_KINDS)[number];

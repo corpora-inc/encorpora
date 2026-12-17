@@ -77,6 +77,12 @@ def money(n):  # exact dollars; keep as Fraction
 def solve_profit(public):
     p = public['prompt']
     options = choices(public)
+    if p.endswith('What is the profit?') and 'is bought for' in p:
+        amounts = nums(p)
+        require(len(amounts) >= 3, 'Buy, cost and sale required')
+        sale, spent = amounts[-1], sum(amounts[:-1])
+        require(sale > spent, 'Sale must exceed the costs')
+        return pick_numeric(public, sale - spent)
     if 'Which cost is a variable cost' in p:
         costs = re.findall(r'([A-Za-z][A-Za-z ,]*?) \((\d+) dollars?( for each one made)?\)', p.split(':', 1)[1])
         require(len(costs) == 4, 'Four listed costs required')
@@ -108,6 +114,10 @@ def solve_profit(public):
         def parse(label):
             if label.startswith('No profit'):
                 return Fraction(0)
+            # Sales and costs happened and cancelled. This label denies both,
+            # so it is not the zero result.
+            if label == 'No sales and no costs':
+                return None
             m = re.fullmatch(r'(Profit|Loss) of (\d+) dollars?', label)
             require(m is not None, f'Bad result label {label}')
             return Fraction(int(m[2])) * (1 if m[1] == 'Profit' else -1)
@@ -281,6 +291,17 @@ LIABILITY_WORDS = ('loan', 'debt', 'unpaid', 'owe')
 def solve_net_worth(public):
     p = public['prompt']
     options = choices(public)
+    if 'savings account balance' in p:
+        net = num(p.split('Net worth is', 1)[1])
+        _, rows = table(public)
+        require(2 <= len(rows) <= 5, 'Two to three assets and two liabilities')
+        shown = [num(r['cells'][0]) for r in rows]
+        require(all(v != 0 for v in shown), 'A zero item is not a real amount')
+        require(sum(1 for v in shown if v > 0) in (2, 3), 'Known assets')
+        require(sum(1 for v in shown if v < 0) == 2, 'Two liabilities')
+        total = sum(shown)
+        require(total > 0 and net > total, 'The missing asset is positive')
+        return pick_numeric(public, net - total)
     if p.endswith('What is the net worth?'):
         _, rows = table(public)
         require(len({r['label'] for r in rows}) == len(rows), 'Duplicate items')

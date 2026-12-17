@@ -1,7 +1,7 @@
 import type { TemplateMetadata } from "./contracts";
 import { chainFamily, choiceSurface, dispatch, pick } from "./chain-kit";
 import { shuffle } from "./distribution-practice";
-import { defineAxis, type Random } from "./variation/axes";
+import { defineAxis, wordingSince, type Random } from "./variation/axes";
 import { scene } from "./scene/author";
 import type { Element, Point } from "./scene/spec";
 import {
@@ -17,7 +17,8 @@ import {
 
 export const shapePositionsTemplate: TemplateMetadata = {
   id: "shape-positions",
-  version: 1,
+  version: 2,
+  reprintsFrom: 1,
   title: "Where is the shape?",
   skillId: "name-shapes",
   gradeBand: "K–2",
@@ -262,7 +263,7 @@ export function positionSurface(m: PositionModel, r: Random) {
     const object = m.object!;
     prompt = `${object[0]!.toUpperCase()}${object.slice(1)} is shaped like which shape? Choose its letter.`;
     options = m.shapes.map((s, i) => ({
-      label: "ABCD"[i]!,
+      label: wordingSince(2) ? `$${"ABCD"[i]!}$` : "ABCD"[i]!,
       ...(i === m.asked
         ? { correct: true as const }
         : {

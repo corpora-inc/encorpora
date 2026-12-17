@@ -20,7 +20,9 @@ export function Page({
   className,
   children,
   ...main
-}: Omit<ComponentPropsWithRef<"main">, "style"> & { width?: PageWidth }) {
+}: Omit<ComponentPropsWithRef<"main">, "style"> & {
+  width?: PageWidth;
+}) {
   if (width === "full")
     return (
       <main {...main} className={className} data-page="full">

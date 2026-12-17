@@ -215,19 +215,25 @@ test("composed coordinates include the intermediate work and retain vertex label
   assert.equal(gradeAnswer(p, JSON.stringify(rows)), false);
 });
 
-test("legacy clients are admitted and receive compatible responses", () => {
+test("a client without a task's response format is never sent the type; generation still falls back", () => {
   const id = "mcas-rotational-symmetry",
     meta = templates.find((t) => t.id === id)!;
-  assert.ok(
+  // The drawn-outline task is a figure choice: a client that cannot show one
+  // is not admitted (clientCanDraw), so it is never served that task.
+  assert.equal(
     clientCanDraw(meta, {
-      figureCapabilities: [],
+      figureCapabilities,
       responseCapabilities: ["single-choice-v1"],
     }),
-  );
-  assert.equal(
-    clientCanDraw(meta, { figureCapabilities: [], responseCapabilities: [] }),
     false,
   );
+  assert.ok(
+    clientCanDraw(meta, {
+      figureCapabilities,
+      responseCapabilities: ["single-choice-v1", "figure-choice-v1"],
+    }),
+  );
+  // Defense in depth: generation alone still keeps the original format.
   for (let i = 0; i < 100; i++) {
     assert.equal(
       generateProblemFor(id, `old-client:${i}`, [], undefined, [
@@ -238,12 +244,27 @@ test("legacy clients are admitted and receive compatible responses", () => {
   }
   for (const id of Object.keys(transformationGapExtensions)) {
     const meta = templates.find((t) => t.id === id)!;
-    const caps =
-      id === "dilation-measure" ? ["structured-work-v1"] : ["single-choice-v1"];
+    const needs = [
+      ...new Set(
+        [
+          meta.requiredResponseCapability,
+          ...(meta.requiredResponseCapabilities ?? []),
+        ].filter((c) => c !== undefined),
+      ),
+    ];
     assert.ok(
-      clientCanDraw(meta, { figureCapabilities, responseCapabilities: caps }),
+      clientCanDraw(meta, { figureCapabilities, responseCapabilities: needs }),
       id,
     );
+    for (const cap of needs)
+      assert.equal(
+        clientCanDraw(meta, {
+          figureCapabilities,
+          responseCapabilities: needs.filter((c) => c !== cap),
+        }),
+        false,
+        `${id} admits a client without ${cap}`,
+      );
     for (let i = 0; i < 30; i++) {
       const p = withLegacySurfaces(() => generateProblem(id, `legacy:${i}`));
       assert.ok(

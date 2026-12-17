@@ -168,10 +168,37 @@ test("polynomial model acceptance examples, all parameter extremes and independe
 test("polynomial model public engine, version and capability admission", () => {
   for (let i = 0; i < 200; i++) {
     const seed = `public-model:${i}`;
-    assert.deepEqual(
-      generateProblem(polynomialModelTemplate.id, seed, 1),
-      family.generate(seed).problem,
+    const direct = family.generate(seed).problem;
+    const current = generateProblem(polynomialModelTemplate.id, seed);
+    assert.equal(
+      current.public.templateVersion,
+      polynomialModelTemplate.version,
     );
+    assert.deepEqual(
+      {
+        ...current,
+        public: {
+          ...current.public,
+          templateVersion: direct.public.templateVersion,
+        },
+      },
+      direct,
+    );
+    const legacy = generateProblem(polynomialModelTemplate.id, seed, 1);
+    assert.equal(legacy.public.templateVersion, 1);
+    const restored = JSON.parse(
+      JSON.stringify(current)
+        .replaceAll("cannot make a box.", "cannot make a usable box.")
+        .replaceAll(
+          "the largest cut that still makes a box.",
+          "the largest cut that makes a usable box.",
+        )
+        .replace(
+          `"templateVersion":${polynomialModelTemplate.version}`,
+          `"templateVersion":1`,
+        ),
+    );
+    assert.deepEqual(legacy, restored);
   }
   assert.ok(
     clientCanDraw(polynomialModelTemplate, {

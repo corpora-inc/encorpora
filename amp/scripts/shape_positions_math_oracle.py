@@ -95,7 +95,11 @@ def solve(public):
                 assert all(boxes[i][2] >= boxes[ref][2] - 1e-9 for i in range(len(names))
                            if i != ref and names[i] != answers[0])
             label = answers[0]
-    found = [o["id"] for o in options if o["label"] == label]
+    found = [
+        o["id"]
+        for o in options
+        if o["label"] == label or o["label"] == f"${label}$"
+    ]
     assert len(found) == 1
     return found[0]
 

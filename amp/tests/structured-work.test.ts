@@ -10,7 +10,12 @@ import {
   responseCapabilities,
   type GeneratedProblem,
 } from "../src/math/contracts";
-import { gradeAnswer, isValidResponse, templates } from "../src/math/engine";
+import {
+  generateProblemFor,
+  gradeAnswer,
+  isValidResponse,
+  templates,
+} from "../src/math/engine";
 import {
   evaluate,
   lineTex,
@@ -734,7 +739,7 @@ test("every family is reachable in every mode, valid, self-consistent and leaks 
   }
 });
 
-test("clients without structured-work-v1 are never served these families, online or offline", () => {
+test("clients without structured-work-v1 receive only compatible fallbacks, online or offline", () => {
   const work = templates.filter(
     (t) =>
       t.requiredResponseCapability === "structured-work-v1" ||
@@ -756,7 +761,24 @@ test("clients without structured-work-v1 are never served these families, online
     },
   ];
   for (const client of older) {
-    for (const t of work) assert.equal(clientCanDraw(t, client), false);
+    for (const t of work) {
+      if (!t.fallbackCapabilities) {
+        assert.equal(clientCanDraw(t, client), false, t.id);
+        continue;
+      }
+      if (!clientCanDraw(t, client)) continue;
+      for (let seed = 0; seed < 12; seed++) {
+        const problem = generateProblemFor(
+          t.id,
+          `work-fallback-${seed}`,
+          client.figureCapabilities,
+          undefined,
+          client.responseCapabilities,
+        );
+        publicProblemSchema.parse(problem.public);
+        assert.notEqual(problem.public.response.kind, "structured-work", t.id);
+      }
+    }
     const supported = templates.filter((t) => clientCanDraw(t, client));
     for (let seed = 0; seed < 12; seed++)
       for (const choice of planMixedPractice({
@@ -769,8 +791,14 @@ test("clients without structured-work-v1 are never served these families, online
         learnerKey: "learner",
       }))
         assert.notEqual(
-          choice.template.requiredResponseCapability,
-          "structured-work-v1",
+          generateProblemFor(
+            choice.template.id,
+            `negotiation-${seed}`,
+            client.figureCapabilities,
+            undefined,
+            client.responseCapabilities,
+          ).public.response.kind,
+          "structured-work",
         );
   }
   for (const t of work)

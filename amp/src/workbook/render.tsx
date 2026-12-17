@@ -79,7 +79,9 @@ export const pageGeometry: Record<
   },
 };
 
-const sectionCopy: Record<SectionKind, { title: string; note: string }> = {
+/** Each section's printed heading and note: the worksheet pages' samples
+ * (library/search-page.tsx) name them the same way. */
+export const sectionCopy: Record<SectionKind, { title: string; note: string }> = {
   "warm-up": { title: "Warm-up", note: "Quick problems to start." },
   lesson: { title: "Today's idea", note: "Read the card, then try these." },
   practice: { title: "Practice", note: "Show your work in the space." },

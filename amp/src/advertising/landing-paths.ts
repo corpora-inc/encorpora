@@ -14,13 +14,20 @@ export const SITE_ORIGIN = "https://corpora.inc";
 export const FUNDING_GUIDE_SLUG = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 export const FUNDING_GUIDE_SLUG_MAX = 80;
 
+/** The study's page (docs/research-join.md): an ad click that lands there
+ * is bound to the study join it leads to. */
+export const STUDY_LANDING_PATH = "/research/pilot";
+
 /** The app page an ad click may land on, as the server records it: home,
- * sign-up, and the comparisons (`/versus`, `/versus/<slug>`, either with a
- * trailing slash, which the static server also serves). */
+ * sign-up, the study's page and the comparisons (`/versus`,
+ * `/versus/<slug>`); all but home and sign-up either with a trailing slash,
+ * which the static server also serves. */
 export function appLandingPath(pathname: string): string | undefined {
   if (pathname === "/" || pathname === "/sign-up") return pathname;
   const path = pathname.replace(/\/$/, "");
-  return selfTitledPath.test(path) ? path : undefined;
+  return path === STUDY_LANDING_PATH || selfTitledPath.test(path)
+    ? path
+    : undefined;
 }
 
 /** The public site page an ad click may land on: the AMP overview, the

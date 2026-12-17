@@ -24,19 +24,19 @@ import type { LevelVisibility } from "./settings.js";
 
 /**
  * Whether a student sees grade levels on the screens they see as themselves
- * (practice, their levels, their Pathways): hidden when a grown-up switched
- * "Show grade level" off for them, or when their school hides levels. A
- * family's or tutor's class no longer sets this for its children: the
- * grown-up's switch on each child does. Grown-ups' own views always show
- * grades.
+ * (practice, their levels, their Pathways). Hidden by default. A family's or
+ * tutor's child sees them only when their grown-up turned "Show grade level"
+ * on; a school's student when their school or class shows levels and no
+ * grown-up switched them off. Grown-ups' own views always show grades.
  */
 export function studentLevels(
   school: LevelVisibility,
   familyHome: boolean,
-  gradeLevelShown: boolean,
+  gradeLevelShown: boolean | null,
 ): "hidden" | "shown" {
-  if (!gradeLevelShown) return "hidden";
-  return !familyHome && school === "hidden" ? "hidden" : "shown";
+  if (gradeLevelShown === false) return "hidden";
+  if (familyHome) return gradeLevelShown ? "shown" : "hidden";
+  return school === "hidden" ? "hidden" : "shown";
 }
 
 /** `/me` for a student token, parent-shaped so the existing app runs unchanged.
@@ -121,8 +121,8 @@ export async function studentMe(
   const levels = studentLevels(
     studentLevelVisibility(settings).value,
     home.kind === "family",
-    // Unset (every learner before the switch existed) is on.
-    practiceState?.gradeLevelShown !== false,
+    // Unset: nobody chose (`gradeLevelShownFor`).
+    practiceState?.gradeLevelShown ?? null,
   );
   // A family's child: the family's asks and program, for the grown-up view
   // of their result sheet (web features/ask/rule.ts `grownUpOffer`), where

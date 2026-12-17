@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
-import { count } from "./agreement";
+import { count, isAre } from "./agreement";
+import { wordingSince } from "./variation/axes";
 import { fixed } from "./decimal-models";
 import { figureOptionIds } from "./figure-choice";
 import {
@@ -19,7 +20,8 @@ const figures = {
 export const decimalModelChooseTemplates: readonly TemplateMetadata[] = [
   {
     id: "decimal-model-choose",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Choose the model of a decimal",
     skillId: "decimal-fractions",
     gradeBand: "3–5",
@@ -64,8 +66,8 @@ function lineCard(
   const from = min === 0 && max === 10 ? "0 to 10" : min === 0 && max === 0.1 ? "0 to 0.1" : "0 to 1";
   const label =
     max === 10
-      ? `A number line from ${from}, with point P at ${steps}.`
-      : `A number line from ${from}, cut into ${parts} equal parts, with point P ${count(steps, "part")} from 0.`;
+      ? `A number line from ${from}, with point ${wordingSince(2) ? "$P$" : "P"} at ${steps}.`
+      : `A number line from ${from}, cut into ${parts} equal parts, with point ${wordingSince(2) ? "$P$" : "P"} ${count(steps, "part")} from 0.`;
   return {
     label,
     scene: decimalLine(min, max, parts, steps),
@@ -283,11 +285,11 @@ export function generateDecimalModelChoose(
       seed,
       meta.skillId,
       `Which number line shows a point at ${fixed(k, 1)}?`,
-      `${fixed(k, 1)} is ${k} tenths. The line from 0 to 1 needs 10 equal parts. Count ${k} from 0.`,
+      `${fixed(k, 1)} is ${wordingSince(2) ? count(k, "tenth") : `${k} tenths`}. The line from 0 to 1 needs 10 equal parts. Count ${k} from 0.`,
       [
-        `${fixed(k, 1)} is ${k} tenths.`,
+        `${fixed(k, 1)} is ${wordingSince(2) ? count(k, "tenth") : `${k} tenths`}.`,
         "Cut the line from 0 to 1 into 10 equal parts.",
-        `Point P is ${k} of those parts from 0.`,
+        `Point ${wordingSince(2) ? "$P$" : "P"} is ${k} of those parts from 0.`,
         "A line cut into 8 parts, or a line from 0 to 10, is a different scale.",
       ],
       tenthLines(k),
@@ -301,11 +303,11 @@ export function generateDecimalModelChoose(
       seed,
       meta.skillId,
       `Which number line shows a point at ${fixed(k, 2)}?`,
-      `${fixed(k, 2)} is ${k} hundredths. On a line from 0 to 0.1, each of 10 equal parts is one hundredth.`,
+      `${fixed(k, 2)} is ${wordingSince(2) ? count(k, "hundredth") : `${k} hundredths`}. On a line from 0 to 0.1, each of 10 equal parts is one hundredth.`,
       [
-        `${fixed(k, 2)} is ${k} hundredths, between 0 and 0.1.`,
+        `${fixed(k, 2)} is ${wordingSince(2) ? count(k, "hundredth") : `${k} hundredths`}, between 0 and 0.1.`,
         "Ten equal parts of that tenth make hundredths.",
-        `Point P is ${k} hundredths from 0.`,
+        `Point ${wordingSince(2) ? "$P$" : "P"} is ${wordingSince(2) ? count(k, "hundredth") : `${k} hundredths`} from 0.`,
       ],
       hundredthLines(k),
       shuffle(4),
@@ -323,9 +325,11 @@ export function generateDecimalModelChoose(
     `Which model shows ${shown}?`,
     `${shown} names how many equal parts are shaded. Tenths use a strip of 10. Hundredths use a grid of 100.`,
     [
-      `${shown} is ${cents} hundredths.`,
+      `${shown} is ${wordingSince(2) ? count(cents, "hundredth") : `${cents} hundredths`}.`,
       cents % 10 === 0
-        ? `That is ${cents / 10} tenths, so ${cents / 10} parts of a 10-part strip are shaded.`
+        ? wordingSince(2)
+          ? `That is ${count(cents / 10, "tenth")}, so ${count(cents / 10, "part")} of a 10-part strip ${isAre(cents / 10)} shaded.`
+          : `That is ${cents / 10} tenths, so ${cents / 10} parts of a 10-part strip are shaded.`
         : `A hundredths grid shades ${cents} of its 100 squares.`,
       "The other models shade a different amount.",
     ],

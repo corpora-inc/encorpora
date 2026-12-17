@@ -196,10 +196,10 @@ export const staar2024Grade5 = defineLedger(
       standards: ["TEKS.5.1.4.A"],
       archetypeIds: ["number.prime-composite"],
       demand: "Count the composite numbers in a list of five numbers",
-      status: "partial",
+      status: "covered",
       templateIds: ["prime-composite-sort"],
       limitations:
-        "prime-composite-sort picks one prime or composite among four numbers; counting composite numbers in a list is not practiced.",
+        "prime-composite-sort counts how many of five numbers from 2 to 100 are composite, including a prime square on some draws and a short run of five numbers on others.",
     },
     {
       item: { number: "14", page: "rationale PDF p.14" },
@@ -379,10 +379,10 @@ export const staar2024Grade5 = defineLedger(
       archetypeIds: ["fractions.multiply-whole"],
       demand:
         "Drag numbers to complete the equation that multiplies a fraction by two for a shaded model",
-      status: "partial",
-      templateIds: ["fraction-model"],
+      status: "covered",
+      templateIds: ["unit-fraction-multiple-blanks"],
       limitations:
-        "STAAR interaction: drag and drop, 2 points. fraction-model names a shaded part; writing and solving the product equation for a model by drag and drop has no family.",
+        "unit-fraction-multiple-blanks draws 2 to 6 matching rectangles, each with 4, 5, 6 or 8 equal parts and more than one shaded, and a whole rectangle marked 1. The denominator is printed. Three number cards complete the numerator, the number of rectangles and the product numerator. Dragging a card into a box is that multi-part choice.",
     },
     {
       item: { number: "29", page: "rationale PDF p.30" },

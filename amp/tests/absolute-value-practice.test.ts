@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { absoluteValueTemplates } from "../src/math/absolute-value-practice";
-import { generateProblem } from "../src/math/engine";
+import { generateBeforeClauses as generateProblem } from "./helpers/before-clause-variants";
 
 const seeds = Array.from({ length: 60 }, (_, i) => `abs-${i}`);
 const frame = (prompt: string) => prompt.split(/\|/)[0]!.replace(/[−\d]+$/, "");

@@ -10,14 +10,15 @@ import {
   gcd,
   type Random,
 } from "./multi-part-support";
-import { defineAxis } from "./variation/axes";
+import { defineAxis, wordingSince } from "./variation/axes";
 import { scene } from "./scene/author";
 import { compileScene } from "./scene/layout";
 import type { Element, Point } from "./scene/spec";
 
 export const measureFractionPlotTemplate: TemplateMetadata = {
   id: "measure-fraction-plot",
-  version: 1,
+  version: 2,
+  reprintsFrom: 1,
   title: "Measure, then make a line plot",
   skillId: "fraction-line-plots",
   gradeBand: "3–5",
@@ -185,7 +186,13 @@ export function measurementProblem(
       ...ticks.map((t, i) => {
         const whole = Math.floor(t / d),
           rest = t % d;
-        return `${name} ${i + 1} ends ${rest ? `${rest} ${part}-inch ${rest === 1 ? "space" : "spaces"} past ${whole}` : `at ${whole}`} ${whole === 1 ? "inch" : "inches"}, so it is ${lengthLabel(t, d)} ${t === d ? "inch" : "inches"} long.`;
+        const where = rest
+          ? `${rest} ${part}-inch ${rest === 1 ? "space" : "spaces"} past ${whole}`
+          : `at ${whole}`;
+        const length = `${lengthLabel(t, d)} ${t === d ? "inch" : "inches"} long`;
+        return wordingSince(2)
+          ? `The end of ${noun} ${i + 1} is ${where} ${whole === 1 ? "inch" : "inches"}, so the ${noun} is ${length}.`
+          : `${name} ${i + 1} ends ${where} ${whole === 1 ? "inch" : "inches"}, so it is ${length}.`;
       }),
       counts
         .map(

@@ -25,6 +25,9 @@ const FAMILY_GUESS_FLOOR: Readonly<Record<string, number>> = {
   // Equivalent power-of-ten results collapse to three distinct values;
   // a whole-number pattern can likewise have three distinct reasons.
   "multiply-power-of-ten": 1 / 9,
+  // A statement is one of four comparisons. A three-group sum is one of four.
+  "digit-value-ratio": 1 / 4,
+  "fraction-decompositions-select": 1 / 4,
   "tens-ones-model": 1 / 9,
   // A random closed walk chooses one of six side counts (3–8). This is an
   // upper bound even for the easiest triangle/count/finish/copy instance.
@@ -66,6 +69,8 @@ const FAMILY_GUESS_FLOOR: Readonly<Record<string, number>> = {
   "whole-sharing-fraction": 1 / 48,
   // Renaming 1/2 + 1/3 leaves 4, 2 and 3 distinct numerator options.
   "add-fractions": 1 / 24,
+  // Comparing two recipes is one of four statements. Plotting is much less guessable.
+  "ratio-table-missing": 1 / 4,
 };
 /** An unregistered choice family is scored as the most guessable choice: two
  * options. Overstating the guess chance only discounts a correct answer. */

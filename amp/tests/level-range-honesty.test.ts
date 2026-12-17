@@ -10,7 +10,10 @@ import {
 } from "../src/learning/frontier";
 import { reportEstimate } from "../src/learning/frontier-report";
 import { levelRange, shownRange } from "../src/learning/level-check";
-import { runLevelIntervalStudy } from "../scripts/frontier/level-interval-study";
+import {
+  runLevelIntervalStudy,
+  STUDY_SEED,
+} from "../scripts/frontier/level-interval-study";
 
 /** One strand of grade-`grade` typed items, answered in order. */
 function overall(
@@ -79,27 +82,46 @@ test("a child's age bounds the top where an adult's guess cannot", () => {
  * The study in miniature (scripts/frontier/level-interval-study.ts): every
  * other learner of the quick grid, 30 answers each, the production planner
  * and estimator, misspecified answers with guessing. Pooled over its
- * checkpoints (1–30 answers) and both populations there are 1,680 readings,
- * so the bands are about three standard errors wide. Coverage before this
- * change, on the same learners: adults 54–73% of a range that promised 90%.
+ * checkpoints (1–30 answers) and both populations one seed gives 1,680
+ * readings. Coverage before this change, on the same learners: adults 54–73%
+ * of a range that promised 90%.
+ *
+ * The study draws its problems from the live catalog, so every new problem
+ * type reshuffles the draws, and one seed holds only 26 adults: across 24
+ * seeds their mean error at five answers is -0.09 grades with a seed-to-seed
+ * standard deviation of 0.35, and 9 of the 24 seeds put some checkpoint past
+ * its limit by chance (measured 2026-12-08). So the test reads SEEDS seeds
+ * together: coverage is pooled over all their readings, and the bias at each
+ * checkpoint is the mean over their learners, against the same limits.
  */
+const SEEDS = 8;
 test(
   "the likely range holds the truth as often as it says, without bias",
-  { timeout: 300_000 },
+  { timeout: 900_000 },
   async () => {
-    const report = await runLevelIntervalStudy({
-      quick: true,
-      sample: 2,
-      answers: 30,
-    });
-    assert.ok(report.sameSelection, "the range changed which problems come");
+    const reports = [];
+    for (let i = 0; i < SEEDS; i++)
+      reports.push(
+        await runLevelIntervalStudy({
+          quick: true,
+          sample: 2,
+          answers: 30,
+          seed: STUDY_SEED + i,
+        }),
+      );
+    for (const report of reports)
+      assert.ok(
+        report.sameSelection,
+        `the range changed which problems come (seed ${report.seed})`,
+      );
+    const rows = reports.flatMap((report) => report.rows);
     const pooled = (variant: "raw" | "after", population?: string) => {
-      const rows = report.rows.filter(
+      const chosen = rows.filter(
         (r) =>
           r.variant === variant && (!population || r.population === population),
       );
-      const n = rows.reduce((sum, r) => sum + r.n, 0);
-      return rows.reduce((sum, r) => sum + r.coverage * r.n, 0) / n;
+      const n = chosen.reduce((sum, r) => sum + r.n, 0);
+      return chosen.reduce((sum, r) => sum + r.coverage * r.n, 0) / n;
     };
     const raw = pooled("raw");
     assert.ok(
@@ -119,11 +141,27 @@ test(
         `${population} shown: ${(shown * 100).toFixed(1)}%`,
       );
     }
-    for (const row of report.rows.filter((r) => r.variant === "after")) {
-      const limit = row.answered <= 3 ? 0.8 : 0.5;
+    // The mean error of every learner at a checkpoint, over the seeds.
+    const checkpoints = new Map<string, { sum: number; n: number; answered: number; population: string }>();
+    for (const row of rows.filter((r) => r.variant === "after")) {
+      const key = `${row.population} at ${row.answered}`;
+      const at = checkpoints.get(key) ?? {
+        sum: 0,
+        n: 0,
+        answered: row.answered,
+        population: row.population,
+      };
+      at.sum += row.bias * row.n;
+      at.n += row.n;
+      checkpoints.set(key, at);
+    }
+    assert.equal(checkpoints.size, 14, "seven checkpoints for each population");
+    for (const [key, at] of checkpoints) {
+      const bias = at.sum / at.n;
+      const limit = at.answered <= 3 ? 0.8 : 0.5;
       assert.ok(
-        Math.abs(row.bias) <= limit,
-        `${row.population} at ${row.answered}: bias ${row.bias.toFixed(2)}`,
+        Math.abs(bias) <= limit,
+        `${key}: bias ${bias.toFixed(2)} over ${at.n} learners`,
       );
     }
   },

@@ -49,8 +49,11 @@ ARG VITE_AMP_RESOURCE=""
 # Type checking is CI's job; the image only bundles.
 # build:search embeds every search document with the vendored model (no
 # network), so the API serves nearest neighbours from its first request.
-RUN npx vite build && npm run build:public-pathways && npm run build:server \
-    && npm run build:search
+# It runs first: the library's search index (build-library.tsx) reuses
+# those vectors for each word's nearest pages, and must have the model.
+RUN npm run build:search && npx vite build \
+    && AMP_LIBRARY_SEARCH_SEMANTIC=required npm run build:public-pathways \
+    && npm run build:server
 # The release this image is: the full source commit and the UTC build time,
 # passed by the deploy pipeline (public; see src/server/build-info.ts).
 # Declared after the bundle, so a new commit reuses every layer above. The web
@@ -168,6 +171,15 @@ COPY --from=build /app/dist/assets ./assets
 RUN --mount=type=bind,from=web-seed,source=/usr/share,target=/seed \
     BUILT_AT="$BUILT_AT" node scripts/carry-web-assets.mjs ./assets \
       /seed/nginx/html/assets /seed/amp-web/releases.json ./releases.json
+# Each public page's sitemap date: the previous image's while the page says
+# the same, else this build's (scripts/sitemap-dates.mjs, docs/seo.md).
+COPY scripts/sitemap-dates.mjs ./scripts/sitemap-dates.mjs
+COPY --from=build /app/dist/sitemap-pages.xml ./sitemap-pages.built.xml
+COPY --from=build /app/artifacts/page-digests.json ./page-digests.json
+RUN --mount=type=bind,from=web-seed,source=/usr/share,target=/seed \
+    BUILT_AT="$BUILT_AT" node scripts/sitemap-dates.mjs date \
+      ./sitemap-pages.built.xml ./page-digests.json \
+      /seed/amp-web/page-dates.json ./sitemap-pages.xml ./page-dates.json
 
 # 1.27 is end of life and misses the October 2026 stable fixes (1.30.6).
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03 AS web
@@ -178,3 +190,5 @@ COPY --from=build /app/artifacts/document-routes-nginx-map.conf /etc/nginx/conf.
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY --from=web-assets /app/assets /usr/share/nginx/html/assets
 COPY --from=web-assets /app/releases.json /usr/share/amp-web/releases.json
+COPY --from=web-assets /app/sitemap-pages.xml /usr/share/nginx/html/sitemap-pages.xml
+COPY --from=web-assets /app/page-dates.json /usr/share/amp-web/page-dates.json

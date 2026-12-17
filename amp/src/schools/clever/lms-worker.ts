@@ -15,6 +15,7 @@ import {
   type DesiredGrade,
 } from "./lms-payloads.js";
 import { activityBySpan, termRoster } from "../term-grades.js";
+import { recordEvent } from "../events.js";
 
 type Db = Pick<PoolClient, "query">;
 type TokenSource = Pick<CleverClient, "districtToken">;
@@ -22,7 +23,8 @@ type TokenSource = Pick<CleverClient, "districtToken">;
 /** How often an open assignment's grades are recomputed and returned. */
 export const PASSBACK_INTERVAL_MS = 15 * 60_000;
 /** A district's LMS state is reread at least this often, so a teacher sees
- * the LMS a class can publish to before any assignment exists. */
+ * the LMS a class can publish to before any assignment exists. A read that
+ * failed is retried on its backoff instead. */
 export const DISTRICT_CHECK_MS = 60 * 60_000;
 /** Heartbeats from the last minutes before a due time land after it. */
 export const FINAL_SETTLE_MS = 30 * 60_000;
@@ -67,6 +69,10 @@ const SLOW: Record<string, string> = {
   lms_submission_update_failed: "6 hours",
   lms_user_not_found: "1 day",
   lms_user_not_in_lms: "1 day",
+};
+/** The same for a whole assignment. A teacher's "Send now" still goes at once. */
+const SLOW_ASSIGNMENT: Record<string, string> = {
+  lms_class_not_accepted: "1 hour",
 };
 
 const WORK = `SELECT a.*,a.points_possible::text AS points_possible,
@@ -151,8 +157,14 @@ export async function runLmsConnection(
     const work = (await db.query<LmsAssignmentRow>(WORK, [connectionId, now]))
       .rows;
     const requested = work.some((row) => row.sync_requested_at);
+    // A district whose last pass failed (its read, or a refused token or
+    // write: `connectionFailure`, the only writer of a failure count) is due
+    // again when its backoff ends, 1 minute doubling, not an hour later:
+    // until a read succeeds, its teachers see no LMS button at all.
+    // "Not ready" keeps its own wait.
     const stale =
       !connection.checked_at ||
+      connection.failure_count > 0 ||
       now.getTime() - connection.checked_at.getTime() >= DISTRICT_CHECK_MS;
     if (!work.length && !stale) return { ...result, skipped: "idle" };
     if (
@@ -288,7 +300,8 @@ function codeOf(error: unknown): string {
   if (error instanceof CleverSyncError) return error.code;
   return "lms_worker_failed";
 }
-/** Backoff runs on the pass's clock, one minute doubling to 512 minutes. */
+/** Backoff runs on the pass's clock, one minute doubling to 512 minutes, or
+ * a fixed wait for what only a person in the LMS can change. */
 async function assignmentFailure(
   db: Db,
   row: LmsAssignmentRow,
@@ -298,10 +311,11 @@ async function assignmentFailure(
   await db.query(
     `UPDATE amp_lms_assignments SET failure_code=$2,
        failure_count=CASE WHEN failure_code=$2 THEN least(failure_count+1,10) ELSE 1 END,
-       next_attempt_at=$3::timestamptz+interval '1 minute'*power(2,CASE WHEN failure_code=$2 THEN least(failure_count,9) ELSE 0 END),
+       next_attempt_at=CASE WHEN $4::text IS NOT NULL THEN $3::timestamptz+$4::interval
+         ELSE $3::timestamptz+interval '1 minute'*power(2,CASE WHEN failure_code=$2 THEN least(failure_count,9) ELSE 0 END) END,
        sync_requested_at=NULL,updated_at=now()
      WHERE id=$1`,
-    [row.id, code, now],
+    [row.id, code, now, SLOW_ASSIGNMENT[code] ?? null],
   );
 }
 
@@ -734,9 +748,12 @@ async function passback(db: Db, row: LmsAssignmentRow, pass: Pass) {
         if (await missingInLms(db, row, error, now)) return;
         throw error;
       }
+      // The whole class waits on the teacher in the LMS, not one student:
+      // the assignment says so, and nobody else is tried this pass.
       if (
         error instanceof LmsError &&
-        error.lmsCode === "lms_assignment_unpublished"
+        (error.lmsCode === "lms_assignment_unpublished" ||
+          error.lmsCode === "lms_class_not_accepted")
       )
         throw error;
       const code = codeOf(error);
@@ -765,6 +782,136 @@ async function passback(db: Db, row: LmsAssignmentRow, pass: Pass) {
       final && waiting > 0,
     ],
   );
+}
+
+/** Why an operator's attach was refused. Fixed codes, never a provider message. */
+export const attachRefusals = [
+  "invalid_id",
+  "not_found",
+  "not_unconfirmed",
+  "already_attached",
+  "lms_type_unknown",
+  "not_in_section",
+  "title_mismatch",
+] as const;
+export class LmsAttachError extends CleverSyncError {
+  constructor(readonly refusal: (typeof attachRefusals)[number]) {
+    super(`lms_attach_${refusal}`);
+    this.name = "LmsAttachError";
+  }
+}
+const AMP_ID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CLEVER_ASSIGNMENT_ID = /^[A-Za-z0-9-]{1,100}$/;
+
+/**
+ * The operator's recovery after an unanswered create
+ * (`lms_create_outcome_unknown`). Clever has no list endpoint, so the column's
+ * ID comes from Clever's support (integrations@clever.com). It is read back in
+ * the assignment's own section and must carry AMP's title, so a wrong ID never
+ * takes over someone else's column. The row is then published as if the
+ * create had answered, and the next pass returns grades to it.
+ */
+export async function attachLmsAssignment(
+  pool: Pool,
+  args: {
+    assignmentId: string;
+    cleverAssignmentId: string;
+    environment: "sandbox" | "production";
+  },
+  deps: { clever: TokenSource; lms: () => LmsClient },
+): Promise<{ status: "published"; lmsState: string | null }> {
+  if (
+    !AMP_ID.test(args.assignmentId) ||
+    !CLEVER_ASSIGNMENT_ID.test(args.cleverAssignmentId)
+  )
+    throw new LmsAttachError("invalid_id");
+  const row = (
+    await pool.query(
+      `SELECT a.status,a.section_id,a.title,a.version,a.updated_at::text AS stamp,c.district_id,cl.org_id
+       FROM amp_lms_assignments a JOIN amp_clever_connections c ON c.id=a.connection_id
+       JOIN amp_classes cl ON cl.id=a.class_id
+       WHERE a.id=$1 AND c.environment=$2`,
+      [args.assignmentId, args.environment],
+    )
+  ).rows[0];
+  if (!row) throw new LmsAttachError("not_found");
+  if (row.status !== "unknown") throw new LmsAttachError("not_unconfirmed");
+  const taken = await pool.query(
+    "SELECT 1 FROM amp_lms_assignments WHERE clever_assignment_id=$1",
+    [args.cleverAssignmentId],
+  );
+  if (taken.rowCount) throw new LmsAttachError("already_attached");
+  const client = deps.lms();
+  const token = await deps.clever.districtToken(row.district_id);
+  const district = await client.district(token, row.district_id);
+  if (!district.lms_type) throw new LmsAttachError("lms_type_unknown");
+  let remote;
+  try {
+    remote = await client.getAssignment(
+      token,
+      row.section_id,
+      args.cleverAssignmentId,
+    );
+  } catch (error) {
+    if (
+      error instanceof LmsError &&
+      ["lms_assignment_missing", "lms_not_found", "lms_invalid_id"].includes(
+        error.lmsCode,
+      )
+    )
+      throw new LmsAttachError("not_in_section");
+    throw error;
+  }
+  if ((remote.title ?? "").trim() !== String(row.title).trim())
+    throw new LmsAttachError("title_mismatch");
+  const db = await pool.connect();
+  let broken = false;
+  try {
+    await db.query("BEGIN");
+    // Only the row as read: a publish again meanwhile changes it. The column
+    // may predate an edit made before a second unanswered create, so
+    // lms_version 0 sends AMP's current settings to it on the next pass.
+    const attached = await db.query(
+      `UPDATE amp_lms_assignments SET status='published',clever_assignment_id=$2,lms_type=$3,
+         lms_state=$4,lms_version=0,create_started_at=NULL,failure_code=NULL,failure_count=0,
+         next_attempt_at=NULL,sync_requested_at=now(),updated_at=now()
+       WHERE id=$1 AND status='unknown' AND version=$5 AND updated_at::text=$6`,
+      [
+        args.assignmentId,
+        args.cleverAssignmentId,
+        district.lms_type,
+        remote.state ?? null,
+        row.version,
+        row.stamp,
+      ],
+    );
+    if (!attached.rowCount) throw new LmsAttachError("not_unconfirmed");
+    await recordEvent(db, {
+      orgId: row.org_id,
+      action: "lms.assignment.attach",
+      targetKind: "lms_assignment",
+      targetId: args.assignmentId,
+      detail: {
+        before: { status: "unknown" },
+        after: {
+          status: "published",
+          cleverAssignmentId: args.cleverAssignmentId,
+        },
+      },
+    });
+    await db.query("COMMIT");
+  } catch (error) {
+    await db.query("ROLLBACK").catch(() => {
+      broken = true;
+    });
+    if ((error as { code?: string }).code === "23505")
+      throw new LmsAttachError("already_attached");
+    throw error;
+  } finally {
+    db.release(broken);
+  }
+  return { status: "published", lmsState: remote.state ?? null };
 }
 
 /** For logs: the LMS's display name, or "an LMS". */

@@ -70,7 +70,25 @@ def divide(n, d):
 
 # ---- parsers: public prompt (and figure) -> exact answer -------------------------------
 
-def solve_gcf(prompt):
+def solve_gcf(public):
+    prompt = public['prompt'] if isinstance(public, dict) else public
+    if isinstance(public, dict) and public.get('response', {}).get('kind') == 'choice':
+        found = re.fullmatch(
+            r'Which number is a factor of \$?(\d+)\$?, \$?(\d+)\$?, and \$?(\d+)\$?\?',
+            prompt,
+        )
+        require(found is not None, 'Unrecognized common-factor prompt')
+        nums = [int(x) for x in found.groups()]
+        require(len(set(nums)) == 3 and all(12 <= n <= 100 for n in nums), 'Three numbers up to 100')
+        hits = []
+        for option in public['response']['options']:
+            require(re.fullmatch(r'\d+', option['label']), 'Choice is not a whole number')
+            d = int(option['label'])
+            require(d not in nums, 'A choice repeats a given number')
+            if all(n % d == 0 for n in nums):
+                hits.append(option['id'])
+        require(len(hits) == 1, 'Exactly one choice divides all three')
+        return hits[0]
     m = re.fullmatch(r'What is the greatest common factor of (\d+) and (\d+)\?', prompt)
     if not m:
         m = re.fullmatch(r'(?:A coach has (\d+) balls and (\d+) cones to split into identical sets|A baker has (\d+) muffins and (\d+) cookies to split into identical boxes|A florist has (\d+) roses and (\d+) tulips to split into identical bouquets) with none left over\. What is the greatest number of (sets|boxes|bouquets) that can be made\?', prompt)
@@ -314,7 +332,7 @@ def solve_jumps(public):
 def solve_number_system(public):
     template = public['templateId']
     if template == 'greatest-common-factor':
-        return solve_gcf(public['prompt'])
+        return solve_gcf(public)
     if template == 'least-common-multiple':
         return solve_lcm(public['prompt'])
     if template == 'gcf-factor-sum':
@@ -422,6 +440,16 @@ def review_explanation(problem):
     require(problem['hint'] and len(steps) >= 2, 'Explanation or hint missing')
     chains = sum(equalities(step) for step in steps)
     answer = solve_number_system(public)
+    if template == 'greatest-common-factor' and public['response']['kind'] == 'choice':
+        require(problem['answer'] == answer, 'Wrong option')
+        label = next(o['label'] for o in public['response']['options'] if o['id'] == answer)
+        require(label in steps[-1], 'Final step does not state the factor')
+        feedback = problem.get('choiceFeedback') or {}
+        require(set(feedback) == {o['id'] for o in public['response']['options']} - {answer}, 'Every distractor needs feedback')
+        for option in public['response']['options']:
+            if option['id'] != answer:
+                require(option['label'] in feedback[option['id']], 'Feedback must name its option')
+        return chains
     if template in NUMBER_SYSTEM_CHOICE:
         require(problem['answer'] == answer, 'Wrong option')
         label = next(o['label'] for o in public['response']['options'] if o['id'] == answer)

@@ -1,0 +1,5785 @@
+{
+  "id": "geometric-series-sum--sg",
+  "title": "Sum of a finite geometric series",
+  "skill": "sequence-sums",
+  "teaches": [
+    "geometric-series-total"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -6,
+          -20,
+          212,
+          262
+        ],
+        "points": {
+          "p1a": [
+            4,
+            0
+          ],
+          "p1b": [
+            26,
+            0
+          ],
+          "p1c": [
+            26,
+            3
+          ],
+          "p1d": [
+            4,
+            3
+          ],
+          "p2a": [
+            34,
+            0
+          ],
+          "p2b": [
+            56,
+            0
+          ],
+          "p2c": [
+            56,
+            9
+          ],
+          "p2d": [
+            34,
+            9
+          ],
+          "p3a": [
+            64,
+            0
+          ],
+          "p3b": [
+            86,
+            0
+          ],
+          "p3c": [
+            86,
+            27
+          ],
+          "p3d": [
+            64,
+            27
+          ],
+          "p4a": [
+            94,
+            0
+          ],
+          "p4b": [
+            116,
+            0
+          ],
+          "p4c": [
+            116,
+            81
+          ],
+          "p4d": [
+            94,
+            81
+          ],
+          "p5a": [
+            124,
+            0
+          ],
+          "p5b": [
+            146,
+            0
+          ],
+          "p5c": [
+            146,
+            243
+          ],
+          "p5d": [
+            124,
+            243
+          ],
+          "L1": [
+            15,
+            3
+          ],
+          "L2": [
+            45,
+            9
+          ],
+          "L3": [
+            75,
+            27
+          ],
+          "L4": [
+            105,
+            81
+          ],
+          "L5": [
+            135,
+            243
+          ],
+          "B1": [
+            15,
+            0
+          ],
+          "B2": [
+            45,
+            0
+          ],
+          "B3": [
+            75,
+            0
+          ],
+          "B4": [
+            105,
+            0
+          ],
+          "B5": [
+            135,
+            0
+          ],
+          "m1": [
+            30,
+            -4
+          ],
+          "m2": [
+            60,
+            -4
+          ],
+          "m3": [
+            90,
+            -4
+          ],
+          "m4": [
+            120,
+            -4
+          ],
+          "S0": [
+            176,
+            0
+          ],
+          "S4": [
+            176,
+            120
+          ]
+        },
+        "parts": [
+          {
+            "id": "r1",
+            "poly": [
+              "p1a",
+              "p1b",
+              "p1c",
+              "p1d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "r2",
+            "poly": [
+              "p2a",
+              "p2b",
+              "p2c",
+              "p2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "r3",
+            "poly": [
+              "p3a",
+              "p3b",
+              "p3c",
+              "p3d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "r4",
+            "poly": [
+              "p4a",
+              "p4b",
+              "p4c",
+              "p4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "r5",
+            "poly": [
+              "p5a",
+              "p5b",
+              "p5c",
+              "p5d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "v1",
+            "label": "2",
+            "at": "L1",
+            "dir": "n",
+            "size": "l",
+            "group": "vals"
+          },
+          {
+            "id": "v2",
+            "label": "6",
+            "at": "L2",
+            "dir": "n",
+            "size": "l",
+            "group": "vals"
+          },
+          {
+            "id": "v3",
+            "label": "18",
+            "at": "L3",
+            "dir": "n",
+            "size": "l",
+            "group": "vals"
+          },
+          {
+            "id": "v4",
+            "label": "54",
+            "at": "L4",
+            "dir": "n",
+            "size": "l",
+            "group": "vals"
+          },
+          {
+            "id": "v5",
+            "label": "162",
+            "at": "L5",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "t1",
+            "label": "\\times 3",
+            "at": "m1",
+            "dir": "s",
+            "ink": "accent",
+            "size": "m",
+            "group": "times"
+          },
+          {
+            "id": "t2",
+            "label": "\\times 3",
+            "at": "m2",
+            "dir": "s",
+            "ink": "accent",
+            "size": "m",
+            "group": "times"
+          },
+          {
+            "id": "t3",
+            "label": "\\times 3",
+            "at": "m3",
+            "dir": "s",
+            "ink": "accent",
+            "size": "m",
+            "group": "times"
+          },
+          {
+            "id": "t4",
+            "label": "\\times 3",
+            "at": "m4",
+            "dir": "s",
+            "ink": "accent",
+            "size": "m",
+            "group": "times"
+          },
+          {
+            "id": "sdim",
+            "dim": [
+              "S0",
+              "S4"
+            ],
+            "side": "e",
+            "tex": "S_4"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This lesson is about adding up numbers that grow by multiplying. Here are four bars: two, six, eighteen, and fifty-four units tall.",
+          "do": [
+            {
+              "do": "header",
+              "text": "Is 2 + 6 + 18 + 54 longer than 162?"
+            },
+            {
+              "do": "text",
+              "text": "Adding numbers that grow by multiplying"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "r1",
+                "v1"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "r2",
+                "v2"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "r3",
+                "v3"
+              ],
+              "at": "eighteen"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "r4",
+                "v4"
+              ],
+              "at": "fifty-four"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each bar is three times as tall as the one before. So a fifth bar would be three times fifty-four: one hundred sixty-two units.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "t1",
+                "t2",
+                "t3"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "t4",
+              "at": "fifth"
+            },
+            {
+              "do": "draw",
+              "target": "r5",
+              "at": "fifth"
+            },
+            {
+              "do": "show",
+              "target": "v5",
+              "at": "hundred"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is our question. Lay the first four bars end to end. Is that line longer than the fifth bar? And exactly how long is it?",
+          "do": [
+            {
+              "do": "problem",
+              "text": "Lay 2, 6, 18 and 54 end to end. Is the line longer than 162? Exactly how long is it?",
+              "at": "question"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2",
+                "r3",
+                "r4"
+              ],
+              "at": "first",
+              "until": "fifth"
+            },
+            {
+              "do": "highlight",
+              "target": "r5",
+              "at": "fifth"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, some names. Each number in the list is called a term.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2",
+                "r3",
+                "r4",
+                "v1",
+                "v2",
+                "v3",
+                "v4"
+              ],
+              "at": "Each"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The list is a geometric sequence, because each term is the one before it, times the same number.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "geometric"
+            },
+            {
+              "do": "term",
+              "word": "Geometric sequence",
+              "meaning": "each term is the one before it times the same number",
+              "at": "geometric"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2",
+                "t3",
+                "t4"
+              ],
+              "at": "times"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "That same number is the common ratio, called *r*. Here *r* is three.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Common ratio $r$: the number each term is multiplied by",
+              "at": "common"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2",
+                "t3",
+                "t4"
+              ],
+              "at": "ratio"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first term is called *a* sub one, and here it is two.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "v1"
+              ],
+              "at": "first"
+            },
+            {
+              "do": "write",
+              "tex": "a_1 = 2,\\quad r = 3",
+              "at": "sub"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The number of terms we add is called *n*. We are adding four, so *n* is four.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2",
+                "r3",
+                "r4"
+              ],
+              "at": "number"
+            },
+            {
+              "do": "write",
+              "tex": "n = 4",
+              "at": "four",
+              "nth": 2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now count the multiplying steps. The first term has taken zero steps: two times three to the zero.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "v1"
+              ],
+              "at": "first"
+            },
+            {
+              "do": "clear",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "2 = 2\\times 3^{0}",
+              "fresh": true,
+              "at": "zero"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The second has taken one step: two times three to the first. The third, two steps. The fourth has taken three steps: two times three cubed.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r2",
+                "v2",
+                "t1"
+              ],
+              "at": "second",
+              "until": "third"
+            },
+            {
+              "do": "write",
+              "tex": "6 = 2\\times 3^{1}",
+              "fresh": true,
+              "at": "step"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r3",
+                "v3",
+                "t1",
+                "t2"
+              ],
+              "at": "third",
+              "until": "fourth"
+            },
+            {
+              "do": "write",
+              "tex": "18 = 2\\times 3^{2}",
+              "fresh": true,
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r4",
+                "v4",
+                "t1",
+                "t2",
+                "t3"
+              ],
+              "at": "fourth"
+            },
+            {
+              "do": "write",
+              "tex": "54 = 2\\times 3^{3}",
+              "fresh": true,
+              "at": "cubed"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So a term's exponent is always one less than its position. The fourth term has exponent three. In general, term number *n* is *a* sub one times *r* to a power, and the exponent is *n* minus one.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r4",
+                "v4"
+              ],
+              "at": "fourth"
+            },
+            {
+              "do": "write",
+              "tex": "a_n = a_1 r^{\\,n-1}",
+              "at": "general"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Joining bars end to end means adding them. Stack the four bars into one tower.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "times",
+                "vals"
+              ],
+              "at": "Joining",
+              "dur": 0.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "p1a": [
+                  154,
+                  0
+                ],
+                "p1b": [
+                  176,
+                  0
+                ],
+                "p1c": [
+                  176,
+                  3
+                ],
+                "p1d": [
+                  154,
+                  3
+                ],
+                "p2a": [
+                  154,
+                  3
+                ],
+                "p2b": [
+                  176,
+                  3
+                ],
+                "p2c": [
+                  176,
+                  12
+                ],
+                "p2d": [
+                  154,
+                  12
+                ],
+                "p3a": [
+                  154,
+                  12
+                ],
+                "p3b": [
+                  176,
+                  12
+                ],
+                "p3c": [
+                  176,
+                  39
+                ],
+                "p3d": [
+                  154,
+                  39
+                ],
+                "p4a": [
+                  154,
+                  39
+                ],
+                "p4b": [
+                  176,
+                  39
+                ],
+                "p4c": [
+                  176,
+                  120
+                ],
+                "p4d": [
+                  154,
+                  120
+                ]
+              },
+              "at": "Stack",
+              "dur": 2.4
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The sum of a sequence's terms is called a series. We write the total of the first four terms as *S* sub four.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "series"
+            },
+            {
+              "do": "term",
+              "word": "Series",
+              "meaning": "the sum of a sequence's terms",
+              "at": "series"
+            },
+            {
+              "do": "show",
+              "target": "sdim",
+              "at": "total"
+            },
+            {
+              "do": "write",
+              "tex": "S_4 = 2 + 6 + 18 + 54",
+              "at": "sub"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "How tall is the tower? Four terms you could add by hand. But with twenty terms, the twentieth term alone is more than two billion, and adding them all by hand is slow and easy to get wrong.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sdim",
+              "at": "tall"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2",
+                "r3",
+                "r4"
+              ],
+              "at": "add"
+            },
+            {
+              "do": "text",
+              "text": "With 20 terms, the 20th term is $2\\cdot 3^{19}$: over 2 billion.",
+              "at": "twentieth"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2",
+                "r3",
+                "r4"
+              ],
+              "at": "slow"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "There is a way that finds the total from just two numbers: the first term, and the term just past the last one.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sdim",
+              "at": "total",
+              "until": "first"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "v1"
+              ],
+              "at": "first",
+              "until": "past"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r5",
+                "v5"
+              ],
+              "at": "past"
+            }
+          ],
+          "pause": 0.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8,
+          -36,
+          214,
+          264
+        ],
+        "points": {
+          "O1a": [
+            4,
+            0
+          ],
+          "O1b": [
+            26,
+            0
+          ],
+          "O1c": [
+            26,
+            3
+          ],
+          "O1d": [
+            4,
+            3
+          ],
+          "O2a": [
+            34,
+            0
+          ],
+          "O2b": [
+            56,
+            0
+          ],
+          "O2c": [
+            56,
+            9
+          ],
+          "O2d": [
+            34,
+            9
+          ],
+          "O3a": [
+            64,
+            0
+          ],
+          "O3b": [
+            86,
+            0
+          ],
+          "O3c": [
+            86,
+            27
+          ],
+          "O3d": [
+            64,
+            27
+          ],
+          "O4a": [
+            94,
+            0
+          ],
+          "O4b": [
+            116,
+            0
+          ],
+          "O4c": [
+            116,
+            81
+          ],
+          "O4d": [
+            94,
+            81
+          ],
+          "C1a": [
+            4,
+            0
+          ],
+          "C1b": [
+            26,
+            0
+          ],
+          "C1c": [
+            26,
+            3
+          ],
+          "C1d": [
+            4,
+            3
+          ],
+          "C2a": [
+            34,
+            0
+          ],
+          "C2b": [
+            56,
+            0
+          ],
+          "C2c": [
+            56,
+            9
+          ],
+          "C2d": [
+            34,
+            9
+          ],
+          "C3a": [
+            64,
+            0
+          ],
+          "C3b": [
+            86,
+            0
+          ],
+          "C3c": [
+            86,
+            27
+          ],
+          "C3d": [
+            64,
+            27
+          ],
+          "C4a": [
+            94,
+            0
+          ],
+          "C4b": [
+            116,
+            0
+          ],
+          "C4c": [
+            116,
+            81
+          ],
+          "C4d": [
+            94,
+            81
+          ],
+          "Lo1": [
+            15,
+            0
+          ],
+          "Lo2": [
+            45,
+            0
+          ],
+          "Lo3": [
+            75,
+            0
+          ],
+          "Lo4": [
+            105,
+            0
+          ],
+          "K1": [
+            15,
+            9
+          ],
+          "K2": [
+            45,
+            27
+          ],
+          "K3": [
+            75,
+            81
+          ],
+          "K4": [
+            105,
+            243
+          ],
+          "Tl0": [
+            154,
+            0
+          ],
+          "Tl1": [
+            154,
+            3
+          ],
+          "Tl2": [
+            154,
+            12
+          ],
+          "Tl3": [
+            154,
+            39
+          ],
+          "Tl4": [
+            154,
+            120
+          ],
+          "Tl5": [
+            154,
+            123
+          ],
+          "Tl6": [
+            154,
+            132
+          ],
+          "Tl7": [
+            154,
+            159
+          ],
+          "Tl8": [
+            154,
+            240
+          ],
+          "Tr0": [
+            176,
+            0
+          ],
+          "Tr1": [
+            176,
+            3
+          ],
+          "Tr2": [
+            176,
+            12
+          ],
+          "Tr3": [
+            176,
+            39
+          ],
+          "Tr4": [
+            176,
+            120
+          ],
+          "Tr5": [
+            176,
+            123
+          ],
+          "Tr6": [
+            176,
+            132
+          ],
+          "Tr7": [
+            176,
+            159
+          ],
+          "Tr8": [
+            176,
+            240
+          ],
+          "Q3": [
+            176,
+            241.5
+          ],
+          "TG1": [
+            118,
+            243
+          ],
+          "TG2": [
+            184,
+            243
+          ]
+        },
+        "parts": [
+          {
+            "id": "o1",
+            "poly": [
+              "O1a",
+              "O1b",
+              "O1c",
+              "O1d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "o2",
+            "poly": [
+              "O2a",
+              "O2b",
+              "O2c",
+              "O2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "o3",
+            "poly": [
+              "O3a",
+              "O3b",
+              "O3c",
+              "O3d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "o4",
+            "poly": [
+              "O4a",
+              "O4b",
+              "O4c",
+              "O4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "lo1",
+            "label": "2",
+            "at": "Lo1",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lo2",
+            "label": "6",
+            "at": "Lo2",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lo3",
+            "label": "18",
+            "at": "Lo3",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lo4",
+            "label": "54",
+            "at": "Lo4",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "c1",
+            "poly": [
+              "C1a",
+              "C1b",
+              "C1c",
+              "C1d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 5,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "c2",
+            "poly": [
+              "C2a",
+              "C2b",
+              "C2c",
+              "C2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "c3",
+            "poly": [
+              "C3a",
+              "C3b",
+              "C3c",
+              "C3d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 5,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "c4",
+            "poly": [
+              "C4a",
+              "C4b",
+              "C4c",
+              "C4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 5,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "d1",
+            "poly": [
+              "C1a",
+              "C1b",
+              "C1c",
+              "C1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true
+          },
+          {
+            "id": "d2",
+            "poly": [
+              "C2a",
+              "C2b",
+              "C2c",
+              "C2d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 5,
+            "sheer": true
+          },
+          {
+            "id": "d3",
+            "poly": [
+              "C3a",
+              "C3b",
+              "C3c",
+              "C3d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 5,
+            "sheer": true
+          },
+          {
+            "id": "d4",
+            "poly": [
+              "C4a",
+              "C4b",
+              "C4c",
+              "C4d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 5,
+            "sheer": true
+          },
+          {
+            "id": "k1",
+            "label": "6",
+            "at": "K1",
+            "dir": "n",
+            "size": "l",
+            "flies": true
+          },
+          {
+            "id": "k2",
+            "label": "18",
+            "at": "K2",
+            "dir": "n",
+            "size": "l",
+            "flies": true
+          },
+          {
+            "id": "k3",
+            "label": "54",
+            "at": "K3",
+            "dir": "n",
+            "size": "l",
+            "flies": true
+          },
+          {
+            "id": "k4",
+            "label": "162",
+            "at": "K4",
+            "dir": "n",
+            "size": "l",
+            "flies": true
+          },
+          {
+            "id": "tw1",
+            "poly": [
+              "Tl0",
+              "Tr0",
+              "Tr1",
+              "Tl1"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2,
+            "group": "line1"
+          },
+          {
+            "id": "tw2",
+            "poly": [
+              "Tl1",
+              "Tr1",
+              "Tr2",
+              "Tl2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "line1"
+          },
+          {
+            "id": "tw3",
+            "poly": [
+              "Tl2",
+              "Tr2",
+              "Tr3",
+              "Tl3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "line1"
+          },
+          {
+            "id": "tw4",
+            "poly": [
+              "Tl3",
+              "Tr3",
+              "Tr4",
+              "Tl4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "group": "line1"
+          },
+          {
+            "id": "tw5",
+            "poly": [
+              "Tl4",
+              "Tr4",
+              "Tr5",
+              "Tl5"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2,
+            "group": "line2"
+          },
+          {
+            "id": "tw6",
+            "poly": [
+              "Tl5",
+              "Tr5",
+              "Tr6",
+              "Tl6"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "line2"
+          },
+          {
+            "id": "tw7",
+            "poly": [
+              "Tl6",
+              "Tr6",
+              "Tr7",
+              "Tl7"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "line2"
+          },
+          {
+            "id": "tw8",
+            "poly": [
+              "Tl7",
+              "Tr7",
+              "Tr8",
+              "Tl8"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "group": "line2"
+          },
+          {
+            "id": "dc1",
+            "dim": [
+              "Tr0",
+              "Tr4"
+            ],
+            "side": "e",
+            "tex": "S_4"
+          },
+          {
+            "id": "dc2",
+            "dim": [
+              "Tr4",
+              "Tr8"
+            ],
+            "side": "e",
+            "tex": "S_4"
+          },
+          {
+            "id": "q3",
+            "label": "2",
+            "at": "Q3",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "topg",
+            "seg": [
+              "TG1",
+              "TG2"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "dash": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the idea that makes it easy. Take the four bars, and make a copy of each one, drawn in outline.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Multiply by the ratio, then subtract"
+            },
+            {
+              "do": "write",
+              "tex": "S_4 = 2\\!+\\!6\\!+\\!18\\!+\\!54",
+              "at": "Take"
+            },
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "copy"
+            },
+            {
+              "do": "highlight",
+              "target": "copy",
+              "at": "outline"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now multiply every bar of the copy by three, the common ratio. Watch them grow.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "C1c": [
+                  26,
+                  9
+                ],
+                "C1d": [
+                  4,
+                  9
+                ],
+                "C2c": [
+                  56,
+                  27
+                ],
+                "C2d": [
+                  34,
+                  27
+                ],
+                "C3c": [
+                  86,
+                  81
+                ],
+                "C3d": [
+                  64,
+                  81
+                ],
+                "C4c": [
+                  116,
+                  243
+                ],
+                "C4d": [
+                  94,
+                  243
+                ]
+              },
+              "at": "multiply",
+              "dur": 2.6
+            },
+            {
+              "do": "highlight",
+              "target": "copy",
+              "at": "grow"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two became six. Six became eighteen. Eighteen became fifty-four. And fifty-four became one hundred sixty-two. So three times *S* sub four is six plus eighteen plus fifty-four plus one hundred sixty-two.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "k1"
+              ],
+              "at": "became",
+              "nth": 1
+            },
+            {
+              "do": "hide",
+              "target": "c1",
+              "at": "became",
+              "nth": 1
+            },
+            {
+              "do": "show",
+              "target": [
+                "d2",
+                "k2"
+              ],
+              "at": "became",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "c2",
+              "at": "became",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "d3",
+                "k3"
+              ],
+              "at": "became",
+              "nth": 3
+            },
+            {
+              "do": "hide",
+              "target": "c3",
+              "at": "became",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": [
+                "d4",
+                "k4"
+              ],
+              "at": "became",
+              "nth": 4
+            },
+            {
+              "do": "hide",
+              "target": "c4",
+              "at": "became",
+              "nth": 4
+            },
+            {
+              "do": "write",
+              "tex": "3S_4 = 6\\!+\\!18\\!+\\!54\\!+\\!162",
+              "at": "times"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2",
+                "d3",
+                "k1",
+                "k2",
+                "k3"
+              ],
+              "at": "plus",
+              "until": "hundred",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d4",
+                "k4"
+              ],
+              "at": "hundred",
+              "nth": 2
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look closely. Each tripled bar is now exactly the size of the next bar in the original. So slide the copy over, one place to the right.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "k1"
+              ],
+              "at": "tripled",
+              "until": "next"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o2",
+                "lo2"
+              ],
+              "at": "next",
+              "until": "So"
+            },
+            {
+              "do": "move",
+              "points": {
+                "C1a": [
+                  34,
+                  0
+                ],
+                "C1b": [
+                  56,
+                  0
+                ],
+                "C1c": [
+                  56,
+                  9
+                ],
+                "C1d": [
+                  34,
+                  9
+                ],
+                "C2a": [
+                  64,
+                  0
+                ],
+                "C2b": [
+                  86,
+                  0
+                ],
+                "C2c": [
+                  86,
+                  27
+                ],
+                "C2d": [
+                  64,
+                  27
+                ],
+                "C3a": [
+                  94,
+                  0
+                ],
+                "C3b": [
+                  116,
+                  0
+                ],
+                "C3c": [
+                  116,
+                  81
+                ],
+                "C3d": [
+                  94,
+                  81
+                ],
+                "C4a": [
+                  124,
+                  0
+                ],
+                "C4b": [
+                  146,
+                  0
+                ],
+                "C4c": [
+                  146,
+                  243
+                ],
+                "C4d": [
+                  124,
+                  243
+                ],
+                "K1": [
+                  45,
+                  9
+                ],
+                "K2": [
+                  75,
+                  27
+                ],
+                "K3": [
+                  105,
+                  81
+                ],
+                "K4": [
+                  135,
+                  243
+                ]
+              },
+              "at": "slide",
+              "dur": 1.8
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six lands exactly on six. Eighteen lands on eighteen. Fifty-four lands on fifty-four. Perfect fits.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "o2",
+                "d1",
+                "lo2",
+                "k1"
+              ],
+              "at": "lands",
+              "nth": 1,
+              "until": "lands",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o3",
+                "d2",
+                "lo3",
+                "k2"
+              ],
+              "at": "lands",
+              "nth": 2,
+              "until": "lands",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o4",
+                "d3",
+                "lo4",
+                "k3"
+              ],
+              "at": "lands",
+              "nth": 3,
+              "until": "Perfect"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o2",
+                "o3",
+                "o4",
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "at": "Perfect"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now subtract: the copy, take away the original. Every matched pair cancels out.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Matched pairs cancel: $6$, $18$ and $54$.",
+              "at": "cancels"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2",
+                "d3",
+                "o2",
+                "o3",
+                "o4"
+              ],
+              "at": "subtract",
+              "until": "cancels"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "d1",
+                "d2",
+                "d3",
+                "o2",
+                "o3",
+                "o4",
+                "k1",
+                "k2",
+                "k3",
+                "lo2",
+                "lo3",
+                "lo4"
+              ],
+              "at": "cancels",
+              "dur": 1.4
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only two pieces have no partner. The new bar, one hundred sixty-two, where the copy reached one step past the original.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d4",
+                "k4",
+                "o1",
+                "lo1"
+              ],
+              "at": "two",
+              "until": "new"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d4",
+                "k4"
+              ],
+              "at": "new",
+              "until": "past"
+            },
+            {
+              "do": "highlight",
+              "target": "d4",
+              "at": "past"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the original's first bar, two. The copy minus the original is one hundred sixty-two minus two.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "o1",
+                "lo1"
+              ],
+              "at": "first"
+            },
+            {
+              "do": "write",
+              "tex": "3S_4 - S_4 = 162 - 2",
+              "fresh": true,
+              "at": "minus",
+              "nth": 2
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the left, three *S* sub four take away one *S* sub four leaves two *S* sub four. So two *S* sub four equals one hundred sixty.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2S_4 = 160",
+              "at": "leaves"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d4",
+                "k4",
+                "o1",
+                "lo1"
+              ],
+              "at": "So"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "You can see that in the bars, too. Stack two towers of the original four, one on the other, beside the big bar.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "line1",
+                "dc1"
+              ],
+              "at": "Stack"
+            },
+            {
+              "do": "show",
+              "target": [
+                "line2",
+                "dc2"
+              ],
+              "at": "other"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "They come up exactly two short. Drop the leftover two on top, and the heights match.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "lo1",
+              "at": "Drop",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "O1a": [
+                  154,
+                  240
+                ],
+                "O1b": [
+                  176,
+                  240
+                ],
+                "O1c": [
+                  176,
+                  243
+                ],
+                "O1d": [
+                  154,
+                  243
+                ]
+              },
+              "at": "Drop",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "q3",
+              "at": "top"
+            },
+            {
+              "do": "draw",
+              "target": "topg",
+              "at": "match"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *S* sub four is half of one hundred sixty: eighty.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "S_4 = 80",
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "line1",
+                "dc1"
+              ],
+              "at": "one"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check by adding: two plus six plus eighteen plus fifty-four is eighty.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2 + 6 + 18 + 54 = 80",
+              "fresh": true,
+              "at": "Check"
+            },
+            {
+              "do": "highlight",
+              "target": "line1",
+              "at": "plus",
+              "until": "is"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "line1",
+                "dc1"
+              ],
+              "at": "is"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So, is the line of four bars longer than the fifth bar? No. Eighty is shorter than one hundred sixty-two. Two whole towers come up two short of the fifth bar, and the first bar fills the gap.",
+          "do": [
+            {
+              "do": "text",
+              "text": "No: $80$ is shorter than $162$.",
+              "at": "No"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "line1",
+                "dc1"
+              ],
+              "at": "Eighty",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d4",
+                "k4"
+              ],
+              "at": "one",
+              "until": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "line1",
+                "line2",
+                "dc1",
+                "dc2"
+              ],
+              "at": "towers",
+              "until": "fills"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o1",
+                "q3"
+              ],
+              "at": "fills"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3,
+          -9,
+          52,
+          45
+        ],
+        "points": {
+          "G1a": [
+            1,
+            0
+          ],
+          "G1b": [
+            7,
+            0
+          ],
+          "G1c": [
+            7,
+            4
+          ],
+          "G1d": [
+            1,
+            4
+          ],
+          "G2a": [
+            9,
+            0
+          ],
+          "G2b": [
+            15,
+            0
+          ],
+          "G2c": [
+            15,
+            6
+          ],
+          "G2d": [
+            9,
+            6
+          ],
+          "G3a": [
+            17,
+            0
+          ],
+          "G3b": [
+            23,
+            0
+          ],
+          "G3c": [
+            23,
+            9
+          ],
+          "G3d": [
+            17,
+            9
+          ],
+          "G5a": [
+            33,
+            0
+          ],
+          "G5b": [
+            39,
+            0
+          ],
+          "G5c": [
+            39,
+            20.25
+          ],
+          "G5d": [
+            33,
+            20.25
+          ],
+          "H6a": [
+            41,
+            0
+          ],
+          "H6b": [
+            47,
+            0
+          ],
+          "H6c": [
+            47,
+            30.375
+          ],
+          "H6d": [
+            41,
+            30.375
+          ],
+          "Bg1": [
+            4,
+            0
+          ],
+          "Bg2": [
+            12,
+            0
+          ],
+          "Bg3": [
+            20,
+            0
+          ],
+          "Bg5": [
+            36,
+            0
+          ],
+          "Dot": [
+            28,
+            4
+          ],
+          "Th2": [
+            12,
+            6
+          ],
+          "Th3": [
+            20,
+            9
+          ],
+          "Th5": [
+            36,
+            20.25
+          ],
+          "Th6": [
+            44,
+            30.375
+          ]
+        },
+        "parts": [
+          {
+            "id": "g1",
+            "poly": [
+              "G1a",
+              "G1b",
+              "G1c",
+              "G1d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "g2",
+            "poly": [
+              "G2a",
+              "G2b",
+              "G2c",
+              "G2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "g3",
+            "poly": [
+              "G3a",
+              "G3b",
+              "G3c",
+              "G3d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "g4",
+            "poly": [
+              "G5a",
+              "G5b",
+              "G5c",
+              "G5d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "h1",
+            "poly": [
+              "G2a",
+              "G2b",
+              "G2c",
+              "G2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "rowb"
+          },
+          {
+            "id": "h2",
+            "poly": [
+              "G3a",
+              "G3b",
+              "G3c",
+              "G3d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 5,
+            "sheer": true,
+            "group": "rowb"
+          },
+          {
+            "id": "h3",
+            "poly": [
+              "G5a",
+              "G5b",
+              "G5c",
+              "G5d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 5,
+            "sheer": true,
+            "group": "rowb"
+          },
+          {
+            "id": "h4",
+            "poly": [
+              "H6a",
+              "H6b",
+              "H6c",
+              "H6d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 5,
+            "sheer": true
+          },
+          {
+            "id": "ta1",
+            "label": "a_1",
+            "at": "Bg1",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "ta2",
+            "label": "a_1r",
+            "at": "Bg2",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "ta3",
+            "label": "a_1r^2",
+            "at": "Bg3",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "tad",
+            "label": "\\cdots",
+            "at": "Dot",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "ta4",
+            "label": "a_1r^{n-1}",
+            "at": "Bg5",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "tb1",
+            "label": "a_1r",
+            "at": "Th2",
+            "dir": "n",
+            "size": "m",
+            "group": "rowb"
+          },
+          {
+            "id": "tb2",
+            "label": "a_1r^2",
+            "at": "Th3",
+            "dir": "n",
+            "size": "m",
+            "group": "rowb"
+          },
+          {
+            "id": "tb3",
+            "label": "a_1r^{n-1}",
+            "at": "Th5",
+            "dir": "n",
+            "size": "m",
+            "group": "rowb"
+          },
+          {
+            "id": "tb4",
+            "label": "a_1r^{n}",
+            "at": "Th6",
+            "dir": "n",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The same idea works for every geometric series whose common ratio is not one. Call the first term *a* sub one, and the common ratio *r*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Any series: multiply by $r$, then subtract"
+            },
+            {
+              "do": "show",
+              "target": [
+                "g1",
+                "ta1"
+              ],
+              "at": "first"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The terms are *a* sub one, *a* sub one times *r*, *a* sub one times *r* squared, and so on, up to term number *n*: *a* sub one times *r* to a power, and the exponent is *n* minus one.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "g2",
+                "ta2"
+              ],
+              "at": "times"
+            },
+            {
+              "do": "show",
+              "target": [
+                "g3",
+                "ta3"
+              ],
+              "at": "squared"
+            },
+            {
+              "do": "show",
+              "target": "tad",
+              "at": "so"
+            },
+            {
+              "do": "show",
+              "target": [
+                "g4",
+                "ta4"
+              ],
+              "at": "number"
+            },
+            {
+              "do": "write",
+              "tex": "S_n = a_1\\!+\\!\\cdots\\!+\\!a_1r^{n-1}",
+              "at": "terms"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g4",
+                "ta4"
+              ],
+              "at": "exponent"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply the whole sum by *r*. Each term grows into its next neighbor, and the last one reaches one step past the end: *a* sub one times *r* to the *n*.",
+          "do": [
+            {
+              "do": "show",
+              "target": "rowb",
+              "at": "grows"
+            },
+            {
+              "do": "show",
+              "target": [
+                "h4",
+                "tb4"
+              ],
+              "at": "past"
+            },
+            {
+              "do": "highlight",
+              "target": "h4",
+              "at": "past"
+            },
+            {
+              "do": "write",
+              "tex": "rS_n = a_1r\\!+\\!\\cdots\\!+\\!a_1r^{n}",
+              "at": "times"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract the original sum. All the matched middle terms cancel, and only the two ends remain.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "g2",
+                "g3",
+                "g4",
+                "h1",
+                "h2",
+                "h3"
+              ],
+              "at": "matched",
+              "until": "only"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "h4"
+              ],
+              "at": "ends"
+            },
+            {
+              "do": "write",
+              "tex": "rS_n - S_n = a_1r^{n} - a_1",
+              "at": "ends"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the left, *r* copies of the sum, take away one copy, leaves *r* minus one copies. On the right, take out *a* sub one as a common factor.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "leaves"
+            },
+            {
+              "do": "write",
+              "tex": "(r-1)S_n = a_1r^{n} - a_1",
+              "at": "leaves"
+            },
+            {
+              "do": "write",
+              "tex": "(r-1)S_n = a_1(r^{n}-1)",
+              "at": "factor"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide by *r* minus one, which is allowed whenever *r* is not one.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "S_n = \\dfrac{a_1(r^{n}-1)}{r-1},\\ \\ r \\ne 1",
+              "at": "Divide"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Notice the exponents. The last term has *r* to the *n* minus one. The sum has *r* to the *n*, because the copy reached one step farther.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "g4",
+                "ta4"
+              ],
+              "at": "last",
+              "until": "sum"
+            },
+            {
+              "do": "highlight",
+              "target": "h4",
+              "at": "sum"
+            },
+            {
+              "do": "watch",
+              "text": "Last term: $r^{n-1}$. Sum formula: $r^{n}$.",
+              "at": "Notice"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is a handy way to remember it. The next term, the one just past the end, minus the first term, all over *r* minus one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Memory tip: next term minus first term, over $r - 1$",
+              "at": "handy"
+            },
+            {
+              "do": "highlight",
+              "target": "h4",
+              "at": "past",
+              "until": "first"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "ta1"
+              ],
+              "at": "first"
+            },
+            {
+              "do": "write",
+              "tex": "S_n = \\dfrac{\\text{next} - \\text{first}}{r-1}",
+              "at": "over"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "For our bars: one hundred sixty-two minus two, over three minus one, is eighty.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\dfrac{162-2}{3-1} = 80",
+              "at": "bars"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4,
+          -34,
+          124,
+          98
+        ],
+        "points": {
+          "Q1a": [
+            4,
+            0
+          ],
+          "Q1b": [
+            26,
+            0
+          ],
+          "Q1c": [
+            26,
+            3
+          ],
+          "Q1d": [
+            4,
+            3
+          ],
+          "Q2a": [
+            34,
+            0
+          ],
+          "Q2b": [
+            56,
+            0
+          ],
+          "Q2c": [
+            56,
+            9
+          ],
+          "Q2d": [
+            34,
+            9
+          ],
+          "Q3a": [
+            64,
+            0
+          ],
+          "Q3b": [
+            86,
+            0
+          ],
+          "Q3c": [
+            86,
+            27
+          ],
+          "Q3d": [
+            64,
+            27
+          ],
+          "Q4a": [
+            94,
+            0
+          ],
+          "Q4b": [
+            116,
+            0
+          ],
+          "Q4c": [
+            116,
+            81
+          ],
+          "Q4d": [
+            94,
+            81
+          ],
+          "T1": [
+            15,
+            3
+          ],
+          "T2": [
+            45,
+            9
+          ],
+          "T3": [
+            75,
+            27
+          ],
+          "T4": [
+            105,
+            81
+          ],
+          "V1": [
+            15,
+            0
+          ],
+          "V2": [
+            45,
+            0
+          ],
+          "V3": [
+            75,
+            0
+          ],
+          "V4": [
+            105,
+            0
+          ],
+          "K1": [
+            15,
+            -25
+          ],
+          "K2": [
+            45,
+            -25
+          ],
+          "K3": [
+            75,
+            -25
+          ],
+          "K4": [
+            105,
+            -25
+          ]
+        },
+        "parts": [
+          {
+            "id": "q1",
+            "poly": [
+              "Q1a",
+              "Q1b",
+              "Q1c",
+              "Q1d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "q2",
+            "poly": [
+              "Q2a",
+              "Q2b",
+              "Q2c",
+              "Q2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "q3",
+            "poly": [
+              "Q3a",
+              "Q3b",
+              "Q3c",
+              "Q3d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "q4",
+            "poly": [
+              "Q4a",
+              "Q4b",
+              "Q4c",
+              "Q4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "u1",
+            "label": "2",
+            "at": "T1",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "u2",
+            "label": "6",
+            "at": "T2",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "u3",
+            "label": "18",
+            "at": "T3",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "u4",
+            "label": "54",
+            "at": "T4",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "w1",
+            "label": "2\\cdot 3^{0}",
+            "at": "V1",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "w2",
+            "label": "2\\cdot 3^{1}",
+            "at": "V2",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "w3",
+            "label": "2\\cdot 3^{2}",
+            "at": "V3",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "w4",
+            "label": "2\\cdot 3^{3}",
+            "at": "V4",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k1",
+            "label": "k=1",
+            "at": "K1",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "kone"
+          },
+          {
+            "id": "k2",
+            "label": "k=2",
+            "at": "K2",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "kone"
+          },
+          {
+            "id": "k3",
+            "label": "k=3",
+            "at": "K3",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "kone"
+          },
+          {
+            "id": "k4",
+            "label": "k=4",
+            "at": "K4",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "kone"
+          },
+          {
+            "id": "z1",
+            "label": "k=0",
+            "at": "K1",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "group": "kzero"
+          },
+          {
+            "id": "z2",
+            "label": "k=1",
+            "at": "K2",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "group": "kzero"
+          },
+          {
+            "id": "z3",
+            "label": "k=2",
+            "at": "K3",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "group": "kzero"
+          },
+          {
+            "id": "z4",
+            "label": "k=3",
+            "at": "K4",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "group": "kzero"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Long sums have a short way to be written. This is the capital Greek letter sigma, and it means: add up.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Write a long sum in one line"
+            },
+            {
+              "do": "write",
+              "tex": "\\sum_{k=1}^{4} 2\\cdot 3^{\\,k-1}",
+              "at": "This"
+            },
+            {
+              "do": "term",
+              "word": "$\\Sigma$, sigma",
+              "meaning": "add up the terms",
+              "at": "sigma"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The letter *k* is a counter. It takes every whole number from the number at the bottom, one, up to the number on top, four. Each value of *k* makes one term.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\sum_{k=1}^{4} 2\\cdot 3^{\\,k-1}",
+              "fresh": true,
+              "at": "letter"
+            },
+            {
+              "do": "term",
+              "word": "Counter $k$",
+              "meaning": "takes each whole number from the bottom number to the top number",
+              "at": "counter"
+            },
+            {
+              "do": "show",
+              "target": "k1",
+              "at": "bottom"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k2",
+                "k3",
+                "k4"
+              ],
+              "at": "top"
+            },
+            {
+              "do": "highlight",
+              "target": "kone",
+              "at": "Each"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "When *k* is one: two times three to the zero, which is two. When *k* is two: six. When *k* is three: eighteen. When *k* is four: fifty-four. Then add them up.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\sum_{k=1}^{4} 2\\cdot 3^{\\,k-1}",
+              "fresh": true,
+              "at": "When"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q1",
+                "k1",
+                "w1",
+                "u1"
+              ],
+              "at": "is",
+              "nth": 1,
+              "until": "When",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q2",
+                "k2",
+                "w2",
+                "u2"
+              ],
+              "at": "is",
+              "nth": 3,
+              "until": "When",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q3",
+                "k3",
+                "w3",
+                "u3"
+              ],
+              "at": "is",
+              "nth": 4,
+              "until": "When",
+              "untilNth": 4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q4",
+                "k4",
+                "w4",
+                "u4"
+              ],
+              "at": "is",
+              "nth": 5,
+              "until": "Then"
+            },
+            {
+              "do": "write",
+              "tex": "= 2 + 6 + 18 + 54",
+              "at": "add"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The counter can start at zero instead. From zero up to three, two times three to the *k* makes the very same four terms.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "kone",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "kzero",
+              "at": "zero"
+            },
+            {
+              "do": "clear",
+              "at": "From"
+            },
+            {
+              "do": "write",
+              "tex": "\\sum_{k=0}^{3} 2\\cdot 3^{\\,k}",
+              "fresh": true,
+              "at": "From"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "To count the terms, include both ends: top minus bottom, plus one. Four minus one, plus one, is four. Three minus zero, plus one, is four too.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Number of terms: top $-$ bottom $+ 1$",
+              "at": "count"
+            },
+            {
+              "do": "write",
+              "tex": "4 - 1 + 1 = 3 - 0 + 1 = 4",
+              "at": "Four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q1",
+                "q2",
+                "q3",
+                "q4"
+              ],
+              "at": "too"
+            }
+          ],
+          "pause": 1
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a bigger one. What is the sum, from *k* equals one to six, of five times three to a power, where the exponent is *k* minus one?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What is $\\sum_{k=1}^{6} 5\\cdot 3^{k-1}$?"
+            },
+            {
+              "do": "text",
+              "text": "First read its parts: $a_1$, $r$ and $n$.",
+              "at": "five"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "When *k* is one, the term is five times three to the zero, which is five. That is the first term, *a* sub one.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "k = 1:\\quad 5\\cdot 3^{0} = 5",
+              "at": "When"
+            },
+            {
+              "do": "write",
+              "tex": "a_1 = 5",
+              "at": "first"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each step multiplies by three, so *r* is three. And *k* runs from one to six: six minus one, plus one, is six terms.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "r = 3",
+              "at": "multiplies"
+            },
+            {
+              "do": "write",
+              "tex": "n = 6 - 1 + 1 = 6",
+              "at": "plus"
+            }
+          ],
+          "pause": 1.61
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the formula. Put in five for *a* sub one, three for *r*, and six for *n*. Six terms, so the exponent is six.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "S_n = \\dfrac{a_1(r^{n}-1)}{r-1}",
+              "fresh": true,
+              "at": "formula"
+            },
+            {
+              "do": "write",
+              "tex": "a_1 = 5,\\ \\ r = 3,\\ \\ n = 6",
+              "fresh": true,
+              "at": "Put"
+            },
+            {
+              "do": "write",
+              "tex": "S_6 = \\dfrac{5(3^{6}-1)}{3-1}",
+              "fresh": true,
+              "at": "exponent"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three to the sixth is seven hundred twenty-nine, so the top is five times seven hundred twenty-eight.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "S_6 = \\dfrac{5\\cdot 728}{2}",
+              "at": "top"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is three thousand six hundred forty, and half of it is one thousand eight hundred twenty.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "S_6 = \\dfrac{3640}{2}",
+              "at": "forty"
+            },
+            {
+              "do": "answer",
+              "tex": "S_6 = 1{,}820",
+              "at": "half"
+            }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -1.0,
+          6.3,
+          4.75
+        ],
+        "points": {
+          "O1a": [
+            0.12,
+            0
+          ],
+          "O1b": [
+            0.88,
+            0
+          ],
+          "O1c": [
+            0.88,
+            4
+          ],
+          "O1d": [
+            0.12,
+            4
+          ],
+          "O2a": [
+            1.12,
+            0
+          ],
+          "O2b": [
+            1.88,
+            0
+          ],
+          "O2c": [
+            1.88,
+            3
+          ],
+          "O2d": [
+            1.12,
+            3
+          ],
+          "O3a": [
+            2.12,
+            0
+          ],
+          "O3b": [
+            2.88,
+            0
+          ],
+          "O3c": [
+            2.88,
+            2.25
+          ],
+          "O3d": [
+            2.12,
+            2.25
+          ],
+          "O4a": [
+            3.12,
+            0
+          ],
+          "O4b": [
+            3.88,
+            0
+          ],
+          "O4c": [
+            3.88,
+            1.6875
+          ],
+          "O4d": [
+            3.12,
+            1.6875
+          ],
+          "O5a": [
+            4.12,
+            0
+          ],
+          "O5b": [
+            4.88,
+            0
+          ],
+          "O5c": [
+            4.88,
+            1.265625
+          ],
+          "O5d": [
+            4.12,
+            1.265625
+          ],
+          "C1a": [
+            0.12,
+            0
+          ],
+          "C1b": [
+            0.88,
+            0
+          ],
+          "C1c": [
+            0.88,
+            4
+          ],
+          "C1d": [
+            0.12,
+            4
+          ],
+          "C2a": [
+            1.12,
+            0
+          ],
+          "C2b": [
+            1.88,
+            0
+          ],
+          "C2c": [
+            1.88,
+            3
+          ],
+          "C2d": [
+            1.12,
+            3
+          ],
+          "C3a": [
+            2.12,
+            0
+          ],
+          "C3b": [
+            2.88,
+            0
+          ],
+          "C3c": [
+            2.88,
+            2.25
+          ],
+          "C3d": [
+            2.12,
+            2.25
+          ],
+          "C4a": [
+            3.12,
+            0
+          ],
+          "C4b": [
+            3.88,
+            0
+          ],
+          "C4c": [
+            3.88,
+            1.6875
+          ],
+          "C4d": [
+            3.12,
+            1.6875
+          ],
+          "C5a": [
+            4.12,
+            0
+          ],
+          "C5b": [
+            4.88,
+            0
+          ],
+          "C5c": [
+            4.88,
+            1.265625
+          ],
+          "C5d": [
+            4.12,
+            1.265625
+          ],
+          "Ma1": [
+            0.5,
+            0
+          ],
+          "Ma2": [
+            1.5,
+            0
+          ],
+          "Ma3": [
+            2.5,
+            0
+          ],
+          "Ma4": [
+            3.5,
+            0
+          ],
+          "Ma5": [
+            4.5,
+            0
+          ],
+          "Mb2": [
+            1.5,
+            3
+          ],
+          "Mb3": [
+            2.5,
+            2.25
+          ],
+          "Mb4": [
+            3.5,
+            1.6875
+          ],
+          "Mb5": [
+            4.5,
+            1.265625
+          ],
+          "Mb6": [
+            5.5,
+            0.94921875
+          ]
+        },
+        "parts": [
+          {
+            "id": "s1",
+            "poly": [
+              "O1a",
+              "O1b",
+              "O1c",
+              "O1d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2,
+            "group": "orig"
+          },
+          {
+            "id": "s2",
+            "poly": [
+              "O2a",
+              "O2b",
+              "O2c",
+              "O2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "orig"
+          },
+          {
+            "id": "s3",
+            "poly": [
+              "O3a",
+              "O3b",
+              "O3c",
+              "O3d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "orig"
+          },
+          {
+            "id": "s4",
+            "poly": [
+              "O4a",
+              "O4b",
+              "O4c",
+              "O4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "group": "orig"
+          },
+          {
+            "id": "s5",
+            "poly": [
+              "O5a",
+              "O5b",
+              "O5c",
+              "O5d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "group": "orig"
+          },
+          {
+            "id": "u1",
+            "poly": [
+              "C1a",
+              "C1b",
+              "C1c",
+              "C1d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 5,
+            "sheer": true,
+            "group": "ucopy"
+          },
+          {
+            "id": "u2",
+            "poly": [
+              "C2a",
+              "C2b",
+              "C2c",
+              "C2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "ucopy"
+          },
+          {
+            "id": "u3",
+            "poly": [
+              "C3a",
+              "C3b",
+              "C3c",
+              "C3d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 5,
+            "sheer": true,
+            "group": "ucopy"
+          },
+          {
+            "id": "u4",
+            "poly": [
+              "C4a",
+              "C4b",
+              "C4c",
+              "C4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 5,
+            "sheer": true,
+            "group": "ucopy"
+          },
+          {
+            "id": "u5",
+            "poly": [
+              "C5a",
+              "C5b",
+              "C5c",
+              "C5d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 5,
+            "sheer": true,
+            "group": "ucopy"
+          },
+          {
+            "id": "n1",
+            "poly": [
+              "C1a",
+              "C1b",
+              "C1c",
+              "C1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "ncopy"
+          },
+          {
+            "id": "n2",
+            "poly": [
+              "C2a",
+              "C2b",
+              "C2c",
+              "C2d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 5,
+            "sheer": true,
+            "group": "ncopy"
+          },
+          {
+            "id": "n3",
+            "poly": [
+              "C3a",
+              "C3b",
+              "C3c",
+              "C3d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 5,
+            "sheer": true,
+            "group": "ncopy"
+          },
+          {
+            "id": "n4",
+            "poly": [
+              "C4a",
+              "C4b",
+              "C4c",
+              "C4d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 5,
+            "sheer": true,
+            "group": "ncopy"
+          },
+          {
+            "id": "n5",
+            "poly": [
+              "C5a",
+              "C5b",
+              "C5c",
+              "C5d"
+            ],
+            "fill": "wood",
+            "ink": "wood",
+            "w": 5,
+            "sheer": true,
+            "group": "ncopy"
+          },
+          {
+            "id": "ma1",
+            "label": "4",
+            "at": "Ma1",
+            "dir": "s",
+            "size": "l",
+            "group": "olab"
+          },
+          {
+            "id": "ma2",
+            "label": "3",
+            "at": "Ma2",
+            "dir": "s",
+            "size": "l",
+            "group": "olab"
+          },
+          {
+            "id": "ma3",
+            "label": "\\tfrac{9}{4}",
+            "at": "Ma3",
+            "dir": "s",
+            "size": "l",
+            "group": "olab"
+          },
+          {
+            "id": "ma4",
+            "label": "\\tfrac{27}{16}",
+            "at": "Ma4",
+            "dir": "s",
+            "size": "l",
+            "group": "olab"
+          },
+          {
+            "id": "ma5",
+            "label": "\\tfrac{81}{64}",
+            "at": "Ma5",
+            "dir": "s",
+            "size": "l",
+            "group": "olab"
+          },
+          {
+            "id": "mb2",
+            "label": "3",
+            "at": "Mb2",
+            "dir": "n",
+            "size": "l",
+            "group": "nlab"
+          },
+          {
+            "id": "mb3",
+            "label": "\\tfrac{9}{4}",
+            "at": "Mb3",
+            "dir": "n",
+            "size": "l",
+            "group": "nlab"
+          },
+          {
+            "id": "mb4",
+            "label": "\\tfrac{27}{16}",
+            "at": "Mb4",
+            "dir": "n",
+            "size": "l",
+            "group": "nlab"
+          },
+          {
+            "id": "mb5",
+            "label": "\\tfrac{81}{64}",
+            "at": "Mb5",
+            "dir": "n",
+            "size": "l",
+            "group": "nlab"
+          },
+          {
+            "id": "mb6",
+            "label": "\\tfrac{243}{256}",
+            "at": "Mb6",
+            "dir": "n",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a ratio less than one. The first term is four, and the common ratio is three quarters.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "$a_1 = 4$ and $r = \\frac{3}{4}$. Find $S_5$, the sum of 5 terms."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "s1",
+                "ma1"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "text",
+              "text": "Each term is $\\frac34$ of the one before.",
+              "at": "ratio"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the bars shrink: four, three, nine fourths, twenty-seven sixteenths, and eighty-one sixty-fourths. We want their sum, *S* sub five.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "s2",
+                "ma2"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "s3",
+                "ma3"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "s4",
+                "ma4"
+              ],
+              "at": "twenty-seven"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "s5",
+                "ma5"
+              ],
+              "at": "eighty-one"
+            },
+            {
+              "do": "highlight",
+              "target": "orig",
+              "at": "sum"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same move as before. Copy the bars, and multiply each copy by three quarters.",
+          "do": [
+            {
+              "do": "show",
+              "target": "ucopy",
+              "at": "Copy"
+            },
+            {
+              "do": "move",
+              "points": {
+                "C1c": [
+                  0.88,
+                  3
+                ],
+                "C1d": [
+                  0.12,
+                  3
+                ],
+                "C2c": [
+                  1.88,
+                  2.25
+                ],
+                "C2d": [
+                  1.12,
+                  2.25
+                ],
+                "C3c": [
+                  2.88,
+                  1.6875
+                ],
+                "C3d": [
+                  2.12,
+                  1.6875
+                ],
+                "C4c": [
+                  3.88,
+                  1.265625
+                ],
+                "C4d": [
+                  3.12,
+                  1.265625
+                ],
+                "C5c": [
+                  4.88,
+                  0.94921875
+                ],
+                "C5d": [
+                  4.12,
+                  0.94921875
+                ]
+              },
+              "at": "multiply",
+              "dur": 2.2
+            }
+          ],
+          "pause": 0.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every bar shrinks to exactly the size of its next neighbor.",
+          "do": [
+            {
+              "do": "show",
+              "target": "ncopy",
+              "at": "size"
+            },
+            {
+              "do": "hide",
+              "target": "ucopy",
+              "at": "size"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n1",
+                "s2"
+              ],
+              "at": "neighbor"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide the copy one place to the right, and the middle pairs fit exactly again.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "C1a": [
+                  1.12,
+                  0
+                ],
+                "C1b": [
+                  1.88,
+                  0
+                ],
+                "C1c": [
+                  1.88,
+                  3
+                ],
+                "C1d": [
+                  1.12,
+                  3
+                ],
+                "C2a": [
+                  2.12,
+                  0
+                ],
+                "C2b": [
+                  2.88,
+                  0
+                ],
+                "C2c": [
+                  2.88,
+                  2.25
+                ],
+                "C2d": [
+                  2.12,
+                  2.25
+                ],
+                "C3a": [
+                  3.12,
+                  0
+                ],
+                "C3b": [
+                  3.88,
+                  0
+                ],
+                "C3c": [
+                  3.88,
+                  1.6875
+                ],
+                "C3d": [
+                  3.12,
+                  1.6875
+                ],
+                "C4a": [
+                  4.12,
+                  0
+                ],
+                "C4b": [
+                  4.88,
+                  0
+                ],
+                "C4c": [
+                  4.88,
+                  1.265625
+                ],
+                "C4d": [
+                  4.12,
+                  1.265625
+                ],
+                "C5a": [
+                  5.12,
+                  0
+                ],
+                "C5b": [
+                  5.88,
+                  0
+                ],
+                "C5c": [
+                  5.88,
+                  0.94921875
+                ],
+                "C5d": [
+                  5.12,
+                  0.94921875
+                ]
+              },
+              "at": "Slide",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "nlab",
+              "at": "middle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s2",
+                "s3",
+                "s4",
+                "s5",
+                "n1",
+                "n2",
+                "n3",
+                "n4"
+              ],
+              "at": "exactly"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "This time the original sticks out at the start: the first term, four.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "ma1"
+              ],
+              "at": "start"
+            }
+          ],
+          "pause": 0.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the copy sticks out at the end: four times three quarters to the fifth, which is two hundred forty-three over two hundred fifty-six.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "n5",
+              "at": "end"
+            },
+            {
+              "do": "show",
+              "target": "mb6",
+              "at": "fifth"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract the copy from the original. The matched pairs cancel, and only the two ends are left.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "s2",
+                "s3",
+                "s4",
+                "s5",
+                "n1",
+                "n2",
+                "n3",
+                "n4",
+                "ma2",
+                "ma3",
+                "ma4",
+                "ma5",
+                "mb2",
+                "mb3",
+                "mb4",
+                "mb5"
+              ],
+              "at": "cancel",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "ma1",
+                "n5",
+                "mb6"
+              ],
+              "at": "ends"
+            },
+            {
+              "do": "write",
+              "tex": "S_5 - \\tfrac{3}{4}S_5 = 4 - \\tfrac{243}{256}",
+              "at": "Subtract"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "A whole sum, minus three quarters of it, leaves one quarter of it. One quarter is one minus *r*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "ma1",
+                "n5",
+                "mb6"
+              ],
+              "at": "whole",
+              "until": "leaves"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{1}{4}S_5 = 4 - \\tfrac{243}{256}",
+              "at": "leaves"
+            },
+            {
+              "do": "text",
+              "text": "$\\frac14 = 1 - r$",
+              "at": "minus",
+              "nth": 2
+            }
+          ],
+          "pause": 1.43
+        },
+        {
+          "speaker": "teacher",
+          "say": "In general, the original minus the copy is one minus *r* copies of the sum. The two ends are *a* sub one, minus *a* sub one times *r* to the *n*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(1-r)S_n = a_1 - a_1r^{n}",
+              "fresh": true,
+              "at": "general"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "ma1"
+              ],
+              "at": "ends",
+              "until": "minus",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n5",
+                "mb6"
+              ],
+              "at": "minus",
+              "nth": 3
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take out *a* sub one, and divide by one minus *r*. The sum is *a* sub one times the quantity one minus *r* to the *n*, all over one minus *r*. When *r* is between zero and one, the top and the bottom are both positive, so there are no negative signs to manage.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "S_n = \\dfrac{a_1(1-r^{n})}{1-r}",
+              "at": "sum"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "ma1"
+              ],
+              "at": "quantity",
+              "until": "When"
+            },
+            {
+              "do": "text",
+              "text": "When $0 < r < 1$: $1 - r^{n}$ and $1 - r$ are both positive.",
+              "at": "between"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "ma1",
+                "n5",
+                "mb6"
+              ],
+              "at": "top"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is the same formula as before, with the top and the bottom both multiplied by negative one, so the value is the same.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Same value: top and bottom both changed sign.",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "ma1",
+                "n5",
+                "mb6"
+              ],
+              "at": "same"
+            }
+          ],
+          "pause": 0.76
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put in the numbers: four for *a* sub one, three quarters for *r*, and five for *n*. Three quarters to the fifth is two hundred forty-three over one thousand twenty-four. One minus that, times four, is seven hundred eighty-one over two hundred fifty-six.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "S_5 = \\dfrac{4(1-(\\frac34)^{5})}{1-\\frac34}",
+              "at": "Put"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n5",
+                "mb6"
+              ],
+              "at": "Three",
+              "until": "times"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "ma1"
+              ],
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(\\tfrac{3}{4}\\right)^{5} = \\tfrac{243}{1024}",
+              "fresh": true,
+              "at": "fifth"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{top} = 4\\left(1 - \\tfrac{243}{1024}\\right) = \\tfrac{781}{256}",
+              "fresh": true,
+              "at": "times"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Careful: that is only the top of the fraction. We still divide by one quarter, which means multiplying by four.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "watch",
+              "text": "$\\frac{781}{256}$ is only the top. Still divide by $1 - r$.",
+              "at": "Careful"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "ma1",
+                "n5",
+                "mb6"
+              ],
+              "at": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "S_5 = \\dfrac{781/256}{1/4} = \\tfrac{781}{256}\\times 4",
+              "at": "multiplying"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "That gives seven hundred eighty-one over sixty-four: a little more than twelve.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "S_5 = \\tfrac{781}{64} \\approx 12.2",
+              "at": "gives"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s2",
+                "s3",
+                "s4",
+                "s5",
+                "ma2",
+                "ma3",
+                "ma4",
+                "ma5"
+              ],
+              "at": "little"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "n5",
+                "mb6"
+              ],
+              "at": "little"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -0.4,
+          7.0,
+          7.4
+        ],
+        "points": {
+          "T": [
+            0,
+            7
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "T",
+            "corner": "Year",
+            "head": [
+              "Payment (dollars)"
+            ],
+            "rows": [
+              {
+                "label": "1",
+                "cells": [
+                  "2,200.00"
+                ]
+              },
+              {
+                "label": "2",
+                "cells": [
+                  "2,376.00"
+                ]
+              },
+              {
+                "label": "3",
+                "cells": [
+                  "2,566.08"
+                ]
+              },
+              {
+                "label": "4",
+                "cells": [
+                  "2,771.37"
+                ]
+              },
+              {
+                "label": "5",
+                "cells": [
+                  "2,993.08"
+                ]
+              },
+              {
+                "label": "6",
+                "cells": [
+                  "3,232.52"
+                ]
+              }
+            ],
+            "cell": [
+              4.4,
+              1
+            ],
+            "labelW": 2.2,
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Geometric sums come up with money. A fund receives a payment every year for six years. The first payment is two thousand two hundred dollars.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A fund receives 6 yearly payments. The first is 2,200 dollars; each is 8% larger than the one before. To the nearest dollar, what is the total?",
+              "choices": [
+                "12,907 dollars",
+                "3,233 dollars",
+                "19,630 dollars",
+                "16,139 dollars"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "t.row.0",
+              "at": "every"
+            },
+            {
+              "do": "show",
+              "target": "t.row.1",
+              "at": "first"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each payment is eight percent larger than the one before. To the nearest dollar, what is the total of all six?",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "Each",
+              "until": "larger"
+            },
+            {
+              "do": "show",
+              "target": "t.row.2",
+              "at": "larger"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "total"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight percent larger means: keep all one hundred percent of the last payment, and add eight percent more.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "keep",
+              "until": "add"
+            },
+            {
+              "do": "write",
+              "tex": "100\\% + 8\\% = 108\\% = 1.08",
+              "at": "add"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is one hundred eight percent, or one point zero eight times the last payment. So the second payment is two thousand three hundred seventy-six dollars.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "point",
+              "until": "second"
+            },
+            {
+              "do": "write",
+              "tex": "2200 \\times 1.08 = 2376",
+              "at": "second"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "second"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every year multiplies by the same one point zero eight, so the payments form a geometric sequence.",
+          "do": [
+            {
+              "do": "show",
+              "target": "t.row.3",
+              "at": "Every"
+            },
+            {
+              "do": "show",
+              "target": "t.row.4",
+              "at": "multiplies"
+            },
+            {
+              "do": "show",
+              "target": "t.row.5",
+              "at": "point"
+            },
+            {
+              "do": "show",
+              "target": "t.row.6",
+              "at": "payments"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "*a* sub one is two thousand two hundred, *r* is one point zero eight, and *n* is six.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "sub",
+              "until": "six"
+            },
+            {
+              "do": "write",
+              "tex": "a_1 = 2200,\\ \\ r = 1.08",
+              "at": "sub"
+            },
+            {
+              "do": "write",
+              "tex": "n = 6",
+              "at": "six"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six payments, so the exponent is six. And *r* minus one is just the eight percent: zero point zero eight.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.0",
+              "at": "Six",
+              "until": "And"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.row.1",
+                "t.row.2"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "S_6 = \\dfrac{2200(1.08^{6} - 1)}{0.08}",
+              "at": "zero"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Use a calculator, and round only at the very end. One point zero eight to the sixth is about one point five eight six nine. The six payments total about sixteen thousand one hundred thirty-nine dollars.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "1.08^{6} \\approx 1.586874",
+              "at": "sixth"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "calculator",
+              "until": "payments"
+            },
+            {
+              "do": "highlight",
+              "target": "t",
+              "at": "payments"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{about } 16{,}139 \\text{ dollars}",
+              "at": "total"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch the traps. Three thousand two hundred thirty-three dollars is only the last row: the sixth payment alone. Twelve thousand nine hundred seven adds just five payments, and nineteen thousand six hundred thirty adds seven. The total needs exactly six.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.row.6",
+              "at": "last",
+              "until": "Twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.row.1",
+                "t.row.2",
+                "t.row.3",
+                "t.row.4",
+                "t.row.5"
+              ],
+              "at": "Twelve",
+              "until": "nineteen"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.0",
+              "at": "seven",
+              "until": "total"
+            },
+            {
+              "do": "watch",
+              "text": "3,233 is the sixth payment alone. 12,907 adds five payments; 19,630 adds seven.",
+              "at": "traps"
+            },
+            {
+              "do": "highlight",
+              "target": "t",
+              "at": "total"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          -2.4,
+          15.6,
+          9.6
+        ],
+        "points": {
+          "O1a": [
+            0.4,
+            0
+          ],
+          "O1b": [
+            2.6,
+            0
+          ],
+          "O1c": [
+            2.6,
+            7
+          ],
+          "O1d": [
+            0.4,
+            7
+          ],
+          "O2a": [
+            3.4,
+            0
+          ],
+          "O2b": [
+            5.6,
+            0
+          ],
+          "O2c": [
+            5.6,
+            7
+          ],
+          "O2d": [
+            3.4,
+            7
+          ],
+          "O3a": [
+            6.4,
+            0
+          ],
+          "O3b": [
+            8.6,
+            0
+          ],
+          "O3c": [
+            8.6,
+            7
+          ],
+          "O3d": [
+            6.4,
+            7
+          ],
+          "O4a": [
+            9.4,
+            0
+          ],
+          "O4b": [
+            11.6,
+            0
+          ],
+          "O4c": [
+            11.6,
+            7
+          ],
+          "O4d": [
+            9.4,
+            7
+          ],
+          "C1a": [
+            0.4,
+            0
+          ],
+          "C1b": [
+            2.6,
+            0
+          ],
+          "C1c": [
+            2.6,
+            7
+          ],
+          "C1d": [
+            0.4,
+            7
+          ],
+          "C2a": [
+            3.4,
+            0
+          ],
+          "C2b": [
+            5.6,
+            0
+          ],
+          "C2c": [
+            5.6,
+            7
+          ],
+          "C2d": [
+            3.4,
+            7
+          ],
+          "C3a": [
+            6.4,
+            0
+          ],
+          "C3b": [
+            8.6,
+            0
+          ],
+          "C3c": [
+            8.6,
+            7
+          ],
+          "C3d": [
+            6.4,
+            7
+          ],
+          "C4a": [
+            9.4,
+            0
+          ],
+          "C4b": [
+            11.6,
+            0
+          ],
+          "C4c": [
+            11.6,
+            7
+          ],
+          "C4d": [
+            9.4,
+            7
+          ],
+          "Na1": [
+            1.5,
+            0
+          ],
+          "Na2": [
+            4.5,
+            0
+          ],
+          "Na3": [
+            7.5,
+            0
+          ],
+          "Na4": [
+            10.5,
+            0
+          ],
+          "Nb1": [
+            4.5,
+            7
+          ],
+          "Nb2": [
+            7.5,
+            7
+          ],
+          "Nb3": [
+            10.5,
+            7
+          ],
+          "Nb4": [
+            13.5,
+            7
+          ]
+        },
+        "parts": [
+          {
+            "id": "o1",
+            "poly": [
+              "O1a",
+              "O1b",
+              "O1c",
+              "O1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "sev"
+          },
+          {
+            "id": "o2",
+            "poly": [
+              "O2a",
+              "O2b",
+              "O2c",
+              "O2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "sev"
+          },
+          {
+            "id": "o3",
+            "poly": [
+              "O3a",
+              "O3b",
+              "O3c",
+              "O3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "sev"
+          },
+          {
+            "id": "o4",
+            "poly": [
+              "O4a",
+              "O4b",
+              "O4c",
+              "O4d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "sev"
+          },
+          {
+            "id": "oc1",
+            "poly": [
+              "C1a",
+              "C1b",
+              "C1c",
+              "C1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "sevc"
+          },
+          {
+            "id": "oc2",
+            "poly": [
+              "C2a",
+              "C2b",
+              "C2c",
+              "C2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "sevc"
+          },
+          {
+            "id": "oc3",
+            "poly": [
+              "C3a",
+              "C3b",
+              "C3c",
+              "C3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "sevc"
+          },
+          {
+            "id": "oc4",
+            "poly": [
+              "C4a",
+              "C4b",
+              "C4c",
+              "C4d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "sevc"
+          },
+          {
+            "id": "na1",
+            "label": "7",
+            "at": "Na1",
+            "dir": "s",
+            "size": "l",
+            "group": "sev"
+          },
+          {
+            "id": "na2",
+            "label": "7",
+            "at": "Na2",
+            "dir": "s",
+            "size": "l",
+            "group": "sev"
+          },
+          {
+            "id": "na3",
+            "label": "7",
+            "at": "Na3",
+            "dir": "s",
+            "size": "l",
+            "group": "sev"
+          },
+          {
+            "id": "na4",
+            "label": "7",
+            "at": "Na4",
+            "dir": "s",
+            "size": "l",
+            "group": "sev"
+          },
+          {
+            "id": "nb1",
+            "label": "7",
+            "at": "Nb1",
+            "dir": "n",
+            "size": "l",
+            "group": "sevl"
+          },
+          {
+            "id": "nb2",
+            "label": "7",
+            "at": "Nb2",
+            "dir": "n",
+            "size": "l",
+            "group": "sevl"
+          },
+          {
+            "id": "nb3",
+            "label": "7",
+            "at": "Nb3",
+            "dir": "n",
+            "size": "l",
+            "group": "sevl"
+          },
+          {
+            "id": "nb4",
+            "label": "7",
+            "at": "Nb4",
+            "dir": "n",
+            "size": "l",
+            "group": "sevl"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One last case. Four terms of seven: seven plus seven plus seven plus seven.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "When the common ratio is 1"
+            },
+            {
+              "do": "draw",
+              "target": "sev",
+              "at": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "S_4 = 7 + 7 + 7 + 7",
+              "at": "plus"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each term is one times the one before, so *r* is one.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "r = 1",
+              "at": "so"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply by one, and the copy is exactly the same. Slide it over one place.",
+          "do": [
+            {
+              "do": "show",
+              "target": "sevc",
+              "at": "copy"
+            },
+            {
+              "do": "move",
+              "points": {
+                "C1a": [
+                  3.4,
+                  0
+                ],
+                "C1b": [
+                  5.6,
+                  0
+                ],
+                "C1c": [
+                  5.6,
+                  7
+                ],
+                "C1d": [
+                  3.4,
+                  7
+                ],
+                "C2a": [
+                  6.4,
+                  0
+                ],
+                "C2b": [
+                  8.6,
+                  0
+                ],
+                "C2c": [
+                  8.6,
+                  7
+                ],
+                "C2d": [
+                  6.4,
+                  7
+                ],
+                "C3a": [
+                  9.4,
+                  0
+                ],
+                "C3b": [
+                  11.6,
+                  0
+                ],
+                "C3c": [
+                  11.6,
+                  7
+                ],
+                "C3d": [
+                  9.4,
+                  7
+                ],
+                "C4a": [
+                  12.4,
+                  0
+                ],
+                "C4b": [
+                  14.6,
+                  0
+                ],
+                "C4c": [
+                  14.6,
+                  7
+                ],
+                "C4d": [
+                  12.4,
+                  7
+                ]
+              },
+              "at": "Slide",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "sevl",
+              "at": "place"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two leftover ends are seven and seven. Subtracting gives zero equals zero.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "o1",
+                "na1",
+                "oc4",
+                "nb4"
+              ],
+              "at": "leftover"
+            },
+            {
+              "do": "write",
+              "tex": "S_4 - S_4 = 7 - 7",
+              "at": "Subtracting"
+            },
+            {
+              "do": "write",
+              "tex": "0 = 0",
+              "at": "equals"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is true, but it tells us nothing. And we cannot divide by *r* minus one, because that is zero.",
+          "do": [
+            {
+              "do": "text",
+              "text": "True, but no help: we cannot divide by $r - 1 = 0$.",
+              "at": "divide"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "We do not need the trick here. Four equal bars are just four times seven: twenty-eight.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "sevc",
+                "sevl"
+              ],
+              "at": "need"
+            },
+            {
+              "do": "highlight",
+              "target": "sev",
+              "at": "Four"
+            },
+            {
+              "do": "clear",
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "S_4 = 4 \\times 7 = 28",
+              "at": "times"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "In general, when *r* is one, the sum is *n* times *a* sub one.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "r = 1:\\quad S_n = n\\,a_1",
+              "at": "general"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8,
+          -40,
+          162,
+          300
+        ],
+        "points": {
+          "O1a": [
+            4,
+            0
+          ],
+          "O1b": [
+            26,
+            0
+          ],
+          "O1c": [
+            26,
+            3
+          ],
+          "O1d": [
+            4,
+            3
+          ],
+          "O2a": [
+            34,
+            0
+          ],
+          "O2b": [
+            56,
+            0
+          ],
+          "O2c": [
+            56,
+            9
+          ],
+          "O2d": [
+            34,
+            9
+          ],
+          "O3a": [
+            64,
+            0
+          ],
+          "O3b": [
+            86,
+            0
+          ],
+          "O3c": [
+            86,
+            27
+          ],
+          "O3d": [
+            64,
+            27
+          ],
+          "O4a": [
+            94,
+            0
+          ],
+          "O4b": [
+            116,
+            0
+          ],
+          "O4c": [
+            116,
+            81
+          ],
+          "O4d": [
+            94,
+            81
+          ],
+          "C1a": [
+            4,
+            0
+          ],
+          "C1b": [
+            26,
+            0
+          ],
+          "C1c": [
+            26,
+            3
+          ],
+          "C1d": [
+            4,
+            3
+          ],
+          "C2a": [
+            34,
+            0
+          ],
+          "C2b": [
+            56,
+            0
+          ],
+          "C2c": [
+            56,
+            9
+          ],
+          "C2d": [
+            34,
+            9
+          ],
+          "C3a": [
+            64,
+            0
+          ],
+          "C3b": [
+            86,
+            0
+          ],
+          "C3c": [
+            86,
+            27
+          ],
+          "C3d": [
+            64,
+            27
+          ],
+          "C4a": [
+            94,
+            0
+          ],
+          "C4b": [
+            116,
+            0
+          ],
+          "C4c": [
+            116,
+            81
+          ],
+          "C4d": [
+            94,
+            81
+          ],
+          "LB4": [
+            135,
+            243
+          ],
+          "LA1": [
+            15,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "a1",
+            "poly": [
+              "O1a",
+              "O1b",
+              "O1c",
+              "O1d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "a2",
+            "poly": [
+              "O2a",
+              "O2b",
+              "O2c",
+              "O2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "a3",
+            "poly": [
+              "O3a",
+              "O3b",
+              "O3c",
+              "O3d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "a4",
+            "poly": [
+              "O4a",
+              "O4b",
+              "O4c",
+              "O4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "c1",
+            "poly": [
+              "C1a",
+              "C1b",
+              "C1c",
+              "C1d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 5,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "c2",
+            "poly": [
+              "C2a",
+              "C2b",
+              "C2c",
+              "C2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "c3",
+            "poly": [
+              "C3a",
+              "C3b",
+              "C3c",
+              "C3d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 5,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "c4",
+            "poly": [
+              "C4a",
+              "C4b",
+              "C4c",
+              "C4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 5,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "d1",
+            "poly": [
+              "C1a",
+              "C1b",
+              "C1c",
+              "C1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "trip"
+          },
+          {
+            "id": "d2",
+            "poly": [
+              "C2a",
+              "C2b",
+              "C2c",
+              "C2d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 5,
+            "sheer": true,
+            "group": "trip"
+          },
+          {
+            "id": "d3",
+            "poly": [
+              "C3a",
+              "C3b",
+              "C3c",
+              "C3d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 5,
+            "sheer": true,
+            "group": "trip"
+          },
+          {
+            "id": "d4",
+            "poly": [
+              "C4a",
+              "C4b",
+              "C4c",
+              "C4d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 5,
+            "sheer": true
+          },
+          {
+            "id": "lb4",
+            "label": "a_1r^{n}",
+            "at": "LB4",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "la1",
+            "label": "a_1",
+            "at": "LA1",
+            "dir": "s",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So here is the whole idea once more. Copy the sum, and multiply it by the common ratio.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The sum of a finite geometric series"
+            },
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "Copy"
+            },
+            {
+              "do": "text",
+              "text": "1. Multiply the sum by $r$.",
+              "at": "multiply"
+            },
+            {
+              "do": "move",
+              "points": {
+                "C1c": [
+                  26,
+                  9
+                ],
+                "C1d": [
+                  4,
+                  9
+                ],
+                "C2c": [
+                  56,
+                  27
+                ],
+                "C2d": [
+                  34,
+                  27
+                ],
+                "C3c": [
+                  86,
+                  81
+                ],
+                "C3d": [
+                  64,
+                  81
+                ],
+                "C4c": [
+                  116,
+                  243
+                ],
+                "C4d": [
+                  94,
+                  243
+                ]
+              },
+              "at": "multiply",
+              "dur": 2
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each term turns into its neighbor.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "trip",
+                "d4"
+              ],
+              "at": "turns"
+            },
+            {
+              "do": "hide",
+              "target": "copy",
+              "at": "turns"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide it one place, and subtract. The matching terms cancel.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "C1a": [
+                  34,
+                  0
+                ],
+                "C1b": [
+                  56,
+                  0
+                ],
+                "C1c": [
+                  56,
+                  9
+                ],
+                "C1d": [
+                  34,
+                  9
+                ],
+                "C2a": [
+                  64,
+                  0
+                ],
+                "C2b": [
+                  86,
+                  0
+                ],
+                "C2c": [
+                  86,
+                  27
+                ],
+                "C2d": [
+                  64,
+                  27
+                ],
+                "C3a": [
+                  94,
+                  0
+                ],
+                "C3b": [
+                  116,
+                  0
+                ],
+                "C3c": [
+                  116,
+                  81
+                ],
+                "C3d": [
+                  94,
+                  81
+                ],
+                "C4a": [
+                  124,
+                  0
+                ],
+                "C4b": [
+                  146,
+                  0
+                ],
+                "C4c": [
+                  146,
+                  243
+                ],
+                "C4d": [
+                  124,
+                  243
+                ]
+              },
+              "at": "Slide",
+              "dur": 1.4
+            },
+            {
+              "do": "text",
+              "text": "2. Subtract: the matching terms cancel.",
+              "at": "subtract"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "trip",
+                "a2",
+                "a3",
+                "a4"
+              ],
+              "at": "cancel",
+              "dur": 1.2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only two ends survive: the term one step past the end, and the first term.",
+          "do": [
+            {
+              "do": "show",
+              "target": "lb4",
+              "at": "past"
+            },
+            {
+              "do": "highlight",
+              "target": "d4",
+              "at": "past",
+              "until": "first"
+            },
+            {
+              "do": "show",
+              "target": "la1",
+              "at": "first"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "la1"
+              ],
+              "at": "first"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then divide by the number of copies left, *r* minus one.",
+          "do": [
+            {
+              "do": "text",
+              "text": "3. Divide by $r - 1$, the copies left.",
+              "at": "divide"
+            },
+            {
+              "do": "answer",
+              "tex": "S_n = \\dfrac{a_1(r^{n}-1)}{r-1},\\ \\ r \\ne 1",
+              "at": "copies"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "To remember it: the next term minus the first term, over *r* minus one. For our four bars, that is one hundred sixty-two minus two, over two: eighty, less than the fifth bar.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Next term minus first term, over $r - 1$.",
+              "at": "remember"
+            },
+            {
+              "do": "highlight",
+              "target": "d4",
+              "at": "next",
+              "until": "first"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "la1"
+              ],
+              "at": "first",
+              "until": "For"
+            },
+            {
+              "do": "highlight",
+              "target": "d4",
+              "at": "sixty-two",
+              "until": "minus",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "la1"
+              ],
+              "at": "minus",
+              "nth": 3,
+              "until": "eighty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "d4"
+              ],
+              "at": "eighty"
+            }
+          ],
+          "pause": 2.5
+        }
+      ]
+    }
+  ]
+}

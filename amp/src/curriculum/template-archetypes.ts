@@ -133,7 +133,10 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
     "function.value-meaning",
   ],
   "coordinate-distance": ["coordinate.distance-midpoint"],
-  "coordinate-distance-exact": ["coordinate.distance-midpoint", "circle.coordinate"],
+  "coordinate-distance-exact": [
+    "coordinate.distance-midpoint",
+    "circle.coordinate",
+  ],
   "coordinate-move": ["coordinate.first-quadrant"],
   "coordinate-point-reading": [
     "data.graph-read",
@@ -152,7 +155,10 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
   "coordinate-rectangle-measure": ["coordinate.polygon-measure"],
   "coordinate-side-length": ["coordinate.polygon-measure"],
   "correct-unit-measure": ["measure.equal-units"],
-  "correlation-choice": ["bivariate.scatter"],
+  "correlation-choice": [
+    "bivariate.scatter",
+    "bivariate.correlation-coefficient",
+  ],
   "count-objects": ["early.count-to-20"],
   "count-on-back": ["early.count-on-back"],
   "count-sequence-missing": ["early.count-sequence"],
@@ -217,7 +223,7 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
   "expected-value": ["distribution.expectation"],
   "exponential-log-solution": ["logarithm.solve"],
   "exponential-model-rule": ["exponential.context"],
-  "exponential-model-value": ["exponential.context"],
+  "exponential-model-value": ["exponential.context", "nonlinear.input-output"],
   "exponential-overtakes": ["bivariate.growth"],
   "exponential-time-scale": ["exponential.context", "exponential.form"],
   "factor-partner": ["number.factor-pairs"],
@@ -261,6 +267,7 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
     "nonlinear.representations",
   ],
   "function-graph-features": [
+    "function.end-behavior",
     "exponential.features",
     "exponential.graph-features",
     "logarithm.graph",
@@ -270,7 +277,7 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
   "gcf-factor-sum": ["number.gcf"],
   "geometric-design-constraint": ["measure.design-constraint"],
   "geometric-model-choice": ["measure.model-choice"],
-  "geometric-rule-forms": ["sequence.rule-forms"],
+  "geometric-rule-forms": ["sequence.geometric", "sequence.rule-forms"],
   "geometric-sequence": ["sequence.geometric"],
   "geometric-sequence-as-function": ["sequence.rule-forms"],
   "geometric-sequence-rule": ["sequence.geometric"],
@@ -468,7 +475,10 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
   "polygon-symmetry-counts": ["shape.symmetry"],
   "polygon-with-angles": ["shape.attributes"],
   "polynomial-addition": ["expression.polynomial"],
-  "polynomial-behavior-description": ["nonlinear.features"],
+  "polynomial-behavior-description": [
+    "nonlinear.features",
+    "function.end-behavior",
+  ],
   "polynomial-factoring-patterns": ["expression.factor"],
   "polynomial-identity-use": ["expression.polynomial"],
   "polynomial-multiplication": ["expression.polynomial"],
@@ -534,7 +544,10 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
   "rational-expression-operation": ["expression.rational"],
   "rational-expression-simplify": ["expression.rational"],
   "rational-extraneous-single": ["nonlinear.rational-radical"],
-  "rational-function-features": ["nonlinear.rational-representations"],
+  "rational-function-features": [
+    "nonlinear.rational-representations",
+    "function.end-behavior",
+  ],
   "rational-function-representation": [
     "nonlinear.input-output",
     "nonlinear.rational-representations",

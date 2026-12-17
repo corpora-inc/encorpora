@@ -1,7 +1,7 @@
 import type { PoolClient } from "pg";
 import { z } from "zod";
 import {
-  CAMPAIGN_NAMES,
+  FUNDED_CAMPAIGN_NAMES,
   CAMPAIGN_PROGRAMS,
   CAMPAIGN_MEDIA,
   CAMPAIGN_SOURCES,
@@ -10,9 +10,10 @@ import {
 import { incrementCreativeCampaign } from "./creative-campaign.js";
 import type { CommerceEvent } from "../commerce/contracts.js";
 
-/** Coarse first-party labels only; never ad-platform identifiers or learning data. */
+/** Coarse first-party labels only; never ad-platform identifiers or learning data.
+ * Funded campaigns only: each names its program (`CAMPAIGN_PROGRAMS`). */
 export const fundedCampaignSchema = z.strictObject({
-  campaign: z.enum(CAMPAIGN_NAMES),
+  campaign: z.enum(FUNDED_CAMPAIGN_NAMES),
   source: z.enum(CAMPAIGN_SOURCES),
   medium: z.enum(CAMPAIGN_MEDIA),
   creative: z.enum(CAMPAIGN_CREATIVES).optional(),

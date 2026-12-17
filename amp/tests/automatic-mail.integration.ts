@@ -293,8 +293,9 @@ test("who gets no mail, and who gets no sales line", options, () =>
       "UPDATE amp_first_runs SET persona='parent' WHERE account_id='amp|kid'",
     );
     await learner(pool, "kid");
-    // A school address that never said it teaches.
-    await signup(pool, "pupil", { email: "pupil@district.k12.ar.us" });
+    // A student who signed up with a school address gets the mail like
+    // anyone else (founder, 2026-12-17).
+    await signup(pool, "pupil", { email: "pupil@district.k12.example.us" });
     await persona(pool, "pupil", "myself");
     await learner(pool, "pupil", { adult: true });
     // A teacher at a school address is welcome.
@@ -338,13 +339,13 @@ test("who gets no mail, and who gets no sales line", options, () =>
     );
     assert.deepEqual(reasons, {
       kid: "possibly-a-child",
-      pupil: "school-address",
       staff: "not-a-prospect",
       gone: "unsubscribed",
     });
     assert.deepEqual([...sent.keys()].sort(), [
       "aunt@example.com",
       "payer@example.com",
+      "pupil@district.k12.example.us",
       "teach@school.example.edu",
     ]);
     for (const text of sent.values())

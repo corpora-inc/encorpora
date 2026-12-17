@@ -6,7 +6,8 @@ import {
   regentsGapTemplateIds,
   regentsGapTemplates,
 } from "../src/math/regents-gap-practice";
-import { generateProblem, templates } from "../src/math/engine";
+import { templates } from "../src/math/engine";
+import { generateBeforeClauses as generateProblem } from "./helpers/before-clause-variants";
 import { lessons } from "../src/content/lessons";
 import { problemLesson } from "../src/content/problem-lessons";
 

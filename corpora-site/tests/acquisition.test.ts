@@ -44,7 +44,7 @@ test('existing Meta cookie values are preserved, never generated in the browser'
 });
 
 test('acquisition preserves every authored creative label and rejects arbitrary text',()=>{
-  const contract=readFileSync(new URL('../../amp/src/analytics/campaign.ts',import.meta.url),'utf8');
+  const contract=readFileSync(new URL('../../amp/src/analytics/campaign-names.ts',import.meta.url),'utf8');
   const declaration=contract.match(/export const CAMPAIGN_CREATIVES = \[([\s\S]*?)\] as const/);
   assert.ok(declaration);
   const labels=[...declaration[1].matchAll(/"([a-z0-9-]+)"/g)].map(m=>m[1]);

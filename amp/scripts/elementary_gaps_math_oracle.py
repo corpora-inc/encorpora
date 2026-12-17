@@ -100,8 +100,45 @@ def nearest_benchmark(value):
     return min((Fraction(0), Fraction(1, 2), Fraction(1)), key=lambda b: abs(value - b))
 
 
+def quarter_bounds(label):
+    """An interval phrase as (low, high), open."""
+    more = re.fullmatch(r'a little more than (.+) but less than (.+)', label)
+    less = re.fullmatch(r'a little less than (.+) but more than (.+)', label)
+
+    def parse(token):
+        token = token.strip()
+        if token in ('0', '1'):
+            return Fraction(token)
+        found = re.fullmatch(r'\\frac\{(\d+)\}\{(\d+)\}', token)
+        require(found is not None, f'Not a quarter bound: {token!r}')
+        return Fraction(int(found[1]), int(found[2]))
+
+    if more:
+        return parse(more[1]), parse(more[2])
+    if less:
+        return parse(less[2]), parse(less[1])
+    raise ValueError(f'Not an interval: {label!r}')
+
+
+def solve_quarter_interval(public):
+    prompt = public['prompt']
+    fractions = [Fraction(int(a), int(b)) for a, b in re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', prompt)]
+    require(len(fractions) == 2, 'Two fractions in a quarter estimate')
+    require('left' in prompt, 'The question asks what is left')
+    left = 1 - (fractions[0] + fractions[1])
+    require(0 < left < 1, 'Leftover must be part of the whole')
+    options = options_of(public, 4)
+    flags = []
+    for option in options:
+        low, high = quarter_bounds(option['label'].replace('$', ''))
+        flags.append(low < left < high)
+    return only(options, flags, 'quarter interval')
+
+
 def solve_benchmark(public):
     prompt = public['prompt']
+    if 'Use benchmark fractions' in prompt:
+        return solve_quarter_interval(public)
     fractions = [Fraction(int(a), int(b)) for a, b in re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', prompt)]
     require(len(fractions) == 3 and fractions[2] == Fraction(1, 2), 'Two fractions and the benchmark one half expected')
     first, second = fractions[0], fractions[1]
@@ -403,7 +440,87 @@ def solve_standard_to_expanded(public):
 
 
 # ------------------------------------------------------------------ fraction comparison
+def _fracs(text):
+    return [(int(a), int(b)) for a, b in re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', text)]
+
+
+def _cmp(a, b):
+    return a[0] * b[1] - b[0] * a[1]
+
+
+def _statement(label):
+    found = re.fullmatch(
+        r'\\frac\{(\d+)\}\{(\d+)\} ([<>=]) \\frac\{(\d+)\}\{(\d+)\}',
+        label.replace('$', '').strip(),
+    )
+    require(found is not None, f'Unreadable comparison {label!r}')
+    left, right = (int(found[1]), int(found[2])), (int(found[4]), int(found[5]))
+    op = found[3]
+    gap = _cmp(left, right)
+    return op == '<' and gap < 0 or op == '>' and gap > 0 or op == '=' and gap == 0
+
+
+def _filled(elements, prefix):
+    parts = [e for e in elements if str(e.get('id', '')).startswith(prefix)]
+    require(parts, prefix)
+    shaded = [e for e in parts if e.get('fill') == 'accent-fill']
+    return len(shaded), len(parts)
+
+
+def solve_drawn_compare(public):
+    prompt = public['prompt']
+    options = options_of(public, 4)
+    if prompt.startswith('Which statement compares the fraction of each set'):
+        drawn = elements(public)
+        a, n1 = _filled(drawn, 's1c')
+        c, n2 = _filled(drawn, 's2c')
+        require(n1 == n2 and 0 < a < n1 and 0 < c < n2 and a != c, 'Two partial sets')
+        flags = [_statement(o['label']) for o in options]
+        # The true statement is the filled counts over the set size.
+        true = [o for o, flag in zip(options, flags) if flag]
+        require(len(true) == 1, 'One true set statement')
+        fr = _fracs(true[0]['label'])
+        require(fr[0] == (a, n1) and fr[1] == (c, n2), 'Statement matches the drawing')
+        return true[0]['id']
+    if prompt.startswith('Bag 1 has'):
+        drawn = elements(public)
+        a, d1 = _filled(drawn, 'g1c')
+        c, d2 = _filled(drawn, 'g2c')
+        require(_cmp((a, d1), (c, d2)) != 0, 'Bags differ')
+        winner = 'Bag 1' if _cmp((a, d1), (c, d2)) > 0 else 'Bag 2'
+        flags = []
+        for o in options:
+            body = o['label'].replace('$', '')
+            who = re.match(r'(Bag [12]), because ', body)
+            require(who is not None, 'Bag choice')
+            fr = _fracs(body)
+            require(fr == [(a, d1), (c, d2)], 'Choice uses both bags')
+            true_sign = '>' if _cmp((a, d1), (c, d2)) > 0 else '<'
+            sign = '>' if ' > ' in body else '<' if ' < ' in body else ''
+            flags.append(who[1] == winner and sign == true_sign)
+        return only(options, flags, 'greater bag')
+    if prompt.startswith('Which fraction is less than the shaded') or prompt.startswith('Which fraction is greater than the shaded'):
+        ask = 'less' if ' less ' in prompt else 'greater'
+        parts = [e for e in elements(public) if str(e.get('id', '')).startswith('p') or str(e.get('id', '')).startswith('w')]
+        require(parts, 'Shaded model')
+        shaded = [e for e in parts if e.get('fill') == 'accent-fill']
+        value = Fraction(len(shaded), len(parts))
+        values = [quantity(o['label']) for o in options]
+        flags = [v < value if ask == 'less' else v > value for v in values]
+        return only(options, flags, 'shaded comparison')
+    if prompt.startswith('Four ') and 'Which comparison is true?' in prompt:
+        rows = _fracs(prompt)
+        require(len(rows) == 4, 'Four lengths')
+        require(len({Fraction(*row) for row in rows}) == 4, 'Distinct lengths')
+        flags = [_statement(o['label']) for o in options]
+        return only(options, flags, 'improper comparison')
+    return None
+
+
 def solve_fraction_compare(public):
+    drawn = solve_drawn_compare(public)
+    if drawn is not None:
+        return drawn
     prompt = plain(public['prompt']) if '\\frac' not in public['prompt'] else public['prompt'].replace('$', '')
     options = options_of(public, 4)
     values = [quantity(o['label']) for o in options]
@@ -617,7 +734,26 @@ def solve_cut_pieces(public):
 
 # ------------------------------------------------------------------ between bounds
 def solve_between(public):
-    m = re.fullmatch(r'Which value of n makes the statement ([\d,]+)<n<([\d,]+) true\?', plain(public['prompt']))
+    text = plain(public['prompt'])
+    digit = re.search(r'Its (ones|tens|hundreds|thousands) digit is (?:(greater|less) than )?(\d)\.', text)
+    bounds = re.search(r'greater than ([\d,]+) and less than ([\d,]+)', text)
+    if digit and bounds:
+        low, high = number_of(bounds[1]), number_of(bounds[2])
+        unit = {'ones': 1, 'tens': 10, 'hundreds': 100, 'thousands': 1000}[digit[1]]
+        wanted = int(digit[3])
+        def holds(got):
+            if digit[2] == 'greater':
+                return got > wanted
+            if digit[2] == 'less':
+                return got < wanted
+            return got == wanted
+        options = options_of(public, 4)
+        flags = []
+        for option in options:
+            value = number_of(plain(option['label']))
+            flags.append(low < value < high and holds((int(value) // unit) % 10))
+        return only(options, flags, 'digit clue')
+    m = re.fullmatch(r'Which value of n makes the statement ([\d,]+)<n<([\d,]+) true\?', text)
     require(m is not None, 'Unreadable bounds')
     low, high = number_of(m[1]), number_of(m[2])
     require(low < high, 'Bounds ordered')

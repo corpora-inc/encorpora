@@ -11,9 +11,9 @@ export const adultGrantId = (learnerId: string) => `adult:${learnerId}`;
 
 /** Until when this account's adult practice is free: the latest end among the
  * licenses in force at orgs where it teaches (no later than a dated role's
- * last day), the access of its children, and the access of the children of a
- * family it is the second parent of while that role lasts. Null when nothing
- * qualifies. */
+ * last day), the access of its children, the account's study access, and the
+ * access of the children of a family it is the second parent of while that
+ * role lasts. Null when nothing qualifies. */
 export async function adultPracticeEnd(
   db: Database,
   accountId: string,
@@ -46,6 +46,12 @@ export async function adultPracticeEnd(
        JOIN amp_grants g ON g.learner_id=c.id
        WHERE c.account_id=$1 AND NOT c.adult AND c.deleted_at IS NULL
          AND g.status='active' AND g.starts_at<=now() AND g.ends_at>now()
+       UNION ALL
+       -- Study access covers the adult's own practice too: an adult learner
+       -- may be the one taking part (docs/research-join.md).
+       SELECT g.ends_at FROM amp_access_gifts g
+       WHERE g.account_id=$1 AND g.source='research' AND g.revoked_at IS NULL
+         AND g.activated_at<=now() AND g.ends_at>now()
        UNION ALL
        SELECT g.ends_at FROM amp_people sp
        JOIN amp_families f ON f.second_parent=sp.id

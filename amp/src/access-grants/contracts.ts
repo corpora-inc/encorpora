@@ -22,12 +22,20 @@ export const issueGiftSchema = z.strictObject({
     .max(320)
     .transform((email) => email.trim().toLowerCase()),
   months: z.union([z.literal(1), z.literal(12)]),
-  source: z.string().min(1).max(80).default("manual"),
+  // `research` is study access's own (grantStudyAccess): an operator gift
+  // is always made out to an address, with a term.
+  source: z
+    .string()
+    .min(1)
+    .max(80)
+    .refine((source) => source !== "research", "Reserved for study access")
+    .default("manual"),
   reference: z.string().min(1).max(160),
   campaign: z.string().min(1).max(160).optional(),
   claimBy: z.iso.datetime({ offset: true }).optional(),
   covers: giftCoversSchema.default("learner"),
 });
+export { STUDY_ACCESS_ENDS, isStudyAccessEnd } from "./study-end.js";
 export class AccessGiftError extends Error {
   constructor(
     public statusCode: number,

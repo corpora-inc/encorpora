@@ -101,6 +101,23 @@ test("under an answer: a dot per answer, and a miss is never judged", () => {
   expect(screen.getByText("Finding your level")).toBeTruthy();
 });
 
+test("a visit's first answers are a warm-up, then they find the start", () => {
+  const words = (answered: number, missed: boolean) => {
+    cleanup();
+    render(<FindingLevel answered={answered} missed={missed} warmUp />);
+    return document.querySelector("[data-finding-level] span:last-child")
+      ?.textContent;
+  };
+  expect(words(1, false)).toBe("Warm-up");
+  expect(words(3, true)).toBe("Warm-up");
+  expect(words(4, false)).toBe("Finding where practice starts");
+  expect(words(6, true)).toBe("Every answer helps find the start");
+  // A visit never says "level".
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 8])
+    for (const missed of [true, false])
+      expect(words(n, missed)).not.toMatch(/level/i);
+});
+
 const session = { accountId: "a1", token: "t" };
 const estimate = (level: number, answered: number) => ({
   level,

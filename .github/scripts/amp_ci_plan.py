@@ -55,6 +55,7 @@ SOURCE_GUARDS = {
 }
 PROTECTED_DATABASE = {
     'amp/src/access-grants/': ('access-grants',),
+    'amp/src/ai/': ('ai-usage', 'ai-explain', 'ai-family-insights'),
     'amp/src/billing/': ('stripe', 'purchase-consent'),
     'amp/src/parent-consent/': ('parent-consent', 'purchase-consent'),
     'amp/src/privacy/': ('retention', 'advertising-permission'),
@@ -262,6 +263,30 @@ def is_review_helper(consumer, root):
     return True
 
 
+def helper_users(helper, root):
+    """The files under amp/tests that use a helper there, followed through other
+    helpers, and whether anything outside amp/tests and amp/scripts uses one."""
+    texts = {}
+    for name, file in _sources(root):
+        try:
+            texts[name] = file.read_text()
+        except UnicodeDecodeError:
+            continue
+    users, pending, outside = set(), [helper], False
+    while pending:
+        stem = re.compile(r'(?<![\w-])' + re.escape(Path(pending.pop()).stem) + r'(?![\w-])')
+        for name, text in texts.items():
+            if name in users or name == helper or not stem.search(text):
+                continue
+            if name.startswith('amp/tests/'):
+                users.add(name)
+                if not re.search(r'\.(test|integration)\.[jt]s$', name):
+                    pending.append(name)
+            elif name.startswith('amp/src/') and not name.endswith('.md'):
+                outside = True
+    return sorted(users), outside
+
+
 def plan(paths, root=ROOT, full=False, quick=False):
     paths = sorted(set(paths))
     # A change to the selection policy or its workflows is validated by the
@@ -336,7 +361,18 @@ def plan(paths, root=ROOT, full=False, quick=False):
             continue
         if ORACLE.fullmatch(path) and (root / path).is_file():
             unknown, users = [], dict(core=[], database=[])
-            for consumer in oracle_consumers(path, root):
+            consumers = oracle_consumers(path, root)
+            # A helper that tests import runs the oracle for them: its tests
+            # are the oracle's, and it is no runtime use of it (#2815).
+            for helper in [c for c in consumers if c.startswith('amp/tests/')
+                           and not re.search(r'\.(test|integration)\.[jt]s$', c)
+                           and not is_review_helper(c, root)]:
+                tests, outside = helper_users(helper, root)
+                if not outside:
+                    consumers.remove(helper)
+                    consumers.extend(t for t in tests if t not in consumers
+                                     and re.search(r'\.(test|integration)\.[jt]s$', t))
+            for consumer in consumers:
                 relative = consumer.removeprefix('amp/')
                 lane = next((name for name, files in catalog.items() if relative in files), None)
                 if lane:

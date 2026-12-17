@@ -147,6 +147,11 @@ let templateVersion: number | null = null;
 export function generatingVersion(): number | null {
   return templateVersion;
 }
+/** Learner wording introduced at `version` is on at that version and later.
+ * A direct generator call leaves the version unset and uses the current wording. */
+export function wordingSince(version: number): boolean {
+  return templateVersion == null || templateVersion >= version;
+}
 /** Axes forced to legacy because the generation version is below `since`. */
 let versionGated: { id: string; value: string }[] | null = null;
 /**

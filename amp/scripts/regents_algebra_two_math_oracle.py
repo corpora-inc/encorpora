@@ -1018,7 +1018,29 @@ def solve_study_design(public, prompt):
     return one_correct(options, keys, target, lambda p, q: p == q)
 
 
+def solve_quartic_subset(public, prompt):
+    options = options_of(public)
+    head = re.match(r'Which expressions are equivalent to \$(.+?)\$\?', prompt)
+    require(head, 'Unrecognised quartic subset prompt')
+    given = head[1]
+    rows = re.findall(r'(?:^|\n)(IV|III|II|I)\. \$(.+?)\$', prompt)
+    require(len(rows) == 4, 'Need four proposed factorizations')
+    true = set()
+    for roman, expr in rows:
+        if same_function(given, expr, 'x'):
+            true.add(roman)
+    require(1 <= len(true) <= 3, f'{len(true)} equivalent factorizations')
+    keys = []
+    for option in options:
+        found = re.findall(r'IV|III|II|I', plain(option['label']))
+        require(found, f'Unreadable subset {option["label"]!r}')
+        keys.append(frozenset(found))
+    return one_correct(options, keys, frozenset(true), lambda p, q: p == q)
+
+
 def solve_quartic_factored(public, prompt):
+    if prompt.startswith('Which expressions are equivalent'):
+        return solve_quartic_subset(public, prompt)
     return solve_by_equivalence(public, prompt, r'Which expression is equivalent to \$(.+?)\$\?')
 
 

@@ -1,4 +1,5 @@
 import type { ProblemMethod } from "./problem-lessons";
+import { partsGapMethods } from "./parts-gap-methods";
 
 const method = (
   goal: string,
@@ -224,6 +225,6 @@ const methods: Record<string, ProblemMethod> = {
   },
 };
 export const clauseMethod = (family: string | undefined) =>
-  family ? methods[family] : undefined;
+  family ? (partsGapMethods[family] ?? methods[family]) : undefined;
 export const clausePrinciple = (family: string | undefined) =>
   clauseMethod(family)?.intuition;

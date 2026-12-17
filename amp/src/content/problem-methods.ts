@@ -1093,6 +1093,7 @@ const legacyMethods: Record<string, ProblemMethod> = {
       "To take one fraction away from another, first describe both using equal-sized pieces. Then subtract their piece counts. Renaming the fractions changes how you count the amounts, without changing the amounts themselves.",
     goal: "Given two fractions with different denominators, find their difference.",
     method: [
+      "If the fractions are shaded bars, count the shaded parts and the equal parts in each bar.",
       "Rename both with a common denominator.",
       "Subtract the numerators. Keep the denominator.",
       "Simplify.",
@@ -1374,6 +1375,7 @@ const legacyMethods: Record<string, ProblemMethod> = {
       "An expression, such as $-5x + 2$, is a math phrase that has a value. Here $-5x$ means $-5$ times $x$. To substitute means to replace $x$ with the given number. Put the number in parentheses, the curved brackets ( ), so its sign stays attached. Then do the arithmetic (the multiplying and adding), multiplying before adding.",
     method: [
       "Replace $x$ with the value, in parentheses and with its sign. $3x - 4$ at $x = -2$ becomes $3 \\times (-2) - 4$.",
+      "If the expression has a power, find that power before multiplying by a number in front of it or adding. $s^{3}$ means $s \\times s \\times s$.",
       "Multiply first, because multiplication comes before addition and subtraction: $3 \\times (-2) = -6$.",
       "Then add or subtract: $-6 - 4 = -10$.",
     ],

@@ -329,6 +329,9 @@ def solve_signed_context(public):
 # ------------------------------------------------- equivalent-expressions-check
 
 def solve_equivalent(public):
+    import fractional_expression_pair_oracle as pairs
+    if pairs.handles(public):
+        return pairs.solve(public)
     options = choice_options(public)
     require(public.get('figure') is None, 'Unexpected figure')
     prompt = clean(public['prompt'])

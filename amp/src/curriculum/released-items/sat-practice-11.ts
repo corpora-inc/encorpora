@@ -153,10 +153,10 @@ export const satPractice11 = defineLedger(
       standards: ["sat.adv.nonlinear-functions"],
       archetypeIds: ["nonlinear.input-output"],
       demand: "Evaluate a square-root function at a perfect-square input",
-      status: "partial",
+      status: "covered",
       templateIds: ["function-evaluation"],
       limitations:
-        "Evaluates quadratics only; the item evaluates a radical function.",
+        "radical evaluates a square root plus a constant at a perfect-square radicand, including an unscaled root and a large constant. The value is a plain number.",
     },
     {
       section: "Math module 1",
@@ -177,10 +177,10 @@ export const satPractice11 = defineLedger(
       archetypeIds: ["expression.factor"],
       demand:
         "Factor the greatest common monomial from a two-variable binomial",
-      status: "partial",
+      status: "covered",
       templateIds: ["greatest-monomial-factor"],
       limitations:
-        "One-variable GCF extraction; the item factors powers of two variables.",
+        "equivalent chooses which monomial-times-binomial equals a two-variable sum or difference. Coefficients run through 120 and exponents through 6, and the correct product may be the greatest common factor or a correct partial factorization.",
     },
     {
       section: "Math module 1",
@@ -341,10 +341,10 @@ export const satPractice11 = defineLedger(
       archetypeIds: ["nonlinear.transform"],
       demand:
         "Recover an exponential function's constant from the graph of its vertical translation",
-      status: "partial",
+      status: "covered",
       templateIds: ["transform-equation"],
       limitations:
-        "Parents are absolute value, cube, square root and similar, applied forward; no exponential parent and no recovering f from the graph of f(x) + c.",
+        "transform-equation recovers the constant of an exponential from the graph of a vertical shift. The choices share the power and differ in the constant.",
     },
     {
       section: "Math module 1",

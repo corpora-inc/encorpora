@@ -235,10 +235,9 @@ export const satPractice7 = defineLedger(
       archetypeIds: ["nonlinear.absolute"],
       demand:
         "Evaluate an absolute-value function and solve the resulting absolute-value equation for an input",
-      status: "partial",
+      status: "covered",
       templateIds: ["absolute-value-transformed-equation"],
-      limitations:
-        "Template solves a stated absolute-value equation; item first sets it up from function notation and a difference of outputs.",
+      limitations: "",
     },
     {
       section: "Math module 1",
@@ -248,10 +247,10 @@ export const satPractice7 = defineLedger(
       archetypeIds: ["exponential.form"],
       demand:
         "Choose which equivalent exponential form shows the value at zero as its coefficient",
-      status: "partial",
-      templateIds: ["structure-meaning", "exponential-time-scale"],
+      status: "covered",
+      templateIds: ["structure-meaning"],
       limitations:
-        "Templates interpret the coefficient of a standard form or rewrite time scales; none evaluates horizontally shifted exponents to compare forms.",
+        "The initial-value-visible task compares four exactly equivalent shifted-exponent rules and selects the coefficient that displays the value at zero.",
     },
     {
       section: "Math module 1",
@@ -273,10 +272,10 @@ export const satPractice7 = defineLedger(
       standards: ["sat.adv.equivalent-expressions"],
       archetypeIds: ["nonlinear.literal"],
       demand: "Solve an equation of reciprocals for one variable",
-      status: "partial",
-      templateIds: ["formula-isolate", "nonlinear-formula-isolate"],
+      status: "covered",
+      templateIds: ["nonlinear-formula-isolate"],
       limitations:
-        "Templates isolate variables in linear formulas or squared quantities; no formula with variables in denominators.",
+        "reciprocal solves a difference or a sum of two reciprocals for the variable in the remaining denominator, with positive values and w greater than t when the terms subtract. The t term is printed either on the right or beside the target, with the w term negated on the other side.",
     },
     {
       section: "Math module 1",
@@ -468,10 +467,10 @@ export const satPractice7 = defineLedger(
       standards: ["sat.adv.nonlinear-functions"],
       archetypeIds: ["nonlinear.input-output"],
       demand: "Evaluate a vertex-form quadratic at a fractional input",
-      status: "partial",
+      status: "covered",
       templateIds: ["function-evaluation"],
       limitations:
-        "Template evaluates standard-form quadratics at integer inputs only.",
+        "vertex evaluates a squared binomial, written (x-h)^2 or (h-x)^2, at an integer or a fraction with denominator 2 or 4, including an input exactly at the vertex, where the squared term is zero.",
     },
     {
       section: "Math module 2",
@@ -598,10 +597,9 @@ export const satPractice7 = defineLedger(
       archetypeIds: ["expression.exponent-rules"],
       demand:
         "Simplify a quotient of two-variable monomials with positive and negative exponent results",
-      status: "partial",
-      templateIds: ["quotient-of-powers-exponent"],
-      limitations:
-        "Template is numeric, one variable, asking only the exponent; item chooses the simplified two-variable expression with a negative exponent rewritten as a denominator.",
+      status: "covered",
+      templateIds: ["rg-exponent-monomial-power"],
+      limitations: "",
     },
     {
       section: "Math module 2",

@@ -23,7 +23,13 @@ const worksheets = lessons.flatMap((l) =>
       replayMatches: problems.every(
         (p) =>
           JSON.stringify(p) ===
-          JSON.stringify(generateProblem(p.public.templateId, p.public.seed)),
+          JSON.stringify(
+            generateProblem(
+              p.public.templateId,
+              p.public.seed,
+              p.public.templateVersion,
+            ),
+          ),
       ),
     };
   }),

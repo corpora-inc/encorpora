@@ -103,6 +103,7 @@ import type { Lesson } from "../content/lessons";
 import { Figure } from "./Figure";
 import { ScenePlayer } from "./scene/ScenePlayer";
 import { visibleSteps, type Step } from "../math/scene/timeline";
+import type { ExplainActions, ExplainExchange } from "./ExplainSheet";
 import type { ProblemFlagInput } from "../feedback/problem-flags";
 import { problemFlagBody } from "./problem-flag";
 import { ReportProblemButton, type ReportResult } from "./ProblemFlag";
@@ -117,6 +118,7 @@ import { prefetchMoneyArt } from "./scene/money-art";
 import { RadioControl } from "./ui/RadioControl";
 import { AnswerInput } from "./ui/AnswerInput";
 import { Form } from "./ui/Form";
+import { watchVisualFrame } from "./lib/visual-frame";
 import { FocusDialog } from "./FocusDialog";
 type ReportSheet = typeof import("./ReportProblemSheet");
 /** The report sheet's module, once in hand: each later problem's workspace
@@ -126,6 +128,11 @@ let reportSheetHere: ReportSheet | null = null;
  * browser on demand (this module also loads under Node). */
 const loadReportSheet = () =>
   import("./ReportProblemSheet").then((sheet) => (reportSheetHere = sheet));
+type ExplainModule = typeof import("./ExplainSheet");
+/** The AI explanation panel, loaded with the first answer that offers it. */
+let explainHere: ExplainModule | null = null;
+const loadExplain = () =>
+  import("./ExplainSheet").then((sheet) => (explainHere = sheet));
 type LetterSheetModule = typeof import("./LetterSheet");
 /** The answer sheet for figure-letter choices opens only where the figure
  * and its options do not fit the page together, so it loads as such a
@@ -136,30 +143,15 @@ export { FocusDialog };
 export function usePracticeViewport(active: boolean) {
   useLayoutEffect(() => {
     if (!active) return;
-    const viewport = window.visualViewport;
     const root = document.documentElement;
-    const update = () => {
-      // Pinching must remain available; do not shrink the layout to a zoomed visual viewport.
-      const unzoomed = !viewport || viewport.scale <= 1.01;
-      root.style.setProperty(
-        "--practice-height",
-        `${unzoomed ? (viewport?.height ?? innerHeight) : innerHeight}px`,
-      );
-      root.style.setProperty(
-        "--practice-top",
-        `${unzoomed ? (viewport?.offsetTop ?? 0) : 0}px`,
-      );
-    };
     root.classList.add("practice-open");
     window.scrollTo({ top: 0, behavior: "instant" });
-    update();
-    viewport?.addEventListener("resize", update);
-    viewport?.addEventListener("scroll", update);
-    window.addEventListener("resize", update);
+    const stop = watchVisualFrame((height, top) => {
+      root.style.setProperty("--practice-height", `${height}px`);
+      root.style.setProperty("--practice-top", `${top}px`);
+    });
     return () => {
-      viewport?.removeEventListener("resize", update);
-      viewport?.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      stop();
       root.classList.remove("practice-open");
       root.style.removeProperty("--practice-height");
       root.style.removeProperty("--practice-top");
@@ -234,6 +226,9 @@ type Props = {
   returnToMixed?: () => void;
   /** Sends "Report a problem" once this problem resolves. Absent: no flag. */
   reportProblem?: (body: ProblemFlagInput) => Promise<ReportResult>;
+  /** Asks the AI about an answer, where the answer says it can be asked
+   * (`outcome.explain`). Absent: never offered. */
+  explain?: ExplainActions;
   /** The report offers its optional note (see `noteAllowed`). */
   reportNote?: boolean;
   /** An answer already given, read as it looked after Check (a teacher's
@@ -547,7 +542,8 @@ export function PracticeWorkspace(props: Props) {
   const [showWhy, setShowWhy] = useState(false);
   // Time on a hint or a worked explanation is its own (lessons record theirs).
   useHelpSurface(!review && panel === "hint", "hint", problem.id);
-  useHelpSurface(!review && showWhy, "example", problem.id);
+  const [explaining, setExplaining] = useState(false);
+  useHelpSurface(!review && (showWhy || explaining), "example", problem.id);
   // A lesson opened before answering counts as support for this attempt.
   const [lessonBeforeAnswer, setLessonBeforeAnswer] = useState(false);
   const [calculatorOpen, setCalculatorOpen] = useState(false);
@@ -557,6 +553,52 @@ export function PracticeWorkspace(props: Props) {
   const [reportSheet, setReportSheet] = useState<ReportSheet | null>(
     () => reportSheetHere,
   );
+  const [explainSheet, setExplainSheet] = useState<ExplainModule | null>(
+    () => explainHere,
+  );
+  const [exchanges, setExchanges] = useState<readonly ExplainExchange[]>([]);
+  const offersExplain = !review && !!props.explain && !!outcome?.explain;
+  async function openExplain() {
+    try {
+      const sheet = explainSheet ?? (await loadExplain());
+      if (!alive.current) return;
+      setExplainSheet(() => sheet);
+      setExplaining(true);
+    } catch (failure) {
+      console.error("AMP explanation panel failed to load:", failure);
+      if (alive.current)
+        setLessonError(
+          "The explanation couldn’t open. Check your connection and try again.",
+        );
+    }
+  }
+  async function openLesson(trigger: HTMLElement | null) {
+    lessonTrigger.current = trigger;
+    const requestedProblem = problem.id;
+    const request = ++lessonRequest.current;
+    const current = () =>
+      alive.current &&
+      lessonRequest.current === request &&
+      currentProblem.current === requestedProblem;
+    setLessonLoading(true);
+    setLessonError("");
+    try {
+      const view = await props.requestLesson();
+      if (current()) {
+        setProblemLessonView(view);
+        setPanel("lesson");
+        if (!outcome) setLessonBeforeAnswer(true);
+      }
+    } catch (failure) {
+      console.error("AMP lesson failed to open:", failure);
+      if (current())
+        setLessonError(
+          "The lesson could not be opened. Check your connection and try again.",
+        );
+    } finally {
+      if (current()) setLessonLoading(false);
+    }
+  }
   // Fetched as the result appears, so the flag opens its sheet at once.
   async function loadSheet() {
     try {
@@ -1643,6 +1685,11 @@ export function PracticeWorkspace(props: Props) {
             Hint
           </button>
         )}
+        {offersExplain && (
+          <button className="text-button" onClick={() => void openExplain()}>
+            Explain
+          </button>
+        )}
         {outcome?.skipped && props.easier && (
           <button
             className="text-button"
@@ -1671,33 +1718,7 @@ export function PracticeWorkspace(props: Props) {
             className="text-button"
             disabled={lessonLoading}
             aria-busy={lessonLoading}
-            onClick={async (event) => {
-              lessonTrigger.current = event.currentTarget;
-              const requestedProblem = problem.id;
-              const request = ++lessonRequest.current;
-              const current = () =>
-                alive.current &&
-                lessonRequest.current === request &&
-                currentProblem.current === requestedProblem;
-              setLessonLoading(true);
-              setLessonError("");
-              try {
-                const view = await props.requestLesson();
-                if (current()) {
-                  setProblemLessonView(view);
-                  setPanel("lesson");
-                  if (!outcome) setLessonBeforeAnswer(true);
-                }
-              } catch (failure) {
-                console.error("AMP lesson failed to open:", failure);
-                if (current())
-                  setLessonError(
-                    "The lesson could not be opened. Check your connection and try again.",
-                  );
-              } finally {
-                if (current()) setLessonLoading(false);
-              }
-            }}
+            onClick={(event) => void openLesson(event.currentTarget)}
           >
             {lessonLoading ? "Opening…" : "Lesson"}
           </button>
@@ -2363,6 +2384,30 @@ export function PracticeWorkspace(props: Props) {
           <div className="answer-dock compact-entry">
             {answerControls(!!(multiResponse && problem.figure))}
           </div>
+        </FocusDialog>
+      )}
+      {explaining && explainSheet && outcome?.explain && props.explain && (
+        <FocusDialog
+          className="explain-dialog"
+          title="Explanation"
+          close={() => setExplaining(false)}
+        >
+          <explainSheet.ExplainSheet
+            questions={outcome.explain}
+            steps={outcome.explanation}
+            actions={props.explain}
+            exchanges={exchanges}
+            setExchanges={setExchanges}
+            lesson={() => {
+              setExplaining(false);
+              void openLesson(continueButton.current);
+            }}
+            next={() => {
+              if (busy) return;
+              setExplaining(false);
+              advance();
+            }}
+          />
         </FocusDialog>
       )}
       {reportOpen && reportSheet && outcome && props.reportProblem && (

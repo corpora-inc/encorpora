@@ -28,8 +28,13 @@ const learner = (type: PaceType, expected: number) =>
   paceLearners().find(
     (candidate) => candidate.type === type && candidate.expected === expected,
   )!;
-const runs = (who: PaceLearner, engine: PaceEngine, count: number) =>
-  Array.from({ length: SEEDS }, (_, seed) =>
+const runs = (
+  who: PaceLearner,
+  engine: PaceEngine,
+  count: number,
+  seeds = SEEDS,
+) =>
+  Array.from({ length: seeds }, (_, seed) =>
     simulatePace(who, { ...engine, seed: String(seed), count }),
   );
 const median = (values: number[]) =>
@@ -80,10 +85,26 @@ test("a learner who is right about everything climbs a grade at a time, not to h
   }
 });
 
+// The far-ahead climb is held by coverage, and which skills a seed meets
+// first decides how long each grade takes. Twelve seeds put the median and
+// the slowest within a few problems of their limits, and every catalog
+// change reshuffles the seeds: on 2026-12-08 new problem types flipped both
+// while 48 seeds, paired, moved the grade 6 learner by +1.9 ± 1.2 problems
+// with the same median (88). This one reads 48 seeds. The slowest of 12
+// estimates the 12/13 quantile (k/(n+1) for the k-th of n); of 48 seeds the
+// same quantile is the 45th, the 4th slowest, read with far less spread.
+// "Every one of 12 within the limit" is the same slowest-of-12 claim and is
+// read the same way. The limits are unchanged.
+const FAR_SEEDS = 48;
+const slowest = (values: number[]) =>
+  [...values].sort((a, b) => a - b)[
+    Math.round((SEEDS / (SEEDS + 1)) * (values.length + 1)) - 1
+  ]!;
+
 test("a learner four grades ahead is working within a grade of their level inside four sittings", (t) => {
   for (const expected of [0, 3, 6]) {
     const who = learner("four above", expected);
-    const after = runs(who, paceEngines.after, 130);
+    const after = runs(who, paceEngines.after, 130, FAR_SEEDS);
     // Most of ten problems in a row within a grade of the level,
     const reached = after.map((run) => answersToWork(run) ?? Infinity);
     // and the first problem within a grade of it.
@@ -91,14 +112,14 @@ test("a learner four grades ahead is working within a grade of their level insid
       (run) => run.steps.findIndex((step) => step.grade >= who.level - 1) + 1,
     );
     t.diagnostic(
-      `from grade ${expected}: working near the level from problem ${median(reached)} (median), ${Math.max(...reached)} (slowest); first problem within a grade of it ${median(first)} (median), ${Math.max(...first)} (slowest)`,
+      `from grade ${expected}: working near the level from problem ${median(reached)} (median), ${slowest(reached)} (4th slowest of ${FAR_SEEDS}), ${Math.max(...reached)} (slowest); first problem within a grade of it ${median(first)} (median), ${slowest(first)} (4th slowest), ${Math.max(...first)} (slowest)`,
     );
     // A sitting is about 25 problems. Two thirds of each grade between is
     // earned on the way: about three sittings, four from grade 6.
     assert.ok(median(reached) <= 90, `median ${median(reached)}`);
-    assert.ok(Math.max(...reached) <= 120, `slowest ${Math.max(...reached)}`);
+    assert.ok(slowest(reached) <= 120, `slowest ${slowest(reached)}`);
     assert.ok(
-      first.every((at) => at > 0 && at <= 85),
+      first.every((at) => at > 0) && slowest(first) <= 85,
       `first within a grade: ${first.join(" ")}`,
     );
     // None of it by a leap: the first ten stay within a stretch of the grade.

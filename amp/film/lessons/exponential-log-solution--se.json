@@ -1,0 +1,4988 @@
+{
+  "id": "exponential-log-solution--se",
+  "title": "Solving exponential and logarithmic equations",
+  "skill": "exponential-equations",
+  "teaches": [
+    "same-base-equation",
+    "common-base-exponential",
+    "exponential-parameter-log",
+    "log-equation"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -2.8,
+          10.9,
+          11.4
+        ],
+        "stretch": true,
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P0": [
+            0,
+            0.6
+          ],
+          "Q1": [
+            1,
+            0.8485
+          ],
+          "P1": [
+            2,
+            1.2
+          ],
+          "Q2": [
+            3,
+            1.6971
+          ],
+          "P2": [
+            4,
+            2.4
+          ],
+          "Q3": [
+            5,
+            3.3941
+          ],
+          "P3": [
+            6,
+            4.8
+          ],
+          "Q4": [
+            7,
+            6.7882
+          ],
+          "P4": [
+            8,
+            9.6
+          ],
+          "Y1": [
+            0,
+            1.2
+          ],
+          "Y2": [
+            0,
+            2.4
+          ],
+          "Y3": [
+            0,
+            4.8
+          ],
+          "Y4": [
+            0,
+            9.6
+          ],
+          "TL": [
+            0,
+            6
+          ],
+          "TR": [
+            8.8,
+            6
+          ],
+          "C": [
+            6.644,
+            6
+          ],
+          "F": {
+            "foot": "C"
+          },
+          "X1": [
+            2,
+            0
+          ],
+          "X2": [
+            4,
+            0
+          ],
+          "X3": [
+            6,
+            0
+          ],
+          "X4": [
+            8,
+            0
+          ],
+          "XE": [
+            9.1,
+            0
+          ],
+          "YT": [
+            0,
+            10.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 2,
+            "every": 100,
+            "ystep": 100,
+            "yevery": 100,
+            "xrange": [
+              0,
+              9
+            ],
+            "yrange": [
+              0,
+              10.6
+            ],
+            "ink": "muted",
+            "size": "m",
+            "group": "frame"
+          },
+          {
+            "id": "g1",
+            "seg": [
+              "Y1",
+              "P1"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "g2",
+            "seg": [
+              "Y2",
+              "P2"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "g3",
+            "seg": [
+              "Y3",
+              "P3"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "g4",
+            "seg": [
+              "Y4",
+              "P4"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "target",
+            "seg": [
+              "TL",
+              "TR"
+            ],
+            "dash": true,
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "drop",
+            "seg": [
+              "C",
+              "F"
+            ],
+            "dash": true,
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "growth",
+            "curve": [
+              "P0",
+              "Q1",
+              "P1",
+              "Q2",
+              "P2",
+              "Q3",
+              "P3",
+              "Q4",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "d0",
+            "dot": "P0",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d1",
+            "dot": "P1",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d2",
+            "dot": "P2",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d3",
+            "dot": "P3",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d4",
+            "dot": "P4",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "cross",
+            "dot": "C",
+            "ink": "warm",
+            "r": 11
+          },
+          {
+            "id": "x0",
+            "label": "0",
+            "at": "O",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "group": "frame"
+          },
+          {
+            "id": "x1",
+            "label": "0.5",
+            "at": "X1",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "group": "frame"
+          },
+          {
+            "id": "x2",
+            "label": "1",
+            "at": "X2",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "group": "frame"
+          },
+          {
+            "id": "x3",
+            "label": "1.5",
+            "at": "X3",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "group": "frame"
+          },
+          {
+            "id": "x4",
+            "label": "2",
+            "at": "X4",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "group": "frame"
+          },
+          {
+            "id": "xname",
+            "label": "t\\ (\\text{hours})",
+            "at": "XE",
+            "dir": "n",
+            "size": "m",
+            "ink": "muted",
+            "group": "frame"
+          },
+          {
+            "id": "yA",
+            "label": "M\\ (\\text{mg})",
+            "at": "YT",
+            "dir": "e",
+            "size": "m",
+            "ink": "ink",
+            "group": "frame"
+          },
+          {
+            "id": "yB",
+            "label": "M\\div3",
+            "at": "YT",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "yC",
+            "label": "\\text{doublings}",
+            "at": "YT",
+            "dir": "e",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "m0",
+            "label": "3",
+            "at": "P0",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "m1",
+            "label": "6",
+            "at": "Y1",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "m2",
+            "label": "12",
+            "at": "Y2",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "m3",
+            "label": "24",
+            "at": "Y3",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "m4",
+            "label": "48",
+            "at": "Y4",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "s0",
+            "label": "1",
+            "at": "P0",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "s1",
+            "label": "2",
+            "at": "Y1",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "s2",
+            "label": "4",
+            "at": "Y2",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "s3",
+            "label": "8",
+            "at": "Y3",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "s4",
+            "label": "16",
+            "at": "Y4",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "n0",
+            "label": "0",
+            "at": "P0",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet",
+            "flies": true
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "Y1",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet",
+            "flies": true
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "Y2",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet",
+            "flies": true
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "Y3",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet",
+            "flies": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "Y4",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet",
+            "flies": true
+          },
+          {
+            "id": "tA",
+            "label": "30",
+            "at": "TR",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "tB",
+            "label": "10",
+            "at": "TR",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "tC",
+            "label": "\\log_2 10",
+            "at": "TR",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "fq",
+            "label": "t=\\,?",
+            "at": "F",
+            "dir": "s",
+            "far": 2.4,
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "fx",
+            "label": "t=\\tfrac{\\log_2 10}{2}",
+            "at": "F",
+            "dir": "s",
+            "far": 2.4,
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This lesson solves two kinds of equation: the unknown in an exponent, and the unknown inside a logarithm. Both are solved like any equation: undo what was done to the unknown, one step at a time, until it stands alone.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "frame"
+            },
+            {
+              "do": "header",
+              "text": "Undo each step until the unknown is alone"
+            },
+            {
+              "do": "text",
+              "text": "The unknown in an exponent,",
+              "at": "exponent"
+            },
+            {
+              "do": "text",
+              "text": "or inside a logarithm.",
+              "at": "logarithm"
+            },
+            {
+              "do": "text",
+              "text": "Undo one step at a time.",
+              "at": "undo"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is something that grows that way. A culture starts with three milligrams of material, and its mass doubles every half hour.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "axes",
+              "at": "grows"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d0",
+                "m0"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "d0",
+              "at": "three",
+              "until": "doubles"
+            },
+            {
+              "do": "clear",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "Start: $3\\text{ mg}$.",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "Doubles every half hour.",
+              "at": "doubles"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six milligrams at half an hour. Twelve at one hour. Twenty four at an hour and a half. Forty eight at two hours.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "m1",
+                "g1"
+              ],
+              "at": "Six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d2",
+                "m2",
+                "g2"
+              ],
+              "at": "Twelve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d3",
+                "m3",
+                "g3"
+              ],
+              "at": "Twenty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d4",
+                "m4",
+                "g4"
+              ],
+              "at": "Forty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A smooth curve through those amounts is the growth model. Each half hour, the height doubles.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "growth",
+              "at": "curve",
+              "dur": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2",
+                "g3",
+                "g4"
+              ],
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "When does the mass reach thirty milligrams? Thirty is between twenty four and forty eight, so the time is between an hour and a half and two hours. Counting whole doublings gets close, but it cannot say exactly when.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "problem",
+              "text": "When does the mass reach $30\\text{ mg}$?",
+              "at": "When"
+            },
+            {
+              "do": "draw",
+              "target": "target",
+              "at": "thirty"
+            },
+            {
+              "do": "show",
+              "target": "tA",
+              "at": "thirty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "m3"
+              ],
+              "at": "twenty",
+              "until": "forty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d4",
+                "m4"
+              ],
+              "at": "forty",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x3",
+                "x4"
+              ],
+              "at": "hour",
+              "until": "Counting"
+            },
+            {
+              "do": "show",
+              "target": "cross",
+              "at": "Counting"
+            },
+            {
+              "do": "draw",
+              "target": "drop",
+              "at": "exactly"
+            },
+            {
+              "do": "show",
+              "target": "fq",
+              "at": "exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To answer exactly, write the model as an equation. The mass doubles every half hour: two doublings each hour, so two *t* doublings in *t* hours. The mass *M*, in milligrams, is three times two to the power two *t*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2"
+              ],
+              "at": "half",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x0",
+                "x1",
+                "x2",
+                "x3",
+                "x4",
+                "xname"
+              ],
+              "at": "hours",
+              "until": "The",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": "yA",
+              "at": "mass",
+              "nth": 2,
+              "until": "three"
+            },
+            {
+              "do": "clear",
+              "at": "milligrams"
+            },
+            {
+              "do": "write",
+              "tex": "M=3\\cdot2^{2t}",
+              "id": "model",
+              "at": "milligrams"
+            },
+            {
+              "do": "highlight",
+              "target": "growth",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two is the base: the number that is multiplied again and again. Each factor of two is one doubling.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "term",
+              "word": "base",
+              "meaning": "the number multiplied again and again: here $2$, the doubling factor",
+              "at": "base"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1"
+              ],
+              "at": "Each",
+              "until": "doubling"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2",
+                "g3",
+                "g4"
+              ],
+              "at": "doubling"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two *t* is the exponent: the number of doublings. After one hour there are two doublings, and three times two times two is twelve.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "exponent",
+              "meaning": "how many factors of the base: here $2t$, the number of doublings",
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2"
+              ],
+              "at": "number",
+              "until": "After"
+            },
+            {
+              "do": "highlight",
+              "target": "x2",
+              "at": "hour",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "m0"
+              ],
+              "at": "three",
+              "until": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d2",
+                "m2"
+              ],
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The three in front sits outside the power. It is the starting mass, the amount at time zero.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "The $3$ outside the power: the starting mass.",
+              "at": "outside"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "m0"
+              ],
+              "at": "starting"
+            },
+            {
+              "do": "highlight",
+              "target": "x0",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One more tool. A logarithm answers the question: what exponent? Log base two of eight is three, because two to the third power is eight.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "logarithm"
+            },
+            {
+              "do": "term",
+              "word": "logarithm",
+              "meaning": "$\\log_b N$ is the exponent that turns $b$ into $N$",
+              "at": "logarithm"
+            },
+            {
+              "do": "write",
+              "tex": "\\log_2 8=3",
+              "fresh": true,
+              "at": "Log"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{because }2^3=8",
+              "fresh": true,
+              "at": "because"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A logarithm is an exponent. Keep that sentence. Now set the model equal to thirty: three times two to the power two *t* equals thirty. We undo it from the outside in.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "A logarithm is an exponent.",
+              "at": "exponent"
+            },
+            {
+              "do": "clear",
+              "at": "model"
+            },
+            {
+              "do": "header",
+              "text": "Undo from the outside in",
+              "at": "model"
+            },
+            {
+              "do": "write",
+              "tex": "3\\cdot2^{2t}=30",
+              "id": "eq0",
+              "at": "model"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "target",
+                "tA"
+              ],
+              "at": "thirty",
+              "until": "We"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "m0"
+              ],
+              "at": "outside"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, the outside multiplier. Divide both sides by three, the target too: two to the power two *t* equals ten.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "m0"
+              ],
+              "at": "First",
+              "until": "Divide"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "target",
+                "tA"
+              ],
+              "at": "target",
+              "until": "ten"
+            },
+            {
+              "do": "write",
+              "tex": "2^{2t}=10",
+              "note": "\\div 3",
+              "id": "eq1",
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now each height counts starting masses: one, two, four, eight, sixteen. The target is ten starting masses. The curve has not moved. Only the unit has changed.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "yA",
+              "at": "starting"
+            },
+            {
+              "do": "show",
+              "target": "yB",
+              "at": "starting"
+            },
+            {
+              "do": "hide",
+              "target": "m0",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "s0",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "s0",
+              "at": "one",
+              "until": "two"
+            },
+            {
+              "do": "hide",
+              "target": "m1",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "s1",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "s1",
+              "at": "two",
+              "until": "four"
+            },
+            {
+              "do": "hide",
+              "target": "m2",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "s2",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "s2",
+              "at": "four",
+              "until": "eight"
+            },
+            {
+              "do": "hide",
+              "target": "m3",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "s3",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "s3",
+              "at": "eight",
+              "until": "sixteen"
+            },
+            {
+              "do": "hide",
+              "target": "m4",
+              "at": "sixteen"
+            },
+            {
+              "do": "show",
+              "target": "s4",
+              "at": "sixteen"
+            },
+            {
+              "do": "highlight",
+              "target": "s4",
+              "at": "sixteen",
+              "until": "target"
+            },
+            {
+              "do": "hide",
+              "target": "tA",
+              "at": "target"
+            },
+            {
+              "do": "show",
+              "target": "tB",
+              "at": "target"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "target",
+                "tB"
+              ],
+              "at": "target",
+              "until": "curve"
+            },
+            {
+              "do": "highlight",
+              "target": "yB",
+              "at": "unit"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next, undo the power. What would turn this curve into a straight line?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "growth",
+              "at": "curve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take log base two of every height, the target too: count doublings instead of starting masses. Watch each point slide.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2",
+                "g3",
+                "g4"
+              ],
+              "at": "height",
+              "until": "target"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "target",
+                "tB"
+              ],
+              "at": "target",
+              "until": "Watch"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "tB",
+                "yB"
+              ],
+              "at": "slide"
+            },
+            {
+              "do": "move",
+              "at": "slide",
+              "dur": 3.2,
+              "points": {
+                "P0": [
+                  0,
+                  0
+                ],
+                "Q1": [
+                  1,
+                  1.2
+                ],
+                "P1": [
+                  2,
+                  2.4
+                ],
+                "Q2": [
+                  3,
+                  3.6
+                ],
+                "P2": [
+                  4,
+                  4.8
+                ],
+                "Q3": [
+                  5,
+                  6.0
+                ],
+                "P3": [
+                  6,
+                  7.2
+                ],
+                "Q4": [
+                  7,
+                  8.4
+                ],
+                "P4": [
+                  8,
+                  9.6
+                ],
+                "Y1": [
+                  0,
+                  2.4
+                ],
+                "Y2": [
+                  0,
+                  4.8
+                ],
+                "Y3": [
+                  0,
+                  7.2
+                ],
+                "Y4": [
+                  0,
+                  9.6
+                ],
+                "TL": [
+                  0,
+                  7.9726
+                ],
+                "TR": [
+                  8.8,
+                  7.9726
+                ],
+                "C": [
+                  6.644,
+                  7.9726
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One becomes zero. Two becomes one. Four becomes two. Eight becomes three. Sixteen becomes four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "s0",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n0",
+                "yC"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "hide",
+              "target": "s1",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "n1",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "s2",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "n2",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "s3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "three"
+            },
+            {
+              "do": "hide",
+              "target": "s4",
+              "at": "four",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "n4",
+                "tC"
+              ],
+              "at": "four",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The heights used to double from one mark to the next. Now every gap is the same: one doubling. The curve has straightened into a line, and its height is two *t*, the number of doublings.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2",
+                "g3",
+                "g4"
+              ],
+              "at": "heights",
+              "until": "Now"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2",
+                "g3",
+                "g4"
+              ],
+              "at": "gap",
+              "until": "curve"
+            },
+            {
+              "do": "highlight",
+              "target": "growth",
+              "at": "line"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The target moved too. Ten became log base two of ten, between three and four doublings. Both sides got the same operation, so the time where they meet has not changed.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "target",
+                "tC"
+              ],
+              "at": "Ten",
+              "until": "Both"
+            },
+            {
+              "do": "write",
+              "tex": "2t=\\log_2 10",
+              "note": "\\log_2",
+              "id": "eq2",
+              "at": "between"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n3",
+                "n4"
+              ],
+              "at": "three",
+              "until": "Both"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cross",
+                "drop",
+                "fq"
+              ],
+              "at": "time"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Last, undo the multiplier inside the exponent. Two doublings take one hour, so divide by two. That is the exact time.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "growth",
+              "at": "exponent",
+              "until": "hour"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x2",
+                "n2"
+              ],
+              "at": "hour",
+              "until": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "t=\\frac{\\log_2 10}{2}",
+              "note": "\\div 2",
+              "id": "eq3",
+              "at": "divide"
+            },
+            {
+              "do": "hide",
+              "target": "fq",
+              "at": "divide"
+            },
+            {
+              "do": "show",
+              "target": "fx",
+              "at": "divide"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fx",
+                "drop"
+              ],
+              "at": "exact"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          -0.6,
+          8.6,
+          10.6
+        ],
+        "points": {
+          "B0": [
+            0,
+            0
+          ],
+          "B1": [
+            8,
+            0
+          ],
+          "B2": [
+            8,
+            10
+          ],
+          "B3": [
+            0,
+            10
+          ],
+          "S0": [
+            0.45,
+            6.5
+          ],
+          "S1": [
+            7.55,
+            6.5
+          ],
+          "S2": [
+            7.55,
+            9.5
+          ],
+          "S3": [
+            0.45,
+            9.5
+          ],
+          "E": [
+            7.2,
+            8.6
+          ],
+          "R": [
+            7.2,
+            7.25
+          ],
+          "KG": [
+            0.6,
+            5.9
+          ],
+          "K1": {
+            "cell": [
+              "keys",
+              1
+            ]
+          },
+          "K2": {
+            "cell": [
+              "keys",
+              2
+            ]
+          },
+          "K3": {
+            "cell": [
+              "keys",
+              3
+            ]
+          },
+          "K4": {
+            "cell": [
+              "keys",
+              4
+            ]
+          },
+          "K5": {
+            "cell": [
+              "keys",
+              5
+            ]
+          },
+          "K6": {
+            "cell": [
+              "keys",
+              6
+            ]
+          },
+          "K7": {
+            "cell": [
+              "keys",
+              7
+            ]
+          },
+          "K8": {
+            "cell": [
+              "keys",
+              8
+            ]
+          },
+          "K9": {
+            "cell": [
+              "keys",
+              9
+            ]
+          },
+          "K10": {
+            "cell": [
+              "keys",
+              10
+            ]
+          },
+          "K11": {
+            "cell": [
+              "keys",
+              11
+            ]
+          },
+          "K12": {
+            "cell": [
+              "keys",
+              12
+            ]
+          },
+          "K13": {
+            "cell": [
+              "keys",
+              13
+            ]
+          },
+          "K14": {
+            "cell": [
+              "keys",
+              14
+            ]
+          },
+          "K15": {
+            "cell": [
+              "keys",
+              15
+            ]
+          },
+          "K16": {
+            "cell": [
+              "keys",
+              16
+            ]
+          },
+          "K17": {
+            "cell": [
+              "keys",
+              17
+            ]
+          },
+          "K18": {
+            "cell": [
+              "keys",
+              18
+            ]
+          },
+          "K19": {
+            "cell": [
+              "keys",
+              19
+            ]
+          },
+          "K20": {
+            "cell": [
+              "keys",
+              20
+            ]
+          }
+        },
+        "parts": [
+          {
+            "id": "body",
+            "poly": [
+              "B0",
+              "B1",
+              "B2",
+              "B3"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "screen",
+            "poly": [
+              "S0",
+              "S1",
+              "S2",
+              "S3"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "keys",
+            "grid": [
+              4,
+              5
+            ],
+            "at": "KG",
+            "size": [
+              1.7,
+              1.0
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "kLog",
+            "label": "\\log",
+            "at": "K1",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kLn",
+            "label": "\\ln",
+            "at": "K2",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kOpen",
+            "label": "(",
+            "at": "K3",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kClose",
+            "label": ")",
+            "at": "K4",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k7",
+            "label": "7",
+            "at": "K5",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k8",
+            "label": "8",
+            "at": "K6",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k9",
+            "label": "9",
+            "at": "K7",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kDiv",
+            "label": "\\div",
+            "at": "K8",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k4",
+            "label": "4",
+            "at": "K9",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k5",
+            "label": "5",
+            "at": "K10",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k6",
+            "label": "6",
+            "at": "K11",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kTimes",
+            "label": "\\times",
+            "at": "K12",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k1",
+            "label": "1",
+            "at": "K13",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k2",
+            "label": "2",
+            "at": "K14",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k3",
+            "label": "3",
+            "at": "K15",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kMinus",
+            "label": "-",
+            "at": "K16",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k0",
+            "label": "0",
+            "at": "K17",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kDot",
+            "label": ".",
+            "at": "K18",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kPlus",
+            "label": "+",
+            "at": "K19",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kEq",
+            "label": "=",
+            "at": "K20",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "entry",
+            "label": "\\log(10)\\div\\log(2)\\div2",
+            "at": "E",
+            "dir": "w",
+            "size": "s"
+          },
+          {
+            "id": "result",
+            "label": "1.660964",
+            "at": "R",
+            "dir": "w",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "That is the exact answer. To see it as a number, use a calculator. Most calculators have a log key for base ten, but no key for base two.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Exact answer first, then a decimal"
+            },
+            {
+              "do": "write",
+              "tex": "t=\\frac{\\log_2 10}{2}",
+              "fresh": true,
+              "at": "exact"
+            },
+            {
+              "do": "highlight",
+              "target": "screen",
+              "at": "calculator",
+              "until": "Most"
+            },
+            {
+              "do": "highlight",
+              "target": "kLog",
+              "at": "log"
+            },
+            {
+              "do": "text",
+              "text": "Calculator $\\log$ means base $10$.",
+              "at": "log"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is the switch. Log two is about zero point three oh one. That means two is about ten to the power zero point three oh one: each doubling multiplies by ten to the zero point three oh one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Log"
+            },
+            {
+              "do": "write",
+              "tex": "\\log 2\\approx0.301",
+              "fresh": true,
+              "id": "lg2",
+              "at": "Log"
+            },
+            {
+              "do": "highlight",
+              "target": "kLog",
+              "at": "Log",
+              "until": "means"
+            },
+            {
+              "do": "write",
+              "tex": "2\\approx10^{0.301}",
+              "fresh": true,
+              "at": "means"
+            },
+            {
+              "do": "text",
+              "text": "Each doubling: $\\times10^{0.301}$",
+              "at": "each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ten is ten to the power one. So the number of doublings that make ten is one divided by zero point three oh one, about three point three two.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "10=10^1",
+              "fresh": true,
+              "at": "Ten"
+            },
+            {
+              "do": "write",
+              "tex": "\\log_2 10\\approx\\frac{1}{0.301}\\approx3.32",
+              "fresh": true,
+              "at": "divided"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is log ten divided by log two. In general, log base *b* of *N* is log *N* divided by log *b*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\log_2 10=\\frac{\\log 10}{\\log 2}",
+              "fresh": true,
+              "at": "That"
+            },
+            {
+              "do": "write",
+              "tex": "\\log_b N=\\frac{\\log N}{\\log b}",
+              "fresh": true,
+              "id": "cob",
+              "at": "general"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So type log of ten, divided by log of two, divided by two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "entry",
+              "at": "type"
+            },
+            {
+              "do": "highlight",
+              "target": "kLog",
+              "at": "log",
+              "until": "divided"
+            },
+            {
+              "do": "highlight",
+              "target": "kDiv",
+              "at": "divided",
+              "until": "log",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "kLog",
+              "at": "log",
+              "nth": 2,
+              "until": "divided",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "kDiv",
+              "at": "divided",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Rounded, the screen shows one point six six one. The culture reaches thirty milligrams after about one point six six one hours: roughly one hour and forty minutes.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "kEq",
+              "at": "Rounded",
+              "until": "shows"
+            },
+            {
+              "do": "show",
+              "target": "result",
+              "at": "shows"
+            },
+            {
+              "do": "clear",
+              "at": "reaches"
+            },
+            {
+              "do": "answer",
+              "tex": "t=\\frac{\\log_2 10}{2}\\approx1.661\\text{ h}",
+              "id": "ansT",
+              "at": "reaches"
+            },
+            {
+              "do": "text",
+              "text": "About 1 hour 40 minutes.",
+              "at": "roughly"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Check with the exact value, not the rounded one. Two *t* is log base two of ten. Two raised to that exponent is ten, because that is what the logarithm means. And three times ten is thirty.",
+          "pause": 1.88,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Check with the exact value"
+            },
+            {
+              "do": "write",
+              "tex": "2t=\\log_2 10",
+              "fresh": true,
+              "id": "chk0",
+              "at": "Two"
+            },
+            {
+              "do": "write",
+              "tex": "2^{2t}=2^{\\log_2 10}",
+              "fresh": true,
+              "id": "chk1",
+              "at": "raised"
+            },
+            {
+              "do": "write",
+              "tex": "2^{\\log_2 10}=10",
+              "fresh": true,
+              "at": "means"
+            },
+            {
+              "do": "write",
+              "tex": "3\\cdot2^{2t}=3\\cdot10=30\\ \\checkmark",
+              "fresh": true,
+              "id": "chk2",
+              "at": "thirty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at the order of the undoing. Dividing by three counted the mass in starting masses. The logarithm turned an amount into a number of doublings. Dividing by two turned doublings into hours.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The order of the undoing",
+              "at": "Look"
+            },
+            {
+              "do": "text",
+              "text": "$\\div3$ counts the mass in starting masses.",
+              "id": "o1",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "$\\log_2$ turns an amount into doublings.",
+              "id": "o2",
+              "at": "logarithm"
+            },
+            {
+              "do": "text",
+              "text": "$\\div2$ turns doublings into hours.",
+              "id": "o3",
+              "at": "hours"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The undoing runs the building steps backwards, like socks and shoes: socks go on first, but shoes come off first. Undo the last thing done to the unknown first.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Socks on first; shoes off first.",
+              "at": "socks"
+            },
+            {
+              "do": "text",
+              "text": "Undo the last step first.",
+              "at": "last"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.9,
+          -1.1,
+          4.4,
+          7.3
+        ],
+        "stretch": true,
+        "points": {
+          "HL": [
+            -3.4,
+            4
+          ],
+          "HR": [
+            3.4,
+            4
+          ],
+          "K": [
+            2,
+            4
+          ],
+          "KF": {
+            "foot": "K"
+          },
+          "PL": [
+            2.62,
+            6.15
+          ],
+          "FL": [
+            3.4,
+            1
+          ],
+          "B4": [
+            2,
+            4
+          ],
+          "B8": [
+            -3,
+            0.125
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -3.4,
+              3.4
+            ],
+            "yrange": [
+              0,
+              7
+            ],
+            "ink": "muted",
+            "size": "m"
+          },
+          {
+            "id": "flat",
+            "plot": "1",
+            "from": -3.4,
+            "to": 3.4,
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "flatname",
+            "label": "y=1^x",
+            "at": "FL",
+            "dir": "e",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "curve2",
+            "plot": "2^x",
+            "from": -3.4,
+            "to": 2.8,
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "pname",
+            "label": "y=2^x",
+            "at": "PL",
+            "dir": "e",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "hline",
+            "seg": [
+              "HL",
+              "HR"
+            ],
+            "dash": true,
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "hdrop",
+            "seg": [
+              "K",
+              "KF"
+            ],
+            "dash": true,
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "kdot",
+            "dot": "K",
+            "ink": "warm",
+            "r": 11
+          },
+          {
+            "id": "p4",
+            "dot": "B4",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "lp4",
+            "label": "2^2=4",
+            "at": "B4",
+            "dir": "nw",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "p8",
+            "dot": "B8",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "lp8",
+            "label": "2^{-3}=\\tfrac18",
+            "at": "B8",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "hv1",
+            "label": "4",
+            "at": "HR",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "hv2",
+            "label": "2^{12/5}",
+            "at": "HR",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "kx2",
+            "label": "\\tfrac{12}{5}",
+            "at": "KF",
+            "dir": "s",
+            "far": 2.2,
+            "size": "m",
+            "ink": "warm",
+            "flies": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Sometimes no calculator is needed. Solve four to the *x* plus one power, equals one eighth to the *x* minus one power.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Same base: match the exponents"
+            },
+            {
+              "do": "problem",
+              "text": "Solve $4^{x+1}=\\left(\\tfrac18\\right)^{x-1}$",
+              "id": "pb1",
+              "at": "Solve"
+            },
+            {
+              "do": "show",
+              "target": "axes",
+              "at": "eighth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both bases are powers of two. Four is two squared. One eighth is one over two cubed, and a negative exponent means one over the power, so one eighth is two to the negative three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "curve2",
+              "at": "powers",
+              "dur": 1.5
+            },
+            {
+              "do": "show",
+              "target": "pname",
+              "at": "powers"
+            },
+            {
+              "do": "write",
+              "tex": "4=2^2",
+              "fresh": true,
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p4",
+                "lp4"
+              ],
+              "at": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac18=\\tfrac1{2^3}",
+              "fresh": true,
+              "at": "cubed"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac18=2^{-3}",
+              "fresh": true,
+              "at": "so"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p8",
+                "lp8"
+              ],
+              "at": "negative",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Substitute. A power of a power multiplies the exponents, and the whole exponent gets multiplied, so keep the brackets.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(2^2\\right)^{x+1}=\\left(2^{-3}\\right)^{x-1}",
+              "fresh": true,
+              "at": "Substitute"
+            },
+            {
+              "do": "text",
+              "text": "Power of a power: $\\left(2^a\\right)^b=2^{ab}$",
+              "at": "multiplies"
+            },
+            {
+              "do": "write",
+              "tex": "2^{2(x+1)}=2^{-3(x-1)}",
+              "fresh": true,
+              "id": "same",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now both sides are powers of two. Why may we set the exponents equal? Look at the graph of two to the *x*. It only rises, so a height like four is reached at exactly one exponent: two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "p4",
+                "lp4",
+                "p8",
+                "lp8"
+              ]
+            },
+            {
+              "do": "clear",
+              "at": "powers"
+            },
+            {
+              "do": "write",
+              "tex": "2^{2(x+1)}=2^{-3(x-1)}",
+              "fresh": true,
+              "id": "same2",
+              "at": "powers"
+            },
+            {
+              "do": "text",
+              "text": "Same base. Why match the exponents?",
+              "at": "Why"
+            },
+            {
+              "do": "highlight",
+              "target": "curve2",
+              "at": "graph",
+              "until": "height"
+            },
+            {
+              "do": "draw",
+              "target": "hline",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "hv1",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "kdot",
+              "at": "exactly"
+            },
+            {
+              "do": "draw",
+              "target": "hdrop",
+              "at": "exactly"
+            },
+            {
+              "do": "highlight",
+              "target": "kdot",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That holds for any positive base except one. One to every power is just one: a flat line, every exponent at the same height. So the base cannot be one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "kdot",
+                "hline"
+              ],
+              "at": "That",
+              "until": "positive"
+            },
+            {
+              "do": "text",
+              "text": "Positive base, not $1$: each output comes from one exponent.",
+              "at": "positive"
+            },
+            {
+              "do": "draw",
+              "target": "flat",
+              "at": "power"
+            },
+            {
+              "do": "show",
+              "target": "flatname",
+              "at": "power"
+            },
+            {
+              "do": "highlight",
+              "target": "flat",
+              "at": "flat"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the exponents are equal. Two times the quantity *x* plus one, equals negative three times the quantity *x* minus one.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "flat",
+                "flatname"
+              ],
+              "at": "So"
+            },
+            {
+              "do": "clear",
+              "at": "Two"
+            },
+            {
+              "do": "write",
+              "tex": "2(x+1)=-3(x-1)",
+              "id": "lin1",
+              "at": "Two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Distribute: two *x* plus two equals negative three *x* plus three. Add three *x* to both sides and subtract two: five *x* equals one. So *x* is one fifth.",
+          "pause": 1.98,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2x+2=-3x+3",
+              "at": "Distribute"
+            },
+            {
+              "do": "write",
+              "tex": "5x=1",
+              "note": "+3x,\\ -2",
+              "at": "Add"
+            },
+            {
+              "do": "answer",
+              "tex": "x=\\tfrac15",
+              "id": "ans1",
+              "at": "fifth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check. At one fifth, each exponent is twelve fifths, so both sides are two to the twelve fifths. On the graph, that is one height, reached at one exponent.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "2\\left(\\tfrac15+1\\right)=\\tfrac{12}5",
+              "fresh": true,
+              "at": "Check"
+            },
+            {
+              "do": "write",
+              "tex": "-3\\left(\\tfrac15-1\\right)=\\tfrac{12}5",
+              "fresh": true,
+              "at": "twelve"
+            },
+            {
+              "do": "hide",
+              "target": "hv1",
+              "at": "both"
+            },
+            {
+              "do": "move",
+              "points": {
+                "HL": [
+                  -3.4,
+                  5.278
+                ],
+                "HR": [
+                  3.4,
+                  5.278
+                ],
+                "K": [
+                  2.4,
+                  5.278
+                ]
+              },
+              "at": "both",
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{both sides: }2^{12/5}",
+              "fresh": true,
+              "at": "fifths",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "hv2",
+                "kx2"
+              ],
+              "at": "graph"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "kdot",
+                "kx2"
+              ],
+              "at": "one",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The common mistake is setting exponents equal while the bases still differ. Four squared is sixteen, but two squared is four: the same exponent, different values. Match the bases first.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "mistake"
+            },
+            {
+              "do": "watch",
+              "text": "Match the bases before you match the exponents.",
+              "at": "mistake"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "kdot",
+                "hline"
+              ],
+              "at": "bases",
+              "until": "Four"
+            },
+            {
+              "do": "text",
+              "text": "$4^2=16$, but $2^2=4$.",
+              "at": "Four"
+            },
+            {
+              "do": "highlight",
+              "target": "curve2",
+              "at": "different"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          -0.6,
+          8.6,
+          10.6
+        ],
+        "points": {
+          "B0": [
+            0,
+            0
+          ],
+          "B1": [
+            8,
+            0
+          ],
+          "B2": [
+            8,
+            10
+          ],
+          "B3": [
+            0,
+            10
+          ],
+          "S0": [
+            0.45,
+            6.5
+          ],
+          "S1": [
+            7.55,
+            6.5
+          ],
+          "S2": [
+            7.55,
+            9.5
+          ],
+          "S3": [
+            0.45,
+            9.5
+          ],
+          "E": [
+            7.2,
+            8.6
+          ],
+          "R": [
+            7.2,
+            7.25
+          ],
+          "KG": [
+            0.6,
+            5.9
+          ],
+          "K1": {
+            "cell": [
+              "keys",
+              1
+            ]
+          },
+          "K2": {
+            "cell": [
+              "keys",
+              2
+            ]
+          },
+          "K3": {
+            "cell": [
+              "keys",
+              3
+            ]
+          },
+          "K4": {
+            "cell": [
+              "keys",
+              4
+            ]
+          },
+          "K5": {
+            "cell": [
+              "keys",
+              5
+            ]
+          },
+          "K6": {
+            "cell": [
+              "keys",
+              6
+            ]
+          },
+          "K7": {
+            "cell": [
+              "keys",
+              7
+            ]
+          },
+          "K8": {
+            "cell": [
+              "keys",
+              8
+            ]
+          },
+          "K9": {
+            "cell": [
+              "keys",
+              9
+            ]
+          },
+          "K10": {
+            "cell": [
+              "keys",
+              10
+            ]
+          },
+          "K11": {
+            "cell": [
+              "keys",
+              11
+            ]
+          },
+          "K12": {
+            "cell": [
+              "keys",
+              12
+            ]
+          },
+          "K13": {
+            "cell": [
+              "keys",
+              13
+            ]
+          },
+          "K14": {
+            "cell": [
+              "keys",
+              14
+            ]
+          },
+          "K15": {
+            "cell": [
+              "keys",
+              15
+            ]
+          },
+          "K16": {
+            "cell": [
+              "keys",
+              16
+            ]
+          },
+          "K17": {
+            "cell": [
+              "keys",
+              17
+            ]
+          },
+          "K18": {
+            "cell": [
+              "keys",
+              18
+            ]
+          },
+          "K19": {
+            "cell": [
+              "keys",
+              19
+            ]
+          },
+          "K20": {
+            "cell": [
+              "keys",
+              20
+            ]
+          }
+        },
+        "parts": [
+          {
+            "id": "body",
+            "poly": [
+              "B0",
+              "B1",
+              "B2",
+              "B3"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "screen",
+            "poly": [
+              "S0",
+              "S1",
+              "S2",
+              "S3"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "keys",
+            "grid": [
+              4,
+              5
+            ],
+            "at": "KG",
+            "size": [
+              1.7,
+              1.0
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "kLog",
+            "label": "\\log",
+            "at": "K1",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kLn",
+            "label": "\\ln",
+            "at": "K2",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kOpen",
+            "label": "(",
+            "at": "K3",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kClose",
+            "label": ")",
+            "at": "K4",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k7",
+            "label": "7",
+            "at": "K5",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k8",
+            "label": "8",
+            "at": "K6",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k9",
+            "label": "9",
+            "at": "K7",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kDiv",
+            "label": "\\div",
+            "at": "K8",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k4",
+            "label": "4",
+            "at": "K9",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k5",
+            "label": "5",
+            "at": "K10",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k6",
+            "label": "6",
+            "at": "K11",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kTimes",
+            "label": "\\times",
+            "at": "K12",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k1",
+            "label": "1",
+            "at": "K13",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k2",
+            "label": "2",
+            "at": "K14",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k3",
+            "label": "3",
+            "at": "K15",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kMinus",
+            "label": "-",
+            "at": "K16",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "k0",
+            "label": "0",
+            "at": "K17",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kDot",
+            "label": ".",
+            "at": "K18",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kPlus",
+            "label": "+",
+            "at": "K19",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kEq",
+            "label": "=",
+            "at": "K20",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "entry2",
+            "label": "(\\log(20)-1)\\div2",
+            "at": "E",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "result2",
+            "label": "0.150515",
+            "at": "R",
+            "dir": "w",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "entry3",
+            "label": "\\ln(10)\\div3",
+            "at": "E",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "result3",
+            "label": "0.767528",
+            "at": "R",
+            "dir": "w",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Solve three times ten to the two *x* plus one power, equals sixty. Sixty over three is twenty, and twenty is not a simple power of ten, so use a logarithm.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Outside, then the log, then inside"
+            },
+            {
+              "do": "problem",
+              "text": "Solve $3\\cdot10^{2x+1}=60$",
+              "id": "pb2",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "$20$ is not a simple power of $10$: use a log.",
+              "at": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": "kLog",
+              "at": "logarithm"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same order as the culture. Divide by the outside three: ten to the two *x* plus one power, equals twenty.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "10^{2x+1}=20",
+              "note": "\\div 3",
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Log with no base written means base ten, and it undoes a power of ten. Take log of both sides: two *x* plus one equals log twenty.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "kLog",
+              "at": "Log",
+              "until": "Take"
+            },
+            {
+              "do": "text",
+              "text": "$\\log$ with no base means base $10$.",
+              "at": "ten"
+            },
+            {
+              "do": "write",
+              "tex": "2x+1=\\log 20",
+              "note": "\\log",
+              "at": "Take"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then undo the inside of the exponent: subtract one, then divide by two. *x* equals log twenty minus one, all over two. The calculator gives about zero point one five one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "inside"
+            },
+            {
+              "do": "write",
+              "tex": "2x+1=\\log 20",
+              "fresh": true,
+              "at": "inside"
+            },
+            {
+              "do": "write",
+              "tex": "2x=\\log 20-1",
+              "at": "subtract"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\frac{\\log 20-1}{2}",
+              "at": "divide"
+            },
+            {
+              "do": "show",
+              "target": "entry2",
+              "at": "calculator"
+            },
+            {
+              "do": "show",
+              "target": "result2",
+              "at": "gives"
+            },
+            {
+              "do": "answer",
+              "tex": "x\\approx0.151",
+              "id": "ans2",
+              "at": "gives"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: two *x* plus one is log twenty, so ten to that power is twenty, and three times twenty is sixty.",
+          "pause": 1.88,
+          "do": [
+            {
+              "do": "clear",
+              "at": "ten"
+            },
+            {
+              "do": "write",
+              "tex": "10^{2x+1}=10^{\\log 20}=20",
+              "fresh": true,
+              "at": "ten"
+            },
+            {
+              "do": "write",
+              "tex": "3\\cdot20=60\\ \\checkmark",
+              "fresh": true,
+              "at": "sixty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now let letters stand for the fixed numbers: *a* times ten to the *c* *x* plus *h* power, equals *d*. Letters like these are called parameters.",
+          "pause": 2.68,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3\\cdot10^{2x+1}=60",
+              "fresh": true,
+              "at": "Now"
+            },
+            {
+              "do": "write",
+              "tex": "a\\cdot10^{cx+h}=d",
+              "id": "gen0",
+              "at": "a"
+            },
+            {
+              "do": "term",
+              "word": "parameter",
+              "meaning": "a letter that stands for a fixed number",
+              "at": "parameters"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The same three moves on the letters. Divide by *a*. Take the log. Then subtract *h*, and divide by *c*.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "a\\cdot10^{cx+h}=d",
+              "fresh": true,
+              "at": "same"
+            },
+            {
+              "do": "write",
+              "tex": "10^{cx+h}=\\frac{d}{a}",
+              "note": "\\div a",
+              "at": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "cx+h=\\log\\frac{d}{a}",
+              "note": "\\log",
+              "at": "log"
+            },
+            {
+              "do": "answer",
+              "tex": "x=\\frac{\\log\\frac{d}{a}-h}{c}",
+              "id": "ans3",
+              "at": "subtract"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This works when *d* over *a* is positive, so the log is defined, and *c* is not zero, so we may divide by it.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "positive"
+            },
+            {
+              "do": "text",
+              "text": "$\\tfrac{d}{a}$ must be positive,",
+              "at": "positive"
+            },
+            {
+              "do": "text",
+              "text": "and $c\\ne0$.",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One more base appears all through science: *e*, a number about two point seven one eight. It is the base of continuous growth, growth that compounds at every instant. Its logarithm is the natural log, written l n.",
+          "pause": 2.27,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "entry2",
+                "result2"
+              ]
+            },
+            {
+              "do": "clear",
+              "at": "number"
+            },
+            {
+              "do": "write",
+              "tex": "e\\approx2.718",
+              "fresh": true,
+              "at": "number"
+            },
+            {
+              "do": "text",
+              "text": "$e$: the base of continuous growth.",
+              "at": "continuous"
+            },
+            {
+              "do": "term",
+              "word": "natural log, $\\ln$",
+              "meaning": "the logarithm with base $e$, the base of continuous growth",
+              "at": "natural"
+            },
+            {
+              "do": "highlight",
+              "target": "kLn",
+              "at": "written"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Solve *e* to the power three *t* equals ten. Take the natural log of both sides. l n is the exponent on *e*, so l n of *e* to the three *t* is three *t*. Three *t* equals l n ten, and then divide by three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Solve $e^{3t}=10$",
+              "at": "Solve"
+            },
+            {
+              "do": "highlight",
+              "target": "kLn",
+              "at": "natural",
+              "until": "exponent"
+            },
+            {
+              "do": "write",
+              "tex": "\\ln e^{3t}=\\ln 10",
+              "fresh": true,
+              "at": "both"
+            },
+            {
+              "do": "write",
+              "tex": "3t=\\ln 10",
+              "at": "so",
+              "note": "\\ln e^{3t}=3t"
+            },
+            {
+              "do": "answer",
+              "tex": "t=\\frac{\\ln 10}{3}",
+              "id": "ans4",
+              "at": "divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the calculator: l n of ten, divided by three. About zero point seven six eight. Check: *e* to the l n ten is ten.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "entry3",
+              "at": "calculator"
+            },
+            {
+              "do": "highlight",
+              "target": "kLn",
+              "at": "calculator",
+              "until": "divided"
+            },
+            {
+              "do": "highlight",
+              "target": "kDiv",
+              "at": "divided",
+              "until": "About"
+            },
+            {
+              "do": "show",
+              "target": "result3",
+              "at": "About"
+            },
+            {
+              "do": "write",
+              "tex": "t\\approx0.768",
+              "fresh": true,
+              "at": "About"
+            },
+            {
+              "do": "clear",
+              "at": "e"
+            },
+            {
+              "do": "write",
+              "tex": "e^{3t}=e^{\\ln 10}=10\\ \\checkmark",
+              "fresh": true,
+              "at": "e"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every exponential model works this way. *a* times *b* to the power *c* *t* equals *d* gives *t* equals log base *b* of the quotient *d* over *a*, all divided by *c*.",
+          "pause": 1.85,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "a\\cdot b^{ct}=d",
+              "id": "gen1",
+              "at": "model"
+            },
+            {
+              "do": "answer",
+              "tex": "t=\\frac{\\log_b\\frac{d}{a}}{c}",
+              "id": "ans5",
+              "at": "gives"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{d}{a}>0,\\ \\ b>0,\\ \\ b\\ne1,\\ \\ c\\ne0",
+              "fresh": true,
+              "at": "divided"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -11,
+          -2.4,
+          11,
+          2.4
+        ],
+        "points": {
+          "A4": [
+            -4,
+            0
+          ],
+          "A0": [
+            0,
+            0
+          ],
+          "A6": [
+            6,
+            0
+          ],
+          "Z": [
+            10.7,
+            0
+          ],
+          "N6": [
+            6,
+            0
+          ],
+          "N3": [
+            3,
+            0
+          ],
+          "Nm9": [
+            -9,
+            0
+          ],
+          "N8": [
+            8,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              -10.5,
+              10.5
+            ],
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ray4",
+            "vector": [
+              "A4",
+              "Z"
+            ],
+            "ink": "accent",
+            "w": 9
+          },
+          {
+            "id": "c4",
+            "circle": "A4",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "ray0",
+            "vector": [
+              "A0",
+              "Z"
+            ],
+            "ink": "accent",
+            "w": 9
+          },
+          {
+            "id": "c0",
+            "circle": "A0",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "ray6",
+            "vector": [
+              "A6",
+              "Z"
+            ],
+            "ink": "accent",
+            "w": 9
+          },
+          {
+            "id": "c6",
+            "circle": "A6",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "dot6",
+            "dot": "N6",
+            "ink": "gold",
+            "r": 16
+          },
+          {
+            "id": "lab6",
+            "label": "x=6",
+            "at": "N6",
+            "dir": "n",
+            "far": 0.9,
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "dot3",
+            "dot": "N3",
+            "ink": "gold",
+            "r": 16
+          },
+          {
+            "id": "lab3",
+            "label": "x=3",
+            "at": "N3",
+            "dir": "n",
+            "far": 0.9,
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "dotm9",
+            "dot": "Nm9",
+            "ink": "warm",
+            "r": 16
+          },
+          {
+            "id": "labm9",
+            "label": "x=-9",
+            "at": "Nm9",
+            "dir": "n",
+            "far": 0.9,
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "dot8",
+            "dot": "N8",
+            "ink": "gold",
+            "r": 16
+          },
+          {
+            "id": "lab8",
+            "label": "x=8",
+            "at": "N8",
+            "dir": "n",
+            "far": 0.9,
+            "size": "l",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the unknown sits inside a logarithm. Solve log of the quantity *x* plus four, equals one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Log arguments must be positive"
+            },
+            {
+              "do": "problem",
+              "text": "Solve $\\log(x+4)=1$",
+              "id": "pb3",
+              "at": "Solve"
+            },
+            {
+              "do": "highlight",
+              "target": "line",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The expression inside a logarithm is its argument. Log of *N* equals *k* means ten to the *k* equals *N*. No power of ten is zero or negative, so the argument must be positive.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "term",
+              "word": "argument",
+              "meaning": "the expression inside a logarithm",
+              "at": "expression"
+            },
+            {
+              "do": "text",
+              "text": "$\\log N=k$ means $10^k=N$.",
+              "at": "Log"
+            },
+            {
+              "do": "text",
+              "text": "$10^k>0$, so the argument must be positive.",
+              "at": "No"
+            },
+            {
+              "do": "highlight",
+              "target": "line",
+              "at": "Log",
+              "until": "No"
+            },
+            {
+              "do": "highlight",
+              "target": "line",
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*x* plus four greater than zero means *x* greater than negative four. The values allowed are called the domain: every number to the right of negative four.",
+          "pause": 1.37,
+          "do": [
+            {
+              "do": "clear",
+              "at": "means"
+            },
+            {
+              "do": "write",
+              "tex": "x+4>0",
+              "fresh": true,
+              "at": "means"
+            },
+            {
+              "do": "write",
+              "tex": "x>-4",
+              "at": "negative"
+            },
+            {
+              "do": "draw",
+              "target": "ray4",
+              "at": "domain"
+            },
+            {
+              "do": "show",
+              "target": "c4",
+              "at": "negative"
+            },
+            {
+              "do": "term",
+              "word": "domain",
+              "meaning": "the values the unknown is allowed to take: here $x>-4$",
+              "at": "domain"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ray4",
+                "c4"
+              ],
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Any base works the same way. Log base *b* of *N* equals *k* means *b* to the *k* equals *N*. The base, raised to the answer, gives the argument.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Any"
+            },
+            {
+              "do": "text",
+              "text": "A logarithm is an exponent:",
+              "at": "Any"
+            },
+            {
+              "do": "write",
+              "tex": "\\log_b N=k\\ \\text{ means }\\ b^k=N",
+              "fresh": true,
+              "at": "means"
+            },
+            {
+              "do": "text",
+              "text": "The base, raised to the answer, gives the argument.",
+              "at": "base",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here the base is ten and the answer is one. So *x* plus four equals ten to the first, which is ten, and *x* is six.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Here"
+            },
+            {
+              "do": "write",
+              "tex": "\\log(x+4)=1",
+              "fresh": true,
+              "at": "Here"
+            },
+            {
+              "do": "write",
+              "tex": "x+4=10^1=10",
+              "at": "So"
+            },
+            {
+              "do": "answer",
+              "tex": "x=6",
+              "id": "ans6",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dot6",
+                "lab6"
+              ],
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six is inside the domain, and log of six plus four is log ten, which is one. It checks.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dot6",
+                "ray4"
+              ],
+              "at": "inside"
+            },
+            {
+              "do": "write",
+              "tex": "\\log(6+4)=\\log 10=1\\ \\checkmark",
+              "fresh": true,
+              "at": "log"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next, a sum of logs. Solve log base three of *x*, plus log base three of the quantity *x* plus six, equals three.",
+          "pause": 1.16,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ray4",
+                "c4",
+                "dot6",
+                "lab6"
+              ]
+            },
+            {
+              "do": "clear",
+              "at": "Solve"
+            },
+            {
+              "do": "problem",
+              "text": "Solve $\\footnotesize\\log_3 x+\\log_3(x+6)=3$",
+              "id": "pb4",
+              "at": "Solve"
+            },
+            {
+              "do": "text",
+              "text": "Two arguments: $x$ and $x+6$.",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Domain first. Both arguments must be positive: *x* greater than zero, and *x* plus six greater than zero. Both are true exactly when *x* is greater than zero.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Domain"
+            },
+            {
+              "do": "text",
+              "text": "Domain: both arguments positive.",
+              "at": "Domain"
+            },
+            {
+              "do": "write",
+              "tex": "x>0",
+              "fresh": true,
+              "at": "greater"
+            },
+            {
+              "do": "write",
+              "tex": "x+6>0,\\ \\text{so}\\ x>-6",
+              "fresh": true,
+              "at": "greater",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{both: }x>0",
+              "fresh": true,
+              "at": "exactly"
+            },
+            {
+              "do": "draw",
+              "target": "ray0",
+              "at": "exactly"
+            },
+            {
+              "do": "show",
+              "target": "c0",
+              "at": "exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Adding logs with the same base multiplies their arguments. Logs are exponents, and exponents add when powers multiply: three to the *a* times three to the *b* is three to the *a* plus *b*. So the log of a product is the sum of the logs.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\log_3 x+\\log_3(x+6)=3",
+              "fresh": true,
+              "at": "Adding"
+            },
+            {
+              "do": "write",
+              "tex": "\\log_3\\big(x(x+6)\\big)=3",
+              "at": "multiplies"
+            },
+            {
+              "do": "text",
+              "text": "Exponents add: $3^a\\cdot3^b=3^{a+b}$",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "Product rule: $\\log(MN)=\\log M+\\log N$",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Rewrite it as a power of three: *x* times the quantity *x* plus six equals three cubed, which is twenty seven.",
+          "pause": 1.64,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x(x+6)=3^3",
+              "fresh": true,
+              "at": "power"
+            },
+            {
+              "do": "write",
+              "tex": "x(x+6)=27",
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Expand, and subtract twenty seven from both sides: *x* squared plus six *x* minus twenty seven equals zero. It factors as the quantity *x* minus three, times the quantity *x* plus nine. The candidates are three and negative nine.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x(x+6)=27",
+              "fresh": true,
+              "at": "Expand"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+6x-27=0",
+              "note": "-27",
+              "at": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "(x-3)(x+9)=0",
+              "at": "factors"
+            },
+            {
+              "do": "text",
+              "text": "Candidates: $x=3$ or $x=-9$",
+              "at": "candidates"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dot3",
+                "lab3"
+              ],
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "dotm9",
+                "labm9"
+              ],
+              "at": "nine",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test the candidates against the domain, *x* greater than zero. Three is inside it. Negative nine is outside, yet it makes the product true: negative nine times negative three is twenty seven.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Domain: $x>0$",
+              "at": "Test"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ray0",
+                "c0"
+              ],
+              "at": "domain",
+              "until": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "x=3:\\ \\ 3>0\\ \\checkmark",
+              "fresh": true,
+              "at": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dot3",
+                "ray0"
+              ],
+              "at": "inside"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dotm9",
+                "labm9"
+              ],
+              "at": "Negative",
+              "until": "product"
+            },
+            {
+              "do": "write",
+              "tex": "x=-9:\\ (-9)(-3)=27",
+              "fresh": true,
+              "id": "bad",
+              "at": "product"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dotm9",
+                "labm9"
+              ],
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But log base three of negative nine has no real value, because no power of three is negative. Negative nine is not a solution.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "No power of $3$ is negative.",
+              "at": "power"
+            },
+            {
+              "do": "strike",
+              "target": "bad",
+              "at": "not"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dotm9",
+                "labm9"
+              ],
+              "at": "solution"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check three in the original. Log base three of three is one. Log base three of nine is two. One plus two is three.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\log_3 3+\\log_3 9",
+              "fresh": true,
+              "at": "Check"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dot3",
+                "lab3"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "=1+2=3\\ \\checkmark",
+              "fresh": true,
+              "at": "plus"
+            },
+            {
+              "do": "answer",
+              "tex": "x=3",
+              "id": "ans7",
+              "at": "three",
+              "nth": 5
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Last, a difference. Solve log base two of *x*, minus log base two of the quantity *x* minus six, equals two.",
+          "pause": 1.16,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ray0",
+                "c0",
+                "dot3",
+                "lab3"
+              ]
+            },
+            {
+              "do": "clear",
+              "at": "Solve"
+            },
+            {
+              "do": "problem",
+              "text": "Solve $\\footnotesize\\log_2 x-\\log_2(x-6)=2$",
+              "id": "pb5",
+              "at": "Solve"
+            },
+            {
+              "do": "text",
+              "text": "Two arguments: $x$ and $x-6$.",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Domain: *x* greater than zero, and *x* minus six greater than zero. Both hold when *x* is greater than six.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Domain"
+            },
+            {
+              "do": "text",
+              "text": "Domain: both arguments positive.",
+              "at": "Domain"
+            },
+            {
+              "do": "write",
+              "tex": "x>0",
+              "fresh": true,
+              "at": "greater"
+            },
+            {
+              "do": "write",
+              "tex": "x-6>0,\\ \\text{so}\\ x>6",
+              "fresh": true,
+              "at": "greater",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{both: }x>6",
+              "fresh": true,
+              "at": "hold"
+            },
+            {
+              "do": "draw",
+              "target": "ray6",
+              "at": "hold"
+            },
+            {
+              "do": "show",
+              "target": "c6",
+              "at": "hold"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtracting logs with the same base divides their arguments, because exponents subtract when powers divide. So *x* over the quantity *x* minus six equals two squared, which is four.",
+          "pause": 0.81,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\log_2 x-\\log_2(x-6)=2",
+              "fresh": true,
+              "at": "Subtracting"
+            },
+            {
+              "do": "write",
+              "tex": "\\log_2\\frac{x}{x-6}=2",
+              "at": "divides"
+            },
+            {
+              "do": "text",
+              "text": "Quotient rule: $\\log\\frac{M}{N}=\\log M-\\log N$",
+              "at": "exponents"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{x}{x-6}=2^2=4",
+              "fresh": true,
+              "at": "squared"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply both sides by the quantity *x* minus six: *x* equals four times the quantity *x* minus six, which is four *x* minus twenty four. So three *x* equals twenty four, and *x* equals eight.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{x}{x-6}=4",
+              "fresh": true,
+              "at": "Multiply"
+            },
+            {
+              "do": "write",
+              "tex": "x=4(x-6)",
+              "note": "\\times(x-6)",
+              "at": "equals"
+            },
+            {
+              "do": "write",
+              "tex": "x=4x-24",
+              "at": "which"
+            },
+            {
+              "do": "write",
+              "tex": "3x=24",
+              "at": "So"
+            },
+            {
+              "do": "answer",
+              "tex": "x=8",
+              "id": "ans8",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dot8",
+                "lab8"
+              ],
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight is greater than six, so it is in the domain. Check: log base two of eight is three, log base two of two is one, and three minus one is two.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dot8",
+                "lab8"
+              ],
+              "at": "Eight",
+              "until": "domain"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dot8",
+                "ray6"
+              ],
+              "at": "domain"
+            },
+            {
+              "do": "clear",
+              "at": "Check"
+            },
+            {
+              "do": "write",
+              "tex": "\\log_2 8-\\log_2 2",
+              "fresh": true,
+              "at": "Check"
+            },
+            {
+              "do": "write",
+              "tex": "=3-1=2\\ \\checkmark",
+              "fresh": true,
+              "at": "minus"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -2.8,
+          10.9,
+          11.4
+        ],
+        "stretch": true,
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P0": [
+            0,
+            0.6
+          ],
+          "Q1": [
+            1,
+            0.8485
+          ],
+          "P1": [
+            2,
+            1.2
+          ],
+          "Q2": [
+            3,
+            1.6971
+          ],
+          "P2": [
+            4,
+            2.4
+          ],
+          "Q3": [
+            5,
+            3.3941
+          ],
+          "P3": [
+            6,
+            4.8
+          ],
+          "Q4": [
+            7,
+            6.7882
+          ],
+          "P4": [
+            8,
+            9.6
+          ],
+          "Y1": [
+            0,
+            1.2
+          ],
+          "Y2": [
+            0,
+            2.4
+          ],
+          "Y3": [
+            0,
+            4.8
+          ],
+          "Y4": [
+            0,
+            9.6
+          ],
+          "TL": [
+            0,
+            6
+          ],
+          "TR": [
+            8.8,
+            6
+          ],
+          "C": [
+            6.644,
+            6
+          ],
+          "F": {
+            "foot": "C"
+          },
+          "X1": [
+            2,
+            0
+          ],
+          "X2": [
+            4,
+            0
+          ],
+          "X3": [
+            6,
+            0
+          ],
+          "X4": [
+            8,
+            0
+          ],
+          "XE": [
+            9.1,
+            0
+          ],
+          "YT": [
+            0,
+            10.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 2,
+            "every": 100,
+            "ystep": 100,
+            "yevery": 100,
+            "xrange": [
+              0,
+              9
+            ],
+            "yrange": [
+              0,
+              10.6
+            ],
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "g1",
+            "seg": [
+              "Y1",
+              "P1"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "g2",
+            "seg": [
+              "Y2",
+              "P2"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "g3",
+            "seg": [
+              "Y3",
+              "P3"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "g4",
+            "seg": [
+              "Y4",
+              "P4"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "target",
+            "seg": [
+              "TL",
+              "TR"
+            ],
+            "dash": true,
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "drop",
+            "seg": [
+              "C",
+              "F"
+            ],
+            "dash": true,
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "growth",
+            "curve": [
+              "P0",
+              "Q1",
+              "P1",
+              "Q2",
+              "P2",
+              "Q3",
+              "P3",
+              "Q4",
+              "P4"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "d0",
+            "dot": "P0",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "P1",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "P2",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "P3",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "d4",
+            "dot": "P4",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "cross",
+            "dot": "C",
+            "ink": "warm",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "x0",
+            "label": "0",
+            "at": "O",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x1",
+            "label": "0.5",
+            "at": "X1",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x2",
+            "label": "1",
+            "at": "X2",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x3",
+            "label": "1.5",
+            "at": "X3",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x4",
+            "label": "2",
+            "at": "X4",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "t\\ (\\text{hours})",
+            "at": "XE",
+            "dir": "n",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "yA",
+            "label": "M\\ (\\text{mg})",
+            "at": "YT",
+            "dir": "e",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "yB",
+            "label": "M\\div3",
+            "at": "YT",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "yC",
+            "label": "\\text{doublings}",
+            "at": "YT",
+            "dir": "e",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "m0",
+            "label": "3",
+            "at": "P0",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "m1",
+            "label": "6",
+            "at": "Y1",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "m2",
+            "label": "12",
+            "at": "Y2",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "m3",
+            "label": "24",
+            "at": "Y3",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "m4",
+            "label": "48",
+            "at": "Y4",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "s0",
+            "label": "1",
+            "at": "P0",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "s1",
+            "label": "2",
+            "at": "Y1",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "s2",
+            "label": "4",
+            "at": "Y2",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "s3",
+            "label": "8",
+            "at": "Y3",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "s4",
+            "label": "16",
+            "at": "Y4",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "n0",
+            "label": "0",
+            "at": "P0",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet",
+            "flies": true
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "Y1",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet",
+            "flies": true
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "Y2",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet",
+            "flies": true
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "Y3",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet",
+            "flies": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "Y4",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet",
+            "flies": true
+          },
+          {
+            "id": "tA",
+            "label": "30",
+            "at": "TR",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "tB",
+            "label": "10",
+            "at": "TR",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "tC",
+            "label": "\\log_2 10",
+            "at": "TR",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "fx",
+            "label": "t=\\tfrac{\\log_2 10}{2}",
+            "at": "F",
+            "dir": "s",
+            "far": 2.4,
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Once more, the whole method in one picture. Divide by three, and the heights count starting masses. Take log base two, and the curve straightens into a line, while the time where it meets the target stays put. Divide by two: about one point six six one hours.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Undo each step. Then check.",
+              "at": "Once"
+            },
+            {
+              "do": "write",
+              "tex": "3\\cdot2^{2t}=30",
+              "fresh": true,
+              "id": "fin0",
+              "at": "method"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "m0",
+                "m1",
+                "m2",
+                "m3",
+                "m4",
+                "yA",
+                "tA"
+              ],
+              "at": "Divide"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s0",
+                "s1",
+                "s2",
+                "s3",
+                "s4",
+                "yB",
+                "tB"
+              ],
+              "at": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "2^{2t}=10",
+              "note": "\\div 3",
+              "id": "fin1",
+              "at": "masses"
+            },
+            {
+              "do": "write",
+              "tex": "2t=\\log_2 10",
+              "note": "\\log_2",
+              "id": "fin2",
+              "at": "Take"
+            },
+            {
+              "do": "move",
+              "at": "straightens",
+              "dur": 3,
+              "points": {
+                "P0": [
+                  0,
+                  0
+                ],
+                "Q1": [
+                  1,
+                  1.2
+                ],
+                "P1": [
+                  2,
+                  2.4
+                ],
+                "Q2": [
+                  3,
+                  3.6
+                ],
+                "P2": [
+                  4,
+                  4.8
+                ],
+                "Q3": [
+                  5,
+                  6.0
+                ],
+                "P3": [
+                  6,
+                  7.2
+                ],
+                "Q4": [
+                  7,
+                  8.4
+                ],
+                "P4": [
+                  8,
+                  9.6
+                ],
+                "Y1": [
+                  0,
+                  2.4
+                ],
+                "Y2": [
+                  0,
+                  4.8
+                ],
+                "Y3": [
+                  0,
+                  7.2
+                ],
+                "Y4": [
+                  0,
+                  9.6
+                ],
+                "TL": [
+                  0,
+                  7.9726
+                ],
+                "TR": [
+                  8.8,
+                  7.9726
+                ],
+                "C": [
+                  6.644,
+                  7.9726
+                ]
+              }
+            },
+            {
+              "do": "hide",
+              "target": [
+                "s0",
+                "s1",
+                "s2",
+                "s3",
+                "s4",
+                "yB",
+                "tB"
+              ],
+              "at": "line"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n0",
+                "n1",
+                "n2",
+                "n3",
+                "n4",
+                "yC",
+                "tC"
+              ],
+              "at": "line"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "drop",
+                "fx"
+              ],
+              "at": "time",
+              "until": "Divide",
+              "untilNth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "t=\\frac{\\log_2 10}{2}\\approx1.661",
+              "id": "fin3",
+              "at": "Divide",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cross",
+                "fx"
+              ],
+              "at": "one"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the whole method. One: divide away the multiplier outside the power. Two: match the bases, or take the log, then undo what is inside the exponent.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "overview",
+              "of": "fin0",
+              "at": "Here"
+            },
+            {
+              "do": "recap",
+              "text": "Divide away the outside multiplier.",
+              "marks": [
+                "fin1"
+              ],
+              "at": "One"
+            },
+            {
+              "do": "recap",
+              "text": "Match the bases, or take the log; then undo inside the exponent.",
+              "marks": [
+                "fin2",
+                "fin3"
+              ],
+              "at": "Two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three: a log equation? Domain first, combine the logs, rewrite as a power. Four: check. Keep only answers in the domain that make the original equation true.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "recap",
+              "text": "Log equation: find the domain, combine, rewrite.",
+              "marks": [],
+              "at": "Three"
+            },
+            {
+              "do": "recap",
+              "text": "Check: in the domain, and the original is true.",
+              "marks": [
+                "fin0"
+              ],
+              "at": "Four"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

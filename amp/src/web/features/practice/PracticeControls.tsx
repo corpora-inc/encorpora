@@ -7,6 +7,8 @@ import {
   type PracticeScope,
 } from "./practice-settings";
 import { levelName } from "../../../learning/practice-profiles";
+import { isStudentDevice } from "../../lib/student-device";
+import { useCurriculumDetails } from "../curriculum/CurriculumDetails";
 import styles from "./PracticeControls.module.css";
 import settings from "./DrawerSettings.module.css";
 
@@ -79,11 +81,16 @@ export function PracticeControls({
     practicing?.filter ??
     (focus ? (practicing?.skillTitle(focus) ?? null) : null) ??
     "Mixed";
-  // A grown-up may hide grade levels from the screens the child sees.
+  // Grade levels show only where they are on: on a student's own device,
+  // as `/me` says (their grown-up's switch and their school); elsewhere, as
+  // this learner's switch says (hidden for a child until a grown-up turns
+  // it on).
+  const { shown: levelsShown } = useCurriculumDetails();
+  const levelOn = isStudentDevice()
+    ? levelsShown
+    : state.data?.gradeLevelShown === true;
   const level =
-    practicing?.level != null && state.data?.gradeLevelShown !== false
-      ? levelName(practicing.level)
-      : null;
+    practicing?.level != null && levelOn ? levelName(practicing.level) : null;
   return (
     <fieldset className={settings.section} disabled={busy || saving}>
       <legend>Practice</legend>

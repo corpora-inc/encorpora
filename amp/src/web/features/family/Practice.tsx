@@ -169,6 +169,7 @@ export function ChildPracticeSettings({
       | { kind: "together"; enabled: boolean }
       | { kind: "gradeLevel"; shown: boolean }
       | { kind: "allowColorful"; allowed: boolean }
+      | { kind: "allowAiHelp"; allowed: boolean }
       | { kind: "focus"; skillId: null },
   ) => {
     setBusy(true);
@@ -283,6 +284,35 @@ export function ChildPracticeSettings({
                 busy={busy}
                 onChange={(on) =>
                   void change({ kind: "allowColorful", allowed: on })
+                }
+              />
+            )}
+          </div>
+        </div>
+      )}
+      {!settings.isError && child.capabilities.allowAiHelp && (
+        <div className={styles.setting} data-child-ai="">
+          <div className={styles.settingText} style={{ gridColumn: "1 / -1" }}>
+            {!data ? (
+              <div
+                className={switches.row}
+                aria-busy="true"
+                data-switch-wait=""
+              >
+                <span className={switches.text}>
+                  <span>Allow AI help</span>
+                </span>
+                <span className={switches.track} data-switch-loading="">
+                  <Loading inline>{null}</Loading>
+                </span>
+              </div>
+            ) : (
+              <Switch
+                label="Allow AI help"
+                checked={data.aiHelp}
+                busy={busy}
+                onChange={(on) =>
+                  void change({ kind: "allowAiHelp", allowed: on })
                 }
               />
             )}
