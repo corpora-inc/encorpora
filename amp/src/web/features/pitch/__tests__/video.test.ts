@@ -60,36 +60,24 @@ test("tests and development use the local fixture; it is never production media"
     expect(url.startsWith("/__amp-fixtures/")).toBe(true);
 });
 
-test("the film offers the same sizes in every mix, from the CDN", () => {
-  const sizes = (list: readonly { width: number }[]) =>
-    list.map((source) => source.width);
-  const mixes = pitchFilm.mixes!;
-  expect(sizes(mixes.a)).toEqual([854, 1280, 1920]);
-  expect(sizes(mixes.b)).toEqual(sizes(mixes.a));
-  expect(sizes(mixes.c)).toEqual(sizes(mixes.a));
-  for (const [mix, sources] of Object.entries(mixes))
-    for (const source of sources)
-      expect(source.url).toMatch(
-        new RegExp(`^https://[^/]+/amp/pitch/explainer/v2/.+-${mix}\\.mp4$`),
-      );
-  // The words are burned into the picture; a track would show them twice.
-  expect(pitchFilm.captions).toBeUndefined();
-  expect(formatDuration(pitchFilm.durationSeconds)).toBe("2:44");
-});
-
-test("the phone framing is the same film, square, in every mix", () => {
+test("the film comes in three sizes, wide and square, from the CDN", () => {
   const phone = pitchFilm.phone!;
   expect(phone.aspect).toBe(1);
   expect(phone.poster.url).toMatch(/pitch-poster-square/);
-  for (const [mix, sources] of Object.entries(phone.mixes!)) {
-    expect(sources.map((source) => source.width)).toEqual([540, 720, 1080]);
-    for (const source of sources)
-      expect(source.url).toMatch(
-        new RegExp(
-          `^https://[^/]+/amp/pitch/explainer/v1/amp-explainer-square-${source.width}-${mix}\\.mp4$`,
-        ),
+  for (const [sources, name, widths] of [
+    [pitchFilm.sources, "amp-explainer", [854, 1280, 1920]],
+    [phone.sources, "amp-explainer-square", [540, 720, 1080]],
+  ] as const) {
+    expect(sources.map((source) => source.width)).toEqual(widths);
+    for (const { url, width } of sources)
+      expect(new URL(url).pathname).toBe(
+        `/amp/pitch/explainer/v3/${name}-${width}-a.mp4`,
       );
   }
+  // The words are burned into the picture; a track would show them twice.
+  expect(pitchFilm.captions).toBeUndefined();
+  // Under three minutes, so the same film fits Shorts and Reels.
+  expect(formatDuration(pitchFilm.durationSeconds)).toBe("2:56");
 });
 
 function memoryStorage(initial?: string) {
