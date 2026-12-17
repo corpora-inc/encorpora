@@ -131,9 +131,16 @@ test("watch pages are documents of their own, and an unknown film is a 404", () 
 test("the search screen is one document for every search, kept out of search engines", () => {
   // `/find` and `/find/<words>` (src/library/find-page.tsx); `^~` so a
   // search for `6.NS.A.1` is never taken for a missing file.
-  for (const pattern of [/location = \/find \{([^}]*)\}/, /location \^~ \/find\/ \{([^}]*)\}/]) {
+  // `/films/find` and `/films/find/<words>` are the films' search
+  // (src/library/films-page.tsx).
+  for (const [pattern, document] of [
+    [/location = \/find \{([^}]*)\}/, "/find/index.html"],
+    [/location \^~ \/find\/ \{([^}]*)\}/, "/find/index.html"],
+    [/location = \/films\/find \{([^}]*)\}/, "/films/find/index.html"],
+    [/location \^~ \/films\/find\/ \{([^}]*)\}/, "/films/find/index.html"],
+  ] as const) {
     const block = pattern.exec(conf)?.[1] ?? "";
-    assert.match(block, /try_files \/find\/index\.html =404;/);
+    assert.ok(block.includes(`try_files ${document} =404;`), document);
     assert.match(block, /add_header X-Robots-Tag "noindex, follow" always;/);
     assert.match(block, /include \/etc\/nginx\/amp-security-headers\.conf;/);
     assert.match(block, /add_header Cache-Control "no-cache";/);

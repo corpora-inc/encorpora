@@ -15,13 +15,16 @@
  *   with the embedding model, averaged over the query, as the API's search
  *   compares a query's embedding with every document (search/blend.ts:
  *   only pages near the query's best count).
+ * On the films' page a fifth reading: the words as a film says them, in
+ * order, once its narration has loaded (`hear`).
  */
-import { CODE, fold, stopwords, term, words } from "../../search/text";
+import { CODE, fold, saidWords, stopwords, term, words } from "../../search/text";
 import {
   INDEX_VERSION,
   PAGE_FILM,
   type IndexPage,
   type LibrarySearchIndex,
+  type Narration,
 } from "./format";
 
 export type FoundPage = {
@@ -37,6 +40,8 @@ export type FoundPage = {
   matchedCodes: string[];
   snippet: string;
   seconds: number;
+  /** A film's picture, 640 by 360; empty without one. */
+  poster: string;
   score: number;
 };
 
@@ -66,6 +71,11 @@ const NEAR_MARGIN = 0.14;
 const TAIL = 0.12;
 /** A film against a lesson page that matches as well. */
 const FILM = 0.9;
+/** Single words read as a saying: in math they mean regrouping, and the
+ * pages that say the word itself are about money. */
+const SAYINGS = new Set(["borrowing", "carrying"]);
+/** The fewest words that are a phrase someone said, not a topic. */
+const SAID_WORDS = 3;
 /** Pages in a named grade, and pages outside it. */
 const IN_GRADE = 1.5;
 const OUT_OF_GRADE = 0.25;
@@ -156,7 +166,7 @@ export function createLibrarySearch(index: LibrarySearchIndex) {
   const phraseAt = new Map(phrases.map((p, i) => [p, terms.length + i]));
   /** Longest phrases first, so "times tables" wins over "times". */
   const phraseKeys = [...new Set([...phrases, ...Object.keys(index.syn)])]
-    .filter((p) => p.includes(" "))
+    .filter((p) => p.includes(" ") || SAYINGS.has(p))
     .sort((a, b) => b.split(" ").length - a.split(" ").length || b.length - a.length);
   // How many pages each term is on, for completing a prefix with the
   // most-used words first.
@@ -234,6 +244,39 @@ export function createLibrarySearch(index: LibrarySearchIndex) {
     return found.sort((a, b) => spread[b]! - spread[a]!).slice(0, COMPLETIONS);
   }
 
+  function posterUrl(page: IndexPage) {
+    if (!page[7]) return "";
+    const [film, name] = page[7].split("/");
+    const [before, between, after] = index.posters;
+    return before + (film || page[1]) + between + name + after;
+  }
+
+  /** What each page says, once loaded. */
+  let narration: Narration | undefined;
+  /** How much of the query a film says word for word: the longest run of
+   * its words, as a share of them. The last word counts while it is typed.
+   * Null when no film says as many as `SAID_WORDS` in a row. A run many films
+   * say ("one two three four") tells them apart less, and counts less. */
+  function heard(typed: string, typing: boolean): Map<number, number> | null {
+    const said = saidWords(typed).split(" ");
+    if (!narration || said.length < SAID_WORDS) return null;
+    for (let length = said.length; length >= SAID_WORDS; length--) {
+      const pages = new Set<number>();
+      for (let at = 0; at + length <= said.length; at++) {
+        const end = typing && at + length === said.length ? "" : " ";
+        const run = ` ${said.slice(at, at + length).join(" ")}${end}`;
+        narration.forEach((text, page) => {
+          if (` ${text} `.includes(run)) pages.add(page);
+        });
+      }
+      if (pages.size) {
+        const share = (length / said.length) ** 2 / (1 + Math.log2(pages.size));
+        return new Map([...pages].map((page) => [page, share]));
+      }
+    }
+    return null;
+  }
+
   function found(i: number, score: number, matchedCodes: string[]): FoundPage {
     const page: IndexPage = pages[i]!;
     const film = page[0] === PAGE_FILM;
@@ -248,6 +291,7 @@ export function createLibrarySearch(index: LibrarySearchIndex) {
       matchedCodes,
       snippet: page[5],
       seconds: page[6],
+      poster: posterUrl(page),
       score,
     };
   }
@@ -340,7 +384,7 @@ export function createLibrarySearch(index: LibrarySearchIndex) {
       if (unread.includes(` ${key} `)) {
         const meaning = (index.syn[key] ?? "").split(" ").filter(Boolean);
         for (const t of meaning) sayings.add(t);
-        const entry = phraseAt.get(key);
+        const entry = phraseAt.get(key) ?? termAt.get(key);
         if (entry !== undefined) units.push({ entry, weight: 1.5 });
         unread = unread.replace(` ${key} `, " ");
         if (meaning.length) rest = rest.replace(` ${key} `, " ");
@@ -456,6 +500,8 @@ export function createLibrarySearch(index: LibrarySearchIndex) {
     }
     for (const [page, hit] of codeHits)
       scores.set(page, (scores.get(page) ?? 0) + hit.score);
+    for (const [page, share] of heard(typed, typing) ?? [])
+      scores.set(page, (scores.get(page) ?? 0) + share);
     // A grade or "films" alone lists those pages, lessons first, in the
     // catalog's order.
     if ((wanted.size || films) && !scores.size && !own.length) {
@@ -488,7 +534,17 @@ export function createLibrarySearch(index: LibrarySearchIndex) {
     };
   }
 
-  return { search, pageCount: pages.length, semantic: index.semantic };
+  return {
+    search,
+    /** Searches what the pages say, from now on. */
+    hear(said: Narration) {
+      if (said.length !== pages.length)
+        throw new Error(`Narration of ${said.length} pages, expected ${pages.length}`);
+      narration = said;
+    },
+    pageCount: pages.length,
+    semantic: index.semantic,
+  };
 }
 
 /** Character ranges of `text` whose words are among the matched terms. */

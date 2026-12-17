@@ -164,8 +164,9 @@ const budget = {
    * a refresh inside the map, and the ask's state (2026-12-05: 0.50 KB). */
   libraryGate: 0.5 * KB,
   /** The library's one stylesheet: tokens, figures, printed problems and
-   * its own rules (2026-12-05: 6.2 KB). KaTeX's loads only with math. */
-  libraryCss: 12 * KB,
+   * its own rules (2026-12-05: 6.2 KB). KaTeX's loads only with math.
+   * 2026-12-17: 12.1 KB, the films' page (library/films-page.tsx). */
+  libraryCss: 12.5 * KB,
   /** The public pages' pre-paint gate (src/web/static-paint-gate.ts), a
    * blocking script in the head of each school, research and comparison
    * document: whether its static copy is the first paint, and a tap held
@@ -185,8 +186,15 @@ const budget = {
   librarySearchJs: 8 * KB,
   /** Its index (library/search/build-index.ts: the pages, their words and
    * each word's nearest pages by meaning), fetched with it: 2026-12-08,
-   * 121.3 KB, about 0.6 s on a 1.6 Mbit/s phone connection. */
-  librarySearchIndex: 130 * KB,
+   * 121.3 KB, about 0.6 s on a 1.6 Mbit/s phone connection.
+   * 2026-12-17: 130.2 KB, each film's picture for its result. */
+  librarySearchIndex: 134 * KB,
+  /** The films' own index, every word of their narration, loaded on `/films`
+   * when a visitor searches: 2026-12-17, 121 KB for 314 films. */
+  librarySearchFilms: 140 * KB,
+  /** What the films say, word for word, loaded after that index: 2026-12-17,
+   * 357 KB for 314 films. A search never waits for it. */
+  librarySearchSaid: 400 * KB,
 };
 
 const dist = process.argv[2]
@@ -293,6 +301,14 @@ const searchNamed = (name: string, extension: string) => {
 };
 check("library search JS", gz(searchNamed("amp-find", "js")), budget.librarySearchJs);
 check("library search index", gz(searchNamed("amp-find-index", "json")), budget.librarySearchIndex);
+const filmsPage = read("films/index.html").toString();
+const filmsIndex = /<meta name="amp-find-index" content="\/(assets\/library-search-films-[\w-]+\.json)"/.exec(filmsPage)?.[1];
+const filmsSaid = /<meta name="amp-find-said" content="\/(assets\/library-search-said-[\w-]+\.json)"/.exec(filmsPage)?.[1];
+if (!filmsIndex || !filmsSaid) failures.push("/films doesn't name its index and narration");
+else {
+  check("films search index", gz(filmsIndex), budget.librarySearchFilms);
+  check("films narration", gz(filmsSaid), budget.librarySearchSaid);
+}
 if (/<(?:script|link)[^>]+library-search-/.test(libraryPage))
   failures.push("a library page loads search before it is asked for");
 // A page never loads the player itself: only its name is in the document.

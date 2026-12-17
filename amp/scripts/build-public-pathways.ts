@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { skills } from "../src/curriculum/catalog";
+import { filmsPage } from "../src/library/films-page";
 import { searchPages, type SearchPage } from "../src/library/search-pages";
 import { areaSlot, layout } from "../src/web/features/pathways/model";
 import {
@@ -106,7 +107,7 @@ function cardSvg(skill?: (typeof skills)[number], product = false) {
 
 /** A search page's card (library/search-pages.ts): its words, and the map
  * with its skills lit, each with a halo. */
-function searchCardSvg(page: SearchPage) {
+function searchCardSvg(page: Pick<SearchPage, "path" | "card">) {
   const lit = new Set(page.card.skills);
   for (const id of lit) if (!positions.has(id)) throw new Error(`${page.path}: ${id} isn't on the map`);
   const halos = [...lit]
@@ -144,8 +145,8 @@ async function writeCard(
 await writeCard("map");
 await writeCard("product", undefined, true);
 for (const skill of skills) await writeCard(skill.id, skill);
-// The search pages' cards, by path (scripts/build-library.tsx reads them).
-for (const page of searchPages()) {
+// The search pages' cards and the films', by path (scripts/build-library.tsx reads them).
+for (const page of [...searchPages(), filmsPage()]) {
   const png = renderCard(searchCardSvg(page));
   const filename = cardFileName(`search${page.path.replace(/\//g, "-")}`, png);
   await writeFile(new URL(filename, imageDirectory), png);

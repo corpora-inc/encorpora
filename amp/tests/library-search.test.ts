@@ -3,11 +3,14 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { hasPage, libraryDocumentPaths, libraryPages } from "../src/library/catalog";
+import { filmPosterUrl } from "../src/content/film-posters";
+import { filmPages, renderFilmsPage } from "../src/library/films-page";
 import { renderFindPage } from "../src/library/find-page";
 import { STARTERS } from "../src/library/find";
-import { buildSearchIndex } from "../src/library/search/build-index";
+import { buildSearchIndex, filmNarration } from "../src/library/search/build-index";
 import { codeKeys, createLibrarySearch, marks } from "../src/library/search/engine";
 import {
+  FILMS_PATH,
   FIND_PATH,
   QUERY_MAX,
   findPath,
@@ -36,7 +39,20 @@ const assets: LibraryAssets = {
   filmCss: "/assets/library-film-00000000.css",
   find: "/assets/library-search-00000000.js",
   findIndex: "/assets/library-search-index-00000000.json",
+  findFilms: "/assets/library-search-films.json",
+  findSaid: "/assets/library-search-said.json",
 };
+
+/** What people type for a film, and the film. */
+const FILM_CASES: readonly [string, string][] = [
+  ["why do you flip the fraction", "/films/divide-fractions"],
+  ["borrowing", "/films/subtract-with-regrouping"],
+  ["pythagorean theorem", "/films/right-triangle"],
+  ["pythagorus", "/films/right-triangle"],
+  ["long divison", "/films/long-division-quotient"],
+  ["6.NS.A.1", "/films/divide-fractions"],
+  ["telling time", "/films/clock-minute-match"],
+];
 
 const built = buildSearchIndex();
 const engine = built.then(({ index }) => createLibrarySearch(index));
@@ -197,4 +213,64 @@ test("every library page has the way to search, and the search over it", () => {
   // The search screen has its own field, not a second one over it.
   const find = renderFindPage(assets);
   assert.doesNotMatch(find, /library-find-dialog/);
+});
+
+/* ---- The films' page (src/library/films-page.tsx) ---- */
+
+const image = { url: "https://amp.corpora.inc/assets/pathway-cards/x.png", alt: "A card" };
+const filmEngine = buildSearchIndex({ scope: "films" }).then(({ index }) => {
+  const search = createLibrarySearch(index);
+  search.hear(filmNarration());
+  return search;
+});
+const topFilms = async (query: string, count = 3) =>
+  (await filmEngine).search(query).pages.slice(0, count).map((page) => page.path);
+
+test("a search of the films has its own address, and no words is every film", () => {
+  assert.equal(findPath("", "films"), FILMS_PATH);
+  assert.equal(findPath("keep change flip", "films"), "/films/find/keep-change-flip");
+  assert.equal(queryFromPath("/films/find/keep-change-flip"), "keep change flip");
+  assert.equal(queryFromPath("/films"), "");
+  assert.equal(queryFromPath("/films/count-objects"), "");
+});
+
+test("/films lists every published film once, with its picture's box, and is in the sitemap", () => {
+  const html = renderFilmsPage(assets, image);
+  for (const page of filmPages()) {
+    assert.ok(hasPage(page.path), page.path);
+    assert.equal(html.split(`href="${page.path}"`).length, 2, page.path);
+  }
+  assert.equal(html.split('width="640" height="360"').length - 1, filmPages().length);
+  assert.match(html, /<link rel="canonical" href="https:\/\/amp\.corpora\.inc\/films"/);
+  assert.doesNotMatch(html, /noindex/);
+  assert.match(renderFilmsPage(assets, image, { search: true }), /noindex/);
+  assert.equal(publicPagePaths([]).filter((path) => path === FILMS_PATH).length, 1);
+  assert.ok(!publicPagePaths([]).some((path) => /^\/films\/find(?:\/|$)/.test(path)));
+});
+
+test("the films' search finds a film by topic, misspelling, standard and saying, in the first three", async () => {
+  for (const [query, film] of FILM_CASES)
+    assert.ok((await topFilms(query)).includes(film), `${query} → ${await topFilms(query)}`);
+});
+
+test("words said in a film, in order, find that film", async () => {
+  // A line of every film: the words of its middle, where its teaching is.
+  let found = 0;
+  const films = filmPages().filter((page) => page.film.transcript);
+  const missed: string[] = [];
+  for (const page of films) {
+    const said = page.film.transcript!.replace(/\s+/g, " ").trim().split(" ");
+    const at = Math.floor(said.length / 2);
+    const line = said.slice(at, at + 8).join(" ").slice(0, 100);
+    if ((await topFilms(line)).includes(page.path)) found++;
+    else missed.push(`${line} (${page.path})`);
+  }
+  assert.ok(found / films.length >= 0.95, `${found}/${films.length}: ${missed.join("; ")}`);
+});
+
+test("a film found carries its own picture's address", async () => {
+  const bySlug = new Map(filmPages().map((page) => [page.path, page.film.id]));
+  for (const { pages } of [(await engine).search("slope films"), (await filmEngine).search("fractions")])
+    for (const page of pages)
+      assert.equal(page.poster, page.kind === "film" ? (filmPosterUrl(bySlug.get(page.path)!) ?? "") : "");
 });

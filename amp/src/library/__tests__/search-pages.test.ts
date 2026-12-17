@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { filmsByGrade } from "../films-page";
+import { filmsGradeId } from "../search/format";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -41,8 +43,11 @@ const assets: LibraryAssets = {
   filmCss: "/assets/library-film-00000000.css",
   find: "/assets/library-search-00000000.js",
   findIndex: "/assets/library-search-index-00000000.json",
+  findFilms: "/assets/library-search-films.json", findSaid: "/assets/library-search-said.json",
 };
 
+/** The grades' places on `/films`, and the page itself. */
+const filmsIds = ["", ...filmsByGrade().map(({ band }) => filmsGradeId(band))];
 const pages = searchPages();
 const rendered = new Map(
   pages.map((page) => {
@@ -161,7 +166,9 @@ describe("the search pages", () => {
           "main a[href^='/']",
         )) {
           const href = link.getAttribute("href")!;
-          if (/^\/(?:pathways|films)\//.test(href))
+          if (href.startsWith("/films#") || href === "/films")
+            expect(filmsIds, href).toContain(href.split("#")[1] ?? "");
+          else if (/^\/(?:pathways|films)\//.test(href))
             expect(hasPage(href), href).toBe(true);
           else if (
             href.startsWith("/worksheets") ||

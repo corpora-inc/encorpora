@@ -8,6 +8,7 @@
  * transcript, its LearningResource and breadcrumbs, linked from its skill's
  * page. No page names a video file.
  */
+import { filmsGradeId } from "../search/format";
 import { createRequire } from "node:module";
 import { describe, expect, test } from "vitest";
 import { templates } from "../../math/engine";
@@ -50,6 +51,7 @@ const assets: LibraryAssets = {
   filmCss: "/assets/library-film-gggggggg.css",
   find: "/assets/library-search-gggggggg.js",
   findIndex: "/assets/library-search-index-gggggggg.json",
+  findFilms: "/assets/library-search-films.json", findSaid: "/assets/library-search-said.json",
 };
 const transcriptUrl = (page: FilmPage) =>
   `/assets/${page.film.slug}-transcript-eeeeeeee.txt`;
@@ -262,13 +264,16 @@ describe("a watch page", () => {
         transcript.querySelector("a[download]")?.getAttribute("href"),
       ).toBe(transcriptUrl(page));
 
-      // The skills it teaches, as links to their pages.
+      // The skills it teaches, as links to their pages, then its grade's films.
       const practice = [
         ...doc.querySelectorAll<HTMLAnchorElement>(
           'section[aria-labelledby="library-practice"] a',
         ),
       ].map((a) => a.getAttribute("href"));
-      expect(practice).toEqual(page.skills.map((skill) => skillPath(skill.id)));
+      expect(practice).toEqual([
+        ...page.skills.map((skill) => skillPath(skill.id)),
+        `/films#${filmsGradeId(page.band!)}`,
+      ]);
 
       // Breadcrumbs: the map, the skill, the film.
       const crumbs = [...doc.querySelectorAll(".library-crumbs li")];

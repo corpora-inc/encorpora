@@ -20,6 +20,7 @@ describe("the sitemaps", () => {
     expect(paths).toEqual([
       ...SITE_PAGES,
       ...searchPagePaths(),
+      "/films",
       ...versus,
       ...libraryDocumentPaths(),
     ]);

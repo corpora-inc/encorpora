@@ -16,27 +16,45 @@
  *   as "pythagoras") still finds the pages it means. The model never
  *   leaves the build.
  *
+ * The films' page has an index of its own (`scope: "films"`): the watch
+ * pages alone, each with every word of its narration, so a phrase said in a
+ * film finds it.
+ *
  * Without the model (a build on a machine that hasn't fetched it) the
  * index has words only and says so (`semantic: false`); the image build
  * always has it.
  */
+import { filmPosterAddress, filmPosterUrl } from "../../content/film-posters";
 import { glossary } from "../../glossary";
 import { embeddingText, type SearchDoc } from "../../search/corpus";
 import { sourceCorpus } from "../../search/source-corpus";
 import { synonymKeys, synonyms } from "../../search/synonyms";
-import { term, words } from "../../search/text";
+import { saidWords, term, words } from "../../search/text";
 import { bands, bandLabel } from "../../web/features/pathways/model";
 import { firstSentence, libraryPages, type LibraryPage } from "../catalog";
 import {
   INDEX_VERSION,
   PAGE_FILM,
   PAGE_LESSON,
+  type FindScope,
   type IndexPage,
   type LibrarySearchIndex,
+  type Narration,
 } from "./format";
 
 /** Unit-length embeddings, one per text. */
 export type Embed = (texts: readonly string[]) => Promise<Float32Array[]>;
+
+/** A film picture's address around its film and its name
+ * (content/film-posters.ts), which are all the index repeats. */
+const POSTERS = filmPosterAddress("|", "|").split("|") as [string, string, string];
+/** `<film>/<name>`, without the film when its slug is the same. */
+function posterKey(id: string, slug: string) {
+  const url = filmPosterUrl(id);
+  if (!url) return "";
+  const name = url.slice(filmPosterAddress(id, "").length - POSTERS[2].length, -POSTERS[2].length);
+  return `${id === slug ? "" : id}/${name}`;
+}
 
 /** Field boosts: a title outweighs a lesson's name, which outweighs text. */
 const BOOST = { title: 5, names: 2, lead: 1.5, body: 1 } as const;
@@ -46,6 +64,8 @@ const B = 0.75;
 /** A page keeps at most this many of its body's words (its best by
  * weight); its title's and names' words are always kept. */
 const BODY_TERMS = 25;
+/** A film in the films' own index keeps its whole narration's words. */
+const FILM_TERMS = Infinity;
 /** Nearness below this is no evidence for this model (search/blend.ts). */
 export const NEAR_FLOOR = 0.35;
 /** Pages further than this below an entry's nearest are another topic. */
@@ -131,6 +151,7 @@ function indexPage(page: LibraryPage): IndexPage {
       page.skill.alignments.map((a) => a.standardId).join(" "),
       snippet(page.skill.description),
       0,
+    "",
     ];
   const codes = new Set<string>();
   for (const link of page.skills)
@@ -145,6 +166,7 @@ function indexPage(page: LibraryPage): IndexPage {
     [...codes].join(" "),
     snippet(page.film.transcript ?? page.description),
     Math.round(page.film.durationSeconds),
+    posterKey(page.film.id, page.film.slug),
   ];
 }
 
@@ -165,13 +187,17 @@ export type BuildStats = {
 export async function buildSearchIndex({
   embed,
   vectors,
+  scope = "library",
 }: {
+  /** Every library page, or the films alone. */
+  scope?: FindScope;
   /** The embedding model; without it the index has words only. */
   embed?: Embed;
   /** Corpus documents already embedded (`npm run build:search`), by id. */
   vectors?: ReadonlyMap<string, Float32Array>;
 } = {}): Promise<{ index: LibrarySearchIndex; stats: BuildStats }> {
-  const pages = libraryPages();
+  const films = scope === "films";
+  const pages = libraryPages().filter((page) => !films || page.kind === "film");
   const corpus = sourceCorpus();
   const docs = new Map(corpus.map((doc) => [doc.id, doc]));
   const texts = pages.map((page) => pageText(page, docs));
@@ -208,7 +234,7 @@ export async function buildSearchIndex({
     const body = weighed
       .filter(([t]) => !own.has(t))
       .sort((a, b) => b[1] - a[1])
-      .slice(0, BODY_TERMS)
+      .slice(0, films ? FILM_TERMS : BODY_TERMS)
       .map(([t]) => t);
     const kept = new Set([...own, ...body]);
     for (const [t, weight] of weighed) {
@@ -362,6 +388,7 @@ export async function buildSearchIndex({
     bandIds: [...bands],
     bandLabels: bands.map(bandLabel),
     pages: pages.map(indexPage),
+    posters: POSTERS,
     terms: termList.join(" "),
     post,
     phrases: phraseList.join("|"),
@@ -380,3 +407,9 @@ export async function buildSearchIndex({
     },
   };
 }
+
+/** The films' narration, in the order of their index's pages (format.ts). */
+export const filmNarration = (): Narration =>
+  libraryPages()
+    .filter((page) => page.kind === "film")
+    .map((page) => saidWords(page.film.transcript ?? ""));

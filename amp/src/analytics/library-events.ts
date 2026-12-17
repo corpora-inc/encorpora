@@ -54,6 +54,7 @@ const kind = z.enum([
   "worksheet",
   "find",
   "guide",
+  "films",
 ]);
 const skill = z.enum(skills.map((entry) => entry.id) as [string, ...string[]]);
 const band = z.enum(gradeBandOrder as [string, ...string[]]);
@@ -63,8 +64,9 @@ const film = z
   .max(96)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*(?:--[a-z0-9-]+)?$/);
 const asked = z.strictObject({ kind });
-/** Where a search was made: over a page, or on the search screen. */
-const searchPlace = z.enum(["dialog", "page"]);
+/** Where a search was made: over a page, on the search screen, or on the
+ * films' page (films only). */
+const searchPlace = z.enum(["dialog", "page", "films"]);
 /** The page the pitch is on: a lesson or a film and its skill, or a
  * search page (worksheet, the worksheets' hub, or a guide). */
 const pitched = {
