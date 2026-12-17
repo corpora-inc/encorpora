@@ -75,13 +75,6 @@ export type Delivery =
  */
 export const ACQUISITION_MAIL_LIVE = true;
 
-/** A school's address may be a student's (founder, 2026-11-13): it gets mail
- * only when the account said it teaches or runs a school. The operator's
- * hand tools hold the same domains. A district's student subdomain (stu.,
- * student., students.) counts too: one on a .net got a welcome, 2026-12-16. */
-export const SCHOOL_DOMAIN =
-  /(k12|\.edu$|school|\.org$|isd\.|usd\.|(^|\.)stu(dent)?s?\.)/;
-
 /** Possibly a child's own account: it first answered "I'm learning for
  * myself", then has no adult learner of its own, which is what the starter's
  * under-13 answer leads to ("Under 13, a parent sets up AMP for you"). No
@@ -194,15 +187,13 @@ export function stopReason(
   if (!row.verified) return "email-unverified";
   if (!row.template_approved_at) return "template-not-approved";
   if (row.send_by && row.send_by.getTime() <= Date.now()) return "window-ended";
+  // A student rostered through a school org uses AMP as a school service.
+  // California SOPIPA (Bus. & Prof. Code 22584(b)(1)) bars targeting such a
+  // student with ads from what the service learns. An address at a school
+  // or student domain alone is no stop (founder, 2026-12-17): someone who
+  // signed up on their own gets the mail like anyone else.
   if (row.student) return "student";
   if (row.possibly_child) return "possibly-a-child";
-  if (
-    SCHOOL_DOMAIN.test(String(row.email).split("@")[1] ?? "") &&
-    persona !== "teacher" &&
-    persona !== "school" &&
-    row.category !== "school_staff"
-  )
-    return "school-address";
   if (row.intent_taken)
     return stage === "welcome" ? "already-welcomed" : "already-sent";
   if (stage === "nudge") {
