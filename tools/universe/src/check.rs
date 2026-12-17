@@ -112,8 +112,8 @@ fn project(ws: &Ws, g: &Graph, p: &Project) -> Result<Vec<Finding>> {
             }
         }
         for part in g.parts(&p.name) {
-            let l = prov::resolve(repo, &part)?.license;
-            if prov::copyleft(&l) {
+            let prov::Provenance { license: l, separate, .. } = prov::resolve(repo, &part)?;
+            if prov::copyleft(&l) && separate.is_none() {
                 out.push(find("copyleft", rel(repo, &part), format!("holds code licensed {l} in {}", p.name)));
             }
         }

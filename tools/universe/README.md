@@ -36,11 +36,11 @@ It gets `lint`, `test`, `typecheck`, `build` and `dev` from its manifest, and `c
 owner = "Corpora Inc"
 license = "BUSL-1.1"           # an SPDX expression
 funding = ["private"]          # our own expense, or contract numbers
-origin = "original"            # or "vendored: <url and commit>"
+origin = "original"            # or "vendored: <url and commit>"; nothing else
 agents = ["claude", "codex"]   # which AI wrote it; exact models where known
 ```
 
-Put one at a repository's root and in each directory that differs. `uni check` fails when a `LICENSE` file or a manifest contradicts it, and when GPL or AGPL code would ship in something we license ourselves. For that it reads npm, pnpm, Cargo and uv lock files; a project without one is not covered. `uni provenance <path>` lists everything a directory is built from.
+Put one at a repository's root and in each directory that differs. `uni check` fails when a `LICENSE` file or a manifest contradicts it, and when GPL or AGPL code would ship in something we license ourselves. For that it reads npm, pnpm, Cargo and uv lock files; a project without one is not covered. GPL material that is a work of its own, such as data served beside an app, says why next to its license: `separate = "map data loaded at run time"`. `uni provenance <path>` lists everything a directory is built from.
 
 Every project has a `README.md` that says what it is for. Code that other projects import is in a project too: where there is no manifest, a `project.json` with a name is enough.
 

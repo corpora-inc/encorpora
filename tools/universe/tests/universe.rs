@@ -294,6 +294,13 @@ fn copyleft_code_inside_a_project_is_found() {
     let u = Universe::new();
     write(&u.p("mid/engine/borrowed/PROVENANCE.toml"), "license = \"AGPL-3.0-only\"\norigin = \"vendored: somewhere\"\n");
     u.check_fails("copyleft: mid/engine/borrowed holds code licensed AGPL-3.0-only");
+
+    // Data served beside the program is a work of its own. The directory has to say so, with its license.
+    let says = "license = \"GPL-3.0\"\nseparate = \"map data loaded at run time\"\norigin = \"vendored: somewhere\"\n";
+    write(&u.p("mid/engine/borrowed/PROVENANCE.toml"), says);
+    assert!(u.uni(&["check"]).0);
+    write(&u.p("mid/engine/borrowed/code/PROVENANCE.toml"), "license = \"AGPL-3.0\"\n");
+    u.check_fails("copyleft: mid/engine/borrowed/code holds code licensed AGPL-3.0");
 }
 
 #[test]
