@@ -14,7 +14,12 @@ import { Segmented } from "../../../ui/Segmented";
 import { Toast } from "../../../ui/Toast";
 import { ProviderMark } from "../../auth/ProviderButtons";
 import { AnySchoolAction, anySchoolDetail } from "./AnySchool";
-import { currentSession, orgOptions, refreshSchool } from "../api";
+import {
+  classroomStatusOptions,
+  currentSession,
+  orgOptions,
+  refreshSchool,
+} from "../api";
 import { number } from "../classes/teacher-shared";
 import { OrgFrame } from "../OrgFrame";
 import { PageHead } from "../parts";
@@ -122,6 +127,10 @@ export function IntegrationsScreen() {
   const session = currentSession();
   const org = useQuery(orgOptions(session, orgId)).data;
   const view = useQuery(integrationsOptions(session, orgId));
+  const classroom = useQuery({
+    ...classroomStatusOptions(session, orgId),
+    enabled: !!org?.can?.includes("roster.import"),
+  }).data;
   const data = view.data;
   const canManage = org?.can?.includes("integrations.manage") === true;
   const clever = cleverEnabled(useQuery(authConfigOptions).data);
@@ -308,6 +317,15 @@ export function IntegrationsScreen() {
                         className={buttonClass("secondary")}
                       >
                         Connect
+                      </Link>
+                    ) : request.id === "google-classroom" &&
+                      classroom?.enabled ? (
+                      <Link
+                        to="/$"
+                        params={{ _splat: orgPath(orgId, "import") }}
+                        className={buttonClass("secondary")}
+                      >
+                        Import
                       </Link>
                     ) : (
                       <SetUpWithUs

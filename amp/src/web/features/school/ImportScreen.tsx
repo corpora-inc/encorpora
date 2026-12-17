@@ -60,6 +60,7 @@ import { useFlash } from "./classes/flash";
 import type { ReactNode } from "react";
 import { GradePicker, PageHead, gradeLabel } from "./parts";
 import { classPath, orgPath } from "./paths";
+import { ClassroomImport } from "./ClassroomImport";
 import styles from "./Import.module.css";
 import { Form } from "../../ui/Form";
 
@@ -116,6 +117,9 @@ const stepOf = (segment: unknown): Step =>
     (step) => STEP_PATHS[step] === (segment ?? ""),
   ) ?? "source";
 
+const isClassroom = (draft: Draft) =>
+  draft.source.startsWith("google-classroom:");
+
 const plural = (count: number, one: string, many = `${one}s`) =>
   `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 const fullName = (row: { givenName?: string; familyName?: string }) =>
@@ -128,6 +132,7 @@ function SourceStep({
   checking,
   onLoaded,
   notice = "",
+  classroom,
 }: {
   orgId: string;
   /** A teacher adding students to their class: names, Excel or CSV. */
@@ -137,6 +142,8 @@ function SourceStep({
   /** The rows are being checked against the roster. */
   checking: boolean;
   onLoaded: (draft: Draft) => void;
+  /** Google Classroom, the other way a roster can come. */
+  classroom: ReactNode;
 }) {
   const [dragging, setDragging] = useState(false);
   const [paste, setPaste] = useState("");
@@ -353,6 +360,7 @@ function SourceStep({
           Nothing is saved until you’ve seen every change and chosen Apply.
         </p>
       )}
+      {classroom}
     </div>
   );
 }
@@ -1235,7 +1243,7 @@ function ReviewStep({
                 <strong>
                   {unresolved.length
                     ? "Decide the rows above, or leave them for later."
-                    : "Your roster already matches this file."}
+                    : `Your roster already matches this ${isClassroom(draft) ? "course" : "file"}.`}
                 </strong>
               )}
             </div>
@@ -1377,8 +1385,8 @@ function DoneStep({
             .slice(0, 6)
             .map((row) => `row ${row.line}`)
             .join(", ")}
-          {failed.length > 6 ? ", and more" : ""}). Applying this file again
-          retries only those.
+          {failed.length > 6 ? ", and more" : ""}). Applying this again retries
+          only those.
         </p>
       )}
       <div className={styles.doneActions}>
@@ -1402,7 +1410,7 @@ function DoneStep({
           </Link>
         )}
         <Button variant="quiet" onClick={onAgain}>
-          Import another file
+          {isClassroom(draft) ? "Import another roster" : "Import another file"}
         </Button>
       </div>
     </div>
@@ -1455,6 +1463,7 @@ export function ImportScreen() {
   const lost =
     step !== "source" &&
     (!draft ||
+      (step === "map" && isClassroom(draft)) ||
       (step === "review" && !draft.result) ||
       (step === "done" && !draft.applied));
   const [lostKind] = useState(() => {
@@ -1476,7 +1485,9 @@ export function ImportScreen() {
   const check = async () => {
     const current = useImport.getState().draft!;
     let result: SourceResult;
-    if (current.source === "oneroster") {
+    if (isClassroom(current)) {
+      result = current.result!;
+    } else if (current.source === "oneroster") {
       const { oneRosterRows } =
         await import("../../../schools/sources/oneroster");
       result = oneRosterRows(current.files!, {
@@ -1577,6 +1588,16 @@ export function ImportScreen() {
       setChecking(false);
     }
   };
+  /** A Google Classroom course has no columns to check. */
+  const fromClassroom = async (next: Draft) => {
+    try {
+      sessionStorage.setItem("amp.import.kind", "course");
+    } catch (failure) {
+      console.warn("How the roster came isn't kept", failure);
+    }
+    setDraft({ ...next, ...(classId ? { classId } : {}) });
+    await check();
+  };
   /** A class's students are added: back to Students, which says so. */
   const added = () => {
     const count = (useImport.getState().draft?.applied ?? []).filter(
@@ -1589,12 +1610,16 @@ export function ImportScreen() {
       replace: true,
     }).then(() => setDraft(null));
   };
-  const flowAt = FLOW.findIndex((entry) => entry.id === step);
+  const flow =
+    draft && isClassroom(draft)
+      ? FLOW.filter((entry) => entry.id !== "map")
+      : FLOW;
+  const flowAt = flow.findIndex((entry) => entry.id === step);
   return frame(
     <div className={styles.page} data-step={step}>
       {flowAt >= 0 && !lost && (
         <FlowSteps
-          steps={FLOW}
+          steps={flow}
           current={flowAt}
           href={(id) => stepUrl(id as Step)}
           label="Import"
@@ -1619,14 +1644,20 @@ export function ImportScreen() {
           title={
             lostKind === "paste"
               ? "Paste the names again to review them"
-              : "Choose the file again to review it"
+              : lostKind === "course"
+                ? "Choose the course again to review it"
+                : "Choose the file again to review it"
           }
           action={
             <Link
               to={stepUrl("source") as never}
               className={buttonClass("primary")}
             >
-              {lostKind === "paste" ? "Paste names" : "Choose a file"}
+              {lostKind === "paste"
+                ? "Paste names"
+                : lostKind === "course"
+                  ? "Choose a course"
+                  : "Choose a file"}
             </Link>
           }
         >
@@ -1639,6 +1670,24 @@ export function ImportScreen() {
           classScope={!!classId}
           checking={checking}
           onLoaded={(next) => void loaded(next)}
+          classroom={
+            <ClassroomImport
+              orgId={orgId}
+              classId={classId}
+              returnedAs={segment}
+              onLoaded={({ source, fileName, result }) =>
+                fromClassroom({
+                  orgId,
+                  fileName,
+                  source,
+                  result,
+                  fallbackClass: null,
+                  plan: new Map(),
+                  resolutions: {},
+                })
+              }
+            />
+          }
         />
       )}
       {step === "map" && draft && !lost && (
