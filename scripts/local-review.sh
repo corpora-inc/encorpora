@@ -10,7 +10,9 @@ GH=corpora-inc/encorpora
 REPO="$(dirname "$(cd "$(git rev-parse --git-common-dir)" && pwd -P)")"
 meta=$(gh pr view $pr --repo $GH --json headRefName,headRefOid,baseRefName,title)
 br=$(jq -r .headRefName <<<"$meta"); sha=$(jq -r .headRefOid <<<"$meta"); title=$(jq -r .title <<<"$meta")
-WT=${REVIEW_WT:-$(dirname "$REPO")/wt/$br}
+WT=$(dirname "$REPO")/wt/$br
+up=$(dirname "$REPO"); [ -f "$up/repos.toml" ] && WT=$(dirname "$up")/wt/$br/$(basename "$REPO")   # a worktree set (tools/universe)
+WT=${REVIEW_WT:-$WT}
 [ -d "$WT" ] || { echo "no worktree at $WT (set REVIEW_WT)"; exit 2; }
 [ "$(git -C "$WT" rev-parse HEAD)" = "$sha" ] || { echo "worktree $WT is not at the PR head $sha"; exit 2; }
 git -C "$WT" fetch -q origin main
