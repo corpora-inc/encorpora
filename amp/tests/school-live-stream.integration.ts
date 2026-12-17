@@ -409,15 +409,18 @@ test(
         assert.ok(after.ticks - before.ticks >= 2, "the hub ticked");
         assert.ok(after.queries > before.queries, "and read");
         assert.equal(after.maxInUse, 1, "never two connections at once");
-        assert.equal(after.inUse, 0);
         assert.equal(most <= 1, true, `the pool lent ${most} at once`);
         assert.equal(b.pool.waitingCount, 0);
         assert.ok(
           idle / samples > 0.8,
           `idle in ${idle} of ${samples} samples`,
         );
-        // Between ticks, nothing is held.
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        // Between ticks, nothing is held. A tick may be reading at any one
+        // moment, so wait for it: it gives its connection back well inside
+        // the time to the next.
+        const settled = Date.now() + 1_000;
+        while (b.hub.stats().inUse && Date.now() < settled)
+          await new Promise((resolve) => setTimeout(resolve, 10));
         assert.equal(b.hub.stats().inUse, 0);
         watchers.forEach((w) => w.close());
         await Promise.all(watchers.map((w) => w.ended));
