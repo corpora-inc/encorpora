@@ -75,11 +75,19 @@ const accountEventSchema = (prefix: RegExp) =>
 /** A verified parent registration; no revenue, email or learner data. */
 const signupSchema = accountEventSchema(/^amp_signup_[a-f0-9]{32}$/);
 export type GoogleSignup = z.infer<typeof signupSchema>;
-/** The account holder's later milestones, each its own conversion action
- * (docs/signup-conversions.md#google-milestone-conversions). Only actions
- * the account holder takes: learner activity (answers, workbooks) is not
- * an advertising event, so it has no name here. */
-export const GOOGLE_MILESTONES = ["learner_added", "invoice_started"] as const;
+/** The later conversions of an ad-attributed account, each its own
+ * conversion action (docs/signup-conversions.md#google-milestone-conversions):
+ * the account holder adds a learner or starts an invoice, the account's
+ * learners answer their first problem or reach 20 answers, and a study join.
+ * Each says only that the step happened and when; no other learning activity
+ * (workbooks, levels, answers themselves) has a name here. */
+export const GOOGLE_MILESTONES = [
+  "learner_added",
+  "invoice_started",
+  "first_answer",
+  "answers_20",
+  "study_joined",
+] as const;
 export type GoogleMilestone = (typeof GOOGLE_MILESTONES)[number];
 const milestoneSchema = accountEventSchema(
   new RegExp(`^amp_(?:${GOOGLE_MILESTONES.join("|")})_[a-f0-9]{32}$`),

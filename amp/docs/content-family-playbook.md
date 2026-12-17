@@ -1,6 +1,6 @@
 # Mathematics problem-family production
 
-AMP's target is the mathematics standards of all 50 states and DC, their general statewide mathematics assessments and end-of-course exams, and SAT, PSAT/NMSQT, PSAT 10 and PSAT 8/9. AP, IB, ACT, specialized admissions tests and alternate assessments are outside this target. A complete claim requires a dated, component-level source inventory and reviewed evidence for every requirement. Future or unpublished questions cannot be exhaustively inventoried.
+AMP's target is the mathematics standards of all 50 states and DC, their general statewide mathematics assessments and end-of-course exams, and SAT, PSAT/NMSQT, PSAT 10, PSAT 8/9, ACT and AP Precalculus (the last two added 2026-12-16). Other AP courses, IB, specialized admissions tests and alternate assessments are outside this target. A complete claim requires a dated, component-level source inventory and reviewed evidence for every requirement. Future or unpublished questions cannot be exhaustively inventoried.
 
 ## Find and track a gap
 

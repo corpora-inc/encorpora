@@ -615,8 +615,9 @@ export function PrintExerciseBody({
    * workbooks); lesson editions never pass it. */
   drawnBoxes?: boolean;
   /** The question's heading level: a page that puts problems under its
-   * own section heading (the open library) passes "h3". */
-  questionHeading?: "h2" | "h3";
+   * own section heading (the open library) passes "h3", or "h4" under a
+   * section's own heading (a worksheet page's sample workbook). */
+  questionHeading?: "h2" | "h3" | "h4";
 }) {
   const figure = problem.public.figure && (
     <Figure figure={problem.public.figure} />

@@ -653,6 +653,7 @@ test(
 for (const [landingOrigin, sourcePath] of [
   ["https://amp.corpora.inc", "/versus/aleks"],
   ["https://amp.corpora.inc", "/versus"],
+  ["https://amp.corpora.inc", "/research/pilot"],
   ["https://corpora.inc", "/esa/utah-fits-all/"],
   ["https://corpora.inc", "/esa/"],
 ] as const)
@@ -732,6 +733,9 @@ test(
         "https://amp.corpora.inc/versus/aleks?gclid=x",
         "https://corpora.inc/esa/utah-fits-all",
         "https://corpora.inc/samples/",
+        "https://amp.corpora.inc/research",
+        "https://amp.corpora.inc/research/pilot/",
+        "https://corpora.inc/research/pilot",
       ])
         await assert.rejects(
           pool.query(

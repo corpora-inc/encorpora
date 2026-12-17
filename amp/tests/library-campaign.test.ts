@@ -136,10 +136,26 @@ test("an unknown campaign label is dropped; other address parameters stay", () =
   assert.equal(page.address, `${PATH}?keep=1`);
 });
 
-test("a compare-search label is known too", () => {
-  const page = visit("?utm_campaign=compare-search&utm_source=google&utm_medium=cpc");
-  assert.equal(context(page.events).utmCampaign, "compare-search");
-});
+for (const campaign of [
+  "compare-search",
+  "programs-search",
+  "free-search",
+  "research-search",
+  "parents-video",
+  "parents-social",
+  "world-search",
+  "growth-pmax",
+])
+  test(`a ${campaign} label is known too; its click is still nowhere`, () => {
+    const page = visit(`${click}&utm_campaign=${campaign}&utm_source=google&utm_medium=cpc`);
+    assert.equal(context(page.events).utmCampaign, campaign);
+    assert.deepEqual(
+      page.sent.filter((s) => s.url.includes("/advertising/")),
+      [],
+    );
+    assert.ok(!/gclid|gbraid|wbraid|fbclid|oppref|Library_Click_1/.test(page.sent.map((s) => s.body).join()));
+    assert.equal(page.address, PATH);
+  });
 
 test("Global Privacy Control and a student's device send nothing; the address is still the page's", () => {
   for (const setup of [

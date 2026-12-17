@@ -8,6 +8,7 @@ import {
   VISIT_ANSWERS,
   type VisitStart,
 } from "../../../learning/visit-start";
+import { visitStartNames } from "../../../learning/visit-start-names";
 import { calculatorAllowed } from "../../../math/calculator";
 import type { Step } from "../../../math/scene/timeline";
 import type { Outcome } from "../../../server/repository";
@@ -25,11 +26,11 @@ import {
   usePracticeViewport,
 } from "../../PracticeWorkspace";
 import { BrandMark } from "../../ui/BrandMark";
-import { Button, buttonClass } from "../../ui/Button";
+import { buttonClass } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
 import { Page } from "../../ui/Page";
 import { PageHeader } from "../../ui/PageHeader";
-import { TileChoice } from "../../ui/TileChoice";
+import { TilePicker } from "../../ui/TileChoice";
 import { Toast } from "../../ui/Toast";
 import { LevelDots } from "../level/LevelDots";
 import { AnswerFeedback } from "../practice/AnswerFeedback";
@@ -60,19 +61,6 @@ type Attempt = {
   help?: string[];
 };
 type Next = Promise<{ served: Served; raw: unknown }>;
-
-/** "Where should practice start?": each choice's words, with the try
- * screen only (the shared facts stay light for the pitch). */
-const visitStartNames: Record<VisitStart, string> = {
-  "k-2": "K to 2nd grade",
-  "3-5": "3rd to 5th grade",
-  "6-8": "6th to 8th grade",
-  "algebra-1": "Algebra 1",
-  geometry: "Geometry",
-  "algebra-2": "Algebra 2",
-  precalculus: "Precalculus",
-  "not-sure": "Not sure",
-};
 
 const SOMETHING_FAILED =
   "That didn’t go through. Check your connection and try again.";
@@ -192,20 +180,24 @@ export function TryScreen() {
       });
   }, []);
 
-  async function begin() {
-    if (!start || busy) return;
+  /** The choice is the start: the chosen tile stays marked while the first
+   * problem arrives. A failure clears the mark, and the tiles choose again. */
+  async function begin(chosen: VisitStart) {
+    if (busy) return;
+    setStart(chosen);
     setBusy(true);
     setError("");
-    track("visit_start", { start });
+    track("visit_start", { start: chosen });
     try {
-      const { served, raw } = await ask({ start, entries: [] });
+      const { served, raw } = await ask({ start: chosen, entries: [] });
       show(served, raw, {
-        start,
+        start: chosen,
         nonce: served.nonce,
         entries: [],
         open: null,
       });
     } catch (cause) {
+      setStart(null);
       visitFailed(cause);
     } finally {
       setBusy(false);
@@ -300,9 +292,15 @@ export function TryScreen() {
     void navigate(authStep("sign-in"));
   };
   const keep = () => {
-    track("visit_keep_click");
+    track("visit_keep_click", { to: "account" });
     keepSignUpIntent({ entry: "pitch-try" });
     void navigate(authStep("sign-up"));
+  };
+  /** The study: its page applies, signs up and comes back to it; joined,
+   * a new account's first stop keeps these answers ("Who answered these?"). */
+  const study = () => {
+    track("visit_keep_click", { to: "study" });
+    void navigate({ to: "/research/pilot" });
   };
 
   if (phase === "practice" && served && visit) {
@@ -354,6 +352,7 @@ export function TryScreen() {
                 key={outcome.id}
                 outcome={outcome}
                 finding={Math.min(VISIT_ANSWERS, visit.entries.length)}
+                warmUp
                 skills={catalog.data.skills}
                 templates={catalog.data.templates}
                 identity={["visit", visit.nonce]}
@@ -429,48 +428,34 @@ export function TryScreen() {
           <div className={styles.body} data-visit-start="">
             <PageHeader
               title="Where should practice start?"
-              titleId="visit-start"
-              subtitle="Choose the closest. Practice adjusts with every answer."
+              subtitle="Choose the closest to begin. Practice adjusts with every answer."
             />
-            <TileChoice
-              labelledBy="visit-start"
+            <TilePicker
+              label="Where should practice start?"
               tiles={visitStarts.map((id) => ({
                 value: id,
                 label: visitStartNames[id],
               }))}
               value={start}
-              onChange={setStart}
+              onChange={(id) => void begin(id)}
               columns={{ narrow: 2, wide: 4 }}
               disabled={busy}
             />
-            <div className={styles.actions}>
-              <Button
-                variant="primary"
-                className={styles.go}
-                aria-busy={busy || undefined}
-                data-waiting={(start === null && !busy) || undefined}
-                disabled={busy || start === null}
-                onClick={() => void begin()}
-              >
-                Start
-              </Button>
-            </div>
             <p className={styles.hint}>
-              {`${VISIT_ANSWERS} problems, no account needed.`}
+              {`${VISIT_ANSWERS} warm-up problems, no account needed.`}
             </p>
           </div>
         ) : phase === "result" ? (
-          <>
-            <VisitResult result={result} keep={keep} signIn={signIn} />
-            {resultFailed && visit && (
-              <p className={styles.hint} data-visit-result-failed="">
-                Your result didn’t load.{" "}
-                <Button variant="quiet" onClick={() => void loadResult(visit)}>
-                  Try again
-                </Button>
-              </p>
-            )}
-          </>
+          <VisitResult
+            result={result}
+            failed={resultFailed && !!visit}
+            retry={() => {
+              if (visit) void loadResult(visit);
+            }}
+            keep={keep}
+            study={study}
+            signIn={signIn}
+          />
         ) : (
           <Loading />
         )}

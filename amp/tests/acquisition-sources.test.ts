@@ -174,8 +174,22 @@ test("an OpenAI reference is kept only from home or sign-up", async () => {
   );
 });
 
+/** The campaigns tied to no program, in the order they were added. Append
+ * only: retained attribution must keep parsing. */
+const PROGRAMLESS = [
+  "lessons-search",
+  "compare-search",
+  "programs-search",
+  "free-search",
+  "research-search",
+  "parents-video",
+  "parents-social",
+  "world-search",
+  "growth-pmax",
+];
+
 test("a campaign with no program is never a click's funded attribution", async () => {
-  for (const campaign of ["lessons-search", "compare-search"]) {
+  for (const campaign of PROGRAMLESS) {
     assert.ok(CAMPAIGN_NAMES.includes(campaign as never));
     assert.ok(!FUNDED_CAMPAIGN_NAMES.includes(campaign as never));
     assert.ok(!Object.hasOwn(CAMPAIGN_PROGRAMS, campaign));
@@ -205,7 +219,7 @@ test("a campaign with no program is never a click's funded attribution", async (
   );
   assert.deepEqual(
     CAMPAIGN_NAMES.filter((name) => !FUNDED_CAMPAIGN_NAMES.includes(name as never)),
-    ["lessons-search", "compare-search"],
+    PROGRAMLESS,
   );
 });
 
@@ -217,4 +231,39 @@ test("an ad's click on a library page is never a landing page", async () => {
       refused,
       sourcePath,
     );
+});
+
+test("the study's page records a Google or Meta click, never an OpenAI one", async () => {
+  for (const sourcePath of ["/research/pilot", "/research/pilot/"])
+    assert.deepEqual(
+      await capture(app, { sourcePath, clicks }),
+      accepted,
+      sourcePath,
+    );
+  assert.equal(
+    adClickSourceUrl(app, "/research/pilot/"),
+    "https://amp.corpora.inc/research/pilot",
+  );
+  assert.ok(
+    adClickSourceSchema.safeParse("https://amp.corpora.inc/research/pilot")
+      .success,
+  );
+  for (const [origin, sourcePath] of [
+    [app, "/research"],
+    [app, "/research/pilot/extra"],
+    [app, "/research/schools"],
+    [site, "/research/pilot"],
+  ])
+    assert.deepEqual(
+      await capture(origin, { sourcePath, clicks }),
+      refused,
+      `${origin} ${sourcePath}`,
+    );
+  assert.deepEqual(
+    await capture(app, {
+      sourcePath: "/research/pilot",
+      clicks: [{ provider: "openai", identifiers: { oppref: "Opaque" } }],
+    }),
+    { status: 204, connected: 0 },
+  );
 });

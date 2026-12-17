@@ -20,40 +20,26 @@ import { skills } from "../src/curriculum/catalog";
 import type { GradeBand } from "../src/curriculum/types";
 import { lessons } from "../src/content/lessons";
 import { templates } from "../src/math/engine";
-import { gradeNumber, type Frontier } from "../src/learning/frontier";
+import { gradeNumber } from "../src/learning/frontier";
+import { uniformLevels } from "../src/learning/practice-profiles";
 import {
-  profileStrands,
-  uniformLevels,
-} from "../src/learning/practice-profiles";
-import {
-  composeWorkbook,
   workbookCode,
   workbookMinutes,
   workbookProblems,
-  printable,
   WORKBOOK_MINUTES,
   type WorkbookMinutes,
   type WorkbookSpec,
 } from "../src/workbook/compose";
+import {
+  composePublicEdition,
+  publicGrade,
+  PUBLIC_GRADES,
+} from "../src/workbook/public-edition";
 import { workbookHtml, type PaperSize } from "../src/workbook/render";
 import { printWorkbookPdf } from "../src/workbook/pdf";
 import { checkWorkbookLayout, layoutFailures } from "./workbook-layout";
 
-const allGrades: GradeBand[] = [
-  "K",
-  "1",
-  "2",
-  "3",
-  "4",
-  "5",
-  "6",
-  "7",
-  "8",
-  "algebra-1",
-  "geometry",
-  "algebra-2",
-  "precalculus",
-];
+const allGrades: readonly GradeBand[] = PUBLIC_GRADES;
 const { values } = parseArgs({
   options: {
     out: { type: "string" },
@@ -101,22 +87,6 @@ assert(
   "Pass --source-commit with the exact source Git SHA",
 );
 const skillById = new Map(skills.map((s) => [s.id, s]));
-// Skills can span several grades. These template families use later mathematics
-// than the skill's earliest grade: percentages, minute precision, circle-based
-// surface area, and inequalities with variables on both sides. Public samples
-// use the narrower grade appropriate to every variant in each family.
-const publicGradeOverrides: Readonly<Record<string,GradeBand>> = {
-  "categorical-summary":"6",
-  "clock-minute-match":"3",
-  "cylinder-prism-surface-area":"8",
-  "grouped-linear-inequality":"8",
-};
-const publicGrade = (template: typeof templates[number]): GradeBand | undefined => {
-  // The variable-angle choice can have a valid counterexample at a special x.
-  // Keep it out of public editions until its generator is fixed (issue #2361).
-  if(template.id === "angle-claim-reasoning") return undefined;
-  return publicGradeOverrides[template.id] ?? skillById.get(template.skillId)?.gradeBand;
-};
 const title = (grade: GradeBand) =>
   grade === "K"
     ? "Kindergarten"
@@ -146,37 +116,14 @@ function visibleText(el: Element) {
 function compose(grade: GradeBand) {
   const level = gradeNumber[grade];
   const levels = uniformLevels(level);
-  const estimate = { level, sd: 0.5, answered: 0, independent: 0 };
-  const frontier: Frontier = {
-    expected: level,
-    overall: estimate,
-    strands: Object.fromEntries(
-      profileStrands.map((s) => [s, { ...estimate }]),
-    ),
-  };
-  const pool = templates.filter(
-    (t) => publicGrade(t) === grade && printable(t),
-  );
-  let spec: WorkbookSpec | undefined;
-  let editionSeed = "";
-  for (let variation = 0; variation < 32; variation++) {
-    editionSeed = `public:${seed}:${grade}${variation ? `:${variation}` : ""}`;
-    const candidate = composeWorkbook({
-      templates: pool,
-      skills,
-      lessons,
-      frontier,
-      evidence: [],
-      date,
-      minutes: requestedMinutes,
-      learnerKey: editionSeed,
-      now: Date.parse(`${date}T12:00:00Z`),
-    });
-    if (workbookMinutes(candidate) >= requestedMinutes - 2.5) {
-      spec = candidate;
-      break;
-    }
-  }
+  const edition = composePublicEdition({
+    grade,
+    date,
+    minutes: requestedMinutes,
+    seed,
+  });
+  const spec: WorkbookSpec | undefined = edition?.spec;
+  const editionSeed = edition?.editionSeed ?? "";
   assert(spec, `${grade}: no stable seed met the requested duration`);
   const items = spec.sections.flatMap((s) => s.items);
   assert(items.length >= 6, `${grade}: too few problems`);

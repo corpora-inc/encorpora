@@ -6,9 +6,10 @@ import { migrate } from "../scripts/migrate.js";
 import { SchoolRepository } from "../src/schools/repository.js";
 import { PostgresRepository } from "../src/server/repository.js";
 import { buildApp } from "../src/server/app.js";
-import { templates, generateProblem } from "../src/math/engine.js";
+import { templates } from "../src/math/engine.js";
 import { skills } from "../src/curriculum/catalog.js";
 import { templateGrade } from "../src/server/mixed-practice.js";
+import { storedProblem } from "./helpers/served-problem.js";
 
 const nodes = new Map(skills.map((skill) => [skill.id, skill]));
 
@@ -171,7 +172,7 @@ test(
           payload: {
             problemId: problem.id,
             requestId: randomUUID(),
-            response: generateProblem(problem.templateId, problem.seed).answer,
+            response: (await storedProblem(learning.pool, problem.id)).answer,
           },
         });
         assert.equal(answered.statusCode, 200, answered.body);

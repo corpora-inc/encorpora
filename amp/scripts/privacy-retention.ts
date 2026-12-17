@@ -20,6 +20,8 @@ import {
 } from "../src/feedback/retention.js";
 import { purgeIdleDemos } from "../src/schools/demo/remove.js";
 import {
+  purgeAiReplies,
+  purgeAiUsage,
   purgeClassEvents,
   purgeFinancialRecords,
   purgeHelpEvents,
@@ -52,6 +54,8 @@ try {
       ...(await purgeProblemFlags(pool)),
       ...(await purgeFilmFlags(pool)),
       ...(await purgeHelpEvents(pool)),
+      ...(await purgeAiUsage(pool)),
+      ...(await purgeAiReplies(pool)),
       ...(await purgeClassEvents(pool)),
       expiredFamilyApprovals: await purgeFamilyApprovals(pool),
       ...(await purgeIdleDemos(pool)),

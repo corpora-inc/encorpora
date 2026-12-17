@@ -35,6 +35,9 @@ export const TITLE_SUFFIX = ` | ${brand.name}`;
 export const TITLE_MAX = 60;
 /** Descriptions stay within this many characters. */
 export const DESCRIPTION_MAX = 150;
+/** And say at least this much: a search result shows a shorter one as thin,
+ * or writes its own. */
+export const DESCRIPTION_MIN = 70;
 
 export const skillPath = (id: string) => `/pathways/${id}`;
 /** A film's watch page (design §2); its slug is library/films.ts `filmSlug`. */
@@ -229,8 +232,13 @@ function filmDescriptions(film: LibraryFilm, skill: Skill): string[] {
     const short = text.slice(0, DESCRIPTION_MAX - 1);
     return `${short.slice(0, short.lastIndexOf(" ")).replace(/[\s,:;-]+$/, "")}…`;
   };
+  // An opening too short to describe the film ("How many ducks? Let us
+  // count.") goes on with what the film teaches.
+  const opening = two.length <= DESCRIPTION_MAX ? two : cut(first);
   return [
-    two.length <= DESCRIPTION_MAX ? two : cut(first),
+    opening.length < DESCRIPTION_MIN
+      ? cut(`${opening} ${film.title}: ${firstSentence(skill.description)}`)
+      : opening,
     cut(`${film.title}. ${first}`),
     own,
   ];

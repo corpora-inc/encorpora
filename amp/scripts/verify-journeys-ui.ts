@@ -557,7 +557,7 @@ async function payInCheckout(
   );
 }
 
-/** 1. A parent: two children, one practices here and one on their own
+/** 1. A parent: two children, one practices here and one on another
  * device; the first reaches 100, continues with AMP in place, then is named. */
 async function parentJourney(
   browser: Browser,
@@ -641,15 +641,26 @@ async function parentJourney(
   await page
     .getByRole("button", { name: `Practice with ${moon.name}` })
     .waitFor();
-  // A child's own device is an option behind "Their own devices", never
-  // Today's headline.
+  // Another device is an option behind "Practice on another device", never
+  // Today's headline: before any answer one quiet button under the
+  // children (day 0), after it one in each child's block.
+  const anotherDevice = await page.$$eval("[data-own-devices]", (nodes) =>
+    nodes.map((node) => node.getAttribute("data-own-devices")),
+  );
+  const dayZero = (await page.locator("[data-family-hero]").count()) > 0;
   check(
-    `${label} the class code waits behind their own devices`,
+    `${label} the class code waits behind practice on another device`,
     (await page
       .locator(`[data-class-code="${home.join_code}"]`)
       .filter({ visible: true })
       .count()) === 0 &&
-      (await page.locator("[data-own-devices]").count()) === 1,
+      (await page.locator("[data-get-in]").count()) === 0 &&
+      (dayZero
+        ? anotherDevice.length === 1 && anotherDevice[0] === ""
+        : anotherDevice.length === 2 &&
+          anotherDevice.includes(fox.id) &&
+          anotherDevice.includes(moon.id)),
+    { dayZero, anotherDevice },
   );
   await measured(page, `${label} today`);
   await shot(page, 1, "today", width, theme);

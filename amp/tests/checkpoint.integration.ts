@@ -10,6 +10,7 @@ import { generateProblem, templates } from "../src/math/engine.js";
 import { checkpointProgressSchema } from "../src/learning/checkpoint-progress.js";
 import { eventBatchSchema } from "../src/analytics/events.js";
 import { recordEventBatch } from "../src/analytics/repository.js";
+import { storedProblem } from "./helpers/served-problem.js";
 
 test(
   "a checkpoint reads what moved between it and the one before on the free meter: answers and skips count, only answers are answers, and the window stays put",
@@ -57,7 +58,7 @@ test(
       };
       const answer = async (right: boolean) => {
         const problem = await serve();
-        const solution = generateProblem(numeric.id, problem.seed).answer;
+        const solution = (await storedProblem(pool, problem.id)).answer;
         const response = await post(`${base}/attempts`, auth, {
           problemId: problem.id,
           requestId: randomUUID(),

@@ -45,6 +45,7 @@ export function fixtureFamilyProjection(
     rename: false,
     changeBirthYear: false,
     changePracticeSettings: false,
+    allowAiHelp: false,
     manageConsent: false,
     delete: false,
     readGrades: false,
@@ -65,6 +66,7 @@ export function fixtureFamilyProjection(
       inviteSecondParent: true,
       manageSecondParent: true,
       readTeaching: false,
+      askInsights: false,
     },
     children: children.map((child) => ({
       id: child.id,

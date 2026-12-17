@@ -41,6 +41,15 @@ test("children with the same plan share one line; free children say what is left
   ]);
 });
 
+test("study access never shows its stored end", () => {
+  expect(
+    planLines([
+      learner("Pip", paid("2100-01-01T00:00:00Z")),
+      learner("Avery", { adult: true, ...paid("2100-01-01T00:00:00Z") }),
+    ]),
+  ).toEqual(["AMP for Pip and you · study access"]);
+});
+
 test("the adult's own learner is you", () => {
   expect(
     planLines([

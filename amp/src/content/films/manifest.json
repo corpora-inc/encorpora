@@ -739,6 +739,28 @@
     ],
     "skill": "angle-measure"
   },
+  "angular-velocity-problem": {
+    "id": "radian-arc-ratio--sr",
+    "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+    "title": "Radians and the unit circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+    "duration": 893.6,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+        "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+        "duration": 893.6
+      }
+    ],
+    "skill": "radians-unit-circle"
+  },
   "approximate-unit-factor": {
     "id": "metric-length-reverse--sm",
     "version": "69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91",
@@ -2130,6 +2152,28 @@
     ],
     "skill": "circle-measurement"
   },
+  "circle-dilation-scaling": {
+    "id": "circle-similarity-proof-steps--sc",
+    "version": "5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac",
+    "title": "Why every circle is similar to every other",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-similarity-proof-steps--sc/5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-similarity-proof-steps--sc/5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac/audio.m4a",
+    "duration": 669.64,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-similarity-proof-steps--sc/5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-similarity-proof-steps--sc/5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac/audio.m4a",
+        "version": "5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac",
+        "duration": 669.64
+      }
+    ],
+    "skill": "circle-similarity"
+  },
   "circle-equation": {
     "id": "circle-equation--sc",
     "version": "6f2949d22d20dd27cffc4732805e908c3f38befb590710d8606b52b0c609e97c",
@@ -2261,6 +2305,72 @@
       }
     ],
     "skill": "circle-theorems"
+  },
+  "circle-similarity-general-map": {
+    "id": "circle-similarity-proof-steps--sc",
+    "version": "5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac",
+    "title": "Why every circle is similar to every other",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-similarity-proof-steps--sc/5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-similarity-proof-steps--sc/5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac/audio.m4a",
+    "duration": 669.64,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-similarity-proof-steps--sc/5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-similarity-proof-steps--sc/5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac/audio.m4a",
+        "version": "5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac",
+        "duration": 669.64
+      }
+    ],
+    "skill": "circle-similarity"
+  },
+  "circle-similarity-justify-flaw": {
+    "id": "circle-similarity-proof-steps--sc",
+    "version": "5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac",
+    "title": "Why every circle is similar to every other",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-similarity-proof-steps--sc/5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-similarity-proof-steps--sc/5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac/audio.m4a",
+    "duration": 669.64,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-similarity-proof-steps--sc/5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-similarity-proof-steps--sc/5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac/audio.m4a",
+        "version": "5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac",
+        "duration": 669.64
+      }
+    ],
+    "skill": "circle-similarity"
+  },
+  "circle-similarity-proof-steps": {
+    "id": "circle-similarity-proof-steps--sc",
+    "version": "5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac",
+    "title": "Why every circle is similar to every other",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-similarity-proof-steps--sc/5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-similarity-proof-steps--sc/5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac/audio.m4a",
+    "duration": 669.64,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-similarity-proof-steps--sc/5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-similarity-proof-steps--sc/5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac/audio.m4a",
+        "version": "5b33784bd2a9f7c01e3387cb474741b98bef9bae96b787694cf54367eff227ac",
+        "duration": 669.64
+      }
+    ],
+    "skill": "circle-similarity"
   },
   "classify-quadrilateral": {
     "id": "classify-quadrilateral--sq",
@@ -2554,6 +2664,28 @@
       }
     ],
     "skill": "rational-exponents"
+  },
+  "common-base-exponential": {
+    "id": "exponential-log-solution--se",
+    "version": "1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7",
+    "title": "Solving exponential and logarithmic equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/audio.m4a",
+    "duration": 798.35,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/audio.m4a",
+        "version": "1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7",
+        "duration": 798.35
+      }
+    ],
+    "skill": "exponential-equations"
   },
   "compare-capacity": {
     "id": "compare-lengths--sm",
@@ -4907,6 +5039,28 @@
     ],
     "skill": "radical-equations"
   },
+  "cubic-graph-statement": {
+    "id": "polynomial-behavior-description--sp",
+    "version": "f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736",
+    "title": "End behavior of a polynomial",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-behavior-description--sp/f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-behavior-description--sp/f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736/audio.m4a",
+    "duration": 843.599977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-behavior-description--sp/f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-behavior-description--sp/f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736/audio.m4a",
+        "version": "f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736",
+        "duration": 843.599977324263
+      }
+    ],
+    "skill": "polynomial-behavior"
+  },
   "cubic-quotient-factored": {
     "id": "rational-expression-operation--sr",
     "version": "308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2",
@@ -5622,6 +5776,28 @@
     ],
     "skill": "shape-attributes"
   },
+  "degree-radian-conversion": {
+    "id": "radian-arc-ratio--sr",
+    "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+    "title": "Radians and the unit circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+    "duration": 893.6,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+        "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+        "duration": 893.6
+      }
+    ],
+    "skill": "radians-unit-circle"
+  },
   "delivery-operations-slots": {
     "id": "delivery-then-use--sd",
     "version": "0a82af7092c6fd3b0793e0836d7a8d502eb425e5d1b852ee71030f8678190d72",
@@ -5667,6 +5843,28 @@
       }
     ],
     "skill": "multi-operation-stories"
+  },
+  "density-context": {
+    "id": "density-context--sd",
+    "version": "c0f214f11976e6111529aa03cd105d62d6d26a6f3279ad29b4237ea1bbf01c0f",
+    "title": "Density: the amount in one unit of space",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/density-context--sd/c0f214f11976e6111529aa03cd105d62d6d26a6f3279ad29b4237ea1bbf01c0f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/density-context--sd/c0f214f11976e6111529aa03cd105d62d6d26a6f3279ad29b4237ea1bbf01c0f/audio.m4a",
+    "duration": 562.9099546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/density-context--sd/c0f214f11976e6111529aa03cd105d62d6d26a6f3279ad29b4237ea1bbf01c0f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/density-context--sd/c0f214f11976e6111529aa03cd105d62d6d26a6f3279ad29b4237ea1bbf01c0f/audio.m4a",
+        "version": "c0f214f11976e6111529aa03cd105d62d6d26a6f3279ad29b4237ea1bbf01c0f",
+        "duration": 562.9099546485261
+      }
+    ],
+    "skill": "density-modeling"
   },
   "dependent-variable-equation": {
     "id": "dependent-variable-equation--sd",
@@ -7394,6 +7592,28 @@
     ],
     "skill": "exponential-models"
   },
+  "exponential-log-solution": {
+    "id": "exponential-log-solution--se",
+    "version": "1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7",
+    "title": "Solving exponential and logarithmic equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/audio.m4a",
+    "duration": 798.35,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/audio.m4a",
+        "version": "1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7",
+        "duration": 798.35
+      }
+    ],
+    "skill": "exponential-equations"
+  },
   "exponential-model-rule": {
     "id": "exponential-model-rule--se",
     "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
@@ -7459,6 +7679,28 @@
       }
     ],
     "skill": "growth-comparison"
+  },
+  "exponential-parameter-log": {
+    "id": "exponential-log-solution--se",
+    "version": "1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7",
+    "title": "Solving exponential and logarithmic equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/audio.m4a",
+    "duration": 798.35,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/audio.m4a",
+        "version": "1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7",
+        "duration": 798.35
+      }
+    ],
+    "skill": "exponential-equations"
   },
   "exponential-parameters-blanks": {
     "id": "exponential-model-rule--se",
@@ -7994,6 +8236,28 @@
         "duration": 157.03997732426305
       }
     ]
+  },
+  "financial-terms-classify": {
+    "id": "tax-bracket-owed--st",
+    "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+    "title": "Apply each rule to its own dollars",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+    "duration": 606.31,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+        "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+        "duration": 606.31
+      }
+    ],
+    "skill": "financial-literacy-middle"
   },
   "find-equal-shares": {
     "id": "name-equal-share--sh",
@@ -8832,6 +9096,29 @@
     ],
     "skill": "fraction-model"
   },
+  "fraction-model-choice": {
+    "id": "fraction-model--sf",
+    "version": "8b5ad7ed46b97d3250fcb96bd3af74befa398ff1032c59e0ec2e9c688b3bbe3e",
+    "title": "Fractions shown by a model",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-model--sf/8b5ad7ed46b97d3250fcb96bd3af74befa398ff1032c59e0ec2e9c688b3bbe3e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-model--sf/8b5ad7ed46b97d3250fcb96bd3af74befa398ff1032c59e0ec2e9c688b3bbe3e/audio.m4a",
+    "duration": 243.4400453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-model--sf/8b5ad7ed46b97d3250fcb96bd3af74befa398ff1032c59e0ec2e9c688b3bbe3e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-model--sf/8b5ad7ed46b97d3250fcb96bd3af74befa398ff1032c59e0ec2e9c688b3bbe3e/audio.m4a",
+        "version": "8b5ad7ed46b97d3250fcb96bd3af74befa398ff1032c59e0ec2e9c688b3bbe3e",
+        "duration": 243.4400453514739
+      }
+    ],
+    "skill": "fraction-model"
+  },
   "fraction-of-quantity": {
     "id": "multiply-fractions--sm",
     "version": "34bf0bab28964dca7b0d536510a2d69bef8278e1277ea21043118b54de65d2ac",
@@ -9395,6 +9682,28 @@
     ],
     "skill": "gcf-lcm"
   },
+  "geo-altitude-hypotenuse": {
+    "id": "similarity-theorem-length--ss",
+    "version": "e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668",
+    "title": "Theorems about similar triangles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/audio.m4a",
+    "duration": 782.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/audio.m4a",
+        "version": "e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668",
+        "duration": 782.86
+      }
+    ],
+    "skill": "similarity-theorems"
+  },
   "geo-altitude-ratio": {
     "id": "trig-ratio--st",
     "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
@@ -9504,6 +9813,28 @@
       }
     ],
     "skill": "complementary-trigonometry"
+  },
+  "geo-density-rank": {
+    "id": "density-context--sd",
+    "version": "c0f214f11976e6111529aa03cd105d62d6d26a6f3279ad29b4237ea1bbf01c0f",
+    "title": "Density: the amount in one unit of space",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/density-context--sd/c0f214f11976e6111529aa03cd105d62d6d26a6f3279ad29b4237ea1bbf01c0f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/density-context--sd/c0f214f11976e6111529aa03cd105d62d6d26a6f3279ad29b4237ea1bbf01c0f/audio.m4a",
+    "duration": 562.9099546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/density-context--sd/c0f214f11976e6111529aa03cd105d62d6d26a6f3279ad29b4237ea1bbf01c0f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/density-context--sd/c0f214f11976e6111529aa03cd105d62d6d26a6f3279ad29b4237ea1bbf01c0f/audio.m4a",
+        "version": "c0f214f11976e6111529aa03cd105d62d6d26a6f3279ad29b4237ea1bbf01c0f",
+        "duration": 562.9099546485261
+      }
+    ],
+    "skill": "density-modeling"
   },
   "geo-dilation-center": {
     "id": "dilation-measure--sd",
@@ -9722,6 +10053,72 @@
     ],
     "skill": "transformation-constructions"
   },
+  "geo-parallel-perimeter": {
+    "id": "similarity-theorem-length--ss",
+    "version": "e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668",
+    "title": "Theorems about similar triangles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/audio.m4a",
+    "duration": 782.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/audio.m4a",
+        "version": "e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668",
+        "duration": 782.86
+      }
+    ],
+    "skill": "similarity-theorems"
+  },
+  "geo-parallel-segment-length": {
+    "id": "similarity-theorem-length--ss",
+    "version": "e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668",
+    "title": "Theorems about similar triangles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/audio.m4a",
+    "duration": 782.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/audio.m4a",
+        "version": "e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668",
+        "duration": 782.86
+      }
+    ],
+    "skill": "similarity-theorems"
+  },
+  "geo-parallel-statement": {
+    "id": "similarity-theorem-length--ss",
+    "version": "e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668",
+    "title": "Theorems about similar triangles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/audio.m4a",
+    "duration": 782.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/audio.m4a",
+        "version": "e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668",
+        "duration": 782.86
+      }
+    ],
+    "skill": "similarity-theorems"
+  },
   "geo-parallelogram-sufficient": {
     "id": "fl-trapezoid-consequences",
     "version": "b1596728a84e3823ac0c13de627c1249a72db3447926ec0468ef3d1e51b7224b",
@@ -9743,6 +10140,28 @@
       }
     ],
     "skill": "parallelogram-proofs"
+  },
+  "geo-polygon-rotation": {
+    "id": "polygon-symmetry-counts--sp",
+    "version": "2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57",
+    "title": "Symmetries of a polygon",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polygon-symmetry-counts--sp/2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polygon-symmetry-counts--sp/2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57/audio.m4a",
+    "duration": 942.3199092970522,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polygon-symmetry-counts--sp/2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polygon-symmetry-counts--sp/2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57/audio.m4a",
+        "version": "2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57",
+        "duration": 942.3199092970522
+      }
+    ],
+    "skill": "polygon-symmetries"
   },
   "geo-reflection-side": {
     "id": "transformation-sequence-mapping--st",
@@ -9810,6 +10229,28 @@
     ],
     "skill": "composite-measurement"
   },
+  "geo-sas-triangle-area": {
+    "id": "trig-triangle-area--st",
+    "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+    "title": "Area of a triangle from two sides and the angle between them",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+    "duration": 975.04,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+        "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+        "duration": 975.04
+      }
+    ],
+    "skill": "trigonometric-area"
+  },
   "geo-section-impossible": {
     "id": "cross-section-shape--sc",
     "version": "795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93",
@@ -9831,6 +10272,28 @@
       }
     ],
     "skill": "solid-cross-sections"
+  },
+  "geo-segment-partition-point": {
+    "id": "segment-partition--ss",
+    "version": "e19637bdac3a3ac7ed32e3ef351a8a1e740569e247c142acbcfd0efa1e2d527b",
+    "title": "Dividing a segment in a given ratio",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/segment-partition--ss/e19637bdac3a3ac7ed32e3ef351a8a1e740569e247c142acbcfd0efa1e2d527b/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/segment-partition--ss/e19637bdac3a3ac7ed32e3ef351a8a1e740569e247c142acbcfd0efa1e2d527b/audio.m4a",
+    "duration": 653.800022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/segment-partition--ss/e19637bdac3a3ac7ed32e3ef351a8a1e740569e247c142acbcfd0efa1e2d527b/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/segment-partition--ss/e19637bdac3a3ac7ed32e3ef351a8a1e740569e247c142acbcfd0efa1e2d527b/audio.m4a",
+        "version": "e19637bdac3a3ac7ed32e3ef351a8a1e740569e247c142acbcfd0efa1e2d527b",
+        "duration": 653.800022675737
+      }
+    ],
+    "skill": "segment-division"
   },
   "geo-sphere-diameter": {
     "id": "cylinder-volume--sc",
@@ -10006,6 +10469,50 @@
       }
     ],
     "skill": "geometric-sequences"
+  },
+  "geometric-series-sum": {
+    "id": "geometric-series-sum--sg",
+    "version": "dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0",
+    "title": "Sum of a finite geometric series",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-series-sum--sg/dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-series-sum--sg/dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0/audio.m4a",
+    "duration": 727.78,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-series-sum--sg/dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-series-sum--sg/dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0/audio.m4a",
+        "version": "dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0",
+        "duration": 727.78
+      }
+    ],
+    "skill": "sequence-sums"
+  },
+  "geometric-series-total": {
+    "id": "geometric-series-sum--sg",
+    "version": "dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0",
+    "title": "Sum of a finite geometric series",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-series-sum--sg/dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-series-sum--sg/dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0/audio.m4a",
+    "duration": 727.78,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-series-sum--sg/dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-series-sum--sg/dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0/audio.m4a",
+        "version": "dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0",
+        "duration": 727.78
+      }
+    ],
+    "skill": "sequence-sums"
   },
   "geometric-signed-term": {
     "id": "geometric-rule-forms--sg",
@@ -10384,6 +10891,28 @@
       }
     ],
     "skill": "slope"
+  },
+  "graphical-solution-table": {
+    "id": "graphical-solution-table--sg",
+    "version": "fd6f49f1d41be227ac7742baf081f19a6af4e9e4c910e8c4599b3c825d08ded2",
+    "title": "A solution of f(x) = g(x) is where the graphs meet",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graphical-solution-table--sg/fd6f49f1d41be227ac7742baf081f19a6af4e9e4c910e8c4599b3c825d08ded2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graphical-solution-table--sg/fd6f49f1d41be227ac7742baf081f19a6af4e9e4c910e8c4599b3c825d08ded2/audio.m4a",
+    "duration": 649.89,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graphical-solution-table--sg/fd6f49f1d41be227ac7742baf081f19a6af4e9e4c910e8c4599b3c825d08ded2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graphical-solution-table--sg/fd6f49f1d41be227ac7742baf081f19a6af4e9e4c910e8c4599b3c825d08ded2/audio.m4a",
+        "version": "fd6f49f1d41be227ac7742baf081f19a6af4e9e4c910e8c4599b3c825d08ded2",
+        "duration": 649.89
+      }
+    ],
+    "skill": "graphical-equation-solving"
   },
   "greater-numeral": {
     "id": "greater-numeral--sl",
@@ -11145,6 +11674,28 @@
     ],
     "skill": "simple-inequalities"
   },
+  "infinite-geometric-sum": {
+    "id": "geometric-series-sum--sg",
+    "version": "dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0",
+    "title": "Sum of a finite geometric series",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-series-sum--sg/dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-series-sum--sg/dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0/audio.m4a",
+    "duration": 727.78,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-series-sum--sg/dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-series-sum--sg/dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0/audio.m4a",
+        "version": "dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0",
+        "duration": 727.78
+      }
+    ],
+    "skill": "sequence-sums"
+  },
   "inherited-property": {
     "id": "quadrilateral-names--sq",
     "version": "afdf56d1bbad7ded76937268d88ce95d9d7c7b8897544b145dadb18e7f53646f",
@@ -11278,6 +11829,28 @@
       }
     ],
     "skill": "exponential-models"
+  },
+  "interest-compare-years-grade-8": {
+    "id": "successive-percent-change--ss",
+    "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+    "title": "A percent needs a whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+    "duration": 754.3001133786848,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+        "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+        "duration": 754.3001133786848
+      }
+    ],
+    "skill": "percent-change"
   },
   "interest-table-type": {
     "id": "successive-percent-change--ss",
@@ -12373,6 +12946,28 @@
     ],
     "skill": "logarithms"
   },
+  "log-equation": {
+    "id": "exponential-log-solution--se",
+    "version": "1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7",
+    "title": "Solving exponential and logarithmic equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/audio.m4a",
+    "duration": 798.35,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/audio.m4a",
+        "version": "1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7",
+        "duration": 798.35
+      }
+    ],
+    "skill": "exponential-equations"
+  },
   "log-exponential-form": {
     "id": "logarithm-value--sl",
     "version": "cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57",
@@ -12596,6 +13191,28 @@
       }
     ],
     "skill": "three-addends"
+  },
+  "margin-of-error-interval": {
+    "id": "margin-of-error-interval--sm",
+    "version": "8b8718a0c1b02a1dc2dff64726a7da8dc0d123767732ebdf9e6b306b06852d46",
+    "title": "Margin of error and what a sample supports",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/margin-of-error-interval--sm/8b8718a0c1b02a1dc2dff64726a7da8dc0d123767732ebdf9e6b306b06852d46/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/margin-of-error-interval--sm/8b8718a0c1b02a1dc2dff64726a7da8dc0d123767732ebdf9e6b306b06852d46/audio.m4a",
+    "duration": 604.520022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/margin-of-error-interval--sm/8b8718a0c1b02a1dc2dff64726a7da8dc0d123767732ebdf9e6b306b06852d46/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/margin-of-error-interval--sm/8b8718a0c1b02a1dc2dff64726a7da8dc0d123767732ebdf9e6b306b06852d46/audio.m4a",
+        "version": "8b8718a0c1b02a1dc2dff64726a7da8dc0d123767732ebdf9e6b306b06852d46",
+        "duration": 604.520022675737
+      }
+    ],
+    "skill": "statistical-inference"
   },
   "mark-improvised-units": {
     "id": "count-unit-squares--sc",
@@ -13068,6 +13685,28 @@
       }
     ],
     "skill": "irrational-numbers"
+  },
+  "mcas-rotational-symmetry": {
+    "id": "polygon-symmetry-counts--sp",
+    "version": "2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57",
+    "title": "Symmetries of a polygon",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polygon-symmetry-counts--sp/2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polygon-symmetry-counts--sp/2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57/audio.m4a",
+    "duration": 942.3199092970522,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polygon-symmetry-counts--sp/2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polygon-symmetry-counts--sp/2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57/audio.m4a",
+        "version": "2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57",
+        "duration": 942.3199092970522
+      }
+    ],
+    "skill": "polygon-symmetries"
   },
   "mcas-round-hundred-select": {
     "id": "round-to-hundred",
@@ -14937,6 +15576,50 @@
     ],
     "skill": "factor-quadratics"
   },
+  "normal-model-rule": {
+    "id": "normal-model-rule--sn",
+    "version": "11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3",
+    "title": "The normal distribution",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/normal-model-rule--sn/11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/normal-model-rule--sn/11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3/audio.m4a",
+    "duration": 740.45,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/normal-model-rule--sn/11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/normal-model-rule--sn/11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3/audio.m4a",
+        "version": "11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3",
+        "duration": 740.45
+      }
+    ],
+    "skill": "normal-distributions"
+  },
+  "normal-probability": {
+    "id": "normal-model-rule--sn",
+    "version": "11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3",
+    "title": "The normal distribution",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/normal-model-rule--sn/11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/normal-model-rule--sn/11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3/audio.m4a",
+    "duration": 740.45,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/normal-model-rule--sn/11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/normal-model-rule--sn/11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3/audio.m4a",
+        "version": "11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3",
+        "duration": 740.45
+      }
+    ],
+    "skill": "normal-distributions"
+  },
   "number-between-bounds": {
     "id": "digit-value-ratio--sd",
     "version": "c8913e1e15d63b4581b43de938c4d237c1410e0115265966420b0652fbccf3b3",
@@ -15810,6 +16493,28 @@
         "duration": 152
       }
     ]
+  },
+  "parallel-segment-steps": {
+    "id": "similarity-theorem-length--ss",
+    "version": "e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668",
+    "title": "Theorems about similar triangles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/audio.m4a",
+    "duration": 782.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/audio.m4a",
+        "version": "e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668",
+        "duration": 782.86
+      }
+    ],
+    "skill": "similarity-theorems"
   },
   "parallelogram-angle-steps": {
     "id": "fl-trapezoid-consequences",
@@ -16790,6 +17495,28 @@
       }
     ]
   },
+  "polygon-symmetry-counts": {
+    "id": "polygon-symmetry-counts--sp",
+    "version": "2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57",
+    "title": "Symmetries of a polygon",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polygon-symmetry-counts--sp/2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polygon-symmetry-counts--sp/2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57/audio.m4a",
+    "duration": 942.3199092970522,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polygon-symmetry-counts--sp/2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polygon-symmetry-counts--sp/2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57/audio.m4a",
+        "version": "2b2b18255f6dc06b48c8d534390db08804f1de7f916157e2f620c82fdab42b57",
+        "duration": 942.3199092970522
+      }
+    ],
+    "skill": "polygon-symmetries"
+  },
   "polygon-which-expression": {
     "id": "triangle-area-base-height",
     "version": "08434bc2fc2e7e1a0c51dc72a407c9d0289737a4ab062a2b9257d4e87bdb2268",
@@ -16856,6 +17583,28 @@
     ],
     "skill": "polynomial-arithmetic"
   },
+  "polynomial-behavior-description": {
+    "id": "polynomial-behavior-description--sp",
+    "version": "f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736",
+    "title": "End behavior of a polynomial",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-behavior-description--sp/f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-behavior-description--sp/f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736/audio.m4a",
+    "duration": 843.599977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-behavior-description--sp/f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-behavior-description--sp/f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736/audio.m4a",
+        "version": "f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736",
+        "duration": 843.599977324263
+      }
+    ],
+    "skill": "polynomial-behavior"
+  },
   "polynomial-factoring-patterns": {
     "id": "monic-quadratic-factorization--sm",
     "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
@@ -16878,6 +17627,28 @@
     ],
     "skill": "factor-quadratics"
   },
+  "polynomial-graph-match": {
+    "id": "polynomial-behavior-description--sp",
+    "version": "f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736",
+    "title": "End behavior of a polynomial",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-behavior-description--sp/f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-behavior-description--sp/f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736/audio.m4a",
+    "duration": 843.599977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-behavior-description--sp/f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-behavior-description--sp/f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736/audio.m4a",
+        "version": "f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736",
+        "duration": 843.599977324263
+      }
+    ],
+    "skill": "polynomial-behavior"
+  },
   "polynomial-inequality-solve": {
     "id": "zero-multiplicity--sz",
     "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
@@ -16899,6 +17670,28 @@
       }
     ],
     "skill": "polynomial-zeros"
+  },
+  "polynomial-model-features": {
+    "id": "polynomial-behavior-description--sp",
+    "version": "f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736",
+    "title": "End behavior of a polynomial",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-behavior-description--sp/f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-behavior-description--sp/f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736/audio.m4a",
+    "duration": 843.599977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-behavior-description--sp/f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-behavior-description--sp/f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736/audio.m4a",
+        "version": "f5a795939b2b1fa56cbd35e62642bdd61eb730c28162897dc6b3da26602c9736",
+        "duration": 843.599977324263
+      }
+    ],
+    "skill": "polynomial-behavior"
   },
   "polynomial-multiplication": {
     "id": "polynomial-multiplication--sp",
@@ -18296,6 +19089,28 @@
     ],
     "skill": "whole-division"
   },
+  "radian-arc-ratio": {
+    "id": "radian-arc-ratio--sr",
+    "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+    "title": "Radians and the unit circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+    "duration": 893.6,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+        "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+        "duration": 893.6
+      }
+    ],
+    "skill": "radians-unit-circle"
+  },
   "radical-equation-check": {
     "id": "two-radical-steps--st",
     "version": "3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef",
@@ -18559,6 +19374,28 @@
       }
     ],
     "skill": "ratio-tables"
+  },
+  "rational-abs-solution-count": {
+    "id": "graphical-solution-table--sg",
+    "version": "fd6f49f1d41be227ac7742baf081f19a6af4e9e4c910e8c4599b3c825d08ded2",
+    "title": "A solution of f(x) = g(x) is where the graphs meet",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graphical-solution-table--sg/fd6f49f1d41be227ac7742baf081f19a6af4e9e4c910e8c4599b3c825d08ded2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graphical-solution-table--sg/fd6f49f1d41be227ac7742baf081f19a6af4e9e4c910e8c4599b3c825d08ded2/audio.m4a",
+    "duration": 649.89,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graphical-solution-table--sg/fd6f49f1d41be227ac7742baf081f19a6af4e9e4c910e8c4599b3c825d08ded2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graphical-solution-table--sg/fd6f49f1d41be227ac7742baf081f19a6af4e9e4c910e8c4599b3c825d08ded2/audio.m4a",
+        "version": "fd6f49f1d41be227ac7742baf081f19a6af4e9e4c910e8c4599b3c825d08ded2",
+        "duration": 649.89
+      }
+    ],
+    "skill": "graphical-equation-solving"
   },
   "rational-area-volume-equation": {
     "id": "triangle-area-base-height",
@@ -19003,6 +19840,50 @@
     ],
     "skill": "mass-volume"
   },
+  "real-number-same-terminal-point": {
+    "id": "radian-arc-ratio--sr",
+    "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+    "title": "Radians and the unit circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+    "duration": 893.6,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+        "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+        "duration": 893.6
+      }
+    ],
+    "skill": "radians-unit-circle"
+  },
+  "real-number-terminal-point": {
+    "id": "radian-arc-ratio--sr",
+    "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+    "title": "Radians and the unit circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+    "duration": 893.6,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+        "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+        "duration": 893.6
+      }
+    ],
+    "skill": "radians-unit-circle"
+  },
   "reasonable-measure-choice": {
     "id": "unit-rename-larger--su",
     "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
@@ -19205,6 +20086,28 @@
       }
     ],
     "skill": "arithmetic-sequences"
+  },
+  "reference-angle-standard-position": {
+    "id": "radian-arc-ratio--sr",
+    "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+    "title": "Radians and the unit circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+    "duration": 893.6,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+        "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+        "duration": 893.6
+      }
+    ],
+    "skill": "radians-unit-circle"
   },
   "regions-to-whole": {
     "id": "regions-to-whole--so",
@@ -19718,6 +20621,28 @@
     ],
     "skill": "percent-change"
   },
+  "rg-altitude-segment": {
+    "id": "similarity-theorem-length--ss",
+    "version": "e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668",
+    "title": "Theorems about similar triangles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/audio.m4a",
+    "duration": 782.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/audio.m4a",
+        "version": "e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668",
+        "duration": 782.86
+      }
+    ],
+    "skill": "similarity-theorems"
+  },
   "rg-exponent-monomial-power": {
     "id": "product-of-powers-exponent--sp",
     "version": "7384e7fb1afdffe01338c96386cd74890316445de90f7b5fa6788efdd4fc1e0f",
@@ -19915,6 +20840,50 @@
       }
     ],
     "skill": "rational-exponents"
+  },
+  "rg-segment-property-choice": {
+    "id": "triangle-theorem-consequences--st",
+    "version": "5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073",
+    "title": "Proofs about triangles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-theorem-consequences--st/5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-theorem-consequences--st/5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073/audio.m4a",
+    "duration": 763.94,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-theorem-consequences--st/5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-theorem-consequences--st/5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073/audio.m4a",
+        "version": "5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073",
+        "duration": 763.94
+      }
+    ],
+    "skill": "triangle-proofs"
+  },
+  "rg-triangle-area-sas": {
+    "id": "trig-triangle-area--st",
+    "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+    "title": "Area of a triangle from two sides and the angle between them",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+    "duration": 975.04,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+        "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+        "duration": 975.04
+      }
+    ],
+    "skill": "trigonometric-area"
   },
   "rg-triangle-third-side-test": {
     "id": "triangle-conditions--st",
@@ -20628,6 +21597,28 @@
       }
     ]
   },
+  "same-base-equation": {
+    "id": "exponential-log-solution--se",
+    "version": "1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7",
+    "title": "Solving exponential and logarithmic equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/audio.m4a",
+    "duration": 798.35,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-log-solution--se/1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7/audio.m4a",
+        "version": "1e827c75144783958a98427de29e40af3466bb89e69164aa6559ecce1fa394d7",
+        "duration": 798.35
+      }
+    ],
+    "skill": "exponential-equations"
+  },
   "same-share-different-shape": {
     "id": "find-equal-thirds--sf",
     "version": "486f4db978cb0f1e978fc62b7c6c97a5088cbd512a4452c97559b9b45d6c5a42",
@@ -20673,6 +21664,28 @@
     ],
     "skill": "sampling"
   },
+  "sample-mean-estimate": {
+    "id": "margin-of-error-interval--sm",
+    "version": "8b8718a0c1b02a1dc2dff64726a7da8dc0d123767732ebdf9e6b306b06852d46",
+    "title": "Margin of error and what a sample supports",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/margin-of-error-interval--sm/8b8718a0c1b02a1dc2dff64726a7da8dc0d123767732ebdf9e6b306b06852d46/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/margin-of-error-interval--sm/8b8718a0c1b02a1dc2dff64726a7da8dc0d123767732ebdf9e6b306b06852d46/audio.m4a",
+    "duration": 604.520022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/margin-of-error-interval--sm/8b8718a0c1b02a1dc2dff64726a7da8dc0d123767732ebdf9e6b306b06852d46/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/margin-of-error-interval--sm/8b8718a0c1b02a1dc2dff64726a7da8dc0d123767732ebdf9e6b306b06852d46/audio.m4a",
+        "version": "8b8718a0c1b02a1dc2dff64726a7da8dc0d123767732ebdf9e6b306b06852d46",
+        "duration": 604.520022675737
+      }
+    ],
+    "skill": "statistical-inference"
+  },
   "sample-proportion-estimate": {
     "id": "representative-sample-choice--sr",
     "version": "d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1",
@@ -20694,6 +21707,28 @@
       }
     ],
     "skill": "sampling"
+  },
+  "sas-area-steps": {
+    "id": "trig-triangle-area--st",
+    "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+    "title": "Area of a triangle from two sides and the angle between them",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+    "duration": 975.04,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+        "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+        "duration": 975.04
+      }
+    ],
+    "skill": "trigonometric-area"
   },
   "sat-entry-absolute-equation": {
     "id": "absolute-value-affine-equation--sa",
@@ -20869,6 +21904,28 @@
       }
     ],
     "skill": "quadratic-equations"
+  },
+  "sat-entry-radian-conversion": {
+    "id": "radian-arc-ratio--sr",
+    "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+    "title": "Radians and the unit circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+    "duration": 893.6,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+        "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+        "duration": 893.6
+      }
+    ],
+    "skill": "radians-unit-circle"
   },
   "sat-entry-radical-equation": {
     "id": "two-radical-steps--st",
@@ -21381,6 +22438,28 @@
     ],
     "skill": "multistep-whole-stories"
   },
+  "section-revolution-solid": {
+    "id": "section-revolution-solid--ss",
+    "version": "c729a3f1bcd556de847490cdc23431045d3c5f4d8af0723ea4279232aa2ea27e",
+    "title": "Cross-sections and solids of revolution",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/section-revolution-solid--ss/c729a3f1bcd556de847490cdc23431045d3c5f4d8af0723ea4279232aa2ea27e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/section-revolution-solid--ss/c729a3f1bcd556de847490cdc23431045d3c5f4d8af0723ea4279232aa2ea27e/audio.m4a",
+    "duration": 680.01,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/section-revolution-solid--ss/c729a3f1bcd556de847490cdc23431045d3c5f4d8af0723ea4279232aa2ea27e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/section-revolution-solid--ss/c729a3f1bcd556de847490cdc23431045d3c5f4d8af0723ea4279232aa2ea27e/audio.m4a",
+        "version": "c729a3f1bcd556de847490cdc23431045d3c5f4d8af0723ea4279232aa2ea27e",
+        "duration": 680.01
+      }
+    ],
+    "skill": "sections-and-revolutions"
+  },
   "sector-area-coefficient": {
     "id": "arc-sector-derivation--sa",
     "version": "2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94",
@@ -21402,6 +22481,28 @@
       }
     ],
     "skill": "arc-sector-measure"
+  },
+  "segment-partition": {
+    "id": "segment-partition--ss",
+    "version": "e19637bdac3a3ac7ed32e3ef351a8a1e740569e247c142acbcfd0efa1e2d527b",
+    "title": "Dividing a segment in a given ratio",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/segment-partition--ss/e19637bdac3a3ac7ed32e3ef351a8a1e740569e247c142acbcfd0efa1e2d527b/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/segment-partition--ss/e19637bdac3a3ac7ed32e3ef351a8a1e740569e247c142acbcfd0efa1e2d527b/audio.m4a",
+    "duration": 653.800022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/segment-partition--ss/e19637bdac3a3ac7ed32e3ef351a8a1e740569e247c142acbcfd0efa1e2d527b/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/segment-partition--ss/e19637bdac3a3ac7ed32e3ef351a8a1e740569e247c142acbcfd0efa1e2d527b/audio.m4a",
+        "version": "e19637bdac3a3ac7ed32e3ef351a8a1e740569e247c142acbcfd0efa1e2d527b",
+        "duration": 653.800022675737
+      }
+    ],
+    "skill": "segment-division"
   },
   "series-recursion": {
     "id": "arithmetic-distant-term--sq",
@@ -21739,6 +22840,28 @@
     ],
     "skill": "linear-inequalities"
   },
+  "sigma-notation-represent": {
+    "id": "geometric-series-sum--sg",
+    "version": "dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0",
+    "title": "Sum of a finite geometric series",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-series-sum--sg/dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-series-sum--sg/dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0/audio.m4a",
+    "duration": 727.78,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-series-sum--sg/dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-series-sum--sg/dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0/audio.m4a",
+        "version": "dc5888a2b0d52f7583c8d9844cd43f218d450d7a47fb6b39023a66989ec1d3f0",
+        "duration": 727.78
+      }
+    ],
+    "skill": "sequence-sums"
+  },
   "signed-changes-sum": {
     "id": "integer-addition--si",
     "version": "430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a",
@@ -21958,6 +23081,50 @@
       }
     ],
     "skill": "similarity-proofs"
+  },
+  "similarity-theorem-length": {
+    "id": "similarity-theorem-length--ss",
+    "version": "e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668",
+    "title": "Theorems about similar triangles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/audio.m4a",
+    "duration": 782.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/audio.m4a",
+        "version": "e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668",
+        "duration": 782.86
+      }
+    ],
+    "skill": "similarity-theorems"
+  },
+  "similarity-theorem-proof": {
+    "id": "similarity-theorem-length--ss",
+    "version": "e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668",
+    "title": "Theorems about similar triangles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/audio.m4a",
+    "duration": 782.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/similarity-theorem-length--ss/e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668/audio.m4a",
+        "version": "e523611b599f2ee2cd44225c9691d0cde80763b07bcd13f199527ab24372c668",
+        "duration": 782.86
+      }
+    ],
+    "skill": "similarity-theorems"
   },
   "simple-interest-blanks": {
     "id": "successive-percent-change--ss",
@@ -24580,6 +25747,28 @@
     ],
     "skill": "categorical-data"
   },
+  "tangent-quadrant-cosine": {
+    "id": "trig-identity-value--st",
+    "version": "931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3",
+    "title": "Trig identities: Pythagorean and angle sums",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/audio.m4a",
+    "duration": 1118.39,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/audio.m4a",
+        "version": "931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3",
+        "duration": 1118.39
+      }
+    ],
+    "skill": "trigonometric-identities"
+  },
   "tax-bracket-owed": {
     "id": "tax-bracket-owed--st",
     "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
@@ -25472,6 +26661,28 @@
       }
     ]
   },
+  "triangle-theorem-consequences": {
+    "id": "triangle-theorem-consequences--st",
+    "version": "5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073",
+    "title": "Proofs about triangles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-theorem-consequences--st/5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-theorem-consequences--st/5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073/audio.m4a",
+    "duration": 763.94,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-theorem-consequences--st/5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-theorem-consequences--st/5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073/audio.m4a",
+        "version": "5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073",
+        "duration": 763.94
+      }
+    ],
+    "skill": "triangle-proofs"
+  },
   "triangle-third-side": {
     "id": "triangle-conditions--st",
     "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
@@ -25516,6 +26727,72 @@
     ],
     "skill": "triangle-construction"
   },
+  "trig-area-auxiliary-line": {
+    "id": "trig-triangle-area--st",
+    "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+    "title": "Area of a triangle from two sides and the angle between them",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+    "duration": 975.04,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+        "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+        "duration": 975.04
+      }
+    ],
+    "skill": "trigonometric-area"
+  },
+  "trig-area-derivation-fill": {
+    "id": "trig-triangle-area--st",
+    "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+    "title": "Area of a triangle from two sides and the angle between them",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+    "duration": 975.04,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+        "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+        "duration": 975.04
+      }
+    ],
+    "skill": "trigonometric-area"
+  },
+  "trig-area-derivation-reasoning": {
+    "id": "trig-triangle-area--st",
+    "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+    "title": "Area of a triangle from two sides and the angle between them",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+    "duration": 975.04,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+        "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+        "duration": 975.04
+      }
+    ],
+    "skill": "trigonometric-area"
+  },
   "trig-context-triangle": {
     "id": "trig-ratio--st",
     "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
@@ -25537,6 +26814,28 @@
       }
     ],
     "skill": "right-triangle-trigonometry"
+  },
+  "trig-identity-value": {
+    "id": "trig-identity-value--st",
+    "version": "931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3",
+    "title": "Trig identities: Pythagorean and angle sums",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/audio.m4a",
+    "duration": 1118.39,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/audio.m4a",
+        "version": "931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3",
+        "duration": 1118.39
+      }
+    ],
+    "skill": "trigonometric-identities"
   },
   "trig-leg-steps": {
     "id": "trig-ratio--st",
@@ -25581,6 +26880,28 @@
       }
     ],
     "skill": "right-triangle-trigonometry"
+  },
+  "trig-triangle-area": {
+    "id": "trig-triangle-area--st",
+    "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+    "title": "Area of a triangle from two sides and the angle between them",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+    "duration": 975.04,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+        "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+        "duration": 975.04
+      }
+    ],
+    "skill": "trigonometric-area"
   },
   "trinomial-product": {
     "id": "polynomial-multiplication--sp",
@@ -25717,6 +27038,28 @@
       }
     ],
     "skill": "congruence-criteria"
+  },
+  "two-column-triangle-proof": {
+    "id": "triangle-theorem-consequences--st",
+    "version": "5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073",
+    "title": "Proofs about triangles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-theorem-consequences--st/5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-theorem-consequences--st/5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073/audio.m4a",
+    "duration": 763.94,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-theorem-consequences--st/5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-theorem-consequences--st/5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073/audio.m4a",
+        "version": "5d8e9717de8873ad2c57ca3b6e432bf14de90953c0f859b17a2034de6d9c4073",
+        "duration": 763.94
+      }
+    ],
+    "skill": "triangle-proofs"
   },
   "two-digit-symbol": {
     "id": "compare-two-digit--sc",
@@ -26028,6 +27371,72 @@
       }
     ],
     "skill": "units-and-precision"
+  },
+  "unit-circle-coordinate": {
+    "id": "radian-arc-ratio--sr",
+    "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+    "title": "Radians and the unit circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+    "duration": 893.6,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+        "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+        "duration": 893.6
+      }
+    ],
+    "skill": "radians-unit-circle"
+  },
+  "unit-circle-extension-cloze": {
+    "id": "radian-arc-ratio--sr",
+    "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+    "title": "Radians and the unit circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+    "duration": 893.6,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+        "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+        "duration": 893.6
+      }
+    ],
+    "skill": "radians-unit-circle"
+  },
+  "unit-circle-extension-reason": {
+    "id": "radian-arc-ratio--sr",
+    "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+    "title": "Radians and the unit circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+    "duration": 893.6,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radian-arc-ratio--sr/c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8/audio.m4a",
+        "version": "c6f531a2dda8403ba010f70995aaa343b8fde3aea9fae725935e2c0e6509c3f8",
+        "duration": 893.6
+      }
+    ],
+    "skill": "radians-unit-circle"
   },
   "unit-cube-volume": {
     "id": "unit-cube-volume--su",

@@ -1,6 +1,6 @@
+import { EventStreamParser } from "../event-stream";
 import { afterEach, beforeEach, expect, test, vi, type Mock } from "vitest";
 import {
-  EventStreamParser,
   LIVE_STREAM_TIMING,
   openLiveStream,
   type LiveStreamMode,

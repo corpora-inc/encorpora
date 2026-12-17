@@ -148,7 +148,7 @@ function mount(node: ReactNode, at: FamilyPlace = place) {
   return history;
 }
 
-test("the child's actions: Practice, then their own devices beside it; no progress report or workbooks", async () => {
+test("the child's actions: Practice here, then on another device beside it; no progress report or workbooks", async () => {
   let opened = 0;
   mount(
     <ChildActions
@@ -164,11 +164,11 @@ test("the child's actions: Practice, then their own devices beside it; no progre
     .getAllByRole("button")
     .concat(within(group).queryAllByRole("link"));
   const names = actions.map((node) => node.textContent?.trim());
-  expect(names.slice(0, 2)).toEqual(["Practice", "Their own devices"]);
+  expect(names.slice(0, 2)).toEqual(["Practice", "On another device"]);
   expect(names).not.toContain("Progress report");
   // The page's secondary button, at Practice's size (ui/Controls).
   const devices = within(group).getByRole("button", {
-    name: "Their own devices",
+    name: "Practice on another device with Foobar",
   });
   expect(devices.className).toBe(buttonClass("secondary"));
   // Workbooks and reports are sections of the page, not actions.
@@ -193,8 +193,9 @@ test("the child's settings: one folded Settings, the name inside; devices only b
     ),
   ).toEqual(["Learning permission", "Delete learning data"]);
   expect(screen.queryByText("Advanced")).toBeNull();
-  // One entry per feature: their own devices are an action, not a setting.
-  expect(screen.queryByText("Their own devices")).toBeNull();
+  // One entry per feature: another device is an action, not a setting.
+  expect(screen.queryByText("On another device")).toBeNull();
+  expect(screen.queryByText("Practice on another device")).toBeNull();
   // Nothing on the child's settings leads to the account's Privacy pages.
   for (const link of document.querySelectorAll("a[href]"))
     expect(link.getAttribute("href")).not.toMatch(/^\/account\/privacy/);

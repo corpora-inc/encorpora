@@ -58,10 +58,10 @@ export function authStep<Step extends AuthStep>(
 
 /** The gate's ways back that a screen sends someone to sign in with: a
  * gift's page, a family's approval, Billing (where an account's invoices
- * are), or a funded program's purchase (its program's first run, for a
+ * are), joining the study (`/research/pilot`), or a funded program's purchase (its program's first run, for a
  * parent who made an invoice before having an account). */
 export type AuthBack =
-  "access" | "family-approval" | "billing" | FundedProgramSlug;
+  "access" | "family-approval" | "billing" | "research" | FundedProgramSlug;
 
 /** Sign in (or up), then come back to `back`. */
 export function authReturn<Step extends "sign-in" | "sign-up">(

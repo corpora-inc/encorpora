@@ -1,30 +1,26 @@
-import { generateProblemFor } from "../../src/math/engine.js";
-
-/** What a test client told the server it can draw and answer. */
-export type TestClient = {
-  figureCapabilities?: readonly string[];
-  responseCapabilities?: readonly string[];
-};
+import type { Pool } from "pg";
+import type { SavedProblem } from "../../src/server/repository.js";
 
 /**
- * The private problem behind one the server sent to `client`.
+ * The private problem behind one the server sent: its stored row.
  *
- * The server generates for the formats the client declared
- * (server/practice-serve.ts), so a task that needs a figure or a response
- * format the client lacks is sent on its earlier surface. Regenerating with
- * bare `generateProblem(templateId, seed)` ignores that and returns the
- * newest surface: a different problem, with a different key, for every seed
- * that draws such a task. Regenerate the way the server did.
+ * The server saves every problem it serves, key included, in
+ * `amp_instances` and grades attempts against that row. Regenerating from
+ * `templateId` and `seed` is not the same problem: the server generates for
+ * the formats the client declared (server/practice-serve.ts), so a task that
+ * needs a figure or a response format the client lacks is sent on its earlier
+ * surface, with a different key. Read the row instead.
  */
-export function servedProblem(
-  sent: { templateId: string; seed: string },
-  client: TestClient = {},
-) {
-  return generateProblemFor(
-    sent.templateId,
-    sent.seed,
-    client.figureCapabilities ?? [],
-    undefined,
-    client.responseCapabilities ?? [],
+export async function storedProblem(
+  pool: Pick<Pool, "query">,
+  problemId: string,
+): Promise<SavedProblem> {
+  const { rows } = await pool.query(
+    "SELECT content FROM amp_instances WHERE id=$1",
+    [problemId],
   );
+  const row = rows[0] as { content: SavedProblem } | undefined;
+  if (!row)
+    throw new Error(`No stored problem ${problemId}: was it served?`);
+  return row.content;
 }
