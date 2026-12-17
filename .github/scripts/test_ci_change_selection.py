@@ -152,6 +152,25 @@ def test_pull_request_behind_main_is_compared_from_its_fork_point(tmp_path, repo
     assert fork != main_tip
 
 
+def test_pull_request_that_merged_main_is_compared_with_main_not_its_first_base(tmp_path, repo):
+    # GitHub keeps the base it recorded for an older pull request. Once the
+    # branch merges main, everything main changed since sits between the two.
+    recorded = repo.git('rev-parse', 'HEAD')
+    repo.git('checkout', '-q', '-b', 'feature')
+    repo.commit(['web/scripts/amp-ads/render.mjs'])
+    repo.git('checkout', '-q', 'main')
+    repo.commit(['corpan/corpan-app/src/main.tsx', '.github/workflows/ci.yml'])
+    repo.git('checkout', '-q', 'feature')
+    repo.git('merge', '-q', '--no-edit', 'main')
+    head = repo.git('rev-parse', 'HEAD')
+    # What actions/checkout checks out: the head merged into main's tip.
+    repo.git('checkout', '-q', 'main')
+    repo.commit(['dynawalla/engine/src/index.ts'])
+    repo.git('merge', '-q', '--no-ff', '--no-edit', head)
+    values = repo.select(tmp_path, 'pull_request', recorded, head)
+    assert on(values) == {'amp_ads', 'web'}
+
+
 def test_merge_group_entry_is_compared_with_the_entry_ahead_of_it(tmp_path, repo):
     repo.commit(['corpan/plugins/tauri-plugin-tts/src/lib.rs'])  # the entry ahead
     ahead = repo.git('rev-parse', 'HEAD')
