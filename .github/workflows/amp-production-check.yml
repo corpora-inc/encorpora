@@ -1,8 +1,8 @@
 name: AMP production check
 
 # After each web release, production's public entry in real browsers
-# (amp/scripts/check-production-entry.mjs): `/` and `/sign-up`, standard and
-# in-app user agents. The deploy (free2z/tuzi, deploy-corpora-amp) smoke-checks
+# (amp/scripts/check-production-entry.mjs): `/`, `/sign-up` and the state
+# invoice pages, standard and in-app user agents. The deploy (free2z/tuzi, deploy-corpora-amp) smoke-checks
 # the API and that `/` answers 200; this loads the pages as visitors do. A poll
 # finds each new release by its version and checks it once; a failure fails
 # this workflow and files or updates one issue. It never rolls back or gates a

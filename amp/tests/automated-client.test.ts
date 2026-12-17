@@ -12,11 +12,37 @@ test("Meta's ad-review addresses are automated, plain or IPv6-mapped", () => {
   assert.equal(automatedClient("57.141.255.255", undefined), true);
 });
 
+test("Meta's forward proxies are automated behind an ordinary user agent", () => {
+  const desktop =
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
+  // The two "customers" the invoice page failed on 2026-12-17, and both ends
+  // of each network.
+  for (const address of [
+    "173.252.69.15",
+    "69.171.230.39",
+    "69.171.230.29",
+    "69.171.230.3",
+    "69.63.176.0",
+    "69.63.191.255",
+    "69.171.224.0",
+    "69.171.255.255",
+    "173.252.64.0",
+    "173.252.127.255",
+  ])
+    assert.equal(automatedClient(address, desktop), true, address);
+});
+
 test("neighbouring and malformed addresses are not", () => {
   for (const address of [
     "57.140.4.12",
     "57.142.0.1",
     "157.141.4.12",
+    "69.63.175.255",
+    "69.63.192.0",
+    "69.171.223.255",
+    "69.172.224.1",
+    "173.252.63.255",
+    "173.252.128.0",
     "57.141.4",
     "57.141.4.999",
     "2a03:2880::1",
