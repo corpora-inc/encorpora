@@ -68,6 +68,17 @@ REPO="$(dirname "$(cd "$(git rev-parse --git-common-dir)" && pwd -P)")"
 WT_ROOT="$(dirname "$REPO")/wt"
 ```
 
+**In the universe** (`repos.toml` sits beside the checkout; see
+[`tools/universe`](../../../tools/universe/README.md)), worktrees come in sets: one
+directory per repository, beside the universe. Make and remove them with `uni`:
+
+```bash
+UNIVERSE="$(dirname "$REPO")"
+WT="$(dirname "$UNIVERSE")/wt/<branch>/encorpora"     # wherever this skill says $WT
+(cd "$UNIVERSE" && uni work <branch> encorpora)        # §3
+(cd "$UNIVERSE" && uni done <branch>)                  # §11: the same proof, then the cleanup
+```
+
 ## 1. `git -C` discipline — read this before your first git command
 
 **The shell's working directory resets between tool calls.** A command shaped

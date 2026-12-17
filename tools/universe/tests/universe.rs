@@ -163,6 +163,19 @@ fn a_private_import_fails_in_the_public_repository_alone() {
 }
 
 #[test]
+fn a_file_name_beside_the_repository_is_not_a_repository() {
+    let u = Universe::new();
+    write(&u.p("low/web/src/a.ts"), "const key = join(packDir, \"../../../pack.pub\");\n");
+    let alone = u.tmp.path().join("alone");
+    fs::create_dir_all(&alone).unwrap();
+    git(&u.p("low"), &["add", "-A"]);
+    git(&u.p("low"), &["commit", "-qm", "key"]);
+    git(&alone, &["clone", "-q", u.p("low").to_str().unwrap(), "low"]);
+    let (ok, out) = u.uni_in(&alone.join("low"), &["check"]);
+    assert!(ok, "{out}");
+}
+
+#[test]
 fn a_path_quoted_in_python_is_not_an_import() {
     let u = Universe::new();
     write(&u.p("low/scripts/test_plan.py"), "FIXTURE = 'import \"../../kit/a\"'\n");
@@ -294,6 +307,13 @@ fn copyleft_code_inside_a_project_is_found() {
     let u = Universe::new();
     write(&u.p("mid/engine/borrowed/PROVENANCE.toml"), "license = \"AGPL-3.0-only\"\norigin = \"vendored: somewhere\"\n");
     u.check_fails("copyleft: mid/engine/borrowed holds code licensed AGPL-3.0-only");
+
+    // Data served beside the program is a work of its own. The directory has to say so, with its license.
+    let says = "license = \"GPL-3.0\"\nseparate = \"map data loaded at run time\"\norigin = \"vendored: somewhere\"\n";
+    write(&u.p("mid/engine/borrowed/PROVENANCE.toml"), says);
+    assert!(u.uni(&["check"]).0);
+    write(&u.p("mid/engine/borrowed/code/PROVENANCE.toml"), "license = \"AGPL-3.0\"\n");
+    u.check_fails("copyleft: mid/engine/borrowed/code holds code licensed AGPL-3.0");
 }
 
 #[test]

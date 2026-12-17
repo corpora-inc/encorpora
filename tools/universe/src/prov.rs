@@ -18,6 +18,7 @@ pub const FILE: &str = "PROVENANCE.toml";
 struct Stated {
     owner: Option<String>,
     license: Option<String>,
+    separate: Option<String>,
     funding: Option<Vec<String>>,
     origin: Option<String>,
     agents: Option<Vec<String>>,
@@ -28,6 +29,11 @@ pub struct Provenance {
     pub owner: String,
     /// An SPDX license expression.
     pub license: String,
+    /// Why this is a work of its own and not part of the program around it, stated with the license.
+    /// GPL 3.0 section 5: keeping a covered work beside others in an aggregate "does not cause this
+    /// License to apply to the other parts".
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub separate: Option<String>,
     /// `private` (our own expense) and contract numbers.
     pub funding: Vec<String>,
     /// `original`, or where vendored material came from.
@@ -49,6 +55,15 @@ pub fn resolve(repo: &Repo, dir: &Path) -> Result<Provenance> {
         if file.is_file() {
             let text = fs::read_to_string(&file)?;
             let f: Stated = toml::from_str(&text).with_context(|| format!("parsing {}", file.display()))?;
+            if let Some(o) = &f.origin
+                && o != "original"
+                && !o.starts_with("vendored: ")
+            {
+                bail!("{}: origin is \"original\" or \"vendored: <url and commit>\", not {o:?}", file.display());
+            }
+            if s.license.is_none() {
+                s.separate = f.separate;
+            }
             s.owner = s.owner.or(f.owner);
             s.license = s.license.or(f.license);
             s.funding = s.funding.or(f.funding);
@@ -67,6 +82,7 @@ pub fn resolve(repo: &Repo, dir: &Path) -> Result<Provenance> {
     Ok(Provenance {
         owner: need(s.owner, "owner")?,
         license: need(s.license, "license")?,
+        separate: s.separate,
         funding,
         origin: need(s.origin, "origin")?,
         agents: s.agents.unwrap_or_default(),
@@ -175,6 +191,19 @@ mod tests {
         fs::write(t.path().join(FILE), "owner='a'\nlicence='X'").unwrap();
         let r = Repo { name: "r".into(), tier: Tier::Private, upstream: Default::default(), path: t.path().into() };
         assert!(resolve(&r, t.path()).is_err());
+    }
+
+    #[test]
+    fn an_origin_that_is_neither_is_an_error() {
+        let t = tempfile::tempdir().unwrap();
+        let r = Repo { name: "r".into(), tier: Tier::Private, upstream: Default::default(), path: t.path().into() };
+        let at = |origin: &str| {
+            let text = format!("owner='a'\nlicense='X'\nfunding=['private']\norigin='{origin}'");
+            fs::write(t.path().join(FILE), text).unwrap();
+            resolve(&r, t.path()).is_ok()
+        };
+        assert!(at("original") && at("vendored: https://example.com @ 1"));
+        assert!(!at("original; imported") && !at("modified from somewhere"));
     }
 
     #[test]
