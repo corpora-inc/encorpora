@@ -100,6 +100,11 @@
   display: grid;
   gap: 8px;
 }
+/* The name and its download: the button keeps the sheet's width, so its words
+   can change as a name is typed without anything moving. */
+.receiptForm {
+  display: grid;
+}
 .receiptSummary .amount {
   font-size: 32px;
   font-weight: 650;

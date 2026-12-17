@@ -78,9 +78,14 @@ test("the student name is saved once for the payment, then shown fixed with the 
   fireEvent.change(screen.getByRole("textbox", { name: "Student name" }), {
     target: { value: " Élodie Muñoz " },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Save name and download" }),
+  );
   expect(await screen.findByText("Élodie Muñoz")).toBeTruthy();
-  expect(calls).toHaveLength(1);
+  // Saved first, then downloaded: the receipt carries the name on screen.
+  await vi.waitFor(() => expect(calls).toHaveLength(2));
+  expect(calls[1]!.url).toMatch(/\/receipt\.pdf$/);
+  expect(calls[1]!.body).toEqual({});
   expect(calls[0]!.url).toMatch(/\/api\/v1\/payments\/pay-1\/student-name$/);
   expect(calls[0]!.method).toBe("PUT");
   expect(calls[0]!.body).toEqual({ studentName: "Élodie Muñoz" });
@@ -100,14 +105,11 @@ test("a payment with a saved name shows it and asks nothing", async () => {
   expect(screen.queryByRole("textbox", { name: "Student name" })).toBeNull();
 });
 
-test("the download sends no name: the receipt prints what is stored", async () => {
+test("with no name typed, the receipt downloads and no name is saved", async () => {
   const calls = serve(() => new Response("%PDF", { status: 200 }));
-  const download = await open();
-  fireEvent.change(screen.getByRole("textbox", { name: "Student name" }), {
-    target: { value: "Unsaved Example" },
-  });
-  fireEvent.click(download);
+  fireEvent.click(await open());
   await vi.waitFor(() => expect(calls.length).toBe(1));
+  expect(calls[0]!.url).toMatch(/\/receipt\.pdf$/);
   expect(calls[0]!.body).toEqual({});
 });
 
@@ -117,7 +119,7 @@ test("a program's required student name is asked for, and the ask goes once type
   );
   fireEvent.click(await open());
   expect((await screen.findByRole("alert")).textContent).toBe(
-    "Save the student name your program requires.",
+    "Enter the student name your program requires.",
   );
   fireEvent.change(screen.getByRole("textbox", { name: "Student name" }), {
     target: { value: "Élodie Muñoz" },
@@ -131,7 +133,9 @@ test("a name the PDF can't print is said before anything is sent", async () => {
   fireEvent.change(screen.getByRole("textbox", { name: "Student name" }), {
     target: { value: "测试" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Save name and download" }),
+  );
   expect(
     await screen.findByText(/basic Latin letters and some accents/),
   ).toBeTruthy();
@@ -139,7 +143,7 @@ test("a name the PDF can't print is said before anything is sent", async () => {
 });
 
 test("a name already saved elsewhere is shown, not overwritten", async () => {
-  serve(
+  const calls = serve(
     () => new Response("%PDF", { status: 200 }),
     RECORD,
     () => Response.json({ error: "student_name_fixed" }, { status: 409 }),
@@ -148,8 +152,12 @@ test("a name already saved elsewhere is shown, not overwritten", async () => {
   fireEvent.change(screen.getByRole("textbox", { name: "Student name" }), {
     target: { value: "Other Example" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Save name and download" }),
+  );
   expect(await screen.findByText(/already has a student name/)).toBeTruthy();
+  // No receipt goes out under a name other than the one typed.
+  expect(calls.map((call) => call.method)).toEqual(["PUT"]);
 });
 
 test("a renewal for the same learner starts from the name saved before", async () => {

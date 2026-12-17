@@ -11,6 +11,7 @@ import { requestFetch } from "../../lib/request-transport";
 import { ReceiptDetails, ReceiptStudentName } from "../../ReceiptDetails";
 import { studentNameSchema } from "../../../billing/evidence/reimbursement.js";
 import { Button } from "../../ui/Button";
+import { Form } from "../../ui/Form";
 import { Loading } from "../../ui/Loading";
 import { PageSection } from "../../ui/PageSection";
 import styles from "./BillingPage.module.css";
@@ -45,7 +46,8 @@ export const receiptsOptions = (session: AuthSession, cursor: string | null) =>
   });
 /** A receipt download the server refuses for a reason the parent can fix. */
 const RECEIPT_REFUSALS: Record<string, string> = {
-  receipt_student_name_required: "Save the student name your program requires.",
+  receipt_student_name_required:
+    "Enter the student name your program requires.",
   reimbursement_program_unavailable:
     "This reimbursement program is unavailable. Select another program or Personal records.",
   receipt_payment_method_unavailable:
@@ -116,18 +118,25 @@ export function Receipts({
       setCursor(records.data.nextCursor);
     }
   }, [selected, record, records.data, records.isFetching]);
-  async function saveName() {
-    if (!record || saving || studentName) return;
+  // A name typed and not yet saved: the download saves it first.
+  const unsavedName = !studentName && !!name.trim();
+  /** One press saves the name on screen, then downloads the receipt with it. */
+  async function saveAndDownload() {
+    if (!record || busy || saving) return;
+    if (unsavedName && !(await saveName())) return;
+    if (shown.current === record.id) await download();
+  }
+  /** Whether the name is now stored with the payment. */
+  async function saveName(): Promise<boolean> {
+    if (!record) return false;
     // The PDF's font prints basic Latin letters and some accents: a name it
     // can't print is said before anything is sent.
     const parsed = studentNameSchema.safeParse(name);
     if (!parsed.success) {
       setNameError(
-        name.trim()
-          ? "The receipt prints basic Latin letters and some accents. Email support@corpora.inc if it can’t print this name."
-          : "Enter the student name.",
+        "The receipt prints basic Latin letters and some accents. Email support@corpora.inc if it can’t print this name.",
       );
-      return;
+      return false;
     }
     setSaving(true);
     setNameError("");
@@ -147,6 +156,7 @@ export function Receipts({
         [record.id]: saved.studentName,
       }));
       void records.refetch();
+      return true;
     } catch (cause) {
       const fixed =
         cause instanceof AppError && cause.code === "student_name_fixed";
@@ -162,6 +172,7 @@ export function Receipts({
             ? "This payment already has a student name. Email support@corpora.inc to correct it."
             : message,
         );
+      return false;
     } finally {
       if (shown.current === record.id) setSaving(false);
     }
@@ -278,26 +289,33 @@ export function Receipts({
           </div>
           {record.status === "verified" ? (
             <>
-              <ReceiptStudentName
-                saved={studentName}
-                draft={name}
-                error={nameError}
-                busy={saving}
-                onDraft={(value) => {
-                  setName(value);
-                  setNameError("");
-                  setError("");
+              <Form
+                className={styles.receiptForm}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void saveAndDownload();
                 }}
-                onSave={() => void saveName()}
-              />
-              <Button
-                variant="primary"
-                disabled={busy}
-                aria-busy={busy || undefined}
-                onClick={() => void download()}
               >
-                Download receipt
-              </Button>
+                <ReceiptStudentName
+                  saved={studentName}
+                  draft={name}
+                  error={nameError}
+                  busy={saving}
+                  onDraft={(value) => {
+                    setName(value);
+                    setNameError("");
+                    setError("");
+                  }}
+                />
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={busy || saving}
+                  aria-busy={busy || saving || undefined}
+                >
+                  {unsavedName ? "Save name and download" : "Download receipt"}
+                </Button>
+              </Form>
               <ReceiptDetails
                 className={styles.reimbursement}
                 token={session.token}
