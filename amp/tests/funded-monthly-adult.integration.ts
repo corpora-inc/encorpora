@@ -734,11 +734,16 @@ test(
         ),
         /verified_consent_required/,
       );
-      const remaining = await grants(pool, "child");
-      assert.equal(
-        remaining.length,
-        0,
-        "the account's bridge was already used by its adult learner",
+      // Every invoice starts its own access while the program pays: the
+      // child's began at the claim, before the withdrawal; provisioning
+      // adds nothing to it.
+      assert.deepEqual(
+        (
+          await pool.query(
+            "SELECT id FROM amp_grants WHERE learner_id='child' AND status='active'",
+          )
+        ).rows.map((row) => row.id.split(":")[0]),
+        ["funded-pending"],
       );
       assert.equal((await grants(pool, "parent-own")).length, 1);
       assert.equal(
@@ -1089,7 +1094,16 @@ test(
         provisionFundingRequest(pool, input, offers),
         /funded_term_start_unsupported/,
       );
-      assert.deepEqual(await grants(pool, "child"), []);
+      // No paid term; the invoice's own access while the program pays
+      // started beside the card year at the claim, and stays.
+      assert.deepEqual(
+        (
+          await pool.query(
+            "SELECT id FROM amp_grants WHERE learner_id='child' AND status='active'",
+          )
+        ).rows.map((row) => row.id.split(":")[0]),
+        ["funded-pending"],
+      );
       // With the card year still in force, the same payload follows it.
       await pool.query("UPDATE amp_grants SET status='active' WHERE id='card'");
       await provisionFundingRequest(pool, input, offers);
