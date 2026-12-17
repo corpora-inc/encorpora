@@ -9,7 +9,7 @@ import { Disclosure } from "../../ui/Disclosure";
 import { Loading } from "../../ui/Loading";
 import { paymentUrl } from "../billing";
 import { rememberContinuation } from "../continue/memory";
-import { licenseChannel, licenseSummary } from "../../family-access";
+import { licenseChannel, licenseSummary, planTerm } from "../../family-access";
 import { FundingInvoices } from "../funding/FundingInvoices";
 import { secondParentOnly } from "../second-parent/api";
 import { SecondParentNote } from "../second-parent/SecondParentNote";
@@ -119,7 +119,11 @@ export function BillingPanel() {
                                 access.license,
                               )
                             : access.license
-                              ? `${access.kind === "scheduled" ? "Starts" : "Access through"} ${date(access.kind === "scheduled" ? access.license.startsAt : access.license.endsAt)}`
+                              ? access.kind === "scheduled"
+                                ? `Starts ${date(access.license.startsAt)}`
+                                : TERM[planTerm(learner, access.license)](
+                                    date(access.license.endsAt),
+                                  )
                               : "Free practice"}
                         </p>
                       </div>
@@ -193,6 +197,12 @@ export function BillingPanel() {
     </div>
   );
 }
+/** A plan's date in words: a card plan renews or, once cancelled, ends. */
+const TERM = {
+  renews: (day: string) => `Renews ${day}`,
+  ends: (day: string) => `Ends ${day}. It won’t renew.`,
+  through: (day: string) => `Access through ${day}`,
+};
 const date = (value: string) =>
   new Date(value).toLocaleDateString(undefined, {
     month: "short",

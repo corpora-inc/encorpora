@@ -8,8 +8,7 @@ import { usePlanSheetHref } from "../pay/link";
 import { openingPay } from "../pay/opened-from";
 import styles from "./AccountSections.module.css";
 import { isStudyAccessEnd } from "../../../access-grants/study-end";
-
-const STUDY = "study";
+import { planTerm } from "../../family-access";
 
 type Learner = SignedInMe["family"]["learners"][number];
 
@@ -49,13 +48,19 @@ export function managesPlan(
   return !onlySecondParent && planLearners(me).length > 0;
 }
 
-/** The last day of a learner's active access, or null. */
-const lastDay = (learner: Learner) =>
+/** A learner's active access that lasts longest, or null. */
+const longest = (learner: Learner) =>
   learner.access
     .filter((entry) => entry.status === "active")
-    .map((entry) => entry.endsAt)
-    .sort()
+    .sort((a, b) => a.endsAt.localeCompare(b.endsAt))
     .at(-1) ?? null;
+
+/** The plan's date in words: a card plan renews or, once cancelled, ends. */
+const TERM = {
+  renews: (day: string) => ` · renews ${day}`,
+  ends: (day: string) => ` · ends ${day}, won’t renew`,
+  through: (day: string) => ` · through ${day}`,
+};
 
 /** The plan in lines of words: who has AMP and through when, and who
  * practices free with how many problems left. Pure, so it is tested. */
@@ -63,23 +68,19 @@ export function planLines(learners: readonly Learner[]): string[] {
   const paid = learners.filter((learner) => learner.hasAccess);
   const free = learners.filter((learner) => !learner.hasAccess);
   const lines: string[] = [];
-  const byEnd = new Map<string, Learner[]>();
+  const byTerm = new Map<string, Learner[]>();
   for (const learner of paid) {
-    const end = lastDay(learner);
+    const access = longest(learner);
     // Study access has no end to show (docs/research-join.md).
-    const key = !end
+    const key = !access
       ? ""
-      : isStudyAccessEnd(end)
-        ? STUDY
-        : DATE.format(new Date(end));
-    byEnd.set(key, [...(byEnd.get(key) ?? []), learner]);
+      : isStudyAccessEnd(access.endsAt)
+        ? " · study access"
+        : TERM[planTerm(learner, access)](DATE.format(new Date(access.endsAt)));
+    byTerm.set(key, [...(byTerm.get(key) ?? []), learner]);
   }
-  for (const [end, group] of byEnd)
-    lines.push(
-      `AMP for ${names(group)}${
-        end === STUDY ? " · study access" : end ? ` · through ${end}` : ""
-      }`,
-    );
+  for (const [term, group] of byTerm)
+    lines.push(`AMP for ${names(group)}${term}`);
   for (const learner of free) {
     const left = learner.freeAllowance?.problems.remaining;
     lines.push(

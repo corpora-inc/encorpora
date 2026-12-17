@@ -1,3 +1,4 @@
+import { renewsSql } from "../billing/stripe/renewal.js";
 import { rememberProviderPilotAliases } from "../identity/provider-principals.js";
 import { randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
@@ -119,6 +120,8 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_school_request_alerts: "account",
   amp_school_connection_tasks: "place",
   amp_school_adoptions: "account",
+  // A teacher's sealed Google Classroom permission (migration 0186).
+  amp_google_classroom_grants: "account",
   // Study applications are kept by account and by email, as the pilot list is.
   amp_school_study_applications: "account",
   amp_courses: "place",
@@ -383,9 +386,7 @@ async function inspect(client: PoolClient, accountId: string): Promise<Plan> {
   }>(
     client,
     `SELECT c.subscription_id,c.session_id,c.created_at,
-       NOT COALESCE((SELECT e.cancel_at_period_end OR e.status IN ('canceled','incomplete_expired')
-         FROM amp_stripe_subscription_events e WHERE e.checkout_id=c.id
-         ORDER BY e.observed_at DESC LIMIT 1),false) AS renews
+       ${renewsSql("c")} AS renews
      FROM amp_stripe_checkouts c WHERE c.account_id=$1 AND NOT c.closed`,
     [accountId],
   );

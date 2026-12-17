@@ -1,3 +1,4 @@
+import { renewsSql } from "../billing/stripe/renewal.js";
 import { isStudyAccessEnd } from "../access-grants/contracts.js";
 import {
   purchaseMeasurementView,
@@ -158,6 +159,27 @@ export class FamilyRepository {
           ...assigned.rows.map((row) => row.assigned_learner_id as string),
         );
       }
+      // Whether each card plan renews, for the date beside it. Read through
+      // to_jsonb, as in billing, for a schema from before purchase assignment.
+      const cardRenews = new Map<string, boolean>();
+      if (
+        linked.length &&
+        (
+          await client.query(
+            "SELECT to_regclass('amp_stripe_subscription_events') AS relation",
+          )
+        ).rows[0]?.relation
+      ) {
+        const plans = await client.query<{ learner: string; renews: boolean }>(
+          `SELECT COALESCE(c.learner_id,to_jsonb(c)->>'assigned_learner_id') AS learner,
+             ${renewsSql("c")} AS renews
+           FROM amp_stripe_checkouts c
+           WHERE c.account_id=$1 AND NOT c.closed AND c.subscription_id IS NOT NULL`,
+          [accountId],
+        );
+        for (const plan of plans.rows)
+          if (plan.learner) cardRenews.set(plan.learner, plan.renews);
+      }
       const effectiveConsent = await learningConsentActive(
         client,
         accountId,
@@ -232,6 +254,9 @@ export class FamilyRepository {
           satMathFocus: row.sat_math_focus,
           deletedAt: iso(row.deleted_at),
           stripeLinked: linked.includes(row.id),
+          ...(cardRenews.has(row.id)
+            ? { cardRenews: cardRenews.get(row.id)! }
+            : {}),
           // An adult, or a learner 13 or older, learns on the account's own
           // terms; a child under 13 on the restricted basis or consent.
           canPractice:

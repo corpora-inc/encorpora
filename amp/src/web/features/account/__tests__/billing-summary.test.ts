@@ -41,6 +41,33 @@ test("children with the same plan share one line; free children say what is left
   ]);
 });
 
+test("a card plan says whether it renews; one cancelled never shares a line with one that does", () => {
+  const card = (name: string, cardRenews: boolean) =>
+    learner(name, { ...paid("2027-01-17T16:42:40Z"), cardRenews });
+  expect(
+    planLines([card("Pip", true), card("Wren", false), card("Theo", true)]),
+  ).toEqual([
+    "AMP for Pip and Theo · renews Jan 17, 2027",
+    "AMP for Wren · ends Jan 17, 2027, won’t renew",
+  ]);
+});
+
+test("other access that outlasts a card plan is not called a renewal", () => {
+  const card = paid("2027-01-17T16:42:40Z");
+  expect(
+    planLines([
+      learner("Pip", {
+        ...card,
+        cardRenews: true,
+        access: [
+          ...card.access,
+          { ...card.access[0], channel: "esa", endsAt: "2027-07-01T12:00:00Z" },
+        ],
+      }),
+    ]),
+  ).toEqual(["AMP for Pip · through Jul 1, 2027"]);
+});
+
 test("study access never shows its stored end", () => {
   expect(
     planLines([
