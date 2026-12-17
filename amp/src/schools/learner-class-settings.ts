@@ -2,14 +2,15 @@ import type { Pool } from "pg";
 import type { ClassLook } from "../learning/look.js";
 import { enrollmentSettings } from "./enrollment-settings.js";
 import { activeToday } from "./principal.js";
+import { studentAiHelp, type ResolvedSettings } from "./settings.js";
 
-/** What each of a learner's classes says about look (a family's class is
- * one of them). A learner with no school or family person has none: their
- * own choice and Calm decide. Reads only. */
-export async function learnerClassLooks(
+/** The settings each of a learner's classes resolves to (a family's class is
+ * one of them). A learner with no school or family person has none. Reads
+ * only. */
+async function learnerClassSettings(
   db: Pick<Pool, "query">,
   learnerId: string,
-): Promise<ClassLook[]> {
+): Promise<ResolvedSettings[]> {
   const person = (
     await db.query(
       "SELECT id FROM amp_people WHERE learner_id=$1 AND deleted_at IS NULL",
@@ -35,11 +36,23 @@ export async function learnerClassLooks(
       [person],
     )
   ).rows as { id: string; path: string[] }[];
-  return (await enrollmentSettings(db, person, home, classes)).map(
-    ({ look }) => ({
-      value: look.value,
-      set: look.setBy !== null,
-      locked: look.lockedBy !== null,
-    }),
-  );
+  return enrollmentSettings(db, person, home, classes);
 }
+
+/** What each class says about look. With none, the learner's own choice and
+ * Calm decide. */
+export const learnerClassLooks = async (
+  db: Pick<Pool, "query">,
+  learnerId: string,
+): Promise<ClassLook[]> =>
+  (await learnerClassSettings(db, learnerId)).map(({ look }) => ({
+    value: look.value,
+    set: look.setBy !== null,
+    locked: look.lockedBy !== null,
+  }));
+
+/** Whether every class this learner is in has AI help on. */
+export const classesAllowAiHelp = async (
+  db: Pick<Pool, "query">,
+  learnerId: string,
+) => studentAiHelp(await learnerClassSettings(db, learnerId));

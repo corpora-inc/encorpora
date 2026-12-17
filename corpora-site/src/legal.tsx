@@ -465,7 +465,8 @@ export function Legal({
             and the reply for {RETENTION.aiReplyDays} days, without the
             learner’s name or account. The learner’s own record notes that an
             explanation was opened, as it does for a lesson. A parent can turn
-            AI help off for each child in Settings.
+            AI help off for each child in Settings, and a school can turn it off
+            for its students.
           </p>
           <p>
             A parent can ask about their kids’ practice. AMP sends the question

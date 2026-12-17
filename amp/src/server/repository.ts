@@ -29,7 +29,7 @@ import { skills } from "../curriculum/catalog";
 import { templates } from "../math/engine";
 import { historicalTemplates } from "../math/historical-templates";
 import { recordPrint } from "../schools/help-events.js";
-import { learnerClassLooks } from "../schools/learner-look.js";
+import { learnerClassLooks } from "../schools/learner-class-settings.js";
 import type { ClassLook, ShownLook } from "../learning/look.js";
 import { recordLearnerActivity } from "../schools/evidence.js";
 import {

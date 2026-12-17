@@ -7,6 +7,7 @@ import {
   resolveSettings,
   schoolSettingsSchema,
   SettingLockedError,
+  studentAiHelp,
   studentDeviceMode,
   studentLevelVisibility,
   type SettingsScope,
@@ -112,7 +113,7 @@ test("a write to a key locked above is rejected; unlocked keys go through", () =
   assert.doesNotThrow(() => assertSettingsWritable([], { levels: "shown" }));
 });
 
-test("the schema holds the five settings, a weekly target, and nothing else", () => {
+test("the schema holds the six settings, a weekly target, and nothing else", () => {
   assert.equal(
     schoolSettingsSchema.safeParse({
       levels: "hidden",
@@ -120,6 +121,7 @@ test("the schema holds the five settings, a weekly target, and nothing else", ()
       measure: "growth",
       deviceMode: "shared",
       look: "calm",
+      aiHelp: "on",
     }).success,
     true,
   );
@@ -130,6 +132,7 @@ test("the schema holds the five settings, a weekly target, and nothing else", ()
       measure: "growth",
       deviceMode: "shared",
       look: "calm",
+      aiHelp: "on",
       gradingScale: "curve",
     }).success,
     false,
@@ -173,4 +176,12 @@ test("a device is shared unless every class a student is in says personal", () =
     scope("class", "a", { deviceMode: "personal" }),
   ]);
   assert.equal(locked.deviceMode.value, "shared");
+});
+
+test("AI help starts on, and off in any class is off", () => {
+  const unset = resolveSettings([]);
+  const off = resolveSettings([scope("class", "a", { aiHelp: "off" })]);
+  assert.equal(studentAiHelp([]), true);
+  assert.equal(studentAiHelp([unset]), true);
+  assert.equal(studentAiHelp([unset, off]), false);
 });

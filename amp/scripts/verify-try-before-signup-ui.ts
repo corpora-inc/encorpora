@@ -15,6 +15,9 @@
  *              eight answers kept, the study's access and enrolment theirs.
  *              At phone width, the study's first screen from the result.
  *   tablet     768 x 1024: the result, its offers side by side, its sign-up.
+ *   explain    at 320, 390, 768 and 1280 px, light and dark: Explain after an
+ *              answer says live AI comes with signing in, moves nothing, and
+ *              leads to sign-up with the answer still held.
  *   gpc        Global Privacy Control on: the visit works, no event is sent.
  *   off        a server with no visit keys: Try it free is sign-up, with
  *              nothing to read.
@@ -142,6 +145,7 @@ async function serve(webPort: number, visits: boolean) {
     repository,
     pool: db,
     authenticate,
+    aiHelp: true,
   });
   await app.listen({ host: "127.0.0.1", port: webPort + 1 });
   const vite = await createServer({
@@ -372,6 +376,76 @@ try {
       viewport: width < 600 ? { width, height: 844 } : { width, height: 900 },
       ...extra,
     });
+
+  // Explain before an account.
+  for (const width of [320, 390, 768, 1280])
+    for (const colorScheme of ["light", "dark"] as const) {
+      const ctx = await context(width, { colorScheme });
+      const page = await ctx.newPage();
+      const events = recordEvents(page);
+      trackVisitProblems(page);
+      await page.addInitScript(shiftRecorder);
+      await page.goto(`${origin}/try-it`);
+      await page.getByRole("option", { name: "3rd to 5th grade" }).click();
+      await page.locator(".problem-stage .question").waitFor();
+      assert.equal(
+        await page.getByRole("button", { name: "Explain" }).count(),
+        0,
+        "not before an answer",
+      );
+      await answerVisit(page, false);
+      await settleArrival(page);
+      const name = (part: string) =>
+        `${shots}/explain-${part}-${width}-${colorScheme}.png`;
+      await page.screenshot({ path: name("answer") });
+      const shifted = (await shellRecord(page)).cls;
+      await page.getByRole("button", { name: "Explain" }).click();
+      const wall = page.getByRole("dialog", { name: "Sign in for live AI" });
+      await wall.getByText("Why is mine wrong?").waitFor();
+      const signUp = wall.getByRole("button", {
+        name: "Create a free account",
+      });
+      for (const button of [
+        signUp,
+        wall.getByRole("button", { name: "Sign in", exact: true }),
+      ]) {
+        const box = (await button.boundingBox())!;
+        assert.ok(box.height >= 44, `${width}: target ${box.height}px`);
+        assert.ok(
+          box.y >= 0 && box.y + box.height <= page.viewportSize()!.height,
+          `${width}: a way on is out of view`,
+        );
+      }
+      // A short panel, never the whole screen.
+      assert.ok(
+        (await wall.boundingBox())!.height < page.viewportSize()!.height * 0.6,
+        `${width}: the panel is too tall`,
+      );
+      await settleArrival(page);
+      await noOverflow(page, `explain ${width}`);
+      const cls = (await shellRecord(page)).cls - shifted;
+      assert.ok(cls <= 0.01, `explain ${width}: shift ${cls.toFixed(4)}`);
+      await page.screenshot({ path: name("wall") });
+      // Closing it goes back to the answer.
+      await wall.getByRole("button", { name: "Close panel" }).click();
+      await page.locator(".next-action").waitFor();
+      await page.getByRole("button", { name: "Explain" }).click();
+      await signUp.click();
+      await page.waitForURL(`${origin}/sign-up`);
+      assert.deepEqual(
+        (await sentEvent(page, events, "visit_keep_click")).map((e) => e.props),
+        [{ to: "account", from: "explain" }],
+      );
+      assert.equal(
+        await page.evaluate(
+          () =>
+            JSON.parse(localStorage.getItem("amp.visit.v1")!).entries.length,
+        ),
+        1,
+        "the answer is still held for the new account",
+      );
+      await ctx.close();
+    }
 
   // Email code, on a phone.
   {
