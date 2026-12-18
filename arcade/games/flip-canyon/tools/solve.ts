@@ -15,7 +15,10 @@
 //   calm      holding gas, if that finishes (respawns allowed); otherwise a
 //             beam search that leans toward plain gas.
 //   beam      a beam search: decisions every 0.1 s among gas, coast and back,
-//             each judged by holding gas (and coasting) for a while after it.
+//             each judged by holding gas (and coasting, and finishing a flip
+//             begun) for a while after it. On a level with platforms, a
+//             second beam also credits the ride time a boosted arrival saves;
+//             the faster of the two goes on.
 //   polish N  for seeds 1, 2 and 3: hundreds of small random changes to the
 //             best run so far, kept when they make it faster.
 //
@@ -73,15 +76,35 @@ function push(tape: number[], count: number, input: number): void {
 type Found = { tape: Tape; ticks: number }
 
 /**
+ * How far along a run is, in metres: where the buggy is and how fast it goes,
+ * less (when `rides`) every platform ride still ahead (its time left at its pace, at top
+ * speed), so arriving at a platform boosting is worth what it saves.
+ */
+function progress(sim: Sim, rides: boolean): number {
+  let score = sim.chassis.x + sim.chassis.vx * 0.2
+  if (!rides) return score
+  const movers = sim.track.movers
+  for (let i = 0; i < movers.length; i++) {
+    const m = movers[i] as (typeof movers)[number]
+    const u = sim.movers[i] as number
+    if (u >= 1 || sim.chassis.x > m.x + m.dx + m.width + 1) continue
+    const left = u < 0 ? 1 : 1 - u
+    const pace = u < 0 ? 1 : (sim.moverPace[i] as number)
+    score -= (left * m.period * sim.vehicle.topSpeed) / pace
+  }
+  return score
+}
+
+/**
  * Where holding an input from here gets to in `ticks`: the search's sense of
  * what comes next. `air` is held instead while both wheels are off the
  * ground, so a stunt begun is judged as finished.
  */
-function rollout(from: Sim, tape: readonly number[], ticks: number, input: number, found: { best: Found | null }, air = input): number {
+function rollout(from: Sim, tape: readonly number[], ticks: number, input: number, found: { best: Found | null }, rides: boolean, air = input): number {
   const sim = cloneSim(from)
   for (let k = 0; k < ticks; k++) {
     const now = sim.wheelAir > 0 ? air : input
-    if (now !== input) return rolloutMixed(sim, tape, k, ticks, input, air, found)
+    if (now !== input) return rolloutMixed(sim, tape, k, ticks, input, air, found, rides)
     step(sim, input)
     sim.events.length = 0
     if (sim.status === "finished") {
@@ -94,11 +117,11 @@ function rollout(from: Sim, tape: readonly number[], ticks: number, input: numbe
     }
     if (sim.status === "crashed") return sim.chassis.x - (sim.checkpoint < 0 ? 1000 : 60)
   }
-  return sim.chassis.x + sim.chassis.vx * 0.2
+  return progress(sim, rides)
 }
 
 /** The rest of a rollout whose input changes in the air: its tape is spelled out tick by tick. */
-function rolloutMixed(sim: Sim, tape: readonly number[], from: number, ticks: number, input: number, air: number, found: { best: Found | null }): number {
+function rolloutMixed(sim: Sim, tape: readonly number[], from: number, ticks: number, input: number, air: number, found: { best: Found | null }, rides: boolean): number {
   const whole = tape.slice()
   if (from > 0) push(whole, from, input)
   for (let k = from; k < ticks; k++) {
@@ -112,14 +135,14 @@ function rolloutMixed(sim: Sim, tape: readonly number[], from: number, ticks: nu
     }
     if (sim.status === "crashed") return sim.chassis.x - (sim.checkpoint < 0 ? 1000 : 60)
   }
-  return sim.chassis.x + sim.chassis.vx * 0.2
+  return progress(sim, rides)
 }
 
 /**
  * A beam search. With a guide (a run that finishes), the line that follows
  * it is always kept, so the search can only do better than the guide.
  */
-function search(level: LevelRef, vehicle: Vehicle, how: Search, guide?: Found): Found | null {
+function search(level: LevelRef, vehicle: Vehicle, how: Search, guide?: Found, rides = false): Found | null {
   const track = trackOf(level)
   const root = createSim(track, vehicle)
   const guideInputs = guide ? expand(guide.tape) : null
@@ -156,9 +179,9 @@ function search(level: LevelRef, vehicle: Vehicle, how: Search, guide?: Found): 
           if (!found.best || sim.finishTick < found.best.ticks) found.best = { tape, ticks: sim.finishTick }
           continue
         }
-        let ahead = Math.max(rollout(sim, tape, how.lookahead, GAS, found), rollout(sim, tape, how.lookahead, 0, found) - 2)
+        let ahead = Math.max(rollout(sim, tape, how.lookahead, GAS, found, rides), rollout(sim, tape, how.lookahead, 0, found, rides) - 2)
         // In the air, also judge leaning back until the wheels are down: a flip finished.
-        if (sim.wheelAir > 0) ahead = Math.max(ahead, rollout(sim, tape, how.lookahead, GAS, found, BACK))
+        if (sim.wheelAir > 0) ahead = Math.max(ahead, rollout(sim, tape, how.lookahead, GAS, found, rides, BACK))
         const score = (sim.status === "crashed" ? sim.chassis.x - 60 : ahead) + gas * how.gasBias
         next.push({ sim, tape, score, gas, guided: choice === "guide" })
       }
@@ -320,7 +343,14 @@ function main(): void {
   }
   if (cache.beam === undefined) {
     if (spent() > budget) stop()
-    const beam = search(level, vehicle, FAST, found(level, vehicle, cache.calm) ?? undefined)
+    const guide = found(level, vehicle, cache.calm) ?? undefined
+    // Two beams where there are platforms: one judging by distance alone, one
+    // also crediting the ride time a boosted arrival saves; the faster wins.
+    let beam = search(level, vehicle, FAST, guide)
+    if (trackOf(level).movers.length > 0) {
+      const rides = search(level, vehicle, FAST, guide, true)
+      if (rides && (!beam || rides.ticks < beam.ticks)) beam = rides
+    }
     cache.beam = beam ? encodeTape(beam.tape) : null
     writeCache(level, cache)
   }
