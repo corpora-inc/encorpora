@@ -782,13 +782,19 @@ export class RewardStore {
     };
   }
   /** How the learner's latest session ended, if it ended within the resume
-   * window: what a screen says when its session is gone. */
+   * window: what a screen says when its session is gone. A bank that ran
+   * out is old news once practice has added time since the session's own
+   * ledger row (written when it closed; `ended_at` is when time ran out,
+   * which can be earlier). */
   private async lastEnded(context: RewardContext) {
     const row = (
       await this.db.query(
-        `SELECT end_reason FROM amp_reward_sessions WHERE learner_id=$1 AND ended_at IS NOT NULL
-           AND ended_at>clock_timestamp()-make_interval(secs=>$2)
-         ORDER BY ended_at DESC LIMIT 1`,
+        `SELECT s.end_reason FROM amp_reward_sessions s WHERE s.learner_id=$1 AND s.ended_at IS NOT NULL
+           AND s.ended_at>clock_timestamp()-make_interval(secs=>$2)
+           AND NOT (s.end_reason='bank' AND EXISTS (
+             SELECT 1 FROM amp_reward_ledger l JOIN amp_reward_ledger spent ON spent.id=s.ledger_id
+             WHERE l.learner_id=s.learner_id AND l.amount>0 AND l.created_at>spent.created_at))
+         ORDER BY s.ended_at DESC LIMIT 1`,
         [this.learnerId, context.values["session.resumeSeconds"]],
       )
     ).rows[0] as { end_reason: EndReason } | undefined;

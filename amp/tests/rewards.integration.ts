@@ -885,8 +885,13 @@ test(
         assert.equal(out.json().ended, "bank");
         assert.equal(out.json().balance, 0);
         assert.equal(await sum(), 0);
+        // A refresh says so again, until practice adds time: then the bank
+        // that ran out is old news.
+        assert.equal((await state(pia.learnerId, pia.parent)).ended, "bank");
+        await seed(pia.learnerId, 60);
+        assert.equal((await state(pia.learnerId, pia.parent)).ended, null);
         // Two purchases at once cannot both spend the same seconds.
-        await seed(pia.learnerId, 1000);
+        await seed(pia.learnerId, 940);
         assert.equal((await start(pia.learnerId, pia.parent, "studio")).statusCode, 200);
         const [x, y] = await Promise.all([
           buy("top-lantern-jacket"), // 1,800: too dear alone
