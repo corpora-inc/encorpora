@@ -19,7 +19,13 @@ import { registerFamilyRoutes } from "../src/family/routes.js";
 import { migrate } from "./migrate.js";
 import { generateProblem } from "../src/math/engine.js";
 import { choiceTemplates } from "../src/math/choice.js";
-import type { PublicProblem } from "../src/math/contracts.js";
+import type {
+  GeneratedProblem,
+  PublicProblem,
+  TemplateMetadata,
+} from "../src/math/contracts.js";
+import { standardParts } from "../src/math/standard-parts-variants.js";
+import { hintSupport } from "../src/server/practice-serve.js";
 import { assertPhoneLandscapeSmoke, isPhoneLandscape } from "./ui-viewports";
 const url = process.env.AMP_TEST_DATABASE_URL;
 if (!url) throw new Error("AMP_TEST_DATABASE_URL is required");
@@ -87,6 +93,38 @@ try {
   await page.goto(`http://127.0.0.1:${WEB_PORT}/overview`);
   await practiceHere(page, learner.id);
   await assertLookOnScreen(page, look);
+  // Every topic once; a topic with variants (standard-parts-variants.ts)
+  // once per variant, its original surface ("legacy") among them.
+  const journeys = [
+    ...choiceTemplates,
+    ...linearSystemTemplates,
+    ...absoluteValueTemplates,
+    ...algebraTemplates.filter(
+      (t) => t.requiredResponseCapability === "single-choice-v1",
+    ),
+  ].flatMap(
+    (template): { template: TemplateMetadata; task: string | null }[] => {
+      const variants = standardParts[template.id]?.tasks;
+      return variants
+        ? ["legacy", ...variants].map((task) => ({ template, task }))
+        : [{ template, task: null }];
+    },
+  );
+  /** A problem of the topic's given variant, the same at every run. */
+  function variantProblem(
+    templateId: string,
+    task: string,
+    size: { width: number; height: number },
+  ): GeneratedProblem {
+    for (let i = 0; i < 400; i++) {
+      const problem = generateProblem(
+        templateId,
+        `${learner.id}:${task}:${size.width}x${size.height}:${i}`,
+      );
+      if ((problem.variant?.axes?.task ?? "legacy") === task) return problem;
+    }
+    throw new Error(`No ${task} variant of ${templateId} in 400 seeds`);
+  }
   for (const size of [
     { width: 390, height: 844 },
     { width: 320, height: 568 },
@@ -96,22 +134,55 @@ try {
     { width: 1280, height: 900 },
   ]) {
     await page.setViewportSize(size);
-    for (const template of [
-      ...choiceTemplates,
-      ...linearSystemTemplates,
-      ...absoluteValueTemplates,
-      ...algebraTemplates.filter(
-        (t) => t.requiredResponseCapability === "single-choice-v1",
-      ),
-    ].filter(
+    for (const { template, task } of journeys.filter(
       (_, index) =>
         // The extra compact landscape case reproduces the nested-dialog and
         // feedback-exit regressions; the five standard sizes cover every topic.
         size.width !== 568 || index === 0,
     )) {
       console.log(
-        `Choice journey: ${template.id} at ${size.width}x${size.height}`,
+        `Choice journey: ${template.id}${task ? ` (${task})` : ""} at ${size.width}x${size.height}`,
       );
+      // A template with variants is served each of them in turn: the server
+      // draws one at random, and the long ones must fit as surely as the
+      // short ones.
+      const forced = task ? variantProblem(template.id, task, size) : null;
+      if (forced)
+        await repository.transaction(
+          "development-household",
+          learner.id,
+          (tx) => tx.saveProblem(forced),
+        );
+      await page.unroute(`**/api/v1/learners/${learner.id}/batches`);
+      if (forced)
+        await page.route(
+          `**/api/v1/learners/${learner.id}/batches`,
+          async (route) => {
+            const request = route.request();
+            if (
+              request.method() !== "POST" ||
+              request.postDataJSON()?.templateId !== template.id
+            )
+              return route.fallback();
+            // The server's own answer, with the variant in its problem's
+            // place (saved above, so its attempt is graded as any other).
+            const reply = await route.fetch();
+            const body = await reply.json();
+            assert.equal(reply.status(), 200, JSON.stringify(body));
+            return route.fulfill({
+              response: reply,
+              json: {
+                ...body,
+                problems: [forced.public],
+                hints: { [forced.public.id]: hintSupport(forced) },
+                selection: body.selection.map((chosen: object) => ({
+                  ...chosen,
+                  problemId: forced.public.id,
+                })),
+              },
+            });
+          },
+        );
       const batchResponse = await (async () => {
         await openTopicLesson(page, template.id);
         // Budget the batch response from its triggering action, after the

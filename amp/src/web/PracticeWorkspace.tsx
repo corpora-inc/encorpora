@@ -24,6 +24,7 @@ import {
 } from "../math/selection-response";
 import type { ProblemLessonView } from "../content/problem-lessons";
 import { ChoiceFigure } from "./ChoiceFigure";
+import { ChoiceSheetContext } from "./ChoiceSheetContext";
 import { PointPlotAnswer, PointPlotInput, plotReview } from "./PointPlotInput";
 import { pointPlotAnswerText } from "../math/point-plot";
 import { linePlotBuildAnswerText } from "../math/line-plot-build";
@@ -2387,7 +2388,13 @@ export function PracticeWorkspace(props: Props) {
           }
           close={() => setEntering(false)}
         >
-          {!(multiResponse && problem.figure) && answerContext()}
+          {problem.response.kind === "choice" && problem.figure ? (
+            <ChoiceSheetContext problemId={problem.id}>
+              {answerContext()}
+            </ChoiceSheetContext>
+          ) : (
+            !(multiResponse && problem.figure) && answerContext()
+          )}
           <div className="answer-dock compact-entry">
             {answerControls(!!(multiResponse && problem.figure))}
           </div>
