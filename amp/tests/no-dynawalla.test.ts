@@ -50,7 +50,7 @@ function* files(directory: string): Generator<string> {
 }
 
 /** A path into the repository's `dynawalla/` tree, however it is spelled:
- * `../dynawalla/…`, `dynawalla/games/…`, `../../../dynawalla/packs/…`. */
+ * `../dynawalla/…`, `dynawalla/games/…`, or with any run of `../` before it. */
 const dynawallaPath = /(?:^|[^\w.@-])(?:\.\.?\/)*dynawalla\//;
 /** A module specifier: `from "…"`, `import("…")`, `require("…")`. */
 const specifier =
