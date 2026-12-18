@@ -56,11 +56,7 @@ export const MAX_REQUESTS_PER_SECOND = 120
 
 // ─── Envelopes ───────────────────────────────────────────────────────────────
 
-export type Request = {
-  readonly id: number
-  readonly method: Method
-  readonly params: Readonly<Record<string, unknown>>
-}
+export type Request = RequestOf<Method>
 
 export type ErrorCode =
   /** The method is not in the SDK at this version. */
@@ -445,6 +441,17 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 export type ParsedRequest = { ok: true; request: Request } | { ok: false; code: ErrorCode; message: string }
 
+/** A request whose method comes from some other method table than this SDK's. */
+export type RequestOf<M extends string> = {
+  readonly id: number
+  readonly method: M
+  readonly params: Readonly<Record<string, unknown>>
+}
+
+export type ParsedRequestOf<M extends string> =
+  | { ok: true; request: RequestOf<M> }
+  | { ok: false; code: ErrorCode; message: string }
+
 /**
  * The one entry point for anything a pack sends.
  *
@@ -453,6 +460,19 @@ export type ParsedRequest = { ok: true; request: Request } | { ok: false; code: 
  * what the parameters were.
  */
 export function parseRequest(value: unknown): ParsedRequest {
+  return parseRequestWith(value, isMethod)
+}
+
+/**
+ * The same envelope guard over a different method table.
+ *
+ * The arcade kit speaks its own methods over this wire; this is how it gets
+ * the same shape checks, in the same order, without a second copy of them.
+ */
+export function parseRequestWith<M extends string>(
+  value: unknown,
+  isKnown: (method: unknown) => method is M,
+): ParsedRequestOf<M> {
   if (!isRecord(value)) {
     return { ok: false, code: "invalid_params", message: "message is not an object" }
   }
@@ -461,7 +481,7 @@ export function parseRequest(value: unknown): ParsedRequest {
     return { ok: false, code: "invalid_params", message: "id must be a non-negative integer" }
   }
   const method = value["method"]
-  if (!isMethod(method)) {
+  if (!isKnown(method)) {
     return { ok: false, code: "unknown_method", message: `no such method: ${String(method)}` }
   }
   const params = value["params"]

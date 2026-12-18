@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# What the acceptance check writes for a reviewer: screenshots and a clip.
+.check/

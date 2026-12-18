@@ -1,0 +1,6 @@
+{
+  "name": "encorpora/arcade/devhost",
+  "targets": {
+    "build": { "cache": true, "outputs": ["{projectRoot}/dist"] }
+  }
+}
