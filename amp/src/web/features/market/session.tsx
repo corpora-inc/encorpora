@@ -87,14 +87,10 @@ export function timeLeftOf(
  * One market session as each of its screens runs it (docs/rewards.md, "The
  * meter"): the learner's state from the one cache, and a check-in now and
  * every `checkInSeconds`, saying where the learner is (`activity`) and
- * whether they are there (the page on screen, and `ready`: a game still
- * loading is not). The server spends; this only reports.
+ * whether they are there (the page on screen). The server spends; this
+ * only reports.
  */
-export function useMarketSession(
-  learnerId: string,
-  activity: string,
-  ready = true,
-) {
+export function useMarketSession(learnerId: string, activity: string) {
   const router = useRouter();
   const session = useSession();
   const client = useQueryClient();
@@ -102,7 +98,7 @@ export function useMarketSession(
   const on = state.data?.enabled ? state.data : null;
   const open = on?.session ?? null;
   const visible = usePageVisible();
-  const active = visible && ready;
+  const active = visible;
   const now = useNow(!!open);
   const readAt = state.dataUpdatedAt;
 
@@ -251,17 +247,7 @@ export function RewardsOffNotice({ practice }: { practice: string }) {
  * When time runs out, "Time's up", kindly, and back to practice with the
  * learner's place kept.
  */
-export function SessionStatus({
-  view,
-  compact = false,
-  saveOnly = false,
-}: {
-  view: MarketView;
-  /** A game's bar: one row, no box; the words are read, not shown. */
-  compact?: boolean;
-  /** "Save time" alone, after a round beside "Play again". */
-  saveOnly?: boolean;
-}) {
+export function SessionStatus({ view }: { view: MarketView }) {
   const router = useRouter();
   const session = useSession();
   const client = useQueryClient();
@@ -284,15 +270,12 @@ export function SessionStatus({
       void invalidateRewards(client, session, learnerId);
     },
   });
-  if (!on)
-    return saveOnly || compact ? null : (
-      <RewardsOffNotice practice={practice} />
-    );
+  if (!on) return <RewardsOffNotice practice={practice} />;
   const timeUp = !open && (on.ended === "bank" || on.ended === "daily-limit");
-  const saveId = `${learnerId}-${saveOnly ? "again" : compact ? "bar" : "line"}-save-words`;
+  const saveId = `${learnerId}-save-words`;
   const saveButton = (
     <Button
-      variant={saveOnly ? "primary" : "secondary"}
+      variant="secondary"
       aria-busy={save.isPending || undefined}
       aria-describedby={saveId}
       onClick={() => {
@@ -308,19 +291,10 @@ export function SessionStatus({
       Ends market time and goes back to math. What is left stays in the bank.
     </span>
   );
-  if (saveOnly)
-    return (
-      <>
-        {saveButton}
-        {saveWords}
-        {errors.toast}
-      </>
-    );
-
   return (
     <>
       <section
-        className={compact ? styles.compact : styles.status}
+        className={styles.status}
         aria-label="Market"
         data-session-status
       >
@@ -330,7 +304,7 @@ export function SessionStatus({
             {saveButton}
             {saveWords}
           </div>
-        ) : compact ? null : (
+        ) : (
           <Gate
             state={on}
             practice={practice}

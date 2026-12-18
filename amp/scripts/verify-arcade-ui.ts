@@ -9,7 +9,7 @@
  * "Save time" from the arcade lands on practice. Every state is checked
  * for horizontal overflow, small targets and layout shift at 320, 390, 768
  * and 1280 px in light and dark; screenshots go to `--shots` (default
- * artifacts/games). `--port` moves the web server (the API takes the next
+ * artifacts/arcade). `--port` moves the web server (the API takes the next
  * port); `--widths 390,1280` narrows the run.
  */
 import assert from "node:assert/strict";
@@ -25,7 +25,7 @@ const argument = (key: string) => {
   const i = process.argv.indexOf(`--${key}`);
   return i >= 0 ? process.argv[i + 1] : undefined;
 };
-const shots = argument("shots") ?? "artifacts/games";
+const shots = argument("shots") ?? "artifacts/arcade";
 await mkdir(shots, { recursive: true });
 // The fixture's API reads it: rewards offered to every class and family.
 process.env.AMP_REWARDS = "all";
@@ -67,11 +67,11 @@ async function reset() {
 
 /** Every layout shift since the page loaded, input or not. */
 const shiftProbe = `(() => {
-  window.__gameShifts = [];
+  window.__arcadeShifts = [];
   try {
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries())
-        window.__gameShifts.push({ value: entry.value, sources: (entry.sources || []).map((s) => {
+        window.__arcadeShifts.push({ value: entry.value, sources: (entry.sources || []).map((s) => {
           const n = s.node;
           return (n && n.nodeType === 1 ? n.tagName + "." + n.className : String(n && n.nodeName)) + " " + JSON.stringify(s.previousRect) + "->" + JSON.stringify(s.currentRect);
         }).join(" | ") });
@@ -81,7 +81,8 @@ const shiftProbe = `(() => {
 type Shift = { value: number; sources: string };
 const shifts = (page: Page) =>
   page.evaluate(
-    () => (window as unknown as { __gameShifts: Shift[] }).__gameShifts ?? [],
+    () =>
+      (window as unknown as { __arcadeShifts: Shift[] }).__arcadeShifts ?? [],
   );
 async function steady(page: Page, label: string, since: number) {
   const all = await shifts(page);
@@ -170,16 +171,24 @@ async function run(page: Page, name: string) {
     1,
     `${name}: one way on from the empty shelf`,
   );
-  assert.equal(await page.locator("main [data-game-stage]").count(), 0);
   await noOverflow(page, `${name} arcade`);
   await targets(page, "main", `${name} arcade`);
-  await page.screenshot({ path: `${shots}/arcade-empty-${name}.png`, ...still });
+  await page.screenshot({
+    path: `${shots}/arcade-empty-${name}.png`,
+    ...still,
+  });
   seen = await steady(page, `${name} arcade settled`, seen);
 
   // A game the server doesn't list: not found.
   await page.goto(`${fixture.origin}${arcade}/not-a-game`);
-  await page.getByText(/not found|isn.t here|can.t find/i).first().waitFor();
-  await page.screenshot({ path: `${shots}/game-not-found-${name}.png`, ...still });
+  await page
+    .getByText(/not found|isn.t here|can.t find/i)
+    .first()
+    .waitFor();
+  await page.screenshot({
+    path: `${shots}/game-not-found-${name}.png`,
+    ...still,
+  });
 
   // Back in the arcade, Save time ends the session and lands on practice.
   await page.goBack();
@@ -240,7 +249,9 @@ try {
           errors.push(`${name}: ${message.text()}`);
       });
       await run(page, name).catch(async (error: unknown) => {
-        await page.screenshot({ path: `${shots}/failed-${name}.png` }).catch(() => undefined);
+        await page
+          .screenshot({ path: `${shots}/failed-${name}.png` })
+          .catch(() => undefined);
         throw error;
       });
       await context.close();

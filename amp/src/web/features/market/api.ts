@@ -143,16 +143,8 @@ const catalogSchema = z.object({
       starter: z.boolean(),
     }),
   ),
-  /** The games the server meters, each with its rate, and its name once
-   * a game's manifest gives it one. */
-  games: z.array(
-    z.object({
-      id: z.string(),
-      title: z.string().min(1).optional(),
-      kind: z.enum(["math", "fun"]),
-      rate: z.number().min(0),
-    }),
-  ),
+  // The games the server meters come too; no screen reads them while the
+  // arcade's shelf is empty.
 });
 export type RewardsCatalog = z.infer<typeof catalogSchema>;
 

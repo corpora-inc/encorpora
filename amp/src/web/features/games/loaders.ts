@@ -31,40 +31,17 @@ async function rewardsOn(learnerId: string) {
   return session;
 }
 
-/** The state and the catalog's prices and games, before the first paint. */
-export async function arcadeLoader({
-  params,
-}: {
-  params: { learnerId: string };
-}) {
-  const session = await rewardsOn(params.learnerId);
-  return queryClient.ensureQueryData(
-    rewardsCatalogOptions(session, params.learnerId),
-  );
-}
-
-/** A game the server meters, or not found. */
-export async function gameLoader({
-  params,
-}: {
-  params: { learnerId: string; gameId: string };
-}) {
-  const catalog = await arcadeLoader({ params });
-  if (!catalog.games.some((game) => game.id === params.gameId))
-    throw notFound();
-}
-
-/** The arcade's one route: the arcade, or a game. */
-export const arcadeRouteLoader = ({
+/** The arcade's one route. The shelf is empty until the game kit brings
+ * its games, so a game's address is not found; the arcade needs only the
+ * state, which says rewards are on. */
+export async function arcadeRouteLoader({
   params,
 }: {
   params: { learnerId: string; gameId?: string };
-}) =>
-  params.gameId
-    ? gameLoader({
-        params: { learnerId: params.learnerId, gameId: params.gameId },
-      })
-    : arcadeLoader({ params });
+}) {
+  await rewardsOn(params.learnerId);
+  if (params.gameId !== undefined) throw notFound();
+}
 
 /** The avatar studio (`/learners/<learner>/studio/<slot>`): rewards on, the
  * state and the catalog's prices, all before the first paint. */
@@ -74,7 +51,10 @@ export async function studioLoader({
   params: { learnerId: string; slot?: string };
 }) {
   if (params.slot !== undefined && !isStudioSlot(params.slot)) throw notFound();
-  await arcadeLoader({ params });
+  const session = await rewardsOn(params.learnerId);
+  await queryClient.ensureQueryData(
+    rewardsCatalogOptions(session, params.learnerId),
+  );
 }
 
 /** The market's hub (`/learners/<learner>/market`): rewards on and the

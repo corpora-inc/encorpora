@@ -25,6 +25,15 @@ export function RouterView() {
         trim(leaf.pathname) !== trim(resolved.pathname)
       )
         return "";
+      // A route that found nothing (a loader's notFound, as the market's
+      // with rewards off) shows the not-found screen, which writes its own
+      // head: the route's title would replace it after it painted.
+      if (
+        state.matches.some(
+          (match) => match.status === "notFound" || match._notFound,
+        )
+      )
+        return "";
       const pitch = state.matches.some(
         (match) =>
           match.routeId === homeRouteId() &&

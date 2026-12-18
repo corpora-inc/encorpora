@@ -5,7 +5,8 @@ import { useSyncExternalStore } from "react";
  * of the app's entry, whose route lists name every chunk a screen needs
  * (scripts/check-bundle-budget.ts). Rewards are behind a flag: most classes
  * never have them. A Settings route's loader asks for the section's code
- * only where its read says rewards are open (rewards/api.ts
+ * only where the class's experience read, which Settings makes anyway, says
+ * rewards are open (app/settings-rewards.ts, then rewards/api.ts
  * `loadRewardClass`), so the page's first paint already has it: never an
  * empty place that fills a moment later and pushes the rows below down.
  */

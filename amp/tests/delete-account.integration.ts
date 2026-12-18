@@ -254,6 +254,25 @@ test(
             !/^(parent_id|user_agent|client_user_agent)$/.test(row.column_name),
         );
         assert.deepEqual(keyed, [], "a person-keyed table marked 'none'");
+        // A table whose each row is a learner's or a place's, one or the
+        // other (a CHECK says so), is neither "learner" nor "place" alone.
+        const either = (
+          await db.query<{ table_name: string }>(
+            `SELECT DISTINCT c.conrelid::regclass::text AS table_name FROM pg_constraint c
+             JOIN pg_namespace n ON n.oid=c.connamespace
+             WHERE n.nspname=current_schema() AND c.contype='c'
+               AND pg_get_constraintdef(c.oid) ~ 'learner_id IS NULL'
+               AND pg_get_constraintdef(c.oid) ~ '(class|org)_id IS NULL'`,
+          )
+        ).rows.map((row) => row.table_name.replace(/^.*\./, ""));
+        assert.deepEqual(
+          either.sort(),
+          Object.keys(ACCOUNT_TABLES)
+            .filter((table) => ACCOUNT_TABLES[table] === "learner-or-place")
+            .sort(),
+          "a table of learners' rows and places' rows is 'learner-or-place'",
+        );
+        assert.ok(either.includes("amp_reward_policy_assignments"));
       },
     );
 
@@ -492,6 +511,17 @@ test(
       },
     );
 
+    // A reward policy for a child, and for the places that go: each kind of
+    // row goes with what it belongs to. The shared school's stays.
+    const assign = (scope: "learner_id" | "class_id", id: string) =>
+      db.query(
+        `INSERT INTO amp_reward_policy_assignments(id,${scope},policy_version) VALUES($1,$2,'rewards-none-v1')`,
+        [randomUUID(), id],
+      );
+    await assign("learner_id", children[0]!);
+    await assign("class_id", family.class_id);
+    await assign("class_id", ownClass.id);
+    await assign("class_id", sharedClass.id);
     const ids = {
       account: holder.account,
       user: holder.account.slice(4),
@@ -644,6 +674,14 @@ test(
           sharedClass.id,
         ]),
         1,
+      );
+      assert.equal(
+        await count(
+          "SELECT count(*) n FROM amp_reward_policy_assignments WHERE class_id=$1",
+          [sharedClass.id],
+        ),
+        1,
+        "a policy set for a place that stays stays with it",
       );
       // The deleted account's Google Classroom permission did not stay behind.
       assert.equal(

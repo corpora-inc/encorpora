@@ -52,6 +52,29 @@ ALTER TABLE amp_reward_ledger ADD CONSTRAINT amp_reward_ledger_sign_check
               ELSE amount>0 END);
 CREATE INDEX amp_reward_ledger_terms ON amp_reward_ledger(terms_id);
 
+-- Each ledger row's day, the learner's own as the row is written, so the
+-- school export reads a learner's rows in day order from an index rather
+-- than computing and sorting every row. 0188's rows: the day they were
+-- written, in the learner's zone now. The market visits of 0188 (nothing
+-- writes them now) carry theirs the same way.
+ALTER TABLE amp_reward_ledger ADD COLUMN day date;
+ALTER TABLE amp_reward_ledger DISABLE TRIGGER amp_reward_ledger_no_update;
+UPDATE amp_reward_ledger SET day=(created_at AT TIME ZONE amp_learner_zone(learner_id))::date;
+ALTER TABLE amp_reward_ledger ENABLE TRIGGER amp_reward_ledger_no_update;
+CREATE FUNCTION amp_reward_ledger_day() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  NEW.day := (NEW.created_at AT TIME ZONE amp_learner_zone(NEW.learner_id))::date;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER amp_reward_ledger_day BEFORE INSERT ON amp_reward_ledger
+  FOR EACH ROW EXECUTE FUNCTION amp_reward_ledger_day();
+ALTER TABLE amp_reward_ledger ALTER COLUMN day SET NOT NULL;
+CREATE INDEX amp_reward_ledger_learner_day ON amp_reward_ledger(learner_id, day, id);
+ALTER TABLE amp_market_visits ADD COLUMN day date;
+UPDATE amp_market_visits SET day=(started_at AT TIME ZONE amp_learner_zone(learner_id))::date;
+ALTER TABLE amp_market_visits ALTER COLUMN day SET NOT NULL;
+CREATE INDEX amp_market_visits_learner_day ON amp_market_visits(learner_id, day, id);
+
 -- A class's dials: the adults' choices of the reward variables
 -- (`DialId`, by variable id). A dial not named takes the policy's value.
 ALTER TABLE amp_reward_class_settings

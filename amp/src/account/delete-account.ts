@@ -49,6 +49,9 @@ export type TableHandling =
   /** Goes with a place removed whole; in a shared place, the person's row
    * stays as a nameless tombstone and their roles end. */
   | "place"
+  /** Each row is a learner's or a place's, never both (a CHECK holds it): a
+   * learner's go with the learner, a place's with the place. */
+  | "learner-or-place"
   /** Payment records: kept for `RETENTION.financialRecordYears`, under the
    * account's opaque id, with any learner as a "Deleted learner" reference. */
   | "financial"
@@ -233,13 +236,15 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   // Study enrolment (migration 0156) goes with the learner, by cascade.
   amp_research_participants: "learner",
   // Rewards (migration 0188): a learner's points, items, visits and game
-  // time go with the learner; a class's controls go with its place.
+  // time go with the learner; a class's controls go with its place. A
+  // policy is assigned to a learner or to a class: each row goes with its
+  // own (learning-data deletion, or the class's cascade).
   amp_reward_ledger: "learner",
   amp_reward_inventory: "learner",
   amp_reward_equipped: "learner",
   amp_market_visits: "learner",
   amp_game_sessions: "learner",
-  amp_reward_policy_assignments: "learner",
+  amp_reward_policy_assignments: "learner-or-place",
   amp_reward_class_settings: "place",
   // The time bank (migration 0189): a learner's sessions; the terms rows
   // hold only a policy and its values, nothing about a person.

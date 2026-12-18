@@ -7,7 +7,7 @@ import { migrate } from "../scripts/migrate.js";
 import { SchoolRepository } from "../src/schools/repository.js";
 import { registerSchoolRoutes } from "../src/schools/routes.js";
 import { AGREEMENT_VERSION } from "../src/schools/agreement.js";
-import { ERASE_BATCH } from "../src/schools/privacy.js";
+import { ERASE_BATCH, schoolExport } from "../src/schools/privacy.js";
 import { weeklyTargetsFor } from "../src/schools/term-grades.js";
 import { readOverview } from "../src/schools/org-reads.js";
 import { deliverRequestAlerts } from "../src/schools/request-alerts.js";
@@ -969,13 +969,10 @@ test(
           assert.deepEqual(Object.keys(exported).sort(), [
             "active_days.csv",
             "enrollments.csv",
-            "game_sessions.csv",
             "grades.csv",
             "help_days.csv",
             "help_events.csv",
             "level_days.csv",
-            "market_visits.csv",
-            "reward_ledger.csv",
             "roster.csv",
             "skill_days.csv",
           ]);
@@ -1091,6 +1088,67 @@ test(
           );
           assert.match(days, /here/);
           assert.doesNotMatch(days, /there/);
+        },
+      );
+
+      await t.test(
+        "rewards' files are in the export only where rewards are open to the school or its students have rewards rows",
+        async () => {
+          const REWARD_FILES = [
+            "game_sessions.csv",
+            "market_visits.csv",
+            "reward_ledger.csv",
+            "reward_sessions.csv",
+            "reward_terms.csv",
+          ];
+          const { path } = (
+            await db.query("SELECT path FROM amp_orgs WHERE id=$1", [alder.id])
+          ).rows[0];
+          const files = async (
+            availability?: Parameters<typeof schoolExport>[2],
+          ) => {
+            const chunks: Buffer[] = [];
+            for await (const chunk of schoolExport(
+              db,
+              { orgId: alder.id, path },
+              availability,
+            ))
+              chunks.push(chunk as Buffer);
+            return Object.fromEntries(
+              Object.entries(unzipSync(new Uint8Array(Buffer.concat(chunks)))).map(
+                ([name, data]) => [name, strFromU8(data).replace(/^\uFEFF/, "")],
+              ),
+            );
+          };
+          const rewardFiles = (exported: Record<string, string>) =>
+            Object.keys(exported)
+              .filter((name) => REWARD_FILES.includes(name))
+              .sort();
+          // Offered nowhere, no rows: the export is what it was before rewards.
+          assert.deepEqual(rewardFiles(await files()), []);
+          // Offered elsewhere only: still nothing.
+          assert.deepEqual(rewardFiles(await files(new Set([randomUUID()]))), []);
+          // Offered to every class, to this school, or to one of its classes.
+          for (const open of ["all" as const, new Set([alder.id]), new Set([grade5.id])])
+            assert.deepEqual(rewardFiles(await files(open)), REWARD_FILES);
+          // Rows a student earned while rewards were open stay theirs, and
+          // in the school's export, after rewards are withdrawn.
+          await db.query(
+            `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+             VALUES($1,$2,1,'correct','export-check','rewards-default-v1',$3)`,
+            [randomUUID(), amara.learnerId, repeat0],
+          );
+          const response = await get(`/orgs/${alder.id}/privacy/export.zip`, HEAD);
+          const exported = Object.fromEntries(
+            Object.entries(unzipSync(new Uint8Array(response.rawPayload))).map(
+              ([name, data]) => [name, strFromU8(data).replace(/^\uFEFF/, "")],
+            ),
+          );
+          assert.deepEqual(rewardFiles(exported), REWARD_FILES);
+          const ledger = exported["reward_ledger.csv"]!.trim().split("\r\n");
+          assert.equal(ledger[0], "person_id,day,at,amount,reason,policy_version");
+          assert.equal(ledger.length, 2);
+          assert.match(ledger[1]!, new RegExp(`^${amara.personId},.*,1,correct,rewards-default-v1$`));
         },
       );
 

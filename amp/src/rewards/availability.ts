@@ -43,14 +43,3 @@ export function rewardsAvailableFor(
     availability.has(id.toLowerCase()),
   );
 }
-
-/** Whether rewards are open to a whole org: every class, or the org or one
- * above it listed (`path`, the org's chain, ends at the org). */
-export function rewardsOpenToOrg(
-  availability: RewardsAvailability | undefined,
-  path: readonly string[],
-): boolean {
-  if (!availability) return false;
-  if (availability === "all") return true;
-  return path.some((id) => availability.has(id.toLowerCase()));
-}

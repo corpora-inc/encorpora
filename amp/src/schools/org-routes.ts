@@ -28,7 +28,6 @@ import type { defineSchoolRoute } from "./routes.js";
 import { eventsSince } from "./setup-routes.js";
 import { transferCampus, transferOptions } from "./transfer.js";
 import { classIsPast, yearsOf } from "./years.js";
-import { rewardsOpenToOrg } from "../rewards/availability.js";
 
 const ORG = "/api/v1/school/orgs/:org";
 const orgParam = ({ params }: { params: Record<string, string> }) =>
@@ -390,11 +389,7 @@ export function defineOrgRoutes(define: typeof defineSchoolRoute) {
           "Content-Disposition",
           `attachment; filename="${fileSlug(name, "student-data")}.zip"`,
         )
-        .send(
-          schoolExport(pool, target, {
-            rewardsOpen: rewardsOpenToOrg(services.rewards, target.path),
-          }),
-        );
+        .send(schoolExport(pool, target, services.rewards));
     },
   });
   define({

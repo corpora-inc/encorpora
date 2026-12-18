@@ -1,14 +1,9 @@
 import { defineConfig, searchForWorkspaceRoot } from "vite";
-import type { Connect, Plugin } from "vite";
+import type { Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { readFileSync, realpathSync } from "node:fs";
 import { extname } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  GAMES_ALLOW_ORIGIN,
-  GAMES_CACHE_CONTROL,
-  gamesContentSecurityPolicy,
-} from "./src/games/headers";
 
 const serverCrypto = "\0server-only:node-crypto";
 /** The browser bundle reaches server-only problem generators (which hash with
@@ -163,36 +158,6 @@ const sceneArtFiles: Plugin = {
   },
 };
 
-/** The arcade's games (`public/games/`, scripts/build-games.ts) carry the
- * headers nginx gives them (src/games/headers.ts), so the development server
- * runs a game under the policy it ships with. */
-const gamesHeaders: Plugin = (() => {
-  // Returns nothing: a function returned from `configureServer` would run
-  // as a hook after Vite's own middlewares.
-  const use = (server: {
-    middlewares: {
-      use: (path: string, handler: Connect.NextHandleFunction) => unknown;
-    };
-  }): void => {
-    server.middlewares.use("/games/", (request, response, next) => {
-      const origin = `http://${request.headers.host ?? "localhost"}`;
-      response.setHeader(
-        "Content-Security-Policy",
-        gamesContentSecurityPolicy(origin),
-      );
-      response.setHeader("Cache-Control", GAMES_CACHE_CONTROL);
-      response.setHeader("Access-Control-Allow-Origin", GAMES_ALLOW_ORIGIN);
-      response.setHeader("X-Content-Type-Options", "nosniff");
-      next();
-    });
-  };
-  return {
-    name: "amp-games-headers",
-    configureServer: use,
-    configurePreviewServer: use,
-  };
-})();
-
 /** `/` is the pitch's own document (`home.html` in the build): the shell
  * with the light home entry (`src/web/home-entry.tsx`) in place of the app's.
  * The development server serves `/` the same way, so the pitch is built and
@@ -289,7 +254,6 @@ export default defineConfig({
     devNewUserPlugin,
     sceneArtFiles,
     homeDocument,
-    gamesHeaders,
     noRegexLookbehind,
     react(),
   ],

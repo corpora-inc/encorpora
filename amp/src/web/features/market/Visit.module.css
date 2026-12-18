@@ -80,20 +80,6 @@
   gap: var(--space-3);
 }
 
-/* A game's bar: the same line, one row, no box. */
-.compact {
-  display: flex;
-  align-items: center;
-}
-.compact .countdown {
-  grid-auto-flow: column;
-  align-items: baseline;
-  gap: var(--space-2);
-}
-.compact .countdownTime {
-  font-size: var(--text-heading-4);
-}
-
 /* Words a screen reader hears beside a button, where the screen has no
    room for them. */
 .hiddenWords {

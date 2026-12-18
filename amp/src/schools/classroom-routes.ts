@@ -3,9 +3,11 @@ import { recordStaffCheckin } from "../learning/checkins.js";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
-import { actorPerson, can } from "./authz.js";
+import { rewardsAvailableFor } from "../rewards/availability.js";
+import { actorPerson, can, type SchoolTarget } from "./authz.js";
 import { recordEvent } from "./events.js";
 import {
+  type Experience,
   marksQuerySchema,
   saveMarksSchema,
   stackQuerySchema,
@@ -43,6 +45,22 @@ function learningFrom(services: SchoolServices) {
   if (!services.learning)
     throw new SchoolError(503, "school_service_unavailable");
   return services.learning;
+}
+
+/** A class's experience, saying `rewards: true` where rewards are open to the
+ * class (docs/rewards.md, "The adult's screens"). Every answer that replaces
+ * the class's experience on screen carries it, so a change there never drops
+ * it. */
+async function withRewards(
+  services: SchoolServices,
+  target: SchoolTarget,
+  experience: Promise<Experience>,
+): Promise<Experience> {
+  const view = await experience;
+  return target.kind === "class" &&
+    rewardsAvailableFor(services.rewards, target)
+    ? { ...view, rewards: true }
+    : view;
 }
 
 /** Called once by `routes.ts`, which owns the table these join. */
@@ -100,7 +118,8 @@ export function defineClassroomRoutes(define: typeof defineSchoolRoute) {
     url: `${CLASS}/experience`,
     action: "settings.read",
     target: classParam,
-    handler: ({ actor, target, pool }) => experienceView(pool, actor, target),
+    handler: ({ actor, target, pool, services }) =>
+      withRewards(services, target, experienceView(pool, actor, target)),
   });
   define({
     method: "POST",
@@ -108,13 +127,17 @@ export function defineClassroomRoutes(define: typeof defineSchoolRoute) {
     action: "settings.write",
     target: classParam,
     bodyLimit: 1024,
-    handler: ({ request, actor, target, repository }) =>
-      writeExperience(
-        repository,
-        actor,
+    handler: ({ request, actor, target, repository, services }) =>
+      withRewards(
+        services,
         target,
-        request.body,
-        actorPerson(actor, target),
+        writeExperience(
+          repository,
+          actor,
+          target,
+          request.body,
+          actorPerson(actor, target),
+        ),
       ),
   });
   /* A teacher's own line on the class's map and board. Anyone who reads these
@@ -125,8 +148,12 @@ export function defineClassroomRoutes(define: typeof defineSchoolRoute) {
     action: "settings.read",
     target: classParam,
     bodyLimit: 1024,
-    handler: ({ request, actor, target, repository }) =>
-      setTeacherShown(repository, actor, target, request.body),
+    handler: ({ request, actor, target, repository, services }) =>
+      withRewards(
+        services,
+        target,
+        setTeacherShown(repository, actor, target, request.body),
+      ),
   });
   define({
     method: "POST",
@@ -134,14 +161,18 @@ export function defineClassroomRoutes(define: typeof defineSchoolRoute) {
     action: "settings.write",
     target: classParam,
     bodyLimit: 1024,
-    handler: ({ request, actor, target, repository }) =>
-      setLeftOff(
-        repository,
-        actor,
+    handler: ({ request, actor, target, repository, services }) =>
+      withRewards(
+        services,
         target,
-        studentOf(request),
-        request.body,
-        actorPerson(actor, target),
+        setLeftOff(
+          repository,
+          actor,
+          target,
+          studentOf(request),
+          request.body,
+          actorPerson(actor, target),
+        ),
       ),
   });
 

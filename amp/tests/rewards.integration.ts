@@ -292,6 +292,8 @@ test(
       `/api/v1/learners/${learnerId}/rewards`;
     const settings = (classId: string) =>
       `/api/v1/school/classes/${classId}/rewards`;
+    const experience = (classId: string) =>
+      `/api/v1/school/classes/${classId}/experience`;
 
     const sessionPath = (learnerId: string) => `${rewards(learnerId)}/session`;
     /** Each tab counts its check-ins; one count serves every tab here. */
@@ -429,6 +431,10 @@ test(
             const closed = await get(settings(maya.classId), maya.parent);
             assert.equal(closed.statusCode, 200, closed.body);
             assert.deepEqual(closed.json(), { available: false });
+            // Settings' own read of the class says nothing of rewards.
+            const read = await get(experience(maya.classId), maya.parent);
+            assert.equal(read.statusCode, 200, read.body);
+            assert.equal("rewards" in read.json(), false, read.body);
             for (const response of [
               await post(settings(maya.classId), maya.parent, {
                 enabled: true,
@@ -464,6 +470,22 @@ test(
           );
           assert.equal(
             (await get(settings(kai.classId), kai.parent)).json().available,
+            false,
+          );
+          // Settings learns it from the class's experience, which it reads
+          // anyway, and a change there keeps saying so.
+          assert.equal(
+            (await get(experience(maya.classId), maya.parent)).json().rewards,
+            true,
+          );
+          const saved = await post(experience(maya.classId), maya.parent, {
+            values: {},
+          });
+          assert.equal(saved.statusCode, 200, saved.body);
+          assert.equal(saved.json().rewards, true);
+          assert.equal(
+            "rewards" in
+              (await get(experience(kai.classId), kai.parent)).json(),
             false,
           );
         } finally {

@@ -10,12 +10,9 @@ import { returnTarget } from "../../lib/return-to";
 export const marketPath = (learnerId: string) =>
   `/learners/${encodeURIComponent(learnerId)}/market`;
 
-/** The arcade (`/learners/<learner>/arcade`) and a game under it
- * (`…/arcade/<game>`): each screen has its own address. */
+/** The arcade (`/learners/<learner>/arcade`). */
 export const arcadePath = (learnerId: string) =>
   `/learners/${encodeURIComponent(learnerId)}/arcade`;
-export const gamePath = (learnerId: string, gameId: string) =>
-  `${arcadePath(learnerId)}/${encodeURIComponent(gameId)}`;
 
 /** History state each screen of the market hands the next: where practice
  * was, so "Save time" and time's up return there with the learner's

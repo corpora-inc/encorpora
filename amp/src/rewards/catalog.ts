@@ -16,8 +16,6 @@
  * `validateCatalog` runs when this module loads, so a bad entry stops the
  * server and fails the tests rather than reaching a child.
  */
-import { shelfIds } from "../games/shelf.js";
-
 export const slots = [
   "skin",
   "build",
@@ -1119,6 +1117,3 @@ export function validateCatalog(list: readonly RewardItem[]): string[] {
   if (problems.length)
     throw new Error(`The avatar catalog is invalid:\n${problems.join("\n")}`);
 }
-
-/** Games a visit can buy time for: the arcade's shelf (src/games/shelf.ts). */
-export const games: readonly string[] = shelfIds;
