@@ -57,9 +57,49 @@ Every project has a `README.md` that says what it is for. Code that other projec
 
 `.uni-baseline` lists what `uni check` already found in a repository when the rule arrived. Only new findings fail. Fix one and delete its line.
 
+## Boards: `uni pm`
+
+Reads and moves cards on GitHub Projects boards in a few hundred bytes. **Never list a board with `gh project item-list`: it returns every card's whole body.** `uni pm` filters on GitHub's side, prints one line per card and never a body in a list.
+
+`pm.toml` lists the boards. `UNI_PM_CONFIG` names the file; otherwise it is the universe's own, beside `repos.toml` (from a worktree set, the universe the set belongs to), then the workspace root, then the nearest one above the current directory.
+
+```toml
+org = "acme"                # the owner a bare name means: tools#9 is acme/tools#9 (default: repos.toml's org)
+founder = ["Ana", "Both"]   # Owner values for `uni pm decisions` (default: Skylar, Both)
+
+[[board]]
+key = "ops"                 # its name on the command line
+owner = "acme"              # an organization or a user
+number = 3
+repos = ["tools"]           # issues here belong on this board by default
+[board.status]              # optional: this board's option names for the standard statuses
+next = "Inbox"
+```
+
+The standard statuses are `doing, next, waiting, later, done`; a board's options match them case-insensitively. The standard fields are Status, Priority (P0 to P3), Owner and Due; a board may lack Priority, Owner or Due. A board's ids are cached in `~/.cache/universe/pm/<owner>-<number>.json` and fetched again once when a value is missing.
+
+    uni pm ls [board...] [-s doing,next|all] [-o owner] [-p p0,p1] [--due 7d|DATE] [--stale DAYS] [--repo R] [-q FILTER] [-n 30] [--field NAME] [--closed]
+    uni pm decisions [-n 5]                      Owner a founder, doing or next, by priority, due, oldest update
+    uni pm show <repo#n> [--full] [--comments K] fields on each board, then the body's top block
+    uni pm set <repo#n> [-s] [-p] [-o] [--due DATE|none] [--board K] [--parent repo#n|none] [--field NAME=VALUE]
+    uni pm note <repo#n> [-m TEXT]               replaces the top block; the old one becomes a comment
+    uni pm new <repo> -t TITLE [-m BODY] [--board K] [-s next] [-p] [-o] [--due] [--parent] [--label L]...
+    uni pm sub <repo#n> [--all]                  open sub-issues
+    uni pm check [board...] [-n 10] [--bodies]   what needs grooming; exits 1 when anything is found
+    uni pm adopt [board...|repo#n...] [--dry-run] puts open issues that are on no board on their home board
+    uni pm boards                                open cards by status on each board
+    uni pm refresh                               forgets the cached ids
+
+`ls` shows doing and next unless `-s`, `--due`, `--stale` or `-q` says otherwise, and leaves closed issues out unless `-s done` or `--closed`. `-q` takes [GitHub's filter syntax](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/filtering-projects). Reads take `--json`: one object per line, the same fields. `<repo#n>` is also `owner/repo#n` or the issue's URL.
+
+A card's body is its current state, then a line `---`, then its brief. `show` prints only the state (at most 40 lines or 2,000 characters); `note` replaces it and keeps the old one as a comment that starts `State until <date>:`. `set --status done` closes the issue; any other status reopens a closed one.
+
+GitHub lists an issue's cards only on its own owner's boards, so a user's board is asked from the board's side: that costs `show`, `check`, `adopt` and a `set` on such a board one more request. `sub` does not ask, and shows `-` for a card only such a board holds. GitHub's filter index lags a change by a few seconds.
+
 ## How it is built
 
 - `src/graph.rs` finds projects and dependencies. `nx/plugin.mjs` hands them to Nx, which loads only JavaScript.
 - `src/check.rs` holds the rules, `src/prov.rs` provenance, `src/work.rs` syncing and worktree sets.
 - `src/slot.rs` runs heavy commands in one of the machine's two build slots. In CI it runs them directly.
+- `src/pm/` is `uni pm`: `gh.rs` the one way to GitHub (`gh api`) and the id cache, `item.rs` the pure logic, `read.rs` and `write.rs` the commands. `tests/pm.rs` runs it against a stand-in `gh`.
 - `tests/universe.rs` builds a three-repository universe and breaks each rule on purpose.

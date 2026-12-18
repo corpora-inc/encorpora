@@ -2,6 +2,7 @@
 mod check;
 mod graph;
 mod new;
+mod pm;
 mod prov;
 mod report;
 mod slot;
@@ -83,6 +84,11 @@ enum Cmd {
         #[arg(last = true, required = true)]
         args: Vec<String>,
     },
+    /// Read and move cards on the GitHub Projects boards in pm.toml
+    Pm {
+        #[command(subcommand)]
+        cmd: pm::PmCmd,
+    },
     /// Run Nx in this workspace
     Nx {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
@@ -93,6 +99,15 @@ enum Cmd {
 fn run() -> Result<bool> {
     let cli = Cli::parse();
     let here = std::env::current_dir()?;
+    if let Cmd::Pm { cmd } = cli.cmd {
+        // pm needs only its config, so it also runs outside a workspace.
+        let ws = match &cli.root {
+            Some(r) => Some(ws::Ws::at(r)?),
+            None => ws::Ws::find(&here).ok(),
+        };
+        let org = ws.as_ref().and_then(|w| w.universe.as_ref()).map(|u| u.org.clone());
+        return pm::run(cmd, ws.as_ref().map(|w| w.root.as_path()), org.as_deref());
+    }
     let ws = match &cli.root {
         Some(r) => ws::Ws::at(r)?,
         None => ws::Ws::find(&here)?,
@@ -149,6 +164,7 @@ fn run() -> Result<bool> {
             return Ok(slot::run(&ws, &here, &args)?.success());
         }
         Cmd::Nx { args } => return work::nx(&ws, &args, None),
+        Cmd::Pm { .. } => unreachable!("handled above"),
     }
     Ok(true)
 }
