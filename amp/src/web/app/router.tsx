@@ -110,7 +110,7 @@ import { accountOverlays } from "./account-overlays";
 import { payAddresses, payOverlays, practicePayOverlays } from "./pay-routes";
 import { appReturn } from "../features/spaces/returns";
 import { loadSpaceFrame } from "../features/spaces/useSpace";
-import { applyRouteHead, routeHead } from "./route-head";
+import { applyRouteHead, routeHead, type OwnDocumentTitle } from "./route-head";
 import { loadScope, loadSchoolsHome } from "../features/schools/api";
 import { designAllowed } from "../features/design/search";
 import { stampPrevious, VIEW_KEYS } from "../lib/return-to";
@@ -1856,16 +1856,16 @@ const practicePay = practicePayOverlays(appScreen, {
     ]),
 });
 /** A document's first screen waits, on the boot wave, for its film: it then
- * paints once, under the film's own title (`title`, which RouterView writes).
- * From inside the app the film opens at once and its details follow. */
+ * paints once, under the film's own title (`documentTitle`, which RouterView
+ * writes). From inside the app the film opens at once and its details follow. */
 async function filmArrival(
   id: string,
   preload: boolean,
-): Promise<{ title?: string }> {
+): Promise<OwnDocumentTitle> {
   await legacy.preload?.();
   if (preload || router.state.resolvedLocation) return {};
   return {
-    title: await (
+    documentTitle: await (
       await import("../features/films/lesson-film")
     ).filmTitleAhead(id),
   };

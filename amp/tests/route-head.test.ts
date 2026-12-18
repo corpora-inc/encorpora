@@ -4,9 +4,11 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import {
   applyRouteHead,
+  ownDocumentTitle,
   pitchDescription,
   routeHead,
 } from "../src/web/app/route-head.js";
+import { scopeAndSequence } from "../src/schools/scope-and-sequence.js";
 import { googlePageTitle } from "../src/analytics/google-analytics.js";
 
 const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
@@ -195,4 +197,17 @@ test("account, learning and auth routes are noindex while public information sta
     applyRouteHead(doc, head);
     assert.equal(doc.querySelector('meta[name="robots"]'), null);
   }
+});
+
+test("only a screen that names itself renames the page: loader data with a title of its own never does", () => {
+  // The scope and sequence's loader returns the document, titled for its PDF.
+  const scope = scopeAndSequence();
+  assert.equal(scope.title, "AMP scope and sequence");
+  assert.equal(ownDocumentTitle(scope), "");
+  assert.equal(ownDocumentTitle(undefined), "");
+  // A lesson film opened by its address names the page after the film.
+  assert.equal(ownDocumentTitle({ documentTitle: "Adding tens · AMP" }), "Adding tens · AMP");
+  const doc = fresh();
+  applyRouteHead(doc, routeHead("/schools/scope-and-sequence", "pitch")!);
+  assert.equal(doc.title, "Scope and Sequence | AMP for Schools");
 });
