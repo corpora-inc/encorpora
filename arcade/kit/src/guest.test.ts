@@ -203,6 +203,13 @@ test("spend, award and saves round-trip with the host's results", async (t) => {
   assert.deepEqual(await arcade.saves.store({ best: 10 }, 0), { ok: false, code: "stale", save: { data: { best: 9 }, revision: 1 } })
 })
 
+test("an award at the server's daily cap reaches the game as capped", async (t) => {
+  const { arcade, answers } = await framed(t)
+  answers.award = { ok: false, code: "capped" }
+  assert.deepEqual(await arcade.wallet.award("first-clear"), { ok: false, code: "capped" })
+  assert.equal(arcade.wallet.balance, 100)
+})
+
 test("rounds and events reach the host's record", async (t) => {
   const { arcade, session, calls } = await framed(t)
   arcade.round.begin()

@@ -32,7 +32,7 @@ import type {
   StoreResult,
   WarningSeconds,
 } from "./contract.ts"
-import { CONTRACT, METHODS, isConnect, parseHostEvent, permits } from "./contract.ts"
+import { CONTRACT, METHODS, isAwardResult, isConnect, parseHostEvent, permits } from "./contract.ts"
 
 /** What a game can listen for. */
 export type ArcadeEvents = {
@@ -455,7 +455,10 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
       },
       async award(name) {
         const reply = await call("wallet.award", { name })
-        return reply.ok ? (reply.result as AwardResult) : { ok: false, code: "unavailable" }
+        if (!reply.ok) return { ok: false, code: "unavailable" }
+        if (isAwardResult(reply.result)) return reply.result
+        say("award-shape", "the host answered wallet.award outside the contract; the game is told unavailable.")
+        return { ok: false, code: "unavailable" }
       },
     },
 

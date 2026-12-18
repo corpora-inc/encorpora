@@ -18,6 +18,7 @@
 import type { RequestOf, Response } from "../../../dynawalla/packs/sdk/src/index.ts"
 import { PROTOCOL_VERSION, parseRequestWith } from "../../../dynawalla/packs/sdk/src/index.ts"
 import type {
+  AwardRefusal,
   BurnRate,
   Clock,
   Connect,
@@ -38,6 +39,7 @@ import type {
   WarningSeconds,
 } from "./contract.ts"
 import {
+  AWARD_REFUSALS,
   CONTRACT,
   DEFAULT_GRACE_SECONDS,
   KIT_VERSION,
@@ -88,9 +90,13 @@ export type HostServices = {
   spend(input: { sku: string; seconds: number }): Promise<
     { ok: true; balance: number } | { ok: false; code: "insufficient" | "unavailable" }
   >
-  /** Pay a declared award. The server applies its repeat rule. */
+  /**
+   * Pay a declared award. The server applies its repeat rule and its daily cap
+   * on awards: `repeat` when this one was already paid, `capped` when the cap
+   * is reached.
+   */
   award(input: { name: string; seconds: number; repeat: (typeof REPEATS)[number] }): Promise<
-    { ok: true; balance: number } | { ok: false; code: "repeat" | "unavailable" }
+    { ok: true; balance: number } | { ok: false; code: AwardRefusal }
   >
   loadSave(): Promise<Save | null>
   /** Store over revision `base`; refuse with the newer save when `base` is stale. */
@@ -444,7 +450,11 @@ export function createSession(options: SessionOptions): ArcadeSession {
         if (typeof name !== "string" || !declared) return err(id, "invalid_params", "name must be an award game.json declares")
         if (balance === null) return ok(id, { ok: false, code: "unavailable" })
         const result = await services.award({ name, seconds: declared.amount, repeat: declared.repeat })
-        if (!result.ok) return ok(id, result)
+        if (!result.ok) {
+          if (AWARD_REFUSALS.includes(result.code)) return ok(id, { ok: false, code: result.code })
+          console.error(`[arcade] the host's award service refused with ${String(result.code)}, which is not in the contract; the game is told unavailable`)
+          return ok(id, { ok: false, code: "unavailable" })
+        }
         setBalance(result.balance)
         return ok(id, { ok: true, amount: points(declared.amount), balance: result.balance })
       }

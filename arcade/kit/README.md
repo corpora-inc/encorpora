@@ -45,7 +45,7 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 | `arcade.wallet.balance` | Display points, or `null` when there is no child's wallet. `on("wallet")` when it changes. |
 | `arcade.wallet.price(sku)` | A declared sku's price in display points. |
 | `arcade.wallet.spend(sku)` | The host asks the child, then spends. `{ ok: true, balance }` or `{ ok: false, code: declined, insufficient or unavailable }`. |
-| `arcade.wallet.award(name)` | Claims a declared award: the host applies its amount and repeat rule. `{ ok: true, balance }` or `{ ok: false, code: repeat or unavailable }`. A game never names an amount. |
+| `arcade.wallet.award(name)` | Claims a declared award: the host applies its amount and repeat rule. `{ ok: true, amount, balance }` or `{ ok: false, code: repeat, capped or unavailable }`: `repeat` when its repeat rule says it was paid, `capped` when the server's daily cap on awards is reached. A game never names an amount. |
 | `arcade.saves.load()` / `.store(data, revision)` | One save per game, plain JSON up to 32 KB. A store over a stale revision is refused with the newer save. `available` is false with no child to keep it for. |
 | `arcade.report(name, fields)` | A declared event: integer, number or one of a declared set of names per field, nothing else. |
 | `arcade.rooms.scopes` | The room scopes the adults allow now (`solo`, `class`, `school`, `everyone`), widest last. |
@@ -164,7 +164,8 @@ inputs:
    dialog. **`spend`**: the server spends the sku's declared seconds and
    checks the balance again.
 8. **`award`**: the server pays the declared amount under its repeat rule,
-   once per child.
+   once per child, and refuses with `capped` when its daily cap on awards is
+   reached. Any other refusal reaches the game as `unavailable`, logged.
 9. **`loadSave`** / **`storeSave`**: one save per child per game, with
    revisions; refuse a stale base with the newer save.
 10. **`report`**: record the declared event; it is already validated.

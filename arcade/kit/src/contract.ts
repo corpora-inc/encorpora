@@ -208,9 +208,17 @@ export type SpendResult =
   | { readonly ok: true; readonly balance: number }
   | { readonly ok: false; readonly code: "declined" | "insufficient" | "unavailable" }
 
+/**
+ * Why the host may refuse an award: `repeat`, already paid under its repeat
+ * rule; `capped`, the server's daily cap on awards is reached; `unavailable`,
+ * no child's wallet here.
+ */
+export const AWARD_REFUSALS = ["repeat", "capped", "unavailable"] as const
+export type AwardRefusal = (typeof AWARD_REFUSALS)[number]
+
 export type AwardResult =
   | { readonly ok: true; readonly amount: number; readonly balance: number }
-  | { readonly ok: false; readonly code: "repeat" | "unavailable" }
+  | { readonly ok: false; readonly code: AwardRefusal }
 
 /** Plain JSON: what a save may hold. */
 export type Json = null | boolean | number | string | readonly Json[] | { readonly [key: string]: Json }
@@ -310,6 +318,12 @@ export function isRoomScope(value: unknown): value is RoomScope {
 
 export function isFeature(value: unknown): value is Feature {
   return FEATURES.includes(value as Feature)
+}
+
+export function isAwardResult(value: unknown): value is AwardResult {
+  if (!isRecord(value)) return false
+  if (value["ok"] === true) return isCount(value["amount"]) && isCount(value["balance"])
+  return value["ok"] === false && AWARD_REFUSALS.includes(value["code"] as AwardRefusal)
 }
 
 export function isConnect(value: unknown): value is Connect {

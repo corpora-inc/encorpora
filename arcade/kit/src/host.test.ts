@@ -342,6 +342,22 @@ test("an award pays the manifest's amount, and the server's repeat rule stands",
   assert.equal((await opened.ask("wallet.award", { name: "made-up" })).error?.code, "invalid_params")
 })
 
+test("an award the server's daily cap refuses reaches the game as capped, and the balance stays", async (t) => {
+  const opened = open(t, { balance: 100 })
+  opened.answers.award = { ok: false, code: "capped" }
+  assert.deepEqual((await opened.ask("wallet.award", { name: "first-clear" })).result, { ok: false, code: "capped" })
+  assert.equal(opened.session.state().balance, 100)
+})
+
+test("an award answer outside the contract is logged and reaches the game as unavailable", async (t) => {
+  const opened = open(t, { balance: 100 })
+  const logged: unknown[] = []
+  t.mock.method(console, "error", (...args: unknown[]) => logged.push(args))
+  opened.answers.award = { ok: false, code: "bogus" } as never
+  assert.deepEqual((await opened.ask("wallet.award", { name: "first-clear" })).result, { ok: false, code: "unavailable" })
+  assert.equal(logged.length, 1)
+})
+
 test("a save is plain JSON within 32 KB, and a stale revision gets the newer save back", async (t) => {
   const opened = open(t)
   assert.deepEqual((await opened.ask("save.load")).result, { ok: true, save: null })

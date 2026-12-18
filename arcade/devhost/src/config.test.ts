@@ -48,3 +48,8 @@ test("the burn rate is the game's own, or any number from 0 to 4", () => {
   assert.equal(config.rate, "manifest")
   assert.deepEqual(problems, ['page address: rate cannot be "4.5"', 'page address: rate cannot be "fast"'])
 })
+
+test("the award cap is off by default and set from the address", () => {
+  assert.equal(DEFAULTS.capped, false)
+  assert.equal(configFrom({ params: new URLSearchParams("capped=1") }).config.capped, true)
+})

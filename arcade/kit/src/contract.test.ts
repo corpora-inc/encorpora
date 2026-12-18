@@ -3,7 +3,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { isBurnRate, isClock, MAX_BURN_RATE } from "./contract.ts"
+import { isAwardResult, isBurnRate, isClock, MAX_BURN_RATE } from "./contract.ts"
 
 test("a burn rate is any number from 0 to 4, not only the three presets", () => {
   assert.equal(MAX_BURN_RATE, 4)
@@ -13,4 +13,12 @@ test("a burn rate is any number from 0 to 4, not only the three presets", () => 
   }
   assert.equal(isClock({ remaining: 30, rate: 2.5, grace: false }), true)
   assert.equal(isClock({ remaining: 30, rate: 5, grace: false }), false)
+})
+
+test("an award is paid, or refused as a repeat, at the server's cap, or unavailable", () => {
+  assert.equal(isAwardResult({ ok: true, amount: 20, balance: 120 }), true)
+  for (const code of ["repeat", "capped", "unavailable"]) assert.equal(isAwardResult({ ok: false, code }), true, code)
+  assert.equal(isAwardResult({ ok: false, code: "bogus" }), false)
+  assert.equal(isAwardResult({ ok: true, amount: 20 }), false)
+  assert.equal(isAwardResult(null), false)
 })

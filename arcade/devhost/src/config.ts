@@ -24,6 +24,8 @@ export type Config = {
   balance: number
   /** "ask" shows the confirmation; "yes" and "no" answer it at once. */
   confirm: "ask" | "yes" | "no"
+  /** The server's daily cap on awards is reached: every award is refused as capped. */
+  capped: boolean
 
   problems: boolean
   /** Problems left this session; 0 or less is no cap. */
@@ -55,6 +57,7 @@ export const DEFAULTS: Config = {
   wallet: true,
   balance: 120,
   confirm: "ask",
+  capped: false,
   problems: true,
   cap: 0,
   next: "ask",

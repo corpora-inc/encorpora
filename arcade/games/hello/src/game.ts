@@ -107,7 +107,10 @@ export function startStarCatch(arcade: Arcade, root: HTMLElement, options: { rou
     arcade.report("round-over", { stars: Math.min(score, 9999), ending })
     if (score >= BIG_CATCH) {
       void arcade.wallet.award("big-catch").then((result) => {
-        if (!result.ok && result.code !== "repeat") console.error(`[star-catch] the award was not paid (${result.code})`)
+        // Paid before, or the day's awards are used up: expected, not errors.
+        if (!result.ok && result.code !== "repeat" && result.code !== "capped") {
+          console.error(`[star-catch] the award was not paid (${result.code})`)
+        }
       })
     }
     void store()

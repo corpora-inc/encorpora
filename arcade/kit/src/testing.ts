@@ -1,6 +1,6 @@
 // Shared by the kit's own tests. Not part of the kit's surface.
 
-import type { Json, Save, Settings } from "./contract.ts"
+import type { AwardRefusal, Json, Save, Settings } from "./contract.ts"
 import type { HostServices, RoomLink, SessionOptions } from "./host.ts"
 import type { GameManifest } from "./manifest.ts"
 import { parseManifest } from "./manifest.ts"
@@ -54,7 +54,7 @@ export function recordingServices() {
   const answers = {
     problem: { outcome: "correct" as "correct" | "incorrect" | "declined", secondsAdded: 60 },
     confirm: true,
-    award: { ok: true as const, balance: 0 } as { ok: true; balance: number } | { ok: false; code: "repeat" | "unavailable" },
+    award: { ok: true as const, balance: 0 } as { ok: true; balance: number } | { ok: false; code: AwardRefusal },
   }
   let save: Save | null = null
   let balance = 100

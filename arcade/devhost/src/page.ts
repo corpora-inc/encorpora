@@ -52,7 +52,12 @@ let connected = new Promise<void>((done) => {
   connectedOnce = done
 })
 
-const wallet = () => (manifest ? createPretendWallet({ storage: localStorage, gameId: manifest.id, balance: config.balance, today }) : null)
+const wallet = () => {
+  if (!manifest) return null
+  const made = createPretendWallet({ storage: localStorage, gameId: manifest.id, balance: config.balance, today })
+  made.setCapped(config.capped)
+  return made
+}
 let pretendWallet: ReturnType<typeof wallet> = null
 let pretendSaves: ReturnType<typeof createPretendSaves> | null = null
 
@@ -223,6 +228,7 @@ function services(): HostServices {
     async award(input) {
       if (!pretendWallet) return { ok: false, code: "unavailable" }
       const result = pretendWallet.award(input)
+      if (!result.ok) note(`award ${input.name} refused: ${result.code}`)
       config.balance = pretendWallet.balance
       renderPanel()
       return result
@@ -379,6 +385,7 @@ const LIVE: readonly (keyof Config)[] = [
   "grace",
   "balance",
   "confirm",
+  "capped",
   "problems",
   "cap",
   "next",
@@ -412,6 +419,7 @@ function set(partial: Partial<Config>): void {
   if (changed.includes("metered") || changed.includes("remaining")) live.setRemaining(config.metered ? config.remaining : null)
   if (changed.includes("rate")) live.setRate(rate())
   if (changed.includes("grace")) live.setGrace(config.grace)
+  if (changed.includes("capped")) pretendWallet?.setCapped(config.capped)
   if (changed.includes("balance") && pretendWallet) {
     pretendWallet.setBalance(config.balance)
     live.setBalance(pretendWallet.balance)
@@ -477,7 +485,7 @@ function numberInput(key: "remaining" | "balance" | "grace" | "cap" | "secondsPe
   return el
 }
 
-function checkbox(key: "metered" | "wallet" | "problems" | "sound" | "reducedMotion" | "avatar" | "saves"): HTMLInputElement {
+function checkbox(key: "metered" | "wallet" | "capped" | "problems" | "sound" | "reducedMotion" | "avatar" | "saves"): HTMLInputElement {
   const el = h("input", { type: "checkbox" })
   el.checked = config[key]
   el.addEventListener("change", () => set({ [key]: el.checked }))
@@ -565,6 +573,7 @@ function renderPanel(): void {
         ["no", "always no"],
       ]),
     ),
+    row("Award cap hit", checkbox("capped")),
     h("div", { class: "buttons" }, buttonEl("Forget awards paid", () => pretendWallet?.clearAwards())),
 
     h("h2", {}, "Problems"),
