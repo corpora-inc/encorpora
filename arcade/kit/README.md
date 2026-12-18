@@ -236,9 +236,11 @@ The development host does each of these with pretend services
 
 ## The shelf
 
-    npm run shelf -- <out dir>      or: node arcade/kit/bin/shelf.ts <out dir>
+    npm run shelf -- <out dir>      or: node arcade/kit/bin/shelf.ts <games dir> <out dir>
 
-Builds every game under `arcade/games/` that a shelf carries (`onShelf`: its
+The kit is told where the games are, as `check` and the development host
+are; its `npm run shelf` names the arcade's own (`arcade/games/`). Builds
+every game there that a shelf carries (`onShelf`: its
 stage is `internal`, `panel` or `released`; never the sample) and writes
 `<out>/<id>/<hash>/` (the built files and the manifest's media) and
 `<out>/shelf.json`, listing each game's manifest, content hash and entry

@@ -112,10 +112,3 @@ test("a game that is not right stops the shelf: a bad manifest, a wrong id, no i
     empty.done()
   }
 })
-
-test("the real games: the sample is not on the shelf, the others are", async () => {
-  const { candidates } = await import("./shelf.ts")
-  const ids = candidates().map((game) => game.manifest.id)
-  assert.ok(!ids.includes("hello"))
-  assert.ok(ids.includes("deepswarm") && ids.includes("flip-canyon"))
-})

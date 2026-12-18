@@ -1,8 +1,11 @@
 // The shelf: every game fit to ship, built, in one directory a host serves.
 //
-//     node arcade/kit/bin/shelf.ts <out dir>       or, from arcade/kit: npm run shelf -- <out dir>
+//     node arcade/kit/bin/shelf.ts <games dir> <out dir>
+//     npm run shelf -- <out dir>        from arcade/kit: the arcade's own games
 //
-// For each `arcade/games/<id>/` whose game.json is valid and whose stage a
+// The kit does not know where games live: it is told, as `check` and the
+// development host are told which game to run. For each `<games dir>/<id>/`
+// whose game.json is valid and whose stage a
 // shelf carries (`onShelf`: never the sample, never a retired game), the
 // command builds the game (`npm ci` first when it has no node_modules) and
 // writes:
@@ -28,8 +31,6 @@ import { isInsidePath, onShelf, parseManifest } from "../src/manifest.ts"
 export const SHELF_SCHEMA = 1
 /** Hex characters of the content hash a path carries. */
 export const HASH_LENGTH = 20
-
-export const GAMES = resolve(dirname(fileURLToPath(import.meta.url)), "../../games")
 
 export type ShelfGame = {
   readonly id: string
@@ -70,7 +71,7 @@ export function contentHash(dir: string): string {
 export type Candidate = { readonly dir: string; readonly manifest: GameManifest }
 
 /** The games under `games` a shelf carries, by id. A game.json that does not parse stops it. */
-export function candidates(games: string = GAMES): Candidate[] {
+export function candidates(games: string): Candidate[] {
   const found: Candidate[] = []
   for (const entry of readdirSync(games, { withFileTypes: true })) {
     const dir = join(games, entry.name)
@@ -127,7 +128,7 @@ export function place(out: string, game: Candidate, dist: string): ShelfGame {
 }
 
 /** Build every game a shelf carries and write the shelf. */
-export function writeShelf(out: string, options: { games?: string; build?: (dir: string) => string } = {}): Shelf {
+export function writeShelf(out: string, options: { games: string; build?: (dir: string) => string }): Shelf {
   mkdirSync(out, { recursive: true })
   const games = candidates(options.games).map((game) => place(out, game, (options.build ?? build)(game.dir)))
   const shelf: Shelf = { schema: SHELF_SCHEMA, games }
@@ -138,12 +139,12 @@ export function writeShelf(out: string, options: { games?: string; build?: (dir:
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const out = process.argv[2]
-  if (!out) {
-    console.error("usage: node arcade/kit/bin/shelf.ts <out dir>")
+  const [games, out] = process.argv.slice(2)
+  if (!games || !out) {
+    console.error("usage: node arcade/kit/bin/shelf.ts <games dir> <out dir>")
     process.exit(2)
   }
-  const shelf = writeShelf(resolve(out))
+  const shelf = writeShelf(resolve(out), { games: resolve(games) })
   for (const game of shelf.games) console.log(`${game.entry}  ${game.manifest.title}`)
   console.log(`${resolve(out, "shelf.json")}: ${shelf.games.length} games`)
 }

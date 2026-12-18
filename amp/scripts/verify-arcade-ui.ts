@@ -46,7 +46,8 @@ await mkdir(shots, { recursive: true });
 // The shelf: every shippable game, built as AMP serves it.
 const shelfDir = resolve(argument("shelf") ?? "artifacts/arcade-shelf");
 if (!existsSync(`${shelfDir}/shelf.json`))
-  execFileSync("node", ["../arcade/kit/bin/shelf.ts", shelfDir], {
+  execFileSync("npm", ["run", "-s", "shelf", "--", shelfDir], {
+    cwd: "../arcade/kit",
     stdio: "inherit",
   });
 const shelf = JSON.parse(readFileSync(`${shelfDir}/shelf.json`, "utf8")) as {

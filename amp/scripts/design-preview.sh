@@ -157,7 +157,7 @@ case "${1:-start}" in
     # The arcade's games (docs/rewards.md, "Games"): every shippable game,
     # built by the arcade kit into $RUN/arcade-shelf, and the API pointed at
     # it in preview.env. Rewards must be offered too (AMP_REWARDS).
-    node ../arcade/kit/bin/shelf.ts "$RUN/arcade-shelf"
+    (cd ../arcade/kit && npm run -s shelf -- "$RUN/arcade-shelf")
     touch "$RUN/preview.env"
     grep -v '^AMP_ARCADE_SHELF=' "$RUN/preview.env" > "$RUN/preview.env.next" || true
     echo "AMP_ARCADE_SHELF=$RUN/arcade-shelf" >> "$RUN/preview.env.next"
