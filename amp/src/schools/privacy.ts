@@ -175,6 +175,8 @@ type Table = {
   header: readonly string[];
   /** Batches, each a bounded trip to the database. */
   rows: () => AsyncGenerator<Row[]>;
+  /** Whether the file is in this school's export at all; absent: always. */
+  include?: () => Promise<boolean>;
 };
 const csvLine = (cells: readonly (string | number | null)[]) =>
   `${cells.map(csvCell).join(",")}\r\n`;
@@ -217,11 +219,31 @@ function peopleOf(pool: Pool, org: { orgId: string; path: string[] }) {
   );
 }
 
+/** Whether any of the school's students has a row in `table`. */
+async function anyRowsIn(
+  pool: Pool,
+  org: { orgId: string; path: string[] },
+  table: string,
+): Promise<boolean> {
+  return (
+    await pool.query(
+      `SELECT EXISTS(SELECT 1 FROM amp_people p JOIN ${table} x ON x.learner_id=p.learner_id
+         WHERE p.tenant_id=$2 AND p.deleted_at IS NULL AND ${EVER_HERE}) AS any`,
+      [org.orgId, org.path[0]],
+    )
+  ).rows[0].any as boolean;
+}
+
 function exportTables(
   pool: Pool,
   org: { orgId: string; path: string[] },
+  options: { rewardsOpen: boolean },
 ): Table[] {
   const args = [org.orgId, org.path[0]];
+  // The time bank's files: where rewards are open to the school, or its
+  // students have such rows (opened once, or elsewhere).
+  const rewardFile = (table: string) => () =>
+    options.rewardsOpen ? Promise.resolve(true) : anyRowsIn(pool, org, table);
   return [
     {
       name: "roster.csv",
@@ -468,32 +490,46 @@ function exportTables(
     // The time bank (migration 0189): each market session, and the terms
     // (the policy and every reward variable's value) each ledger row was
     // written under, on the student's own day.
-    dayTable(pool, org, {
-      name: "reward_sessions.csv",
-      header: [
-        "person_id",
-        "day",
-        "started_at",
-        "ended_at",
-        "end_reason",
-        "charged_seconds",
-        "active_seconds",
-        "game_seconds",
-        "policy_version",
-        "terms_id",
-        "terms",
-      ],
-      from: `(SELECT s.*,t."values" AS terms FROM amp_reward_sessions s JOIN amp_reward_terms t ON t.id=s.terms_id) x`,
-      columns: `to_char(started_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS started_at,to_char(ended_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS ended_at,end_reason,floor(charged)::int AS charged_seconds,round(active_seconds)::int AS active_seconds,round(game_seconds)::int AS game_seconds,policy_version,terms_id,terms::text AS terms`,
-      key: "id::text",
-    }),
-    dayTable(pool, org, {
-      name: "reward_terms.csv",
-      header: ["person_id", "day", "ledger_id", "policy_version", "terms_id", "terms"],
-      from: `(SELECT r.id,r.learner_id,r.terms_id,t.policy_version,t."values" AS terms,(r.created_at AT TIME ZONE amp_learner_zone(r.learner_id))::date AS day FROM amp_reward_ledger r JOIN amp_reward_terms t ON t.id=r.terms_id) x`,
-      columns: `id AS ledger_id,policy_version,terms_id,terms::text AS terms`,
-      key: "id::text",
-    }),
+    {
+      ...dayTable(pool, org, {
+        name: "reward_sessions.csv",
+        header: [
+          "person_id",
+          "day",
+          "started_at",
+          "ended_at",
+          "end_reason",
+          "open_seconds",
+          "charged_seconds",
+          "active_seconds",
+          "game_seconds",
+          "policy_version",
+          "terms_id",
+          "terms",
+        ],
+        from: `(SELECT s.*,t."values" AS terms FROM amp_reward_sessions s JOIN amp_reward_terms t ON t.id=s.terms_id) x`,
+        columns: `to_char(started_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS started_at,to_char(ended_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS ended_at,end_reason,round(open_seconds)::int AS open_seconds,floor(charged)::int AS charged_seconds,round(active_seconds)::int AS active_seconds,round(game_seconds)::int AS game_seconds,policy_version,terms_id,terms::text AS terms`,
+        key: "id::text",
+      }),
+      include: rewardFile("amp_reward_sessions"),
+    },
+    {
+      ...dayTable(pool, org, {
+        name: "reward_terms.csv",
+        header: [
+          "person_id",
+          "day",
+          "ledger_id",
+          "policy_version",
+          "terms_id",
+          "terms",
+        ],
+        from: `(SELECT r.id,r.learner_id,r.terms_id,t.policy_version,t."values" AS terms,(r.created_at AT TIME ZONE amp_learner_zone(r.learner_id))::date AS day FROM amp_reward_ledger r JOIN amp_reward_terms t ON t.id=r.terms_id) x`,
+        columns: `id AS ledger_id,policy_version,terms_id,terms::text AS terms`,
+        key: "id::text",
+      }),
+      include: rewardFile("amp_reward_ledger"),
+    },
   ];
 }
 
@@ -556,8 +592,9 @@ function dayTable(
 export function schoolExport(
   pool: Pool,
   org: { orgId: string; path: string[] },
+  options: { rewardsOpen: boolean } = { rewardsOpen: false },
 ): Readable {
-  const tables = exportTables(pool, org);
+  const tables = exportTables(pool, org, options);
   return Readable.from(
     (async function* () {
       const ready: Uint8Array[] = [];
@@ -566,6 +603,7 @@ export function schoolExport(
         ready.push(data);
       });
       for (const table of tables) {
+        if (table.include && !(await table.include())) continue;
         const entry = new ZipDeflate(table.name, { level: 6 });
         zip.add(entry);
         entry.push(strToU8(`﻿${csvLine(table.header)}`), false);

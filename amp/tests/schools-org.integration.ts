@@ -38,6 +38,8 @@ test(
     await migrate(scoped.href);
     const learning = new PostgresRepository(scoped.href);
     const db = learning.pool;
+    /** The terms the converted rows of migration 0189 name. */
+    const repeat0 = "0".repeat(64);
     const schools = new SchoolRepository(db);
     const mailed: { to: string; subject: string }[] = [];
     const authenticate = refuseStudentTokens(async (request) => {
@@ -974,8 +976,6 @@ test(
             "level_days.csv",
             "market_visits.csv",
             "reward_ledger.csv",
-            "reward_sessions.csv",
-            "reward_terms.csv",
             "roster.csv",
             "skill_days.csv",
           ]);
@@ -995,6 +995,58 @@ test(
           // student who was only ever at Birch isn't in it.
           assert.match(exported["roster.csv"]!, /Pat,Moss.*left/);
           assert.doesNotMatch(exported["roster.csv"]!, /Bo,Birch/);
+        },
+      );
+
+      await t.test(
+        "the time bank's files are in a school's export once rewards reach it",
+        async () => {
+          // Alder has no rewards (AMP_REWARDS is unset here) and no rows:
+          // above, no time-bank files. A session of one of its students
+          // brings both.
+          const terms = repeat0;
+          const earnedId = randomUUID();
+          const ledgerId = randomUUID();
+          const sessionId = randomUUID();
+          await db.query(
+            `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+             VALUES($1,$2,30,'correct',$3,'time-bank-v1',$4)`,
+            [earnedId, amara.learnerId, `fixture:${earnedId}`, terms],
+          );
+          await db.query(
+            `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+             VALUES($1,$2,-30,'market',$3,'time-bank-v1',$4)`,
+            [ledgerId, amara.learnerId, sessionId, terms],
+          );
+          await db.query(
+            `INSERT INTO amp_reward_sessions(id,learner_id,terms_id,policy_version,day,started_at,activity,active,
+               last_seen_at,tab_id,tab_seq,charged,ended_at,end_reason,ledger_id)
+             VALUES($1,$2,$3,'time-bank-v1',current_date,now()-interval '2 minutes','hub',true,
+               now()-interval '1 minute','tab-a',1,30,now()-interval '1 minute','saved',$4)`,
+            [sessionId, amara.learnerId, terms, ledgerId],
+          );
+          try {
+            const files = unzipSync(
+              new Uint8Array(
+                (await get(`/orgs/${alder.id}/privacy/export.zip`, HEAD))
+                  .rawPayload,
+              ),
+            );
+            assert.ok("reward_sessions.csv" in files);
+            assert.ok("reward_terms.csv" in files);
+            assert.match(
+              strFromU8(files["reward_sessions.csv"]!),
+              /open_seconds,charged_seconds[\s\S]*,saved,60,30,/,
+            );
+          } finally {
+            await db.query("DELETE FROM amp_reward_sessions WHERE id=$1", [
+              sessionId,
+            ]);
+            await db.query(
+              "DELETE FROM amp_reward_ledger WHERE id=ANY($1::uuid[])",
+              [[ledgerId, earnedId]],
+            );
+          }
         },
       );
 
