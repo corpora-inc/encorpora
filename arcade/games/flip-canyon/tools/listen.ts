@@ -91,7 +91,7 @@ async function main(): Promise<void> {
     console.log(`  peak            ${result.peak.toFixed(3)} (${result.peakDb.toFixed(1)} dBFS), samples at full scale: ${result.clipped}`)
     console.log(`  DC offset       ${result.dc.toExponential(2)}`)
     console.log(`  loudness        ${result.rmsDb.toFixed(1)} dBFS RMS`)
-    console.log(`  engine pitch    found in ${pitched.length} of ${result.windows.filter((w) => w.grounded).length} windows on the ground; ${Math.min(...pitched.map((w) => w.pitch as number)).toFixed(0)}-${Math.max(...pitched.map((w) => w.pitch as number)).toFixed(0)} Hz; correlation with speed ${result.pitchSpeedCorrelation.toFixed(2)}`)
+    console.log(`  engine cycle    found in ${pitched.length} of ${result.windows.filter((w) => w.grounded).length} windows on the ground; ${Math.min(...pitched.map((w) => w.pitch as number)).toFixed(0)}-${Math.max(...pitched.map((w) => w.pitch as number)).toFixed(0)} Hz (the note is four times that); correlation with speed ${result.pitchSpeedCorrelation.toFixed(2)}`)
     for (const w of result.windows) if (w.t * 10 % 5 < 0.01) console.log(`    ${w.t.toFixed(1)} s  ${w.speed.toFixed(1)} m/s  ${w.grounded ? "ground" : "air   "}  ${w.pitch === null ? "-" : `${w.pitch.toFixed(0)} Hz`}`)
     for (const s of result.stingers) console.log(`  ${s.t.toFixed(2)} s  ${s.kind.padEnd(10)} ${s.riseDb >= 0 ? "+" : ""}${s.riseDb.toFixed(1)} dB over the 0.15 s before; ${s.bandRiseDb >= 0 ? "+" : ""}${s.bandRiseDb.toFixed(1)} dB in 0.5-4 kHz`)
     console.log(`  written to ${path.slice(HERE.length)}`)

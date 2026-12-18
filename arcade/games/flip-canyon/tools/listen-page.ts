@@ -22,7 +22,7 @@ export type Listened = {
   clipped: number
   dc: number
   rmsDb: number
-  /** Per 0.1 s: the run's speed, whether both wheels were down, and the engine pitch found in the audio. */
+  /** Every 0.1 s, over a quarter second: the run's speed, whether both wheels were down, and the engine's cycle found in the audio (Hz). */
   windows: { t: number; speed: number; grounded: boolean; pitch: number | null; rmsDb: number }[]
   /** Measured pitch against speed, over the windows on the ground (in the air the wheels spin free, as an engine revs). */
   pitchSpeedCorrelation: number
@@ -69,14 +69,15 @@ function biquad(x: Float32Array, rate: number, kind: "low" | "band", f: number, 
 }
 
 /**
- * The engine's pitch in a stretch of low-passed audio: the shortest lag
- * (between 25 and 250 Hz) whose autocorrelation is within a tenth of the
- * best, so a subharmonic never wins over the note itself. Null if nothing
- * periodic.
+ * The engine's cycle in a stretch of low-passed audio. The engine is a note,
+ * the same an octave down, and a putt two octaves down, so its waveform
+ * repeats once per putt: a quarter of the note's frequency, 8 to 70 Hz. The
+ * shortest lag in that range whose autocorrelation is within a tenth of the
+ * best, so a subharmonic never wins. Null if nothing periodic.
  */
 function pitchOf(x: Float32Array, rate: number): number | null {
-  const minLag = Math.floor(rate / 250)
-  const maxLag = Math.floor(rate / 25)
+  const minLag = Math.floor(rate / 70)
+  const maxLag = Math.floor(rate / 8)
   let energy = 0
   for (let i = 0; i < x.length; i++) energy += (x[i] as number) * (x[i] as number)
   if (energy < 1e-7) return null
@@ -173,12 +174,14 @@ export async function listen(): Promise<Listened> {
   const band = biquad(biquad(mono, RATE, "band", 1400, 0.5), RATE, "band", 1400, 0.5)
   const windows: Listened["windows"] = []
   const hop = Math.round(RATE * 0.1)
-  for (let i = 0; i + hop <= mono.length; i += hop) {
+  // Windows a quarter second long (two of the slowest cycles), every 0.1 s.
+  const long = Math.round(RATE * 0.25)
+  for (let i = 0; i + long <= mono.length; i += hop) {
     const t = i / RATE
-    const inside = speeds.filter((s) => s.t >= t && s.t < t + 0.1)
+    const inside = speeds.filter((s) => s.t >= t && s.t < t + 0.25)
     const speed = inside.reduce((sum, s) => sum + s.speed, 0) / Math.max(1, inside.length)
     const grounded = inside.length > 0 && inside.every((s) => s.grounded)
-    windows.push({ t, speed, grounded, pitch: pitchOf(low.subarray(i, i + hop), RATE), rmsDb: db(rms(mono, i, i + hop)) })
+    windows.push({ t, speed, grounded, pitch: pitchOf(low.subarray(i, i + long), RATE), rmsDb: db(rms(mono, i, i + hop)) })
   }
   const pitched = windows.filter((w) => w.pitch !== null && w.grounded && w.t > 0.5)
   const span = Math.round(RATE * 0.15)
