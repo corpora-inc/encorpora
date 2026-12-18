@@ -55,11 +55,15 @@
   padding: 0;
   border: 0;
 }
+/* A short link ("Films", "Terms") is a full target by its padding, taken
+   back by its margin: a minimum width would push its neighbour away and
+   leave the row's gaps uneven. */
 .footerLinks a {
   display: inline-flex;
   align-items: center;
-  min-width: var(--target-size);
   min-height: var(--target-size);
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
   color: var(--color-primary);
   font-size: var(--text-label);
   text-decoration-thickness: 1px;
@@ -110,15 +114,31 @@
   display: flex;
   margin-top: var(--space-3);
 }
+/* One row where the links and the icons fit side by side. Where they
+   don't, the icons take the next row whole, as on a phone; the links stay on
+   one line and never leave their last two on a row of their own. */
 @container (min-width: 640px) {
   .footerRow {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-5);
+    gap: var(--space-2) var(--space-5);
+  }
+  .footerText {
+    flex: none;
+  }
+  .footerText,
+  .footerLinks {
+    flex-wrap: nowrap;
+  }
+  /* The links draw a little closer on a tablet, so the row holds from
+     768 px. */
+  .footerLinks {
+    column-gap: clamp(var(--space-4), 2.2cqi, var(--space-5));
   }
   .socials {
     flex: none;
-    margin: 0 calc(-1 * var(--glyph-inset)) 0 0;
+    margin: 0 calc(-1 * var(--glyph-inset));
   }
 }

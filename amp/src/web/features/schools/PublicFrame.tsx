@@ -27,7 +27,7 @@ export function PublicFrame({
             aria-label="AMP for Schools, home"
           >
             <WaveMark />
-            <span className={styles.wordmark}>AMP</span>
+            <span className={styles.wordmark}>AMP</span>{" "}
             <span className={styles.forSchools}>for Schools</span>
           </Link>
           <div className={styles.headerLinks}>

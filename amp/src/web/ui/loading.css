@@ -270,12 +270,22 @@ a[aria-busy="true"]::after {
   /* What was being fetched arrives softly as the full-screen wave leaves.
      While another wave is still up, there is nothing to arrive yet. */
   html[data-arriving] #root:not(:has(.app-loading[aria-busy="true"])) {
-    animation: amp-appear 260ms ease-out both;
+    animation: amp-arrive 260ms ease-out both;
   }
 }
 @keyframes amp-appear {
   from {
     opacity: 0;
+  }
+}
+/* A whole screen's arrival starts a hair above clear, never at it. A browser
+   records no largest paint (LCP) for content first drawn at opacity 0, and
+   none when it then fades in: the home page's was the showcase's next slide,
+   seconds later, and sign-in's and the free try's were never recorded. At 1% the
+   screen counts from the frame it arrives in, and looks the same. */
+@keyframes amp-arrive {
+  from {
+    opacity: 0.01;
   }
 }
 /* One full wavelength per loop, so its endpoints join without a jump. */

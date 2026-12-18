@@ -152,14 +152,18 @@ function Catalog() {
           aria-labelledby={`${filmsGradeId(band)}-heading`}
         >
           <h2 id={`${filmsGradeId(band)}-heading`}>
-            {label}
+            <span id={`${filmsGradeId(band)}-name`}>{label}</span>
             <span className="library-note">
               {" "}
               {count === 1 ? "1 film" : `${count} films`}
             </span>
           </h2>
           {own.map((area, a) => (
-            <section key={area.id} aria-labelledby={`${filmsGradeId(band)}-${area.id}`}>
+            <section
+              key={area.id}
+              // Named with its grade, so no two regions share a name.
+              aria-labelledby={`${filmsGradeId(band)}-name ${filmsGradeId(band)}-${area.id}`}
+            >
               <h3 id={`${filmsGradeId(band)}-${area.id}`}>{area.title}</h3>
               <ul className="library-film-grid">
                 {area.films.map((page, i) => (

@@ -136,7 +136,8 @@ export function WatchPageView({
             </li>
           ))}
         </ul>
-        <p>
+        {/* Its own line: a whole 44 px target (library.css). */}
+        <p className="library-film-watch">
           <a href={`${FILMS_PATH}#${filmsGradeId(page.band)}`}>
             More {page.gradeLabel} films
           </a>

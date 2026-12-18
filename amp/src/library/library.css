@@ -92,7 +92,9 @@ body.library {
   justify-content: space-between;
   gap: 0 var(--space-4);
 }
-/* One row at every width: the mark and two links fit in 320 px. */
+/* One row at every width, from 320 px up: the row drops a part before it
+   would wrap one (the tagline, Films, Search's word, the map), and neither
+   the mark nor a link ever breaks in two. */
 .library-header .library-bar {
   flex-wrap: nowrap;
   min-height: 64px;
@@ -101,9 +103,11 @@ body.library {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
   min-height: var(--target-size);
   color: var(--color-on-surface) !important;
   text-decoration: none;
+  white-space: nowrap;
 }
 .library-brand svg {
   flex: none;
@@ -120,13 +124,18 @@ body.library {
   font-weight: 800;
   letter-spacing: -0.04em;
 }
+/* At a reader's own larger text the tagline shortens; it never runs under
+   the links. */
 .library-expansion {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: var(--text-small);
   font-weight: 500;
   color: var(--color-muted-text);
 }
-/* The tagline needs a wider screen than a phone's to share the row. */
-@media (max-width: 479px) {
+/* The tagline shares the row once every link fits beside it. */
+@media (max-width: 719px) {
   .library-expansion {
     display: none;
   }
@@ -159,6 +168,18 @@ html[data-ask="member"] .library-header nav a[data-member-link] {
 .library-header nav a:hover,
 .library-footer nav a:hover {
   background: var(--button-secondary);
+}
+/* A link's words, not its 8 px of padding, end on the column's edge: the
+   header's last link under the page's right edge, the footer's first over
+   its left when the links take their own row. */
+.library-header nav {
+  flex: none;
+  flex-wrap: nowrap;
+  margin-right: calc(-1 * var(--space-2));
+  white-space: nowrap;
+}
+.library-footer nav {
+  margin-inline: calc(-1 * var(--space-2));
 }
 .library-footer {
   margin-top: var(--space-8);
@@ -193,10 +214,16 @@ html[data-ask="member"] .library-header nav a[data-member-link] {
   padding: 0 var(--space-2);
   color: var(--color-subtle-text);
 }
+/* A short crumb ("AMP") is still a 44 px target: its padding is taken back
+   by its margin, so no word moves, and it lies over the mark beside it, so
+   a tap there is the link's. */
 .library-crumbs a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: var(--target-min);
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
   font-weight: 600;
 }
 .library-intro h1 {
@@ -1152,9 +1179,15 @@ html:not([data-ask]) [data-map-link] {
   }
 }
 /* At the narrowest the map's link gives search its room: the map is the
-   breadcrumbs' first link and the footer's. */
+   breadcrumbs' first link and the footer's. "Open AMP" is longer than
+   "Sign in", so a signed-in browser's row gives it up a little sooner. */
 @media (max-width: 359px) {
   .library-header nav a.library-map-link {
+    display: none;
+  }
+}
+@media (max-width: 389px) {
+  html[data-ask="member"] .library-header nav a.library-map-link {
     display: none;
   }
 }

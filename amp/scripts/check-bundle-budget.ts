@@ -112,8 +112,12 @@ const budget = {
    * moves; the conversation loads with its own screen.
    * 2026-12-17: 309,534 B, +155 B: a lesson film opened by its address waits
    * for its title, so the page paints once under it (app/router.tsx
-   * `filmArrival`), and the map leaves its title to the skill open over it. */
-  entryJs: 302.4 * KB,
+   * `filmArrival`), and the map leaves its title to the skill open over it.
+   * 2026-12-17: 309,669 B, +126 B: on a screen with no math (sign-in, the
+   * school, research and comparison pages) the math fonts start after the
+   * page has loaded (app/preload-math-fonts.ts `startMathFontsFor`), so
+   * up to 250 KB of faces no longer loads beside that screen's own files. */
+  entryJs: 302.5 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:

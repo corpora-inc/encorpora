@@ -810,7 +810,9 @@ export function SignInScreen() {
         className={`card welcome account-sign-in ${frameCard} ${styles.frame}`}
       >
         <FrameBrand />
-        <h2>
+        {/* The screen's one title: level 1 to a screen reader, styled as
+            the card's heading. */}
+        <h2 aria-level={1}>
           {pitchCopy
             ? pitchCopy.title
             : keeping
@@ -1268,7 +1270,7 @@ function ConfigRetry({
         data-auth-config-failed=""
       >
         <FrameBrand />
-        <h2>Sign-in didn’t load</h2>
+        <h2 aria-level={1}>Sign-in didn’t load</h2>
         <p role="alert">
           We couldn’t reach AMP to show the ways to sign in. Check your
           connection, then try again.
