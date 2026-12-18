@@ -627,7 +627,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
         "div",
         { class: "result-actions" },
         h("button", { class: "secondary round", on: () => leaveLevel("map"), label: "Levels" }, h("span", { class: "icon map-icon small" })),
-        h("button", { class: after ? "secondary" : "primary", on: () => startLevel(level), label: "Again" }, h("span", { class: "again-icon" }), h("span", { text: "Again" })),
+        h("button", { class: `again ${after ? "secondary" : "primary"}`, on: () => startLevel(level), label: "Again" }, h("span", { class: "again-icon" }), h("span", { class: "again-text", text: "Again" })),
         after ? h("button", { class: "primary", on: () => startLevel(after) }, h("span", { text: "Next" }), h("span", { class: "play-icon small" })) : null,
       ),
       offer

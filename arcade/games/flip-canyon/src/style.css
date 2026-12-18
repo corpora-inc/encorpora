@@ -984,6 +984,8 @@ button:focus-visible {
 }
 .result-actions {
   display: flex;
+  /* Wider type (another system's fonts) wraps a button to a second row rather than off the card. */
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 6px;
   justify-content: center;
@@ -996,6 +998,16 @@ button:focus-visible {
 .result-actions .round {
   padding: 0;
   width: 52px;
+}
+/* On the narrowest frames Again is its icon alone, like Levels beside it. */
+@media (max-width: 360px) {
+  .result-actions .again {
+    padding: 0;
+    width: 52px;
+  }
+  .result-actions .again-text {
+    display: none;
+  }
 }
 .offer {
   display: inline-flex;
