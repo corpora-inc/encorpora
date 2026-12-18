@@ -6,36 +6,31 @@
   },
   "default": {
     "core": 7,
-    "database": 15
+    "database": 13
   },
   "core": {
-    "tests/frontier-production-calibration.test.ts": 742,
-    "tests/typeset-worked-oracles.test.ts": 303,
-    "tests/level-range-honesty.test.ts": 273,
-    "tests/frontier-guessing.test.ts": 179,
-    "tests/multi-part-cards.test.ts": 131,
-    "tests/angle-arguments-practice.test.ts": 90,
-    "tests/frontier.test.ts": 85,
-    "tests/content-oracle-entrypoints.test.ts": 78,
-    "tests/problem-type-complete.test.ts": 72,
-    "tests/contracts.test.ts": 67,
-    "tests/workbook.test.ts": 66,
-    "tests/placement.test.ts": 64
+    "tests/frontier-production-calibration.test.ts": 890,
+    "tests/typeset-worked-oracles.test.ts": 254,
+    "tests/level-range-honesty.test.ts": 219,
+    "tests/multi-part-cards.test.ts": 150,
+    "tests/frontier-guessing.test.ts": 127,
+    "tests/workbook.test.ts": 111,
+    "tests/content-oracle-entrypoints.test.ts": 99,
+    "tests/equal-addends.test.ts": 66
   },
   "database": {
-    "tests/acquisition.integration.ts": 560,
-    "tests/funding-purchase.integration.ts": 494,
-    "tests/funding-invoice.integration.ts": 296,
-    "tests/free-allowance.integration.ts": 142,
-    "tests/purchase-consent.integration.ts": 118,
+    "tests/funding-purchase.integration.ts": 361,
+    "tests/acquisition.integration.ts": 297,
+    "tests/funding-invoice.integration.ts": 213,
+    "tests/purchase-consent.integration.ts": 129,
     "tests/school-live-stream.integration.ts": 114,
-    "tests/school-demo.integration.ts": 100,
-    "tests/quiet-learner-mail.integration.ts": 93,
-    "tests/parent-consent.integration.ts": 91,
-    "tests/funnel.integration.ts": 90,
-    "tests/google-delivery.integration.ts": 85,
-    "tests/clever-worker-boundaries.integration.ts": 70,
-    "tests/funded-pending-access.integration.ts": 67,
-    "tests/funded-monthly-adult.integration.ts": 66
+    "tests/google-delivery.integration.ts": 106,
+    "tests/funnel.integration.ts": 105,
+    "tests/school-demo.integration.ts": 93,
+    "tests/quiet-learner-mail.integration.ts": 82,
+    "tests/funded-pending-access.integration.ts": 81,
+    "tests/clever-lms.integration.ts": 63,
+    "tests/funded-monthly-adult.integration.ts": 62,
+    "tests/parent-consent.integration.ts": 62
   }
 }
