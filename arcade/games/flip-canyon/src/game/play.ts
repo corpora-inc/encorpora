@@ -4,7 +4,7 @@
 
 import type { LevelRef } from "../levels.ts"
 import { trackOf } from "../levels.ts"
-import { type Body, coast, createSim, GAS, type Sim, step, TICK, TICK_HZ } from "../sim/sim.ts"
+import { type Body, coast, createSim, type Sim, step, TICK, TICK_HZ } from "../sim/sim.ts"
 import { Recorder, type Tape, TapePlayer } from "../sim/tape.ts"
 import type { Track } from "../sim/track.ts"
 import type { Vehicle } from "../sim/vehicles.ts"
@@ -47,6 +47,9 @@ export type RunSettings = { readonly reducedMotion: () => boolean }
 /** How long a crash shows before the level starts again. */
 const RESTART_MS = 240
 const FINISH_HOLD_MS = 1100
+
+/** How far ahead (m) a crossing starts to pull the camera back. */
+const CROSSING_LOOK = 22
 
 export class LevelRun {
   readonly level: LevelRef
@@ -229,17 +232,10 @@ export class LevelRun {
       lerpPose(this.gPrev, this.gCur, alpha, this.gPose)
       this.gPose.boost = this.ghostSim.boost > 0
     }
-    this.camera.update(dt, this.pose.x, this.pose.y, ch.vx, ch.vy, frame, this.sim.wheelAir > 10 && this.sim.status === "running")
+    this.camera.update(dt, this.pose.x, this.pose.y, ch.vx, ch.vy, frame, this.sim.wheelAir > 10 && this.sim.status === "running", this.crossingAhead(this.pose.x))
 
     // Sound.
-    const v = this.vehicle
-    const spin = (Math.abs(this.sim.wheels[0].w) + Math.abs(this.sim.wheels[1].w)) / 2
-    const rpm = Math.min(1.2, (spin * (v.wheelRadius[0] as number)) / v.topSpeed)
-    const driving = this.sim.status === "running" || this.sim.status === "ready"
-    if (driving) {
-      const speed = Math.sqrt(ch.vx * ch.vx + ch.vy * ch.vy)
-      this.sound.drive(rpm, (input & GAS) !== 0 ? 1 : 0, Math.max(this.sim.slip[0], this.sim.slip[1]), speed, this.sim.wheelAir > 4, this.sim.boost > 0)
-    } else this.sound.hush()
+    this.sound.frame(this.sim, input)
 
     if (this.finishedAt > 0 && !this.reported && now >= this.finishedAt + FINISH_HOLD_MS) {
       this.reported = true
@@ -253,6 +249,15 @@ export class LevelRun {
         startBoost: this.startBoost,
       })
     }
+  }
+
+  /** The far side of the next crossing, once it is close (or while crossing it). */
+  private crossingAhead(x: number): { x: number; y: number } | null {
+    for (const feature of this.track.features) {
+      if (!feature.to || feature.to.x < x) continue
+      return feature.x - x < CROSSING_LOOK ? feature.to : null
+    }
+    return null
   }
 
   private tick(input: number, now: number): void {
@@ -285,11 +290,11 @@ export class LevelRun {
     const sim = this.sim
     const ch = sim.chassis
     const calm = this.settings.reducedMotion()
+    this.sound.event(event)
     switch (event.kind) {
       case "land": {
         const strength = Math.min(1, event.impact / 14)
         if (event.air > 0.25) {
-          this.sound.thump(strength)
           this.camera.shake(strength * 0.55)
           this.squashV += strength * 2.4
           for (const w of sim.wheels) this.burst(w, 6 + Math.round(strength * 10), strength)
@@ -298,9 +303,7 @@ export class LevelRun {
       }
       case "stunt": {
         this.hooks.onStunt({ flips: event.flips, back: event.back, perfect: event.perfect })
-        this.sound.stunt(event.flips + (event.perfect ? 1 : 0))
         if (event.perfect) {
-          this.sound.perfect()
           // Hit-stop: a short freeze that sells the landing.
           this.freezeUntil = now + 70
           if (!calm) this.flash = 0.35
@@ -308,7 +311,6 @@ export class LevelRun {
         break
       }
       case "crash": {
-        this.sound.crash()
         this.camera.shake(0.5)
         for (let i = 0; i < 14; i++) {
           const a = Math.random() * Math.PI * 2
@@ -320,7 +322,6 @@ export class LevelRun {
         break
       }
       case "respawn": {
-        this.sound.respawn()
         copyPose(this.cur, this.prev)
         for (let i = 0; i < 10; i++) {
           const a = Math.random() * Math.PI * 2
@@ -329,23 +330,18 @@ export class LevelRun {
         break
       }
       case "spring":
-        this.sound.spring()
         this.springAge[event.index] = 0
         this.camera.shake(0.15)
         break
       case "boost-pad":
-        this.sound.boostPad()
         break
       case "plank":
-        this.sound.plank()
         break
       case "checkpoint":
-        this.sound.checkpoint()
         this.hooks.onCheckpoint()
         break
       case "finish": {
         this.finishedAt = now
-        this.sound.finish()
         const fx = this.track.finishX
         const colors = ["#ff5a7a", "#ffd23f", "#5cf2d0", "#7fa8ff", "#ff9a3c", "#ffffff"]
         for (let i = 0; i < (calm ? 24 : 70); i++) {

@@ -23,7 +23,7 @@ export type Sprite = {
 }
 
 export type PropKind = "tall" | "small" | "rock" | "sign" | "extra"
-export type PickupKind = "spring" | "flag" | "checkpoint" | "checkpoint-on" | "plank" | "platform" | "seesaw" | "fulcrum"
+export type PickupKind = "spring" | "flag" | "checkpoint" | "checkpoint-on" | "plank" | "seesaw" | "fulcrum"
 
 export interface Art {
   body(vehicle: Vehicle, paint: Paint, decal: string): Sprite
@@ -785,32 +785,6 @@ function drawPickup(ctx: CanvasRenderingContext2D, kind: PickupKind, p: Palette)
       }
       return
     }
-    case "platform": {
-      blob(ctx, "#5b6585", out, LINE * 1.4, () => {
-        ctx.roundRect(0, -0.7, 1, 0.7, 0.08)
-      })
-      ctx.save()
-      ctx.beginPath()
-      ctx.rect(0, -0.24, 1, 0.24)
-      ctx.clip()
-      ctx.fillStyle = "#ffcf3f"
-      ctx.fillRect(0, -0.24, 1, 0.24)
-      ctx.fillStyle = "#23202e"
-      for (let i = -1; i < 6; i++) {
-        ctx.beginPath()
-        ctx.moveTo(i * 0.22, -0.24)
-        ctx.lineTo(i * 0.22 + 0.1, -0.24)
-        ctx.lineTo(i * 0.22 + 0.34, 0)
-        ctx.lineTo(i * 0.22 + 0.24, 0)
-        ctx.closePath()
-        ctx.fill()
-      }
-      ctx.restore()
-      ctx.lineWidth = LINE
-      ctx.strokeStyle = out
-      ctx.strokeRect(0, -0.24, 1, 0.24)
-      return
-    }
     case "seesaw": {
       blob(ctx, "#c98a4b", out, LINE * 1.4, () => {
         ctx.roundRect(-1, -0.16, 2, 0.32, 0.08)
@@ -878,7 +852,6 @@ export class ProceduralArt implements Art {
         checkpoint: [-0.2, -0.1, 1.2, 2.5],
         "checkpoint-on": [-0.2, -0.1, 1.2, 2.5],
         plank: [-0.05, -0.35, 1.05, 0.05],
-        platform: [-0.05, -0.75, 1.05, 0.05],
         seesaw: [-1.05, -0.2, 1.05, 0.2],
         fulcrum: [-0.85, -1.3, 0.85, 0.25],
       }

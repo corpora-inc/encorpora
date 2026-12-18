@@ -392,37 +392,32 @@ export function drawScene(input: SceneInput): void {
     const y = at.y
     if (x + m.width < left || x > right) continue
     if (m.dy !== 0) {
-      // A piston below a lift.
-      ctx.fillStyle = "#7b809b"
+      // A piston below a lift, in a sleeve.
       ctx.strokeStyle = p.outline
       ctx.lineWidth = 0.08
+      ctx.fillStyle = p.rockDark
       ctx.beginPath()
-      ctx.rect(x + m.width / 2 - 0.25, bottom, 0.5, y - 0.7 - bottom)
+      ctx.rect(x + m.width / 2 - 0.45, bottom, 0.9, m.y - 0.9 - bottom)
+      ctx.fill()
+      ctx.stroke()
+      ctx.fillStyle = "#c9cede"
+      ctx.beginPath()
+      ctx.rect(x + m.width / 2 - 0.25, bottom, 0.5, y - 0.9 - bottom)
       ctx.fill()
       ctx.stroke()
     } else {
-      // A rail under a ferry.
+      // A rail across the chasm, on a post at each end.
       ctx.strokeStyle = p.outline
-      ctx.lineWidth = 0.12
+      ctx.lineWidth = 0.16
       ctx.beginPath()
-      ctx.moveTo(m.x, m.y - 0.75)
-      ctx.lineTo(m.x + m.dx + m.width, m.y - 0.75)
+      ctx.moveTo(m.x, m.y - 1.1)
+      ctx.lineTo(m.x + m.dx + m.width, m.y - 1.1)
+      ctx.stroke()
+      ctx.strokeStyle = p.rock
+      ctx.lineWidth = 0.07
       ctx.stroke()
     }
-    drawSprite(ctx, art.pickup("platform", p), x, y, 1, 0, m.width, 1)
-    // The lips: up while it travels (the front one also while it waits).
-    ctx.fillStyle = p.accent
-    ctx.strokeStyle = p.outline
-    ctx.lineWidth = 0.07
-    const lips: number[] = []
-    if (at.f < 1) lips.push(x + m.width - 0.22)
-    if (at.f > 0 && at.f < 1) lips.push(x - 0.02)
-    for (const lx of lips) {
-      ctx.beginPath()
-      ctx.roundRect(lx, y - 0.05, 0.24, 0.8, 0.08)
-      ctx.fill()
-      ctx.stroke()
-    }
+    drawPlatform(ctx, p, x, y, m.width, at.f)
   }
   for (let i = 0; i < track.seesaws.length; i++) {
     const saw = track.seesaws[i] as Track["seesaws"][number]
@@ -448,6 +443,68 @@ export function drawScene(input: SceneInput): void {
   ctx.setTransform(1, 0, 0, 1, 0, 0)
 }
 
+
+/**
+ * A moving platform: a thick deck in the world's rock, a lighter top to drive
+ * on, hazard chevrons at the ends, a soft shadow below, and the lips that
+ * hold the buggy on (up while it travels; the front one also while it waits).
+ */
+function drawPlatform(ctx: CanvasRenderingContext2D, p: Palette, x: number, y: number, width: number, f: number): void {
+  const depth = 0.95
+  ctx.fillStyle = "rgba(10, 8, 30, 0.22)"
+  ctx.beginPath()
+  ctx.roundRect(x + 0.35, y - depth - 0.45, width - 0.2, 0.55, 0.25)
+  ctx.fill()
+  ctx.strokeStyle = p.outline
+  ctx.lineWidth = 0.09
+  ctx.fillStyle = p.rock
+  ctx.beginPath()
+  ctx.roundRect(x, y - depth, width, depth, 0.2)
+  ctx.fill()
+  ctx.save()
+  ctx.clip()
+  ctx.fillStyle = p.rockDark
+  ctx.fillRect(x, y - depth, width, 0.32)
+  ctx.fillStyle = p.accent
+  for (const end of [x, x + width - 0.7]) {
+    for (let k = 0; k < 2; k++) {
+      ctx.beginPath()
+      const cx = end + 0.12 + k * 0.3
+      ctx.moveTo(cx, y - 0.25)
+      ctx.lineTo(cx + 0.16, y - 0.25)
+      ctx.lineTo(cx + 0.3, y - depth + 0.33)
+      ctx.lineTo(cx + 0.14, y - depth + 0.33)
+      ctx.closePath()
+      ctx.fill()
+    }
+  }
+  ctx.fillStyle = p.rockDark
+  for (let bx = x + 1.1; bx < x + width - 1; bx += 0.9) {
+    ctx.beginPath()
+    ctx.arc(bx, y - 0.5, 0.07, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.restore()
+  ctx.beginPath()
+  ctx.roundRect(x, y - depth, width, depth, 0.2)
+  ctx.stroke()
+  ctx.fillStyle = p.crustLight
+  ctx.beginPath()
+  ctx.roundRect(x - 0.06, y - 0.24, width + 0.12, 0.3, 0.12)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = p.accent
+  ctx.lineWidth = 0.07
+  const lips: number[] = []
+  if (f < 1) lips.push(x + width - 0.24)
+  if (f > 0 && f < 1) lips.push(x)
+  for (const lx of lips) {
+    ctx.beginPath()
+    ctx.roundRect(lx, y - 0.05, 0.24, 0.8, 0.08)
+    ctx.fill()
+    ctx.stroke()
+  }
+}
 
 function drawIce(ctx: CanvasRenderingContext2D, pts: number[], from: number, to: number, p: Palette): void {
   const trace = (dy: number) => {

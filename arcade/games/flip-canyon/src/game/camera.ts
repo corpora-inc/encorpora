@@ -52,20 +52,34 @@ export class Camera {
     return (portrait ? visibleH * 0.03 : visibleH * 0.06) + visibleH * this.lower
   }
 
-  update(dt: number, x: number, y: number, vx: number, vy: number, frame: Frame, airborne = false): void {
+  /**
+   * `ahead`: the far side of a crossing coming up (a gap, a ferry, a lift).
+   * The camera pulls back and leads until it is on screen, so a child sees
+   * where the platform goes and where to land before committing.
+   */
+  update(dt: number, x: number, y: number, vx: number, vy: number, frame: Frame, airborne = false, ahead: { x: number; y: number } | null = null): void {
     const speed = Math.sqrt(vx * vx + vy * vy)
     const range = this.calm ? 0.12 : 0.28
     const t = Math.min(1, Math.max(0, (speed - 7) / 18))
     // In the air, pull back further so the landing is in view (most on an upright phone).
     const portrait = frame.height > frame.width * 1.2
     const air = airborne ? (portrait ? 0.14 : 0.08) : 0
-    const wantZoom = 1 - range * t * t * (3 - 2 * t) - (this.calm ? air * 0.5 : air)
+    let wantZoom = 1 - range * t * t * (3 - 2 * t) - (this.calm ? air * 0.5 : air)
+    const visibleAtBase = frame.width / Camera.basePpm(frame)
+    let wantLead = this.leadFor(vx, frame)
+    let wantRise = Math.max(-3, Math.min(2.5, vy * 0.16))
+    if (ahead) {
+      // The buggy a fifth of the way in, the far side 3 m inside the right edge.
+      const span = Math.max(0, ahead.x + 3 - x) / 0.7
+      const zoomFor = Math.max(0.5, Math.min(1, visibleAtBase / span))
+      if (zoomFor < wantZoom) wantZoom = zoomFor
+      wantLead = Math.max(wantLead, (visibleAtBase / wantZoom) * 0.3)
+      wantRise = Math.max(-4, Math.min(4, (ahead.y - y) * 0.5))
+    }
     this.zoom += (wantZoom - this.zoom) * Math.min(1, dt * (this.calm ? 0.8 : airborne ? 1.2 : 1.6))
     this.ppm = Camera.basePpm(frame) * this.zoom
 
-    const wantLead = this.leadFor(vx, frame)
     this.lead += (wantLead - this.lead) * Math.min(1, dt * (this.calm ? 1.2 : 2.2))
-    const wantRise = Math.max(-3, Math.min(2.5, vy * 0.16))
     this.rise += (wantRise - this.rise) * Math.min(1, dt * 2)
     this.x = x + this.lead
 
