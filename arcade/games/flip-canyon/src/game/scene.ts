@@ -417,6 +417,7 @@ export function drawScene(input: SceneInput): void {
       ctx.lineWidth = 0.07
       ctx.stroke()
     }
+    if ((sim.moverPace[i] as number) > 1 && at.f > 0 && at.f < 1) drawJets(ctx, x, y, m.width, m.dy !== 0, input.time)
     drawPlatform(ctx, p, x, y, m.width, at.f)
   }
   for (let i = 0; i < track.seesaws.length; i++) {
@@ -503,6 +504,33 @@ function drawPlatform(ctx: CanvasRenderingContext2D, p: Palette, x: number, y: n
     ctx.roundRect(lx, y - 0.05, 0.24, 0.8, 0.08)
     ctx.fill()
     ctx.stroke()
+  }
+}
+
+/** A platform the buggy boosted onto travels on rocket jets: behind a ferry, under a lift. */
+function drawJets(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, lift: boolean, time: number): void {
+  const flicker = 0.8 + 0.2 * Math.sin(time * 70)
+  const jets: [number, number, number, number][] = lift
+    ? [
+        [x + 0.9, y - 0.95, 0, -1],
+        [x + width - 0.9, y - 0.95, 0, -1],
+      ]
+    : [[x, y - 0.5, -1, 0]]
+  for (const [jx, jy, dx, dy] of jets) {
+    const length = 1.6 * flicker
+    for (const [color, scale] of [
+      ["#ff8a2a", 1],
+      ["#ffd23f", 0.55],
+    ] as const) {
+      const half = 0.32 * scale
+      ctx.fillStyle = color
+      ctx.beginPath()
+      ctx.moveTo(jx - dy * half, jy + dx * half)
+      ctx.lineTo(jx + dx * length * scale, jy + dy * length * scale)
+      ctx.lineTo(jx + dy * half, jy - dx * half)
+      ctx.closePath()
+      ctx.fill()
+    }
   }
 }
 

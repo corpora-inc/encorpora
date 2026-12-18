@@ -281,13 +281,11 @@ function physicsTick(sim: Sim, input: Input, live: boolean): void {
   sim.ground[0] = sim.ground[1] = sim.ground[2] = sim.ground[3] = 0
   sim.onBoostPad = false
   for (let i = 0; i < SUBSTEPS; i++) substep(sim, input, live)
-  // Platforms on their way travel on; boost carries the platform it rides faster.
+  // Platforms on their way travel on, at the pace they set off with.
   for (let i = 0; i < sim.movers.length; i++) {
     const u = sim.movers[i] as number
     if (u < 0 || u >= 1) continue
-    const pace = sim.onMover === i && sim.boost > 0 ? RIDE_BOOST : 1
-    sim.moverPace[i] = pace
-    sim.movers[i] = Math.min(1, u + pace / ((sim.track.movers[i] as Track["movers"][number]).period * TICK_HZ))
+    sim.movers[i] = Math.min(1, u + (sim.moverPace[i] as number) / ((sim.track.movers[i] as Track["movers"][number]).period * TICK_HZ))
   }
   // Contacts are judged over the whole tick.
   const touchingWheel = (sim.touching & 3) !== 0
@@ -632,18 +630,24 @@ function substep(sim: Sim, input: Input, live: boolean): void {
   }
 
   // A platform's deck holds the buggy (a magnet, as far as a child can tell)
-  // from the moment it is on until the platform arrives.
+  // from the moment it is on until the platform arrives: along the deck, and
+  // down onto it when the platform slows under it.
   if (sim.onMover >= 0) {
     const at = moverAt(sim, sim.onMover)
     if (at.f < 1) {
       const k = Math.min(1, MAGNET * H)
-      for (const b of [ch, sim.wheels[0], sim.wheels[1]]) b.vx += (at.vx - b.vx) * k
+      for (const b of [ch, sim.wheels[0], sim.wheels[1]]) {
+        b.vx += (at.vx - b.vx) * k
+        if (b.vy > at.vy) b.vy += (at.vy - b.vy) * k
+      }
       for (const w of sim.wheels) w.w -= w.w * k
     }
   }
 
-  // Boost: thrust along the chassis.
-  if (sim.boost > 0) {
+  // Boost: thrust along the chassis; on a moving platform the boost drives
+  // the platform instead (see RIDE_BOOST), so nothing climbs its lips.
+  const riding = sim.onMover >= 0 && moverAt(sim, sim.onMover).f < 1
+  if (sim.boost > 0 && !riding) {
     const thrust = v.boost * H
     ch.vx += ch.c * thrust
     ch.vy += ch.s * thrust
@@ -665,7 +669,7 @@ function substep(sim: Sim, input: Input, live: boolean): void {
 
   // Motor targets.
   const forward = ch.vx * ch.c + ch.vy * ch.s
-  const boosting = sim.boost > 0
+  const boosting = sim.boost > 0 && !riding
   for (let i = 0; i < 2; i++) {
     motorImpulse[i] = 0
     stopImpulse[i] = 0
@@ -803,12 +807,21 @@ function substep(sim: Sim, input: Input, live: boolean): void {
       sim.events.push({ kind: "plank", index: contact.ref })
     }
   }
-  // A platform sets off once both wheels are on its deck.
-  sim.onMover = -1
+  // A platform sets off once both wheels are on its deck, twice as fast if
+  // the buggy arrives boosting. The buggy rides it until it arrives, unless
+  // it leaves the deck: off its ends, or a body's length above it.
+  if (sim.onMover >= 0) {
+    const at = moverAt(sim, sim.onMover)
+    const m = sim.track.movers[sim.onMover] as Track["movers"][number]
+    if (at.f >= 1 || ch.x < at.x - 0.5 || ch.x > at.x + m.width + 0.5 || ch.y > at.y + 2.5) sim.onMover = -1
+  }
   for (let i = 0; i < sim.movers.length; i++) {
     if (moverTouch[i] !== 3) continue
     sim.onMover = i
-    if (live && (sim.movers[i] as number) < 0) sim.movers[i] = 0
+    if (live && (sim.movers[i] as number) < 0) {
+      sim.movers[i] = 0
+      sim.moverPace[i] = sim.boost > 0 ? RIDE_BOOST : 1
+    }
   }
   for (let i = 0; i < sim.springCool.length; i++) {
     if ((sim.springCool[i] as number) > 0) sim.springCool[i] = (sim.springCool[i] as number) - H
@@ -822,8 +835,8 @@ const moverTouch: number[] = []
 const LIP = 0.75
 /** How hard a moving deck holds the buggy to its own speed (1/s). */
 const MAGNET = 10
-/** How much faster a platform travels while the buggy on it boosts. */
-export const RIDE_BOOST = 2.5
+/** How much faster a platform travels when the buggy arrives on it boosting. */
+export const RIDE_BOOST = 2
 
 /**
  * Where a moving platform is: it waits at its start until a wheel touches it,
