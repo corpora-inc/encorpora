@@ -807,8 +807,8 @@ function substep(sim: Sim, input: Input, live: boolean): void {
       sim.events.push({ kind: "plank", index: contact.ref })
     }
   }
-  // A platform sets off once both wheels are on its deck, twice as fast if
-  // the buggy arrives boosting. The buggy rides it until it arrives, unless
+  // A platform sets off once both wheels are on its deck, up to twice as
+  // fast if the buggy arrives boosting. The buggy rides it until it arrives, unless
   // it leaves the deck: off its ends, or a body's length above it.
   if (sim.onMover >= 0) {
     const at = moverAt(sim, sim.onMover)
@@ -820,7 +820,8 @@ function substep(sim: Sim, input: Input, live: boolean): void {
     sim.onMover = i
     if (live && (sim.movers[i] as number) < 0) {
       sim.movers[i] = 0
-      sim.moverPace[i] = sim.boost > 0 ? RIDE_BOOST : 1
+      // Up to RIDE_BOOST: a second of boost left gives the full pace.
+      sim.moverPace[i] = 1 + Math.min(RIDE_BOOST - 1, sim.boost / TICK_HZ)
     }
   }
   for (let i = 0; i < sim.springCool.length; i++) {
@@ -835,7 +836,7 @@ const moverTouch: number[] = []
 const LIP = 0.75
 /** How hard a moving deck holds the buggy to its own speed (1/s). */
 const MAGNET = 10
-/** How much faster a platform travels when the buggy arrives on it boosting. */
+/** How much faster a platform travels when the buggy arrives on it with a second or more of boost left. */
 export const RIDE_BOOST = 2
 
 /**
