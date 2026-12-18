@@ -456,15 +456,26 @@ fn a_repository_names_what_its_builds_make_again() {
 }
 
 #[test]
-fn pins_follow_the_upstream() {
+fn pins_move_only_where_you_are_working() {
     let u = Universe::new();
     write(&u.p("low/plug/README.md"), "plug, changed");
     u.publish("low");
+    let head = git(&u.p("low"), &["rev-parse", "HEAD"]);
     let (_, out) = u.uni(&["pins"]);
     assert!(out.contains("mid pins low") && out.contains("1 behind"), "{out}");
-    assert!(u.uni(&["pins", "bump"]).0);
-    let head = git(&u.p("low"), &["rev-parse", "HEAD"]);
-    assert!(fs::read_to_string(u.p("mid/repo.toml")).unwrap().contains(&head));
+
+    // On main nothing is edited: a pin moves on a branch, through a pull request.
+    let (ok, out) = u.uni(&["pins", "bump"]);
+    assert!(ok && out.contains("mid is on main"), "{out}");
+    assert!(!fs::read_to_string(u.p("mid/repo.toml")).unwrap().contains(&head));
+
+    // In a set, only the repositories being changed; the read-only ones stay as they are.
+    assert!(u.uni(&["work", "s", "top"]).0);
+    let set = u.tmp.path().canonicalize().unwrap().join("wt/s");
+    let (ok, out) = u.uni_in(&set, &["pins", "bump"]);
+    assert!(ok && out.contains("top now pins low"), "{out}");
+    assert!(fs::read_to_string(set.join("top/repo.toml")).unwrap().contains(&head));
+    assert_eq!(git(&set.join("mid"), &["status", "--porcelain"]), "", "a read-only checkout is not edited");
 }
 
 #[test]
@@ -474,9 +485,39 @@ fn a_snapshot_names_commits_and_never_changes() {
     let text = fs::read_to_string(u.p("snapshots/v1.toml")).unwrap();
     assert!(text.contains(&format!("mid = \"{}\"", git(&u.p("mid"), &["rev-parse", "HEAD"]))), "{text}");
     assert!(!u.uni(&["snapshot", "v1"]).0);
-    write(&u.p("low/web/src/a.ts"), "changed");
+
+    // Records are edited in place by many hands: work in progress there is noted, and code must be committed.
+    let repos = fs::read_to_string(u.p("repos.toml")).unwrap();
+    write(&u.p("repos.toml"), &format!("{repos}[[repo]]\nname = \"notes\"\nholds = \"notes\"\n"));
+    write(&u.p("notes/a.md"), "a");
+    u.publish("notes");
+    write(&u.p("notes/b.md"), "in progress");
     let (ok, out) = u.uni(&["snapshot", "v2"]);
+    assert!(ok, "{out}");
+    let text = fs::read_to_string(u.p("snapshots/v2.toml")).unwrap();
+    assert!(text.contains(&format!("notes = \"{}\"", git(&u.p("notes"), &["rev-parse", "HEAD"]))), "{text}");
+    assert!(text.contains("# notes had uncommitted changes"), "{text}");
+    write(&u.p("low/web/src/a.ts"), "changed");
+    let (ok, out) = u.uni(&["snapshot", "v3"]);
     assert!(!ok && out.contains("uncommitted"), "{out}");
+}
+
+#[test]
+fn sync_updates_the_universe_and_never_fills_a_worktree_set() {
+    let u = Universe::new();
+    let other = u.tmp.path().join("other");
+    git(u.tmp.path(), &["clone", "-q", u.tmp.path().join("universe.git").to_str().unwrap(), other.to_str().unwrap()]);
+    write(&other.join("NEWS.md"), "new");
+    git(&other, &["add", "-A"]);
+    git(&other, &["commit", "-qm", "x"]);
+    git(&other, &["push", "-q", "origin", "main"]);
+    assert!(u.uni(&["work", "s", "mid"]).0);
+    let set = u.tmp.path().canonicalize().unwrap().join("wt/s");
+    let (ok, out) = u.uni_in(&set, &["sync"]);
+    assert!(ok, "{out}");
+    assert!(u.p("NEWS.md").is_file(), "the universe itself is brought up to date: {out}");
+    assert!(!set.join("top").exists(), "nothing is cloned into a set: {out}");
+    assert_eq!(git(&set.join("mid"), &["branch", "--show-current"]), "s");
 }
 
 #[test]

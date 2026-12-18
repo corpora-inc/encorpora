@@ -19,45 +19,60 @@ fn show(dir: &Path, args: &[&str], env: &[(&str, &str)]) -> Result<()> {
 }
 
 /// Clones every repository in the manifest you can read and fast-forwards the ones already here.
+///
+/// It always works on the universe itself, wherever it is run from: a worktree set holds only the
+/// repositories its work needs, and is never filled or moved.
 pub fn sync(ws: &Ws) -> Result<()> {
     let u = ws.universe()?;
+    let root = primary(ws)?;
+    println!("{:<14} {}", "universe", forward(&root)?);
     for m in &u.mounts {
-        let dir = ws.root.join(&m.name);
+        let dir = root.join(&m.name);
         if !dir.join(".git").exists() {
             let url = format!("https://github.com/{}/{}.git", u.org, m.name);
-            if !git_ok(&ws.root, &["ls-remote", "--exit-code", &url, "HEAD"]) {
+            if !git_ok(&root, &["ls-remote", "--exit-code", &url, "HEAD"]) {
                 println!("{:<14} no access, skipped", m.name);
                 continue;
             }
-            show(&ws.root, &["clone", "--quiet", &url, &m.name], &[])?;
+            show(&root, &["clone", "--quiet", &url, &m.name], &[])?;
             println!("{:<14} cloned", m.name);
             continue;
         }
-        git(&dir, &["fetch", "--quiet", "origin", "main"])?;
-        let branch = git(&dir, &["branch", "--show-current"])?;
-        let dirty = !git(&dir, &["status", "--porcelain"])?.is_empty();
-        let says = if branch != "main" || dirty {
-            format!("left alone: {}", if dirty { "uncommitted changes".into() } else { format!("on {branch:?}") })
-        } else if git_ok(&dir, &["merge", "--quiet", "--ff-only", "origin/main"]) {
-            format!("at {}", git(&dir, &["log", "-1", "--format=%h %s"])?)
-        } else {
-            "left alone: main has commits that are not on origin".into()
-        };
-        println!("{:<14} {says}", m.name);
+        println!("{:<14} {}", m.name, forward(&dir)?);
     }
-    refresh_self(ws)
+    refresh_self(&root, u)
 }
 
-/// Reinstalls this tool when its source in the workspace changed since it was built.
-fn refresh_self(ws: &Ws) -> Result<()> {
-    let Some(r) = ws.repos.iter().find(|r| r.path.join("tools/universe/Cargo.toml").is_file()) else { return Ok(()) };
-    let tree = git(&r.path, &["rev-parse", "HEAD:tools/universe"])?;
+/// Fast-forwards a clean checkout of `main` and says what it did.
+fn forward(dir: &Path) -> Result<String> {
+    git(dir, &["fetch", "--quiet", "origin", "main"])?;
+    let branch = git(dir, &["branch", "--show-current"])?;
+    let dirty = !git(dir, &["status", "--porcelain"])?.is_empty();
+    Ok(if branch != "main" || dirty {
+        format!("left alone: {}", if dirty { "uncommitted changes".into() } else { format!("on {branch:?}") })
+    } else if git_ok(dir, &["merge", "--quiet", "--ff-only", "origin/main"]) {
+        format!("at {}", git(dir, &["log", "-1", "--format=%h %s"])?)
+    } else {
+        "left alone: main has commits that are not on origin".into()
+    })
+}
+
+/// Reinstalls this tool when its source on the universe's `main` changed since it was built. Never
+/// from a branch: everyone on the machine runs the one installed binary.
+fn refresh_self(root: &Path, u: &crate::ws::Universe) -> Result<()> {
+    let Some(repo) = u.mounts.iter().map(|m| root.join(&m.name)).find(|d| d.join("tools/universe/Cargo.toml").is_file()) else {
+        return Ok(());
+    };
+    if git(&repo, &["branch", "--show-current"])? != "main" {
+        return Ok(());
+    }
+    let tree = git(&repo, &["rev-parse", "HEAD:tools/universe"])?;
     let stamp = home().join(".cache/universe/uni.tree");
     if fs::read_to_string(&stamp).is_ok_and(|t| t == tree) {
         return Ok(());
     }
     println!("uni changed; installing it");
-    let path = r.path.join("tools/universe");
+    let path = repo.join("tools/universe");
     let ok = Command::new("cargo").args(["install", "--quiet", "--locked", "--force", "--path"]).arg(&path).status()?.success();
     if !ok {
         bail!("cargo install --path {} failed", path.display());
@@ -370,7 +385,12 @@ pub fn snapshot(ws: &Ws, name: &str) -> Result<()> {
             continue;
         }
         if !git(&dir, &["status", "--porcelain"])?.is_empty() {
-            bail!("{} has uncommitted changes: a snapshot names commits", m.name);
+            // Code is what a delivery is built from, so it must be committed. Records are edited in
+            // place by many hands: work in progress there is noted beside the commit.
+            if dir.join("repo.toml").is_file() {
+                bail!("{} has uncommitted changes: a snapshot names commits", m.name);
+            }
+            text.push_str(&format!("# {} had uncommitted changes; this is its last commit\n", m.name));
         }
         text.push_str(&format!("{} = \"{}\"\n", m.name, git(&dir, &["rev-parse", "HEAD"])?));
     }
@@ -384,9 +404,20 @@ pub fn snapshot(ws: &Ws, name: &str) -> Result<()> {
     Ok(())
 }
 
-/// Shows each pin and how far behind it is; with `bump`, moves it to the upstream's main.
+/// Shows each pin and how far behind it is; with `bump`, moves it to the upstream's main in the
+/// repositories being changed here: the ones on a branch. A checkout of `main` and a read-only one
+/// are never edited.
 pub fn pins(ws: &Ws, bump: bool) -> Result<()> {
     for r in ws.repos.iter().filter(|r| r.path.starts_with(&ws.root)) {
+        let branch = git(&r.path, &["branch", "--show-current"]).unwrap_or_default();
+        let asked = bump;
+        let bump = asked && !branch.is_empty() && branch != "main";
+        if asked && branch == "main" && !r.upstream.is_empty() {
+            println!(
+                "{} is on main: move its pins on a branch (`uni work <slug> {}`, then `uni pins bump` there)",
+                r.name, r.name
+            );
+        }
         for (up, sha) in &r.upstream {
             let Some(u) = ws.repo(up) else {
                 println!("{} pins {up} at {}; {up} is not checked out", r.name, &sha[..9.min(sha.len())]);
