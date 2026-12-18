@@ -718,8 +718,39 @@ async function liveRun(
       .filter({ hasText: name })
       .first();
     if (await button.isVisible().catch(() => false)) {
+      const label = (await button.getAttribute("aria-label")) ?? "";
+      const pressed = Date.now();
       await button.click();
       await page.waitForTimeout(1500);
+      // A reset student signs in with new pictures once their screen sees
+      // the Reset (the simulator asks every 5 s). Wait for the cockpit to
+      // show them signed in, so the rows read at Stop are not overtaken by
+      // a sign-in that lands between Stop and Stop session.
+      const who = name === "Reset" ? /^Reset: (.+?), /.exec(label)?.[1] : "";
+      if (who)
+        await page
+          .waitForFunction(
+            (who) =>
+              [...document.querySelectorAll<HTMLElement>("[data-live-row]")]
+                .map((cell) => (cell.closest("tr") ?? cell) as HTMLElement)
+                .some(
+                  (row) =>
+                    row.innerText.includes(who) &&
+                    row
+                      .querySelector("svg[data-status]")
+                      ?.getAttribute("data-status") !== "not_signed_in",
+                ),
+            who,
+            { timeout: 30_000 },
+          )
+          .then(() =>
+            console.log(
+              `${width}px: ${who} showed signed in ${((Date.now() - pressed) / 1000).toFixed(1)} s after Reset`,
+            ),
+          )
+          .catch(() =>
+            fail(`${width}px: ${who} never showed signed in after Reset`),
+          );
     }
   }
   const moved = (await shifts(page)).filter((s) => s.at > from);
