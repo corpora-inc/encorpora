@@ -1983,11 +1983,19 @@ jobs:
       - name: House-voice service offline tests
         run: python -m pytest film/spark-voice -q
   amp-core:
-    name: amp-core
+    # One job per planner shard (amp_ci_plan.py). The `amp` aggregate sees
+    # the matrix as one result: any failed or cancelled shard fails it.
+    name: amp-core ${{ matrix.shard }}
     needs: changes
     if: needs.changes.outputs.amp_core == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.changes.outputs.amp_plan).shard_ids.core }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    # Full run, 2026-12-18: 31-46 min unsharded; one file alone takes about
+    # 17 min and its own limit is 50 (ci-test-weights.json).
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: amp
@@ -2027,13 +2035,23 @@ jobs:
       - name: Install PDF inspection tools
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - name: Selected application and math tests
-        run: node scripts/run-ci-tests.mjs core
+        env:
+          AMP_CI_SHARD: ${{ matrix.shard }}
+        run: node scripts/run-ci-tests.mjs core --shard "$AMP_CI_SHARD"
   amp-database:
-    name: amp-database
+    # Sharded like amp-core. Each shard starts its own PostgreSQL on its own
+    # runner, so no state is shared between shards.
+    name: amp-database ${{ matrix.shard }}
     needs: changes
     if: needs.changes.outputs.amp_database == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.changes.outputs.amp_plan).shard_ids.database }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # Full run, 2026-12-18: 35 min unsharded; the slowest file takes about
+    # 10.5 min and its own limit is 32 (ci-test-weights.json).
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: amp
@@ -2106,7 +2124,9 @@ jobs:
       - run: npm ci
       - run: npx tsx scripts/test-database-preflight.ts
       - name: Selected database tests
-        run: node scripts/run-ci-tests.mjs database
+        env:
+          AMP_CI_SHARD: ${{ matrix.shard }}
+        run: node scripts/run-ci-tests.mjs database --shard "$AMP_CI_SHARD"
       - name: Remove this job's PostgreSQL container
         if: ${{ always() && steps.ci-postgres.outputs.container_id != '' }}
         shell: bash

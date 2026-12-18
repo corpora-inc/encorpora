@@ -3,6 +3,7 @@
 import argparse
 from functools import lru_cache
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -76,6 +77,15 @@ FILM_MANIFEST_TEST = 'tests/lesson-films.test.ts'
 RATCHET_BASELINE = 'amp/tests/architecture-ratchet.baseline.json'
 RATCHET_TEST = 'tests/architecture-ratchet.test.ts'
 WEB = 'amp/src/web/'
+
+# amp-core and amp-database run as a matrix of shards, each on its own runner
+# with its own database. One core file takes about 17 minutes (2026-12-18), so
+# more core shards would not finish sooner; raise these when it gets faster.
+SHARDS = {'core': 3, 'database': 3}
+# A shard costs a runner and about a minute of setup: small selections, such
+# as most quick plans, stay on one.
+MIN_SHARD_SECONDS = 300
+WEIGHTS = 'amp/scripts/ci-test-weights.json'
 
 
 # Import attributes after a specifier: `with { type: "json" }`.
@@ -287,6 +297,35 @@ def helper_users(helper, root):
     return sorted(users), outside
 
 
+def file_weights(root):
+    """Measured seconds per test file (WEIGHTS). A missing table weighs every
+    file the same: the split is then by count, and still complete."""
+    path = Path(root) / WEIGHTS
+    if not path.is_file():
+        return {'default': {'core': 1, 'database': 1}, 'core': {}, 'database': {}}
+    return json.loads(path.read_text())
+
+
+def split(files, weights, default, most):
+    """Files in shards of about equal cost, for a matrix job.
+
+    Every file is in exactly one shard. The result depends only on the set of
+    files and their weights. A file not in `weights` (a new one) costs
+    `default`. There are never more shards than files, and a selection under
+    about MIN_SHARD_SECONDS stays in one, so no shard is empty unless there are
+    no files at all (the lane's job is then skipped). Each shard lists its
+    files costliest first: the runner starts the long ones early."""
+    files = sorted(set(files))
+    cost = {name: float(weights.get(name, default)) for name in files}
+    count = max(1, min(most, len(files), math.ceil(sum(cost.values()) / MIN_SHARD_SECONDS)))
+    shards, loads = [[] for _ in range(count)], [0.0] * count
+    for name in sorted(files, key=lambda name: (-cost[name], name)):
+        lightest = min(range(count), key=lambda index: (loads[index], index))
+        shards[lightest].append(name)
+        loads[lightest] += cost[name]
+    return shards
+
+
 def plan(paths, root=ROOT, full=False, quick=False):
     paths = sorted(set(paths))
     # A change to the selection policy or its workflows is validated by the
@@ -470,6 +509,12 @@ def plan(paths, root=ROOT, full=False, quick=False):
         result['browser_scripts'] = []
     result['reasons'] = sorted(set(reasons))
     result['mode'] = 'full' if full else 'quick' if quick else 'affected'
+    weights = file_weights(root)
+    result['shards'] = {lane: split(result[lane], weights[lane], weights['default'][lane], most)
+                        for lane, most in SHARDS.items()}
+    # The matrix values: `amp-core 2/3` runs `run-ci-tests.mjs core --shard 2/3`.
+    result['shard_ids'] = {lane: [f'{index}/{len(shards)}' for index in range(1, len(shards) + 1)]
+                           for lane, shards in result['shards'].items()}
     return result
 
 
