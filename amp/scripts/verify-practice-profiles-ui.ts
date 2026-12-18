@@ -796,9 +796,11 @@ async function teacherCopiesAStudent(
       (await page.getByText(/load the plans/).count()) === 0,
     await plans.innerText(),
   );
+  // The sheet opens over the practice it was opened from and closes back
+  // to it (#2696; features/pay/address.ts: `/practice/<learner>/pay/<learner>`).
   check(
     `${label} a profile without children continues with their own practice`,
-    path(page) === `/account/pay/${copy.id}` &&
+    path(page) === `/practice/${copy.id}/pay/${copy.id}` &&
       (await page.getByText("For your own practice").isVisible()),
     path(page),
   );

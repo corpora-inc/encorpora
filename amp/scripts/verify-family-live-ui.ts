@@ -782,14 +782,45 @@ async function liveRun(
   await page.waitForTimeout(600);
   await shot(page, `${tag}-rest-${width}`);
   const above = await boxes(page);
-  // The first child must be above the fold at rest on a phone.
-  const firstChild = await page.evaluate(() => {
-    const block = document.querySelector("[data-child]");
-    return block ? Math.round(block.getBoundingClientRect().top) : -1;
+  // What needs the parent today is above the children (#2824, docs/design/
+  // ia.md "Above the children"): the session's control, then "For today",
+  // then the children, with nothing else between. On a phone at rest the
+  // first of them to act on is above the fold: the feed's first entry, or
+  // with an empty feed the first child.
+  const top = await page.evaluate(() => {
+    const at = (selector: string) => {
+      const element = document.querySelector(selector);
+      return element ? Math.round(element.getBoundingClientRect().top) : -1;
+    };
+    const bottom = (selector: string) => {
+      const element = document.querySelector(selector);
+      return element ? Math.round(element.getBoundingClientRect().bottom) : -1;
+    };
+    return {
+      control: at("[data-live-control]"),
+      entry: at("[data-feed]"),
+      feedEnd: bottom("section[aria-labelledby='family-feed']"),
+      kids: at("section[aria-labelledby='family-kids']"),
+      child: at("[data-child]"),
+    };
   });
-  console.log(`${tag} ${width}px: the first child starts at ${firstChild}px`);
-  if (width <= 390 && (firstChild < 0 || firstChild > height(width) - 120))
-    fail(`${tag} ${width}px: the first child is pushed to ${firstChild}px`);
+  const first = top.entry >= 0 ? top.entry : top.child;
+  console.log(
+    `${tag} ${width}px: the first to act on starts at ${first}px (${top.entry >= 0 ? "For today" : "the first child"}); the first child at ${top.child}px`,
+  );
+  if (top.child < 0) fail(`${tag} ${width}px: no child's block`);
+  if (top.control < 0 || (top.entry >= 0 && top.entry < top.control))
+    fail(`${tag} ${width}px: the session's control is not first`);
+  if (top.entry >= 0 && !(top.feedEnd <= top.kids && top.kids < top.child))
+    fail(
+      `${tag} ${width}px: "For today" (ending ${top.feedEnd}px) is not right above the children (${top.kids}px)`,
+    );
+  if (top.entry >= 0 && top.kids - top.feedEnd > 48)
+    fail(
+      `${tag} ${width}px: ${top.kids - top.feedEnd}px between "For today" and the children`,
+    );
+  if (width <= 390 && (first < 0 || first > height(width) - 120))
+    fail(`${tag} ${width}px: the first to act on is pushed to ${first}px`);
   simulate(slug, 6);
   await page.getByRole("button", { name: "Start live session" }).click();
   const about = page.getByRole("dialog", { name: "Live session" });
@@ -1124,12 +1155,24 @@ async function childBlocks(
         fill: getComputedStyle(link).backgroundColor,
       };
     });
+  // In view first: the letters are read in the window's coordinates, and
+  // a hover over a name below the fold scrolls to it. Since "For today"
+  // sits above the children (#2824) the first name starts below the fold.
+  await name.scrollIntoViewIfNeeded();
+  const scrolled = await page.evaluate(() => window.scrollY);
   const quiet = await letters();
   await name.hover();
   await page.waitForTimeout(150);
   const hovered = await letters();
-  if (quiet.text.join() !== hovered.text.join())
-    fail(`${where}: the name moved under the pointer`);
+  const scrolledHovered = await page.evaluate(() => window.scrollY);
+  if (scrolled !== scrolledHovered)
+    fail(
+      `${where}: the page scrolled ${scrolledHovered - scrolled}px under the pointer`,
+    );
+  else if (quiet.text.join() !== hovered.text.join())
+    fail(
+      `${where}: the name moved under the pointer: ${quiet.text.join()} → ${hovered.text.join()}`,
+    );
   if (hovered.fill === quiet.fill)
     fail(`${where}: the name shows no highlight under the pointer`);
   // The same room before the name as above and below it (the chevron
