@@ -65,3 +65,40 @@ test("a full save of long ghosts fits under the kit's limit, keeping every star"
   for (let i = 0; i < 24; i++) assert.equal(fitted.lv[String(i)]?.s, 3)
   assert.ok(Object.values(fitted.lv).some((l) => l.g), "some ghosts stay")
 })
+
+test("a best time carries its physics version: under new physics the first finish is the new best, with its ghost; stars stay", () => {
+  const save = readSave({ lv: { "4": { s: 3, t: 1000, tv: PHYSICS_VERSION - 1 } } })
+  assert.equal(save.lv["4"]?.tv, PHYSICS_VERSION - 1, "the version is read back")
+  assert.equal(recordFinish(save, 4, 1, 3000, ghost(6)), true, "slower, but the old time was other physics")
+  assert.equal(save.lv["4"]?.t, 3000)
+  assert.equal(save.lv["4"]?.tv, PHYSICS_VERSION)
+  assert.equal(save.lv["4"]?.gv, PHYSICS_VERSION, "its ghost is recorded")
+  assert.ok(save.lv["4"]?.g)
+  assert.equal(save.lv["4"]?.s, 3, "stars stay")
+  assert.equal(recordFinish(save, 4, 1, 3100, ghost(6)), false, "now times compare as usual")
+
+  // A save from before versions were kept on times: its ghost's version stands for it, else none.
+  const older = readSave({ lv: { "1": { s: 2, t: 900, g: "4.8", gv: PHYSICS_VERSION }, "2": { s: 2, t: 900 } } })
+  assert.equal(older.lv["1"]?.tv, PHYSICS_VERSION)
+  assert.equal(older.lv["2"]?.tv, undefined)
+  assert.equal(recordFinish(older, 2, 1, 5000, ghost(3)), true)
+})
+
+test("a merge keeps the time from the current physics over a faster one from older physics", () => {
+  const ours = emptySave()
+  recordFinish(ours, 0, 1, 3000, ghost(4))
+  const theirs = readSave({ lv: { "0": { s: 3, t: 1000, tv: PHYSICS_VERSION - 1 } } })
+  const merged = mergeSaves(ours, theirs)
+  assert.equal(merged.lv["0"]?.t, 3000)
+  assert.equal(merged.lv["0"]?.s, 3)
+  assert.equal(mergeSaves(theirs, ours).lv["0"]?.t, 3000, "either way round")
+})
+
+test("stunts landed are kept and merged", () => {
+  const save = readSave({ stunts: 12 })
+  assert.equal(save.stunts, 12)
+  assert.equal(readSave({ stunts: -4 }).stunts, 0)
+  const other = emptySave()
+  other.stunts = 30
+  assert.equal(mergeSaves(save, other).stunts, 30)
+})

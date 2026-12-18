@@ -12,6 +12,8 @@ export type LevelSave = {
   s: number
   /** Best time in ticks (120 a second). */
   t: number
+  /** The physics the best time was driven under. A time from other physics is beaten by any finish. */
+  tv?: number
   /** The best run's tape, its physics version, and how it looked. */
   g?: string
   gv?: number
@@ -35,6 +37,8 @@ export type SaveData = {
   hint: number
   /** A start boost won from a chest, waiting for the next level. */
   boost: number
+  /** Stunts landed, ever: flips and perfect landings. Stickers are earned by them. */
+  stunts: number
 }
 
 export const SAVE_LIMIT = 32 * 1024
@@ -42,7 +46,7 @@ export const SAVE_LIMIT = 32 * 1024
 const SAVE_BUDGET = 30 * 1024
 
 export function emptySave(): SaveData {
-  return { v: 1, lv: {}, car: "scout", paint: "tomato", wheels: "classic", decal: "none", own: [], decals: ["none"], hint: 0, boost: 0 }
+  return { v: 1, lv: {}, car: "scout", paint: "tomato", wheels: "classic", decal: "none", own: [], decals: ["none"], hint: 0, boost: 0, stunts: 0 }
 }
 
 const str = (value: unknown, fallback: string, max = 24) => (typeof value === "string" && value.length <= max ? value : fallback)
@@ -66,6 +70,9 @@ export function readSave(raw: unknown): SaveData {
       const ticks = num(v["t"], 0, 0, 1e7)
       if (stars <= 0 || ticks <= 0) continue
       const level: LevelSave = { s: Math.round(stars), t: Math.round(ticks) }
+      // Saves from before times kept their version: the ghost's version stands for it.
+      const version = Number.isSafeInteger(v["tv"]) ? v["tv"] : Number.isSafeInteger(v["gv"]) ? v["gv"] : undefined
+      if (typeof version === "number") level.tv = version
       if (typeof v["g"] === "string" && v["gv"] === PHYSICS_VERSION && decodeTape(v["g"]) !== null) {
         level.g = v["g"]
         level.gv = PHYSICS_VERSION
@@ -86,6 +93,7 @@ export function readSave(raw: unknown): SaveData {
   save.decals = [...new Set(["none", ...strings(data["decals"])])]
   save.hint = Math.round(num(data["hint"], 0, 0, 1 << 20))
   save.boost = num(data["boost"], 0, 0, 5)
+  save.stunts = Math.round(num(data["stunts"], 0, 0, 1e6))
   return save
 }
 
@@ -100,15 +108,18 @@ export function mergeSaves(ours: SaveData, theirs: SaveData): SaveData {
       merged.lv[key] = { ...(a ?? b) } as LevelSave
       continue
     }
-    const faster = a.t <= b.t ? a : b
-    merged.lv[key] = { ...faster, s: Math.max(a.s, b.s) }
+    // A time from the current physics beats one from any other; then the faster.
+    const current = (l: LevelSave) => l.tv === PHYSICS_VERSION
+    const better = current(a) !== current(b) ? (current(a) ? a : b) : a.t <= b.t ? a : b
+    merged.lv[key] = { ...better, s: Math.max(a.s, b.s) }
   }
   merged.hint = ours.hint | theirs.hint
   merged.boost = Math.max(ours.boost, theirs.boost)
+  merged.stunts = Math.max(ours.stunts, theirs.stunts)
   return merged
 }
 
-/** Record a finish. Returns whether it was a new best time. */
+/** Record a finish. Returns whether it was a new best time: faster, or the first under this physics. */
 export function recordFinish(
   save: SaveData,
   index: number,
@@ -118,11 +129,12 @@ export function recordFinish(
 ): boolean {
   const key = String(index)
   const old = save.lv[key]
-  const best = !old || ticks < old.t
+  const best = !old || old.tv !== PHYSICS_VERSION || ticks < old.t
   if (best) {
     save.lv[key] = {
       s: Math.max(stars, old?.s ?? 0),
       t: ticks,
+      tv: PHYSICS_VERSION,
       g: encodeTape(ghost.tape),
       gv: PHYSICS_VERSION,
       gc: ghost.car,
