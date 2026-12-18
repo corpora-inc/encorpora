@@ -216,6 +216,13 @@ function Badge({
         />
       </span>
       <span className={styles.count} aria-hidden="true">
+        {/* The box's width: the widest balance it can draw, in this
+            device's own font, so no balance is ever cut off. */}
+        {WIDEST.map((text) => (
+          <span key={text} className={styles.widest}>
+            {text}
+          </span>
+        ))}
         <span
           key={shown.run}
           className={styles.number}
@@ -292,6 +299,13 @@ function ringOf(entrance: Entrance): number | null {
   }
 }
 
-/** A balance in the badge's fixed box: 9,999, then 12k. */
+/** A balance in the badge's fixed box: 9,999, then 12k, then 3M. */
 const compact = (n: number) =>
-  n < 10_000 ? n.toLocaleString("en-US") : `${Math.floor(n / 1000)}k`;
+  n < 10_000
+    ? n.toLocaleString("en-US")
+    : n < 1_000_000
+      ? `${Math.floor(n / 1000)}k`
+      : `${Math.floor(n / 1_000_000)}M`;
+
+/** The widest each of compact's forms draws: the count's box holds them. */
+const WIDEST = ["9,999", "999k", "999M"];

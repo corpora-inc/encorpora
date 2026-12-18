@@ -10,7 +10,7 @@
  * in. It opens a visit and lands on the hub; browser Back returns to
  * practice, whose badge is then the way back (no second visit). Hub →
  * studio → hub → arcade, the visit's clock in the same box on each; a
- * refresh mid-visit restores the screen; "Back to practice" ends the visit
+ * refresh mid-visit restores the screen; "End visit" ends the visit
  * and returns to the same practice address and the same problem. A second
  * visit runs out on the hub: "Time's up" returns to the same problem too.
  *
@@ -19,6 +19,9 @@
  * With `--off-shots <dir>`, only that: practice with rewards off on one
  * fixed problem, screenshot and DOM written to the directory, so a run on
  * the base commit and one here can be compared (`--compare-off <dir>`).
+ *
+ * Every balance the badge can draw, one digit to its widest abbreviation,
+ * fits inside it, and the badge keeps one box for all of them.
  *
  * Every screen and state is checked for horizontal overflow, 44 px targets
  * and layout shift at 320, 390, 768 and 1280 px, in Colorful and in Calm
@@ -124,6 +127,24 @@ async function reset(earned: number) {
        VALUES($1,$2,1,'correct',$3,'rewards-default-v1')`,
       [randomUUID(), learner, `fixture:${randomUUID()}`],
     );
+}
+
+/** The learner's balance set to `target` with one ledger row: earned to
+ * rise, spent to fall (the ledger is append-only). */
+async function setBalance(target: number) {
+  const change = target - (await balance());
+  if (change === 0) return;
+  await fixture.pool.query(
+    `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version)
+     VALUES($1,$2,$3,$4,$5,'rewards-default-v1')`,
+    [
+      randomUUID(),
+      learner,
+      change,
+      change > 0 ? "correct" : "purchase",
+      `fixture:${randomUUID()}`,
+    ],
+  );
 }
 
 /** Every layout shift since the page loaded, input or not. */
@@ -431,8 +452,8 @@ async function run(page: Page, name: string) {
   await page.getByRole("heading", { name: "Arcade", level: 1 }).waitFor();
   await page.getByRole("timer", { name: /^Market visit:/ }).waitFor();
 
-  // Back to practice: the visit ends, practice is where it was left.
-  await page.getByRole("button", { name: "Back to practice" }).click();
+  // End visit: the visit ends, practice is where it was left.
+  await page.getByRole("button", { name: "End visit" }).click();
   await page.waitForURL(`${fixture.origin}${practice}`);
   await page.locator(".question").waitFor();
   assert.equal(
@@ -477,6 +498,65 @@ async function run(page: Page, name: string) {
     again,
     `${name}: the same problem after time's up`,
   );
+}
+
+/** Every balance the badge can draw fits inside its number's box, and the
+ * badge is one box for all of them: one digit, three, the widest exact
+ * number, and the widest of each abbreviation. Ends at a zero balance. */
+async function balances(page: Page, name: string) {
+  const drawn: [number, string][] = [
+    [7, "7"],
+    [999, "999"],
+    [9_999, "9,999"],
+    [999_999, "999k"],
+    [999_999_999, "999M"],
+  ];
+  let first: { x: number; y: number; width: number; height: number } | null =
+    null;
+  for (const [target, text] of drawn) {
+    await setBalance(target);
+    await page.goto(`${fixture.origin}${practice}`);
+    await page.locator(".question").waitFor();
+    await page.waitForFunction(
+      (text) =>
+        document
+          .querySelector("[data-rewards-badge] [class*=number]")
+          ?.textContent?.trim() === text,
+      text,
+      { timeout: 8000 },
+    );
+    await settle(page);
+    // The number's ink against its box: never cut off at either side.
+    const fit = await page.evaluate(() => {
+      const number = document.querySelector(
+        "[data-rewards-badge] [class*=number]",
+      )!;
+      const range = document.createRange();
+      range.selectNodeContents(number);
+      const ink = range.getBoundingClientRect();
+      const room = number.parentElement!.getBoundingClientRect();
+      return { ink: [ink.left, ink.right], room: [room.left, room.right] };
+    });
+    assert.ok(
+      fit.ink[0]! >= fit.room[0]! - 0.5 && fit.ink[1]! <= fit.room[1]! + 0.5,
+      `${name}: ${text} fits the badge ${JSON.stringify(fit)}`,
+    );
+    const box = await badge(page).boundingBox();
+    assert.ok(box, `${name}: a badge at ${text}`);
+    first ??= box;
+    assert.ok(
+      Math.abs(box.x - first.x) < 0.5 && Math.abs(box.width - first.width) < 0.5,
+      `${name}: the badge is one box at ${text} ${JSON.stringify(first)} -> ${JSON.stringify(box)}`,
+    );
+    await noOverflow(page, `${name} practice at ${text}`);
+    await targets(page, "[data-app-bar]", `${name} practice bar at ${text}`);
+    if (text === "9,999")
+      await page.screenshot({
+        path: `${shots}/practice-widest-${name}.png`,
+        ...still,
+      });
+  }
+  await setBalance(0);
 }
 
 /** The batch practice is served for the rewards-off comparison: one fixed
@@ -623,6 +703,7 @@ try {
         }
       } else {
         await rewardsSwitch(true);
+        await balances(page, name);
         await run(page, name);
         await assertLookOnScreen(page, look, name);
       }

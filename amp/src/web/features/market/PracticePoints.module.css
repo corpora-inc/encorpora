@@ -4,18 +4,15 @@
    figures, and the way-in chevron's place, kept even where it is hidden.
    The rise of a balance plays in transform and opacity only, and not at all
    under reduced motion. */
+/* The slot is as wide as its parts, and each part has one width whatever
+   the balance or state: the ring, the number's box (sized by the widest
+   balance it can draw, below) and the chevron's place. */
 .slot {
   position: relative;
   order: 1;
   flex: none;
   display: flex;
-  width: 104px;
   height: 44px;
-}
-@media (max-width: 419px) {
-  .slot {
-    width: 94px;
-  }
 }
 
 .badge {
@@ -24,7 +21,6 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  width: 100%;
   height: 100%;
   margin: 0;
   padding: 0 6px 0 2px;
@@ -102,30 +98,37 @@ a.badge[data-state="return"]:hover {
   border-radius: 50%;
 }
 
+/* The number's box: every widest form stacked, unseen, in one cell, so
+   the box is the widest of them in the device's own font, and the number
+   drawn over them centered. It clips only the roll's rise. */
 .count {
   position: relative;
-  flex: 1;
-  min-width: 0;
+  flex: none;
+  display: grid;
   height: 22px;
   overflow: hidden;
-  text-align: center;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+@media (max-width: 419px) {
+  .count {
+    font-size: 16px;
+  }
+}
+.widest {
+  grid-area: 1 / 1;
+  visibility: hidden;
 }
 .number {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 17px;
-  font-weight: 800;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-}
-@media (max-width: 419px) {
-  .number {
-    font-size: 16px;
-  }
 }
 
 .go {
