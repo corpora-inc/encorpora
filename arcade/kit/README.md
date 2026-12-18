@@ -154,7 +154,10 @@ inputs:
 5. **Keep the clock honest**: call `setRemaining` when the server's number
    differs (another device spent time), `setRate`, `setBalance`,
    `setProblems`, `setSettings` when they change. Send play-time burn to the
-   server from the session's state; the game is never trusted with it.
+   server from the session's state; the game is never trusted with it. The
+   session charges at most one second for any one reading of its clock, so a
+   stall in the page's timers (a laptop asleep, a throttled background tab)
+   costs the child nothing.
 6. **`askProblem`**: show an AMP problem over the paused game; resolve
    `correct`, `incorrect` or `declined` and the seconds the server added.
 7. **`confirmSpend`**: ask the child, over the paused game, in AMP's own

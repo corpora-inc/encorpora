@@ -46,6 +46,15 @@ const withClock = (t: Context) => {
 
 const clockOf = (opened: Opened) => opened.session.state().clock
 
+/**
+ * Let `ms` of play pass a quarter second at a time, as the session's timer
+ * runs. One `mock.timers.tick(ms)` moves the clock to the end before any timer
+ * fires, which to the session is a stall.
+ */
+const advance = (ms: number) => {
+  for (let left = ms; left > 0; left -= 250) mock.timers.tick(Math.min(250, left))
+}
+
 test("connect carries what the manifest grants, and prices in the host's points", (t) => {
   const recorded = recordingServices()
   const session = createSession(
@@ -84,40 +93,40 @@ test("an unknown method and a message with no id are refused without reaching a 
 test("the clock runs only while the game runs, at the burn rate", (t) => {
   withClock(t)
   const opened = open(t, { remaining: 100 })
-  mock.timers.tick(10_000)
+  advance(10_000)
   assert.equal(clockOf(opened).remaining, 90)
 
   opened.session.pause()
-  mock.timers.tick(10_000)
+  advance(10_000)
   assert.equal(clockOf(opened).remaining, 90)
   opened.session.resume()
 
   opened.session.setRate(0.5)
-  mock.timers.tick(10_000)
+  advance(10_000)
   assert.equal(clockOf(opened).remaining, 85)
 
   opened.session.setRate(0)
-  mock.timers.tick(30_000)
+  advance(30_000)
   assert.equal(clockOf(opened).remaining, 85)
 
   opened.session.setRemaining(null)
-  mock.timers.tick(30_000)
+  advance(30_000)
   assert.equal(clockOf(opened).remaining, null)
 })
 
 test("any burn rate from 0 to 4 burns at that rate; one outside it is the host's bug and throws", (t) => {
   withClock(t)
   const opened = open(t, { remaining: 100, rate: 2 })
-  mock.timers.tick(10_000)
+  advance(10_000)
   assert.equal(clockOf(opened).remaining, 80)
   assert.equal(clockOf(opened).rate, 2)
 
   opened.session.setRate(0.25)
-  mock.timers.tick(20_000)
+  advance(20_000)
   assert.equal(clockOf(opened).remaining, 75)
 
   opened.session.setRate(4)
-  mock.timers.tick(5_000)
+  advance(5_000)
   assert.equal(clockOf(opened).remaining, 55)
 
   assert.throws(() => opened.session.setRate(4.5), RangeError)
@@ -127,11 +136,33 @@ test("any burn rate from 0 to 4 burns at that rate; one outside it is the host's
   assert.throws(() => open(t, { rate: 9 }), RangeError)
 })
 
+test("a stalled timer burns no time: one tick charges at most a second", async (t) => {
+  withClock(t)
+  const opened = open(t, { remaining: 300 })
+  advance(10_000)
+  assert.equal(clockOf(opened).remaining, 290)
+
+  // The laptop sleeps for ten minutes: the clock jumps, no timer fires.
+  mock.timers.setTime(Date.now() + 10 * 60_000)
+  mock.timers.tick(250)
+  assert.equal(opened.session.state().over, false)
+  assert.equal(clockOf(opened).remaining, 289)
+
+  // A stall in a round's grace does not spend the grace either.
+  opened.session.setRemaining(1)
+  await opened.ask("round.begin")
+  advance(1_250)
+  assert.equal(clockOf(opened).grace, true)
+  mock.timers.setTime(Date.now() + 10 * 60_000)
+  mock.timers.tick(250)
+  assert.equal(opened.session.state().over, false)
+})
+
 test("each warning is sent once at 60 and at 10, and again only after time rises above it", async (t) => {
   withClock(t)
   const opened = open(t, { remaining: 65 })
-  mock.timers.tick(6_000)
-  mock.timers.tick(50_000)
+  advance(6_000)
+  advance(50_000)
   const warnings = () =>
     opened.events().filter((e) => (e as { event: string }).event === "warning").map((e) => (e as { data: { seconds: number } }).data.seconds)
   assert.deepEqual(warnings(), [60, 10])
@@ -143,7 +174,7 @@ test("each warning is sent once at 60 and at 10, and again only after time rises
 test("time running out with no round open ends play at once", (t) => {
   withClock(t)
   const opened = open(t, { remaining: 5 })
-  mock.timers.tick(5_000)
+  advance(5_000)
   assert.equal(opened.session.state().over, true)
   assert.ok(opened.names().includes("time-up"))
 })
@@ -152,19 +183,19 @@ test("time running out during a round gives the round its grace, then ends regar
   withClock(t)
   const opened = open(t, { remaining: 5, graceSeconds: 20 })
   await opened.ask("round.begin")
-  mock.timers.tick(5_000)
+  advance(5_000)
   assert.equal(opened.session.state().over, false)
   assert.equal(clockOf(opened).grace, true)
 
   // Paused, the grace does not run either.
   opened.session.pause()
-  mock.timers.tick(60_000)
+  advance(60_000)
   assert.equal(opened.session.state().over, false)
   opened.session.resume()
 
-  mock.timers.tick(19_000)
+  advance(19_000)
   assert.equal(opened.session.state().over, false)
-  mock.timers.tick(1_500)
+  advance(1_500)
   assert.equal(opened.session.state().over, true)
 })
 
@@ -172,7 +203,7 @@ test("a round that ends in its grace ends play then and there", async (t) => {
   withClock(t)
   const opened = open(t, { remaining: 2 })
   await opened.ask("round.begin")
-  mock.timers.tick(2_500)
+  advance(2_500)
   assert.equal(clockOf(opened).grace, true)
   assert.equal((await opened.ask("round.end", { score: 12 })).ok, true)
   assert.equal(opened.session.state().over, true)
@@ -182,7 +213,7 @@ test("a round that ends in its grace ends play then and there", async (t) => {
 test("after time-up nothing new starts and nothing resumes", async (t) => {
   withClock(t)
   const opened = open(t, { remaining: 1 })
-  mock.timers.tick(1_500)
+  advance(1_500)
   assert.equal(opened.session.state().over, true)
   assert.equal((await opened.ask("round.begin")).error?.code, "unavailable")
   assert.deepEqual((await opened.ask("problem.ask", { reason: "revive" })).result, { outcome: "unavailable", secondsAdded: 0 })
@@ -241,7 +272,7 @@ test("time added in the grace takes the round out of it", async (t) => {
   withClock(t)
   const opened = open(t, { remaining: 1 })
   await opened.ask("round.begin")
-  mock.timers.tick(1_500)
+  advance(1_500)
   assert.equal(clockOf(opened).grace, true)
   await opened.ask("problem.ask", { reason: "extend-time" })
   assert.deepEqual(clockOf(opened), { remaining: 60, rate: 1, grace: false })
@@ -356,7 +387,7 @@ test("time-up closes the room", async (t) => {
   withClock(t)
   const opened = open(t, { remaining: 1 })
   await opened.ask("room.join", { scope: "class" })
-  mock.timers.tick(1_500)
+  advance(1_500)
   assert.ok(opened.events().some((e) => JSON.stringify(e).includes('"type":"closed"')))
   assert.equal(opened.session.state().room, null)
 })

@@ -168,6 +168,14 @@ export type ArcadeSession = {
 /** How often the clock is read while it runs. */
 const TICK_MS = 250
 
+/**
+ * The most one tick may charge, in seconds of play. Ticks come every quarter
+ * second; a longer gap means the page's timers stalled (a suspended laptop, a
+ * throttled background tab the host did not pause for), and a child is not
+ * charged for time nobody played.
+ */
+const MAX_TICK_SECONDS = 1
+
 /** What a game declares in game.json to be granted each feature. */
 const DECLARES: Record<Feature, string> = {
   problems: "the problem reasons it uses (problems)",
@@ -284,7 +292,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
 
   const tick = () => {
     const at = now()
-    const elapsed = Math.max(0, (at - lastTick) / 1000)
+    const elapsed = Math.min(MAX_TICK_SECONDS, Math.max(0, (at - lastTick) / 1000))
     lastTick = at
     if (!running()) return
     if (graceLeft !== null) {
