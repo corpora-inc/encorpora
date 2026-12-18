@@ -122,10 +122,12 @@ type AppOptions = {
   explain?: ExplainService;
   /** Public https origin, for links printed on paper (workbook QR codes). */
   publicUrl?: string;
-  /** The arcade's shelf (docs/rewards.md, "Games"), read at start, and the
-   * origins AMP is served at, which a game's policy names. Absent (no
-   * shelf, or rewards offered nowhere): no arcade route exists. */
-  arcade?: { shelf: Shelf; origins: readonly string[] };
+  /** The arcade (docs/rewards.md, "Games"), where rewards are offered: its
+   * shelf, read at start, if one is configured, and the origins AMP is
+   * served at, which a game's policy names. Absent (rewards offered
+   * nowhere): no arcade route exists. No shelf: the arcade's shelf is
+   * empty, and no game's file is served. */
+  arcade?: { shelf?: Shelf; origins: readonly string[] };
 };
 export function buildApp(options: AppOptions) {
   if (options.practicePolicy) assertPracticePolicy(options.practicePolicy);
@@ -928,7 +930,11 @@ function routes(app: FastifyInstance, options: AppOptions) {
     parent,
     arcade: !!options.arcade,
   });
-  if (options.arcade) registerGameFiles(app, options.arcade);
+  if (options.arcade?.shelf)
+    registerGameFiles(app, {
+      shelf: options.arcade.shelf,
+      origins: options.arcade.origins,
+    });
 }
 
 export { answerHelp, hintSupport, withGlossary } from "./practice-serve";

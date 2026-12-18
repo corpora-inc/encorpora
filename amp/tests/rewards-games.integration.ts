@@ -63,6 +63,7 @@ test(
     const server = async (
       rewards: RewardsAvailability | undefined,
       arcade?: Shelf,
+      offered = !!arcade,
     ) => {
       const learning = new PostgresRepository(scoped.href, {
         ...(rewards ? { rewards } : {}),
@@ -70,7 +71,9 @@ test(
       const app = buildApp({
         repository: learning,
         authenticate,
-        ...(arcade ? { arcade: { shelf: arcade, origins: [] } } : {}),
+        ...(offered
+          ? { arcade: { ...(arcade ? { shelf: arcade } : {}), origins: [] } }
+          : {}),
       });
       const approvals = {
         secret: randomUUID(),
@@ -249,7 +252,7 @@ test(
     };
 
     await t.test(
-      "no shelf, or rewards offered nowhere: every arcade path is an unknown route, and no query runs",
+      "rewards offered nowhere: every arcade path is an unknown route, and no query runs; no shelf: no game's file",
       async () => {
         const kid = await family("Nadia Fixture", "Noor");
         const unknown = await call(
@@ -258,12 +261,10 @@ test(
           kid.parent,
         );
         const { app: unset, learning: unsetLearning } = await server(undefined);
-        const { app: noShelf, learning: noShelfLearning } = await server("all");
         const hash = files.hashes["canyon-run"]!;
-        for (const [via, pool] of [
-          [unset, unsetLearning.pool],
-          [noShelf, noShelfLearning.pool],
-        ] as const) {
+        {
+          const via = unset;
+          const pool = unsetLearning.pool;
           let queries = 0;
           const query = pool.query.bind(pool);
           const connect = pool.connect.bind(pool);
@@ -313,6 +314,32 @@ test(
             pool.connect = connect as typeof pool.connect;
           }
         }
+        // Rewards offered, no shelf configured: the arcade answers (its
+        // shelf is this process's, empty in production), and no game's file
+        // is served: that path is an unknown route.
+        const { app: noShelf } = await server("all", undefined, true);
+        assert.equal(
+          (
+            await call(
+              "GET",
+              games(kid.learnerId),
+              kid.parent,
+              undefined,
+              noShelf,
+            )
+          ).statusCode,
+          200,
+          "the arcade answers",
+        );
+        const file = await call(
+          "GET",
+          `/api/arcade/canyon-run/${hash}/index.html`,
+          kid.parent,
+          undefined,
+          noShelf,
+        );
+        assert.equal(file.statusCode, 404);
+        assert.equal(file.body, unknown.body);
       },
     );
 

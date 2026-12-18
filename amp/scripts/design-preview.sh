@@ -9,6 +9,7 @@
 #   scripts/design-preview.sh reseed   # stop, recreate the database, start, seed
 #   scripts/design-preview.sh status
 #   scripts/design-preview.sh check    # after a merge or a CSS/module edit
+#   scripts/design-preview.sh shelf    # build the arcade's games, serve them
 #
 # Ports: AMP_WEB_PORT (4700) and AMP_API_PORT (4701). Never 4310.
 set -euo pipefail
@@ -152,5 +153,15 @@ case "${1:-start}" in
     [ "$code" = 200 ] || { echo "FAIL persona sign-in answered $code"; fail=1; }
     running render || { echo "FAIL the render service is down (PDFs would fall back to HTML)"; fail=1; }
     [ "$fail" = 0 ] && echo "check: healthy" || { echo "check: FAILED"; exit 1; } ;;
-  *) echo "start | restart | stop | reseed | status | check"; exit 1 ;;
+  shelf)
+    # The arcade's games (docs/rewards.md, "Games"): every shippable game,
+    # built by the arcade kit into $RUN/arcade-shelf, and the API pointed at
+    # it in preview.env. Rewards must be offered too (AMP_REWARDS).
+    node ../arcade/kit/bin/shelf.ts "$RUN/arcade-shelf"
+    touch "$RUN/preview.env"
+    grep -v '^AMP_ARCADE_SHELF=' "$RUN/preview.env" > "$RUN/preview.env.next" || true
+    echo "AMP_ARCADE_SHELF=$RUN/arcade-shelf" >> "$RUN/preview.env.next"
+    mv "$RUN/preview.env.next" "$RUN/preview.env"
+    if running api; then "$0" restart; else echo "Shelf ready: run $0 start"; fi ;;
+  *) echo "start | restart | stop | reseed | status | check | shelf"; exit 1 ;;
 esac

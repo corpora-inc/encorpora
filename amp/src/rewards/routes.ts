@@ -21,9 +21,9 @@ export function registerRewardRoutes(
   options: {
     repository: Repository;
     parent: Authenticator;
-    /** A shelf of games is configured and rewards are offered somewhere
-     * (server/main.ts): the arcade's routes exist. Otherwise they are not
-     * registered at all, so each answers as an unknown route does. */
+    /** Rewards are offered somewhere (server/main.ts): the arcade's routes
+     * exist, its shelf empty without one. Otherwise they are not registered
+     * at all, so each answers as an unknown route does. */
     arcade?: boolean;
   },
 ) {

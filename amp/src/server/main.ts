@@ -174,16 +174,16 @@ const ai = aiConfig && {
   config: aiConfig,
 };
 const explain = ai ? explainService({ ...ai, repository }) : undefined;
-// The arcade's games (docs/rewards.md, "Games"): read once, only where
-// rewards are offered and a shelf is configured. A shelf that is configured
-// and cannot be read stops the start.
+// The arcade's games (docs/rewards.md, "Games"): where rewards are offered,
+// the arcade's routes exist, and the shelf, if one is configured, is read
+// once. A shelf that is configured and cannot be read stops the start.
 const shelf = await arcadeShelf(process.env, rewards);
 const app = buildApp({
   repository,
-  ...(shelf
+  ...(rewards
     ? {
         arcade: {
-          shelf,
+          ...(shelf ? { shelf } : {}),
           origins: accounts
             ? [accounts.config.baseURL, ...accounts.config.trustedOrigins]
             : [],

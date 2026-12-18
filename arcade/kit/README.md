@@ -208,7 +208,8 @@ inputs:
    stall in the page's timers (a laptop asleep, a throttled background tab)
    costs the child nothing.
 6. **`askProblem`**: show an AMP problem over the paused game; resolve
-   `correct`, `incorrect` or `declined` and the seconds the server added.
+   `correct`, `incorrect` or `declined` and the seconds the server added, or
+   `unavailable` (adding nothing) when the host had none to show after all.
 7. **`confirmSpend`**: ask the child, over the paused game, in AMP's own
    dialog. **`spend`**: the server spends the sku's declared seconds, checks
    the balance again, and records the purchase; it answers with every sku
@@ -220,7 +221,9 @@ inputs:
    reached. Any other refusal reaches the game as `unavailable`, logged.
 9. **`loadSave`** / **`storeSave`**: one save per child per game, with
    revisions; refuse a stale base with the newer save.
-10. **`report`**: record the declared event; it is already validated.
+10. **`report`**: the declared event, already validated, for a host that
+    keeps events. AMP keeps none: its adults' report reads play from its
+    meter.
 11. **`joinRoom`**: a `RoomLink` for the scope, or `null`. Class scope
     labels are the host's to choose; beyond it, avatar only.
 12. **`ended`**: the game finished or the child quit: take the screen back.

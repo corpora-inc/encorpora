@@ -87,10 +87,15 @@ export function timeLeftOf(
  * One market session as each of its screens runs it (docs/rewards.md, "The
  * meter"): the learner's state from the one cache, and a check-in now and
  * every `checkInSeconds`, saying where the learner is (`activity`) and
- * whether they are there (the page on screen). The server spends; this
- * only reports.
+ * whether they are there (the page on screen, and `here.active`: a game
+ * page says no while its game loads, is paused or has failed). The server
+ * spends; this only reports.
  */
-export function useMarketSession(learnerId: string, activity: string) {
+export function useMarketSession(
+  learnerId: string,
+  activity: string,
+  here: { active?: boolean } = {},
+) {
   const router = useRouter();
   const session = useSession();
   const client = useQueryClient();
@@ -98,7 +103,7 @@ export function useMarketSession(learnerId: string, activity: string) {
   const on = state.data?.enabled ? state.data : null;
   const open = on?.session ?? null;
   const visible = usePageVisible();
-  const active = visible;
+  const active = visible && (here.active ?? true);
   const now = useNow(!!open);
   const readAt = state.dataUpdatedAt;
 
@@ -271,7 +276,6 @@ export function SessionStatus({ view }: { view: MarketView }) {
     },
   });
   if (!on) return <RewardsOffNotice practice={practice} />;
-  const timeUp = !open && (on.ended === "bank" || on.ended === "daily-limit");
   const saveId = `${learnerId}-save-words`;
   const saveButton = (
     <Button
@@ -315,28 +319,42 @@ export function SessionStatus({ view }: { view: MarketView }) {
           />
         )}
       </section>
-      <Dialog open={timeUp} onOpenChange={back} title="Time’s up">
-        <div className={styles.timeUp}>
-          <p>
-            {on.ended === "daily-limit"
-              ? "That’s today’s market time. Your bank is saved for tomorrow."
-              : "You used all your time. Nice! Practice is right where you left it."}
-          </p>
-          <div className={styles.timeUpActions}>
-            <Button variant="primary" onClick={back}>
-              Return to practice
-            </Button>
-          </div>
-        </div>
-      </Dialog>
+      <TimeUpNote view={view} />
       {errors.toast}
     </>
   );
 }
 
+/** When time runs out: "Time's up", kindly, and back to practice with the
+ * learner's place kept. Every screen of the market shows it, a game's
+ * page too (after the round's grace). */
+export function TimeUpNote({ view }: { view: MarketView }) {
+  const router = useRouter();
+  const { practice, on, open } = view;
+  const back = () => closeTo(router, practice, practice);
+  const timeUp =
+    !!on && !open && (on.ended === "bank" || on.ended === "daily-limit");
+  return (
+    <Dialog open={timeUp} onOpenChange={back} title="Time’s up">
+      <div className={styles.timeUp} data-time-up>
+        <p>
+          {on?.ended === "daily-limit"
+            ? "That’s today’s market time. Your bank is saved for tomorrow."
+            : "You used all your time. Nice! Practice is right where you left it."}
+        </p>
+        <div className={styles.timeUpActions}>
+          <Button variant="primary" onClick={back}>
+            Return to practice
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
 /** The time left here: a countdown in fixed-width figures, or "Free here"
  * where nothing is spent, or the last round's grace. */
-function TimeLeft({ view }: { view: MarketView }) {
+export function TimeLeft({ view }: { view: MarketView }) {
   const left = view.left!;
   const open = view.open!;
   if (left.grace !== null)
