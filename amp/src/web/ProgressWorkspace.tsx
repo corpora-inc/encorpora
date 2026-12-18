@@ -503,8 +503,11 @@ export function ProgressWorkspace({
               </div>
             </div>
             <div className="progress-card-stage" ref={list}>
+              {/* The wait and an empty list are one block of one shape (the
+                  figure's box, then full-width lines), so one replaces the
+                  other in place. */}
               {!snapshot ? (
-                <div className="progress-empty">
+                <div className="progress-empty" key="waiting">
                   <div className="progress-path" aria-hidden="true">
                     {loading ? <Wave /> : "· · ·"}
                   </div>
@@ -558,14 +561,16 @@ export function ProgressWorkspace({
                     ))}
                 </div>
               ) : (
-                <div className="progress-empty">
-                  <svg viewBox="0 0 180 70" aria-hidden="true">
-                    <path d="M15 55 Q45 55 60 35 T110 30 T165 10" />
-                    <path d="M15 55 Q65 62 95 45 T165 50" />
-                    <circle cx="15" cy="55" r="6" />
-                    <circle cx="95" cy="45" r="5" />
-                    <circle cx="165" cy="10" r="5" />
-                  </svg>
+                <div className="progress-empty" key="empty">
+                  <div className="progress-path" aria-hidden="true">
+                    <svg viewBox="0 0 180 70">
+                      <path d="M15 55 Q45 55 60 35 T110 30 T165 10" />
+                      <path d="M15 55 Q65 62 95 45 T165 50" />
+                      <circle cx="15" cy="55" r="6" />
+                      <circle cx="95" cy="45" r="5" />
+                      <circle cx="165" cy="10" r="5" />
+                    </svg>
+                  </div>
                   <h2>
                     {view.filter === "review"
                       ? "Nothing due"

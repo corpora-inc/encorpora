@@ -198,6 +198,7 @@
   padding: 0;
 }
 .group .primaryAct,
+.newCode .primaryAct,
 .group .quietAct {
   box-sizing: border-box;
   height: var(--target-size);
