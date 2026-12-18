@@ -263,8 +263,9 @@ type Replays = Record<string, { physics: number; finish: string; three: string; 
 type Cache = { key: string; calm?: string; beam?: string | null; polish?: Record<string, string> }
 
 /** What the level is, for the cache: change anything that shapes a run and the cache starts again. */
-function keyOf(level: LevelRef): string {
-  const what = JSON.stringify({ physics: PHYSICS_VERSION, gravity: level.worldData.gravity, level: level.data, vehicle: VEHICLES[0] })
+export function keyOf(level: LevelRef): string {
+  // Not the star times: they come from the runs, and writing them must not undo the cache.
+  const what = JSON.stringify({ physics: PHYSICS_VERSION, gravity: level.data.gravity ?? level.worldData.gravity, track: level.data.track, vehicle: VEHICLES[0] })
   return createHash("sha256").update(what).digest("hex").slice(0, 16)
 }
 
