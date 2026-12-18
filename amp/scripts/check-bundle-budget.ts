@@ -141,13 +141,10 @@ const budget = {
    * an answer that shows as it is written.
    * 2026-12-16: 164,333 B, +61 B: the document runtime leaves a public
    * page's painted copy to the app (docs/seo.md, "First paint").
-   * 2026-12-18: 164,322 B on 2700422f9; 164,354 B (+32 B) with practice's
-   * problem surface shared by a second host (features/practice/
-   * PracticeProblem.tsx): the pitch's code is the same, byte for byte
-   * once chunk names are set aside; only the shared runtime's export
-   * names and the chunks' hashes changed. The entry is the same
-   * (310,509 B). */
-  pitchJs: 160.6 * KB,
+   * 2026-12-18: 164,333 B with practice's problem surface shared by a
+   * second host (features/practice/PracticeProblem.tsx) and the arcade's
+   * games wired to it: within 160.5 KB, so the budget stays. */
+  pitchJs: 160.5 * KB,
   /** The global stylesheets, render-blocking everywhere (57 KB). */
   entryCss: 60 * KB,
   /** Pathways' own code; the 3D map (three.js) loads only when chosen. */
