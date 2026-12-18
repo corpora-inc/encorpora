@@ -16,6 +16,7 @@
  */
 import "./lib/production-env";
 import { readdir, rm, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "vite";
 import { curriculumSummary, scopeAndSequence } from "../src/schools/scope-and-sequence";
@@ -48,7 +49,10 @@ const bundle = (await import(
 )) as typeof import("../src/web/prerender");
 const data = { curriculum: curriculumSummary(), scope: scopeAndSequence() };
 
-const dist = new URL("dist/", amp);
+// AMP_DIST_DIR: a build elsewhere (scripts/verify-hostile-entry-ui.ts).
+const dist = process.env.AMP_DIST_DIR
+  ? pathToFileURL(`${resolve(process.env.AMP_DIST_DIR)}/`)
+  : new URL("dist/", amp);
 const built = new Set(await readdir(new URL("assets/", dist)));
 const pages: Record<string, string> = {};
 for (const path of bundle.prerenderedPaths) {

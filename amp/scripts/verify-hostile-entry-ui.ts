@@ -72,13 +72,16 @@ const local = `http://127.0.0.1:${port}`;
 const shots = argument("shots") ?? "artifacts/hostile-entry";
 await mkdir(shots, { recursive: true });
 
-// A production build of this checkout, with the pitch's own document.
+// A production build of this checkout, with the pitch's own document. The
+// document carries the pitch's prerendered words, so they render first, from
+// this build (package.json `build:public-pathways` runs them in this order).
 const dist = await mkdtemp(join(tmpdir(), "amp-hostile-entry-"));
 await build({ logLevel: "error", build: { outDir: dist, emptyOutDir: true } });
-execFileSync("npx", ["tsx", "scripts/build-home-document.ts"], {
-  env: { ...process.env, AMP_DIST_DIR: dist },
-  stdio: "inherit",
-});
+for (const script of ["scripts/build-prerender.ts", "scripts/build-home-document.ts"])
+  execFileSync("npx", ["tsx", script], {
+    env: { ...process.env, AMP_DIST_DIR: dist },
+    stdio: "inherit",
+  });
 
 // The headers nginx sends on every response (docker/security-headers.conf).
 const headers = Object.fromEntries(
