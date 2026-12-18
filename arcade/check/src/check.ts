@@ -313,9 +313,13 @@ export async function runCheck(options: {
         (stillDrawing ? `, and it was still drawing ${((Date.now() - asked) / 1000).toFixed(1)} s later` : ", and it stopped drawing") +
         `; paused for ${JSON.stringify(state)}`
       try {
+        const shotAt = Date.now()
         const png = await session.page.screenshot({ animations: "allow", timeout: LIMITS.screenshotMs, ...(path ? { path } : {}) }).catch((error: unknown) => {
           throw new ShotError(error, hold)
         })
+        // A slow still is worth knowing about before one is too slow.
+        const shotMs = Date.now() - shotAt
+        if (Date.now() - asked > 2_000) say(`a still took ${((Date.now() - asked) / 1000).toFixed(1)} s, the screenshot ${(shotMs / 1000).toFixed(1)} s of it: ${hold}`)
         return { png, asked }
       } finally {
         if (held) await session.page.evaluate(() => window.devhost.resume())
