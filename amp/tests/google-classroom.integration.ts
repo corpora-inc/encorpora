@@ -352,8 +352,10 @@ test(
         familyName: "Teller",
         accountId: "amp|teacher",
       });
+      // From yesterday: `day` is a UTC date, and the school reads its own
+      // zone, where UTC's today is still tomorrow each evening.
       await schools.transaction((client) =>
-        schools.enroll(client, klass.id, person.personId, "teacher", day(0)),
+        schools.enroll(client, klass.id, person.personId, "teacher", day(-1)),
       );
       const own = `/api/v1/school/classes/${klass.id}`;
       const teacher = "amp|teacher";
