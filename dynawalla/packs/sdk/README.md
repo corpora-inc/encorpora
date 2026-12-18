@@ -116,6 +116,11 @@ const judgement = await host.answer({
 // { correct: false, canonical: "2203", diagnosis: "smaller-from-larger", advance: true }
 ```
 
+The handshake (`ready`, then a transferred `MessagePort`) and the book of
+calls waiting for answers live in `port.ts` (`awaitPort`, `createCaller`), on
+their own, so another contract can speak the same wire with its own methods:
+the arcade does ([`arcade/kit`](../../../arcade/kit/README.md)).
+
 ### The pack does not do the arithmetic
 
 `items.next` does not carry the answer. `items.answer` records the attempt and
