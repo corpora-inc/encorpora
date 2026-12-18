@@ -226,11 +226,17 @@ pub fn done(ws: &Ws, slug: &str) -> Result<()> {
         if !changed.is_empty() {
             why.push(format!("{}: uncommitted:\n{changed}", dir.display()));
         }
+        // What this repository says its own builds make again (`outputs` in its repo.toml).
+        let outputs = if dir.join("repo.toml").is_file() { crate::ws::read_repo(dir)?.outputs } else { Vec::new() };
+        let output = |p: &str| {
+            let p = p.trim_end_matches('/');
+            outputs.iter().map(|o| o.trim_matches('/')).any(|o| p == o || p.starts_with(&format!("{o}/")))
+        };
         for l in git(dir, &["status", "--porcelain", "--ignored=matching", "--untracked-files=normal"])?.lines() {
             let Some(p) = l.strip_prefix("!! ") else { continue };
             // A checkout in this set is examined on its own; any other directory in its place is not.
             let mount = trees.iter().any(|(_, t, _)| *t == dir.join(p.trim_end_matches('/')));
-            if !mount && !regenerable(p) {
+            if !mount && !regenerable(p) && !output(p) {
                 why.push(format!("{}: ignored and not a build output: {p}", dir.display()));
             }
         }

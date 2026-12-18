@@ -13,6 +13,7 @@ It runs in a *universe*, a directory with a `repos.toml` and the repositories cl
 ```toml
 name = "engine"
 tier = "private"        # public, private or gov
+outputs = [".check"]    # optional: ignored paths its builds make again, which `uni done` may remove
 
 [upstream]              # pinned for this repository's own CI
 encorpora = "<commit>"

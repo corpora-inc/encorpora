@@ -37,6 +37,9 @@ pub struct RepoFile {
     /// The repositories this one builds against, each pinned to a commit.
     #[serde(default)]
     pub upstream: BTreeMap<String, String>,
+    /// Paths from the repository's root that its builds and checks make again. `uni done` may remove them.
+    #[serde(default)]
+    pub outputs: Vec<String>,
 }
 
 /// One row of the universe's `repos.toml`.
@@ -62,6 +65,7 @@ pub struct Repo {
     pub name: String,
     pub tier: Tier,
     pub upstream: BTreeMap<String, String>,
+    pub outputs: Vec<String>,
     pub path: PathBuf,
 }
 
@@ -84,7 +88,7 @@ pub fn read_repo(dir: &Path) -> Result<Repo> {
     let file = dir.join("repo.toml");
     let text = fs::read_to_string(&file).with_context(|| format!("reading {}", file.display()))?;
     let r: RepoFile = toml::from_str(&text).with_context(|| format!("parsing {}", file.display()))?;
-    Ok(Repo { name: r.name, tier: r.tier, upstream: r.upstream, path: dir.to_path_buf() })
+    Ok(Repo { name: r.name, tier: r.tier, upstream: r.upstream, outputs: r.outputs, path: dir.to_path_buf() })
 }
 
 impl Ws {

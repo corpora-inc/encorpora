@@ -177,7 +177,8 @@ mod tests {
         fs::write(root.join(FILE), "owner='Corpora Inc'\nlicense='X'\nfunding=['private']\norigin='original'").unwrap();
         fs::write(root.join("a").join(FILE), "funding=['N1']").unwrap();
         fs::write(root.join("a/b/c").join(FILE), "funding=['private']").unwrap();
-        let r = Repo { name: "r".into(), tier: Tier::Private, upstream: Default::default(), path: root.into() };
+        let r =
+            Repo { name: "r".into(), tier: Tier::Private, upstream: Default::default(), outputs: Vec::new(), path: root.into() };
         assert_eq!(resolve(&r, &root.join("z")).unwrap().funding, ["private"]);
         assert_eq!(resolve(&r, &root.join("a")).unwrap().funding, ["N1"]);
         assert_eq!(resolve(&r, &root.join("a/b")).unwrap().funding, ["N1"]);
@@ -189,14 +190,26 @@ mod tests {
     fn a_typo_in_a_field_is_an_error() {
         let t = tempfile::tempdir().unwrap();
         fs::write(t.path().join(FILE), "owner='a'\nlicence='X'").unwrap();
-        let r = Repo { name: "r".into(), tier: Tier::Private, upstream: Default::default(), path: t.path().into() };
+        let r = Repo {
+            name: "r".into(),
+            tier: Tier::Private,
+            upstream: Default::default(),
+            outputs: Vec::new(),
+            path: t.path().into(),
+        };
         assert!(resolve(&r, t.path()).is_err());
     }
 
     #[test]
     fn an_origin_that_is_neither_is_an_error() {
         let t = tempfile::tempdir().unwrap();
-        let r = Repo { name: "r".into(), tier: Tier::Private, upstream: Default::default(), path: t.path().into() };
+        let r = Repo {
+            name: "r".into(),
+            tier: Tier::Private,
+            upstream: Default::default(),
+            outputs: Vec::new(),
+            path: t.path().into(),
+        };
         let at = |origin: &str| {
             let text = format!("owner='a'\nlicense='X'\nfunding=['private']\norigin='{origin}'");
             fs::write(t.path().join(FILE), text).unwrap();
