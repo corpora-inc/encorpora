@@ -19,7 +19,7 @@ function ReportLink({ to, family }: { to: string; family: boolean }) {
     <RowList label="Rewards report">
       <RowLink
         title="Time in rewards"
-        meta={`Points, market and game time for each ${rewardWords(family).one}`}
+        meta={`Time earned, in the market and in games, for each ${rewardWords(family).one}`}
         to={to}
         data-rewards-report-link=""
       />

@@ -26,6 +26,8 @@ const minutes = (value: number) =>
   value >= 60
     ? `${Math.floor(value / 60)} h ${Math.round(value % 60)} min`
     : `${Math.round(value)} min`;
+/** Banked seconds as minutes: the bank is time. */
+const banked = (seconds: number) => minutes(seconds / 60);
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 /** The class's share: its market minutes over market and practice. */
 function classShare(rows: readonly Row[]) {
@@ -114,27 +116,27 @@ const columns = (words: RewardWords): DataGridColumn<Row>[] => [
   {
     id: "earned",
     header: "Earned",
-    headerDetail: "points",
+    headerDetail: "time",
     width: 84,
     align: "end",
-    compare: (a, b) => a.earned - b.earned,
+    compare: (a, b) => a.earnedSeconds - b.earnedSeconds,
     firstSort: "descending",
-    cell: (row) => row.earned.toLocaleString("en-US"),
+    cell: (row) => banked(row.earnedSeconds),
   },
   {
     id: "spent",
     header: "Spent",
-    headerDetail: "points",
+    headerDetail: "time",
     width: 84,
     align: "end",
-    compare: (a, b) => a.spent - b.spent,
+    compare: (a, b) => a.spentSeconds - b.spentSeconds,
     firstSort: "descending",
-    cell: (row) => row.spent.toLocaleString("en-US"),
+    cell: (row) => banked(row.spentSeconds),
   },
 ];
 
 /** One row on a phone: the name and the share on one line, then the
- * minutes, then the points. Every row the same height. */
+ * minutes, then the time earned and spent. Every row the same height. */
 function Card({ row }: { row: Row }) {
   return (
     <div className={styles.card}>
@@ -150,8 +152,7 @@ function Card({ row }: { row: Row }) {
         {minutes(row.marketMinutes)} · Games {minutes(row.gameMinutes)}
       </span>
       <span className={styles.cardLine}>
-        {row.earned.toLocaleString("en-US")} points earned,{" "}
-        {row.spent.toLocaleString("en-US")} spent
+        {banked(row.earnedSeconds)} earned, {banked(row.spentSeconds)} spent
       </span>
     </div>
   );
@@ -170,7 +171,7 @@ function Skeleton({ count }: { count: number }) {
 }
 
 /**
- * Per student, for the period chosen: points earned and spent, minutes in
+ * Per student, for the period chosen: time earned and spent, minutes in
  * the market and in games beside minutes practicing, and the market's share
  * of that time, the number to read first. The period is this screen's view
  * (school/view-store.ts): Back, Forward and a refresh keep it.

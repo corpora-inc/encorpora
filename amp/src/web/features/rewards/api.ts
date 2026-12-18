@@ -99,7 +99,12 @@ export function useRewardSettingsWrite(session: Session, classId: string) {
       if (before?.available) {
         const next: RewardClass = {
           ...before,
-          settings: { ...before.settings, ...change },
+          // A dial change names only its own dials; the rest stay.
+          settings: {
+            ...before.settings,
+            ...change,
+            dials: { ...before.settings.dials, ...change.dials },
+          },
         };
         client.setQueryData(queryKey, next);
       }

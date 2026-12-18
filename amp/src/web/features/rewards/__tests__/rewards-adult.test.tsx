@@ -22,6 +22,7 @@ import type {
   RewardReport,
 } from "../../../../rewards/class-contracts";
 import { DEFAULT_REWARD_SETTINGS } from "../../../../rewards/settings";
+import { DEFAULT_VALUES, dialIds } from "../../../../rewards/variables";
 import { queryClient, sessionOptions } from "../../../lib/query";
 import { useViewStore } from "../../school/view-store";
 import { rewardRange, periodOf } from "../period";
@@ -41,6 +42,7 @@ const open = (over: Partial<Extract<RewardClass, { available: true }>> = {}) =>
     available: true,
     canEdit: true,
     settings: { ...DEFAULT_REWARD_SETTINGS },
+    dialDefaults: Object.fromEntries(dialIds.map((id) => [id, DEFAULT_VALUES[id]])),
     students: [
       { id: ANA, name: "Ana R.", leftOff: false },
       { id: BEN, name: "Ben T.", leftOff: false },
@@ -55,9 +57,9 @@ const report: RewardReport = {
       personId: ANA,
       name: "Ana R.",
       leftOff: false,
-      earned: 40,
-      spent: 25,
-      balance: 15,
+      earnedSeconds: 2400,
+      spentSeconds: 1500,
+      balanceSeconds: 900,
       marketMinutes: 10,
       gameMinutes: 6,
       practiceMinutes: 30,
@@ -67,9 +69,9 @@ const report: RewardReport = {
       personId: BEN,
       name: "Ben T.",
       leftOff: true,
-      earned: 0,
-      spent: 0,
-      balance: 0,
+      earnedSeconds: 0,
+      spentSeconds: 0,
+      balanceSeconds: 0,
       marketMinutes: 0,
       gameMinutes: 0,
       practiceMinutes: 0,
@@ -120,7 +122,17 @@ async function mount(
         };
         return json({ id, leftOff: body.leftOff });
       }
-      held = { ...held, settings: { ...held.settings, ...body } };
+      held = {
+        ...held,
+        settings: {
+          ...held.settings,
+          ...body,
+          dials: {
+            ...held.settings.dials,
+            ...(body.dials as Record<string, unknown> | undefined),
+          },
+        },
+      };
       return json({ settings: held.settings });
     }
     gets.push(url);
@@ -177,13 +189,13 @@ test("one switch turns rewards on, saved at once, the rest folded until then", a
     <ClassRewardsSection orgId={O} classId={C} family={false} />,
   );
   const toggle = await screen.findByRole("switch", {
-    name: "Points and market",
+    name: "Rewards",
   });
   expect(toggle.getAttribute("aria-checked")).toBe("false");
   // One plain sentence says what turning it on does.
   expect(
     screen.getAllByText(
-      "Correct answers earn points to spend on avatar items and game time.",
+      "Practice adds time to a bank. The bank opens the market: avatar items and games. Help never costs anything.",
     ).length,
   ).toBeGreaterThan(0);
   // Off: the dials are folded away (inert), their values kept.
@@ -204,7 +216,7 @@ test("one switch turns rewards on, saved at once, the rest folded until then", a
   expect(link.getAttribute("href")).toBe(`/school/${O}/classes/${C}/rewards`);
 });
 
-test("the market's rule, the day's game time and a child left off each save alone", async () => {
+test("the market's rule, each dial and a child left off each save alone, in plain words", async () => {
   const { posts } = await mount(
     open({ settings: { ...DEFAULT_REWARD_SETTINGS, enabled: true } }),
     <ClassRewardsSection orgId={O} classId={C} family />,
@@ -226,23 +238,53 @@ test("the market's rule, the day's game time and a child left off each save alon
   await waitFor(() => expect(posts).toHaveLength(2));
   expect(posts[1]!.body).toEqual({ marketDays: [1, 2, 3, 4, 5, 6] });
 
-  const cap = screen.getByRole("group", { name: "Game time a day" });
-  expect(within(cap).getByRole("spinbutton").textContent).toBe("20 min");
+  // What one right answer earns: the policy's minute until an adult
+  // chooses, said in words.
+  expect(screen.getByText("One right answer earns 1 minute of play.")).toBeTruthy();
+  const earn = screen.getByRole("group", { name: "One right answer earns" });
+  expect(within(earn).getByRole("spinbutton").textContent).toBe("1 min");
   fireEvent.click(
-    within(cap).getByRole("button", { name: "Increase game time a day" }),
+    within(earn).getByRole("button", { name: "Decrease one right answer earns" }),
   );
   await waitFor(() => expect(posts).toHaveLength(3));
-  expect(posts[2]!.body).toEqual({ dailyPlayMinutes: 25 });
+  expect(posts[2]!.body).toEqual({ dials: { "earn.secondsPerRightAnswer": 45 } });
+  expect(await screen.findByText("One right answer earns 45 seconds of play.")).toBeTruthy();
+
+  // The entry minimum and the daily limit, each its own dial.
+  expect(screen.getByText("The market opens with 10 minutes saved.")).toBeTruthy();
+  const entry = screen.getByRole("group", { name: "Needed before playing" });
+  fireEvent.click(
+    within(entry).getByRole("button", { name: "Increase needed before playing" }),
+  );
+  await waitFor(() => expect(posts).toHaveLength(4));
+  expect(posts[3]!.body).toEqual({ dials: { "bank.entrySeconds": 660 } });
+  expect(screen.getByText("No daily limit.")).toBeTruthy();
+  const limit = screen.getByRole("group", { name: "Daily limit" });
+  expect(within(limit).getByRole("spinbutton").textContent).toBe("No limit");
+  fireEvent.click(within(limit).getByRole("button", { name: "Increase daily limit" }));
+  await waitFor(() => expect(posts).toHaveLength(5));
+  expect(posts[4]!.body).toEqual({ dials: { "limit.dailySeconds": 300 } });
+  expect(await screen.findByText("At most 5 minutes of play a day.")).toBeTruthy();
+  // Both dials kept: a change names only its own.
+  expect(screen.getByText("The market opens with 11 minutes saved.")).toBeTruthy();
+
+  // What earns time: practice minutes instead of right answers.
+  fireEvent.click(screen.getByRole("radio", { name: "Practice time" }));
+  await waitFor(() => expect(posts).toHaveLength(6));
+  expect(posts[5]!.body).toEqual({ dials: { "earn.basis": "active-time" } });
+  expect(
+    await screen.findByText("One minute of practice earns 1 minute of play."),
+  ).toBeTruthy();
 
   // A family's words: children.
   expect(
-    screen.getByText(/Children left off earn no points and see no market/),
+    screen.getByText(/Children left off earn no time and see no market/),
   ).toBeTruthy();
   const left = screen.getByRole("group", { name: "Left off rewards" });
   fireEvent.click(within(left).getByRole("button", { name: "Ben T." }));
-  await waitFor(() => expect(posts).toHaveLength(4));
-  expect(posts[3]!.url).toContain(`/rewards/students/${BEN}`);
-  expect(posts[3]!.body).toEqual({ leftOff: true });
+  await waitFor(() => expect(posts).toHaveLength(7));
+  expect(posts[6]!.url).toContain(`/rewards/students/${BEN}`);
+  expect(posts[6]!.body).toEqual({ leftOff: true });
   expect(
     within(left)
       .getByRole("button", { name: "Ben T." })
@@ -258,7 +300,7 @@ test("a refused change goes back and says why, in a toast, logged", async () => 
     () => json({ error: "not_found" }, 404),
   );
   const toggle = await screen.findByRole("switch", {
-    name: "Points and market",
+    name: "Rewards",
   });
   fireEvent.click(toggle);
   expect(
@@ -277,17 +319,18 @@ test("a reader who can't change them sees the values, not controls that would fa
       settings: {
         ...DEFAULT_REWARD_SETTINGS,
         enabled: true,
-        dailyPlayMinutes: 30,
+        dials: { "limit.dailySeconds": 1800 },
       },
     }),
     <ClassRewardsSection orgId={O} classId={C} family />,
   );
   const toggle = await screen.findByRole("switch", {
-    name: "Points and market",
+    name: "Rewards",
   });
   expect((toggle as HTMLButtonElement).disabled).toBe(true);
-  expect(screen.queryByRole("group", { name: "Game time a day" })).toBeNull();
+  expect(screen.queryByRole("group", { name: "Daily limit" })).toBeNull();
   expect(screen.getByText("30 min")).toBeTruthy();
+  expect(screen.getByText("At most 30 minutes of play a day.")).toBeTruthy();
 });
 
 test("the report: each student's share of time, a dash before any, never a verdict", async () => {
