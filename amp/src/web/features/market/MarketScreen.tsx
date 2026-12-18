@@ -5,20 +5,22 @@ import { Page } from "../../ui/Page";
 import { PageHeader } from "../../ui/PageHeader";
 import { AvatarFigure } from "../avatar/AvatarFigure";
 import { studioPath } from "../avatar/model";
-import { arcadePath } from "../games/model";
-import { PRACTICE_FROM } from "./paths";
-import { useVisit, VisitStatus, type VisitView } from "./VisitStatus";
+import { arcadePath, PRACTICE_FROM } from "./paths";
+import {
+  RewardsOffNotice,
+  SessionStatus,
+  useMarketSession,
+  type MarketView,
+} from "./session";
+import { shownWords } from "./units";
 import styles from "./Market.module.css";
 
-const points = (n: number) =>
-  `${n.toLocaleString("en-US")} ${n === 1 ? "point" : "points"}`;
-
 /**
- * A market visit's hub (`/learners/<learner>/market`, docs/rewards.md "A
- * visit"): practice's badge opens it. The visit's clock and "Back to
- * practice" sit in the status line every screen of the visit shares; under
- * it, the learner's avatar and the two doors, each one tap: the studio and
- * the arcade.
+ * The market's hub (`/learners/<learner>/market`, docs/rewards.md "The
+ * market"): practice's badge opens it. The time left and "Save my time"
+ * sit in the status line every screen of the market shares; under it, the
+ * learner's avatar and the two doors, each one tap: the studio and the
+ * arcade.
  *
  * `MarketFloor` below is the seam the 3D market replaces: it receives the
  * learner, their outfit and where practice was, and must offer the same two
@@ -26,19 +28,28 @@ const points = (n: number) =>
  */
 export function MarketScreen() {
   const { learnerId } = useParams({ strict: false }) as { learnerId: string };
-  const view = useVisit(learnerId);
-  if (!view.on) return null;
+  const view = useMarketSession(learnerId, "hub");
+  if (!view.on)
+    return (
+      <Page width="wide" className={styles.market}>
+        <PageHeader title="Market" />
+        <RewardsOffNotice practice={view.practice} />
+      </Page>
+    );
   return (
     <Page width="wide" className={styles.market}>
-      <PageHeader title="Market" subtitle={points(view.on.balance)} />
-      <VisitStatus view={view} />
+      <PageHeader
+        title="Market"
+        subtitle={shownWords(view.left?.bank ?? view.on.balance, view.on.display)}
+      />
+      <SessionStatus view={view} />
       <MarketFloor view={view} />
     </Page>
   );
 }
 
 /** The hub's body: the avatar, large, and the two doors. */
-function MarketFloor({ view }: { view: VisitView }) {
+function MarketFloor({ view }: { view: MarketView }) {
   const on = view.on!;
   const owned = useMemo(() => new Set(on.inventory), [on.inventory]);
   const outfit = useMemo(

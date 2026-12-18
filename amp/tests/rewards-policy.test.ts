@@ -409,9 +409,8 @@ test("no number in the reward economy outside the registry", () => {
     let callee = "";
     for (let kind = scanner.scan(); kind !== K.EndOfFileToken; kind = scanner.scan()) {
       if (kind === K.TemplateHead) stack.push("template");
-      else if (kind === K.OpenBraceToken || kind === K.DollarToken) {
-        if (kind === K.OpenBraceToken) stack.push("brace");
-      } else if (kind === K.CloseBraceToken) {
+      else if (kind === K.OpenBraceToken) stack.push("brace");
+      else if (kind === K.CloseBraceToken) {
         if (stack.pop() === "template") {
           kind = scanner.reScanTemplateToken(false);
           if (kind === K.TemplateMiddle) stack.push("template");

@@ -74,7 +74,10 @@ export function AnswerFeedback({
     <div className={styles.feedback} data-answer-feedback>
       <div className={styles.skillLine}>
         <strong>{paths.skill.title}</strong>
-        {outcome.correct && !outcome.assisted && !outcome.skipped && (
+        {/* Rewards on, the server's answer says what it paid (`reward`),
+            and practice's badge shows it: one count, never two. */}
+        {!("reward" in outcome) &&
+          outcome.correct && !outcome.assisted && !outcome.skipped && (
           <span className={styles.xp} data-points={points ?? undefined}>
             {points == null
               ? "+1 point"

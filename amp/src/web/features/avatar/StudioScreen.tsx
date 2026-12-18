@@ -27,10 +27,17 @@ import {
   invalidateRewards,
   rewardsCatalogOptions,
   rewardsStateOptions,
+  type Display,
   type RewardsState,
-} from "../games/api";
+} from "../market/api";
 import { PRACTICE_FROM } from "../market/paths";
-import { ToMarket, useVisit, VisitStatus } from "../market/VisitStatus";
+import {
+  RewardsOffNotice,
+  SessionStatus,
+  ToMarket,
+  useMarketSession,
+} from "../market/session";
+import { shownWords } from "../market/units";
 import { AvatarFigure, type Cheer } from "./AvatarFigure";
 import { ItemThumb } from "./ItemThumb";
 import {
@@ -41,8 +48,6 @@ import {
 } from "./model";
 import styles from "./Studio.module.css";
 
-const points = (n: number) =>
-  `${n.toLocaleString("en-US")} ${n === 1 ? "point" : "points"}`;
 const THUMB = 80;
 
 type Price = { price: number; starter: boolean };
@@ -72,10 +77,10 @@ function tilesFor(slot: Slot, prices: ReadonlyMap<string, Price>): Tile[] {
 /**
  * The avatar studio (`/learners/<learner>/studio/<slot>`, docs/avatar.md):
  * the learner's avatar on a stage, a tab for each slot, and the items. Any
- * item can be tried on for free; buying and wearing happen during a market
- * visit, and the server decides each one (the price, the balance, what is
- * owned). When the visit ends, the learner goes back to practice, their
- * place kept.
+ * item can be tried on for free; buying and wearing happen while the market
+ * is open, and the server decides each one (the price in seconds, the bank,
+ * what is owned). Time here spends the bank at the studio's rate. "Save my
+ * time" returns to practice, the learner's place kept.
  */
 export function StudioScreen() {
   const params = useParams({ strict: false }) as {
@@ -87,10 +92,10 @@ export function StudioScreen() {
   const session = useSession();
   const queryClient = useQueryClient();
   const errors = useErrorToast();
-  // The loader brought the state, the clock and the prices, and found
-  // rewards on.
-  const view = useVisit(learnerId);
-  const { on, practice, visitOpen } = view;
+  // The loader brought the state and the prices, and found rewards on.
+  const view = useMarketSession(learnerId, "studio");
+  const { on, practice } = view;
+  const marketOpen = !!view.open;
   const prices = useQuery(rewardsCatalogOptions(session, learnerId)).data;
   const owned = useMemo(() => new Set(on?.inventory ?? []), [on?.inventory]);
   const worn = useMemo(
@@ -141,7 +146,10 @@ export function StudioScreen() {
   };
   const wear = useMutation({
     mutationFn: (item: RewardItem | null) =>
-      equipItem(session, learnerId, { slot, itemId: item?.id ?? null }),
+      equipItem(session, learnerId, {
+        slot: item?.slot ?? slot,
+        itemId: item?.id ?? null,
+      }),
     onSuccess: ({ equipped }, item) => {
       worePut(equipped);
       if (item) celebrate("big");
@@ -150,6 +158,8 @@ export function StudioScreen() {
   });
   // One request id per item until it's bought: a retry is the same purchase.
   const requests = useRef(new Map<string, string>());
+  // Buying and wearing are two steps, each with its own outcome: a
+  // purchase that went through stays bought even if putting it on fails.
   const buy = useMutation({
     mutationFn: async (item: RewardItem) => {
       let requestId = requests.current.get(item.id);
@@ -157,25 +167,22 @@ export function StudioScreen() {
         requestId = crypto.randomUUID();
         requests.current.set(item.id, requestId);
       }
-      const bought = await buyItem(session, learnerId, {
-        requestId,
-        itemId: item.id,
-      });
+      return buyItem(session, learnerId, { requestId, itemId: item.id });
+    },
+    onSuccess: (bought, item) => {
       requests.current.delete(item.id);
       setState((before) =>
         before.enabled
           ? {
               ...before,
               balance: bought.balance,
-              inventory: [...before.inventory, item.id],
+              inventory: before.inventory.includes(item.id)
+                ? before.inventory
+                : [...before.inventory, item.id],
             }
           : before,
       );
-      return equipItem(session, learnerId, { slot: item.slot, itemId: item.id });
-    },
-    onSuccess: ({ equipped }) => {
-      worePut(equipped);
-      celebrate("big");
+      wear.mutate(item);
     },
     onError: (error) => {
       errors.report(error, "buy that");
@@ -184,7 +191,13 @@ export function StudioScreen() {
   });
   const busy = wear.isPending || buy.isPending;
 
-  if (!on) return null;
+  if (!on)
+    return (
+      <Page width="wide" className={styles.studio}>
+        <PageHeader title="Studio" />
+        <RewardsOffNotice practice={practice} />
+      </Page>
+    );
   const tryOn = (item: RewardItem) => {
     setTrying((before) => ({ ...before, [slot]: item.id }));
     celebrate("small");
@@ -197,10 +210,10 @@ export function StudioScreen() {
     <Page width="wide" className={styles.studio}>
       <PageHeader
         title="Studio"
-        subtitle={points(on.balance)}
+        subtitle={shownWords(view.left?.bank ?? on.balance, on.display)}
         actions={<ToMarket view={view} />}
       />
-      <VisitStatus view={view} />
+      <SessionStatus view={view} />
       <div className={styles.layout}>
         <div className={styles.stageColumn}>
           <div className={styles.stage}>
@@ -225,12 +238,17 @@ export function StudioScreen() {
             price={selected ? priceOf.get(selected.id) : undefined}
             owned={owned}
             balance={on.balance}
-            visitOpen={visitOpen}
+            display={on.display}
+            marketOpen={marketOpen}
             busy={busy}
             tile={tiles.find((tile) => tile.items.some((i) => i.id === selected?.id))}
             onPick={tryOn}
-            onWear={(item) => wear.mutate(item)}
-            onBuy={(item) => buy.mutate(item)}
+            onWear={(item) => {
+              if (!busy) wear.mutate(item);
+            }}
+            onBuy={(item) => {
+              if (!busy) buy.mutate(item);
+            }}
           />
         </div>
         <div className={styles.panel}>
@@ -274,7 +292,7 @@ export function StudioScreen() {
                         : yours
                           ? "Yours"
                           : price
-                            ? points(price.price)
+                            ? shownWords(price.price, on.display)
                             : " "}
                     </span>
                   </button>
@@ -291,7 +309,7 @@ export function StudioScreen() {
 
 /**
  * What the shown item can do now: its colours, then one step that will
- * work. Wear it, buy it, or how many more points it takes. One height for
+ * work. Wear it, buy it, or how much more it takes. One height for
  * every state, so the stage above never moves.
  */
 function Action({
@@ -301,7 +319,8 @@ function Action({
   price,
   owned,
   balance,
-  visitOpen,
+  display,
+  marketOpen,
   busy,
   tile,
   onPick,
@@ -314,7 +333,8 @@ function Action({
   price: Price | undefined;
   owned: ReadonlySet<string>;
   balance: number;
-  visitOpen: boolean;
+  display: Display;
+  marketOpen: boolean;
   busy: boolean;
   tile: Tile | undefined;
   onPick: (item: RewardItem) => void;
@@ -324,8 +344,8 @@ function Action({
   let step;
   if (!item)
     step = <p className={styles.note}>Choose something to try on.</p>;
-  else if (!visitOpen)
-    step = <p className={styles.note}>Wearing and buying open with a market visit.</p>;
+  else if (!marketOpen)
+    step = <p className={styles.note}>Wearing and buying open with the market.</p>;
   else if (worn?.id === item.id)
     step = isRequired(slot) ? (
       <p className={styles.note}>Wearing now</p>
@@ -343,14 +363,14 @@ function Action({
   else if (price && price.price <= balance)
     step = (
       <Button variant="primary" aria-busy={busy || undefined} onClick={() => onBuy(item)}>
-        Buy for {points(price.price)}
+        Buy for {shownWords(price.price, display)}
       </Button>
     );
   else if (price)
     step = (
       <div className={styles.saving}>
-        <p>{points(price.price - balance)} more to get this</p>
-        <Meter value={balance} max={price.price} label="Points toward this item" bare />
+        <p>{shownWords(price.price - balance, display)} more to get this</p>
+        <Meter value={balance} max={price.price} label="Toward this item" bare />
       </div>
     );
   else step = <p className={styles.note}> </p>;

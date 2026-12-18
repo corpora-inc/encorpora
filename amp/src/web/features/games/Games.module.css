@@ -10,24 +10,6 @@
    visit's own, shared with the hub and the studio:
    features/market/Visit.module.css. */
 
-/* A countdown in fixed-width figures in a box sized for its longest value:
-   it ticks without moving anything beside it. */
-.countdown {
-  display: inline-grid;
-  gap: var(--space-1);
-}
-.countdownLabel {
-  color: var(--color-muted-text);
-  font-size: var(--text-small);
-  white-space: nowrap;
-}
-.countdownTime {
-  min-width: 5ch;
-  font-size: var(--text-heading-3);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-}
-
 .shelf {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
@@ -58,10 +40,6 @@ h2.tileTitle {
   font-weight: 400;
   line-height: 1.2;
 }
-.tileLine {
-  margin: 0;
-  line-height: 1.45;
-}
 .tilePrice {
   margin: 0;
   color: var(--color-muted-text);
@@ -80,29 +58,6 @@ h2.tileTitle {
   margin: 0;
   color: var(--color-muted-text);
   font-size: var(--text-dense);
-}
-
-.choose {
-  display: grid;
-  gap: var(--space-4);
-  justify-items: start;
-}
-.chooseCost {
-  margin: 0;
-  color: var(--color-muted-text);
-}
-
-.timeUp {
-  display: grid;
-  gap: var(--space-4);
-}
-.timeUp p {
-  margin: 0;
-}
-.timeUpActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
 }
 
 /* A game in play: edge to edge, under one bar. The bar's height is fixed,
@@ -135,14 +90,6 @@ h1.gameTitle {
   font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.gameBar .countdown {
-  grid-auto-flow: column;
-  align-items: baseline;
-  gap: var(--space-2);
-}
-.gameBar .countdownTime {
-  font-size: var(--text-heading-4);
 }
 .closeGame {
   width: var(--target-size);
@@ -198,5 +145,29 @@ h1.gameTitle {
   box-shadow: var(--shadow-overlay);
 }
 .stageNote p {
+  margin: 0;
+}
+
+/* After a round: two choices of one size. */
+.roundActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  width: 100%;
+}
+.roundActions > * {
+  width: 100%;
+}
+
+/* No game listed yet: one line and the way back. */
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-panel);
+}
+.emptyLine {
   margin: 0;
 }

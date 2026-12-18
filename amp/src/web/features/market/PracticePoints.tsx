@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { resolveOutfit } from "../../../rewards/outfit";
@@ -9,15 +9,16 @@ import { useShellTools } from "../../lib/shell-slots";
 import { useErrorToast } from "../../ui/useErrorToast";
 import { AvatarFigure } from "../avatar/AvatarFigure";
 import {
-  clockOptions,
+  endSession,
   invalidateRewards,
-  rewardsKey,
+  putSession,
   rewardsStateOptions,
-  startVisit,
+  startSession,
   type RewardsState,
-} from "../games/api";
-import { entranceLabel, entranceOf, type Entrance } from "./entrance";
+} from "./api";
+import { entranceLabel, entranceOf, ringOf } from "./entrance";
 import { marketPath, PRACTICE_FROM } from "./paths";
+import { shownAmount, shownGain } from "./units";
 import styles from "./PracticePoints.module.css";
 
 /** What a graded answer paid, as the server says (docs/rewards.md,
@@ -25,26 +26,35 @@ import styles from "./PracticePoints.module.css";
 const rewardSchema = z.object({
   earned: z.number().int(),
   balance: z.number().int(),
-  earnedSinceVisit: z.number().int(),
-  entryThreshold: z.number().int(),
+  entrySeconds: z.number().int(),
 });
 
-/** The root attribute that says practice shows rewards' points: Colorful's
+/** The root attribute that says practice shows rewards' bank: Colorful's
  * own points chip steps aside (celebration/Celebration.module.css,
- * skin.css), so a child sees one count of points, never two. */
+ * skin.css), so a child sees one count, never two. Set only while the
+ * badge is on screen. */
 const ROOT_MARK = "data-rewards-points";
 
+/** Marks the root while it is mounted (`ROOT_MARK`). */
+function RootMark() {
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute(ROOT_MARK, "");
+    return () => root.removeAttribute(ROOT_MARK);
+  }, []);
+  return null;
+}
+
 /**
- * Practice's points badge (docs/rewards.md, "Practice"): the learner's
- * avatar, small, in a ring that fills with the points earned since the last
- * visit, and their balance. It sits at the end of the bar, in a box of one
- * size for every state, so nothing beside it ever moves.
+ * Practice's badge (docs/rewards.md, "What a child sees"): the learner's
+ * avatar, small, in a ring that fills toward the market's entry minimum,
+ * and their bank in its display unit. It sits at the end of the bar, in a
+ * box of one size for every state, so nothing beside it ever moves.
  *
  * Every number is the server's: a graded answer carries what it paid, and
  * the state is read again after each answer (the gate, the class's rule).
- * When a visit may start, the badge is the way in; while one is open, the
- * way back to it. Otherwise it is a picture, never a button that would be
- * refused.
+ * When the market may open, the badge is the way in. Otherwise it is a
+ * picture, never a button that would be refused.
  */
 export function PracticePoints({
   learnerId,
@@ -55,11 +65,6 @@ export function PracticePoints({
 }) {
   const session = useSessionOrNull();
   const tools = useShellTools();
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    root.setAttribute(ROOT_MARK, "");
-    return () => root.removeAttribute(ROOT_MARK);
-  }, []);
   if (!session || !tools) return null;
   return createPortal(
     <Badge learnerId={learnerId} outcome={outcome} />,
@@ -112,8 +117,7 @@ function Badge({
           ? {
               ...before,
               balance: paid.data.balance,
-              earnedSinceVisit: paid.data.earnedSinceVisit,
-              entryThreshold: paid.data.entryThreshold,
+              entrySeconds: paid.data.entrySeconds,
             }
           : before,
       );
@@ -122,32 +126,25 @@ function Badge({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [outcome?.id]);
 
-  // An open visit's clock runs out on its own: read the state again then,
-  // so the badge stops offering a way back into it.
-  const visitSeconds =
-    state?.enabled && state.visit ? state.visit.remainingSeconds : null;
-  const readAt = query.dataUpdatedAt;
+  // Practice is not the market: a session still open here (Back from the
+  // market, a closed tab) is saved at once, so it spends nothing more. Not
+  // the one this badge just opened, on its way to the market.
+  const stillOpen = state?.enabled ? (state.session?.id ?? null) : null;
+  const saved = useRef<string | null>(null);
   useEffect(() => {
-    if (visitSeconds === null) return;
-    const wait = Math.max(0, readAt + visitSeconds * 1000 - Date.now()) + 500;
-    const timer = window.setTimeout(
-      () => void invalidateRewards(queryClient, session, learnerId),
-      wait,
+    if (!stillOpen || saved.current === stillOpen) return;
+    saved.current = stillOpen;
+    endSession(session, learnerId).then(
+      (reply) => putSession(queryClient, session, learnerId, reply),
+      (error: unknown) => console.error("An open market session was not saved", error),
     );
-    return () => window.clearTimeout(timer);
-  }, [visitSeconds, readAt, queryClient, session, learnerId]);
+  }, [stillOpen, session, learnerId, queryClient]);
 
   const open = useMutation({
-    mutationFn: () => startVisit(session, learnerId),
-    onSuccess: async ({ visit }) => {
-      queryClient.setQueryData(clockOptions(session, learnerId).queryKey, {
-        visit,
-        game: null,
-      });
-      void queryClient.invalidateQueries({
-        queryKey: rewardsKey(session, learnerId),
-        exact: true,
-      });
+    mutationFn: () => startSession(session, learnerId, "hub"),
+    onSuccess: async (reply) => {
+      saved.current = reply.session?.id ?? null;
+      putSession(queryClient, session, learnerId, reply);
       await router.navigate({
         to: marketPath(learnerId) as never,
         state: { [PRACTICE_FROM]: here(router) } as never,
@@ -189,7 +186,8 @@ function Badge({
   // next problem settles the bar (practice/RewardsSeam.tsx).
   if (entrance.kind === "off" && state)
     return <span className={styles.slot} aria-hidden="true" />;
-  const label = entranceLabel(entrance);
+  const display = entrance.kind === "off" ? null : entrance.display;
+  const label = entranceLabel(entrance, state?.enabled ? state.entrySeconds : 0);
   const fraction = ringOf(entrance);
   const body = (
     <>
@@ -228,15 +226,15 @@ function Badge({
           className={styles.number}
           data-run={shown.run > 0 ? "" : undefined}
         >
-          {balance === null ? "" : compact(balance)}
+          {balance === null || !display ? "" : compact(shownAmount(balance, display))}
         </span>
       </span>
       <svg viewBox="0 0 16 16" className={styles.go} aria-hidden="true">
         <path d="M6 3.5 10.5 8 6 12.5" />
       </svg>
-      {shown.run > 0 && shown.gain > 0 && (
+      {shown.run > 0 && shown.gain > 0 && display && (
         <span key={`gain-${shown.run}`} className={styles.gain} aria-hidden="true">
-          +{shown.gain}
+          {shownGain(shown.gain, display)}
         </span>
       )}
     </>
@@ -249,6 +247,7 @@ function Badge({
   };
   return (
     <span className={styles.slot}>
+      <RootMark />
       {entrance.kind === "open" ? (
         <button
           type="button"
@@ -261,43 +260,20 @@ function Badge({
         >
           {body}
         </button>
-      ) : entrance.kind === "return" ? (
-        <Link
-          to={marketPath(learnerId) as never}
-          state={{ [PRACTICE_FROM]: here(router) } as never}
-          {...common}
-          aria-label={label}
-        >
-          {body}
-        </Link>
       ) : (
-        <span {...common} role="img" aria-label={label || "Points"}>
+        <span {...common} role="img" aria-label={label || "Your bank"}>
           {body}
         </span>
       )}
-      {/* A visit this badge couldn't open says so where every error does. */}
+      {/* A market this badge couldn't open says so where every error does. */}
       {errors.toast}
     </span>
   );
 }
 
-/** Practice's address as it stands: where the visit returns. */
+/** Practice's address as it stands: where "Save my time" returns. */
 const here = (router: { state: { location: { href: string } } }) =>
   router.state.location.href;
-
-/** How full the ring is: the share of the way to the next visit, full when
- * one may start or is open, and none where there is no market. */
-function ringOf(entrance: Entrance): number | null {
-  switch (entrance.kind) {
-    case "progress":
-      return entrance.fraction;
-    case "open":
-    case "return":
-      return 1;
-    default:
-      return null;
-  }
-}
 
 /** A balance in the badge's fixed box: 9,999, then 12k, then 3M. */
 const compact = (n: number) =>

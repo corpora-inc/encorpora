@@ -1,84 +1,99 @@
+import { shownWords, type Display } from "./units";
+
 /**
- * What practice's points badge offers (docs/rewards.md, "The practice
- * screen"), read only from the server's rewards state: never a guess. The
- * server has already said whether rewards are on for this learner (a class
- * off, a student left off and a policy without points all answer
- * `enabled: false`), whether a visit is open, and whether one may start now
- * (the threshold and the class's opening rule: `market.open` and its
- * `reason`). This only turns that into what the badge shows, so the badge
- * never offers a way in the server would refuse.
+ * What practice's badge offers (docs/rewards.md, "What a child sees"), read
+ * only from the server's rewards state: never a guess. The server has
+ * already said whether rewards are on for this learner (a class off, a
+ * student left off and the none policy all answer `enabled: false`) and
+ * whether the market may open now (the bank against the entry minimum,
+ * the schedule and the day's limit: `market.open` and its `reason`). This
+ * only turns that into what the badge shows, so it never offers a way in
+ * the server would refuse.
  */
 export type EntranceInput =
   | { enabled: false }
   | {
       enabled: true;
       balance: number;
-      earnedSinceVisit: number;
-      entryThreshold: number;
+      entrySeconds: number;
+      display: Display;
       market: {
         open: boolean;
-        reason: "market-off" | "market-closed" | "market-locked" | null;
+        reason: "market-closed" | "daily-limit" | "market-locked" | null;
       };
-      visit: { remainingSeconds: number } | null;
     };
 
 export type Entrance =
   /** Rewards are off: practice shows nothing of them. */
   | { kind: "off" }
-  /** Points only: this learner's policy has no market. */
-  | { kind: "points"; balance: number }
-  /** Points and the way to the next visit, which isn't open yet: the ring
-   * fills with the points earned since the last visit. `full` when the
-   * threshold is met but the class's rule keeps the market shut now. */
+  /** Saving toward the market: the ring fills with the bank toward the
+   * entry minimum. */
+  | { kind: "progress"; balance: number; fraction: number; display: Display }
+  /** Enough in the bank, but the schedule or the day's limit keeps the
+   * market shut now. */
   | {
-      kind: "progress";
+      kind: "closed";
       balance: number;
-      earned: number;
-      threshold: number;
-      /** The share of the threshold earned, 0 to 1. */
-      fraction: number;
+      reason: "market-closed" | "daily-limit";
+      display: Display;
     }
-  /** A visit may start now: the badge is the way in. */
-  | { kind: "open"; balance: number }
-  /** A visit is open (another tab, a refresh, Back): the way back into it,
-   * never a second start. */
-  | { kind: "return"; balance: number };
+  /** The market may open now: the badge is the way in. */
+  | { kind: "open"; balance: number; display: Display };
 
 export function entranceOf(state: EntranceInput | undefined): Entrance {
   if (!state || !state.enabled) return { kind: "off" };
-  const { balance } = state;
-  if (state.visit && state.visit.remainingSeconds > 0)
-    return { kind: "return", balance };
-  if (state.market.reason === "market-off") return { kind: "points", balance };
-  if (state.market.open) return { kind: "open", balance };
-  const threshold = Math.max(0, state.entryThreshold);
-  const earned = Math.max(0, state.earnedSinceVisit);
+  const { balance, display } = state;
+  if (state.market.open) return { kind: "open", balance, display };
+  if (state.market.reason === "market-locked") {
+    const entry = Math.max(0, state.entrySeconds);
+    return {
+      kind: "progress",
+      balance,
+      display,
+      fraction: entry === 0 ? 1 : Math.min(1, balance / entry),
+    };
+  }
   return {
-    kind: "progress",
+    kind: "closed",
     balance,
-    earned,
-    threshold,
-    fraction: threshold === 0 ? 1 : Math.min(1, earned / threshold),
+    display,
+    reason: state.market.reason === "daily-limit" ? "daily-limit" : "market-closed",
   };
 }
 
-/** What a screen reader hears for the badge: the points, then what the
- * badge does or how far the market is. Never a judgement. */
-export function entranceLabel(entrance: Entrance): string {
-  if (entrance.kind === "off") return "";
-  const points = `${entrance.balance.toLocaleString("en-US")} ${
-    entrance.balance === 1 ? "point" : "points"
-  }`;
+/** How full the ring is: the share of the way to the entry minimum; full
+ * when the bank holds it. */
+export function ringOf(entrance: Entrance): number | null {
   switch (entrance.kind) {
-    case "points":
-      return points;
-    case "open":
-      return `Open the market. ${points}`;
-    case "return":
-      return `Back to the market. ${points}`;
     case "progress":
-      return entrance.earned >= entrance.threshold
-        ? `${points}. The market is closed right now`
-        : `${points}. ${entrance.earned} of ${entrance.threshold} toward the market`;
+      return entrance.fraction;
+    case "open":
+    case "closed":
+      return 1;
+    default:
+      return null;
+  }
+}
+
+/** What a screen reader hears for the badge: the bank, then what the badge
+ * does or how far the market is. Never a judgement. */
+export function entranceLabel(
+  entrance: Entrance,
+  entrySeconds = 0,
+): string {
+  if (entrance.kind === "off") return "";
+  const bank = shownWords(entrance.balance, entrance.display);
+  switch (entrance.kind) {
+    case "open":
+      return `Open the market. ${bank}`;
+    case "closed":
+      return entrance.reason === "daily-limit"
+        ? `${bank}. That’s today’s market time`
+        : `${bank}. The market is closed right now`;
+    case "progress":
+      return `${bank}. ${shownWords(
+        Math.max(0, entrySeconds - entrance.balance),
+        entrance.display,
+      )} more open the market`;
   }
 }

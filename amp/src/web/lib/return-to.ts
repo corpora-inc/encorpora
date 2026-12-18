@@ -176,7 +176,7 @@ export function closeTo(router: ClosingRouter, parent: string, from?: string) {
 }
 
 /**
- * A step between sibling screens that carry state (a market visit's hub,
+ * A step between sibling screens that carry state (the market's hub,
  * studio and arcade): Back when the entry before this one is `target`, so
  * history doesn't grow a loop; otherwise a push with `state`.
  */
