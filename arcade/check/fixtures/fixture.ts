@@ -3,6 +3,7 @@
 // show that rule failing for its own reason and no other.
 
 import { connect } from "../../kit/src/index.ts"
+import { BASELINE_ROUNDS, baselineWork } from "../src/baseline.ts"
 
 export type Break =
   | "fine"
@@ -19,6 +20,8 @@ export type Break =
   | "frame-rate-stress"
   /** Ends its round a second after it begins: out of play while timed. */
   | "frame-rate-idle"
+  /** Light in script, heavy in drawing: a hundred and twenty blended layers a frame. */
+  | "frame-rate-draw"
 
 const ROUND_SECONDS = 20
 
@@ -105,17 +108,20 @@ export async function startFixture(broken: Break): Promise<void> {
   })
   arcade.on("time-up", endRound)
 
-  // A heavy frame: about 12 ms of real work here, fine on this machine and
-  // too slow on one four times slower. Counted in work, not in wall time: a
-  // throttled CPU stretches work, but a wait on the clock stays the same length.
+  // A heavy frame: twelve baseline loops of script, about 12 ms on the
+  // reference and over the check's 8.3 on every machine. Counted in work, not
+  // in wall time: a throttled CPU stretches work, but a wait on the clock
+  // stays the same length.
   const heavy = broken === "frame-rate" || (broken === "frame-rate-stress" && arcade.settings.stress)
-  const workPerFrame = heavy ? calibrate(12) : 0
+  const workPerFrame = heavy ? 12 * BASELINE_ROUNDS : 0
+  const layers = broken === "frame-rate-draw" ? drawLayers(root) : null
 
   const own = broken === "pause" || broken === "time-up"
   const step = (dt: number) => {
     t += dt
     if (playing && t - started >= (broken === "frame-rate-idle" ? 1 : ROUND_SECONDS)) endRound()
-    if (heavy && playing) heavyWork(workPerFrame)
+    if (heavy && playing) sink = baselineWork(workPerFrame, sink)
+    if (layers && playing) layers(t)
     draw()
   }
   if (own) {
@@ -132,22 +138,60 @@ export async function startFixture(broken: Break): Promise<void> {
   }
 }
 
-let sink = 0
+let sink = 1
 
-function heavyWork(rounds: number): void {
-  let x = sink
-  for (let i = 0; i < rounds; i++) x = (x * 1_103_515_245 + 12_345) % 2_147_483_648
-  sink = x
-}
-
-/** How many rounds of heavyWork take `ms` on this machine. */
-function calibrate(ms: number): number {
-  let rounds = 10_000
-  for (;;) {
-    const start = performance.now()
-    heavyWork(rounds)
-    const spent = performance.now() - start
-    if (spent >= 5) return Math.round((rounds * ms) / spent)
-    rounds *= 2
+/**
+ * A WebGL canvas over the game that draws `count` blended layers the size of
+ * the frame: next to no script, a great deal of drawing.
+ */
+function drawLayers(root: HTMLElement, count = 120): (t: number) => void {
+  const canvas = document.createElement("canvas")
+  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none"
+  root.append(canvas)
+  const gl = canvas.getContext("webgl2", { antialias: false })
+  if (!gl) throw new Error("fixture: no WebGL 2")
+  const compile = (type: number, source: string) => {
+    const shader = gl.createShader(type) as WebGLShader
+    gl.shaderSource(shader, source)
+    gl.compileShader(shader)
+    return shader
+  }
+  const program = gl.createProgram() as WebGLProgram
+  gl.attachShader(program, compile(gl.VERTEX_SHADER, `#version 300 es
+    out vec2 v_uv;
+    void main() {
+      vec2 p = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1));
+      v_uv = p * 2.0 - 1.0;
+      gl_Position = vec4(v_uv, 0.0, 1.0);
+    }`))
+  gl.attachShader(program, compile(gl.FRAGMENT_SHADER, `#version 300 es
+    precision mediump float;
+    in vec2 v_uv;
+    uniform float u_phase;
+    out vec4 o_col;
+    void main() {
+      float r = length(v_uv - vec2(sin(u_phase), cos(u_phase)) * 0.3);
+      float a = pow(max(0.0, 1.0 - r), 1.9) * 0.01;
+      o_col = vec4(vec3(1.0, 0.64, 0.07) * a, a);
+    }`))
+  gl.linkProgram(program)
+  gl.useProgram(program)
+  const phase = gl.getUniformLocation(program, "u_phase")
+  gl.enable(gl.BLEND)
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+  return (t) => {
+    const width = canvas.clientWidth
+    const height = canvas.clientHeight
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width
+      canvas.height = height
+    }
+    gl.viewport(0, 0, canvas.width, canvas.height)
+    gl.clearColor(0, 0, 0, 0)
+    gl.clear(gl.COLOR_BUFFER_BIT)
+    for (let i = 0; i < count; i++) {
+      gl.uniform1f(phase, t + i * 0.05)
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+    }
   }
 }

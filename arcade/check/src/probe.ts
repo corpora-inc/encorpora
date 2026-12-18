@@ -120,3 +120,77 @@ export function workInFrame(arg: { rounds?: number; ms: number }): { rounds: num
     rounds *= 2
   }
 }
+
+/**
+ * Run inside the game's frame: a fixed drawing load, and the frame rate it
+ * holds. A canvas over the whole frame, and `layers` blended quads the size of
+ * the frame each animation frame, through a fragment shader of the kind games
+ * draw glows with. It measures the machine's drawing, not the game's, so the
+ * game should be held while it runs. The canvas is removed after.
+ */
+export function drawLoadInFrame(arg: { layers: number; ms: number }): Promise<{ fps: number; frames: number } | { error: string }> {
+  return new Promise((done) => {
+    const canvas = document.createElement("canvas")
+    canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:2147483647;pointer-events:none"
+    canvas.width = Math.round(window.innerWidth * (window.devicePixelRatio || 1))
+    canvas.height = Math.round(window.innerHeight * (window.devicePixelRatio || 1))
+    document.documentElement.append(canvas)
+    const gl = canvas.getContext("webgl2", { antialias: false, alpha: true, premultipliedAlpha: true })
+    if (!gl) {
+      canvas.remove()
+      done({ error: "no WebGL 2" })
+      return
+    }
+    const shader = (type: number, source: string) => {
+      const s = gl.createShader(type) as WebGLShader
+      gl.shaderSource(s, source)
+      gl.compileShader(s)
+      return s
+    }
+    const program = gl.createProgram() as WebGLProgram
+    gl.attachShader(program, shader(gl.VERTEX_SHADER, `#version 300 es
+      out vec2 v_uv;
+      void main() {
+        vec2 p = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1));
+        v_uv = p * 2.0 - 1.0;
+        gl_Position = vec4(v_uv, 0.0, 1.0);
+      }`))
+    gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `#version 300 es
+      precision mediump float;
+      in vec2 v_uv;
+      uniform float u_layer;
+      uniform float u_time;
+      out vec4 o_col;
+      void main() {
+        vec2 c = vec2(sin(u_time + u_layer), cos(u_time * 0.7 + u_layer)) * 0.4;
+        float r = length(v_uv - c);
+        float a = pow(max(0.0, 1.0 - r), 1.9) * 0.08 + smoothstep(0.02, 0.0, abs(r - 0.5)) * 0.05;
+        o_col = vec4(vec3(0.3, 0.8, 1.0) * a, a);
+      }`))
+    gl.linkProgram(program)
+    gl.useProgram(program)
+    const layer = gl.getUniformLocation(program, "u_layer")
+    const time = gl.getUniformLocation(program, "u_time")
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    gl.viewport(0, 0, canvas.width, canvas.height)
+    const start = performance.now()
+    let frames = 0
+    const frame = (now: number) => {
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.uniform1f(time, (now - start) / 1000)
+      for (let i = 0; i < arg.layers; i++) {
+        gl.uniform1f(layer, i)
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+      }
+      frames++
+      if (now - start < arg.ms) requestAnimationFrame(frame)
+      else {
+        canvas.remove()
+        done({ fps: (frames * 1000) / (now - start), frames })
+      }
+    }
+    requestAnimationFrame(frame)
+  })
+}

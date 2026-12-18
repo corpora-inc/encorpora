@@ -54,9 +54,14 @@ The check tries each one.
 - **inputs**: a tap, a click, and Space or Enter can each start play (a
   `round.begin`). A tap and a click land in the middle of the screen. A game
   that cannot offer an input says so in `game.json` with a reason.
-- **frame-rate**: at least 30 frames a second on a CPU four times slower,
-  in the first seconds of play and, for a game that declares `"stress": true`,
-  under its heaviest representative load (`settings.stress`).
+- **frame-rate**: on a CPU four times slower, in the first seconds of play
+  and, for a game that declares `"stress": true`, under its heaviest
+  representative load (`settings.stress`): script of at most 8.3 baseline
+  loops a frame (about 8 ms on a fast laptop), on every machine; and at least
+  30 frames a second with drawing, judged only where the machine draws fast
+  enough (a cloud runner without a GPU often does not, and says so as
+  `part`). Run `npm run accept` on a real machine and put its frame-rate line
+  in the pull request ([how it is measured](../check/README.md#what-the-frame-rate-rule-measures-and-what-it-does-not)).
 - **safe-area**: never `env(safe-area-inset-*)`: it is zero in a frame. Use
   `var(--arcade-safe-top)` (and right, bottom, left) or `arcade.settings.safeArea`.
 
