@@ -1,28 +1,36 @@
 #!/usr/bin/env node
 // Prove levels finishable, and find what three stars takes.
 //
-//     node tools/solve.ts 5                   level 5 (as a child counts them), two minutes at most
-//     node tools/solve.ts 5 --budget 60       one minute at most
-//     node tools/solve.ts 5 --stars           also rewrite its star times from the runs found
+//     node tools/solve.ts 5            level 5 (as a child counts them)
+//     node tools/solve.ts 5 --stars    also set its star times from the runs found
+//     node tools/solve.ts 5 --quick    a rough fast run only, for tuning a level; writes nothing
 //
-// One level per run, with a time budget, so a shared machine's build slot is
-// held for minutes, not an hour. Progress is kept: a replay already in
-// replays.json that still finishes is the start of the next run, which
-// polishes it further. Run it again to go faster; a level that will not
-// solve in a few short runs wants a simpler level, not a longer run.
+// Every result is a pure function of the level, its world and the physics:
+// the searches are deterministic and the random changes are seeded, so the
+// same commit always gives the same runs and the same star times.
 //
-// For each level, two beam searches through the deterministic simulation:
+// The work comes in stages, each cached in tools/.solve-cache/ under a hash of
+// the level and PHYSICS_VERSION:
 //
-//   three   decisions every 0.1 s among gas, coast and back; each choice is
-//           judged by holding gas for a while after it (does it crash? how far
-//           does it get?), and the best few dozen lines go on.
-//   finish  a calmer driver: decisions every 0.25 s, leaning toward plain gas,
-//           as a child might drive it.
+//   calm      holding gas, if that finishes (respawns allowed); otherwise a
+//             beam search that leans toward plain gas.
+//   beam      a beam search: decisions every 0.1 s among gas, coast and back,
+//             each judged by holding gas (and coasting) for a while after it.
+//   polish N  for seeds 1, 2 and 3: hundreds of small random changes to the
+//             best run so far, kept when they make it faster.
 //
-// The runs are written to src/levels/replays.json, and the test suite replays
-// every one: a level without a passing replay cannot ship.
+// A run does the stages not yet cached, stopping between stages once it has
+// worked for --budget seconds (default 150), so a shared build slot is held
+// for minutes; run it again to go on. Budgets change how many runs it takes,
+// never the result.
+//
+// Star times (see the README): three stars is the best of the seeded runs
+// plus a third of the way back to the calm run, plus 0.3 s, rounded up to the
+// half second, and always at least half a second faster than holding gas.
+// Two stars is the calm run with a quarter to spare, and at least 3 s more.
 
-import { readFileSync, writeFileSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -35,7 +43,7 @@ import { VEHICLES, type Vehicle } from "../src/sim/vehicles.ts"
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const REPLAYS = join(HERE, "src", "levels", "replays.json")
 
-type Node = { sim: Sim; tape: number[]; score: number; gas: number }
+type Node = { sim: Sim; tape: number[]; score: number; gas: number; guided: boolean }
 
 type Search = {
   /** Ticks per decision. */
@@ -49,9 +57,12 @@ type Search = {
   maxSeconds: number
 }
 
-const POLISH_TRIES = 700
-const FAST: Search = { every: 12, actions: [GAS, 0, BACK], width: 40, lookahead: 200, gasBias: 0, maxSeconds: 90 }
+const POLISH_TRIES = 500
+const SEEDS = [1, 2, 3]
+const FAST: Search = { every: 12, actions: [GAS, 0, BACK], width: 24, lookahead: 160, gasBias: 0, maxSeconds: 90 }
+const QUICK: Search = { every: 15, actions: [GAS, 0, BACK], width: 10, lookahead: 120, gasBias: 0, maxSeconds: 90 }
 const CALM: Search = { every: 30, actions: [GAS, 0, BACK], width: 20, lookahead: 200, gasBias: 0.01, maxSeconds: 120 }
+const CACHE = join(fileURLToPath(new URL(".", import.meta.url)), ".solve-cache")
 
 function push(tape: number[], count: number, input: number): void {
   const n = tape.length
@@ -80,25 +91,32 @@ function rollout(from: Sim, tape: readonly number[], ticks: number, input: numbe
   return sim.chassis.x + sim.chassis.vx * 0.2
 }
 
-function search(level: LevelRef, vehicle: Vehicle, how: Search, deadline: number): Found | null {
+/**
+ * A beam search. With a guide (a run that finishes), the line that follows
+ * it is always kept, so the search can only do better than the guide.
+ */
+function search(level: LevelRef, vehicle: Vehicle, how: Search, guide?: Found): Found | null {
   const track = trackOf(level)
   const root = createSim(track, vehicle)
-  let beam: Node[] = [{ sim: root, tape: [], score: 0, gas: 0 }]
+  const guideInputs = guide ? expand(guide.tape) : null
+  let beam: Node[] = [{ sim: root, tape: [], score: 0, gas: 0, guided: guideInputs !== null }]
   const found: { best: Found | null } = { best: null }
   const maxTicks = how.maxSeconds * TICK_HZ
-  for (let t = 0; t < maxTicks && beam.length > 0 && performance.now() < deadline; t += how.every) {
+  for (let t = 0; t < maxTicks && beam.length > 0; t += how.every) {
     // Nothing still searching can beat a finish already in hand.
     if (found.best && t >= found.best.ticks) break
     const next: Node[] = []
     for (const node of beam) {
       // The first input has to be a press: the buggy waits until there is one.
-      const actions = node.sim.status === "ready" ? [GAS] : how.actions
-      for (const action of actions) {
+      const actions: (number | "guide")[] = node.sim.status === "ready" ? [GAS] : [...how.actions]
+      if (node.guided) actions.push("guide")
+      for (const choice of actions) {
         const sim = cloneSim(node.sim)
         const tape = node.tape.slice()
         let gas = node.gas
         let dead = false
         for (let k = 0; k < how.every; k++) {
+          const action = choice === "guide" ? ((guideInputs as number[])[t + k] ?? GAS) : choice
           push(tape, 1, action)
           step(sim, action)
           sim.events.length = 0
@@ -116,7 +134,7 @@ function search(level: LevelRef, vehicle: Vehicle, how: Search, deadline: number
         }
         const ahead = Math.max(rollout(sim, tape, how.lookahead, GAS, found), rollout(sim, tape, how.lookahead, 0, found) - 2)
         const score = (sim.status === "crashed" ? sim.chassis.x - 60 : ahead) + gas * how.gasBias
-        next.push({ sim, tape, score, gas })
+        next.push({ sim, tape, score, gas, guided: choice === "guide" })
       }
     }
     // Keep the best, but only a few per stretch of track, so the beam does not collapse onto one line.
@@ -132,6 +150,8 @@ function search(level: LevelRef, vehicle: Vehicle, how: Search, deadline: number
       kept.push(node)
       if (kept.length >= how.width) break
     }
+    const guided = next.find((n) => n.guided)
+    if (guided && !kept.includes(guided)) kept.push(guided)
     beam = kept
     if (process.env.SOLVE_DEBUG && t % 120 === 0) console.log(t, beam.length, beam[0]?.score.toFixed(1), beam[0]?.sim.chassis.x.toFixed(1))
   }
@@ -151,16 +171,16 @@ function holdGas(level: LevelRef, vehicle: Vehicle): Found | null {
 }
 
 /** Small changes to a run that finishes, kept when they make it faster. Seeded, so the same every time. */
-function polish(level: LevelRef, vehicle: Vehicle, start: Found, tries: number, deadline: number): Found {
+function polish(level: LevelRef, vehicle: Vehicle, start: Found, tries: number, seedNumber: number): Found {
   const track = trackOf(level)
   let best = start
   let flat = expand(best.tape)
-  let seed = 12345 + level.index * 7919
+  let seed = (12345 + level.index * 7919 + seedNumber * 104729) % 2147483648
   const random = () => {
     seed = (seed * 1103515245 + 12345) % 2147483648
     return seed / 2147483648
   }
-  for (let i = 0; i < tries && performance.now() < deadline; i++) {
+  for (let i = 0; i < tries; i++) {
     const trial = flat.slice()
     const at = Math.floor(random() * Math.min(trial.length, best.ticks))
     const length = 6 + Math.floor(random() * 90)
@@ -191,59 +211,113 @@ function compress(inputs: readonly number[]): number[] {
 
 type Replays = Record<string, { physics: number; finish: string; three: string; finishSeconds: number; threeSeconds: number }>
 
-/** A kept replay that still finishes this level, as a Found. */
-function kept(level: LevelRef, vehicle: Vehicle, text: string | undefined): Found | null {
-  if (text === undefined) return null
+type Cache = { key: string; calm?: string; beam?: string | null; polish?: Record<string, string> }
+
+/** What the level is, for the cache: change anything that shapes a run and the cache starts again. */
+function keyOf(level: LevelRef): string {
+  const what = JSON.stringify({ physics: PHYSICS_VERSION, gravity: level.worldData.gravity, level: level.data, vehicle: VEHICLES[0] })
+  return createHash("sha256").update(what).digest("hex").slice(0, 16)
+}
+
+function readCache(level: LevelRef): Cache {
+  const path = join(CACHE, `${level.index}.json`)
+  const key = keyOf(level)
+  if (existsSync(path)) {
+    const cache = JSON.parse(readFileSync(path, "utf8")) as Cache
+    if (cache.key === key) return cache
+  }
+  return { key }
+}
+
+function writeCache(level: LevelRef, cache: Cache): void {
+  mkdirSync(CACHE, { recursive: true })
+  writeFileSync(join(CACHE, `${level.index}.json`), `${JSON.stringify(cache)}\n`)
+}
+
+function found(level: LevelRef, vehicle: Vehicle, text: string | null | undefined): Found | null {
+  if (!text) return null
   const tape = decodeTape(text)
   if (!tape) return null
   const run = runTape(trackOf(level), vehicle, tape)
   return run.status === "finished" ? { tape, ticks: run.ticks } : null
 }
 
+/** The star times from the calm run and the best run. */
+export function starTimes(calmS: number, fastS: number): [number, number] {
+  const up = (s: number) => Math.ceil(s * 2) / 2
+  const down = (s: number) => Math.floor(s * 2) / 2
+  const three = Math.min(Math.max(up(fastS + (calmS - fastS) / 3 + 0.3), up(fastS + 0.3)), Math.max(down(calmS - 0.5), up(fastS + 0.3)))
+  const two = Math.ceil(Math.max(three + 3, calmS * 1.25))
+  return [three, two]
+}
+
 function main(): void {
   const args = process.argv.slice(2)
   const rewrite = args.includes("--stars")
+  const quick = args.includes("--quick")
   const budgetAt = args.indexOf("--budget")
-  const budget = budgetAt >= 0 ? Number(args[budgetAt + 1]) : 120
+  const budget = budgetAt >= 0 ? Number(args[budgetAt + 1]) : 150
   const wanted = args.filter((a, i) => /^\d+$/.test(a) && args[i - 1] !== "--budget").map(Number)
   if (wanted.length !== 1) {
-    console.error("solve one level at a time: node tools/solve.ts <level number> [--stars] [--budget seconds]")
+    console.error("solve one level at a time: node tools/solve.ts <level number> [--stars] [--quick] [--budget seconds]")
     process.exit(2)
   }
   const level = LEVELS.find((l) => l.number === wanted[0])
   if (!level) throw new Error(`no level ${wanted[0]}`)
-  const replays = JSON.parse(readFileSync(REPLAYS, "utf8")) as Replays
   const vehicle = VEHICLES[0] as Vehicle
   const started = performance.now()
-  const end = started + budget * 1000
-  const before = replays[String(level.index)]
-  const keptCalm = before?.physics === PHYSICS_VERSION ? kept(level, vehicle, before.finish) : null
-  const keptFast = before?.physics === PHYSICS_VERSION ? kept(level, vehicle, before.three) : null
+  const name = `level ${String(level.number).padStart(2)} ${level.data.name.padEnd(17)}`
 
-  // The calm run: holding gas if that finishes, else what was kept, else a calm search.
-  const calm = holdGas(level, vehicle) ?? keptCalm ?? search(level, vehicle, CALM, started + budget * 400)
-  // The fast run: a fine search on the first visit, then polishing whatever is best so far.
-  const searched = keptFast ? null : search(level, vehicle, FAST, started + budget * 600)
-  const seed = [keptFast, searched, calm].filter((f): f is Found => f !== null).sort((a, b) => a.ticks - b.ticks)[0] ?? null
-  const fast = seed ? polish(level, vehicle, seed, POLISH_TRIES * 10, end) : null
-  const ms = performance.now() - started
-  if (!fast || !calm) {
-    console.log(`level ${level.number} ${level.data.name}: NOT SOLVED (${(ms / 1000).toFixed(1)} s)`)
-    process.exit(1)
+  if (quick) {
+    const calm = holdGas(level, vehicle) ?? search(level, vehicle, CALM)
+    const fast = search(level, vehicle, QUICK, calm ?? undefined)
+    const c = calm ? calm.ticks / TICK_HZ : Number.NaN
+    const f = fast ? Math.min(fast.ticks, calm?.ticks ?? Number.POSITIVE_INFINITY) / TICK_HZ : Number.NaN
+    console.log(`${name} calm ${c.toFixed(2)} s, quick ${f.toFixed(2)} s, ${(100 * (1 - f / c)).toFixed(0)}% faster  (${((performance.now() - started) / 1000).toFixed(1)} s)`)
+    return
   }
-  // Check them through the same path the tests use.
-  const fastRun = runTape(trackOf(level), vehicle, fast.tape)
-  const calmRun = runTape(trackOf(level), vehicle, calm.tape)
-  const fastS = fastRun.ticks / TICK_HZ
-  const calmS = calmRun.ticks / TICK_HZ
-  // Three stars: most of the way from a plain run to the best run found. Two: a calm run with room to spare.
-  const three = Math.max(Math.ceil((fastS + 0.35 * (calmS - fastS) + 0.3) * 2) / 2, Math.ceil((fastS + 0.3) * 2) / 2)
-  const two = Math.ceil(Math.max(three + 3, calmS * 1.25))
+
+  const cache = readCache(level)
+  const spent = () => (performance.now() - started) / 1000
+  const stop = () => {
+    console.log(`${name} partly solved (${spent().toFixed(1)} s); run it again to go on`)
+    process.exit(3)
+  }
+  if (cache.calm === undefined) {
+    const calm = holdGas(level, vehicle) ?? search(level, vehicle, CALM)
+    if (!calm) {
+      console.log(`${name} NOT SOLVED: no calm run (${spent().toFixed(1)} s)`)
+      process.exit(1)
+    }
+    cache.calm = encodeTape(calm.tape)
+    writeCache(level, cache)
+  }
+  if (cache.beam === undefined) {
+    if (spent() > budget) stop()
+    const beam = search(level, vehicle, FAST, found(level, vehicle, cache.calm) ?? undefined)
+    cache.beam = beam ? encodeTape(beam.tape) : null
+    writeCache(level, cache)
+  }
+  const calm = found(level, vehicle, cache.calm) as Found
+  const beam = found(level, vehicle, cache.beam)
+  const start = beam && beam.ticks < calm.ticks ? beam : calm
+  cache.polish ??= {}
+  for (const seed of SEEDS) {
+    if (cache.polish[seed] !== undefined) continue
+    if (spent() > budget) stop()
+    cache.polish[seed] = encodeTape(polish(level, vehicle, start, POLISH_TRIES, seed).tape)
+    writeCache(level, cache)
+  }
+  const runs = SEEDS.map((seed) => found(level, vehicle, cache.polish?.[seed])).filter((f): f is Found => f !== null)
+  const fast = [start, ...runs].sort((a, b) => a.ticks - b.ticks)[0] as Found
+  const calmS = calm.ticks / TICK_HZ
+  const fastS = fast.ticks / TICK_HZ
+  const [three, two] = starTimes(calmS, fastS)
   console.log(
-    `level ${String(level.number).padStart(2)} ${level.data.name.padEnd(20)} fastest ${fastS.toFixed(2)} s, calm ${calmS.toFixed(2)} s` +
-      `  stars now [${level.data.stars.join(", ")}], suggested [${three}, ${two}]  (${(ms / 1000).toFixed(1)} s)` +
-      (fastRun.status === "finished" && calmRun.status === "finished" ? "" : "  REPLAY MISMATCH"),
+    `${name} calm ${calmS.toFixed(2)} s, fastest ${fastS.toFixed(2)} s (${(100 * (1 - fastS / calmS)).toFixed(0)}% faster)` +
+      `  stars now [${level.data.stars.join(", ")}], from the runs [${three}, ${two}]  (${spent().toFixed(1)} s)`,
   )
+  const replays = JSON.parse(readFileSync(REPLAYS, "utf8")) as Replays
   replays[String(level.index)] = {
     physics: PHYSICS_VERSION,
     finish: encodeTape(calm.tape),
@@ -261,4 +335,4 @@ function main(): void {
   }
 }
 
-main()
+if (import.meta.main) main()
