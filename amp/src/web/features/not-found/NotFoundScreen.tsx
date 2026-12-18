@@ -7,10 +7,9 @@ import { buttonClass } from "../../ui/Button";
 import styles from "./NotFoundScreen.module.css";
 
 export function NotFoundScreen() {
-  // The head says not found too, and stays out of search. A route's own
-  // head follows this one (app/RouterView.tsx) for any address it titles;
-  // an address whose screen writes its own (a comparison that doesn't
-  // exist, `/versus/<slug>`) keeps this.
+  // The head says not found too, and stays out of search. While a route
+  // has found nothing, the route head (app/RouterView.tsx) writes nothing,
+  // so this one stays, under any address.
   useEffect(
     () =>
       applyRouteHead(document, {
