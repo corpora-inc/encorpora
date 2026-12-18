@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { formatClock, spokenClock } from "../../../games/clock";
+import { formatClock, spokenClock } from "../../../rewards/clock";
 import styles from "./Games.module.css";
 
 /** This device's clock, read again every second while `active`. */

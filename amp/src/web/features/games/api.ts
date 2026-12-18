@@ -9,7 +9,7 @@ import { qk } from "../../lib/keys";
  * "Endpoints"). The server decides every number here: the balance, the
  * gate, prices and every clock. Times arrive as seconds left by the server's
  * clock; the screen counts down from when the answer arrived
- * (`src/games/clock.ts`) and asks again rather than trusting its own count.
+ * (`src/rewards/clock.ts`) and asks again rather than trusting its own count.
  */
 
 /** What a refused rewards request means, and what to do next: the server's

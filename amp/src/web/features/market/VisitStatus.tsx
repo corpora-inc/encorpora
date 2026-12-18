@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { deadlineOf, secondsLeft } from "../../../games/clock";
+import { deadlineOf, secondsLeft } from "../../../rewards/clock";
 import { useSession } from "../../lib/session";
 import { closeTo, previousEntry, stepTo } from "../../lib/return-to";
 import { Button, buttonClass } from "../../ui/Button";
@@ -32,7 +32,7 @@ const points = (n: number) =>
  * One market visit as every screen of it reads it (the hub, the studio, the
  * arcade): the rewards state, the server's clock counted down on this
  * device, and where practice was before the visit. The server owns every
- * number; the count only runs late, never early (src/games/clock.ts).
+ * number; the count only runs late, never early (src/rewards/clock.ts).
  */
 export function useVisit(learnerId: string) {
   const router = useRouter();

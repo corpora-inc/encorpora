@@ -1,44 +1,21 @@
-import staged from "../../../games/staged.json";
-import type { StartGame } from "../../../games/contract";
-import { shelf, shelfGame, type ShelfGame } from "../../../games/shelf";
-
-/** The arcade (`/learners/<learner>/arcade`) and a game in play under it
- * (`…/arcade/<game>`): each screen has its own address. */
+/** The arcade's address (`/learners/<learner>/arcade`). A game's own
+ * (`…/arcade/<game>`) is not found while the shelf is empty. */
 export const arcadePath = (learnerId: string) =>
   `/learners/${encodeURIComponent(learnerId)}/arcade`;
-export const gamePath = (learnerId: string, gameId: string) =>
-  `${arcadePath(learnerId)}/${encodeURIComponent(gameId)}`;
 
-/** Where the player document lives (scripts/build-games.ts). */
-export const playerPath: string = staged.player.path;
+/** A game on the arcade's shelf. */
+export type ArcadeGame = {
+  /** AMP's id for the game: in addresses, the ledger and game sessions. */
+  readonly id: string;
+  /** What a child reads on the shelf. */
+  readonly title: string;
+};
 
-const stagedGames: Record<
-  string,
-  { packId: string; entry: string; capabilities: string[] } | undefined
-> = staged.games;
+/** The shelf, in order. Empty until the game kit brings its games
+ * (docs/rewards.md, "Games"); the server prices none (`src/rewards/catalog.ts`). */
+export const arcadeGames: readonly ArcadeGame[] = Object.freeze([]);
 
-/** A shelf game with its staged pack: what the player is told to start. */
-export function startGameFor(game: ShelfGame): StartGame | null {
-  const built = stagedGames[game.id];
-  if (!built) return null;
-  return {
-    id: game.id,
-    packId: built.packId,
-    entry: built.entry,
-    capabilities: built.capabilities,
-    title: game.title,
-  };
+export function shelfGame(id: string): ArcadeGame | undefined {
+  return arcadeGames.find((game) => game.id === id);
 }
 
-/** The shelf's games that are staged, in shelf order. */
-export const arcadeGames = shelf.filter((game) => startGameFor(game));
-export { shelfGame };
-
-// Where practice was before the visit, carried through its screens: the
-// market's own (features/market/paths.ts), so practice's badge loads none
-// of the games.
-export {
-  carriedPractice,
-  PRACTICE_FROM,
-  practiceReturn,
-} from "../market/paths";

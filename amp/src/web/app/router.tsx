@@ -995,10 +995,11 @@ const workbookResults = createRoute({
 });
 /** The arcade (features/games, docs/rewards.md "Games"): the games a market
  * visit buys time for (`/learners/<learner>/arcade`), and a game in play
- * (`…/arcade/<game>`). One route for both, so the app's entry carries one.
- * Behind the rewards flag: with rewards off for the learner, the loader
- * finds no arcade (not found), and nothing links here. The screens and the
- * games are their own chunks, so practice carries none of it. */
+ * (`…/arcade/<game>`, not found while the shelf is empty). One route for
+ * both, so the app's entry carries one. Behind the rewards flag: with
+ * rewards off for the learner, the loader finds no arcade (not found), and
+ * nothing links here. The screens are their own chunks, so practice carries
+ * none of it. */
 const gamesLoaders = () => import("../features/games/loaders");
 const arcade = createRoute({
   getParentRoute: () => root,

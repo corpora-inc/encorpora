@@ -784,7 +784,7 @@ test(
     });
 
     await t.test(
-      "game time is bought in a visit, metered, and capped by the day",
+      "game time: the day's cap is the class's, and no game is on the shelf yet",
       async () => {
         const capped = await post(settings(maya.classId), maya.parent, {
           dailyPlayMinutes: 5,
@@ -801,51 +801,25 @@ test(
             .statusCode,
           200,
         );
-        const games = `${rewards(maya.learnerId)}/games`;
-        const buy = (minutes: number, requestId = randomUUID()) =>
-          post(games, mayaToken, {
-            requestId,
-            gameId: "math-ninja",
-            minutes,
-          });
-        assert.equal((await buy(11)).json().error, "visit-too-short");
-        assert.equal(
-          (
-            await post(games, mayaToken, {
-              requestId: randomUUID(),
-              gameId: "made-up-game",
-              minutes: 1,
-            })
-          ).statusCode,
-          404,
-        );
+        // The arcade's shelf is empty until the game kit brings its games:
+        // the catalog prices none, and no id buys time.
+        const catalog = await get(`${rewards(maya.learnerId)}/catalog`, mayaToken);
+        assert.equal(catalog.statusCode, 200, catalog.body);
+        assert.deepEqual(catalog.json().games, []);
         const balance = (await get(rewards(maya.learnerId), mayaToken)).json()
           .balance as number;
-        const requestId = randomUUID();
-        const first = await buy(3, requestId);
-        assert.equal(first.statusCode, 200, first.body);
-        assert.equal(first.json().balance, balance - 3);
-        assert.ok(first.json().game.remainingSeconds > 175);
-        assert.equal(
-          (await buy(3, requestId)).json().game.id,
-          first.json().game.id,
-        );
-        assert.equal((await buy(1)).json().error, "game-running");
-        const clock = (
-          await get(`${rewards(maya.learnerId)}/visit`, mayaToken)
-        ).json();
-        assert.equal(clock.game.id, first.json().game.id);
-        assert.equal((await post(`${games}/end`, mayaToken)).statusCode, 200);
-        assert.equal((await buy(3)).json().error, "daily-cap", "3 + 3 > 5");
-        const second = await buy(2);
-        assert.equal(second.statusCode, 200, second.body);
+        for (const gameId of ["math-ninja", "made-up-game"]) {
+          const refused = await post(
+            `${rewards(maya.learnerId)}/games`,
+            mayaToken,
+            { requestId: randomUUID(), gameId, minutes: 1 },
+          );
+          assert.equal(refused.statusCode, 404, gameId);
+          assert.equal(refused.json().error, "game-not-found", gameId);
+        }
         const state = (await get(rewards(maya.learnerId), mayaToken)).json();
-        assert.deepEqual(state.play, { minutesToday: 5, capMinutes: 5 });
-        // The game's clock runs out on the server, and the visit can end early.
-        await db.query(
-          "UPDATE amp_game_sessions SET ends_at=clock_timestamp() WHERE learner_id=$1 AND ended_at IS NULL",
-          [maya.learnerId],
-        );
+        assert.equal(state.balance, balance, "nothing spent");
+        assert.deepEqual(state.play, { minutesToday: 0, capMinutes: 5 });
         assert.equal(
           (await get(`${rewards(maya.learnerId)}/visit`, mayaToken)).json()
             .game,
