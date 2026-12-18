@@ -2504,6 +2504,8 @@ jobs:
           path: |
             arcade/games/*/.check/
             arcade/check/fixtures/*/.check/
+          # .check/ is a hidden directory: without this the step finds nothing.
+          include-hidden-files: true
           retention-days: 7
 
   ci-gate:
