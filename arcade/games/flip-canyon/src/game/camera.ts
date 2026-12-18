@@ -69,14 +69,14 @@ export class Camera {
     let wantLead = this.leadFor(vx, frame)
     let wantRise = Math.max(-3, Math.min(2.5, vy * 0.16))
     if (ahead) {
-      // The buggy a fifth of the way in, the far side 3 m inside the right edge.
-      const span = Math.max(0, ahead.x + 3 - x) / 0.7
-      const zoomFor = Math.max(0.5, Math.min(1, visibleAtBase / span))
+      // The buggy a tenth of the way in, the far side 2 m inside the right edge.
+      const span = Math.max(0, ahead.x + 2 - x) / 0.85
+      const zoomFor = Math.max(0.4, Math.min(1, visibleAtBase / span))
       if (zoomFor < wantZoom) wantZoom = zoomFor
-      wantLead = Math.max(wantLead, (visibleAtBase / wantZoom) * 0.3)
+      wantLead = Math.max(wantLead, (visibleAtBase / wantZoom) * 0.4)
       wantRise = Math.max(-4, Math.min(4, (ahead.y - y) * 0.5))
     }
-    this.zoom += (wantZoom - this.zoom) * Math.min(1, dt * (this.calm ? 0.8 : airborne ? 1.2 : 1.6))
+    this.zoom += (wantZoom - this.zoom) * Math.min(1, dt * (this.calm ? 0.8 : ahead ? 2.4 : airborne ? 1.2 : 1.6))
     this.ppm = Camera.basePpm(frame) * this.zoom
 
     this.lead += (wantLead - this.lead) * Math.min(1, dt * (this.calm ? 1.2 : 2.2))

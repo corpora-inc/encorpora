@@ -49,7 +49,7 @@ const RESTART_MS = 240
 const FINISH_HOLD_MS = 1100
 
 /** How far ahead (m) a crossing starts to pull the camera back. */
-const CROSSING_LOOK = 22
+const CROSSING_LOOK = 40
 
 export class LevelRun {
   readonly level: LevelRef

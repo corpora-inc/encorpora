@@ -397,12 +397,12 @@ export function drawScene(input: SceneInput): void {
       ctx.lineWidth = 0.08
       ctx.fillStyle = p.rockDark
       ctx.beginPath()
-      ctx.rect(x + m.width / 2 - 0.45, bottom, 0.9, m.y - 0.9 - bottom)
+      ctx.rect(x + m.width / 2 - 0.45, bottom, 0.9, m.y - 1.45 - bottom)
       ctx.fill()
       ctx.stroke()
       ctx.fillStyle = "#c9cede"
       ctx.beginPath()
-      ctx.rect(x + m.width / 2 - 0.25, bottom, 0.5, y - 0.9 - bottom)
+      ctx.rect(x + m.width / 2 - 0.25, bottom, 0.5, y - 1.45 - bottom)
       ctx.fill()
       ctx.stroke()
     } else {
@@ -410,8 +410,8 @@ export function drawScene(input: SceneInput): void {
       ctx.strokeStyle = p.outline
       ctx.lineWidth = 0.16
       ctx.beginPath()
-      ctx.moveTo(m.x, m.y - 1.1)
-      ctx.lineTo(m.x + m.dx + m.width, m.y - 1.1)
+      ctx.moveTo(m.x, m.y - 1.6)
+      ctx.lineTo(m.x + m.dx + m.width, m.y - 1.6)
       ctx.stroke()
       ctx.strokeStyle = p.rock
       ctx.lineWidth = 0.07
@@ -451,7 +451,7 @@ export function drawScene(input: SceneInput): void {
  * hold the buggy on (up while it travels; the front one also while it waits).
  */
 function drawPlatform(ctx: CanvasRenderingContext2D, p: Palette, x: number, y: number, width: number, f: number): void {
-  const depth = 0.95
+  const depth = 1.5
   ctx.fillStyle = "rgba(10, 8, 30, 0.22)"
   ctx.beginPath()
   ctx.roundRect(x + 0.35, y - depth - 0.45, width - 0.2, 0.55, 0.25)
@@ -465,7 +465,7 @@ function drawPlatform(ctx: CanvasRenderingContext2D, p: Palette, x: number, y: n
   ctx.save()
   ctx.clip()
   ctx.fillStyle = p.rockDark
-  ctx.fillRect(x, y - depth, width, 0.32)
+  ctx.fillRect(x, y - depth, width, 0.45)
   ctx.fillStyle = p.accent
   for (const end of [x, x + width - 0.7]) {
     for (let k = 0; k < 2; k++) {
@@ -473,8 +473,8 @@ function drawPlatform(ctx: CanvasRenderingContext2D, p: Palette, x: number, y: n
       const cx = end + 0.12 + k * 0.3
       ctx.moveTo(cx, y - 0.25)
       ctx.lineTo(cx + 0.16, y - 0.25)
-      ctx.lineTo(cx + 0.3, y - depth + 0.33)
-      ctx.lineTo(cx + 0.14, y - depth + 0.33)
+      ctx.lineTo(cx + 0.3, y - depth + 0.46)
+      ctx.lineTo(cx + 0.14, y - depth + 0.46)
       ctx.closePath()
       ctx.fill()
     }
@@ -482,7 +482,7 @@ function drawPlatform(ctx: CanvasRenderingContext2D, p: Palette, x: number, y: n
   ctx.fillStyle = p.rockDark
   for (let bx = x + 1.1; bx < x + width - 1; bx += 0.9) {
     ctx.beginPath()
-    ctx.arc(bx, y - 0.5, 0.07, 0, Math.PI * 2)
+    ctx.arc(bx, y - 0.75, 0.09, 0, Math.PI * 2)
     ctx.fill()
   }
   ctx.restore()
@@ -512,10 +512,10 @@ function drawJets(ctx: CanvasRenderingContext2D, x: number, y: number, width: nu
   const flicker = 0.8 + 0.2 * Math.sin(time * 70)
   const jets: [number, number, number, number][] = lift
     ? [
-        [x + 0.9, y - 0.95, 0, -1],
-        [x + width - 0.9, y - 0.95, 0, -1],
+        [x + 0.9, y - 1.5, 0, -1],
+        [x + width - 0.9, y - 1.5, 0, -1],
       ]
-    : [[x, y - 0.5, -1, 0]]
+    : [[x, y - 0.75, -1, 0]]
   for (const [jx, jy, dx, dy] of jets) {
     const length = 1.6 * flicker
     for (const [color, scale] of [
