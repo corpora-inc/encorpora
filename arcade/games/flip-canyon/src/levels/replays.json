@@ -120,10 +120,10 @@
  },
  "17": {
   "physics": 3,
-  "finish": "bch",
-  "three": "s1.1e.1d.1c.41.1c.1d.1c.pd.1c.1e.2p.1c.2q.41.1e.6p.2q.41.2o.2p.1e.5d.5c.1d.1c.5d.1c.1e.1c.1e.1d.1c.41.1e.41.1e.2p.1e.1d.aq.5c.41.1e.dd.2o.1d.2o.1d.40.2q.dc.1e.2o.41.1c.2p.1e.9d.2o.5d.42.1c.1e.9d.42.81.1c.81.2o.2p.8c",
-  "finishSeconds": 30.63,
-  "threeSeconds": 21.53
+  "finish": "bit",
+  "three": "s1.1e.1d.1c.41.1c.1d.1c.pd.1c.1e.2p.1c.2q.41.1e.6p.2q.41.2o.2p.1e.5d.5c.1d.1c.5d.1c.1e.1c.1e.1d.1c.41.1e.41.1e.2p.1e.1d.aq.5c.41.1e.dd.2o.1d.2o.d.64.1m.eo.1e.1c.1d.1c.1d.1e.o1.1c.5e.1c.1d.5e.41.1c.1d.5c.1d.s0",
+  "finishSeconds": 31.11,
+  "threeSeconds": 22.09
  },
  "18": {
   "physics": 3,

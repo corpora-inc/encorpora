@@ -16,12 +16,12 @@
     },
     {
       "name": "Crater Hop",
-      "stars": [25, 39],
+      "stars": [25.5, 39],
       "track": [
         ["flat", 4], ["down", 20, 5], ["flat", 6], ["dip", 24, 3], ["flat", 10], ["kicker", 8, 2.5, 30],
         ["gap", 16, -4, -22], ["down", 50, 6], ["flat", 6], ["dip", 30, 4], ["flat", 8], ["up", 10, 2], ["flat", 16],
         ["spring", 8, 13.5], ["flat", 3], ["up", 3, 5], ["flat", 10], ["checkpoint"], ["down", 18, 5],
-        ["kicker", 8, 3, 34], ["gap", 27, -8, -28], ["down", 45, 7], ["dip", 26, 6], ["flat", 16], ["spring", 8, 13],
+        ["kicker", 8, 3, 34], ["gap", 27, -8, -28], ["down", 45, 7], ["dip", 26, 6], ["flat", 26], ["spring", 8, 13],
         ["gap", 20, 2, 0], ["flat", 14], ["down", 16, 5], ["kicker", 8, 3, 36], ["gap", 30, -14, -34],
         ["down", 52, 11], ["flat", 22], ["finish"]
       ]
