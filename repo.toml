@@ -1,9 +1,10 @@
 # What this repository is in Corpora's workspace (tools/universe).
 name = "encorpora"
 tier = "public"
-# Ignored paths that builds fetch or make again (the speech plugin's, Dynawalla's packs); `uni done` may remove them.
+# Ignored paths that builds fetch or make again (the speech plugin's, Dynawalla's packs, Flip Canyon's solver cache); `uni done` may remove them.
 outputs = [
     "corpan/plugins/tauri-plugin-stt/ios/whisper.xcframework",
     "corpan/plugins/tauri-plugin-stt/android/src/main/cpp/whisper.cpp",
     "dynawalla/dynawalla-app/src-tauri/packs",
+    "arcade/games/flip-canyon/tools/.solve-cache",
 ]
