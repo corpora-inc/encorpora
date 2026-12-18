@@ -381,9 +381,9 @@ const definitions = {
     min: 10,
     max: 1000,
     noneMeans: "the same as earn.secondsPerRightAnswer",
-    inEffect: false,
+    inEffect: true,
     description:
-      "Seconds a right answer inside a game adds. None: as in practice. Not yet in effect.",
+      "Seconds a right answer given over a paused game adds, in place of earn.secondsPerRightAnswer. None: as in practice. Every guard on an answer's pay applies the same.",
   },
   "games.dailyAwardSeconds": {
     type: "integer",

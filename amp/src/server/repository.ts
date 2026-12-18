@@ -200,6 +200,9 @@ export type Outcome = {
   look?: ShownLook;
   /** Where the answer came from; absent for in-app answers. */
   evidenceSource?: "paper";
+  /** Answered over a paused game (docs/rewards.md, "A problem inside a
+   * game"): the game and its session. Absent: answered in practice. */
+  context?: GameContext;
   /** Below 1 for evidence weaker than a graded answer (a parent's mark
    * without the answer). Absent means 1. */
   evidenceWeight?: number;
@@ -226,7 +229,13 @@ export type SavedProblem = GeneratedProblem & {
    * answered for credit. Read by the insights report's skip rate. */
   skipped?: boolean;
   skippedAt?: string;
+  /** The latest time a game asked for this problem over its paused screen
+   * (rewards/game-problems.ts). An answer says it was given there only when
+   * it names this game and session. */
+  gameOffer?: GameContext & { offeredAt: string };
 };
+/** A game's request for a problem: which game, in which of its sessions. */
+export type GameContext = { kind: "game"; gameId: string; sessionId: string };
 export class ApiError extends Error {
   constructor(
     public statusCode: number,
@@ -338,6 +347,10 @@ export type AdoptedVisit = {
 export interface Repository {
   /** The anonymous free-trial allowance and its placement length. */
   readonly limits?: TrialLimits;
+  /** Whether rewards are offered anywhere (`AMP_REWARDS`): false, and a
+   * route that exists only for rewards answers not found before it reads
+   * the database. */
+  readonly rewardsOffered?: boolean;
   /** Records a lesson PDF sent to an authorized learner, when their help is
    * recorded (`help-events.ts`). */
   recordPrint?(
@@ -438,8 +451,10 @@ export class PostgresRepository implements Repository {
   ) {
     this.pool = createDatabasePool({ connectionString, ...options.pool });
     this.limits = trialLimits(options.freeProblems);
+    this.rewardsOffered = !!options.rewards;
   }
   readonly limits: TrialLimits;
+  readonly rewardsOffered: boolean;
   async hasConsent(accountId: string, learnerId?: string) {
     const client = await this.pool.connect();
     try {

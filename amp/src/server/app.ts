@@ -16,6 +16,10 @@ import { registerRewardRoutes } from "../rewards/routes.js";
 import { registerGameFiles } from "../rewards/game-files.js";
 import type { Shelf } from "../rewards/shelf.js";
 import {
+  registerGameProblemRoute,
+  type GameProblemGate,
+} from "../rewards/game-problems.js";
+import {
   printableSkills,
   registerWorkbookRoutes,
   trialWorkbooks,
@@ -128,6 +132,9 @@ type AppOptions = {
    * nowhere): no arcade route exists. No shelf: the arcade's shelf is
    * empty, and no game's file is served. */
   arcade?: { shelf?: Shelf; origins: readonly string[] };
+  /** Whether a game may ask for a problem now (rewards/game-problems.ts);
+   * absent: no game may. */
+  gameProblems?: GameProblemGate;
 };
 export function buildApp(options: AppOptions) {
   if (options.practicePolicy) assertPracticePolicy(options.practicePolicy);
@@ -935,6 +942,15 @@ function routes(app: FastifyInstance, options: AppOptions) {
       shelf: options.arcade.shelf,
       origins: options.arcade.origins,
     });
+  registerGameProblemRoute(app, {
+    repository: options.repository,
+    parent,
+    serve: {
+      development: options.development,
+      practicePolicy: options.practicePolicy,
+    },
+    gate: options.gameProblems,
+  });
 }
 
 export { answerHelp, hintSupport, withGlossary } from "./practice-serve";

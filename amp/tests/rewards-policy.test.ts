@@ -67,7 +67,6 @@ test("the registry: every variable typed, bounded, described and frozen", () => 
   // Not yet in effect, and saying why.
   for (const id of [
     "earn.difficultyWeight",
-    "games.secondsPerRightAnswer",
   ] as const)
     assert.equal(rewardVariables[id].inEffect, false, id);
   // A game's problems (docs/rewards.md, "Games"): the adult's switch and
@@ -80,6 +79,11 @@ test("the registry: every variable typed, bounded, described and frozen", () => 
     "games.dailyAwardSeconds",
   ] as const)
     assert.equal(rewardVariables[id].inEffect, true, id);
+  // A right answer over a paused game pays as practice does, unless an
+  // experiment sets its own rate (docs/rewards.md, "A problem inside a
+  // game").
+  assert.equal(rewardVariables["games.secondsPerRightAnswer"].inEffect, true);
+  assert.equal(DEFAULT_VALUES["games.secondsPerRightAnswer"], null);
   // Every burn rate is any number from 0 to 4.
   for (const id of [
     "burn.hub",
@@ -497,6 +501,8 @@ test("no number in the reward economy outside the registry", () => {
     "src/rewards/games.ts",
     "src/rewards/class-routes.ts",
     "src/rewards/availability.ts",
+    "src/rewards/game-context.ts",
+    "src/rewards/game-problems.ts",
   ];
   const strings = new Set([
     ts.SyntaxKind.StringLiteral,

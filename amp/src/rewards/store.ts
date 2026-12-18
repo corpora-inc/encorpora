@@ -78,6 +78,9 @@ export type RewardAnswer = {
   /** Offline answers were timed on the device, so the pace and accuracy
    * floors (which read the server's own record) do not apply. */
   source: "app" | "offline";
+  /** The game it was answered over (docs/rewards.md, "A problem inside a
+   * game"): a right answer pays `games.secondsPerRightAnswer`, when set. */
+  game?: string;
 };
 /** What an answer paid, in seconds, and the bank after it. */
 export type RewardCredit = {
@@ -431,7 +434,11 @@ export class RewardStore {
           context,
           "correct",
           source,
-          pay(values["earn.secondsPerRightAnswer"]),
+          pay(
+            (answer.game !== undefined
+              ? values["games.secondsPerRightAnswer"]
+              : null) ?? values["earn.secondsPerRightAnswer"],
+          ),
         );
       if (
         values["earn.retryBonusSeconds"] > 0 &&

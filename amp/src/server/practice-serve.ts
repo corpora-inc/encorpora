@@ -36,6 +36,7 @@ import {
   templates,
 } from "../math/engine";
 import { skills } from "../curriculum/catalog";
+import { gameContextSchema } from "../rewards/game-context.js";
 import { servableProblem } from "./servable-problem";
 import {
   ApiError,
@@ -98,6 +99,9 @@ export const attemptSchema = z
     /** The look on screen as the client drew it (`learning/look.ts`). Older
      * and native clients omit it. */
     look: shownLookSchema.optional(),
+    /** Answered over a paused game (docs/rewards.md, "A problem inside a
+     * game"): kept only when the problem was offered there. */
+    context: gameContextSchema.optional(),
   })
   .strict();
 export type AttemptInput = z.infer<typeof attemptSchema>;
@@ -516,6 +520,15 @@ export async function recordAttempt(
       409,
       "This problem was skipped and its answer shown. Continue to the next problem.",
     );
+  // An answer given over a game names the game and session that asked for
+  // this problem last (rewards/game-problems.ts); any other is refused, so
+  // a game's pay goes only to a problem that game offered.
+  if (
+    input.context &&
+    (problem.gameOffer?.gameId !== input.context.gameId ||
+      problem.gameOffer.sessionId !== input.context.sessionId)
+  )
+    throw new ApiError(409, "This problem was not offered in this game");
   // Persist locally revealed help with the answer, in this transaction.
   // A false or missing client flag can never clear server-recorded help.
   const claimedHint = input.hintViewed || !!input.help?.includes("hint");
@@ -577,6 +590,7 @@ export async function recordAttempt(
     assisted: !!problem.hintViewed || !!problem.lessonViewed || togetherNow,
     ...(help.length ? { help } : {}),
     ...(input.look ? { look: input.look } : {}),
+    ...(input.context ? { context: input.context } : {}),
     explanation:
       problem.public.response.kind === "line-plot-build" &&
       !gradeAnswer(problem, response)
@@ -639,6 +653,7 @@ export async function recordAttempt(
     correct: outcome.correct,
     help: outcome.help,
     source: "app",
+    ...(outcome.context ? { game: outcome.context.gameId } : {}),
   });
   const reward = credit ? { reward: credit } : {};
   // A mastery moment: this answer made a previously missed skill

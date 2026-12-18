@@ -78,6 +78,7 @@ import { visitKeys } from "./visit/seal.js";
 import { registerSchoolApplicationRoutes } from "../research/school-application-routes.js";
 import { rewardsAvailability } from "../rewards/availability.js";
 import { arcadeShelf } from "../rewards/shelf.js";
+import { standInGate } from "../rewards/game-problems.js";
 /** Comma-separated CIDRs, e.g. Google's load-balancer ranges plus the
  * ingress address. Anything else is a configuration error. */
 function trustedProxies(value: string | undefined) {
@@ -197,6 +198,11 @@ const app = buildApp({
   trustedProxies: trustedProxies(process.env.AMP_TRUSTED_PROXIES),
   workbookRenderer,
   publicUrl: accounts?.config.baseURL,
+  // The development view's stand-in game asks for problems
+  // (features/practice-overlay); no real game asks yet.
+  ...(process.env.NODE_ENV === "development"
+    ? { gameProblems: standInGate }
+    : {}),
 });
 if (shelf)
   app.log.info(
