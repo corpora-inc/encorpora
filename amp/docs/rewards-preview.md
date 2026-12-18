@@ -35,7 +35,7 @@ With rewards on, practice shows the learner's avatar and points at the end of th
 1. Answer correctly. The number rises with each point. An answer given within two seconds of the problem appearing earns nothing, by design.
 2. When the ring is full, the badge turns into the way in. Tap it: the visit starts and the hub opens at `/learners/<learner>/market`.
 3. Studio and Arcade are one tap each from the hub. Each leads back to the hub with "Market".
-4. "Back to practice" ends the visit and returns to the problem that was open. When the visit's ten minutes run out, "Time's up" does the same.
+4. "End visit" ends the visit and returns to the problem that was open. When the visit's ten minutes run out, "Time's up" does the same.
 
 To skip the twenty answers in a demo, give the learner nineteen points directly. The learner's id is in the practice address (`/learners/<learner>/…`):
 

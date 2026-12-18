@@ -11,12 +11,12 @@ export const marketPath = (learnerId: string) =>
   `/learners/${encodeURIComponent(learnerId)}/market`;
 
 /** History state each screen of a visit hands the next: where practice
- * was, so "Back to practice" and time's up return there with the learner's
+ * was, so "End visit" and time's up return there with the learner's
  * place. Kept in the history entry, so a refresh keeps it. */
 export const PRACTICE_FROM = "ampArcadePractice";
 
 /**
- * Where "Back to practice" goes: the practice screen the visit was opened
+ * Where "End visit" goes: the practice screen the visit was opened
  * from (its focus included), when that was this learner's practice;
  * otherwise their mixed practice.
  */

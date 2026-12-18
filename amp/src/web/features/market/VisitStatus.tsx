@@ -113,7 +113,7 @@ export function ToMarket({ view }: { view: VisitView }) {
 
 /**
  * The visit's one status line, in the same place on every screen of it:
- * the clock, shown once and calmly, with "Back to practice" (it ends the
+ * the clock, shown once and calmly, with "End visit" (it ends the
  * visit now). Before a visit, what opens one. When the clock runs out while
  * a screen is open, "Time's up" returns to practice, its place kept.
  */
@@ -159,7 +159,7 @@ export function VisitStatus({ view }: { view: VisitView }) {
               aria-busy={leave.isPending || undefined}
               onClick={() => leave.mutate()}
             >
-              Back to practice
+              End visit
             </Button>
           </div>
         ) : view.on ? (

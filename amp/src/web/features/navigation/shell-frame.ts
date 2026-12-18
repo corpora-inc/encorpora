@@ -132,7 +132,7 @@ export function shellFrame(
   if (/^\/learners\/[^/]+\/workbooks(?:\/|$)/.test(path))
     return { kind: "progress", active: "overview" };
   // A market visit's screens (its hub, the studio, the arcade): the way
-  // back to practice is the visit's own "Back to practice", which ends the
+  // back to practice is the visit's own "End visit", which ends the
   // visit (features/market/VisitStatus.tsx), so the bar holds no second
   // one. A game in play fills the screen under its own bar
   // (features/games/GameScreen.tsx).

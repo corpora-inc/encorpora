@@ -214,7 +214,7 @@ export function StudioScreen() {
             />
             {changed && (
               <Button variant="secondary" className={styles.reset} onClick={reset}>
-                Back to your look
+                Undo try-on
               </Button>
             )}
           </div>

@@ -195,7 +195,7 @@ async function run(page: Page, name: string) {
   const buyButton = action(page).getByRole("button", { name: /^Buy for \d+ points$/ });
   await buyButton.waitFor();
   assert.equal(await stripes.getAttribute("aria-pressed"), "true");
-  await page.getByRole("button", { name: "Back to your look" }).waitFor();
+  await page.getByRole("button", { name: "Undo try-on" }).waitFor();
   await settle(page, 800);
   seen = await steady(page, `${name} trying on`, seen);
   await noOverflow(page, `${name} trying on`);
@@ -206,7 +206,7 @@ async function run(page: Page, name: string) {
   await buyButton.click();
   await action(page).getByText("Wearing now").waitFor();
   assert.equal((await equipped()).top, "top-stripes", `${name}: the top is worn`);
-  await page.getByRole("button", { name: "Back to your look" }).waitFor({ state: "detached" });
+  await page.getByRole("button", { name: "Undo try-on" }).waitFor({ state: "detached" });
   await settle(page, 1400);
   seen = await steady(page, `${name} buying`, seen);
   await page.screenshot({ path: `${shots}/studio-bought-${name}.png`, fullPage: true });

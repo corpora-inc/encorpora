@@ -34,9 +34,9 @@ Look B, Lantern Night (`looks/lantern/`), is the current look: faceted, jewel-co
 
 `/learners/<learner>/studio/<slot>`: one address per slot, so refresh, back and forward work. Rewards off for the learner: not found, as the arcade.
 
-- The avatar on its stage, turned by drag or the arrow keys. Any item can be tried on, free, at any time; "Back to your look" undoes the try-on.
+- The avatar on its stage, turned by drag or the arrow keys. Any item can be tried on, free, at any time; "Undo try-on" puts their own look back.
 - Wearing and buying happen during a market visit. The server decides each: the visit, the price, the balance, what is owned. An item shows one step that will work: "Wear it", "Buy for N points", or how many more points it takes, with a meter. Never a button that would be refused.
-- The visit's clock shows in the visit's status line, the same box as the hub's and the arcade's, beside "Back to practice". When it ends, "Time's up" returns to practice, its place kept.
+- The visit's clock shows in the visit's status line, the same box as the hub's and the arcade's, beside "End visit". When it ends, "Time's up" returns to practice, its place kept.
 - What is worn is the rewards state's `equipped`, in the one query cache: every avatar on every screen shows the change.
 
 ## Checks

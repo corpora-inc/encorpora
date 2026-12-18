@@ -240,7 +240,7 @@ export function equipItem(
   );
 }
 
-/** Ends the visit, and any game in it, now: "Back to practice". */
+/** Ends the visit, and any game in it, now: "End visit". */
 export function endVisit(session: AuthSession, learnerId: string) {
   return request(
     `${rewardsPath(learnerId)}/visit/end`,
