@@ -137,8 +137,8 @@ and `needs-human` (the rare item parked for the device/CDP sweep). That's it.
 
 1. **Claim** one Inbox issue → move it to Doing. WIP = 1.
 2. **Worktree.** Work in your own git worktree off the latest `main`:
-   `git worktree add ../wt-<issue> -b <branch> origin/main`, or `uni work <branch> encorpora`
-   in the [universe](tools/universe/README.md).
+   `uni work <branch> encorpora` from the [universe](tools/universe/README.md). On a machine
+   without the universe: `git worktree add ../wt-<issue> -b <branch> origin/main`.
    Branch name: `<verb>-<short-slug>` (e.g. `fix-catalog-dedupe`,
    `add-stargate-zh`). Your branch lives hours, not weeks. Never open a PR from
    one branch into another — every PR targets `main`.

@@ -33,6 +33,12 @@ if [ -f "$(dirname "${primary}")/repos.toml" ]; then
   new_at="${wt_root}/<branch>/$(basename "${primary}")"
   new_by="(cd ${universe} && uni work <branch> $(basename "${primary}"))"
 fi
+# On a machine that has the universe, a checkout outside it is for finishing work already under way.
+elsewhere=""
+if [ -z "${universe:-}" ]; then
+  u="${CORPORA_UNIVERSE:-${HOME}/Code/corpora-inc/universe}"
+  if [ -f "${u}/repos.toml" ] && [ -e "${u}/$(basename "${primary}")/.git" ]; then elsewhere="${u}"; fi
+fi
 
 printf 'worktree-guard\n'
 
@@ -50,7 +56,11 @@ esac
 
 printf '  cwd %s  (branch %s)\n' "${here}" "${branch}"
 
-if [ "${in_primary}" = 1 ] && [ "${branch}" = "main" ]; then
+if [ -n "${elsewhere}" ]; then
+  printf '  ! this checkout is outside the universe (%s). New work starts there:\n' "${elsewhere}"
+  printf '      cd %s && uni sync && uni work <branch> %s\n' "${elsewhere}" "$(basename "${primary}")"
+  printf '    Finish what is already under way here. Start nothing new here.\n'
+elif [ "${in_primary}" = 1 ] && [ "${branch}" = "main" ]; then
   printf '  ! inside the primary checkout on main (%s) — treat as READ-ONLY.\n' "${primary}"
   printf '    Work belongs in a worktree:\n'
   printf '      git -C %s fetch origin\n' "${primary}"
@@ -70,7 +80,7 @@ if [ "${wt_count:-0}" -gt 12 ]; then
   printf '    Prune yours when its PR merges, after the trunk-pr skill section 11 preflight.\n'
   printf '    Never force-remove a worktree; ignored local state can look clean.\n'
 fi
-printf '  new worktrees go OUTSIDE the repo: %s\n' "${new_at}"
+if [ -z "${elsewhere}" ]; then printf '  new worktrees go OUTSIDE the repo: %s\n' "${new_at}"; fi
 
 # 3. Disk. Measured 2026-07-25 on the founder machine:
 #      corpan/                                179G

@@ -430,6 +430,32 @@ fn a_worktree_set_opens_and_closes() {
 }
 
 #[test]
+fn a_repository_names_what_its_builds_make_again() {
+    let u = Universe::new();
+    let toml = fs::read_to_string(u.p("mid/repo.toml")).unwrap();
+    write(
+        &u.p("mid/repo.toml"),
+        &toml.replacen("\n\n[upstream]", "\noutputs = [\".check\", \"app/public/data\"]\n\n[upstream]", 1),
+    );
+    write(&u.p("mid/.gitignore"), ".check/\napp/public/data/\n*.local\n");
+    u.publish("mid");
+    assert!(u.uni(&["check"]).0);
+    let (ok, out) = u.uni(&["work", "s", "mid"]);
+    assert!(ok, "{out}");
+    let set = u.tmp.path().canonicalize().unwrap().join("wt/s");
+    write(&set.join("mid/.check/logs/a.log"), "");
+    write(&set.join("mid/app/public/data/corpus.json"), "{}");
+    write(&set.join("mid/app/public/notes.local"), "work");
+    // Only what the repository names: a file beside its output is still someone's.
+    let (ok, out) = u.uni(&["done", "s"]);
+    assert!(!ok && out.contains("app/public/notes.local") && !out.contains(".check") && !out.contains("data"), "{out}");
+    fs::remove_file(set.join("mid/app/public/notes.local")).unwrap();
+    let (ok, out) = u.uni(&["done", "s"]);
+    assert!(ok, "{out}");
+    assert!(!set.exists());
+}
+
+#[test]
 fn pins_follow_the_upstream() {
     let u = Universe::new();
     write(&u.p("low/plug/README.md"), "plug, changed");
