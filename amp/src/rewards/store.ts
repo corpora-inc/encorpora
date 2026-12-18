@@ -422,7 +422,7 @@ export class RewardStore {
         );
     }
     if (values["earn.basis"] === "active-time")
-      earned += await this.payActiveTime(context, answer.attemptId);
+      earned += await this.payActiveTime(context);
     return {
       earned,
       balance: await this.balance(),
@@ -471,10 +471,7 @@ export class RewardStore {
    * and minutes counted while the bank was full pay 0 and are not paid
    * later.
    */
-  private async payActiveTime(
-    context: RewardContext,
-    attemptId?: string,
-  ): Promise<number> {
+  private async payActiveTime(context: RewardContext): Promise<number> {
     const days = (
       await this.db.query(
         `SELECT to_char(a.day,'YYYY-MM-DD') AS day,
@@ -490,12 +487,9 @@ export class RewardStore {
       )
     ).rows as { day: string; minutes: number; paid: number }[];
     let earned = 0;
-    // Minutes spent guessing fast (the combined floor) pay its share.
-    const rate =
-      days.some(({ minutes, paid }) => minutes > paid) &&
-      (await this.guessing(context.values, attemptId))
-        ? context.values["integrity.accuracyMultiplier"]
-        : 1;
+    const rate = days.some(({ minutes, paid }) => minutes > paid)
+      ? await this.carefulShare(context.values)
+      : 1;
     for (const { day, minutes, paid } of days) {
       if (minutes <= paid) continue;
       const amount = Math.min(
@@ -521,6 +515,36 @@ export class RewardStore {
       if (inserted.rowCount) earned += amount;
     }
     return earned;
+  }
+  /**
+   * What new active minutes pay, times their worth: the share of the
+   * answers since minutes were last paid (this one included) that did not
+   * come at a guess's pace (`integrity.paceSeconds` from the problem or the
+   * answer before it); the rest pay `integrity.accuracyMultiplier`. A slow,
+   * careful child's minutes pay in full; minutes of tapping fast pay as
+   * much of them as was not.
+   */
+  private async carefulShare(values: RewardValues): Promise<number> {
+    const paceSeconds = values["integrity.paceSeconds"];
+    const multiplier = values["integrity.accuracyMultiplier"];
+    if (paceSeconds <= 0 || multiplier >= 1) return 1;
+    const row = (
+      await this.db.query(
+        `SELECT count(*)::int AS answers,
+           count(*) FILTER (WHERE seconds IS NULL OR seconds>=$2)::int AS careful
+         FROM (SELECT a.created_at,
+             EXTRACT(EPOCH FROM a.created_at-GREATEST(i.created_at,lag(a.created_at) OVER (ORDER BY a.created_at,a.id)))::float8 AS seconds
+           FROM amp_attempts a LEFT JOIN amp_instances i ON i.id=a.problem_id
+           WHERE a.learner_id=$1
+             AND a.created_at>=((clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date-1)::timestamp AT TIME ZONE amp_learner_zone($1)) paced
+         WHERE created_at>COALESCE((SELECT max(created_at) FROM amp_reward_ledger
+           WHERE learner_id=$1 AND reason='active-time'),'-infinity'::timestamptz)`,
+        [this.learnerId, paceSeconds],
+      )
+    ).rows[0] as { answers: number; careful: number };
+    if (row.answers === 0) return 1;
+    const share = row.careful / row.answers;
+    return share + (1 - share) * multiplier;
   }
   /** The product of the floors that trip for this answer (1: none). */
   private async integrityRate(

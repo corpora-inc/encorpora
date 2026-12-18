@@ -1640,8 +1640,28 @@ test(
         );
         assert.equal(
           (await answer(teo.parent, teo.learnerId)).body.reward.earned,
-          0,
-          "two minutes of tapping fast through misses pay nothing",
+          20,
+          "two minutes, ten of their twelve answers tapped fast: a sixth",
+        );
+        // Two slow answers in ten no longer buy the minute whole: it pays
+        // the share of its answers that were not guess-paced.
+        const kit = await onFamily("Kay Fixture", "Kit");
+        await post(settings(kit.classId), kit.parent, {
+          dials: { "earn.basis": "active-time" },
+        });
+        for (let i = 0; i < 8; i++)
+          await answer(kit.parent, kit.learnerId, { correct: false, after: 1 });
+        await answer(kit.parent, kit.learnerId);
+        await answer(kit.parent, kit.learnerId);
+        await db.query(
+          `INSERT INTO amp_active_days(learner_id,day,surface,skill_id,active_ms)
+           VALUES($1,(clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date,'practice','',120000)`,
+          [kit.learnerId],
+        );
+        assert.equal(
+          (await answer(kit.parent, kit.learnerId)).body.reward.earned,
+          32,
+          "three careful answers in eleven: 120 s times 3/11",
         );
       },
     );
