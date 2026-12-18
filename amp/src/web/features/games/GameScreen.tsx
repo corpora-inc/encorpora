@@ -28,6 +28,7 @@ import {
   type PracticeOverlayOutcome,
 } from "../practice-overlay";
 import { gameCalls, shelvedGameOptions, type ShelvedGame } from "./api";
+import { logAhead } from "../../lib/ahead";
 import { hostServices, showWhenLoaded } from "./host";
 import { useGameSound } from "./sound";
 import { scrimRef } from "../../ui/scrim";
@@ -175,10 +176,7 @@ function GameStage({
           // so the first ask opens at once.
           if (manifest.problems.length > 0 && game.problems.enabled)
             void preloadPracticeProblemOverlay().catch((error: unknown) =>
-              console.warn(
-                "The practice problem's code did not preload",
-                error,
-              ),
+              logAhead("The practice problem's code did not preload", error),
             );
           return "playing";
         });
