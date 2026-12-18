@@ -802,9 +802,15 @@ export type MountedGame = {
 }
 
 /**
+ * The sandbox a game runs in, the same on its frame (`mountGame`) and in its
+ * documents' policy (`gamePolicy`): scripts, and nothing else.
+ */
+export const GAME_SANDBOX = "allow-scripts"
+
+/**
  * Frame a game and connect it.
  *
- * `sandbox="allow-scripts"` and nothing else: the frame's origin is opaque, so
+ * `sandbox="allow-scripts"` (`GAME_SANDBOX`) and nothing else: the frame's origin is opaque, so
  * it cannot read the host page, keep storage or cookies, open windows, or
  * navigate the page. `allow=""` turns off every device permission. The game's
  * document must also be served with a Content Security Policy that names only
@@ -814,7 +820,7 @@ export type MountedGame = {
 export function mountGame(options: MountOptions): MountedGame {
   const frame = document.createElement("iframe")
   frame.title = options.title
-  frame.setAttribute("sandbox", "allow-scripts")
+  frame.setAttribute("sandbox", GAME_SANDBOX)
   frame.setAttribute("allow", "")
   frame.setAttribute("referrerpolicy", "no-referrer")
   frame.style.cssText = "display:block;width:100%;height:100%;border:0"
@@ -873,6 +879,11 @@ export function mountGame(options: MountOptions): MountedGame {
  * else, so a game cannot reach the network. `'self'` cannot be used: the frame
  * is opaque and `'self'` would match nothing.
  *
+ * The policy sandboxes the document as its frame does (`GAME_SANDBOX`): a
+ * game's file opened on its own, as a page in a tab, still runs at an opaque
+ * origin, never the host's, so it cannot read the host's storage or call its
+ * API with the host's credentials.
+ *
  * One gap a policy cannot close: Chromium has no directive for WebRTC. The
  * acceptance check fails a game that constructs an `RTCPeerConnection`.
  */
@@ -891,5 +902,6 @@ export function gamePolicy(base: string): string {
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",
+    `sandbox ${GAME_SANDBOX}`,
   ].join("; ")
 }

@@ -5,7 +5,7 @@ import assert from "node:assert/strict"
 import { mock, test } from "node:test"
 
 import type { ArcadeSession } from "./host.ts"
-import { createSession, gamePolicy } from "./host.ts"
+import { createSession, GAME_SANDBOX, gamePolicy } from "./host.ts"
 import { flush, recordingPort, recordingServices, SETTINGS, sessionOptions, testManifest } from "./testing.ts"
 
 type Opened = ReturnType<typeof recordingServices> & {
@@ -458,6 +458,9 @@ test("the game's policy names only its own directory", () => {
   assert.match(policy, /default-src 'none'/)
   assert.match(policy, /connect-src http:\/\/127\.0\.0\.1:4310\/game\/ data: blob:/)
   assert.doesNotMatch(policy, /'self'|\*/)
+  // Opened on its own, a game's document is sandboxed as its frame is.
+  assert.ok(policy.split("; ").includes(`sandbox ${GAME_SANDBOX}`))
+  assert.equal(GAME_SANDBOX, "allow-scripts")
   assert.throws(() => gamePolicy("http://127.0.0.1:4310/game"))
   assert.throws(() => gamePolicy("http://a.test/x/; script-src *"))
 })

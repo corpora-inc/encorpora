@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
-import { gamePolicy } from "../src/arcade-kit/host.ts";
+import { GAME_SANDBOX, gamePolicy } from "../src/arcade-kit/host.ts";
 import { meteredGame, gameRate } from "../src/rewards/games.js";
 import {
   arcadeShelf,
@@ -202,6 +202,13 @@ test("a game's files: the game's policy, any origin may read, cached for good, n
     assert.equal(index.statusCode, 200);
     assert.equal(index.headers["content-type"], "text/html; charset=utf-8");
     assert.equal(index.headers["content-security-policy"], policy);
+    // Opened on its own in a tab, a game's page is sandboxed as its frame
+    // is: an opaque origin, never AMP's (verify-arcade-ui opens one).
+    const sandboxed = (headers: Record<string, unknown>) =>
+      String(headers["content-security-policy"])
+        .split("; ")
+        .includes(`sandbox ${GAME_SANDBOX}`);
+    assert.ok(sandboxed(index.headers));
     assert.equal(index.headers["access-control-allow-origin"], "*");
     assert.equal(index.headers["cross-origin-resource-policy"], "cross-origin");
     assert.equal(
@@ -222,12 +229,14 @@ test("a game's files: the game's policy, any origin may read, cached for good, n
       "text/javascript; charset=utf-8",
     );
     assert.equal(script.headers["content-security-policy"], policy);
+    assert.ok(sandboxed(script.headers));
     const card = await app.inject({
       method: "GET",
       url: `${base}media/card.webp`,
       headers: { host: "localhost:80" },
     });
     assert.equal(card.headers["content-type"], "image/webp");
+    assert.ok(sandboxed(card.headers));
 
     // No listing, no other build, no way out of the build or the shelf.
     for (const url of [
@@ -256,14 +265,15 @@ test("a game's files: the game's policy, any origin may read, cached for good, n
       assert.equal(response.headers["cache-control"], "no-store", url);
       // A path still under the shelf's prefix is refused under the
       // policy; one the router resolved out of it is AMP's own not-found.
-      if (response.body === "Not on the shelf")
+      if (response.body === "Not on the shelf") {
         assert.ok(
           response.headers["content-security-policy"]?.startsWith(
             "default-src 'none'",
           ),
           url,
         );
-      else assert.deepEqual(response.json(), { error: "Not found" }, url);
+        assert.ok(sandboxed(response.headers), url);
+      } else assert.deepEqual(response.json(), { error: "Not found" }, url);
     }
   } finally {
     await app.close();
