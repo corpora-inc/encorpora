@@ -35,7 +35,7 @@ With rewards on, practice shows the learner's avatar and bank at the end of the 
 1. Answer correctly. The badge shows "+60" and the ring fills. An answer given within two seconds of the problem appearing earns nothing, by design.
 2. When the ring is full, the badge turns into the way in. Tap it: a session starts and the hub opens at `/learners/<learner>/market`.
 3. Studio and Arcade are one tap each from the hub. Each leads back to the hub with "Market". The hub and the studio spend a quarter second of the bank each second; the status line counts the time left.
-4. "Save my time" ends the session and returns to the problem that was open, the rest of the bank kept. When the bank runs out, "Time's up" does the same.
+4. "Save time" ends the session and returns to the problem that was open, the rest of the bank kept. When the bank runs out, "Time's up" does the same.
 
 To skip the answers in a demo, give the learner nine minutes directly. The learner's id is in the practice address (`/learners/<learner>/…`):
 
