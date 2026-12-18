@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "flip-canyon",
+  "version": "0.1.0",
+  "title": "Flip Canyon",
+  "pitch": {
+    "child": "Drive a bouncy buggy, fly off jumps, flip, and land on your wheels.",
+    "adult": "Short side-view driving levels: two buttons, real physics, flips and landings. 24 levels in three worlds; best runs race beside you as ghosts."
+  },
+  "play": "levels",
+  "categories": ["racing", "action"],
+  "bands": ["k-2", "3-5", "6-8"],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 60,
+  "inputs": { "touch": true, "mouse": true, "keyboard": true },
+  "saves": true,
+  "multiplayer": "optional",
+  "stage": "internal",
+  "problems": ["chest", "extend-time"],
+  "skus": {
+    "paint-lime": { "price": 120 },
+    "paint-grape": { "price": 150 },
+    "paint-bubblegum": { "price": 150 },
+    "paint-midnight": { "price": 240 },
+    "paint-flames": { "price": 300 },
+    "paint-chrome": { "price": 900 },
+    "paint-galaxy": { "price": 1500 },
+    "wheels-star": { "price": 180 },
+    "wheels-daisy": { "price": 240 },
+    "wheels-gold": { "price": 1200 }
+  },
+  "awards": {},
+  "events": {
+    "level-finished": {
+      "level": { "type": "integer", "min": 1, "max": 24 },
+      "seconds": { "type": "number", "min": 0, "max": 3600 },
+      "stars": { "type": "integer", "min": 1, "max": 3 },
+      "attempts": { "type": "integer", "min": 1, "max": 999 }
+    },
+    "offer": {
+      "reason": { "type": "enum", "values": ["chest", "extend-time"] },
+      "outcome": { "type": "enum", "values": ["correct", "incorrect", "declined", "unavailable"] }
+    }
+  },
+  "media": { "image": "media/card.svg" },
+  "burn": "standard"
+}

@@ -1,0 +1,92 @@
+// The camera leads the buggy, so what is coming is on screen; it pulls back
+// as speed builds ("breathes"), and shakes on hard landings. With reduced
+// motion: no shake, and gentler, slower framing changes.
+
+export type Frame = { width: number; height: number; safeTop: number; safeBottom: number }
+
+export class Camera {
+  x = 0
+  y = 0
+  /** Pixels (CSS) per metre. */
+  ppm = 30
+  private lead = 0
+  private rise = 0
+  private zoom = 1
+  private trauma = 0
+  private shakeT = 0
+  shakeX = 0
+  shakeY = 0
+  calm = false
+  /** Where the buggy sits vertically, as a fraction of the screen below centre (menus put it low). */
+  lower = 0
+
+  /** The base scale for a screen: about 15 m across a phone held upright, more on a laptop. */
+  static basePpm(frame: Frame): number {
+    const usable = frame.height - frame.safeTop - frame.safeBottom
+    return Math.min(frame.width / 15, usable / 17)
+  }
+
+  snap(x: number, y: number, frame: Frame): void {
+    this.x = x + this.leadFor(0, frame)
+    this.y = y + this.biasFor(frame)
+    this.lead = 0
+    this.rise = 0
+    this.zoom = 1
+    this.ppm = Camera.basePpm(frame)
+    this.trauma = 0
+  }
+
+  private leadFor(vx: number, frame: Frame): number {
+    const visible = frame.width / (Camera.basePpm(frame) * this.zoom)
+    // At rest the buggy sits a little left of centre; at speed, further left.
+    const base = visible * 0.16
+    return Math.max(-visible * 0.1, Math.min(visible * 0.3, base + vx * 0.28))
+  }
+
+  private biasFor(frame: Frame): number {
+    // Upright phones: show more of what lies below and ahead.
+    const usable = frame.height - frame.safeTop - frame.safeBottom
+    const visibleH = usable / (Camera.basePpm(frame) * this.zoom)
+    const portrait = frame.height > frame.width * 1.2
+    // Controls sit at the bottom; keep the buggy above them.
+    return (portrait ? visibleH * 0.03 : visibleH * 0.06) + visibleH * this.lower
+  }
+
+  update(dt: number, x: number, y: number, vx: number, vy: number, frame: Frame, airborne = false): void {
+    const speed = Math.sqrt(vx * vx + vy * vy)
+    const range = this.calm ? 0.12 : 0.28
+    const t = Math.min(1, Math.max(0, (speed - 7) / 18))
+    // In the air, pull back further so the landing is in view (most on an upright phone).
+    const portrait = frame.height > frame.width * 1.2
+    const air = airborne ? (portrait ? 0.14 : 0.08) : 0
+    const wantZoom = 1 - range * t * t * (3 - 2 * t) - (this.calm ? air * 0.5 : air)
+    this.zoom += (wantZoom - this.zoom) * Math.min(1, dt * (this.calm ? 0.8 : airborne ? 1.2 : 1.6))
+    this.ppm = Camera.basePpm(frame) * this.zoom
+
+    const wantLead = this.leadFor(vx, frame)
+    this.lead += (wantLead - this.lead) * Math.min(1, dt * (this.calm ? 1.2 : 2.2))
+    const wantRise = Math.max(-3, Math.min(2.5, vy * 0.16))
+    this.rise += (wantRise - this.rise) * Math.min(1, dt * 2)
+    this.x = x + this.lead
+
+    const targetY = y + this.rise + this.biasFor(frame)
+    this.y += (targetY - this.y) * Math.min(1, dt * (this.calm ? 3 : 5))
+    // Never let the buggy leave the middle of the screen vertically.
+    const halfH = (frame.height - frame.safeTop - frame.safeBottom) / this.ppm / 2
+    const margin = halfH * 0.55
+    if (y > this.y + margin) this.y = y - margin
+    if (y < this.y - margin) this.y = y + margin
+
+    // Shake: trauma squared, coherent wobble, decays linearly.
+    this.trauma = Math.max(0, this.trauma - dt * 1.6)
+    this.shakeT += dt
+    const amp = this.calm ? 0 : this.trauma * this.trauma * 0.35
+    this.shakeX = amp * (Math.sin(this.shakeT * 47) * 0.6 + Math.sin(this.shakeT * 31 + 1.3) * 0.4)
+    this.shakeY = amp * (Math.sin(this.shakeT * 53 + 0.7) * 0.6 + Math.sin(this.shakeT * 29 + 2.1) * 0.4)
+  }
+
+  shake(amount: number): void {
+    if (this.calm) return
+    this.trauma = Math.min(1, this.trauma + amount)
+  }
+}

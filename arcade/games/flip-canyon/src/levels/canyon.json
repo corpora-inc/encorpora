@@ -1,0 +1,23 @@
+{
+  "id": "canyon",
+  "name": "Red Rock Canyon",
+  "look": "canyon",
+  "gravity": 1,
+  "levels": [
+    {
+      "name": "First Flight",
+      "stars": [12, 16],
+      "track": [
+        ["flat", 6],
+        ["down", 22, 7],
+        ["kicker", 10, 2.5, 26],
+        ["gap", 18, -4, -18],
+        ["down", 16, 4],
+        ["flat", 14],
+        ["hill", 22, 3],
+        ["flat", 10],
+        ["finish"]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "frost",
+  "name": "Snowcap Pass",
+  "look": "frost",
+  "gravity": 1,
+  "levels": [
+    {
+      "name": "Slip and Slide",
+      "stars": [12, 16],
+      "track": [["flat", 6], ["down", 20, 5, {"ice": true}], ["flat", 20], ["loop", 5], ["flat", 10], ["finish"]]
+    }
+  ]
+}

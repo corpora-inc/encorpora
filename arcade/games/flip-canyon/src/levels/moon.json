@@ -1,0 +1,13 @@
+{
+  "id": "moon",
+  "name": "Moon Yard",
+  "look": "moon",
+  "gravity": 0.6,
+  "levels": [
+    {
+      "name": "Moon Hop",
+      "stars": [12, 16],
+      "track": [["flat", 6], ["seesaw", 10], ["flat", 8], ["ferry", 16, 5, 4], ["flat", 8], ["bridge", 12], ["flat", 6], ["spring", 8, 14], ["flat", 20], ["finish"]]
+    }
+  ]
+}
