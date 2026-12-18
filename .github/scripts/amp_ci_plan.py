@@ -81,7 +81,7 @@ WEB = 'amp/src/web/'
 # amp-core and amp-database run as a matrix of shards, each on its own runner
 # with its own database. One core file takes 12 to 17 minutes (2026-12-18), so
 # more core shards would not finish sooner; raise these when it gets faster.
-SHARDS = {'core': 3, 'database': 3}
+SHARDS = {'core': 6, 'database': 6}
 # A shard costs a runner and about a minute of setup: small selections, such
 # as most quick plans, stay on one.
 MIN_SHARD_SECONDS = 300

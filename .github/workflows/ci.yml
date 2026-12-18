@@ -2103,11 +2103,13 @@ jobs:
             sleep $((attempt * 5))
           done
           [ -n "$image" ] || { echo 'PostgreSQL image unavailable from Docker Hub and ECR Public' >&2; exit 1; }
+          # A throwaway database: no durability. Most tests migrate a fresh
+          # schema (about 190 migrations), which is mostly fsync without this.
           container_id=$(docker run --detach \
             --publish 127.0.0.1:5432:5432 \
             --env POSTGRES_USER=amp --env POSTGRES_PASSWORD=amp --env POSTGRES_DB=amp_test \
             --health-cmd 'pg_isready -U amp' --health-interval 5s --health-timeout 5s --health-retries 10 \
-            "$image")
+            "$image" -c fsync=off -c synchronous_commit=off -c full_page_writes=off)
           [[ "$container_id" =~ ^[0-9a-f]{64}$ ]]
           printf 'container_id=%s\n' "$container_id" >> "$GITHUB_OUTPUT"
           for attempt in {1..20}; do
