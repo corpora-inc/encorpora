@@ -949,6 +949,26 @@ test(
         // Clicking back in later: a new visit, through the gate.
         const later = await checkIn(bo.learnerId, bo.parent, "hub");
         assert.equal(later.json().session, null);
+        // A split (an adult's change) reached by a hidden tab's word is no
+        // word that the learner is there either.
+        assert.equal((await start(bo.learnerId, bo.parent)).statusCode, 200);
+        await checkIn(bo.learnerId, bo.parent, "hub", false);
+        for (let i = 0; i < 6; i++) {
+          await ago(bo.learnerId, 15);
+          await checkIn(bo.learnerId, bo.parent, "hub", false);
+        }
+        await post(settings(bo.classId), bo.parent, {
+          dials: { "limit.dailySeconds": 3600 },
+        });
+        const split = await checkIn(bo.learnerId, bo.parent, "hub", false);
+        assert.equal(split.json().session.standing, "running");
+        await ago(bo.learnerId, 31);
+        const gone = await checkIn(bo.learnerId, bo.parent, "hub", false);
+        assert.equal(gone.json().session, null);
+        assert.deepEqual(
+          (await sessions(bo.learnerId)).map((row) => row.end_reason),
+          ["lapsed", "terms", "lapsed"],
+        );
       },
     );
 

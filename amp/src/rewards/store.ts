@@ -1147,13 +1147,10 @@ export class RewardStore {
     if (session && session.day !== clock.day) {
       // Back after midnight: yesterday's session ends where it was left,
       // and the next goes on if today's schedule opens the market.
-      await this.close(session, endOf(session, session.values), "midnight");
+      const before = session;
+      await this.close(before, endOf(before, before.values), "midnight");
       session = (await this.scheduleOpen(context, clock))
-        ? await this.insertSession(context, {
-            ...word,
-            day: clock.day,
-            at: clock.now,
-          })
+        ? await this.continued(context, before, word, clock)
         : null;
     }
     if (
@@ -1177,11 +1174,7 @@ export class RewardStore {
       // stays under the terms it was charged under, and the session goes
       // on under the new ones, with no entry minimum.
       await this.close(session, session.lastSeenAt, "terms");
-      session = await this.insertSession(context, {
-        ...word,
-        day: clock.day,
-        at: clock.now,
-      });
+      session = await this.continued(context, session, word, clock);
     }
     if (
       word.active &&
@@ -1209,6 +1202,27 @@ export class RewardStore {
     };
     await this.persist(next);
     return this.view(next, standingOf(next, clock.now, next.values), clock.now);
+  }
+  /** The session that goes on from `before` (split at midnight, or by an
+   * adult's change) as this word reaches it. A word that the learner is not
+   * there keeps the time they were last there. */
+  private async continued(
+    context: RewardContext,
+    before: OpenSession,
+    word: CheckInWord,
+    clock: { now: number; day: string },
+  ): Promise<OpenSession> {
+    const next = await this.insertSession(context, {
+      ...word,
+      day: clock.day,
+      at: clock.now,
+    });
+    return word.active
+      ? next
+      : {
+          ...next,
+          lastActiveAt: Math.min(next.lastActiveAt, before.lastActiveAt),
+        };
   }
   private async view(session: OpenSession, standing: Standing, now: number) {
     return {
