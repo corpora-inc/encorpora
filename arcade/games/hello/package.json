@@ -1,0 +1,22 @@
+{
+  "name": "@corpora/arcade-hello",
+  "version": "0.1.0",
+  "private": true,
+  "license": "BUSL-1.1",
+  "type": "module",
+  "description": "Star Catch: the sample arcade game every game is copied from.",
+  "scripts": {
+    "dev": "node ../../devhost/bin/devhost.ts --watch .",
+    "build": "vite build",
+    "accept": "node ../../check/bin/check.ts .",
+    "lint": "biome lint . && node ../../kit/bin/rules.ts .",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
+  }
+}

@@ -1,0 +1,78 @@
+/* The host publishes the safe area as --arcade-safe-*; env() is zero in a frame. */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: system-ui, sans-serif;
+  background: #0b1026;
+}
+:root[data-arcade-scheme="light"] body {
+  background: #cfe9ff;
+}
+#app {
+  position: fixed;
+  inset: 0;
+}
+.sky {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.panel {
+  position: absolute;
+  inset: var(--arcade-safe-top, 0) var(--arcade-safe-right, 0) var(--arcade-safe-bottom, 0) var(--arcade-safe-left, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  box-sizing: border-box;
+  pointer-events: none;
+  color: #f3f5ff;
+  text-align: center;
+}
+.panel[hidden] {
+  display: none;
+}
+:root[data-arcade-scheme="light"] .panel {
+  color: #18203a;
+}
+.panel p {
+  margin: 0;
+  font-size: 18px;
+}
+.panel .title {
+  font-size: 28px;
+  font-weight: 700;
+}
+.panel button {
+  pointer-events: auto;
+  min-width: 200px;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 2px solid currentColor;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  font: 600 18px system-ui, sans-serif;
+}
+.panel button.primary {
+  background: #ffd84d;
+  border-color: #ffd84d;
+  color: #18203a;
+}
+.panel button:disabled {
+  opacity: 0.45;
+}
+.panel button:focus-visible {
+  outline: 3px solid #ff9f6b;
+  outline-offset: 3px;
+}

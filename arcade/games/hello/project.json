@@ -1,0 +1,6 @@
+{
+  "name": "encorpora/arcade/games/hello",
+  "targets": {
+    "build": { "cache": true, "outputs": ["{projectRoot}/dist"] }
+  }
+}
