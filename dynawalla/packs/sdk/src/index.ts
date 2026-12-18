@@ -62,6 +62,7 @@ export {
   isTransitionKind,
   numberParam,
   parseRequest,
+  parseRequestWith,
   stringParam,
   unitParam,
 } from "./protocol.ts"
@@ -77,7 +78,9 @@ export type {
   LearnerSummary,
   Orientation,
   ParsedRequest,
+  ParsedRequestOf,
   Request,
+  RequestOf,
   Response,
   Settings,
   SoundCue,
@@ -92,6 +95,11 @@ export type { HostRange, Semver } from "./semver.ts"
 
 export { PackError, connect } from "./guest.ts"
 export type { HostClient, ItemRequest, TiltReader } from "./guest.ts"
+
+// The transport on its own, for a client that speaks another method table over
+// the same wire (the arcade kit). `connect` above is built on these.
+export { awaitPort, createCaller } from "./port.ts"
+export type { Caller, Handshake } from "./port.ts"
 
 // `connect()` installs the guard itself — a pack never has to call this. It is
 // exported so the host and the dev harness can install the same one, and so a
