@@ -445,10 +445,13 @@ export function createSession(options: SessionOptions): ArcadeSession {
         const none: ProblemResult = { outcome: "unavailable", secondsAdded: 0 }
         if (!problemsState().available || busy !== null) return ok(id, none)
         busy = "problem"
-        asked += 1
         pause("problem")
         try {
           const answer = await services.askProblem({ reason: reason as ProblemReason })
+          // Only an answered problem counts toward the cap: the cap bounds
+          // interruptions that took the child's play and paid them, and one
+          // declined or never shown did neither.
+          if (answer.outcome === "correct" || answer.outcome === "incorrect") asked += 1
           const added = remaining === null || over || answer.outcome === "unavailable" ? 0 : Math.max(0, Math.floor(answer.secondsAdded))
           if (added > 0 && remaining !== null) {
             remaining += added

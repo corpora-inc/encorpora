@@ -274,6 +274,18 @@ test("a problem pauses the game, adds the host's seconds, and counts against the
   assert.equal(opened.events().length, before)
 })
 
+test("a problem declined or never shown does not count toward the cap", async (t) => {
+  const opened = open(t, { remaining: 100, problems: { enabled: true, cap: 1 } })
+  for (const outcome of ["declined", "unavailable"] as const) {
+    opened.answers.problem = { outcome, secondsAdded: 0 }
+    assert.deepEqual((await opened.ask("problem.ask", { reason: "revive" })).result, { outcome, secondsAdded: 0 })
+    assert.deepEqual(opened.session.state().problems, { available: true, remaining: 1, asked: 0 })
+  }
+  opened.answers.problem = { outcome: "incorrect", secondsAdded: 0 }
+  await opened.ask("problem.ask", { reason: "revive" })
+  assert.deepEqual(opened.session.state().problems, { available: false, remaining: 0, asked: 1 })
+})
+
 test("a host with no problem to show after all says unavailable, and adds nothing", async (t) => {
   const opened = open(t, { remaining: 100, problems: { enabled: true, cap: 3 } })
   opened.answers.problem = { outcome: "unavailable", secondsAdded: 60 }

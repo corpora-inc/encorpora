@@ -52,12 +52,35 @@ export type GameProblemGate = {
   ): Promise<void>;
 };
 
+/**
+ * The arcade's rule, wherever rewards are offered: a game gets a problem
+ * only while the reward store has one open for it (`openGameProblem`, which
+ * holds the adult's switch, the visit's cap and one at a time), in the
+ * learner's open visit, and `sessionId` names that visit. So a problem in a
+ * game's context, and a game's rate for its answer, come only through it.
+ */
+export const arcadeProblemGate: GameProblemGate = {
+  allow: async (tx, ask) =>
+    (await tx.rewards?.().gameProblemOpen(ask.gameId, ask.sessionId))
+      ? null
+      : "not-offered",
+};
+
 /** The stand-in game of the development view (features/practice-overlay):
  * offered only where the server runs for development. */
 export const STAND_IN_GAME = "stand-in";
 export const standInGate: GameProblemGate = {
   allow: async (_tx, ask) =>
     ask.gameId === STAND_IN_GAME ? null : "not-offered",
+};
+
+/** A development server: the development view's stand-in game by its own
+ * rule, every real game by the arcade's. */
+export const developmentGate: GameProblemGate = {
+  allow: (tx, ask) =>
+    ask.gameId === STAND_IN_GAME
+      ? standInGate.allow(tx, ask)
+      : arcadeProblemGate.allow(tx, ask),
 };
 
 export const gameProblemInputSchema = z.strictObject({

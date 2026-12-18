@@ -15,9 +15,17 @@ import {
   type Shelf,
 } from "../src/rewards/shelf.js";
 import { DEFAULT_VALUES } from "../src/rewards/variables.js";
+import { arcadeProblemGate } from "../src/rewards/game-problems.js";
+import { figureCapabilities } from "../src/math/contracts.js";
+import { generateProblem } from "../src/math/engine.js";
+import { clientResponseCapabilities } from "../src/web/lib/batch-capability-fallback.js";
 import { buildApp } from "../src/server/app.js";
 import { refuseStudentTokens } from "../src/server/auth.js";
-import { ApiError, PostgresRepository } from "../src/server/repository.js";
+import {
+  ApiError,
+  PostgresRepository,
+  type SavedProblem,
+} from "../src/server/repository.js";
 import { testManifest, writeTestShelf } from "./fixtures/arcade-shelf.js";
 
 /* The arcade's games in AMP (docs/rewards.md, "Games"): a game on the shelf
@@ -72,7 +80,11 @@ test(
         repository: learning,
         authenticate,
         ...(offered
-          ? { arcade: { ...(arcade ? { shelf: arcade } : {}), origins: [] } }
+          ? {
+              arcade: { ...(arcade ? { shelf: arcade } : {}), origins: [] },
+              // As main.ts: wherever rewards are offered.
+              gameProblems: arcadeProblemGate,
+            }
           : {}),
       });
       const approvals = {
@@ -224,6 +236,94 @@ test(
           [learnerId],
         )
       ).rows as { amount: number; reason: string; source_id: string }[];
+    // ─── A problem inside a game, end to end ───────────────────────────
+    type Kid = { learnerId: string; parent: string };
+    const openProblem = (kid: Kid, gameId = "canyon-run") =>
+      call("POST", `${games(kid.learnerId)}/${gameId}/problem`, kid.parent, {});
+    const closeProblem = (kid: Kid, gameId = "canyon-run") =>
+      call(
+        "POST",
+        `${games(kid.learnerId)}/${gameId}/problem/end`,
+        kid.parent,
+        {},
+      );
+    /** Practice's problem for a game (rewards/game-problems.ts). */
+    const askPractice = (
+      kid: Kid,
+      sessionId: string,
+      gameId = "canyon-run",
+      resumeProblemId?: string,
+    ) =>
+      call("POST", `${rewards(kid.learnerId)}/game-problem`, kid.parent, {
+        gameId,
+        sessionId,
+        ...(resumeProblemId ? { resumeProblemId } : {}),
+        responseCapabilities: [...clientResponseCapabilities],
+        figureCapabilities: [...figureCapabilities],
+      });
+    /** A typed-number problem left open in practice, so the game's ask
+     * resumes it: its answer is known. Served a minute ago, past the pace
+     * floor. */
+    const leaveOpen = async (kid: Kid) => {
+      let problem = generateProblem("add-within-20", randomUUID());
+      while (problem.public.response.kind !== "number")
+        problem = generateProblem("add-within-20", randomUUID());
+      await learning.transaction(kid.parent, kid.learnerId, async (tx) => {
+        const practice = await tx.practiceSettings();
+        await tx.saveProblem({
+          ...problem,
+          practiceEpoch: practice.epoch,
+          practiceRevision: practice.revision,
+          selection: { reason: "fixture", strand: "operations" },
+        } as SavedProblem);
+      });
+      await db.query(
+        "UPDATE amp_instances SET created_at=created_at-interval '1 minute' WHERE id=$1",
+        [problem.public.id],
+      );
+      return problem;
+    };
+    /** Opens a problem in the game, gets practice's problem for it and
+     * answers it (or not), then closes it: what the page does. */
+    const problemRound = async (
+      kid: Kid,
+      { answer }: { answer: "right" | "wrong" | "none" },
+    ) => {
+      const opened = await openProblem(kid);
+      assert.equal(opened.statusCode, 200, opened.body);
+      assert.equal(opened.json().ok, true, opened.body);
+      const sessionId = opened.json().sessionId as string;
+      const problem = await leaveOpen(kid);
+      const offer = await askPractice(
+        kid,
+        sessionId,
+        "canyon-run",
+        problem.public.id,
+      );
+      assert.equal(offer.statusCode, 200, offer.body);
+      assert.equal(offer.json().problems?.[0]?.id, problem.public.id);
+      if (answer !== "none") {
+        const answered = await call(
+          "POST",
+          `/api/v1/learners/${kid.learnerId}/attempts`,
+          kid.parent,
+          {
+            problemId: problem.public.id,
+            requestId: randomUUID(),
+            response:
+              answer === "right"
+                ? String(problem.answer)
+                : String(Number(problem.answer) + 1),
+            context: { kind: "game", gameId: "canyon-run", sessionId },
+          },
+        );
+        assert.equal(answered.statusCode, 200, answered.body);
+      }
+      const closed = await closeProblem(kid);
+      assert.equal(closed.statusCode, 200, closed.body);
+      return { sessionId, closed: closed.json() };
+    };
+
     const spend = (
       kid: { learnerId: string; parent: string },
       sku: string,
@@ -717,28 +817,23 @@ test(
       "problems: the adult's switch and the visit's cap; while one is open nothing is spent and the visit stays",
       async () => {
         const kid = await family("Vera Fixture", "Vik", { seconds: 1200 });
-        const open = () =>
-          call(
-            "POST",
-            `${games(kid.learnerId)}/canyon-run/problem`,
-            kid.parent,
-            {},
-          );
-        const close = () =>
-          call(
-            "POST",
-            `${games(kid.learnerId)}/canyon-run/problem/end`,
-            kid.parent,
-            {},
-          );
+        const open = () => openProblem(kid);
+        const close = () => closeProblem(kid);
         // Not in the game: refused.
         await play(kid, "sum-garden");
         assert.equal((await open()).statusCode, 409);
         await checkIn(kid, "game:canyon-run");
         const opened = await open();
         assert.equal(opened.statusCode, 200, opened.body);
+        const visit = (
+          await db.query(
+            "SELECT id FROM amp_reward_sessions WHERE learner_id=$1 AND ended_at IS NULL",
+            [kid.learnerId],
+          )
+        ).rows[0].id as string;
         assert.deepEqual(opened.json(), {
           ok: true,
+          sessionId: visit,
           problems: { enabled: true, cap: 9, open: true },
         });
         // One at a time.
@@ -757,18 +852,26 @@ test(
           assert.ok(still.json().session, "the visit stays");
         }
         // Practice pays while it is open: the game is told what was added.
+        // Nothing was answered in the game, so the count is given back.
         await seed(kid.learnerId, 60);
         const done = await close();
         assert.equal(done.statusCode, 200, done.body);
         assert.equal(done.json().secondsAdded, 60);
+        assert.deepEqual(done.json().problems, {
+          enabled: true,
+          cap: 10,
+          open: false,
+        });
         // The meter runs again.
         await ago(kid.learnerId, 10);
         const after = await checkIn(kid, "game:canyon-run");
         assert.equal(after.json().balance, before + 60 - 10);
-        // The cap: ten a visit.
-        for (let i = 1; i < 10; i++) {
-          assert.equal((await open()).json().ok, true, `problem ${i + 1}`);
-          await close();
+        // The cap: ten answered a visit.
+        for (let i = 0; i < 10; i++) {
+          const { closed } = await problemRound(kid, {
+            answer: i % 2 ? "wrong" : "right",
+          });
+          assert.equal(closed.problems.cap, 9 - i, `problem ${i + 1}`);
         }
         assert.deepEqual((await open()).json(), {
           ok: false,
@@ -816,6 +919,121 @@ test(
         const now = (await checkIn(kid, "game:canyon-run")).json()
           .balance as number;
         assert.equal(before - now, 30 * DEFAULT_VALUES["burn.funGame"]);
+      },
+    );
+
+    await t.test(
+      "practice serves a game's problem only while the arcade has one open, in that visit",
+      async () => {
+        const kid = await family("Yael Fixture", "Yan", { seconds: 2000 });
+        await play(kid);
+        const stray = randomUUID();
+        // Nothing open: refused before practice is asked.
+        assert.deepEqual((await askPractice(kid, stray)).json(), {
+          unavailable: "not-offered",
+        });
+        const opened = await openProblem(kid);
+        const sessionId = opened.json().sessionId as string;
+        // Another visit's id, or another game: refused.
+        assert.deepEqual((await askPractice(kid, stray)).json(), {
+          unavailable: "not-offered",
+        });
+        assert.deepEqual(
+          (await askPractice(kid, sessionId, "sum-garden")).json(),
+          { unavailable: "not-offered" },
+        );
+        // This game, this visit: practice's problem.
+        const offer = await askPractice(kid, sessionId);
+        assert.equal(offer.statusCode, 200, offer.body);
+        assert.equal(offer.json().problems.length, 1);
+        assert.deepEqual(offer.json().game, {
+          kind: "game",
+          gameId: "canyon-run",
+          sessionId,
+        });
+        // Declined (closed with no answer): given back, and the gate shuts.
+        const declined = await closeProblem(kid);
+        assert.equal(declined.json().problems.cap, 10);
+        assert.deepEqual((await askPractice(kid, sessionId)).json(), {
+          unavailable: "not-offered",
+        });
+        // Answered right in the game: the count stays used, the game hears
+        // practice's pay.
+        const right = await problemRound(kid, { answer: "right" });
+        assert.equal(right.closed.problems.cap, 9);
+        assert.equal(right.closed.secondsAdded, 60);
+        // Answered wrong: counted, nothing paid.
+        const wrong = await problemRound(kid, { answer: "wrong" });
+        assert.equal(wrong.closed.problems.cap, 8);
+        assert.equal(wrong.closed.secondsAdded, 0);
+        // Left to the next visit: a new visit, a new id; the old one shuts.
+        await end(kid);
+        await play(kid);
+        const next = await openProblem(kid);
+        assert.notEqual(next.json().sessionId, sessionId);
+        assert.deepEqual((await askPractice(kid, sessionId)).json(), {
+          unavailable: "not-offered",
+        });
+      },
+    );
+
+    await t.test(
+      "the overlay's help does not restart the meter: hint, lesson, a film's look; the cap on a problem's time still holds",
+      async () => {
+        const kid = await family("Zia Fixture", "Zed", { seconds: 3000 });
+        await play(kid);
+        const opened = await openProblem(kid);
+        const sessionId = opened.json().sessionId as string;
+        const problem = await leaveOpen(kid);
+        await askPractice(kid, sessionId, "canyon-run", problem.public.id);
+        const before = (await checkIn(kid, "game:canyon-run")).json()
+          .balance as number;
+        const learner = `/api/v1/learners/${kid.learnerId}`;
+        // What the overlay sends while the learner reads: a hint, the
+        // lesson and its film, and the practice-time beacon.
+        const help = [
+          await call("POST", `${learner}/hints`, kid.parent, {
+            problemId: problem.public.id,
+          }),
+          await call(
+            "GET",
+            `${learner}/lesson-support?film=1&problemId=${problem.public.id}`,
+            kid.parent,
+          ),
+          await call("POST", `${learner}/activity`, kid.parent, {
+            surface: "practice",
+            problemId: problem.public.id,
+            seconds: 30,
+          }),
+        ];
+        for (const reply of help)
+          assert.ok(
+            reply.statusCode < 500,
+            `${reply.statusCode} ${reply.body}`,
+          );
+        for (let i = 0; i < 4; i++) {
+          await ago(kid.learnerId, 30);
+          const still = await checkIn(kid, "game:canyon-run");
+          assert.equal(still.json().balance, before, "the meter is stopped");
+        }
+        assert.equal(
+          (
+            await db.query(
+              "SELECT problem_opened_at IS NOT NULL AS open FROM amp_reward_sessions WHERE learner_id=$1 AND ended_at IS NULL",
+              [kid.learnerId],
+            )
+          ).rows[0].open,
+          true,
+        );
+        // Abandoned past `games.problemMaxSeconds`: play is charged again.
+        const over = DEFAULT_VALUES["games.problemMaxSeconds"];
+        for (let left = over; left > 0; left -= 30) {
+          await ago(kid.learnerId, 30);
+          await checkIn(kid, "game:canyon-run");
+        }
+        const now = (await checkIn(kid, "game:canyon-run")).json()
+          .balance as number;
+        assert.equal(before - now, 120 * DEFAULT_VALUES["burn.funGame"]);
       },
     );
 

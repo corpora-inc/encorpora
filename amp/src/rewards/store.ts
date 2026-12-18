@@ -1744,20 +1744,59 @@ export class RewardStore {
     await this.persist(next);
     return {
       ok: true as const,
+      /** The visit the problem belongs to: what the page names when it
+       * asks practice for the problem (rewards/game-problems.ts). */
+      sessionId: next.id,
       problems: await this.problemsLeft(context.values),
     };
   }
-  /** The problem is done (answered, declined, or not there to show): the
+  /**
+   * Whether this game has a problem open now in this visit: opened by
+   * `openGameProblem` (which holds the adult's switch, the visit's cap and
+   * one at a time), in the open session, while that session is in the game.
+   * Practice serves a problem for a game only then (`arcadeProblemGate`).
+   */
+  async gameProblemOpen(gameId: string, sessionId: string) {
+    if (!(await this.context())) return false;
+    const clock = await this.clock();
+    const open = await this.settle(clock.now);
+    return (
+      !!open &&
+      open.session.id === sessionId &&
+      open.session.activity === `game:${gameId}` &&
+      open.session.problemOpenedAt !== null
+    );
+  }
+  /**
+   * The problem is done (answered, declined, or not there to show): the
    * meter runs again from now. Answers the seconds practice added while it
-   * was open, which the game is told; nothing here pays. */
+   * was open, which the game is told; nothing here pays. Only an answered
+   * problem counts toward the visit's cap: the cap bounds interruptions
+   * that cost the child play and pay them, and a problem declined, skipped
+   * or never shown did neither, so its count is given back. Answered is the
+   * server's own record (an attempt in this game since the problem opened),
+   * never the page's word.
+   */
   async closeGameProblem(gameId: string) {
     const context = await this.required();
     await this.shelved(gameId);
     const clock = await this.clock();
     const open = await this.settle(clock.now);
     const before = open?.session.problemEarnedBefore ?? null;
-    if (!open || before === null)
-      return { secondsAdded: 0, balance: await this.balance() };
+    const opened = open?.session.problemOpenedAt ?? null;
+    if (!open || before === null || opened === null)
+      return {
+        secondsAdded: 0,
+        balance: await this.balance(),
+        problems: await this.problemsLeft(context.values),
+      };
+    const answered = !!(
+      await this.db.query(
+        `SELECT 1 FROM amp_attempts WHERE learner_id=$1 AND created_at>=$2
+           AND outcome->'context'->>'kind'='game' AND outcome->'context'->>'gameId'=$3 LIMIT 1`,
+        [this.learnerId, new Date(opened), gameId],
+      )
+    ).rowCount;
     const session =
       open.standing === "running"
         ? await this.advance(context, open.session, clock.now, clock)
@@ -1766,12 +1805,16 @@ export class RewardStore {
       await this.persist({
         ...session,
         lastSeenAt: Math.max(session.lastSeenAt, clock.now),
+        problemsAsked: answered
+          ? session.problemsAsked
+          : Math.max(0, session.problemsAsked - 1),
         problemOpenedAt: null,
         problemEarnedBefore: null,
       });
     return {
       secondsAdded: Math.max(0, (await this.earned()) - before),
       balance: await this.balance(),
+      problems: await this.problemsLeft(context.values),
     };
   }
 }

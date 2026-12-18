@@ -1,11 +1,8 @@
-import { cleanup, render } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import {
-  PracticeProblemOverlay,
-  type PracticeOutcome,
-} from "../../practice-overlay/PracticeProblemOverlay";
+import type { PracticeOverlayOutcome as PracticeOutcome } from "../../practice-overlay";
 import type { GameCalls } from "../api";
-import { hostServices, type GameHost } from "../host";
+import { hostServices, showWhenLoaded, type GameHost } from "../host";
 
 /* AMP's side of a game's session (features/games/host.ts): every call goes
    to the server, and the game hears only the server's answer. */
@@ -30,9 +27,14 @@ function calls(change: Partial<GameCalls> = {}): GameCalls {
     storeSave: vi.fn(async () => ({ ok: true as const, revision: 4 })),
     openProblem: vi.fn(async () => ({
       ok: true as const,
+      sessionId: "8d0c6f7e-2b1f-4f55-9a43-2d9a3c1b7e10",
       problems: { enabled: true, cap: 9, open: true },
     })),
-    closeProblem: vi.fn(async () => ({ secondsAdded: 60, balance: 560 })),
+    closeProblem: vi.fn(async () => ({
+      secondsAdded: 60,
+      balance: 560,
+      problems: { enabled: true, cap: 9, open: false },
+    })),
     ...change,
   };
 }
@@ -57,7 +59,10 @@ test("a problem: the server opens it, the overlay answers, the server closes it 
     secondsAdded: 60,
   });
   expect(given.calls.openProblem).toHaveBeenCalledOnce();
-  expect(given.askProblem).toHaveBeenCalledOnce();
+  // The overlay asks practice in the visit the server opened it in.
+  expect(given.askProblem).toHaveBeenCalledWith(
+    "8d0c6f7e-2b1f-4f55-9a43-2d9a3c1b7e10",
+  );
   expect(given.calls.closeProblem).toHaveBeenCalledOnce();
   expect(given.onBank).toHaveBeenCalled();
 });
@@ -165,17 +170,16 @@ test("awards and saves pass the server's answers on", async () => {
   expect(await services.joinRoom({ scope: "class", avatar: null })).toBeNull();
 });
 
-test("the practice overlay's interface: one outcome, once", () => {
-  const onDone = vi.fn();
-  render(
-    <PracticeProblemOverlay
-      learnerId="learner-1"
-      context={{ kind: "game", gameId: "flip-canyon", sessionId: "s-1" }}
-      onDone={onDone}
-    />,
-  );
-  expect(onDone).toHaveBeenCalledOnce();
-  expect(["correct", "incorrect", "declined", "unavailable"]).toContain(
-    onDone.mock.calls[0]![0],
-  );
+test("the overlay's code that cannot load is no problem: the game hears unavailable, nothing is shown", async () => {
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  const show = vi.fn(async (): Promise<PracticeOutcome> => "correct");
+  expect(
+    await showWhenLoaded(async () => {
+      throw new Error("chunk gone");
+    }, show),
+  ).toBe("unavailable");
+  expect(show).not.toHaveBeenCalled();
+  expect(error).toHaveBeenCalled();
+  error.mockRestore();
+  expect(await showWhenLoaded(async () => {}, show)).toBe("correct");
 });

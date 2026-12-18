@@ -24,10 +24,11 @@ import {
 import { shownWords } from "../market/units";
 import {
   PracticeProblemOverlay,
-  type PracticeOutcome,
-} from "../practice-overlay/PracticeProblemOverlay";
+  preloadPracticeProblemOverlay,
+  type PracticeOverlayOutcome,
+} from "../practice-overlay";
 import { gameCalls, shelvedGameOptions, type ShelvedGame } from "./api";
-import { hostServices } from "./host";
+import { hostServices, showWhenLoaded } from "./host";
 import { useGameSound } from "./sound";
 import { scrimRef } from "../../ui/scrim";
 import styles from "./Game.module.css";
@@ -83,7 +84,8 @@ function GameStage({
   const [phase, setPhase] = useState<Phase>("loading");
   const [held, setHeld] = useState(false);
   const [problem, setProblem] = useState<{
-    done: (outcome: PracticeOutcome) => void;
+    sessionId: string;
+    done: (outcome: PracticeOverlayOutcome) => void;
   } | null>(null);
   const [asking, setAsking] = useState<{
     sku: string;
@@ -126,8 +128,17 @@ function GameStage({
       services: hostServices({
         calls: gameCalls(session, learnerId, game.id),
         points,
-        askProblem: () =>
-          new Promise<PracticeOutcome>((done) => setProblem({ done })),
+        // Practice's problem over the paused game. Its code is preloaded
+        // as the game connects; one that cannot load is no problem to
+        // show, and the game is told so rather than left waiting.
+        askProblem: (sessionId) =>
+          showWhenLoaded(
+            preloadPracticeProblemOverlay,
+            () =>
+              new Promise<PracticeOverlayOutcome>((done) =>
+                setProblem({ sessionId, done }),
+              ),
+          ),
         confirmSpend: (sku) =>
           new Promise<boolean>((answer) => setAsking({ sku, answer })),
         onBank: () => void invalidateRewards(client, session, learnerId),
@@ -157,8 +168,20 @@ function GameStage({
       graceSeconds: game.graceSeconds,
       points,
       onChange: () => {
-        if (mounted.connected())
-          setPhase((was) => (was === "loading" ? "playing" : was));
+        if (!mounted.connected()) return;
+        setPhase((was) => {
+          if (was !== "loading") return was;
+          // A game that may ask for a problem: its code is on its way now,
+          // so the first ask opens at once.
+          if (manifest.problems.length > 0 && game.problems.enabled)
+            void preloadPracticeProblemOverlay().catch((error: unknown) =>
+              console.warn(
+                "The practice problem's code did not preload",
+                error,
+              ),
+            );
+          return "playing";
+        });
       },
     });
     const mounted = mountGame({
@@ -216,7 +239,7 @@ function GameStage({
   }, [sound.on]);
 
   const answerProblem = useCallback(
-    (outcome: PracticeOutcome) => {
+    (outcome: PracticeOverlayOutcome) => {
       problem?.done(outcome);
       setProblem(null);
     },
@@ -328,7 +351,11 @@ function GameStage({
       {problem ? (
         <PracticeProblemOverlay
           learnerId={learnerId}
-          context={{ kind: "game", gameId: game.id, sessionId: open?.id ?? "" }}
+          context={{
+            kind: "game",
+            gameId: game.id,
+            sessionId: problem.sessionId,
+          }}
           onDone={answerProblem}
         />
       ) : null}

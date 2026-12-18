@@ -140,12 +140,17 @@ const storeReply = z.union([
   z.object({ ok: z.literal(false), code: z.literal("too-large") }),
 ]);
 const openReply = z.union([
-  z.object({ ok: z.literal(true), problems: problemsSchema }),
+  z.object({
+    ok: z.literal(true),
+    sessionId: z.uuid(),
+    problems: problemsSchema,
+  }),
   z.object({ ok: z.literal(false), code: z.literal("unavailable") }),
 ]);
 const closeReply = z.object({
   secondsAdded: z.number().int().min(0),
   balance: z.number().int().min(0),
+  problems: problemsSchema,
 });
 
 /** The server's side of one game's session, for features/games/host.ts. */

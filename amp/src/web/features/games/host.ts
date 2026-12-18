@@ -1,6 +1,6 @@
 import type { EndReason, Json, Save } from "../../../arcade-kit/contract";
 import type { HostServices } from "../../../arcade-kit/host";
-import type { PracticeOutcome } from "../practice-overlay/PracticeProblemOverlay";
+import type { PracticeOverlayOutcome } from "../practice-overlay";
 import type { GameCalls } from "./api";
 
 /**
@@ -14,14 +14,33 @@ export type GameHost = {
   readonly calls: GameCalls;
   /** Display points for seconds, as the market shows them. */
   readonly points: (seconds: number) => number;
-  /** Shows a practice problem over the paused game; the outcome. */
-  readonly askProblem: () => Promise<PracticeOutcome>;
+  /** Shows practice's problem over the paused game, for the visit the
+   * server opened it in; the outcome. */
+  readonly askProblem: (sessionId: string) => Promise<PracticeOverlayOutcome>;
   /** Asks the child, over the paused game, whether to spend on `sku`. */
   readonly confirmSpend: (sku: string) => Promise<boolean>;
   /** The bank changed: what every screen of the market reads. */
   readonly onBank: () => void;
   readonly onEnded: (reason: EndReason) => void;
 };
+
+/**
+ * Shows practice's problem once its code is here (`load`). Code that cannot
+ * load is no problem to show: the game is told `unavailable` at once, never
+ * left paused under nothing.
+ */
+export async function showWhenLoaded(
+  load: () => Promise<unknown>,
+  show: () => Promise<PracticeOverlayOutcome>,
+): Promise<PracticeOverlayOutcome> {
+  try {
+    await load();
+  } catch (error) {
+    console.error("The practice problem's code did not load", error);
+    return "unavailable";
+  }
+  return show();
+}
 
 /** A save from the server, as the kit's `Save`. */
 const asSave = (
@@ -35,11 +54,14 @@ export function hostServices(host: GameHost): HostServices {
     async askProblem() {
       const opened = await calls.openProblem();
       if (!opened.ok) return { outcome: "unavailable", secondsAdded: 0 };
-      const outcome = await host.askProblem().catch((error: unknown) => {
-        console.error("The practice problem over the game failed", error);
-        return "unavailable" as const;
-      });
-      // Whatever happened, the meter runs again.
+      const outcome = await host
+        .askProblem(opened.sessionId)
+        .catch((error: unknown) => {
+          console.error("The practice problem over the game failed", error);
+          return "unavailable" as const;
+        });
+      // Whatever happened, the meter runs again; the server gives the
+      // count back for a problem that was not answered.
       const closed = await calls.closeProblem();
       host.onBank();
       return {
