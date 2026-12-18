@@ -1,6 +1,6 @@
 # Try the rewards loop locally
 
-Rewards are off unless `AMP_REWARDS` says otherwise ([rewards.md](rewards.md)). This runs the design preview (`scripts/design-preview.sh`: the real API in accounts mode, Vite, and the seeded personas) with rewards offered to every class, so a person can bank time in practice, open the market, and go back, on a laptop or a phone.
+Rewards are off unless `AMP_REWARDS` says otherwise ([rewards.md](rewards.md)). This runs the design preview (`scripts/design-preview.sh`: the real API in accounts mode, Vite, and the seeded personas) with rewards offered to every class (`AMP_REWARDS=all`), and turned on for one family, so a person can bank time in practice, open the market, and go back, on a laptop or a phone. Every other class and family stays exactly as it is without rewards until an adult turns them on.
 
 Everything below runs from `amp/` in a checkout that has the rewards work. Ports are the preview's own (4700 web, 4701 API, 4702 render). 4310 is never used.
 
@@ -19,23 +19,23 @@ echo 'AMP_REWARDS=all' >> "${TMPDIR:-/tmp}/amp-design-preview/preview.env"
 scripts/design-preview.sh start      # or: restart, if it was already running
 ```
 
-Open <http://127.0.0.1:4700/dev/personas>. `AMP_REWARDS` is read when the API starts: after changing it, run `scripts/design-preview.sh restart`.
+Open <http://127.0.0.1:4700/dev/personas>. `AMP_REWARDS` is read when the API starts: after changing it, run `scripts/design-preview.sh restart`. To offer rewards to one family or class only, list its org or class id instead of `all` (`AMP_REWARDS=<id>,<id>`); everywhere else then has no rewards controls at all.
 
-## 2. Turn rewards on for a class
+## 2. Turn rewards on for one family
 
-Either one works. The switch saves at once.
+Offered is not on: every class starts with rewards off. Sign in as **Jonah Pell** (Homeschool family). Settings → Rewards → turn it on; the switch saves at once. Then open Wren's practice.
 
-- **A family.** Sign in as **Jonah Pell** (Homeschool family). Settings → Rewards → turn it on. Then open Wren's practice.
-- **A class.** Sign in as **Owen Sato** (Teacher, class pilot). Open the class's Settings → Rewards → turn it on. Then, in another browser or a private window, sign in as **A student** (Class student) and practice.
+A class works the same way: sign in as **Owen Sato** (Teacher, class pilot), open the class's Settings → Rewards and turn it on; then, in another browser or a private window, sign in as **A student** (Class student) and practice.
 
-With rewards on, practice shows the learner's avatar and bank at the end of the bar. Each right answer adds a minute (60 points). Ten minutes in the bank open the market (the default entry minimum). The class's "market opens" rule applies too.
+With rewards on, practice shows the learner's avatar and bank at the end of the bar. Each right answer adds a minute (60 points). Ten minutes in the bank open the market (the default entry minimum). The class's schedule and daily limit apply too.
 
 ## 3. Walk the loop
 
-1. Answer correctly. The badge shows "+60" and the ring fills. An answer given within two seconds of the problem appearing earns nothing, by design.
+1. Answer correctly. The badge shows "+60" and the ring fills. An answer given within two seconds of the problem appearing earns nothing, by design. Missing is never punished: a slow miss changes nothing, and only a run of fast misses (guessing) holds back the next right answer's pay.
 2. When the ring is full, the badge turns into the way in. Tap it: a session starts and the hub opens at `/learners/<learner>/market`.
-3. Studio and Arcade are one tap each from the hub. Each leads back to the hub with "Market". The hub and the studio spend a quarter second of the bank each second; the status line counts the time left.
-4. "Save time" ends the session and returns to the problem that was open, the rest of the bank kept. When the bank runs out, "Time's up" does the same.
+3. Studio and Arcade are one tap each from the hub. Each leads back to the hub with "Market". The hub, the studio and the arcade spend a quarter second of the bank each second, and nothing while the page is hidden; the status line counts the time left. The arcade's shelf is empty for now.
+4. Browser Back to practice leaves the session open and spending nothing; the badge goes back in to the same session, with no entry minimum, for two minutes.
+5. "Save time" ends the session and returns to the problem that was open, the rest of the bank kept. When the bank runs out, "Time's up" does the same.
 
 To skip the answers in a demo, give the learner nine minutes directly. The learner's id is in the practice address (`/learners/<learner>/…`):
 
@@ -69,4 +69,4 @@ docker compose -p amp-preview stop
 
 ## Checks
 
-`npm run test:practice-loop-ui` walks the same loop in a headless browser at 320, 390, 768 and 1280 px, light and dark (needs `AMP_TEST_DATABASE_URL`, a disposable database). Its screenshots go to `artifacts/practice-loop/`.
+`npm run test:practice-loop-ui` walks the same loop in a headless browser at 320, 390, 768 and 1280 px, in Colorful and in Calm light and dark (needs `AMP_TEST_DATABASE_URL`, a disposable database). Its screenshots go to `artifacts/practice-loop/`. `test:avatar-ui`, `test:arcade-ui` and `test:rewards-adult-ui` check the studio, the arcade and the adults' controls and report the same way.
