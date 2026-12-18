@@ -146,3 +146,7 @@ Class routes go through the school route table (`defineSchoolRoute`, `can`). A t
 ## Privacy
 
 Reward rows are learning data. No new personal data is collected. The family export (NDJSON) adds `reward-ledger`, `reward-item`, `reward-equipped`, `market-visit`, `game-session` and `reward-policy`. The school export adds `reward_ledger.csv`, `market_visits.csv` and `game_sessions.csv` where rewards are open to the school (`AMP_REWARDS` names every class, the school, an org above it, or a class or org within it) or a student of it has reward rows; elsewhere it is the export it was before rewards, with no added file or query beyond one check (`rewardsInExport`, `src/schools/privacy.ts`). Learning-data deletion removes all of them, including for a learner kept as a billing tombstone. A learner's deletion removes them by cascade. `ACCOUNT_TABLES` classifies each table; a policy assignment is a learner's or a class's (`learner-or-place`), and goes with its own.
+
+## Known limits
+
+- The school export's `reward_ledger.csv` and `market_visits.csv` compute each row's day (`amp_learner_zone()`) in a subquery and then order by it, so no index serves the order and each page of rows reads and sorts every row of the students in its batch. Store the learner's day on the row, as `amp_game_sessions` does, before real volume.
