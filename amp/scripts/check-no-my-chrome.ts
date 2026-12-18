@@ -22,9 +22,6 @@ const USER_CONTENT = new Set([
   // The request a teacher forwards to their district, in their own voice.
   "features/school/clever/DistrictRequest.tsx: I’d like to use AMP (Adaptive Math Pathways) with my classes. Please add it to our Clever account so rosters sync and students log in with Clever:",
   "features/school/clever/DistrictRequest.tsx: I’m starting a free pilot now. My classes move into the district roster when it’s connected.",
-  // The child's own choice in the market, in their voice: they stop
-  // spending and keep the rest (docs/rewards.md, "What a child sees").
-  "features/market/session.tsx: Save my time",
 ]);
 
 /** "my" followed by a word, anywhere, as a word of its own. */

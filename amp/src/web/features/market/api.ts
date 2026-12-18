@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { AuthSession } from "../../auth";
 import { AppError } from "../../lib/AppError";
 import { request } from "../../lib/api";
+import { keepaliveFetch } from "../../lib/keepalive";
 import type { RequestOptions } from "../../lib/request-transport";
 import { qk } from "../../lib/keys";
 
@@ -39,7 +40,10 @@ async function rewardsRequest<T>(
   try {
     return await request(path, schema, options);
   } catch (error) {
-    const said = error instanceof AppError && error.code ? messages[error.code] : undefined;
+    const said =
+      error instanceof AppError && error.code
+        ? messages[error.code]
+        : undefined;
     if (!said || !(error instanceof AppError)) throw error;
     throw new AppError(
       error.kind,
@@ -64,6 +68,7 @@ const endReason = z.enum([
   "daily-limit",
   "midnight",
   "rewards-off",
+  "terms",
 ]);
 export type EndReason = z.infer<typeof endReason>;
 
@@ -138,10 +143,12 @@ const catalogSchema = z.object({
       starter: z.boolean(),
     }),
   ),
-  /** The games the server meters, each with its rate. */
+  /** The games the server meters, each with its rate, and its name once
+   * a game's manifest gives it one. */
   games: z.array(
     z.object({
       id: z.string(),
+      title: z.string().min(1).optional(),
       kind: z.enum(["math", "fun"]),
       rate: z.number().min(0),
     }),
@@ -163,7 +170,10 @@ export const rewardsStateOptions = (session: AuthSession, learnerId: string) =>
     staleTime: 0,
   });
 
-export const rewardsCatalogOptions = (session: AuthSession, learnerId: string) =>
+export const rewardsCatalogOptions = (
+  session: AuthSession,
+  learnerId: string,
+) =>
   queryOptions({
     queryKey: qk.account(session.accountId, "rewards", learnerId, "catalog"),
     queryFn: ({ signal }) =>
@@ -182,19 +192,31 @@ export const invalidateRewards = (
 ) => client.invalidateQueries({ queryKey: rewardsKey(session, learnerId) });
 
 /** A session's answer, written into the state every screen reads: one
- * cache, no copies. */
+ * cache, no copies. Rewards turned off under it: the state is read again,
+ * and every screen says so. */
 export function putSession(
   client: QueryClient,
   session: AuthSession,
   learnerId: string,
   reply: SessionReply,
 ) {
+  if (reply.ended === "rewards-off") {
+    void invalidateRewards(client, session, learnerId);
+    return;
+  }
   client.setQueryData(
     rewardsStateOptions(session, learnerId).queryKey,
     (before: RewardsState | undefined) =>
       before?.enabled ? { ...before, ...reply } : before,
   );
 }
+
+/** This tab, as the server tells tabs apart: an id for the page's life,
+ * and a count that rises with each word, so an older word on its way
+ * never counts after a newer one. */
+const tab = crypto.randomUUID();
+let said = 0;
+const word = () => ({ tab, seq: ++said });
 
 const post = <T>(
   session: AuthSession,
@@ -215,16 +237,49 @@ export const startSession = (
   session: AuthSession,
   learnerId: string,
   activity: string,
-) => post(session, learnerId, "/session", sessionReply, { activity });
+) =>
+  post(session, learnerId, "/session", sessionReply, {
+    activity,
+    ...word(),
+  });
 
 /** Where the learner is now, and whether they are there. */
 export const checkIn = (
   session: AuthSession,
   learnerId: string,
   input: { activity: string; active: boolean },
-) => post(session, learnerId, "/session/check-in", sessionReply, input);
+) =>
+  post(session, learnerId, "/session/check-in", sessionReply, {
+    ...input,
+    ...word(),
+  });
 
-/** "Save my time": the session ends now; nothing more is spent. */
+/** The learner is not here (the page hidden, or a screen of the market
+ * left): said with `keepalive`, so it is sent even as the page goes. Its
+ * answer is not waited for; the next check-in, or the next screen's, says
+ * how things stand. */
+export function checkOut(
+  session: AuthSession,
+  learnerId: string,
+  activity: string,
+) {
+  void keepaliveFetch(`/api/v1${rewardsPath(learnerId)}/session/check-in`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${session.token}`,
+    },
+    body: JSON.stringify({ activity, active: false, ...word() }),
+  }).then(
+    (response) => {
+      if (!response.ok)
+        console.error("A market check-out was refused", response.status);
+    },
+    (error: unknown) => console.error("A market check-out was not sent", error),
+  );
+}
+
+/** "Save time": the session ends now; nothing more is spent. */
 export const endSession = (session: AuthSession, learnerId: string) =>
   post(session, learnerId, "/session/end", sessionReply, {});
 

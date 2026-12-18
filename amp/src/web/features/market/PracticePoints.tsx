@@ -9,7 +9,6 @@ import { useShellTools } from "../../lib/shell-slots";
 import { useErrorToast } from "../../ui/useErrorToast";
 import { AvatarFigure } from "../avatar/AvatarFigure";
 import {
-  endSession,
   invalidateRewards,
   putSession,
   rewardsStateOptions,
@@ -66,10 +65,7 @@ export function PracticePoints({
   const session = useSessionOrNull();
   const tools = useShellTools();
   if (!session || !tools) return null;
-  return createPortal(
-    <Badge learnerId={learnerId} outcome={outcome} />,
-    tools,
-  );
+  return createPortal(<Badge learnerId={learnerId} outcome={outcome} />, tools);
 }
 
 /** Rendered only once a session is on hand (PracticePoints). */
@@ -126,24 +122,13 @@ function Badge({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [outcome?.id]);
 
-  // Practice is not the market: a session still open here (Back from the
-  // market, a closed tab) is saved at once, so it spends nothing more. Not
-  // the one this badge just opened, on its way to the market.
-  const stillOpen = state?.enabled ? (state.session?.id ?? null) : null;
-  const saved = useRef<string | null>(null);
-  useEffect(() => {
-    if (!stillOpen || saved.current === stillOpen) return;
-    saved.current = stillOpen;
-    endSession(session, learnerId).then(
-      (reply) => putSession(queryClient, session, learnerId, reply),
-      (error: unknown) => console.error("An open market session was not saved", error),
-    );
-  }, [stillOpen, session, learnerId, queryClient]);
-
+  // A session still open here (Back from the market, another device) is
+  // left alone: the market screen that leaves says it is not there, and with
+  // no check-in nothing more is charged; a return within the resume window
+  // goes on with it, with no entry minimum.
   const open = useMutation({
     mutationFn: () => startSession(session, learnerId, "hub"),
     onSuccess: async (reply) => {
-      saved.current = reply.session?.id ?? null;
       putSession(queryClient, session, learnerId, reply);
       await router.navigate({
         to: marketPath(learnerId) as never,
@@ -187,7 +172,10 @@ function Badge({
   if (entrance.kind === "off" && state)
     return <span className={styles.slot} aria-hidden="true" />;
   const display = entrance.kind === "off" ? null : entrance.display;
-  const label = entranceLabel(entrance, state?.enabled ? state.entrySeconds : 0);
+  const label = entranceLabel(
+    entrance,
+    state?.enabled ? state.entrySeconds : 0,
+  );
   const fraction = ringOf(entrance);
   const body = (
     <>
@@ -226,14 +214,20 @@ function Badge({
           className={styles.number}
           data-run={shown.run > 0 ? "" : undefined}
         >
-          {balance === null || !display ? "" : compact(shownAmount(balance, display))}
+          {balance === null || !display
+            ? ""
+            : compact(shownAmount(balance, display))}
         </span>
       </span>
       <svg viewBox="0 0 16 16" className={styles.go} aria-hidden="true">
         <path d="M6 3.5 10.5 8 6 12.5" />
       </svg>
       {shown.run > 0 && shown.gain > 0 && display && (
-        <span key={`gain-${shown.run}`} className={styles.gain} aria-hidden="true">
+        <span
+          key={`gain-${shown.run}`}
+          className={styles.gain}
+          aria-hidden="true"
+        >
           {shownGain(shown.gain, display)}
         </span>
       )}
@@ -271,7 +265,7 @@ function Badge({
   );
 }
 
-/** Practice's address as it stands: where "Save my time" returns. */
+/** Practice's address as it stands: where "Save time" returns. */
 const here = (router: { state: { location: { href: string } } }) =>
   router.state.location.href;
 

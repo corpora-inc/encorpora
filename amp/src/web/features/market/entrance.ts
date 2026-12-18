@@ -57,7 +57,8 @@ export function entranceOf(state: EntranceInput | undefined): Entrance {
     kind: "closed",
     balance,
     display,
-    reason: state.market.reason === "daily-limit" ? "daily-limit" : "market-closed",
+    reason:
+      state.market.reason === "daily-limit" ? "daily-limit" : "market-closed",
   };
 }
 
@@ -77,10 +78,7 @@ export function ringOf(entrance: Entrance): number | null {
 
 /** What a screen reader hears for the badge: the bank, then what the badge
  * does or how far the market is. Never a judgement. */
-export function entranceLabel(
-  entrance: Entrance,
-  entrySeconds = 0,
-): string {
+export function entranceLabel(entrance: Entrance, entrySeconds = 0): string {
   if (entrance.kind === "off") return "";
   const bank = shownWords(entrance.balance, entrance.display);
   switch (entrance.kind) {

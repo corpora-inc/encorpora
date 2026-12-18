@@ -18,12 +18,12 @@ export const gamePath = (learnerId: string, gameId: string) =>
   `${arcadePath(learnerId)}/${encodeURIComponent(gameId)}`;
 
 /** History state each screen of the market hands the next: where practice
- * was, so "Save my time" and time's up return there with the learner's
+ * was, so "Save time" and time's up return there with the learner's
  * place. Kept in the history entry, so a refresh keeps it. */
 export const PRACTICE_FROM = "ampArcadePractice";
 
 /**
- * Where "Save my time" goes: the practice screen the market was opened
+ * Where "Save time" goes: the practice screen the market was opened
  * from (its focus included), when that was this learner's practice;
  * otherwise their mixed practice.
  */

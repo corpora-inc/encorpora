@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppError } from "../../lib/AppError";
+import { sessionOptions } from "../../lib/query";
 import { useSession } from "../../lib/session";
 import { closeTo, previousEntry, stepTo } from "../../lib/return-to";
 import { Button, buttonClass } from "../../ui/Button";
@@ -10,6 +11,7 @@ import { Meter } from "../../ui/Meter";
 import { useErrorToast } from "../../ui/useErrorToast";
 import {
   checkIn,
+  checkOut,
   endSession,
   invalidateRewards,
   putSession,
@@ -17,7 +19,12 @@ import {
   startSession,
   type RewardsOn,
 } from "./api";
-import { carriedPractice, marketPath, PRACTICE_FROM, practiceReturn } from "./paths";
+import {
+  carriedPractice,
+  marketPath,
+  PRACTICE_FROM,
+  practiceReturn,
+} from "./paths";
 import { clockText, shownWords, spokenTime } from "./units";
 import styles from "./Visit.module.css";
 
@@ -69,7 +76,10 @@ export function timeLeftOf(
   const limit =
     open.limitLeftSeconds === null
       ? Number.POSITIVE_INFINITY
-      : Math.max(0, open.limitLeftSeconds - (spending ? open.rate * elapsed : 0));
+      : Math.max(
+          0,
+          open.limitLeftSeconds - (spending ? open.rate * elapsed : 0),
+        );
   return { seconds: Math.min(bank, limit) / open.rate, bank, grace: null };
 }
 
@@ -119,16 +129,33 @@ export function useMarketSession(
   const sessionId = open?.id ?? null;
   const every = open?.checkInSeconds ?? null;
   // The server is an outside system: a check-in now (a new place, the page
-  // hidden or shown), then one every `checkInSeconds`.
+  // shown), then one every `checkInSeconds`. Hidden, the first word goes
+  // with `keepalive`, so it reaches the server as the page goes.
   useEffect(() => {
     if (!sessionId || !every) return;
-    send({ activity, active });
+    if (active) send({ activity, active });
+    else checkOut(session, learnerId, activity);
     const id = window.setInterval(
       () => send({ activity, active }),
       every * MS_PER_SECOND,
     );
     return () => window.clearInterval(id);
-  }, [sessionId, every, activity, active, send]);
+  }, [sessionId, every, activity, active, send, session, learnerId]);
+  // Leaving this screen of the market (for practice, or another screen,
+  // which says where the learner is next): the learner is not here. Keyed
+  // on there being a session, not on its id, so a session split at
+  // midnight or by an adult's change goes on without a word between. Said
+  // by the tab's sign-in as it is when the screen goes: practice on a
+  // handed device is the learner's own, and the screen's may have ended
+  // with it. Signed out, there is no one to say it.
+  const inSession = sessionId !== null;
+  useEffect(() => {
+    if (!inSession) return;
+    return () => {
+      const now = client.getQueryData(sessionOptions.queryKey);
+      if (now) checkOut(now, learnerId, activity);
+    };
+  }, [inSession, client, learnerId, activity]);
 
   // When this device's count reaches zero, ask the server at once rather
   // than at the next check-in.
@@ -206,7 +233,9 @@ export function RewardsOffNotice({ practice }: { practice: string }) {
   return (
     <section className={styles.status} aria-label="Market" data-rewards-off>
       <div className={styles.statusRow}>
-        <p className={styles.statusText}>The market is closed. Practice is ready.</p>
+        <p className={styles.statusText}>
+          The market is closed. Practice is ready.
+        </p>
         <Link to={practice as never} className={buttonClass("primary")}>
           Return to practice
         </Link>
@@ -217,7 +246,7 @@ export function RewardsOffNotice({ practice }: { practice: string }) {
 
 /**
  * The market's one status line, in the same place on every screen of it:
- * the time left here, counted calmly, and "Save my time", always there.
+ * the time left here, counted calmly, and "Save time", always there.
  * With no session (it closed while the page was away), what opens one.
  * When time runs out, "Time's up", kindly, and back to practice with the
  * learner's place kept.
@@ -230,7 +259,7 @@ export function SessionStatus({
   view: MarketView;
   /** A game's bar: one row, no box; the words are read, not shown. */
   compact?: boolean;
-  /** "Save my time" alone, after a round beside "Play again". */
+  /** "Save time" alone, after a round beside "Play again". */
   saveOnly?: boolean;
 }) {
   const router = useRouter();
@@ -255,9 +284,11 @@ export function SessionStatus({
       void invalidateRewards(client, session, learnerId);
     },
   });
-  if (!on) return saveOnly || compact ? null : <RewardsOffNotice practice={practice} />;
+  if (!on)
+    return saveOnly || compact ? null : (
+      <RewardsOffNotice practice={practice} />
+    );
   const timeUp = !open && (on.ended === "bank" || on.ended === "daily-limit");
-  const bankWords = shownWords(left?.bank ?? on.balance, on.display);
   const saveId = `${learnerId}-${saveOnly ? "again" : compact ? "bar" : "line"}-save-words`;
   const saveButton = (
     <Button
@@ -268,13 +299,14 @@ export function SessionStatus({
         if (!save.isPending) save.mutate();
       }}
     >
-      Save my time
+      Save time
     </Button>
   );
+  // What the button does, for a screen reader: no number that ticks.
   const saveWords = (
-    <p id={saveId} className={compact || saveOnly ? styles.hiddenWords : styles.saveWords}>
-      Save {bankWords} and go back to math
-    </p>
+    <span id={saveId} className={styles.hiddenWords}>
+      Ends market time and goes back to math. What is left stays in the bank.
+    </span>
   );
   if (saveOnly)
     return (
@@ -295,10 +327,8 @@ export function SessionStatus({
         {open ? (
           <div className={styles.sessionRow}>
             <TimeLeft view={view} />
-            <div className={styles.save}>
-              {saveButton}
-              {saveWords}
-            </div>
+            {saveButton}
+            {saveWords}
           </div>
         ) : compact ? null : (
           <Gate
@@ -347,7 +377,9 @@ function TimeLeft({ view }: { view: MarketView }) {
   return (
     <Countdown
       seconds={left.seconds}
-      label={open.standing === "running" && open.active ? "Time left" : "Paused"}
+      label={
+        open.standing === "running" && open.active ? "Time left" : "Paused"
+      }
     />
   );
 }
@@ -355,7 +387,13 @@ function TimeLeft({ view }: { view: MarketView }) {
 /** A calm countdown: fixed-width figures in a box sized for its longest
  * value, so it never moves what is beside it. A screen reader hears it as
  * a timer, labelled in words, not read aloud every second. */
-export function Countdown({ seconds, label }: { seconds: number; label: string }) {
+export function Countdown({
+  seconds,
+  label,
+}: {
+  seconds: number;
+  label: string;
+}) {
   return (
     <span className={styles.countdown}>
       <span className={styles.countdownLabel}>{label}</span>
@@ -388,7 +426,11 @@ function Gate({
         <p className={styles.statusText}>
           {shownWords(state.balance, state.display)} in your bank.
         </p>
-        <Button variant="primary" aria-busy={opening || undefined} onClick={onOpen}>
+        <Button
+          variant="primary"
+          aria-busy={opening || undefined}
+          onClick={onOpen}
+        >
           Open the market
         </Button>
       </div>

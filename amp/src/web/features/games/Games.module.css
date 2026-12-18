@@ -40,11 +40,6 @@ h2.tileTitle {
   font-weight: 400;
   line-height: 1.2;
 }
-.tilePrice {
-  margin: 0;
-  color: var(--color-muted-text);
-  font-size: var(--text-dense);
-}
 /* Every state of a tile's action holds the same height: a button, a clock
    with two actions, or a line of text. */
 .tileAction {
@@ -78,8 +73,9 @@ h2.tileTitle {
   grid-template-columns: minmax(0, 1fr) auto var(--target-size);
   align-items: center;
   gap: var(--space-3);
-  padding: env(safe-area-inset-top) max(var(--space-3), env(safe-area-inset-right))
-    0 max(var(--space-4), env(safe-area-inset-left));
+  padding: env(safe-area-inset-top)
+    max(var(--space-3), env(safe-area-inset-right)) 0
+    max(var(--space-4), env(safe-area-inset-left));
   border-bottom: 1px solid var(--color-border);
 }
 h1.gameTitle {

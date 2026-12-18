@@ -12,7 +12,7 @@ import styles from "./Games.module.css";
 
 /**
  * A game (`/learners/<learner>/arcade/<game>`, docs/rewards.md "Games"):
- * one bar with the time left and "Save my time", and the stage under it,
+ * one bar with the time left and "Save time", and the stage under it,
  * edge to edge. The session's activity is the game (`game:<id>`); until
  * the game says it is ready, the page reports the learner idle, so a game
  * still loading spends nothing. When the bank reaches zero mid-round, the
@@ -32,7 +32,11 @@ export function GameScreen() {
   const [ready, setReady] = useState(false);
   const [round, setRound] = useState(0);
   const [roundOver, setRoundOver] = useState(false);
-  const view = useMarketSession(learnerId, `game:${gameId}`, ready && !roundOver);
+  const view = useMarketSession(
+    learnerId,
+    `game:${gameId}`,
+    ready && !roundOver,
+  );
   const toArcade = () =>
     goWithinMarket(router as never, arcadePath(learnerId), view.practice);
   if (!view.on) return <RewardsOffNotice practice={view.practice} />;
@@ -83,7 +87,7 @@ function GameStage(_: {
 }
 
 /**
- * After a round: "Play again" and "Save my time", the same size, side by
+ * After a round: "Play again" and "Save time", the same size, side by
  * side: neither is the smaller choice.
  */
 export function RoundOver({

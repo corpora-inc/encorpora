@@ -17,7 +17,7 @@ import styles from "./Market.module.css";
 
 /**
  * The market's hub (`/learners/<learner>/market`, docs/rewards.md "The
- * market"): practice's badge opens it. The time left and "Save my time"
+ * market"): practice's badge opens it. The time left and "Save time"
  * sit in the status line every screen of the market shares; under it, the
  * learner's avatar and the two doors, each one tap: the studio and the
  * arcade.
@@ -40,7 +40,10 @@ export function MarketScreen() {
     <Page width="wide" className={styles.market}>
       <PageHeader
         title="Market"
-        subtitle={shownWords(view.left?.bank ?? view.on.balance, view.on.display)}
+        subtitle={shownWords(
+          view.left?.bank ?? view.on.balance,
+          view.on.display,
+        )}
       />
       <SessionStatus view={view} />
       <MarketFloor view={view} />

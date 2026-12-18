@@ -15,27 +15,22 @@ import {
 import { shownWords } from "../market/units";
 import styles from "./Games.module.css";
 
-/** How a place spends the bank, in words: "Free", "Half speed". */
-function rateWords(rate: number): string {
-  if (rate === 0) return "Free to play";
-  if (rate === 1) return "Uses time at its own pace";
-  if (rate < 1) return `Uses time at ${rate === 0.5 ? "half" : `${rate}×`} speed`;
-  return `Uses time at ${rate}× speed`;
-}
-
 /**
  * The arcade (`/learners/<learner>/arcade`, docs/rewards.md "Games"): the
- * games the server meters, each with how fast it spends the bank. No
- * minutes are bought up front: a game spends while the learner plays, and
- * "Save my time" is always on screen. Until a game is listed, the shelf
- * says so and offers the way back to the market.
+ * games the server meters, each by its name. Nothing is said about how
+ * fast a game spends: the countdown shows it. No minutes are bought up
+ * front, and "Save time" is always on screen. A game shows once it has a
+ * name (its manifest's, in later work), never its id; until one does, the
+ * shelf says so and offers the way back to the market.
  */
 export function ArcadeScreen() {
   const { learnerId } = useParams({ strict: false }) as { learnerId: string };
   const session = useSession();
   // The loader brought the state and the catalog, and found rewards on.
   const view = useMarketSession(learnerId, "hub");
-  const games = useQuery(rewardsCatalogOptions(session, learnerId)).data?.games ?? [];
+  const games = (
+    useQuery(rewardsCatalogOptions(session, learnerId)).data?.games ?? []
+  ).filter((game) => game.title);
   if (!view.on)
     return (
       <Page width="standard" className={styles.arcade}>
@@ -47,7 +42,10 @@ export function ArcadeScreen() {
     <Page width="standard" className={styles.arcade}>
       <PageHeader
         title="Arcade"
-        subtitle={shownWords(view.left?.bank ?? view.on.balance, view.on.display)}
+        subtitle={shownWords(
+          view.left?.bank ?? view.on.balance,
+          view.on.display,
+        )}
         actions={<ToMarket view={view} />}
       />
       <SessionStatus view={view} />
@@ -61,8 +59,7 @@ export function ArcadeScreen() {
           {games.map((game) => (
             <li key={game.id} className={styles.tile}>
               <div className={styles.tileText}>
-                <h2 className={styles.tileTitle}>{game.id}</h2>
-                <p className={styles.tilePrice}>{rateWords(game.rate)}</p>
+                <h2 className={styles.tileTitle}>{game.title}</h2>
               </div>
               <div className={styles.tileAction}>
                 {view.open ? (

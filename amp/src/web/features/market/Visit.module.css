@@ -4,11 +4,10 @@
    moves nothing below it. */
 .status {
   box-sizing: border-box;
-  /* The open session's line, the tallest: "Save my time" over three
-     lines of what it does (two from 600 px), inside the padding. */
+  /* The tallest state on a phone: a line of words over a button, as a
+     closed market's line wraps; from 600 px they share a row. */
   min-height: calc(
-    2 * var(--space-4) + 2px + var(--target-size) + var(--space-1) +
-      3 * 1.35 * var(--text-small)
+    2 * var(--space-4) + 2px + 2 * var(--target-size) + var(--space-3)
   );
   display: grid;
   align-items: center;
@@ -36,10 +35,7 @@
 }
 @media (min-width: 600px) {
   .status {
-    min-height: calc(
-      2 * var(--space-4) + 2px + var(--target-size) + var(--space-1) +
-        2 * 1.35 * var(--text-small)
-    );
+    min-height: calc(3 * var(--space-4) + 2px + var(--target-size));
   }
 }
 
@@ -74,43 +70,20 @@
   line-height: 1.1;
 }
 
-/* An open session: the time left, then "Save my time" and what it does,
-   in two fixed columns that never wrap into each other. The words wrap
-   under the button in a box that holds three lines on a phone and two
-   wider, so a longer count or amount never moves the line. */
+/* An open session: the time left, and "Save time" at the end of the
+   line. The count's box is sized for its longest value, so it never moves
+   the button. */
 .sessionRow {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
-}
-.save {
-  display: grid;
-  justify-items: end;
-  gap: var(--space-1);
-}
-.saveWords {
-  max-width: 16rem;
-  min-height: calc(3 * 1.35em);
-  margin: 0;
-  color: var(--color-muted-text);
-  font-size: var(--text-small);
-  line-height: 1.35;
-  text-align: end;
-}
-@media (min-width: 600px) {
-  .saveWords {
-    min-height: calc(2 * 1.35em);
-  }
 }
 
 /* A game's bar: the same line, one row, no box. */
 .compact {
   display: flex;
   align-items: center;
-}
-.compact .saveWords {
-  min-height: 0;
 }
 .compact .countdown {
   grid-auto-flow: column;
@@ -119,9 +92,6 @@
 }
 .compact .countdownTime {
   font-size: var(--text-heading-4);
-}
-.compact .save {
-  max-width: none;
 }
 
 /* Words a screen reader hears beside a button, where the screen has no

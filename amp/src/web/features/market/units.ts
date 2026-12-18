@@ -21,7 +21,11 @@ export function shownAmount(seconds: number, display: Display): number {
 export function shownWords(seconds: number, display: Display): string {
   const n = shownAmount(seconds, display);
   const unit =
-    display.unit === "minutes" ? "minute" : display.unit === "coins" ? "coin" : "point";
+    display.unit === "minutes"
+      ? "minute"
+      : display.unit === "coins"
+        ? "coin"
+        : "point";
   return `${n.toLocaleString("en-US")} ${n === 1 ? unit : `${unit}s`}`;
 }
 
