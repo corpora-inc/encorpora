@@ -79,11 +79,13 @@ RATCHET_TEST = 'tests/architecture-ratchet.test.ts'
 WEB = 'amp/src/web/'
 
 # amp-core and amp-database run as a matrix of shards, each on its own runner
-# with its own database. One core file takes 12 to 17 minutes by itself
-# (2026-12-18), so more core shards would not finish sooner: raise core when it
-# gets faster. Database: the slowest file takes about 6 minutes; five shards
-# reach it, four come within a minute, three take about nine.
-SHARDS = {'core': 3, 'database': 5}
+# with its own database. One file sets each lane's time: a core file of 12 to
+# 19 minutes and a database file of 6 to 8 (2026-12-18). Each runs alone in
+# its shard (see split); the other shards stay well under it, even on a slow
+# runner. More shards would not finish sooner until those files get faster.
+SHARDS = {'core': 5, 'database': 5}
+# Files a shard runs at once: run-ci-tests.mjs uses the runner's cores less one.
+SLOTS = 3
 # A shard costs a runner and about a minute of setup: small selections, such
 # as most quick plans, stay on one.
 MIN_SHARD_SECONDS = 300
@@ -315,17 +317,29 @@ def split(files, weights, default, most):
     files and their weights. A file not in `weights` (a new one) costs
     `default`. There are never more shards than files, and a selection under
     about MIN_SHARD_SECONDS stays in one, so no shard is empty unless there are
-    no files at all (the lane's job is then skipped). Each shard lists its
-    files costliest first: the runner starts the long ones early."""
+    no files at all (the lane's job is then skipped).
+
+    A shard runs SLOTS files at once. A file that would take longer by itself
+    than a shared shard takes in all runs alone: the longest files use several
+    cores, and other files beside them only slow them down. Each shard lists
+    its files costliest first, so the runner starts the long ones early."""
     files = sorted(set(files))
     cost = {name: float(weights.get(name, default)) for name in files}
     count = max(1, min(most, len(files), math.ceil(sum(cost.values()) / MIN_SHARD_SECONDS)))
-    shards, loads = [[] for _ in range(count)], [0.0] * count
-    for name in sorted(files, key=lambda name: (-cost[name], name)):
-        lightest = min(range(count), key=lambda index: (loads[index], index))
+    order = sorted(files, key=lambda name: (-cost[name], name))
+    alone = []
+    while len(alone) < count - 1:
+        rest = order[len(alone):]
+        if cost[rest[0]] < sum(cost[name] for name in rest) / (count - len(alone)) / SLOTS:
+            break
+        alone.append(rest[0])
+    shared = count - len(alone)
+    shards, loads = [[] for _ in range(shared)], [0.0] * shared
+    for name in order[len(alone):]:
+        lightest = min(range(shared), key=lambda index: (loads[index], index))
         shards[lightest].append(name)
         loads[lightest] += cost[name]
-    return shards
+    return [[name] for name in alone] + shards
 
 
 def plan(paths, root=ROOT, full=False, quick=False):

@@ -804,3 +804,17 @@ def test_lanes_run_one_job_per_planned_shard(lane):
     step = next(s for s in job['steps'] if 'run-ci-tests.mjs' in s.get('run', ''))
     assert step['run'] == f'node scripts/run-ci-tests.mjs {lane} --shard "$AMP_CI_SHARD"'
     assert step['env'] == {'AMP_CI_SHARD': '${{ matrix.shard }}'}
+
+
+def test_a_file_longer_than_a_shared_shard_runs_alone():
+    files = ['tests/calibration.test.ts'] + [f'tests/{n:03}.test.ts' for n in range(300)]
+    shards = split(files, {'tests/calibration.test.ts': 900}, 6, 3)
+    # Shared shards hold 900 s each, about 300 s with three at a time: the
+    # 900 s file would only be slowed by company.
+    assert shards[0] == ['tests/calibration.test.ts']
+    assert [len(shard) for shard in shards[1:]] == [150, 150]
+    # A file no longer than a shared shard keeps company.
+    assert len(split(files, {'tests/calibration.test.ts': 200}, 6, 3)[0]) > 1
+    # The last shard is never given away: every other file still has one.
+    assert split(['tests/a.test.ts', 'tests/b.test.ts'], {'tests/a.test.ts': 900}, 600, 2) == [
+        ['tests/a.test.ts'], ['tests/b.test.ts']]
