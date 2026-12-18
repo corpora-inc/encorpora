@@ -10,6 +10,7 @@ import { renewsSql } from "../src/billing/stripe/renewal.js";
 import { StripeRepository } from "../src/billing/stripe/repository.js";
 import { StripeGateway } from "../src/billing/stripe/gateway.js";
 import { StripeBilling } from "../src/billing/stripe/service.js";
+import { purchaseStatus } from "../src/billing/stripe/purchase.js";
 import { config, payment } from "./stripe-fixtures.js";
 import { syntheticDocumentProfile } from "./payment-evidence-fixtures.js";
 
@@ -84,8 +85,16 @@ test(
         { status: "open" | "expired"; interval: "month" | "year" }
       >();
       const expired: string[] = [];
+      const ended: unknown[][] = [];
       const gateway = new StripeGateway(settings, {
-        subscriptions: { retrieve: async () => subscription() },
+        subscriptions: {
+          retrieve: async () => subscription(),
+          cancel: async (...call: unknown[]) => {
+            ended.push(call);
+            subscriptionStatus = "canceled";
+            return subscription();
+          },
+        },
         checkout: {
           sessions: {
             expire: async (id: string) => {
@@ -388,7 +397,45 @@ test(
         ).rows[0].n,
         0,
       );
-      subscriptionStatus = "canceled";
+      // A full refund of the term still running ends the plan in Stripe: no
+      // renewal is charged, and the learner can be bought for again.
+      assert.deepEqual(ended, [], "refunding a finished term ends nothing");
+      const nowSeconds = Math.floor(Date.now() / 1000);
+      invoice = {
+        ...invoice,
+        invoiceId: "in_monthly_current",
+        chargeId: "ch_monthly_current",
+        periodStart: nowSeconds - 86400,
+        periodEnd: nowSeconds + 29 * 86400,
+        paidAt: nowSeconds - 86400,
+      };
+      await deliver("evt_monthly_current");
+      const phase = async () =>
+        (await purchaseStatus(billing, "parent", "child")).phase;
+      assert.equal(await phase(), "licensed");
+      assert.deepEqual(ended, [], "a paid term ends nothing");
+      refunded = true;
+      await deliver(
+        "evt_monthly_current_refund",
+        "charge.refunded",
+        invoice.chargeId,
+      );
+      assert.deepEqual(ended, [
+        [
+          payment.subscriptionId,
+          { invoice_now: false, prorate: false },
+          { idempotencyKey: `amp:refunded-plan:${checkoutId}` },
+        ],
+      ]);
+      // The same refund delivered again finds the plan ended and stops there.
+      await deliver(
+        "evt_monthly_current_refund_repeat",
+        "charge.refunded",
+        invoice.chargeId,
+      );
+      assert.equal(ended.length, 1);
+      assert.equal(await phase(), "awaiting-payment");
+      refunded = false;
       await deliver(
         "evt_cancel_final",
         "customer.subscription.deleted",
@@ -403,6 +450,7 @@ test(
         ).rows[0].closed,
         true,
       );
+      assert.equal(await phase(), "ready", "the learner can be bought for");
       const replacement = await repository.reserve(
         "parent",
         "child",
