@@ -1,6 +1,7 @@
 import { Readable } from "node:stream";
 import { strToU8, Zip, ZipDeflate } from "fflate";
 import type { Pool, PoolClient } from "pg";
+import type { RewardsAvailability } from "../rewards/availability.js";
 import { SchoolError } from "./contracts.js";
 import { csvCell } from "./exports.js";
 import { recordEvent } from "./events.js";
@@ -175,6 +176,8 @@ type Table = {
   header: readonly string[];
   /** Batches, each a bounded trip to the database. */
   rows: () => AsyncGenerator<Row[]>;
+  /** Whether this file is in the export at all; absent, it always is. */
+  included?: () => Promise<boolean>;
 };
 const csvLine = (cells: readonly (string | number | null)[]) =>
   `${cells.map(csvCell).join(",")}\r\n`;
@@ -217,9 +220,40 @@ function peopleOf(pool: Pool, org: { orgId: string; path: string[] }) {
   );
 }
 
+/**
+ * Whether the export carries rewards' files (docs/rewards.md, "Privacy"):
+ * rewards are open to this school (`AMP_REWARDS` lists every class, the
+ * school, an org above it, or a class or org within it), or one of its
+ * students has rewards rows, kept after rewards were withdrawn. Otherwise
+ * the export is the one it was before rewards existed: no empty files, and
+ * no per-page queries for them. One query, asked once per export.
+ */
+async function rewardsInExport(
+  pool: Pool,
+  org: { orgId: string; path: string[] },
+  availability: RewardsAvailability | undefined,
+): Promise<boolean> {
+  if (availability === "all") return true;
+  if ([org.orgId, ...org.path].some((id) => availability?.has(id.toLowerCase())))
+    return true;
+  const { rows } = await pool.query<{ included: boolean }>(
+    `SELECT EXISTS(SELECT 1 FROM amp_orgs o WHERE o.id::text=ANY($3::text[]) AND o.path @> ARRAY[$1]::uuid[])
+       OR EXISTS(SELECT 1 FROM amp_classes c JOIN amp_orgs o ON o.id=c.org_id
+         WHERE c.id::text=ANY($3::text[]) AND o.path @> ARRAY[$1]::uuid[])
+       OR EXISTS(SELECT 1 FROM amp_people p
+         WHERE p.tenant_id=$2 AND p.deleted_at IS NULL AND p.learner_id IS NOT NULL AND ${EVER_HERE}
+           AND (EXISTS(SELECT 1 FROM amp_reward_ledger r WHERE r.learner_id=p.learner_id)
+             OR EXISTS(SELECT 1 FROM amp_market_visits v WHERE v.learner_id=p.learner_id)
+             OR EXISTS(SELECT 1 FROM amp_game_sessions g WHERE g.learner_id=p.learner_id))) AS included`,
+    [org.orgId, org.path[0], availability ? [...availability] : []],
+  );
+  return rows[0]!.included;
+}
+
 function exportTables(
   pool: Pool,
   org: { orgId: string; path: string[] },
+  rewards: () => Promise<boolean>,
 ): Table[] {
   const args = [org.orgId, org.path[0]];
   return [
@@ -443,8 +477,9 @@ function exportTables(
       key: "day::text",
     }),
     // Rewards (docs/rewards.md): points, market visits and game time, each
-    // on the student's own day.
+    // on the student's own day; only where rewards reach this school.
     dayTable(pool, org, {
+      included: rewards,
       name: "reward_ledger.csv",
       header: ["person_id", "day", "at", "amount", "reason", "policy_version"],
       from: `(SELECT r.*,(r.created_at AT TIME ZONE amp_learner_zone(r.learner_id))::date AS day FROM amp_reward_ledger r) x`,
@@ -452,6 +487,7 @@ function exportTables(
       key: "id::text",
     }),
     dayTable(pool, org, {
+      included: rewards,
       name: "market_visits.csv",
       header: ["person_id", "day", "started_at", "ends_at", "ended_at"],
       from: `(SELECT v.*,(v.started_at AT TIME ZONE amp_learner_zone(v.learner_id))::date AS day FROM amp_market_visits v) x`,
@@ -459,6 +495,7 @@ function exportTables(
       key: "id::text",
     }),
     dayTable(pool, org, {
+      included: rewards,
       name: "game_sessions.csv",
       header: ["person_id", "day", "game_id", "minutes", "started_at"],
       from: "amp_game_sessions",
@@ -479,11 +516,13 @@ function dayTable(
     from: string;
     columns: string;
     key: string;
+    included?: () => Promise<boolean>;
   },
 ): Table {
   return {
     name: spec.name,
     header: spec.header,
+    ...(spec.included ? { included: spec.included } : {}),
     rows: () =>
       (async function* () {
         for await (const people of peopleOf(pool, org)) {
@@ -527,8 +566,12 @@ function dayTable(
 export function schoolExport(
   pool: Pool,
   org: { orgId: string; path: string[] },
+  rewardsAvailability?: RewardsAvailability,
 ): Readable {
-  const tables = exportTables(pool, org);
+  let rewards: Promise<boolean> | undefined;
+  const tables = exportTables(pool, org, () =>
+    (rewards ??= rewardsInExport(pool, org, rewardsAvailability)),
+  );
   return Readable.from(
     (async function* () {
       const ready: Uint8Array[] = [];
@@ -537,6 +580,7 @@ export function schoolExport(
         ready.push(data);
       });
       for (const table of tables) {
+        if (table.included && !(await table.included())) continue;
         const entry = new ZipDeflate(table.name, { level: 6 });
         zip.add(entry);
         entry.push(strToU8(`﻿${csvLine(table.header)}`), false);
