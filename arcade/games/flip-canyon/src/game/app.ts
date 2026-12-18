@@ -23,6 +23,14 @@ import { type Earn, type FinishResult, type OfferAnswer, readPeer, RoomPacer, ro
 import { Sound } from "./sound.ts"
 import { PAINTS, type Paint, paletteOf, WHEELS, type WheelSet } from "./theme.ts"
 
+type GarageShelf = "buggy" | "paint" | "wheels" | "stickers"
+const GARAGE_SHELVES: readonly (readonly [GarageShelf, string])[] = [
+  ["buggy", "Buggy"],
+  ["paint", "Paint"],
+  ["wheels", "Wheels"],
+  ["stickers", "Stickers"],
+]
+
 type Screen = "home" | "map" | "garage" | "play" | "results" | "end"
 
 const HINT_DRIVE = 1
@@ -414,8 +422,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     const need = (WORLD_STARS[world] ?? 0) - total
     setScreen(
       "map",
-      h("div", { class: "bar" }, starBadge(), h("button", { class: "close-x", label: "Close", on: () => showHome() })),
-      tabs,
+      h("div", { class: "bar" }, starBadge(), tabs, h("button", { class: "close-x", label: "Close", on: () => showHome() })),
       worldIsOpen ? grid : h("div", { class: "locked-world" }, h("span", { class: "lock big" }), h("p", { text: `${need} more ★` })),
     )
     if (worldIsOpen) grid.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus({ preventScroll: true })
@@ -463,6 +470,8 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     if (item.action === null) return h("div", { ...props, attrs: { role: "img" } }, ...parts)
     return h("button", { ...props, on: item.action === "choose" ? pick : purchase }, ...parts)
   }
+
+  let garageShelf: GarageShelf = "buggy"
 
   function showGarage(): void {
     showAttract(nextLevel(records()))
@@ -532,25 +541,44 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
       ),
     )
     const next = nextVehicle(recs)
+    // One shelf at a time, chosen by tabs in the header: every item is on screen at any size.
+    const shelves: Record<GarageShelf, HTMLElement> = {
+      buggy: h("div", { class: "shelf-group" }, cars, next ? h("p", { class: "hint", text: `${next.unlock - stars} more ★ for ${next.name}` }) : null),
+      paint: paints,
+      wheels: rims,
+      stickers,
+    }
+    const tabs = h(
+      "div",
+      { class: "tabs", attrs: { role: "tablist" } },
+      ...GARAGE_SHELVES.map(([id, name]) =>
+        h("button", { class: `tab${id === garageShelf ? " on" : ""}`, on: () => openShelf(id), attrs: { role: "tab", "aria-selected": String(id === garageShelf) } }, h("span", { class: "tab-name", text: name })),
+      ),
+    )
     setScreen(
       "garage",
-      h("div", { class: "bar" }, wallet() ?? starBadge(), h("button", { class: "close-x", label: "Close", on: () => showHome() })),
+      h("div", { class: "bar" }, wallet() ?? starBadge(), tabs, h("button", { class: "close-x", label: "Close", on: () => showHome() })),
       h(
         "div",
-        { class: "garage-hero" },
-        preview(currentVehicle(), look, 150, 96),
-        h("div", { class: "hero-text" }, h("div", { class: "hero-name", text: currentVehicle().name }), h("div", { class: "hero-blurb", text: currentVehicle().blurb })),
+        { class: "garage-body" },
+        h(
+          "div",
+          { class: "garage-hero" },
+          preview(currentVehicle(), look, 150, 96),
+          h("div", { class: "hero-text" }, h("div", { class: "hero-name", text: currentVehicle().name }), h("div", { class: "hero-blurb", text: currentVehicle().blurb })),
+        ),
+        shelves[garageShelf],
       ),
-      cars,
-      next ? h("p", { class: "hint", text: `${next.unlock - stars} more ★ for ${next.name}` }) : null,
-      h("div", { class: "shelf-label", text: "Paint" }),
-      paints,
-      h("div", { class: "shelf-label", text: "Wheels" }),
-      rims,
-      h("div", { class: "shelf-label", text: "Stickers" }),
-      stickers,
     )
     screenEl.querySelector<HTMLButtonElement>(".close-x")?.focus({ preventScroll: true })
+  }
+
+  const openShelf = (shelf: GarageShelf) => {
+    if (shelf === garageShelf) return
+    garageShelf = shelf
+    sound.click()
+    showGarage()
+    screenEl.querySelector<HTMLButtonElement>(".tab.on")?.focus({ preventScroll: true })
   }
 
   function showResults(refresh = false): void {
@@ -573,6 +601,9 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     const card = h(
       "div",
       { class: "result-card" },
+      h(
+        "div",
+        { class: "result-main" },
       h("div", { class: "result-level", text: `Level ${level.number} · ${level.data.name}` }),
       starsEl,
       h("div", { class: "result-time", text: timeText(seconds) }),
@@ -586,6 +617,10 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
             finish.perfects > 0 ? h("span", { class: "chip-stat", text: `${finish.perfects} perfect` }) : null,
           )
         : null,
+      ),
+      h(
+        "div",
+        { class: "result-side" },
       reward ? h("div", { class: "reward", text: reward }) : null,
       answer?.moreTime ? h("div", { class: "reward time" }, h("span", { class: "clock-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "More time!" })) : null,
       h(
@@ -603,6 +638,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
             h("span", { text: offer === "chest" ? "Open the chest" : "Solve one for more time" }),
           )
         : null,
+      ),
     )
     setScreen("results", card)
     if (!refresh) sound.stars(stars)
@@ -637,6 +673,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   function openMenu(): void {
     if (screen !== "play" || !run || arcade.over || menuOpen) return
     menuOpen = true
+    hud.root.classList.add("menu-open")
     controls.release()
     sound.hush()
     menuEl.hidden = false
@@ -669,6 +706,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
 
   function closeMenu(): void {
     menuOpen = false
+    hud.root.classList.remove("menu-open")
     menuEl.hidden = true
     menuEl.replaceChildren()
   }

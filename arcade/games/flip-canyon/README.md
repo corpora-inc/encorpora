@@ -270,5 +270,18 @@ clamped, so a bad message draws nothing strange.
 - Ownership: where the host keeps a record of bought skus
   (`wallet.ownedKnown`), the garage shows that record; where it keeps none,
   the save. Both are read through `Seam.owned()`.
+- Every screen fits every frame, a phone held sideways included. The screens
+  share one way of fitting: an overlay's header holds what the child has, its
+  tabs and its ✕; under 460 px tall the header is one row and each screen's
+  parts sit side by side (the logo beside Play, the buggy beside its shelf,
+  the run's time beside what to do next, the menu's buttons in a row). The
+  garage shows one shelf at a time (Buggy, Paint, Wheels, Stickers).
+  `npm run layout` (also run by `npm run accept`) mounts the built game in the
+  development host and walks every screen (title, levels, each garage shelf, a
+  run, a run under the host's pause, the menu, results with an offer, the end
+  card) at 832x340, 667x331, 568x276, 384x788, 320x524, 1280x756 and 768x980.
+  It fails if a control is cut off or under 44 px, if two controls overlap,
+  or if text leaves the frame or the control it belongs to. Screenshots land
+  in `.check/layout/`.
 - Hosts own pause and closing. The in-level menu offers Restart and Levels and
   hushes the engine while open; Escape on the home screen does nothing.
