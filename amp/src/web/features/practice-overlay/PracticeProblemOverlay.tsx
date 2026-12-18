@@ -478,7 +478,7 @@ export function PracticeProblemOverlay({
                   submit={() => void action(() => send(submit))}
                   skip={() => void action(() => send(skip))}
                   next={() => finish(ended(outcome))}
-                  nextLabel="Back to the game"
+                  nextLabel="Keep playing"
                   playFilm={setFilm}
                 />
               </div>
@@ -487,7 +487,7 @@ export function PracticeProblemOverlay({
             <div className={styles.note} data-overlay-unavailable="">
               <p>There’s no problem to work on right now.</p>
               <Button variant="primary" onClick={() => finish("unavailable")}>
-                Back to the game
+                Keep playing
               </Button>
             </div>
           ) : (

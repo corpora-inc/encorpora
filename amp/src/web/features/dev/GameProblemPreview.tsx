@@ -6,6 +6,7 @@ import {
   type PracticeOverlayOutcome,
 } from "../practice-overlay";
 import { Button } from "../../ui/Button";
+import { Page } from "../../ui/Page";
 import styles from "./GameProblemPreview.module.css";
 
 /** The game the development server's gate lets ask (src/rewards/
@@ -24,7 +25,7 @@ export function GameProblemPreview() {
   const [open, setOpen] = useState(false);
   const [ended, setEnded] = useState<PracticeOverlayOutcome[]>([]);
   return (
-    <main className={styles.page} data-game-problem-preview="">
+    <Page width="wide" data-game-problem-preview="">
       <section
         className={styles.game}
         aria-label="A stand-in game, paused"
@@ -73,6 +74,6 @@ export function GameProblemPreview() {
           }}
         />
       )}
-    </main>
+    </Page>
   );
 }

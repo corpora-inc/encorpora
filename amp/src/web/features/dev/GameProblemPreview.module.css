@@ -1,12 +1,5 @@
 /* The development view of a problem over a game (GameProblemPreview.tsx): a
    stand-in playfield, paused while the problem is open. */
-.page {
-  box-sizing: border-box;
-  max-width: var(--width-content-wide);
-  margin: 0 auto;
-  padding: var(--space-5);
-  color: var(--color-on-surface);
-}
 .game {
   position: relative;
   aspect-ratio: 16 / 10;

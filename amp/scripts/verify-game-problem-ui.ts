@@ -13,7 +13,7 @@
  *   Tab and Shift+Tab stay inside, the page behind is inert, nothing
  *   reaches past the screen and every bar control is a 44 px target. The
  *   answer is recorded as practice's with the game named on it and pays
- *   practice's minute; "Back to the game" says `correct` and gives focus
+ *   practice's minute; "Keep playing" says `correct` and gives focus
  *   back.
  * - Miss: a typed miss, said without judging; `incorrect`.
  * - Hint, Lesson and the film: each opens over the problem and Escape
@@ -346,7 +346,7 @@ async function answer(page: Page, right: boolean) {
   return id;
 }
 const back = (page: Page) =>
-  sheet(page).getByRole("button", { name: "Back to the game" });
+  sheet(page).getByRole("button", { name: "Keep playing" });
 
 async function run(page: Page, name: string, look: "calm" | "bold") {
   const session = await page
@@ -532,7 +532,7 @@ async function run(page: Page, name: string, look: "calm" | "bold") {
   await ask(page, "unavailable");
   assert.equal(
     await page.evaluate(() => document.activeElement?.textContent),
-    "Back to the game",
+    "Keep playing",
     `${name}: its way back has focus`,
   );
   await framed(page, `${name} unavailable`);

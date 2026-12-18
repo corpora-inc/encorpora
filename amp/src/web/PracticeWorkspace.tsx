@@ -186,7 +186,7 @@ type Props = {
   submit: () => void;
   next: () => void;
   /** What the way on after the answer says, where it is not the next
-   * problem ("Back to the game"). */
+   * problem ("Keep playing"). */
   nextLabel?: ReactNode;
   /** Plays the lesson's film here, instead of at its own address (over a
    * paused game, which leaving would end). */
