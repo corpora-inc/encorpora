@@ -33,7 +33,7 @@ async function bundle(): Promise<string> {
   const result = Array.isArray(out) ? out[0] : out
   if (!result || !("output" in result)) throw new Error("vite gave no bundle")
   const chunk = result.output.find((o) => o.type === "chunk")
-  if (!chunk || chunk.type !== "chunk") throw new Error("vite gave no chunk")
+  if (chunk?.type !== "chunk") throw new Error("vite gave no chunk")
   return chunk.code
 }
 
