@@ -57,6 +57,7 @@ payment. Compare creative performance with verified AMP signups and payments.
 | Component | Maintained entry point | Completion evidence |
 | --- | --- | --- |
 | Mathematical lessons | [Lesson videos](../amp/docs/lesson-videos.md); `amp/scripts/publish-lesson-video.py` | Reviewed mathematics, narration provenance, final hashes, versioned CDN asset readback, AMP binding |
+| Lesson films drawn from a screenplay | [Film kit](../amp/film/README.md), its [authoring guide](../amp/film/AUTHORING.md) and [production line](../amp/film/line/README.md) | Screenplay checks, voiced export, playback at phone and desktop widths, review approval, manifest entry |
 | Product and cinematic ads | [Advertising workbench](../web/scripts/amp-ads/README.md), [cinema workflow](../web/scripts/amp-ads/cinema/README.md) | Source spec, real product captures, selected takes, music provenance, output QC and review |
 | YouTube | [Operating policy](youtube-publishing.md); `amp/scripts/publish-lesson-youtube.py` for lessons | Video ID and visibility, corrected captions, public playlist, settings, viewer-verified pinned CTA |
 | Facebook / Instagram | Private runbook's approved queue and Graph API worker | Separate platform IDs, permalinks, final copy and publication readback |
