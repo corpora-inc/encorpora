@@ -24,6 +24,8 @@ function fakeArcade(options: { wallet?: boolean; problems?: boolean; saves?: boo
     balance: options.wallet === false ? null : (options.balance ?? 1000),
     problems: options.problems ?? true,
     saves: options.saves ?? true,
+    /** The host's record of bought skus, or `null` when it cannot say. */
+    owned: null as string[] | null,
   }
   const prices: Record<string, number> = {}
   for (const p of [...PAINTS, ...WHEELS]) if (p.sku) prices[p.sku] = 100
@@ -36,7 +38,7 @@ function fakeArcade(options: { wallet?: boolean; problems?: boolean; saves?: boo
   let revision = 0
   const arcade: Arcade = {
     game: "flip-canyon",
-    settings: { sound: false, reducedMotion: false, scheme: "dark", locale: "en-US", safeArea: { top: 0, right: 0, bottom: 0, left: 0 } },
+    settings: { sound: false, reducedMotion: false, scheme: "dark", locale: "en-US", safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, stress: false },
     avatar: null,
     get clock() {
       return { remaining: 100, rate: 1, grace: state.grace }
@@ -70,10 +72,19 @@ function fakeArcade(options: { wallet?: boolean; problems?: boolean; saves?: boo
         return state.balance
       },
       price: (sku) => (state.balance === null ? null : (prices[sku] ?? null)),
+      get owned() {
+        return state.owned ?? []
+      },
+      get ownedKnown() {
+        return state.owned !== null
+      },
       spend: async (sku) => {
         calls.push({ method: "wallet.spend", input: sku })
         const answer = await (answers.spend.shift() ?? ({ ok: true, balance: (state.balance ?? 0) - (prices[sku] ?? 0) } as SpendResult))
-        if (answer.ok) state.balance = answer.balance
+        if (answer.ok) {
+          state.balance = answer.balance
+          if (state.owned && !state.owned.includes(sku)) state.owned.push(sku)
+        }
         return answer
       },
       award: async () => ({ ok: false, code: "unavailable" }),
@@ -254,11 +265,31 @@ test("with saves unavailable no spend is offered", async () => {
   assert.equal(await seam.buy("paint", "lime"), null)
 })
 
-test("ownership is read through one function: the save, until the host's list", async () => {
+test("ownership is the save's when the host cannot say", async () => {
   const { seam } = await ready()
   seam.save.own.push("wheels-gold")
   assert.ok(seam.owned().has("wheels-gold"))
   assert.equal(seam.shop().wheels.find((w) => w.id === "gold")?.have, true)
+})
+
+test("ownership is the host's when it can say: the garage shows what the host has on record", async () => {
+  const { seam, state } = await ready()
+  state.owned = ["paint-galaxy"]
+  seam.save.own.push("wheels-gold")
+  assert.deepEqual([...seam.owned()], ["paint-galaxy"], "the host's list, not a local guess")
+  assert.equal(seam.shop().paints.find((p) => p.id === "galaxy")?.have, true)
+  assert.equal(seam.shop().wheels.find((w) => w.id === "gold")?.have, false)
+})
+
+test("with the host's record, a purchase is kept by the host: the next spend is offered at once", async () => {
+  const fake = fakeArcade()
+  fake.state.owned = []
+  const seam = new Seam(fake.arcade, { wait: () => new Promise<void>(() => {}) })
+  await seam.load()
+  fake.answers.store.push({ ok: false, code: "unavailable" })
+  assert.equal(await seam.buy("paint", "lime"), "bought")
+  assert.ok(seam.owned().has("paint-lime"))
+  assert.ok(seam.shop().paints.some((p) => p.action === "buy"), "no wait on the save")
 })
 
 // ─── 3. A finish is never lost at time-up ────────────────────────────────────

@@ -89,8 +89,45 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     return b
   }
 
+  // ─── Quality: a slow device draws fewer pixels ─────────────────────────────
+  //
+  // Drawing is most of a frame's cost and grows with the canvas's pixels. When
+  // frames run slow for a second, on any screen, the canvas drops a step in
+  // resolution (down to half); when they run fast for a few seconds it climbs
+  // back. A starved page could not take the host's pause promptly.
+
+  let quality = 1
+  let lastFrameAt = 0
+  let frameTime = 1 / 60
+  let slowFor = 0
+  let fastFor = 0
+  const govern = (now: number) => {
+    const gap = lastFrameAt > 0 ? (now - lastFrameAt) / 1000 : 0
+    lastFrameAt = now
+    // A pause, a hidden page or the first frame says nothing about drawing.
+    if (gap <= 0 || gap > 0.25) return
+    frameTime += (gap - frameTime) * 0.1
+    if (frameTime > 1 / 40) {
+      slowFor += gap
+      fastFor = 0
+    } else if (frameTime < 1 / 55) {
+      fastFor += gap
+      slowFor = 0
+    } else slowFor = fastFor = 0
+    if (slowFor > 1 && quality > 0.5) {
+      quality = Math.max(0.5, quality - 0.25)
+      slowFor = 0
+      frameTime = 1 / 50
+      resize()
+    } else if (fastFor > 4 && quality < 1) {
+      quality = Math.min(1, quality + 0.25)
+      fastFor = 0
+      resize()
+    }
+  }
+
   const resize = () => {
-    dpr = Math.min(2, window.devicePixelRatio || 1)
+    dpr = Math.max(0.5, Math.min(2, window.devicePixelRatio || 1) * quality)
     const w = canvas.clientWidth || window.innerWidth
     const hh = canvas.clientHeight || window.innerHeight
     canvas.width = Math.max(1, Math.round(w * dpr))
@@ -98,6 +135,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     const inset = arcade.settings.safeArea
     frame = { width: w, height: hh, safeTop: inset.top, safeBottom: inset.bottom + padSpace() }
     for (const r of [run, attract]) r?.snapCamera(frame)
+    still = null
     draw(performance.now())
   }
 
@@ -106,12 +144,17 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
 
   const scene = () => run ?? attract
 
+  /** A scene drawn behind a still screen, which nothing moves until the screen or the size changes. */
+  let still: LevelRun | null = null
+
   function draw(now: number): void {
     const r = scene()
     if (!r) return
     // Behind the map, the garage and the cards, the level alone: nothing behind them reads as content.
     r.scenery = screen === "map" || screen === "garage" || screen === "results" || screen === "end"
+    if (r.scenery && still === r) return
     r.render(ctx, dpr, frame, backdropFor(r.level), art, r.level.index + 1)
+    still = r.scenery ? r : null
     void now
   }
 
@@ -218,6 +261,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
 
   const setScreen = (next: Screen, ...children: (HTMLElement | null)[]) => {
     screen = next
+    still = null
     screenEl.hidden = false
     screenEl.className = `screen ${next}`
     screenEl.replaceChildren(...children.filter((c): c is HTMLElement => c !== null))
@@ -775,10 +819,11 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
         void seam.store()
       }
       sendRoom()
-    } else if (attract) {
+    } else if (attract && !attract.scenery) {
       attract.update(dt, 0, now, frame)
     }
     draw(now)
+    govern(now)
   })
 
   function applySettings(): void {
@@ -797,6 +842,10 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     else if (screen === "garage") showGarage()
   })
   arcade.on("wallet", () => {
+    if (screen === "garage") showGarage()
+  })
+  // The host's record of what was bought changed (a spend here or on another device).
+  arcade.on("owned", () => {
     if (screen === "garage") showGarage()
   })
   arcade.on("problems", () => {

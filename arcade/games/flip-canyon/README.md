@@ -262,5 +262,13 @@ clamped, so a bad message draws nothing strange.
   the level is drawn alone and dimmed, so nothing in it reads as content.
   Rows wrap into grids: every item is on screen; where the smallest screens
   cannot hold a whole overlay it scrolls, with a fade at the bottom.
+- `"stress": false`. Flip Canyon has no heavier scene than play: the load
+  never grows as a level goes on. Each frame steps one buggy (its ghost and
+  any room peers beside it) and draws only the stretch of track on screen over
+  pre-rendered sky strips. Particles come from a fixed pool of a few hundred.
+  No level adds creatures or effects over time.
+- Ownership: where the host keeps a record of bought skus
+  (`wallet.ownedKnown`), the garage shows that record; where it keeps none,
+  the save. Both are read through `Seam.owned()`.
 - Hosts own pause and closing. The in-level menu offers Restart and Levels and
   hushes the engine while open; Escape on the home screen does nothing.

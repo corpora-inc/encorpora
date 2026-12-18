@@ -6,8 +6,10 @@
 // Rules this keeps:
 //   * The game is whole with points or problems off. Every paint, wheel set
 //     and sticker is earned by play; points only buy one sooner.
-//   * A purchase is never lost: after a spend the save is stored until kept,
-//     and no spend is offered while it is not, or where saves are not kept.
+//   * A purchase is never lost. Where the host has a record of what was
+//     bought, that record is what the child owns. Where it has none, the save
+//     is stored after a spend until kept, and no spend is offered meanwhile.
+//     No spend is offered where saves are not kept.
 //   * Nothing is stored before the load resolves; the revision never goes down.
 //   * An offer not answered is dropped silently; nothing is reported after
 //     time-up; an `unavailable` answer gives the offer back.
@@ -346,11 +348,13 @@ export class Seam {
   // ─── Ownership and the shop ────────────────────────────────────────────────
 
   /**
-   * The skus this child owns. Every ownership read goes through here, so the
-   * host's own list can replace the save's when the kit carries it.
+   * The skus this child owns. Every ownership read goes through here: the
+   * host's record when it can say (it records every spend, on any device),
+   * else the game's own save.
    */
   owned(): ReadonlySet<string> {
-    return new Set(this.save.own)
+    const wallet = this.arcade.wallet
+    return new Set(wallet.ownedKnown ? wallet.owned : this.save.own)
   }
 
   private earned(earn: Earn | null): boolean {
@@ -452,7 +456,8 @@ export class Seam {
       if (!result.ok) return result.code
       // The host has recorded the spend: keep it, whatever happens next.
       if (!this.save.own.includes(sku)) this.save.own.push(sku)
-      this.unkept.add(sku)
+      // Where the host keeps no record, the save must: it is stored until kept.
+      if (!this.arcade.wallet.ownedKnown) this.unkept.add(sku)
       if (kind === "paint") this.save.paint = id
       else this.save.wheels = id
       void this.store()

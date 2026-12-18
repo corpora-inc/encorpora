@@ -43,6 +43,7 @@
       "outcome": { "type": "enum", "values": ["correct", "incorrect", "declined", "unavailable"] }
     }
   },
+  "stress": false,
   "media": { "image": "media/card.webp", "clip": "media/clip.webm" },
   "burn": "standard"
 }
