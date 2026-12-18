@@ -1996,9 +1996,9 @@ jobs:
       matrix:
         shard: ${{ fromJSON(needs.changes.outputs.amp_plan).shard_ids.core }}
     runs-on: ubuntu-24.04
-    # Full run, 2026-12-18: 31-46 min unsharded; one file alone takes about
-    # 17 min and its own limit is 50 (ci-test-weights.json).
-    timeout-minutes: 60
+    # Full run, 2026-12-18: shards took 12-15 min (one file alone takes 12-17;
+    # its own limit is 37, ci-test-weights.json). Unsharded: 31-46 min.
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: amp
@@ -2052,8 +2052,8 @@ jobs:
       matrix:
         shard: ${{ fromJSON(needs.changes.outputs.amp_plan).shard_ids.database }}
     runs-on: ubuntu-24.04
-    # Full run, 2026-12-18: 35 min unsharded; the slowest file takes about
-    # 10.5 min and its own limit is 32 (ci-test-weights.json).
+    # Full run, 2026-12-18: shards took 9-14 min (the slowest file 9-10; its
+    # own limit is 28, ci-test-weights.json). Unsharded: 35 min.
     timeout-minutes: 40
     defaults:
       run:

@@ -98,10 +98,11 @@ const limitOf = (file) =>
   );
 // The same number of files at once as `node --test` runs by default.
 const concurrency = Math.max(1, availableParallelism() - 1);
-const minutes = (seconds) =>
-  seconds < 60
-    ? `${seconds.toFixed(1)}s`
-    : `${Math.floor(seconds / 60)}m${String(Math.round(seconds % 60)).padStart(2, "0")}s`;
+const minutes = (seconds) => {
+  if (seconds < 60) return `${seconds.toFixed(1)}s`;
+  const whole = Math.round(seconds);
+  return `${Math.floor(whole / 60)}m${String(whole % 60).padStart(2, "0")}s`;
+};
 const started = performance.now();
 const elapsed = (since) => (performance.now() - since) / 1000;
 const running = new Map();
