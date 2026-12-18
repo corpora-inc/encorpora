@@ -103,7 +103,7 @@ button.control:disabled {
   text-align: center;
 }
 .status {
-  width: min(40rem, calc(100vw - 2 * var(--space-4)));
+  width: min(var(--width-content), calc(100vw - 2 * var(--page-gutter)));
 }
 .ask {
   display: flex;
