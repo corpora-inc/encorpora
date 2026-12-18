@@ -820,7 +820,7 @@ function substep(sim: Sim, input: Input, live: boolean): void {
     sim.onMover = i
     if (live && (sim.movers[i] as number) < 0) {
       sim.movers[i] = 0
-      // Up to RIDE_BOOST: a second of boost left gives the full pace.
+      // Each second of boost left adds one to the pace, up to RIDE_BOOST.
       sim.moverPace[i] = 1 + Math.min(RIDE_BOOST - 1, sim.boost / TICK_HZ)
     }
   }
@@ -836,8 +836,8 @@ const moverTouch: number[] = []
 const LIP = 0.75
 /** How hard a moving deck holds the buggy to its own speed (1/s). */
 const MAGNET = 10
-/** How much faster a platform travels when the buggy arrives on it with a second or more of boost left. */
-export const RIDE_BOOST = 2
+/** The most a platform's pace can be: the buggy arrived with a second and a half or more of boost left. */
+export const RIDE_BOOST = 2.5
 
 /**
  * Where a moving platform is: it waits at its start until a wheel touches it,

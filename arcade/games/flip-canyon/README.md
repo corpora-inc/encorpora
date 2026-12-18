@@ -129,7 +129,7 @@ starts where the last ended, at its slope:
 | `["gap", length, dy, landingDegrees?]` | | a chasm; the far side starts `dy` higher or lower, at that slope, behind a rounded lip |
 | `["loop", radius]` | | a loop-the-loop with its own boost |
 | `["bridge", length, delay?]` | | planks over a chasm that fall `delay` s after a wheel touches them |
-| `["ferry", gap, width, period]` | | a platform across a chasm: it waits until both wheels are on it, then carries the buggy over in `period` s (as little as half that if the buggy arrives boosting) |
+| `["ferry", gap, width, period]` | | a platform across a chasm: it waits until both wheels are on it, then carries the buggy over in `period` s (as little as two fifths of that if the buggy arrives boosting) |
 | `["lift", width, rise, period]` | | the same, upward: a shaft `width` wide up to ground `rise` higher |
 | `["seesaw", length]` | | a plank on a pivot over a chasm |
 | `["spring", length, power]` | | a spring pad that throws the buggy up at `power` m/s (and slows it to 16 m/s forward, so the arc is the same however fast it came) |
@@ -148,7 +148,8 @@ Moving platforms have lips at both ends while they travel (the front one
 also while they wait), and their deck holds the buggy to its own speed until
 it arrives, so a child who keeps holding gas is carried across rather than
 thrown off. A buggy that arrives boosting sets the platform off faster, on
-jets: a second or more of boost left doubles its pace. The boost goes into
+jets: each second of boost left adds one to its pace, up to two and a half
+times (`RIDE_BOOST`). The boost goes into
 the platform, not into the lips. So a flip just before a ferry or a lift is
 where speed pays on the moon.
 
@@ -168,8 +169,9 @@ on a wall. `tools/inspect.ts` draws each run's path over the track.
 3. `npm run solve -- 9 --stars` searches for two runs through the real
    physics: a calm one (holding gas if that finishes, otherwise a beam search
    that leans toward plain gas) and a fast one (a beam search that judges each
-   choice by holding gas after it, or by finishing a flip begun in the air,
-   then 500 small seeded changes for each of seeds 1, 2 and 3, kept when
+   choice by holding gas after it, or by finishing a flip begun in the air;
+   on a level with platforms a second beam also credits the ride time a
+   boosted arrival saves, and the faster goes on; then 500 small seeded changes for each of seeds 1, 2 and 3, kept when
    faster). They are written to `src/levels/replays.json`; `--stars` also
    sets the level's star times from them.
 4. `npm test` replays every level's two runs: one must finish, the other must
