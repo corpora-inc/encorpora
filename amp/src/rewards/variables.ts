@@ -455,7 +455,7 @@ const definitions = {
     max: 300,
     inEffect: true,
     description:
-      "No check-in for this long: nothing more is spent; the charge stops at the last check-in.",
+      "No check-in for this long: the visit pauses. The gap costs this window once, at the rate of the page's last word (nothing if it said the learner had left), when the page returns or the visit closes.",
   },
   "session.resumeSeconds": {
     type: "integer",
@@ -466,7 +466,7 @@ const definitions = {
     max: 900,
     inEffect: true,
     description:
-      "A return within this long of the last check-in continues the same visit, with no entry minimum.",
+      "A return within this long continues the same visit, with no entry minimum. Past it with no check-in, or with no check-in saying the learner is there, the visit is over: a hidden tab keeps nothing alive.",
   },
   "round.graceSeconds": {
     type: "integer",
@@ -530,7 +530,7 @@ const definitions = {
     max: 1,
     inEffect: true,
     description:
-      "What a right answer, or a minute of active practice, earns while the guessing floor trips, times its usual pay.",
+      "What a right answer earns while the guessing floor trips, times its usual pay. Earning by active time, what the guess-paced share of a new minute's answers earns.",
   },
 } as const satisfies Record<string, RewardVariable>;
 
