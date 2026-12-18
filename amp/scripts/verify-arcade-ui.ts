@@ -359,7 +359,10 @@ async function journey(page: Page, name: string) {
   await page.locator('[data-game-card="flip-canyon"]').click();
   await running(page, `${name} flip-canyon`);
   await sealed(page, `${name} flip-canyon`);
-  await alone(page, `${name} flip-canyon`);
+  const entry = page
+    .frames()
+    .find((frame) => frame.url().includes("/api/arcade/"))!
+    .url();
 
   // The garage: Lime is for sale. AMP asks the child, the server sells.
   const game = gameFrame(page);
@@ -426,16 +429,14 @@ async function journey(page: Page, name: string) {
   await page.screenshot({ path: `${shots}/time-up-${name}.png`, ...still });
   await page.getByRole("button", { name: "Return to practice" }).click();
   await page.waitForURL(`${fixture.origin}${practice}`);
+  // Last, so no page beside the game's takes it off screen while it plays.
+  await alone(page, entry, `${name} flip-canyon`);
 }
 
 /** The game's entry opened as a page of its own, outside AMP's frame: the
  * policy's `sandbox` still gives it an opaque origin. Its own errors there
  * (no host to connect to) are not this check's. */
-async function alone(page: Page, label: string) {
-  const entry = page
-    .frames()
-    .find((frame) => frame.url().includes("/api/arcade/"))!
-    .url();
+async function alone(page: Page, entry: string, label: string) {
   const top = await page.context().newPage();
   try {
     const response = await top.goto(entry);
