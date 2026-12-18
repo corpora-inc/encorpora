@@ -24,6 +24,7 @@ import {
 } from "../math/selection-response";
 import type { ProblemLessonView } from "../content/problem-lessons";
 import { ChoiceFigure } from "./ChoiceFigure";
+import { ChoiceSheetContext } from "./ChoiceSheetContext";
 import { PointPlotAnswer, PointPlotInput, plotReview } from "./PointPlotInput";
 import { pointPlotAnswerText } from "../math/point-plot";
 import { linePlotBuildAnswerText } from "../math/line-plot-build";
@@ -652,6 +653,8 @@ export function PracticeWorkspace(props: Props) {
     return () => media.removeEventListener("change", changed);
   }, []);
   const stage = useRef<HTMLDivElement>(null);
+  // The stage's size when the letter figure was last fitted ("WxH").
+  const fittedStage = useRef("");
   useLayoutEffect(() => {
     // Measured once with the options on the page; once more, when they
     // moved to the sheet, for the figure alone.
@@ -662,6 +665,7 @@ export function PracticeWorkspace(props: Props) {
     const figure = content?.querySelector<HTMLElement>("[data-letter-figure]");
     // Not laid out (a test document): the options stay on the page.
     if (!host || !content || !figure || !host.clientWidth) return;
+    fittedStage.current = `${host.clientWidth}x${host.clientHeight}`;
     // Everything in the problem but the figure: prompt, padding, margins.
     const style = getComputedStyle(content);
     let others =
@@ -707,6 +711,17 @@ export function PracticeWorkspace(props: Props) {
     const observer = new ResizeObserver((entries) => {
       let changed = false;
       for (const entry of entries) {
+        // The stage is compared with the size the fit was measured in: it
+        // can settle after that measure and before this observer starts
+        // (the practice height follows the visual viewport, whose resize
+        // may come after the window's), and a fit measured in a stage of
+        // the wrong height would otherwise stay.
+        if (entry.target === host) {
+          const now = `${host.clientWidth}x${host.clientHeight}`;
+          if (fittedStage.current && now !== fittedStage.current)
+            changed = true;
+          continue;
+        }
         const now = `${Math.round(entry.contentRect.width)}x${Math.round(entry.contentRect.height)}`;
         const was = seen.get(entry.target);
         seen.set(entry.target, now);
@@ -714,6 +729,7 @@ export function PracticeWorkspace(props: Props) {
       }
       if (changed) setRelaid((n) => n + 1);
     });
+    observer.observe(host);
     for (const watched of [
       host.querySelector(".problem-content .question"),
       // Present only while the options are on the page.
@@ -2387,7 +2403,13 @@ export function PracticeWorkspace(props: Props) {
           }
           close={() => setEntering(false)}
         >
-          {!(multiResponse && problem.figure) && answerContext()}
+          {problem.response.kind === "choice" && problem.figure ? (
+            <ChoiceSheetContext problemId={problem.id}>
+              {answerContext()}
+            </ChoiceSheetContext>
+          ) : (
+            !(multiResponse && problem.figure) && answerContext()
+          )}
           <div className="answer-dock compact-entry">
             {answerControls(!!(multiResponse && problem.figure))}
           </div>

@@ -7,6 +7,10 @@ import {
   returnToParent,
 } from "./ui-controls";
 import { resume } from "./ui-practice";
+import {
+  preparePracticeAnswer,
+  trackPracticeProblems,
+} from "./ui-practice-answer";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium as rawChromium, webkit, type Page } from "playwright";
@@ -17,7 +21,6 @@ import { PostgresRepository } from "../src/server/repository.js";
 import { developmentAuth } from "../src/server/auth.js";
 import { registerFamilyRoutes } from "../src/family/routes.js";
 import { migrate } from "./migrate.js";
-import { generateProblem } from "../src/math/engine.js";
 import { seedProgress } from "../tests/progress.fixture.js";
 import { assertPhoneLandscapeSmoke, isPhoneLandscape } from "./ui-viewports";
 /** Return through browser history, preserving the mounted workspace and races. */
@@ -91,6 +94,7 @@ await mkdir(dir, { recursive: true });
 try {
   const page = await browser.newPage();
   page.setDefaultTimeout(15000);
+  trackPracticeProblems(page);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   let accountReads = 0;
@@ -335,14 +339,15 @@ try {
     .waitFor();
   await page.getByRole("button", { name: "Close book", exact: true }).click();
   await resume(page);
-  await page
-    .locator("#answer")
-    .fill(String(generateProblem(problem.templateId, problem.seed).answer));
+  // Answered right through the controls it was served with: count-objects
+  // asks for a typed count or, in its standard-parts tasks, a choice.
+  const shown = await preparePracticeAnswer(page, true);
+  assert.equal(shown.problem.id, problem.id);
   // The next problem is planned as soon as the answer is recorded.
   const mixPromise = page.waitForResponse(
     (r) => r.url().endsWith("/batches") && r.request().method() === "POST",
   );
-  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await shown.submit();
   await page
     .locator(".feedback")
     .filter({ hasText: /with (a hint|the lesson)/i })
