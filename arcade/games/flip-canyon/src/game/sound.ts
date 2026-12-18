@@ -222,7 +222,11 @@ export class Sound {
 
   finish(): void {
     const base = 392
-    ;[0, 2, 4, 5].forEach((step, i) => this.tone("triangle", note(base, step), note(base, step), 0.32, 0.2, i * 0.09))
+    const steps = [0, 2, 4, 5]
+    for (let i = 0; i < steps.length; i++) {
+      const step = steps[i] as number
+      this.tone("triangle", note(base, step), note(base, step), 0.32, 0.2, i * 0.09)
+    }
     this.tone("sine", note(base, 7), note(base, 7), 0.7, 0.16, 0.36)
     this.burst(0.6, "highpass", 4000, 9000, 0.08, 0.36)
   }

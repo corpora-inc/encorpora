@@ -6,7 +6,7 @@
   "levels": [
     {
       "name": "Slippy Slopes",
-      "stars": [24, 30],
+      "stars": [22.5, 31],
       "track": [
         ["flat", 4], ["down", 24, 6], ["flat", 8], ["down", 20, 5, {"ice": true}], ["flat", 16, {"ice": true}],
         ["up", 18, 4, {"ice": true}], ["flat", 8], ["kicker", 8, 2, 24], ["gap", 14, -5, -20],
@@ -20,7 +20,7 @@
     },
     {
       "name": "Ice Rink",
-      "stars": [26, 32],
+      "stars": [26, 39],
       "track": [
         ["flat", 4], ["down", 20, 6, {"ice": true}], ["flat", 20, {"ice": true}], ["kicker", 8, 2, 26],
         ["gap", 16, -6, -24], ["down", 38, 6, {"ice": true}], ["bumps", 24, 0.8, 4, {"ice": true}], ["flat", 6],
@@ -37,7 +37,7 @@
     },
     {
       "name": "Crumble Crossing",
-      "stars": [24, 30],
+      "stars": [22, 33],
       "track": [
         ["flat", 4], ["down", 18, 4], ["flat", 10], ["bridge", 16], ["flat", 12], ["down", 14, 3], ["flat", 4],
         ["bridge", 22], ["flat", 10], ["kicker", 8, 2, 24], ["gap", 14, -5, -20], ["down", 34, 5], ["flat", 8],
@@ -50,7 +50,7 @@
     },
     {
       "name": "Shaky Planks",
-      "stars": [26, 32],
+      "stars": [27.5, 37],
       "track": [
         ["flat", 4], ["down", 20, 6], ["flat", 4], ["bridge", 20, 0.25], ["kicker", 8, 2, 24], ["gap", 12, -4, -20],
         ["down", 30, 4, {"ice": true}], ["bridge", 18, 0.25], ["flat", 8], ["up", 14, 4], ["flat", 4],
@@ -65,7 +65,7 @@
     },
     {
       "name": "Loop-de-Loop",
-      "stars": [24, 30],
+      "stars": [27.5, 35],
       "track": [
         ["flat", 4], ["down", 20, 5], ["flat", 4], ["boost", 8], ["loop", 4], ["flat", 12], ["down", 14, 4],
         ["kicker", 8, 2, 24], ["gap", 14, -5, -20], ["down", 34, 5], ["flat", 6], ["boost", 8], ["loop", 4.5],
@@ -79,7 +79,7 @@
     },
     {
       "name": "Double Twist",
-      "stars": [26, 32],
+      "stars": [25.5, 36],
       "track": [
         ["flat", 4], ["down", 22, 6], ["boost", 8], ["loop", 4.5], ["flat", 4], ["boost", 6], ["loop", 4.5],
         ["flat", 10], ["bridge", 18, 0.25], ["flat", 8], ["kicker", 8, 2.5, 28], ["gap", 18, -8, -26],
@@ -93,7 +93,7 @@
     },
     {
       "name": "Avalanche Run",
-      "stars": [30, 38],
+      "stars": [32.5, 43],
       "track": [
         ["flat", 4], ["down", 30, 9, {"ice": true}], ["flat", 10, {"ice": true}], ["kicker", 8, 2.5, 28],
         ["gap", 18, -8, -26], ["down", 40, 7, {"ice": true}], ["bridge", 20, 0.25], ["flat", 6], ["boost", 8],
@@ -108,7 +108,7 @@
     },
     {
       "name": "Summit",
-      "stars": [38, 48],
+      "stars": [39, 50],
       "track": [
         ["flat", 4], ["down", 24, 7], ["boost", 8], ["loop", 4.5], ["flat", 8], ["up", 20, 7, {"ice": true}],
         ["flat", 6], ["kicker", 8, 2.5, 28], ["gap", 20, -9, -26], ["down", 40, 7, {"ice": true}],

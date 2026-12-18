@@ -9,8 +9,8 @@
 // cliff a minute later. So the few trig values the simulation needs (track
 // building, platform paths) come from the polynomials below.
 
-export const PI = 3.141592653589793
-export const TAU = 6.283185307179586
+export const PI = Math.PI
+export const TAU = 2 * Math.PI
 
 /** sin on [-π/2, π/2], Taylor to x^17: error well under 1e-12. */
 function sinCore(x: number): number {
@@ -47,7 +47,7 @@ export function dtan(angle: number): number {
 
 export const degrees = (d: number) => (d * PI) / 180
 
-export const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v)
+export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
 /**
  * A smooth 0→1→0 ping-pong of period 1 built from a polynomial, used for
