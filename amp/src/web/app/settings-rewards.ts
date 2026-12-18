@@ -11,9 +11,11 @@ import type { AuthSession } from "../auth";
 export async function rewardsAhead(
   session: AuthSession,
   classId: string,
-  experience: Promise<{ rewards?: true } | undefined>,
+  /** The class's experience as `preload` gives it: undefined if it failed. */
+  experience: Promise<unknown>,
 ): Promise<void> {
-  if ((await experience)?.rewards !== true) return;
+  const read = (await experience) as { rewards?: unknown } | undefined;
+  if (read?.rewards !== true) return;
   const { loadRewardClass } = await import("../features/rewards/api");
   await loadRewardClass(session, classId);
 }
