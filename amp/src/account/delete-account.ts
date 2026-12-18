@@ -241,6 +241,10 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_game_sessions: "learner",
   amp_reward_policy_assignments: "learner",
   amp_reward_class_settings: "place",
+  // The time bank (migration 0189): a learner's sessions; the terms rows
+  // hold only a policy and its values, nothing about a person.
+  amp_reward_sessions: "learner",
+  amp_reward_terms: "none",
   amp_school_events: "place",
   amp_school_licenses: "place",
   amp_scope_settings: "place",

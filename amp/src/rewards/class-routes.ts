@@ -12,6 +12,13 @@ import {
   type RewardClass,
   type RewardStudent,
 } from "./class-contracts.js";
+import { learnerPolicy } from "./store.js";
+import {
+  dialIds,
+  MS_PER_SECOND,
+  resolveRewardValues,
+  SECONDS_PER_MINUTE,
+} from "./variables.js";
 import {
   applyRewardSettings,
   DEFAULT_REWARD_SETTINGS,
@@ -74,11 +81,19 @@ async function classSettings(
 ): Promise<RewardSettings> {
   const row = (
     await db.query(
-      "SELECT enabled,market_opens,market_days,practice_answers,daily_play_minutes FROM amp_reward_class_settings WHERE class_id=$1",
+      "SELECT enabled,market_opens,market_days,practice_answers,dials FROM amp_reward_class_settings WHERE class_id=$1",
       [classId],
     )
   ).rows[0] as SettingsRow | undefined;
   return row ? settingsFromRow(row) : { ...DEFAULT_REWARD_SETTINGS };
+}
+
+/** What each dial is while the class's adults haven't chosen: the class's
+ * policy's value (its latest assignment), else the default. */
+async function dialDefaults(db: Db, classId: string) {
+  const policy = await learnerPolicy(db, "", [classId]);
+  const values = resolveRewardValues({ policy: policy.values, dials: [] });
+  return Object.fromEntries(dialIds.map((id) => [id, values[id]]));
 }
 
 /**
@@ -110,6 +125,7 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
         available: true,
         canEdit: can(actor, "settings.write", target),
         settings: await classSettings(pool, klass.classId),
+        dialDefaults: await dialDefaults(pool, klass.classId),
         students: roster.map(({ id, name, leftOff }) => ({
           id,
           name,
@@ -136,18 +152,18 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
           request.body,
         );
         await client.query(
-          `INSERT INTO amp_reward_class_settings(class_id,enabled,market_opens,market_days,practice_answers,daily_play_minutes,updated_by)
+          `INSERT INTO amp_reward_class_settings(class_id,enabled,market_opens,market_days,practice_answers,dials,updated_by)
            VALUES($1,$2,$3,$4,$5,$6,$7)
            ON CONFLICT(class_id) DO UPDATE SET enabled=EXCLUDED.enabled,market_opens=EXCLUDED.market_opens,
              market_days=EXCLUDED.market_days,practice_answers=EXCLUDED.practice_answers,
-             daily_play_minutes=EXCLUDED.daily_play_minutes,updated_by=EXCLUDED.updated_by,updated_at=now()`,
+             dials=EXCLUDED.dials,updated_by=EXCLUDED.updated_by,updated_at=now()`,
           [
             target.classId,
             next.enabled,
             next.marketOpens,
             next.marketDays,
             next.practiceAnswers,
-            next.dailyPlayMinutes,
+            JSON.stringify(next.dials),
             actorPerson(actor, target),
           ],
         );
@@ -204,9 +220,9 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
       });
     },
   });
-  /** Per student over `from`–`to` (their own days): points earned and
-   * spent, minutes in the market (games included, the visit is one clock)
-   * and in games, against minutes practicing. */
+  /** Per student over `from`–`to` (their own days): seconds earned and
+   * spent, minutes active in the market (games included) and in games,
+   * against minutes practicing. */
   define({
     method: "GET",
     url: `${CLASS}/students`,
@@ -222,18 +238,15 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
              COALESCE(l.earned,0)::int AS earned,COALESCE(l.spent,0)::int AS spent,
              COALESCE(b.balance,0)::int AS balance,
              COALESCE(v.seconds,0)::float8 AS market_seconds,
-             COALESCE(g.seconds,0)::float8 AS game_seconds,
+             COALESCE(v.game_seconds,0)::float8 AS game_seconds,
              COALESCE(a.ms,0)::float8 AS practice_ms
            FROM unnest($1::uuid[],$2::text[]) AS r(person_id,learner_id)
            LEFT JOIN LATERAL (SELECT sum(amount) FILTER (WHERE amount>0) AS earned,-sum(amount) FILTER (WHERE amount<0) AS spent
              FROM amp_reward_ledger WHERE learner_id=r.learner_id
                AND (created_at AT TIME ZONE amp_learner_zone(r.learner_id))::date BETWEEN $3::date AND $4::date) l ON true
            LEFT JOIN LATERAL (SELECT sum(amount) AS balance FROM amp_reward_ledger WHERE learner_id=r.learner_id) b ON true
-           LEFT JOIN LATERAL (SELECT sum(EXTRACT(EPOCH FROM LEAST(COALESCE(ended_at,clock_timestamp()),ends_at)-started_at)) AS seconds
-             FROM amp_market_visits WHERE learner_id=r.learner_id
-               AND (started_at AT TIME ZONE amp_learner_zone(r.learner_id))::date BETWEEN $3::date AND $4::date) v ON true
-           LEFT JOIN LATERAL (SELECT sum(EXTRACT(EPOCH FROM LEAST(COALESCE(ended_at,clock_timestamp()),ends_at)-started_at)) AS seconds
-             FROM amp_game_sessions WHERE learner_id=r.learner_id AND day BETWEEN $3::date AND $4::date) g ON true
+           LEFT JOIN LATERAL (SELECT sum(active_seconds) AS seconds,sum(game_seconds) AS game_seconds
+             FROM amp_reward_sessions WHERE learner_id=r.learner_id AND day BETWEEN $3::date AND $4::date) v ON true
            LEFT JOIN LATERAL (SELECT sum(active_ms) AS ms FROM amp_active_days
              WHERE learner_id=r.learner_id AND surface IN ('practice','lesson','feedback')
                AND day BETWEEN $3::date AND $4::date) a ON true
@@ -246,7 +259,10 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
           ],
         )
       ).rows;
-      const minutes = (seconds: number) => Math.round(seconds / 6) / 10;
+      // Minutes to a tenth.
+      const tenths = 10;
+      const minutes = (seconds: number) =>
+        Math.round((seconds / SECONDS_PER_MINUTE) * tenths) / tenths;
       const byPerson = new Map(rows.map((row) => [row.person_id, row]));
       return {
         range,
@@ -255,19 +271,19 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
         students: roster.map((member) => {
           const row = byPerson.get(member.id)!;
           const market = minutes(row.market_seconds);
-          const practice = minutes(row.practice_ms / 1000);
+          const practice = minutes(row.practice_ms / MS_PER_SECOND);
           return {
             personId: row.person_id,
             name: member.name,
             leftOff: member.leftOff,
-            earned: row.earned,
-            spent: row.spent,
-            balance: row.balance,
+            earnedSeconds: row.earned,
+            spentSeconds: row.spent,
+            balanceSeconds: row.balance,
             marketMinutes: market,
             gameMinutes: minutes(row.game_seconds),
             practiceMinutes: practice,
-            /** The visit's share of the time: market over market plus
-             * practice. Null before either. */
+            /** The market's share of the time: market over market plus
+             * practice, to a thousandth. Null before either. */
             rewardShare:
               market + practice > 0
                 ? Math.round((market / (market + practice)) * 1000) / 1000

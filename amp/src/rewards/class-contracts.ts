@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { rewardSettingsSchema } from "./settings.js";
 
+/** A class's settings as the server sends them back: the dials as stored. */
+const classSettings = rewardSettingsSchema.extend({
+  dials: z.record(z.string(), z.unknown()),
+});
+
 /** A student of the class, by their roster person, as the class's lists name
  * them, and whether their adult left them off rewards. */
 const rewardStudent = z.strictObject({
@@ -21,7 +26,10 @@ export const rewardClassResource = z.discriminatedUnion("available", [
     available: z.literal(true),
     /** This reader may change them (a teacher, the family's holder). */
     canEdit: z.boolean(),
-    settings: rewardSettingsSchema,
+    settings: classSettings,
+    /** What each dial is when its adults haven't chosen: the class's
+     * policy's value, else the default (variables.ts). */
+    dialDefaults: z.record(z.string(), z.unknown()),
     students: z.array(rewardStudent),
   }),
 ]);
@@ -35,16 +43,17 @@ export const rewardLeaveOffSchema = z.strictObject({ leftOff: z.boolean() });
  * the range, in their own days. */
 export const rewardReportResource = z.strictObject({
   range: z.strictObject({ from: z.string(), to: z.string() }),
-  settings: rewardSettingsSchema,
+  settings: classSettings,
   students: z.array(
     z.strictObject({
       personId: z.uuid(),
       name: z.string(),
       leftOff: z.boolean(),
-      earned: z.number(),
-      spent: z.number(),
-      balance: z.number(),
-      /** The whole visit's clock, games included. */
+      /** Seconds earned and spent in the range, and the bank now. */
+      earnedSeconds: z.number(),
+      spentSeconds: z.number(),
+      balanceSeconds: z.number(),
+      /** Minutes active in the market, games included. */
       marketMinutes: z.number(),
       gameMinutes: z.number(),
       practiceMinutes: z.number(),

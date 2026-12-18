@@ -974,6 +974,8 @@ test(
             "level_days.csv",
             "market_visits.csv",
             "reward_ledger.csv",
+            "reward_sessions.csv",
+            "reward_terms.csv",
             "roster.csv",
             "skill_days.csv",
           ]);

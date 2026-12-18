@@ -2,14 +2,16 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { Authenticator } from "../server/auth.js";
 import { ApiError, type Repository } from "../server/repository.js";
+import { ID_MAX } from "./catalog.js";
 import type { RewardStore } from "./store.js";
 
 /**
  * A learner's rewards (docs/rewards.md), for whoever may practice as them:
  * their own session, or the adult whose learner it is (`parent` in app.ts,
  * with its consent check). Every request runs in the learner's locked
- * transaction. No route accepts an amount: points come only from answers,
- * and a price only from the server's catalog and policy.
+ * transaction. No route accepts an amount: time comes only from answers,
+ * a price only from the server's catalog and values, and what a session
+ * spends only from the server's clock.
  */
 export function registerRewardRoutes(
   app: FastifyInstance,
@@ -29,51 +31,48 @@ export function registerRewardRoutes(
       return run(tx.rewards());
     });
   }
-  /** Balance, earned since the last visit, threshold, visit and game,
-   * inventory, equipped set and the policy summary. */
+  /** The bank in seconds, how to show it, the gate and why, the open
+   * session with its rate by the server's clock, the day's spending, the
+   * inventory and what is worn. */
   app.get(base, (request) => withRewards(request, (r) => r.state()));
+  /** Items priced in seconds, and the games the server meters. */
   app.get(`${base}/catalog`, (request) =>
     withRewards(request, (r) => r.catalog()),
   );
-  /** Seconds left on the visit and any game, by the server's clock. */
-  app.get(`${base}/visit`, (request) =>
-    withRewards(request, (r) => r.visitState()),
-  );
-  app.post(`${base}/visit`, (request) => {
-    empty.parse(request.body ?? {});
-    return withRewards(request, (r) => r.startVisit());
+  const activity = z.string().min(1).max(ID_MAX);
+  /** Opens the market, or goes on with the open session. */
+  app.post(`${base}/session`, (request) => {
+    const body = z
+      .strictObject({ activity: activity.optional() })
+      .parse(request.body ?? {});
+    return withRewards(request, (r) => r.startSession(body.activity ?? "hub"));
   });
-  app.post(`${base}/visit/end`, (request) => {
+  /** What the page is doing now, and whether the learner is there. */
+  app.post(`${base}/session/check-in`, (request) => {
+    const body = z
+      .strictObject({ activity, active: z.boolean() })
+      .parse(request.body);
+    return withRewards(request, (r) => r.checkIn(body.activity, body.active));
+  });
+  /** "Save my time": the session ends now. */
+  app.post(`${base}/session/end`, (request) => {
     empty.parse(request.body ?? {});
-    return withRewards(request, (r) => r.endVisit());
+    return withRewards(request, (r) => r.endSession());
   });
   const purchase = z.strictObject({
     requestId: z.uuid(),
-    itemId: z.string().min(1).max(100),
+    itemId: z.string().min(1).max(ID_MAX),
   });
   app.post(`${base}/purchases`, (request) => {
     const { requestId, itemId } = purchase.parse(request.body);
     return withRewards(request, (r) => r.purchase(requestId, itemId));
   });
   const equip = z.strictObject({
-    slot: z.string().min(1).max(40),
-    itemId: z.string().min(1).max(100).nullable(),
+    slot: z.string().min(1).max(ID_MAX),
+    itemId: z.string().min(1).max(ID_MAX).nullable(),
   });
   app.post(`${base}/equipped`, (request) => {
     const { slot, itemId } = equip.parse(request.body);
     return withRewards(request, (r) => r.equip(slot, itemId));
-  });
-  const game = z.strictObject({
-    requestId: z.uuid(),
-    gameId: z.string().min(1).max(100),
-    minutes: z.number().int().min(1).max(240),
-  });
-  app.post(`${base}/games`, (request) => {
-    const { requestId, gameId, minutes } = game.parse(request.body);
-    return withRewards(request, (r) => r.startGame(requestId, gameId, minutes));
-  });
-  app.post(`${base}/games/end`, (request) => {
-    empty.parse(request.body ?? {});
-    return withRewards(request, (r) => r.endGame());
   });
 }

@@ -628,6 +628,7 @@ export class FamilyRepository {
       "amp_reward_inventory",
       "amp_game_sessions",
       "amp_market_visits",
+      "amp_reward_sessions",
       "amp_reward_ledger",
       "amp_reward_policy_assignments",
     ])
@@ -919,7 +920,8 @@ export class FamilyRepository {
             "SELECT jsonb_build_object('learnerId',h.learner_id,'day',h.day,'kind',h.kind,'skillId',h.skill_id,'opened',h.opened) AS value FROM amp_help_days h JOIN amp_learners l ON l.id=h.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY h.learner_id,h.day,h.kind,h.skill_id",
           ],
         );
-      // Points, items, visits and game time (migration 0188).
+      // The time bank: its ledger, items, sessions and the terms each row
+      // was written under (migrations 0188, 0189).
       if (
         (
           await client.query(
@@ -947,6 +949,14 @@ export class FamilyRepository {
           [
             "game-session",
             "SELECT to_jsonb(x) AS value FROM amp_game_sessions x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,x.started_at,x.id",
+          ],
+          [
+            "reward-session",
+            "SELECT to_jsonb(x) AS value FROM amp_reward_sessions x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,x.started_at,x.id",
+          ],
+          [
+            "reward-terms",
+            "SELECT to_jsonb(x) AS value FROM amp_reward_terms x WHERE x.id IN (SELECT r.terms_id FROM amp_reward_ledger r JOIN amp_learners l ON l.id=r.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) UNION SELECT s.terms_id FROM amp_reward_sessions s JOIN amp_learners l ON l.id=s.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1))) ORDER BY x.id",
           ],
           [
             "reward-policy",

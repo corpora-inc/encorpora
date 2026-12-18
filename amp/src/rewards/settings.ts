@@ -1,30 +1,62 @@
 import { z } from "zod";
 import { SchoolError } from "../schools/contracts.js";
+import {
+  DAYS_PER_WEEK,
+  marketOpenings,
+  parseDials,
+  rewardVariables,
+  type Dials,
+} from "./variables.js";
 
 /** A class's reward controls (`amp_reward_class_settings`). A family's are
- * its family class's, so a parent and a teacher use the same ones. */
-export const marketOpenings = ["always", "after-practice", "days"] as const;
-const weekday = z.number().int().min(0).max(6);
+ * its family class's, so a parent and a teacher use the same ones: the
+ * switch, when the market opens, and the dials (variables.ts, `adult`). */
+export { marketOpenings };
+const weekday = z.number().int().min(0).max(DAYS_PER_WEEK - 1);
+const answers = rewardVariables["schedule.practiceAnswers"] as {
+  min: number;
+  max: number;
+};
+const dialsSchema = z
+  .record(z.string(), z.unknown())
+  .transform((raw, ctx) => {
+    try {
+      return parseDials(raw);
+    } catch (error) {
+      ctx.addIssue({
+        code: "custom",
+        message: error instanceof Error ? error.message : String(error),
+      });
+      return z.NEVER;
+    }
+  });
 export const rewardSettingsSchema = z.strictObject({
   /** Off by default: nothing is earned, shown or written. */
   enabled: z.boolean(),
   /** When the market may open: any time, once the learner has answered
    * `practiceAnswers` problems in their day, or on `marketDays` (0 Sunday). */
   marketOpens: z.enum(marketOpenings),
-  marketDays: z.array(weekday).max(7),
-  practiceAnswers: z.number().int().min(1).max(500),
-  /** Game minutes a day; null leaves the policy's cap. */
-  dailyPlayMinutes: z.number().int().min(0).max(240).nullable(),
+  marketDays: z.array(weekday).max(DAYS_PER_WEEK),
+  practiceAnswers: z.number().int().min(answers.min).max(answers.max),
+  /** The adults' choices of the reward variables (`DialId`); a dial not
+   * here takes the policy's value. */
+  dials: dialsSchema,
 });
-export type RewardSettings = z.infer<typeof rewardSettingsSchema>;
+export type RewardSettings = Omit<
+  z.infer<typeof rewardSettingsSchema>,
+  "dials"
+> & { dials: Dials };
 export const DEFAULT_REWARD_SETTINGS: RewardSettings = Object.freeze({
-  enabled: false,
-  marketOpens: "always",
+  enabled: rewardVariables["rewards.switch"].default as boolean,
+  marketOpens: rewardVariables["schedule.opens"]
+    .default as RewardSettings["marketOpens"],
   marketDays: [],
-  practiceAnswers: 20,
-  dailyPlayMinutes: null,
+  practiceAnswers: rewardVariables["schedule.practiceAnswers"]
+    .default as number,
+  dials: {},
 }) as RewardSettings;
-/** A write names only what changes. */
+/** A write names only what changes; `dials` names only the dials that
+ * change. */
 export const rewardSettingsWriteSchema = rewardSettingsSchema
   .partial()
   .refine((value) => Object.keys(value).length > 0, "empty");
@@ -36,7 +68,11 @@ export function applyRewardSettings(
   raw: unknown,
 ): RewardSettings {
   const change = rewardSettingsWriteSchema.parse(raw);
-  const next = rewardSettingsSchema.parse({ ...current, ...change });
+  const next = rewardSettingsSchema.parse({
+    ...current,
+    ...change,
+    dials: { ...current.dials, ...(change.dials ?? {}) },
+  }) as RewardSettings;
   next.marketDays = [...new Set(next.marketDays)].sort();
   if (next.marketOpens === "days" && next.marketDays.length === 0)
     throw new SchoolError(400, "market_days_required");
@@ -55,7 +91,7 @@ export type SettingsRow = {
   market_opens: RewardSettings["marketOpens"];
   market_days: number[];
   practice_answers: number;
-  daily_play_minutes: number | null;
+  dials: Record<string, unknown> | null;
 };
 export function settingsFromRow(row: SettingsRow): RewardSettings {
   return {
@@ -63,7 +99,7 @@ export function settingsFromRow(row: SettingsRow): RewardSettings {
     marketOpens: row.market_opens,
     marketDays: row.market_days.map(Number),
     practiceAnswers: row.practice_answers,
-    dailyPlayMinutes: row.daily_play_minutes,
+    dials: parseDials(row.dials ?? {}),
   };
 }
 
@@ -74,7 +110,9 @@ export type LearnerRewardSettings = {
     RewardSettings,
     "marketOpens" | "marketDays" | "practiceAnswers"
   >[];
-  dailyPlayMinutes: number | null;
+  /** Each counted class's dials; the strictest choice of each holds
+   * (variables.ts `resolveRewardValues`). */
+  dials: Dials[];
 };
 /** One of a learner's classes as their rewards read it: its stored controls
  * (null when its adults never set them), whether rewards are open to it
@@ -90,10 +128,10 @@ export type ClassRewardVote = {
  * turned them on, and none of their classes turned them off or left them
  * off. A class whose adults never set the switch neither turns rewards on
  * nor blocks them. A class rewards aren't open to counts as off: it cannot
- * turn them on, and its market rule and cap don't apply; an "off" its adults
- * chose still holds. So whoever turned rewards on for a learner can always
- * see the switch and turn it off. Every counted class's market rule must
- * hold, and the smallest play cap wins.
+ * turn them on, and its market rule and dials don't apply; an "off" its
+ * adults chose still holds. So whoever turned rewards on for a learner can
+ * always see the switch and turn it off. Every counted class's market rule
+ * must hold, and of each dial the strictest choice holds.
  */
 export function learnerRewardSettings(
   classes: readonly ClassRewardVote[],
@@ -104,22 +142,19 @@ export function learnerRewardSettings(
     .filter((c) => c.available && c.settings?.enabled)
     .map((c) => c.settings!);
   if (!on.length) return null;
-  const caps = on
-    .map((c) => c.dailyPlayMinutes)
-    .filter((cap): cap is number => cap !== null);
   return {
     schedules: on.map(({ marketOpens, marketDays, practiceAnswers }) => ({
       marketOpens,
       marketDays,
       practiceAnswers,
     })),
-    dailyPlayMinutes: caps.length ? Math.min(...caps) : null,
+    dials: on.map((c) => c.dials),
   };
 }
 
 /** Whether every class's market rule allows a visit now. */
 export function marketScheduleOpen(
-  settings: LearnerRewardSettings,
+  settings: Pick<LearnerRewardSettings, "schedules">,
   today: { weekday: number; answers: number },
 ): boolean {
   return settings.schedules.every((rule) =>
@@ -131,27 +166,29 @@ export function marketScheduleOpen(
   );
 }
 
-/** Whether a visit could start now, and if not, why: the policy's market,
- * every class's rule, then the points earned since the last visit began.
- * The one rule the server applies (store.ts `marketGate`) and practice's
- * badge reflects (web/features/market/entrance.ts). */
+/** Whether a visit could start now, and if not, why: every class's rule,
+ * then the day's limit, then the bank against the entry minimum. The one
+ * rule the server applies (store.ts) and practice's badge reflects
+ * (web/features/market/entrance.ts). */
+export type GateReason = "market-closed" | "daily-limit" | "market-locked";
 export type MarketGate =
   | { open: true; reason: null }
-  | {
-      open: false;
-      reason: "market-off" | "market-closed" | "market-locked";
-    };
+  | { open: false; reason: GateReason };
 export function marketGateOf(input: {
-  marketEnabled: boolean;
-  entryThreshold: number;
-  settings: LearnerRewardSettings;
+  settings: Pick<LearnerRewardSettings, "schedules">;
   today: { weekday: number; answers: number };
-  earnedSinceVisit: number;
+  /** Seconds in the bank now. */
+  balance: number;
+  entrySeconds: number;
+  /** Seconds spent in the learner's day, and the most they may spend. */
+  spentToday: number;
+  dailyLimit: number | null;
 }): MarketGate {
-  if (!input.marketEnabled) return { open: false, reason: "market-off" };
   if (!marketScheduleOpen(input.settings, input.today))
     return { open: false, reason: "market-closed" };
-  if (input.earnedSinceVisit < input.entryThreshold)
+  if (input.dailyLimit !== null && input.spentToday >= input.dailyLimit)
+    return { open: false, reason: "daily-limit" };
+  if (input.balance < input.entrySeconds)
     return { open: false, reason: "market-locked" };
   return { open: true, reason: null };
 }

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import { ApiError } from "../server/repository.js";
 import { studentInClassSql } from "../schools/principal.js";
@@ -6,32 +6,52 @@ import {
   rewardsAvailableFor,
   type RewardsAvailability,
 } from "./availability.js";
-import { catalog, catalogItem, games, slots } from "./catalog.js";
+import { catalogItem, slots } from "./catalog.js";
+import { meteredGameKind, meteredGames } from "./games.js";
+import {
+  charge,
+  chargedSeconds,
+  endOf,
+  isActivity,
+  isGame,
+  rateOf,
+  standingOf,
+  type MeterSession,
+  type Standing,
+} from "./meter.js";
 import {
   DEFAULT_REWARD_POLICY,
   itemPrice,
-  policyActive,
-  policySummary,
+  pricedCatalog,
   rewardPolicies,
+  valuesActive,
   type RewardPolicy,
 } from "./policy.js";
 import {
   learnerRewardSettings,
   marketGateOf,
-  type MarketGate,
   REWARDS_LEFT_OFF_KEY,
   settingsFromRow,
   type LearnerRewardSettings,
+  type MarketGate,
   type SettingsRow,
 } from "./settings.js";
+import {
+  MS_PER_SECOND,
+  resolveRewardValues,
+  SECONDS_PER_MINUTE,
+  termIds,
+  type RewardValues,
+} from "./variables.js";
 
 type Database = Pick<PoolClient, "query">;
 
-/** Rewards in force for one learner: their classes' controls and their
- * policy. Absent when rewards are off for them. */
+/** Rewards in force for one learner: their classes' controls, their policy
+ * and the values those give. Absent when rewards are off for them. */
 export type RewardContext = {
   settings: LearnerRewardSettings;
   policy: RewardPolicy;
+  values: RewardValues;
 };
 /** An answer as the earn rules read it. */
 export type RewardAnswer = {
@@ -48,23 +68,21 @@ export type RewardAnswer = {
    * floors (which read the server's own record) do not apply. */
   source: "app" | "offline";
 };
+/** What an answer paid, in seconds, and the bank after it. */
 export type RewardCredit = {
   earned: number;
   balance: number;
-  earnedSinceVisit: number;
-  entryThreshold: number;
+  entrySeconds: number;
 };
 
-const EARN_REASONS = {
-  correct: "correct",
-  correctAfterMiss: "correct-after-miss",
-  lessonThenCorrect: "lesson-then-correct",
-  sessionFinished: "session-finished",
-  activeDays: "active-days",
-} as const;
+/** The surfaces whose active time is practice: the time reports' own
+ * (rewards/class-routes.ts, schools/evidence.ts). */
+const PRACTICE_SURFACES = ["practice", "lesson", "feedback"];
 
 /** The policy for a learner: their own latest assignment, else the latest
- * of their classes', else the default. */
+ * of their classes', else the default. A version this code doesn't know
+ * (a rollback, say) is logged and the default holds: a reward fault never
+ * stops practice. */
 export async function learnerPolicy(
   db: Database,
   learnerId: string,
@@ -80,9 +98,12 @@ export async function learnerPolicy(
   ).rows[0] as { policy_version: string } | undefined;
   if (!row) return DEFAULT_REWARD_POLICY;
   const policy = rewardPolicies.get(row.policy_version);
-  if (!policy)
-    throw new Error(`Unknown reward policy assigned: ${row.policy_version}`);
-  return policy;
+  if (policy) return policy;
+  console.error("[rewards] unknown policy assigned; the default holds", {
+    learnerId,
+    version: row.policy_version,
+  });
+  return DEFAULT_REWARD_POLICY;
 }
 
 /** Assigns a policy to a learner or a class. Every assignment is kept with
@@ -109,17 +130,78 @@ export async function assignRewardPolicy(
   return { id: row.id, assignedAt: row.assigned_at };
 }
 
+/** The terms row's id: the policy and every value, hashed. */
+export function termsIdOf(version: string, values: RewardValues): string {
+  const ordered = termIds.map((id) => [id, values[id]]);
+  return createHash("sha256")
+    .update(JSON.stringify([version, ordered]))
+    .digest("hex");
+}
+/** The values a terms row holds, by id. */
+const termsValues = (values: RewardValues) =>
+  Object.fromEntries(termIds.map((id) => [id, values[id]]));
+
+type SessionRow = {
+  id: string;
+  terms_id: string;
+  policy_version: string;
+  day: string;
+  activity: string;
+  active: boolean;
+  last_seen_at: Date;
+  charged: string;
+  active_seconds: string;
+  game_seconds: string;
+  ran_out_at: Date | null;
+  ran_out: "bank" | "daily-limit" | null;
+  day_end: Date;
+  values: RewardValues;
+};
+/** An open session as the meter reads it, with what the store needs. */
+type OpenSession = MeterSession & {
+  id: string;
+  termsId: string;
+  policyVersion: string;
+  day: string;
+  dayEnd: number;
+  values: RewardValues;
+};
+const sessionOf = (row: SessionRow): OpenSession => ({
+  id: row.id,
+  termsId: row.terms_id,
+  policyVersion: row.policy_version,
+  day: row.day,
+  dayEnd: row.day_end.getTime(),
+  values: row.values,
+  activity: row.activity,
+  active: row.active,
+  charged: Number(row.charged),
+  activeSeconds: Number(row.active_seconds),
+  gameSeconds: Number(row.game_seconds),
+  lastSeenAt: row.last_seen_at.getTime(),
+  ranOutAt: row.ran_out_at?.getTime() ?? null,
+  ranOut: row.ran_out,
+});
+type EndReason =
+  | "saved"
+  | "lapsed"
+  | "bank"
+  | "daily-limit"
+  | "midnight"
+  | "rewards-off";
+
 /**
- * One learner's points, market visits and game time. Every method runs
+ * One learner's bank, its sessions and their items. Every method runs
  * inside a transaction that holds the learner's row lock
  * (`PostgresRepository.transaction`, `OfflineRepository`), so two requests
  * for one learner never interleave: a balance read and the spend that
- * follows it are one step.
+ * follows it are one step, and two check-ins never charge the same second.
  */
 export class RewardStore {
   private loaded?: Promise<RewardContext | null>;
   /** Known off for this learner: later answers skip the step whole. */
   private off = false;
+  private terms = new Map<string, Promise<string>>();
   constructor(
     private readonly db: Database,
     readonly learnerId: string,
@@ -142,7 +224,7 @@ export class RewardStore {
     const rows = (
       await this.db.query(
         `SELECT c.id AS class_id,c.org_id,o.path::text[] AS path,
-           s.enabled,s.market_opens,s.market_days,s.practice_answers,s.daily_play_minutes,
+           s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials,
            COALESCE(ss."values"->$2::text ? p.id::text,false) AS left_off
          FROM amp_people p JOIN amp_enrollments e ON e.person_id=p.id
          JOIN amp_classes c ON c.id=e.class_id AND c.archived_at IS NULL
@@ -179,45 +261,80 @@ export class RewardStore {
       this.learnerId,
       rows.map((row) => row.class_id),
     );
-    if (!policyActive(policy)) this.off = true;
-    return { settings, policy };
+    const values = resolveRewardValues({
+      policy: policy.values,
+      dials: settings.dials,
+    });
+    if (!valuesActive(values)) this.off = true;
+    return { settings, policy, values };
   }
 
   /** Whether rewards are on for this learner: what practice reads to show
-   * the points and the market's way in (`practiceState`). Offered nowhere:
-   * false, with no query. */
+   * the bank and the market's way in (`practiceState`). Offered nowhere:
+   * false, with no query. A fault here is logged and reads as off: rewards
+   * never stop practice. */
   async on(): Promise<boolean> {
-    const context = await this.context();
-    return !!context && policyActive(context.policy);
+    if (!this.availability) return false;
+    await this.db.query("SAVEPOINT amp_reward_on");
+    try {
+      const context = await this.context();
+      await this.db.query("RELEASE SAVEPOINT amp_reward_on");
+      return !!context && valuesActive(context.values);
+    } catch (error) {
+      await this.db.query("ROLLBACK TO SAVEPOINT amp_reward_on");
+      console.error("[rewards] whether rewards are on was not read", {
+        learnerId: this.learnerId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      this.off = true;
+      this.loaded = Promise.resolve(null);
+      return false;
+    }
   }
 
-  async balance(): Promise<number> {
+  /** The terms row for these values, written once. */
+  private termsFor(context: Pick<RewardContext, "policy" | "values">) {
+    const id = termsIdOf(context.policy.version, context.values);
+    let written = this.terms.get(id);
+    if (!written) {
+      written = this.db
+        .query(
+          `INSERT INTO amp_reward_terms(id,policy_version,"values") VALUES($1,$2,$3)
+           ON CONFLICT(id) DO NOTHING`,
+          [id, context.policy.version, JSON.stringify(termsValues(context.values))],
+        )
+        .then(() => id);
+      this.terms.set(id, written);
+    }
+    return written;
+  }
+
+  private async ledger(): Promise<number> {
     return Number(
       (
         await this.db.query(
-          "SELECT COALESCE(sum(amount),0)::int AS balance FROM amp_reward_ledger WHERE learner_id=$1",
+          "SELECT COALESCE(sum(amount),0)::int AS sum FROM amp_reward_ledger WHERE learner_id=$1",
           [this.learnerId],
         )
-      ).rows[0].balance,
+      ).rows[0].sum,
     );
   }
-  /** Points earned since the last visit began (all of them before the
-   * first): what opens the market. Spending never lowers it. */
-  async earnedSinceVisit(): Promise<number> {
-    return Number(
-      (
-        await this.db.query(
-          `SELECT COALESCE(sum(amount),0)::int AS earned FROM amp_reward_ledger
-           WHERE learner_id=$1 AND amount>0 AND created_at>=COALESCE(
-             (SELECT max(started_at) FROM amp_market_visits WHERE learner_id=$1),'-infinity')`,
-          [this.learnerId],
-        )
-      ).rows[0].earned,
-    );
+  /** The bank: the ledger's sum less what an open session has charged so
+   * far, in whole seconds rounded in the child's favor. What every reader
+   * sees, and what a purchase checks. */
+  async balance(): Promise<number> {
+    const row = (
+      await this.db.query(
+        `SELECT COALESCE((SELECT sum(amount) FROM amp_reward_ledger WHERE learner_id=$1),0)::int
+           -COALESCE((SELECT floor(charged) FROM amp_reward_sessions WHERE learner_id=$1 AND ended_at IS NULL),0)::int AS balance`,
+        [this.learnerId],
+      )
+    ).rows[0];
+    return Math.max(0, Number(row.balance));
   }
 
   /**
-   * Credits an answer under the learner's policy, in the caller's
+   * Credits an answer under the learner's values, in the caller's
    * transaction. Rewards offered nowhere (`AMP_REWARDS` unset): no database
    * work at all. Off for this learner: their controls are read once per
    * store and nothing is written. A failure here is logged and undone to a
@@ -242,9 +359,8 @@ export class RewardStore {
   }
   private async credit(answer: RewardAnswer): Promise<RewardCredit | null> {
     const context = await this.context();
-    if (!context || !policyActive(context.policy)) return null;
-    const { policy } = context;
-    const { earn } = policy;
+    if (!context || !valuesActive(context.values)) return null;
+    const { values } = context;
     let earned = 0;
     // Offline problems have their own ids; keep them apart from the app's.
     const source =
@@ -254,99 +370,129 @@ export class RewardStore {
     if (answer.correct) {
       const rate =
         answer.source === "app" && answer.attemptId
-          ? await this.integrityRate(policy, {
+          ? await this.integrityRate(values, {
               ...answer,
               attemptId: answer.attemptId,
             })
           : 1;
-      const pay = (points: number) => Math.floor(points * rate);
-      earned += await this.pay(
-        EARN_REASONS.correct,
-        source,
-        pay(earn.correct),
-        policy,
-      );
+      const pay = (seconds: number) => Math.floor(seconds * rate);
+      if (values["earn.basis"] === "right-answers")
+        earned += await this.pay(
+          context,
+          "correct",
+          source,
+          pay(values["earn.secondsPerRightAnswer"]),
+        );
       if (
-        earn.correctAfterMiss > 0 &&
+        values["earn.retryBonusSeconds"] > 0 &&
         answer.skillId &&
         (await this.previousMissed(answer.skillId, answer.attemptId))
       )
         earned += await this.pay(
-          EARN_REASONS.correctAfterMiss,
+          context,
+          "correct-after-miss",
           source,
-          pay(earn.correctAfterMiss),
-          policy,
-        );
-      if (
-        earn.lessonThenCorrect > 0 &&
-        answer.help?.some((kind) => kind === "lesson" || kind === "video")
-      )
-        earned += await this.pay(
-          EARN_REASONS.lessonThenCorrect,
-          source,
-          pay(earn.lessonThenCorrect),
-          policy,
+          pay(values["earn.retryBonusSeconds"]),
         );
     }
-    if (earn.sessionFinished.points > 0) {
-      const today = await this.today();
-      if (today.answers >= earn.sessionFinished.answers)
-        earned += await this.pay(
-          EARN_REASONS.sessionFinished,
-          today.day,
-          earn.sessionFinished.points,
-          policy,
-        );
-    }
-    if (earn.activeDays.points > 0) {
-      const week = (
-        await this.db.query(
-          `SELECT to_char(date_trunc('week',now() AT TIME ZONE amp_learner_zone($1)),'YYYY-MM-DD') AS week,
-             count(DISTINCT (created_at AT TIME ZONE amp_learner_zone($1))::date)::int AS days
-           FROM amp_attempts WHERE learner_id=$1
-             AND created_at AT TIME ZONE amp_learner_zone($1)>=date_trunc('week',now() AT TIME ZONE amp_learner_zone($1))`,
-          [this.learnerId],
-        )
-      ).rows[0] as { week: string; days: number };
-      if (week.days >= earn.activeDays.days)
-        earned += await this.pay(
-          EARN_REASONS.activeDays,
-          week.week,
-          earn.activeDays.points,
-          policy,
-        );
-    }
+    if (values["earn.basis"] === "active-time")
+      earned += await this.payActiveTime(context);
     return {
       earned,
       balance: await this.balance(),
-      earnedSinceVisit: await this.earnedSinceVisit(),
-      entryThreshold: policy.market.entryThreshold,
+      entrySeconds: values["bank.entrySeconds"],
     };
   }
-  /** One ledger row, once per (reason, source). Returns what it paid. */
+  /** What the bank can still take under `bank.maxSeconds`. */
+  private async room(values: RewardValues): Promise<number> {
+    const max = values["bank.maxSeconds"];
+    return max === null
+      ? Number.POSITIVE_INFINITY
+      : Math.max(0, max - (await this.balance()));
+  }
+  /** One earned row, once per (reason, source), within the bank's room.
+   * Returns what it paid. */
   private async pay(
-    reason: string,
+    context: RewardContext,
+    reason: "correct" | "correct-after-miss" | "game-award",
     sourceId: string,
-    amount: number,
-    policy: RewardPolicy,
+    seconds: number,
   ): Promise<number> {
+    const amount = Math.min(seconds, await this.room(context.values));
     if (amount <= 0) return 0;
     const inserted = await this.db.query(
-      `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version)
-       VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(learner_id,reason,source_id) DO NOTHING`,
-      [randomUUID(), this.learnerId, amount, reason, sourceId, policy.version],
+      `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+       VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(learner_id,reason,source_id) DO NOTHING`,
+      [
+        randomUUID(),
+        this.learnerId,
+        amount,
+        reason,
+        sourceId,
+        context.policy.version,
+        await this.termsFor(context),
+      ],
     );
     return inserted.rowCount ? amount : 0;
   }
+  /**
+   * Earning by active practice time: the whole minutes of active practice
+   * the learner's own record holds for today and yesterday (their days,
+   * the measure the time reports use: `amp_active_days`, credited by the
+   * page's heartbeat, visible and touched within the last minute, never
+   * more than the wall clock), less those already paid. One row per day
+   * and count reached (`<day>#<minutes>`), so a retry pays nothing twice,
+   * and minutes counted while the bank was full pay 0 and are not paid
+   * later.
+   */
+  private async payActiveTime(context: RewardContext): Promise<number> {
+    const days = (
+      await this.db.query(
+        `SELECT to_char(a.day,'YYYY-MM-DD') AS day,
+           floor(sum(a.active_ms)/$3::numeric/$4::numeric)::int AS minutes,
+           COALESCE((SELECT max(split_part(r.source_id,'#',2)::int) FROM amp_reward_ledger r
+             WHERE r.learner_id=$1 AND r.reason='active-time'
+               AND split_part(r.source_id,'#',1)=to_char(a.day,'YYYY-MM-DD')),0) AS paid
+         FROM amp_active_days a
+         WHERE a.learner_id=$1 AND a.surface=ANY($2::text[])
+           AND a.day>=(clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date-1
+         GROUP BY a.day ORDER BY a.day`,
+        [this.learnerId, PRACTICE_SURFACES, MS_PER_SECOND, SECONDS_PER_MINUTE],
+      )
+    ).rows as { day: string; minutes: number; paid: number }[];
+    let earned = 0;
+    for (const { day, minutes, paid } of days) {
+      if (minutes <= paid) continue;
+      const amount = Math.min(
+        (minutes - paid) * context.values["earn.secondsPerActiveMinute"],
+        await this.room(context.values),
+      );
+      const inserted = await this.db.query(
+        `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+         VALUES($1,$2,$3,'active-time',$4,$5,$6) ON CONFLICT(learner_id,reason,source_id) DO NOTHING`,
+        [
+          randomUUID(),
+          this.learnerId,
+          amount,
+          `${day}#${minutes}`,
+          context.policy.version,
+          await this.termsFor(context),
+        ],
+      );
+      if (inserted.rowCount) earned += amount;
+    }
+    return earned;
+  }
   /** The product of the floors that trip for this answer (1: none). */
   private async integrityRate(
-    policy: RewardPolicy,
+    values: RewardValues,
     answer: RewardAnswer & { attemptId: string },
   ): Promise<number> {
     const { attemptId, problemId } = answer;
-    const { pace, accuracy } = policy.integrity;
     let rate = 1;
-    if (pace.seconds > 0 && pace.multiplier < 1) {
+    const paceSeconds = values["integrity.paceSeconds"];
+    const paceMultiplier = values["integrity.paceMultiplier"];
+    if (paceSeconds > 0 && paceMultiplier < 1) {
       // From serving (or the last answer, if later) to this answer.
       const seconds = (
         await this.db.query(
@@ -356,22 +502,24 @@ export class RewardStore {
           [this.learnerId, problemId, attemptId, answer.answeredAt ?? null],
         )
       ).rows[0].seconds as number | null;
-      if (seconds !== null && seconds < pace.seconds) rate *= pace.multiplier;
+      if (seconds !== null && seconds < paceSeconds) rate *= paceMultiplier;
     }
-    if (accuracy.minCorrectShare > 0 && accuracy.multiplier < 1) {
+    const window = values["integrity.accuracyWindow"];
+    const minShare = values["integrity.accuracyMinShare"];
+    const accuracyMultiplier = values["integrity.accuracyMultiplier"];
+    if (minShare > 0 && accuracyMultiplier < 1) {
       const recent = (
         await this.db.query(
           `SELECT (outcome->>'correct')::boolean AS correct FROM amp_attempts
            WHERE learner_id=$1 AND id<>$2 ORDER BY created_at DESC,id DESC LIMIT $3`,
-          [this.learnerId, attemptId, accuracy.window],
+          [this.learnerId, attemptId, window],
         )
       ).rows as { correct: boolean }[];
       if (
-        recent.length >= accuracy.window &&
-        recent.filter((row) => row.correct).length / recent.length <
-          accuracy.minCorrectShare
+        recent.length >= window &&
+        recent.filter((row) => row.correct).length / recent.length < minShare
       )
-        rate *= accuracy.multiplier;
+        rate *= accuracyMultiplier;
     }
     return rate;
   }
@@ -386,147 +534,313 @@ export class RewardStore {
     ).rows[0] as { correct: boolean } | undefined;
     return row?.correct === false;
   }
-  /** The learner's own day: its date, weekday and answers so far. */
-  private async today() {
-    return (
+
+  /** The server's clock and the learner's own day. */
+  private async clock() {
+    const row = (
       await this.db.query(
-        `SELECT to_char(d,'YYYY-MM-DD') AS day,EXTRACT(DOW FROM d)::int AS weekday,
-           (SELECT count(*)::int FROM amp_attempts WHERE learner_id=$1
-              AND (created_at AT TIME ZONE amp_learner_zone($1))::date=d) AS answers
-         FROM (SELECT (now() AT TIME ZONE amp_learner_zone($1))::date AS d) today`,
+        `SELECT clock_timestamp() AS now,to_char(d,'YYYY-MM-DD') AS day,EXTRACT(DOW FROM d)::int AS weekday
+         FROM (SELECT (clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date AS d) today`,
         [this.learnerId],
       )
-    ).rows[0] as { day: string; weekday: number; answers: number };
+    ).rows[0] as { now: Date; day: string; weekday: number };
+    return { now: row.now.getTime(), day: row.day, weekday: row.weekday };
+  }
+  /** Answers in the learner's day, for a market that opens after practice. */
+  private async answersToday(): Promise<number> {
+    return (
+      await this.db.query(
+        `SELECT count(*)::int AS answers FROM amp_attempts WHERE learner_id=$1
+           AND (created_at AT TIME ZONE amp_learner_zone($1))::date=(clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date`,
+        [this.learnerId],
+      )
+    ).rows[0].answers as number;
+  }
+  /** Whole seconds the learner's sessions of `day` charged, but `except`. */
+  private async spentOn(day: string, except?: string): Promise<number> {
+    return Number(
+      (
+        await this.db.query(
+          `SELECT COALESCE(sum(floor(charged)),0)::int AS spent FROM amp_reward_sessions
+           WHERE learner_id=$1 AND day=$2::date AND id<>COALESCE($3::uuid,'00000000-0000-0000-0000-000000000000')`,
+          [this.learnerId, day, except ?? null],
+        )
+      ).rows[0].spent,
+    );
   }
 
   /** Rewards in force, or a refusal the client can act on. */
   private async required(): Promise<RewardContext> {
     const context = await this.context();
-    if (!context || !policyActive(context.policy))
+    if (!context || !valuesActive(context.values))
       throw new ApiError(409, "rewards-off");
     return context;
   }
-  private async marketContext(): Promise<RewardContext> {
-    const context = await this.required();
-    if (!context.policy.market.enabled) throw new ApiError(409, "market-off");
-    return context;
+
+  /** The open session as stored, or none. */
+  private async openRow(): Promise<OpenSession | null> {
+    const row = (
+      await this.db.query(
+        `SELECT s.id,s.terms_id,s.policy_version,to_char(s.day,'YYYY-MM-DD') AS day,s.activity,s.active,
+           s.last_seen_at,s.charged,s.active_seconds,s.game_seconds,s.ran_out_at,s.ran_out,
+           ((s.day+1)::timestamp AT TIME ZONE amp_learner_zone($1)) AS day_end,t."values"
+         FROM amp_reward_sessions s JOIN amp_reward_terms t ON t.id=s.terms_id
+         WHERE s.learner_id=$1 AND s.ended_at IS NULL`,
+        [this.learnerId],
+      )
+    ).rows[0] as SessionRow | undefined;
+    return row ? sessionOf(row) : null;
+  }
+  /** Writes the meter's fields of an open session. */
+  private async persist(session: OpenSession): Promise<void> {
+    await this.db.query(
+      `UPDATE amp_reward_sessions SET activity=$2,active=$3,last_seen_at=$4,charged=$5,
+         active_seconds=$6,game_seconds=$7,ran_out_at=$8,ran_out=$9 WHERE id=$1`,
+      [
+        session.id,
+        session.activity,
+        session.active,
+        new Date(session.lastSeenAt),
+        session.charged,
+        session.activeSeconds,
+        session.gameSeconds,
+        session.ranOutAt === null ? null : new Date(session.ranOutAt),
+        session.ranOut,
+      ],
+    );
+  }
+  /** Closes a session at `at`, writing its one ledger row: what it charged,
+   * in whole seconds. */
+  private async close(
+    session: OpenSession,
+    at: number,
+    reason: EndReason,
+  ): Promise<void> {
+    await this.persist(session);
+    const spent = chargedSeconds(session);
+    let ledgerId: string | null = null;
+    if (spent > 0) {
+      ledgerId = randomUUID();
+      await this.db.query(
+        `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+         VALUES($1,$2,$3,'market',$4,$5,$6)`,
+        [
+          ledgerId,
+          this.learnerId,
+          -spent,
+          session.id,
+          session.policyVersion,
+          session.termsId,
+        ],
+      );
+    }
+    await this.db.query(
+      `UPDATE amp_reward_sessions SET ended_at=GREATEST(started_at,$2::timestamptz),end_reason=$3,ledger_id=$4 WHERE id=$1`,
+      [session.id, new Date(at), reason, ledgerId],
+    );
+  }
+  /** The open session at `now`, closing it first if it is over: gone past
+   * resuming (charged to its last check-in), or out of time. */
+  private async settle(
+    now: number,
+  ): Promise<{ session: OpenSession; standing: Standing } | null> {
+    const session = await this.openRow();
+    if (!session) return null;
+    const standing = standingOf(session, now, session.values);
+    if (standing !== "over") return { session, standing };
+    await this.close(
+      session,
+      endOf(session, session.values),
+      session.ranOut ?? "lapsed",
+    );
+    return null;
+  }
+  /** Opens a session for `day`, from `at`. */
+  private async insertSession(
+    context: RewardContext,
+    input: { day: string; at: number; activity: string; active: boolean },
+  ): Promise<OpenSession> {
+    const id = randomUUID();
+    const termsId = await this.termsFor(context);
+    await this.db.query(
+      `INSERT INTO amp_reward_sessions(id,learner_id,terms_id,policy_version,day,started_at,activity,active,last_seen_at)
+       VALUES($1,$2,$3,$4,$5::date,$6,$7,$8,$6)`,
+      [
+        id,
+        this.learnerId,
+        termsId,
+        context.policy.version,
+        input.day,
+        new Date(input.at),
+        input.activity,
+        input.active,
+      ],
+    );
+    return (await this.openRow())!;
+  }
+  /**
+   * Charges a running session up to `now`. Past midnight in the learner's
+   * zone, the time before it is the old day's: that session closes at
+   * midnight and the next goes on, with no entry minimum. Out of time, a
+   * session in the hub or the studio closes then; a game's round has its
+   * grace. Returns the session still open, if any.
+   */
+  private async advance(
+    context: RewardContext,
+    session: OpenSession,
+    now: number,
+    day: string,
+  ): Promise<OpenSession | null> {
+    let open = session;
+    if (now > open.dayEnd) {
+      const before = charge(open, open.dayEnd, {
+        values: open.values,
+        ledger: await this.ledger(),
+        spentToday: await this.spentOn(open.day, open.id),
+      });
+      if (before.ranOutAt !== null) {
+        const over = { ...open, ...before };
+        await this.close(over, endOf(over, over.values), over.ranOut!);
+        return null;
+      }
+      await this.close({ ...open, ...before }, open.dayEnd, "midnight");
+      open = await this.insertSession(context, {
+        day,
+        at: open.dayEnd,
+        activity: open.activity,
+        active: open.active,
+      });
+    }
+    const after: OpenSession = {
+      ...open,
+      ...charge(open, now, {
+        values: open.values,
+        ledger: await this.ledger(),
+        spentToday: await this.spentOn(open.day, open.id),
+      }),
+    };
+    if (after.ranOutAt !== null && standingOf(after, now, after.values) === "over") {
+      await this.close(after, endOf(after, after.values), after.ranOut!);
+      return null;
+    }
+    return after;
   }
 
-  /** The open visit, closing it first if its clock ran out. */
-  private async openVisit() {
-    await this.db.query(
-      `UPDATE amp_game_sessions SET ended_at=ends_at
-       WHERE learner_id=$1 AND ended_at IS NULL AND ends_at<=clock_timestamp()`,
-      [this.learnerId],
-    );
-    await this.db.query(
-      `UPDATE amp_market_visits SET ended_at=ends_at
-       WHERE learner_id=$1 AND ended_at IS NULL AND ends_at<=clock_timestamp()`,
-      [this.learnerId],
-    );
-    return (
-      await this.db.query(
-        `SELECT id,started_at,ends_at,
-           GREATEST(0,ceil(EXTRACT(EPOCH FROM ends_at-clock_timestamp())))::int AS remaining
-         FROM amp_market_visits WHERE learner_id=$1 AND ended_at IS NULL`,
-        [this.learnerId],
-      )
-    ).rows[0] as
-      | { id: string; started_at: Date; ends_at: Date; remaining: number }
-      | undefined;
-  }
-  private async openGame() {
-    return (
-      await this.db.query(
-        `SELECT id,game_id,minutes,started_at,ends_at,
-           GREATEST(0,ceil(EXTRACT(EPOCH FROM ends_at-clock_timestamp())))::int AS remaining
-         FROM amp_game_sessions WHERE learner_id=$1 AND ended_at IS NULL`,
-        [this.learnerId],
-      )
-    ).rows[0] as
-      | {
-          id: string;
-          game_id: string;
-          minutes: number;
-          started_at: Date;
-          ends_at: Date;
-          remaining: number;
-        }
-      | undefined;
-  }
-  private async minutesPlayedToday(): Promise<number> {
-    return Number(
-      (
-        await this.db.query(
-          `SELECT COALESCE(sum(minutes),0)::int AS minutes FROM amp_game_sessions
-           WHERE learner_id=$1 AND day=(now() AT TIME ZONE amp_learner_zone($1))::date`,
-          [this.learnerId],
-        )
-      ).rows[0].minutes,
-    );
-  }
-  private playCap(context: RewardContext) {
-    const cap = context.settings.dailyPlayMinutes;
-    return cap === null
-      ? context.policy.games.dailyCapMinutes
-      : Math.min(cap, context.policy.games.dailyCapMinutes);
-  }
-  /** Whether a visit could start now, and if not, why. */
-  private async marketGate(
+  /** Whether a session could start now, and if not, why. */
+  private async gate(
     context: RewardContext,
-    earnedSinceVisit: number,
+    clock: { day: string; weekday: number },
   ): Promise<MarketGate> {
-    if (!context.policy.market.enabled)
-      return { open: false, reason: "market-off" };
+    const needsAnswers = context.settings.schedules.some(
+      (rule) => rule.marketOpens === "after-practice",
+    );
     return marketGateOf({
-      marketEnabled: true,
-      entryThreshold: context.policy.market.entryThreshold,
       settings: context.settings,
-      today: await this.today(),
-      earnedSinceVisit,
+      today: {
+        weekday: clock.weekday,
+        answers: needsAnswers ? await this.answersToday() : 0,
+      },
+      balance: await this.balance(),
+      entrySeconds: context.values["bank.entrySeconds"],
+      spentToday: await this.spentOn(clock.day),
+      dailyLimit: context.values["limit.dailySeconds"],
     });
+  }
+
+  /** What a screen needs of an open session, by the server's clock. */
+  private async sessionView(session: OpenSession, standing: Standing, now: number) {
+    const limit = session.values["limit.dailySeconds"];
+    const spent = await this.spentOn(session.day, session.id);
+    const grace = isGame(session.activity)
+      ? session.values["round.graceSeconds"]
+      : 0;
+    return {
+      id: session.id,
+      activity: session.activity,
+      active: session.active,
+      standing,
+      /** Bank seconds spent per second here, while the learner is here. */
+      rate: rateOf(session.activity, session.values) ?? 0,
+      /** Seconds the day's limit has left, or null with no limit. */
+      limitLeftSeconds:
+        limit === null
+          ? null
+          : Math.max(0, Math.floor(limit - spent - session.charged)),
+      /** Out of time: which ran out, and the round's grace left. */
+      ranOut: session.ranOut,
+      graceSeconds:
+        session.ranOutAt === null
+          ? null
+          : Math.max(
+              0,
+              Math.ceil(
+                (session.ranOutAt + grace * MS_PER_SECOND - now) /
+                  MS_PER_SECOND,
+              ),
+            ),
+      checkInSeconds: session.values["session.checkInSeconds"],
+    };
+  }
+  /** How the learner's latest session ended, if it ended within the resume
+   * window: what a screen says when its session is gone. */
+  private async lastEnded(context: RewardContext) {
+    const row = (
+      await this.db.query(
+        `SELECT end_reason FROM amp_reward_sessions WHERE learner_id=$1 AND ended_at IS NOT NULL
+           AND ended_at>clock_timestamp()-make_interval(secs=>$2)
+         ORDER BY ended_at DESC LIMIT 1`,
+        [this.learnerId, context.values["session.resumeSeconds"]],
+      )
+    ).rows[0] as { end_reason: EndReason } | undefined;
+    return row?.end_reason ?? null;
   }
 
   /** Everything a learner's screen shows. Off: `{ enabled: false }`. */
   async state() {
     const context = await this.context();
-    if (!context || !policyActive(context.policy))
+    if (!context || !valuesActive(context.values))
       return { enabled: false as const };
-    const visit = await this.openVisit();
-    const game = visit ? await this.openGame() : undefined;
-    const earnedSinceVisit = await this.earnedSinceVisit();
-    const gate: MarketGate = visit
+    const { values } = context;
+    const clock = await this.clock();
+    const open = await this.settle(clock.now);
+    const market: MarketGate = open
       ? { open: true, reason: null }
-      : await this.marketGate(context, earnedSinceVisit);
+      : await this.gate(context, clock);
+    const limit = values["limit.dailySeconds"];
     return {
       enabled: true as const,
-      policy: policySummary(context.policy),
+      policy: context.policy.version,
       balance: await this.balance(),
-      earnedSinceVisit,
-      entryThreshold: context.policy.market.entryThreshold,
-      market: gate,
-      visit: visit ? visitView(visit) : null,
-      game: game ? gameView(game) : null,
-      play: {
-        minutesToday: await this.minutesPlayedToday(),
-        capMinutes: this.playCap(context),
+      display: {
+        unit: values["display.unit"],
+        pointsPerSecond: values["display.pointsPerSecond"],
       },
+      earn: {
+        basis: values["earn.basis"],
+        secondsPerRightAnswer: values["earn.secondsPerRightAnswer"],
+        secondsPerActiveMinute: values["earn.secondsPerActiveMinute"],
+      },
+      entrySeconds: values["bank.entrySeconds"],
+      market,
+      session: open
+        ? await this.sessionView(open.session, open.standing, clock.now)
+        : null,
+      ended: open ? null : await this.lastEnded(context),
+      today: { spentSeconds: await this.spentOn(clock.day), limitSeconds: limit },
       inventory: await this.inventory(),
       equipped: await this.equipped(),
     };
   }
-  /** The items and their prices under this learner's policy. */
+  /** The items with their prices in seconds, and the games the server
+   * meters with their rates, under this learner's values. */
   async catalog() {
-    const { policy } = await this.marketContext();
+    const { values } = await this.required();
     return {
-      items: catalog.map((item) => ({
-        ...item,
-        price: itemPrice(item, policy),
-        starter: item.basePrice === 0,
-      })),
-      games: games.map((id) => ({
+      items: pricedCatalog(values),
+      games: meteredGames().map(({ id, kind }) => ({
         id,
-        pointsPerMinute: policy.games.pointsPerMinute,
+        kind,
+        rate: rateOf(`game:${id}`, values) ?? 0,
       })),
     };
   }
@@ -549,62 +863,125 @@ export class RewardStore {
     );
   }
 
-  /** The visit and any game in it, with seconds left by the server's clock. */
-  async visitState() {
-    await this.required();
-    const visit = await this.openVisit();
-    const game = visit ? await this.openGame() : undefined;
-    return {
-      visit: visit ? visitView(visit) : null,
-      game: game ? gameView(game) : null,
-    };
-  }
-  /** Opens the market for one visit, or returns the visit already open. */
-  async startVisit() {
-    const context = await this.marketContext();
-    const open = await this.openVisit();
-    if (open) return { visit: visitView(open) };
-    const gate = await this.marketGate(context, await this.earnedSinceVisit());
-    if (!gate.open) throw new ApiError(409, gate.reason!);
-    const visit = (
-      await this.db.query(
-        `INSERT INTO amp_market_visits(id,learner_id,policy_version,started_at,ends_at)
-         VALUES($1,$2,$3,clock_timestamp(),clock_timestamp()+make_interval(mins=>$4))
-         RETURNING id,started_at,ends_at,($4*60)::int AS remaining`,
-        [
-          randomUUID(),
-          this.learnerId,
-          context.policy.version,
-          context.policy.market.visitMinutes,
-        ],
-      )
-    ).rows[0];
-    return { visit: visitView(visit) };
-  }
-  /** Ends the visit and any game in it now. */
-  async endVisit() {
-    await this.required();
-    await this.db.query(
-      "UPDATE amp_game_sessions SET ended_at=LEAST(clock_timestamp(),ends_at) WHERE learner_id=$1 AND ended_at IS NULL",
-      [this.learnerId],
-    );
-    await this.db.query(
-      "UPDATE amp_market_visits SET ended_at=LEAST(clock_timestamp(),ends_at) WHERE learner_id=$1 AND ended_at IS NULL",
-      [this.learnerId],
-    );
-    return { visit: null, game: null };
-  }
-  private async visitNeeded() {
-    const visit = await this.openVisit();
-    if (!visit) throw new ApiError(409, "visit-needed");
-    return visit;
+  /** An activity the server meters, or a refusal. */
+  private activity(activity: string, values: RewardValues): string {
+    if (isActivity(activity) && rateOf(activity, values) !== undefined)
+      return activity;
+    if (isActivity(activity) && isGame(activity))
+      throw new ApiError(404, "game-not-found");
+    throw new ApiError(400, "activity-unknown");
   }
 
-  /** Buys an item: price and balance checked here, ledger and inventory
+  /**
+   * Opens the market for the learner, or goes on with the session already
+   * open (another tab, a refresh, a return within the resume window): an
+   * accident never costs the entry minimum again.
+   */
+  async startSession(activity: string) {
+    const context = await this.required();
+    const where = this.activity(activity, context.values);
+    const clock = await this.clock();
+    const open = await this.settle(clock.now);
+    if (open) return this.checkInWith(context, open, clock, where, true);
+    const gate = await this.gate(context, clock);
+    if (!gate.open) throw new ApiError(409, gate.reason);
+    const session = await this.insertSession(context, {
+      day: clock.day,
+      at: clock.now,
+      activity: where,
+      active: true,
+    });
+    return this.view(session, "running", clock.now);
+  }
+  /** The page's check-in: what it is doing, and whether the learner is
+   * there. Charges the time since the last one at what the page said then. */
+  async checkIn(activity: string, active: boolean) {
+    const context = await this.required();
+    const where = this.activity(activity, context.values);
+    const clock = await this.clock();
+    const open = await this.settle(clock.now);
+    if (!open) return this.closedView(context);
+    return this.checkInWith(context, open, clock, where, active);
+  }
+  private async checkInWith(
+    context: RewardContext,
+    open: { session: OpenSession; standing: Standing },
+    clock: { now: number; day: string },
+    activity: string,
+    active: boolean,
+  ) {
+    let session: OpenSession | null = open.session;
+    if (open.standing === "running")
+      session = await this.advance(context, session, clock.now, clock.day);
+    else if (open.standing === "paused" && clock.day !== session.day) {
+      // Back after midnight: yesterday's session ends where it was left.
+      await this.close(session, session.lastSeenAt, "midnight");
+      session = await this.insertSession(context, {
+        day: clock.day,
+        at: clock.now,
+        activity,
+        active,
+      });
+    }
+    if (!session) return this.closedView(context);
+    // Paused or in grace: nothing is charged for the time since.
+    const next: OpenSession = {
+      ...session,
+      activity,
+      active,
+      lastSeenAt: Math.max(session.lastSeenAt, clock.now),
+    };
+    await this.persist(next);
+    return this.view(next, standingOf(next, clock.now, next.values), clock.now);
+  }
+  private async view(session: OpenSession, standing: Standing, now: number) {
+    return {
+      session: await this.sessionView(session, standing, now),
+      ended: null,
+      balance: await this.balance(),
+    };
+  }
+  private async closedView(context: RewardContext) {
+    return {
+      session: null,
+      ended: await this.lastEnded(context),
+      balance: await this.balance(),
+    };
+  }
+  /** "Save my time": the session ends now, charged to this moment, and
+   * nothing more is spent. */
+  async endSession() {
+    const context = await this.required();
+    const clock = await this.clock();
+    const open = await this.settle(clock.now);
+    if (open) {
+      const session =
+        open.standing === "running"
+          ? await this.advance(context, open.session, clock.now, clock.day)
+          : open.session;
+      if (session)
+        await this.close(
+          session,
+          session.ranOutAt === null ? clock.now : endOf(session, session.values),
+          session.ranOut ?? "saved",
+        );
+    }
+    return this.closedView(context);
+  }
+  /** The open session, or a refusal: the studio's steps need one. */
+  private async sessionNeeded() {
+    const clock = await this.clock();
+    const open = await this.settle(clock.now);
+    if (!open) throw new ApiError(409, "session-needed");
+    return open.session;
+  }
+
+  /** Buys an item with banked seconds: price and balance checked here,
+   * against what the open session has charged, and ledger and inventory
    * written together. A retry with the same request id returns the same
    * purchase. */
   async purchase(requestId: string, itemId: string) {
-    const prior = await this.spent("purchase", requestId);
+    const prior = await this.spent(requestId);
     if (prior) {
       const owned = (
         await this.db.query(
@@ -613,25 +990,33 @@ export class RewardStore {
         )
       ).rows[0];
       if (owned?.item_id !== itemId) throw new ApiError(409, "request-reused");
-      return {
-        itemId,
-        price: -prior.amount,
-        balance: await this.balance(),
-      };
+      return { itemId, price: -prior.amount, balance: await this.balance() };
     }
-    const { policy } = await this.marketContext();
+    const context = await this.required();
     const item = catalogItem(itemId);
     if (!item) throw new ApiError(404, "item-not-found");
-    await this.visitNeeded();
+    await this.sessionNeeded();
     if (item.basePrice === 0 || (await this.owns(itemId)))
       throw new ApiError(409, "already-owned");
-    const price = itemPrice(item, policy);
+    const price = itemPrice(item, context.values);
     if ((await this.balance()) < price)
-      throw new ApiError(409, "not-enough-points");
-    const ledgerId = await this.spend("purchase", requestId, price, policy);
+      throw new ApiError(409, "not-enough-time");
+    const id = randomUUID();
+    await this.db.query(
+      `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+       VALUES($1,$2,$3,'purchase',$4,$5,$6)`,
+      [
+        id,
+        this.learnerId,
+        -price,
+        requestId,
+        context.policy.version,
+        await this.termsFor(context),
+      ],
+    );
     await this.db.query(
       "INSERT INTO amp_reward_inventory(learner_id,item_id,purchase_id) VALUES($1,$2,$3)",
-      [this.learnerId, itemId, ledgerId],
+      [this.learnerId, itemId, id],
     );
     return { itemId, price, balance: await this.balance() };
   }
@@ -643,35 +1028,21 @@ export class RewardStore {
       )
     ).rowCount;
   }
-  private async spent(reason: "purchase" | "game-time", requestId: string) {
+  private async spent(requestId: string) {
     return (
       await this.db.query(
-        "SELECT id,amount FROM amp_reward_ledger WHERE learner_id=$1 AND reason=$2 AND source_id=$3",
-        [this.learnerId, reason, requestId],
+        "SELECT id,amount FROM amp_reward_ledger WHERE learner_id=$1 AND reason='purchase' AND source_id=$2",
+        [this.learnerId, requestId],
       )
     ).rows[0] as { id: string; amount: number } | undefined;
-  }
-  private async spend(
-    reason: "purchase" | "game-time",
-    requestId: string,
-    cost: number,
-    policy: RewardPolicy,
-  ): Promise<string> {
-    const id = randomUUID();
-    await this.db.query(
-      `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version)
-       VALUES($1,$2,$3,$4,$5,$6)`,
-      [id, this.learnerId, -cost, reason, requestId, policy.version],
-    );
-    return id;
   }
 
   /** Puts an owned (or starter) item on, or takes a slot's item off. */
   async equip(slot: string, itemId: string | null) {
-    await this.marketContext();
+    await this.required();
     if (!(slots as readonly string[]).includes(slot))
       throw new ApiError(404, "slot-not-found");
-    await this.visitNeeded();
+    await this.sessionNeeded();
     if (itemId === null)
       await this.db.query(
         "DELETE FROM amp_reward_equipped WHERE learner_id=$1 AND slot=$2",
@@ -692,89 +1063,42 @@ export class RewardStore {
     return { equipped: await this.equipped() };
   }
 
-  /** Buys `minutes` of a game inside the open visit: no longer than the
-   * visit has left, within the day's cap, paid now. A retry with the same
-   * request id returns the same session. */
-  async startGame(requestId: string, gameId: string, minutes: number) {
-    const prior = await this.spent("game-time", requestId);
-    if (prior) {
-      const session = (
+  /**
+   * A game's award, while that game is the session's activity: `seconds`
+   * from the award's own definition (never from the page), once per
+   * request id, and never past `games.dailyAwardSeconds` in the learner's
+   * day or the bank's room. Returns what it paid.
+   */
+  async creditGameAward(input: {
+    requestId: string;
+    gameId: string;
+    seconds: number;
+  }): Promise<number> {
+    const context = await this.required();
+    if (!meteredGameKind(input.gameId))
+      throw new ApiError(404, "game-not-found");
+    const session = await this.sessionNeeded();
+    if (session.activity !== `game:${input.gameId}`)
+      throw new ApiError(409, "game-not-running");
+    const today = Number(
+      (
         await this.db.query(
-          `SELECT id,game_id,minutes,started_at,ends_at,
-             GREATEST(0,ceil(EXTRACT(EPOCH FROM COALESCE(ended_at,ends_at)-clock_timestamp())))::int AS remaining
-           FROM amp_game_sessions WHERE purchase_id=$1`,
-          [prior.id],
+          `SELECT COALESCE(sum(amount),0)::int AS paid FROM amp_reward_ledger
+           WHERE learner_id=$1 AND reason='game-award'
+             AND (created_at AT TIME ZONE amp_learner_zone($1))::date=(clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date`,
+          [this.learnerId],
         )
-      ).rows[0];
-      if (session?.game_id !== gameId || session.minutes !== minutes)
-        throw new ApiError(409, "request-reused");
-      return { game: gameView(session), balance: await this.balance() };
-    }
-    const context = await this.marketContext();
-    if (!games.includes(gameId)) throw new ApiError(404, "game-not-found");
-    const visit = await this.visitNeeded();
-    if (await this.openGame()) throw new ApiError(409, "game-running");
-    if (minutes * 60 > visit.remaining)
-      throw new ApiError(409, "visit-too-short");
-    if ((await this.minutesPlayedToday()) + minutes > this.playCap(context))
-      throw new ApiError(409, "daily-cap");
-    const cost = minutes * context.policy.games.pointsPerMinute;
-    if ((await this.balance()) < cost)
-      throw new ApiError(409, "not-enough-points");
-    const ledgerId = await this.spend(
-      "game-time",
-      requestId,
-      cost,
-      context.policy,
+      ).rows[0].paid,
     );
-    const session = (
-      await this.db.query(
-        `INSERT INTO amp_game_sessions(id,learner_id,visit_id,purchase_id,game_id,minutes,day,started_at,ends_at)
-         VALUES($1,$2,$3,$4,$5,$6,(now() AT TIME ZONE amp_learner_zone($2))::date,clock_timestamp(),clock_timestamp()+make_interval(mins=>$6))
-         RETURNING id,game_id,minutes,started_at,ends_at,($6*60)::int AS remaining`,
-        [randomUUID(), this.learnerId, visit.id, ledgerId, gameId, minutes],
-      )
-    ).rows[0];
-    return { game: gameView(session), balance: await this.balance() };
-  }
-  /** Ends the running game now. Minutes bought stay spent. */
-  async endGame() {
-    await this.required();
-    await this.db.query(
-      "UPDATE amp_game_sessions SET ended_at=LEAST(clock_timestamp(),ends_at) WHERE learner_id=$1 AND ended_at IS NULL",
-      [this.learnerId],
+    const left = Math.max(
+      0,
+      context.values["games.dailyAwardSeconds"] - today,
     );
-    return { game: null };
+    return this.pay(
+      context,
+      "game-award",
+      `${input.gameId}:${input.requestId}`,
+      Math.min(Math.max(0, Math.floor(input.seconds)), left),
+    );
   }
-}
-
-function visitView(visit: {
-  id: string;
-  started_at: Date;
-  ends_at: Date;
-  remaining: number;
-}) {
-  return {
-    id: visit.id,
-    startedAt: visit.started_at.toISOString(),
-    endsAt: visit.ends_at.toISOString(),
-    remainingSeconds: visit.remaining,
-  };
-}
-function gameView(game: {
-  id: string;
-  game_id: string;
-  minutes: number;
-  started_at: Date;
-  ends_at: Date;
-  remaining: number;
-}) {
-  return {
-    id: game.id,
-    gameId: game.game_id,
-    minutes: game.minutes,
-    startedAt: game.started_at.toISOString(),
-    endsAt: game.ends_at.toISOString(),
-    remainingSeconds: game.remaining,
-  };
 }

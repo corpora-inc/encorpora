@@ -45,8 +45,9 @@ export async function practiceState(
   // One transaction, one connection: one query after the other.
   const { look, locked, lockedBy } = await lookOf(tx, settings);
   const evidence = await tx.skillEvidence();
-  // Rewards on: practice loads the points and the market's way in. Off
-  // (or offered nowhere, with no query): the answer is unchanged.
+  // Rewards on: practice loads the bank and the market's way in. Off
+  // (or offered nowhere, with no query): the answer is unchanged. A fault
+  // in rewards reads as off (`RewardStore.on`): it never stops practice.
   const rewards = (await tx.rewards?.().on()) ?? false;
   return {
     ...settings,

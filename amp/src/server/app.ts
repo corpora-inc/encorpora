@@ -927,7 +927,8 @@ export { answerHelp, hintSupport, withGlossary } from "./practice-serve";
 /** What a family's second parent reads of its children (docs/families.md):
  * their progress, the same Overview, Pathways and Inventory the account
  * holder sees, and their rewards (docs/rewards.md). Spending, like
- * answering, is the child's own: refused. The class's reward controls are
+ * answering, is the child's own: refused, and so is opening or checking in
+ * a market session, which spends the child's time. The class's reward controls are
  * hers as a co-teacher's, through the school routes. */
 const SECOND_PARENT_READS = new Set([
   "/api/v1/learners/:learnerId/progress",
@@ -936,7 +937,6 @@ const SECOND_PARENT_READS = new Set([
   "/api/v1/learners/:learnerId/level-trend",
   "/api/v1/learners/:learnerId/rewards",
   "/api/v1/learners/:learnerId/rewards/catalog",
-  "/api/v1/learners/:learnerId/rewards/visit",
 ]);
 /** Enough points to draw the level's path, however long the record. */
 const LEVEL_TREND_POINTS = 48;

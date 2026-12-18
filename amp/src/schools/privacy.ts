@@ -465,6 +465,35 @@ function exportTables(
       columns: `game_id,minutes,to_char(started_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS started_at`,
       key: "id::text",
     }),
+    // The time bank (migration 0189): each market session, and the terms
+    // (the policy and every reward variable's value) each ledger row was
+    // written under, on the student's own day.
+    dayTable(pool, org, {
+      name: "reward_sessions.csv",
+      header: [
+        "person_id",
+        "day",
+        "started_at",
+        "ended_at",
+        "end_reason",
+        "charged_seconds",
+        "active_seconds",
+        "game_seconds",
+        "policy_version",
+        "terms_id",
+        "terms",
+      ],
+      from: `(SELECT s.*,t."values" AS terms FROM amp_reward_sessions s JOIN amp_reward_terms t ON t.id=s.terms_id) x`,
+      columns: `to_char(started_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS started_at,to_char(ended_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS ended_at,end_reason,floor(charged)::int AS charged_seconds,round(active_seconds)::int AS active_seconds,round(game_seconds)::int AS game_seconds,policy_version,terms_id,terms::text AS terms`,
+      key: "id::text",
+    }),
+    dayTable(pool, org, {
+      name: "reward_terms.csv",
+      header: ["person_id", "day", "ledger_id", "policy_version", "terms_id", "terms"],
+      from: `(SELECT r.id,r.learner_id,r.terms_id,t.policy_version,t."values" AS terms,(r.created_at AT TIME ZONE amp_learner_zone(r.learner_id))::date AS day FROM amp_reward_ledger r JOIN amp_reward_terms t ON t.id=r.terms_id) x`,
+      columns: `id AS ledger_id,policy_version,terms_id,terms::text AS terms`,
+      key: "id::text",
+    }),
   ];
 }
 
