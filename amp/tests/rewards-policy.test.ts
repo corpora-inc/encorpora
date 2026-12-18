@@ -67,11 +67,19 @@ test("the registry: every variable typed, bounded, described and frozen", () => 
   // Not yet in effect, and saying why.
   for (const id of [
     "earn.difficultyWeight",
-    "games.problemsAllowed",
-    "games.maxProblemsPerSession",
     "games.secondsPerRightAnswer",
   ] as const)
     assert.equal(rewardVariables[id].inEffect, false, id);
+  // A game's problems (docs/rewards.md, "Games"): the adult's switch and
+  // the visit's cap are checked by the server; a problem stops the meter
+  // only so long.
+  for (const id of [
+    "games.problemsAllowed",
+    "games.maxProblemsPerSession",
+    "games.problemMaxSeconds",
+    "games.dailyAwardSeconds",
+  ] as const)
+    assert.equal(rewardVariables[id].inEffect, true, id);
   // Every burn rate is any number from 0 to 4.
   for (const id of [
     "burn.hub",
@@ -474,7 +482,10 @@ test("a session's stored terms read over today's defaults", async () => {
  * 0188's rows); the school and family exports (schools/privacy.ts,
  * family/repository.ts), which only read; and the web client
  * (src/web/features/market, rewards, games, avatar), which shows the
- * server's numbers and converts units for display only.
+ * server's numbers and converts units for display only. The arcade's shelf
+ * and its files (rewards/shelf.ts, rewards/game-files.ts) hold no reward
+ * number: a game's prices, awards and burn class come from its manifest,
+ * which the kit's parser bounds, and are read by games.ts and store.ts.
  */
 test("no number in the reward economy outside the registry", () => {
   const economy = [

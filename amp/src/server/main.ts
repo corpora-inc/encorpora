@@ -77,6 +77,7 @@ import { registerVisitRoutes } from "./visit/routes.js";
 import { visitKeys } from "./visit/seal.js";
 import { registerSchoolApplicationRoutes } from "../research/school-application-routes.js";
 import { rewardsAvailability } from "../rewards/availability.js";
+import { arcadeShelf } from "../rewards/shelf.js";
 /** Comma-separated CIDRs, e.g. Google's load-balancer ranges plus the
  * ingress address. Anything else is a configuration error. */
 function trustedProxies(value: string | undefined) {
@@ -173,8 +174,22 @@ const ai = aiConfig && {
   config: aiConfig,
 };
 const explain = ai ? explainService({ ...ai, repository }) : undefined;
+// The arcade's games (docs/rewards.md, "Games"): read once, only where
+// rewards are offered and a shelf is configured. A shelf that is configured
+// and cannot be read stops the start.
+const shelf = await arcadeShelf(process.env, rewards);
 const app = buildApp({
   repository,
+  ...(shelf
+    ? {
+        arcade: {
+          shelf,
+          origins: accounts
+            ? [accounts.config.baseURL, ...accounts.config.trustedOrigins]
+            : [],
+        },
+      }
+    : {}),
   explain,
   authenticate,
   development,
@@ -183,6 +198,14 @@ const app = buildApp({
   workbookRenderer,
   publicUrl: accounts?.config.baseURL,
 });
+if (shelf)
+  app.log.info(
+    {
+      shelf: shelf.files.where,
+      games: shelf.games.map((game) => `${game.manifest.id}@${game.hash}`),
+    },
+    "the arcade's shelf is read",
+  );
 if (!development && !process.env.AMP_RENDER_URL)
   app.log.warn(
     "AMP_RENDER_URL is not set: workbook PDF downloads answer 503 until the render service is configured",

@@ -626,6 +626,8 @@ export class FamilyRepository {
       // Rewards (docs/rewards.md), children before the ledger they name.
       "amp_reward_equipped",
       "amp_reward_inventory",
+      "amp_game_purchases",
+      "amp_game_saves",
       "amp_game_sessions",
       "amp_market_visits",
       "amp_reward_sessions",
@@ -921,7 +923,8 @@ export class FamilyRepository {
           ],
         );
       // The time bank: its ledger, items, sessions and the terms each row
-      // was written under (migrations 0188, 0189).
+      // was written under (migrations 0188, 0189), and what was bought in
+      // a game and each game's save (0190).
       if (
         (
           await client.query(
@@ -957,6 +960,14 @@ export class FamilyRepository {
           [
             "reward-terms",
             "SELECT to_jsonb(x) AS value FROM amp_reward_terms x WHERE x.id IN (SELECT r.terms_id FROM amp_reward_ledger r JOIN amp_learners l ON l.id=r.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) UNION SELECT s.terms_id FROM amp_reward_sessions s JOIN amp_learners l ON l.id=s.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1))) ORDER BY x.id",
+          ],
+          [
+            "game-purchase",
+            "SELECT to_jsonb(x) AS value FROM amp_game_purchases x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,x.acquired_at,x.game_id,x.sku",
+          ],
+          [
+            "game-save",
+            "SELECT to_jsonb(x) AS value FROM amp_game_saves x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,x.game_id",
           ],
           [
             "reward-policy",

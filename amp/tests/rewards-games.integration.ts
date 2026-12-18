@@ -1,0 +1,744 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { Pool } from "pg";
+import { migrate } from "../scripts/migrate.js";
+import { FamilyRepository } from "../src/family/repository.js";
+import { registerFamilyRoutes } from "../src/family/routes.js";
+import { registerSchoolRoutes } from "../src/schools/routes.js";
+import type { RewardsAvailability } from "../src/rewards/availability.js";
+import { gameRate, meteredGame } from "../src/rewards/games.js";
+import {
+  directoryFiles,
+  loadShelf,
+  useShelf,
+  type Shelf,
+} from "../src/rewards/shelf.js";
+import { DEFAULT_VALUES } from "../src/rewards/variables.js";
+import { buildApp } from "../src/server/app.js";
+import { refuseStudentTokens } from "../src/server/auth.js";
+import { ApiError, PostgresRepository } from "../src/server/repository.js";
+import { testManifest, writeTestShelf } from "./fixtures/arcade-shelf.js";
+
+/* The arcade's games in AMP (docs/rewards.md, "Games"): a game on the shelf
+   is played in a metered session at its manifest's rate; its skus are
+   bought with banked time at its manifest's prices and owned on any device;
+   its awards are paid under their repeat rules and the day's cap; its save
+   is revisioned and bounded; a problem it asks for stops the meter, within
+   the adult's switch and the visit's cap. Without a shelf, or with rewards
+   offered nowhere, none of this exists. Every name here is made up. */
+
+test(
+  "rewards: the arcade's games, served and metered by AMP",
+  { skip: !process.env.AMP_TEST_DATABASE_URL },
+  async (t) => {
+    const url = process.env.AMP_TEST_DATABASE_URL!;
+    const schema = `amp_games_${randomUUID().replaceAll("-", "")}`;
+    const admin = new Pool({ connectionString: url, max: 1 });
+    const scoped = new URL(url);
+    scoped.searchParams.set("options", `-c search_path=${schema}`);
+    await admin.query(`CREATE SCHEMA ${schema}`);
+    await migrate(scoped.href);
+    const files = writeTestShelf([
+      testManifest("canyon-run"),
+      testManifest("sum-garden", {
+        math: true,
+        burn: "half",
+        saves: false,
+        orientation: "any",
+        skus: {},
+        awards: {},
+      }),
+    ]);
+    const shelf = await loadShelf(directoryFiles(files.directory));
+    useShelf(shelf);
+    const authenticate = refuseStudentTokens(async (request) => {
+      const header = request.headers.authorization;
+      if (header?.startsWith("Bearer amp|")) return header.slice(7);
+      throw new ApiError(401, "Sign in to continue");
+    });
+    const servers: { close(): Promise<void> }[] = [];
+    /** An API as main.ts builds it: rewards from `AMP_REWARDS`, and the
+     * arcade only where a shelf is configured and rewards are offered. */
+    const server = async (
+      rewards: RewardsAvailability | undefined,
+      arcade?: Shelf,
+    ) => {
+      const learning = new PostgresRepository(scoped.href, {
+        ...(rewards ? { rewards } : {}),
+      });
+      const app = buildApp({
+        repository: learning,
+        authenticate,
+        ...(arcade ? { arcade: { shelf: arcade, origins: [] } } : {}),
+      });
+      const approvals = {
+        secret: randomUUID(),
+        origin: "https://amp.example.test",
+        mail: async () => {},
+      };
+      await registerFamilyRoutes(app, {
+        pool: learning.pool,
+        authenticate,
+        approvals,
+      });
+      await registerSchoolRoutes(app, {
+        pool: learning.pool,
+        authenticate,
+        services: { ...approvals, ...(rewards ? { rewards } : {}) },
+      });
+      await app.ready();
+      servers.push({
+        close: async () => {
+          await app.close();
+          await learning.close();
+        },
+      });
+      return { app, learning };
+    };
+    const { app, learning } = await server("all", shelf);
+    const db = learning.pool;
+    t.after(async () => {
+      for (const running of servers) await running.close();
+      await admin.query(`DROP SCHEMA ${schema} CASCADE`);
+      await admin.end();
+      files.remove();
+    });
+
+    type Server = typeof app;
+    const as = (credential: string) => ({
+      authorization: `Bearer ${credential}`,
+    });
+    const call = (
+      method: "GET" | "POST" | "PUT",
+      path: string,
+      credential: string,
+      payload?: unknown,
+      via: Server = app,
+    ) =>
+      via.inject({
+        method,
+        url: path,
+        headers: as(credential),
+        ...(payload === undefined ? {} : { payload: payload as object }),
+      });
+    const user = async (name: string) => {
+      const id = randomUUID();
+      await db.query(
+        `INSERT INTO amp_auth_users(id,name,email,"emailVerified","createdAt","updatedAt")
+         VALUES($1,$2,$3,true,now(),now())`,
+        [id, name, `${id}@games.example`],
+      );
+      const account = `amp|${id}`;
+      await db.query(
+        "INSERT INTO amp_parent_consents(account_id,policy_version,verification_method,evidence_reference) VALUES($1,'policy','verified','fixture-proof')",
+        [account],
+      );
+      return account;
+    };
+    const rewards = (learnerId: string) =>
+      `/api/v1/learners/${learnerId}/rewards`;
+    const games = (learnerId: string) => `${rewards(learnerId)}/games`;
+    const settings = (classId: string) =>
+      `/api/v1/school/classes/${classId}/rewards`;
+    /** A family, rewards on unless `on` is false, with `seconds` banked. */
+    const family = async (
+      parentName: string,
+      childName: string,
+      { on = true, seconds = 0 }: { on?: boolean; seconds?: number } = {},
+    ) => {
+      const parent = await user(parentName);
+      const child = await call("POST", "/api/v1/learners", parent, {
+        name: childName,
+        birthYear: 2016,
+      });
+      assert.equal(child.statusCode, 201, child.body);
+      const learnerId = child.json().id as string;
+      await db.query(
+        `INSERT INTO amp_grants(id,learner_id,channel,external_order_id,status,starts_at,ends_at)
+         VALUES($1,$2,'stripe',$1,'active',now()-interval '1 day',now()+interval '300 days')`,
+        [`fixture:${learnerId}`, learnerId],
+      );
+      const classId = (
+        await db.query(
+          "SELECT c.id FROM amp_families f JOIN amp_classes c ON c.id=f.class_id WHERE f.account_id=$1",
+          [parent],
+        )
+      ).rows[0].id as string;
+      if (on) {
+        const enabled = await call("POST", settings(classId), parent, {
+          enabled: true,
+        });
+        assert.equal(enabled.statusCode, 200, enabled.body);
+      }
+      if (seconds) await seed(learnerId, seconds);
+      return { parent, learnerId, classId };
+    };
+    /** Seconds banked, as answers would have paid them. */
+    const seed = (learnerId: string, seconds: number) =>
+      db.query(
+        `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+         VALUES($1,$2,$3,'correct',$4,'time-bank-v1',repeat('0',64))`,
+        [randomUUID(), learnerId, seconds, `seed:${randomUUID()}`],
+      );
+    let said = 0;
+    const start = (
+      kid: { learnerId: string; parent: string },
+      activity?: string,
+    ) =>
+      call("POST", `${rewards(kid.learnerId)}/session`, kid.parent, {
+        ...(activity ? { activity } : {}),
+        tab: "tab-a",
+        seq: ++said,
+      });
+    const checkIn = (
+      kid: { learnerId: string; parent: string },
+      activity: string,
+      active = true,
+    ) =>
+      call("POST", `${rewards(kid.learnerId)}/session/check-in`, kid.parent, {
+        activity,
+        active,
+        tab: "tab-a",
+        seq: ++said,
+      });
+    const end = (kid: { learnerId: string; parent: string }) =>
+      call("POST", `${rewards(kid.learnerId)}/session/end`, kid.parent, {});
+    /** The server's clock moves on `seconds`. */
+    const ago = (learnerId: string, seconds: number) =>
+      db.query(
+        `UPDATE amp_reward_sessions SET last_seen_at=last_seen_at-make_interval(secs=>$2),
+           last_active_at=last_active_at-make_interval(secs=>$2),
+           started_at=started_at-make_interval(secs=>$2),ran_out_at=ran_out_at-make_interval(secs=>$2),
+           ended_at=ended_at-make_interval(secs=>$2),problem_opened_at=problem_opened_at-make_interval(secs=>$2)
+         WHERE learner_id=$1`,
+        [learnerId, seconds],
+      );
+    const ledger = async (learnerId: string) =>
+      (
+        await db.query(
+          "SELECT amount,reason,source_id FROM amp_reward_ledger WHERE learner_id=$1 AND reason<>'correct' ORDER BY created_at,id",
+          [learnerId],
+        )
+      ).rows as { amount: number; reason: string; source_id: string }[];
+    const spend = (
+      kid: { learnerId: string; parent: string },
+      sku: string,
+      requestId: string = randomUUID(),
+      gameId = "canyon-run",
+    ) =>
+      call("POST", `${games(kid.learnerId)}/${gameId}/spend`, kid.parent, {
+        requestId,
+        sku,
+      });
+    const award = (
+      kid: { learnerId: string; parent: string },
+      name: string,
+      gameId = "canyon-run",
+    ) =>
+      call("POST", `${games(kid.learnerId)}/${gameId}/award`, kid.parent, {
+        award: name,
+      });
+    const play = async (
+      kid: { learnerId: string; parent: string },
+      gameId = "canyon-run",
+    ) => {
+      const started = await start(kid, `game:${gameId}`);
+      assert.equal(started.statusCode, 200, started.body);
+      return started.json();
+    };
+
+    await t.test(
+      "no shelf, or rewards offered nowhere: every arcade path is an unknown route, and no query runs",
+      async () => {
+        const kid = await family("Nadia Fixture", "Noor");
+        const unknown = await call(
+          "GET",
+          `/api/v1/learners/${kid.learnerId}/no-such-route`,
+          kid.parent,
+        );
+        const { app: unset, learning: unsetLearning } = await server(undefined);
+        const { app: noShelf, learning: noShelfLearning } = await server("all");
+        const hash = files.hashes["canyon-run"]!;
+        for (const [via, pool] of [
+          [unset, unsetLearning.pool],
+          [noShelf, noShelfLearning.pool],
+        ] as const) {
+          let queries = 0;
+          const query = pool.query.bind(pool);
+          const connect = pool.connect.bind(pool);
+          pool.query = ((...args: Parameters<typeof query>) => {
+            queries++;
+            return query(...args);
+          }) as typeof pool.query;
+          pool.connect = ((...args: Parameters<typeof connect>) => {
+            queries++;
+            return connect(...args);
+          }) as typeof pool.connect;
+          try {
+            for (const [method, path, body] of [
+              ["GET", games(kid.learnerId), undefined],
+              ["GET", `${games(kid.learnerId)}/canyon-run`, undefined],
+              [
+                "POST",
+                `${games(kid.learnerId)}/canyon-run/spend`,
+                { requestId: randomUUID(), sku: "paint-lime" },
+              ],
+              [
+                "POST",
+                `${games(kid.learnerId)}/canyon-run/award`,
+                { award: "first-flip" },
+              ],
+              ["GET", `${games(kid.learnerId)}/canyon-run/save`, undefined],
+              [
+                "PUT",
+                `${games(kid.learnerId)}/canyon-run/save`,
+                { data: {}, base: 0 },
+              ],
+              ["POST", `${games(kid.learnerId)}/canyon-run/problem`, {}],
+              ["POST", `${games(kid.learnerId)}/canyon-run/problem/end`, {}],
+              ["GET", `/api/arcade/canyon-run/${hash}/index.html`, undefined],
+            ] as const) {
+              const response = await call(method, path, kid.parent, body, via);
+              assert.equal(response.statusCode, 404, `${method} ${path}`);
+              assert.equal(response.body, unknown.body, `${method} ${path}`);
+              assert.deepEqual(
+                Object.keys(response.headers).sort(),
+                Object.keys(unknown.headers).sort(),
+              );
+            }
+            assert.equal(queries, 0, "no query");
+          } finally {
+            pool.query = query as typeof pool.query;
+            pool.connect = connect as typeof pool.connect;
+          }
+        }
+      },
+    );
+
+    await t.test(
+      "the shelf: each game by its manifest's name and picture, at its manifest's rate",
+      async () => {
+        const kid = await family("Ines Fixture", "Ivo");
+        const shelfOf = await call("GET", games(kid.learnerId), kid.parent);
+        assert.equal(shelfOf.statusCode, 200, shelfOf.body);
+        assert.deepEqual(shelfOf.json(), {
+          games: [
+            {
+              id: "canyon-run",
+              title: "Game canyon-run",
+              pitch: "Drive and flip.",
+              image: `/api/arcade/canyon-run/${files.hashes["canyon-run"]}/media/card.webp`,
+              orientation: "landscape",
+              kind: "fun",
+              rate: DEFAULT_VALUES["burn.funGame"],
+            },
+            {
+              id: "sum-garden",
+              title: "Game sum-garden",
+              pitch: "Drive and flip.",
+              image: `/api/arcade/sum-garden/${files.hashes["sum-garden"]}/media/card.webp`,
+              orientation: "any",
+              kind: "math",
+              rate: DEFAULT_VALUES["burn.mathGame"] * 0.5,
+            },
+          ],
+        });
+        const one = await call(
+          "GET",
+          `${games(kid.learnerId)}/canyon-run`,
+          kid.parent,
+        );
+        assert.equal(one.statusCode, 200, one.body);
+        assert.equal(
+          one.json().entry,
+          `/api/arcade/canyon-run/${files.hashes["canyon-run"]}/index.html`,
+        );
+        assert.equal(one.json().manifest.id, "canyon-run");
+        assert.deepEqual(one.json().owned, []);
+        assert.equal(
+          one.json().graceSeconds,
+          DEFAULT_VALUES["round.graceSeconds"],
+        );
+        assert.deepEqual(one.json().problems, {
+          enabled: true,
+          cap: 10,
+          open: false,
+        });
+        assert.equal(
+          (await call("GET", `${games(kid.learnerId)}/not-a-game`, kid.parent))
+            .statusCode,
+          404,
+        );
+        // Rewards off for the family: refused before anything is read.
+        const off = await family("Olu Fixture", "Oda", { on: false });
+        const refused = await call("GET", games(off.learnerId), off.parent);
+        assert.equal(refused.statusCode, 409);
+        assert.equal(refused.json().error, "rewards-off");
+        // Another family's child: not this parent's.
+        assert.equal(
+          (await call("GET", games(kid.learnerId), off.parent)).statusCode,
+          404,
+        );
+      },
+    );
+
+    await t.test(
+      "a game's session: metered at the manifest's rate, a game not on the shelf refused",
+      async () => {
+        const kid = await family("Pia Fixture", "Pat", { seconds: 1200 });
+        const unknown = await start(kid, "game:not-a-game");
+        assert.equal(unknown.statusCode, 404);
+        assert.equal(unknown.json().error, "game-not-found");
+        await play(kid, "sum-garden");
+        await ago(kid.learnerId, 40);
+        const half = await checkIn(kid, "game:sum-garden");
+        assert.equal(half.statusCode, 200, half.body);
+        const rate = gameRate(meteredGame("sum-garden")!, DEFAULT_VALUES);
+        assert.equal(half.json().balance, 1200 - Math.ceil(40 * rate));
+      },
+    );
+
+    await t.test(
+      "spend: priced from the manifest, the bank checked, owned on any device, once per request",
+      async () => {
+        const kid = await family("Quinn Fixture", "Rae", { seconds: 700 });
+        // Not in the game: refused.
+        await play(kid, "sum-garden");
+        const elsewhere = await spend(kid, "paint-lime");
+        assert.equal(elsewhere.statusCode, 409);
+        assert.equal(elsewhere.json().error, "game-not-running");
+        await checkIn(kid, "game:canyon-run");
+        // Unknown: a contract violation.
+        assert.equal((await spend(kid, "paint-gone")).statusCode, 404);
+        // Too little time: the kit's code.
+        const short = await spend(kid, "wheels-gold");
+        assert.equal(short.statusCode, 200, short.body);
+        assert.deepEqual(short.json(), { ok: false, code: "insufficient" });
+        const requestId = randomUUID();
+        const bought = await spend(kid, "paint-lime", requestId);
+        assert.equal(bought.statusCode, 200, bought.body);
+        assert.equal(bought.json().ok, true);
+        assert.deepEqual(bought.json().owned, ["paint-lime"]);
+        const balance = bought.json().balance as number;
+        // A retry: the same purchase, nothing more spent.
+        const again = await spend(kid, "paint-lime", requestId);
+        assert.deepEqual(again.json(), bought.json());
+        // The id again for another sku: refused.
+        assert.equal(
+          (await spend(kid, "wheels-gold", requestId)).statusCode,
+          409,
+        );
+        // Owned: a second purchase is unavailable.
+        assert.deepEqual((await spend(kid, "paint-lime")).json(), {
+          ok: false,
+          code: "unavailable",
+        });
+        assert.deepEqual(
+          (await ledger(kid.learnerId)).filter(
+            (row) => row.reason === "game-purchase",
+          ),
+          [{ amount: -120, reason: "game-purchase", source_id: requestId }],
+        );
+        // Another device reads the same.
+        await end(kid);
+        const elsewhereDevice = await call(
+          "GET",
+          `${games(kid.learnerId)}/canyon-run`,
+          kid.parent,
+        );
+        assert.deepEqual(elsewhereDevice.json().owned, ["paint-lime"]);
+        assert.ok(balance <= 700 - 120);
+      },
+    );
+
+    await t.test(
+      "awards: from the manifest, once, daily or per visit, and the day's cap whole",
+      async () => {
+        const kid = await family("Sol Fixture", "Sam", { seconds: 900 });
+        await play(kid);
+        assert.equal((await award(kid, "no-such-award")).statusCode, 404);
+        const first = await award(kid, "first-flip");
+        assert.equal(first.statusCode, 200, first.body);
+        assert.equal(first.json().ok, true);
+        assert.equal(first.json().seconds, 30);
+        assert.deepEqual((await award(kid, "first-flip")).json(), {
+          ok: false,
+          code: "repeat",
+        });
+        assert.equal((await award(kid, "daily-run")).json().seconds, 20);
+        assert.deepEqual((await award(kid, "daily-run")).json(), {
+          ok: false,
+          code: "repeat",
+        });
+        assert.equal((await award(kid, "big-air")).json().seconds, 10);
+        assert.deepEqual((await award(kid, "big-air")).json(), {
+          ok: false,
+          code: "repeat",
+        });
+        // 60 paid today: 600 more would pass the day's 600, refused whole.
+        assert.deepEqual((await award(kid, "huge-air")).json(), {
+          ok: false,
+          code: "capped",
+        });
+        // A new visit: the per-visit award again; once and daily not.
+        await end(kid);
+        await play(kid);
+        assert.equal((await award(kid, "big-air")).json().seconds, 10);
+        assert.deepEqual((await award(kid, "first-flip")).json(), {
+          ok: false,
+          code: "repeat",
+        });
+        assert.deepEqual(
+          (await ledger(kid.learnerId))
+            .filter((row) => row.reason === "game-award")
+            .map((row) => [
+              row.amount,
+              row.source_id
+                .replace(/:[0-9a-f-]{36}$/, ":<visit>")
+                .replace(/:\d{4}-\d{2}-\d{2}$/, ":<day>"),
+            ]),
+          [
+            [30, "canyon-run:first-flip"],
+            [20, "canyon-run:daily-run:<day>"],
+            [10, "canyon-run:big-air:<visit>"],
+            [10, "canyon-run:big-air:<visit>"],
+          ],
+        );
+        // Out of the game: refused.
+        await checkIn(kid, "hub");
+        const away = await award(kid, "big-air");
+        assert.equal(away.statusCode, 409);
+        assert.equal(away.json().error, "game-not-running");
+      },
+    );
+
+    await t.test(
+      "saves: per learner and game, revisioned, bounded, and none for a game without them",
+      async () => {
+        const kid = await family("Tove Fixture", "Tam");
+        const path = `${games(kid.learnerId)}/canyon-run/save`;
+        assert.deepEqual((await call("GET", path, kid.parent)).json(), {
+          save: null,
+        });
+        const first = await call("PUT", path, kid.parent, {
+          data: { level: 2 },
+          base: 0,
+        });
+        assert.equal(first.statusCode, 200, first.body);
+        assert.deepEqual(first.json(), { ok: true, revision: 1 });
+        // Another device that read nothing yet: stale, shown the newer save.
+        assert.deepEqual(
+          (
+            await call("PUT", path, kid.parent, { data: { level: 1 }, base: 0 })
+          ).json(),
+          {
+            ok: false,
+            code: "stale",
+            save: { data: { level: 2 }, revision: 1 },
+          },
+        );
+        assert.deepEqual(
+          (
+            await call("PUT", path, kid.parent, { data: { level: 3 }, base: 1 })
+          ).json(),
+          { ok: true, revision: 2 },
+        );
+        assert.deepEqual((await call("GET", path, kid.parent)).json(), {
+          save: { data: { level: 3 }, revision: 2 },
+        });
+        // Bounded: the kit's 32 KB of JSON.
+        const big = await call("PUT", path, kid.parent, {
+          data: "x".repeat(32 * 1024),
+          base: 2,
+        });
+        assert.deepEqual(big.json(), { ok: false, code: "too-large" });
+        const huge = await call("PUT", path, kid.parent, {
+          data: "x".repeat(40 * 1024),
+          base: 2,
+        });
+        assert.equal(huge.statusCode, 413);
+        assert.equal(
+          (await call("PUT", path, kid.parent, { data: "nul\u0000", base: 2 }))
+            .statusCode,
+          400,
+        );
+        // A game that keeps none.
+        assert.equal(
+          (
+            await call(
+              "GET",
+              `${games(kid.learnerId)}/sum-garden/save`,
+              kid.parent,
+            )
+          ).statusCode,
+          404,
+        );
+        // Another learner's is their own.
+        const other = await family("Uma Fixture", "Ula");
+        assert.deepEqual(
+          (
+            await call(
+              "GET",
+              `${games(other.learnerId)}/canyon-run/save`,
+              other.parent,
+            )
+          ).json(),
+          { save: null },
+        );
+      },
+    );
+
+    await t.test(
+      "problems: the adult's switch and the visit's cap; while one is open nothing is spent and the visit stays",
+      async () => {
+        const kid = await family("Vera Fixture", "Vik", { seconds: 1200 });
+        const open = () =>
+          call(
+            "POST",
+            `${games(kid.learnerId)}/canyon-run/problem`,
+            kid.parent,
+            {},
+          );
+        const close = () =>
+          call(
+            "POST",
+            `${games(kid.learnerId)}/canyon-run/problem/end`,
+            kid.parent,
+            {},
+          );
+        // Not in the game: refused.
+        await play(kid, "sum-garden");
+        assert.equal((await open()).statusCode, 409);
+        await checkIn(kid, "game:canyon-run");
+        const opened = await open();
+        assert.equal(opened.statusCode, 200, opened.body);
+        assert.deepEqual(opened.json(), {
+          ok: true,
+          problems: { enabled: true, cap: 9, open: true },
+        });
+        // One at a time.
+        assert.deepEqual((await open()).json(), {
+          ok: false,
+          code: "unavailable",
+        });
+        const before = (await checkIn(kid, "game:canyon-run")).json()
+          .balance as number;
+        // Two minutes on the problem, checking in: nothing spent, no lapse.
+        for (let i = 0; i < 4; i++) {
+          await ago(kid.learnerId, 30);
+          const still = await checkIn(kid, "game:canyon-run");
+          assert.equal(still.statusCode, 200, still.body);
+          assert.equal(still.json().balance, before, "the meter is stopped");
+          assert.ok(still.json().session, "the visit stays");
+        }
+        // Practice pays while it is open: the game is told what was added.
+        await seed(kid.learnerId, 60);
+        const done = await close();
+        assert.equal(done.statusCode, 200, done.body);
+        assert.equal(done.json().secondsAdded, 60);
+        // The meter runs again.
+        await ago(kid.learnerId, 10);
+        const after = await checkIn(kid, "game:canyon-run");
+        assert.equal(after.json().balance, before + 60 - 10);
+        // The cap: ten a visit.
+        for (let i = 1; i < 10; i++) {
+          assert.equal((await open()).json().ok, true, `problem ${i + 1}`);
+          await close();
+        }
+        assert.deepEqual((await open()).json(), {
+          ok: false,
+          code: "unavailable",
+        });
+        // The adult's switch: no problems at all.
+        await end(kid);
+        const switched = await call("POST", settings(kid.classId), kid.parent, {
+          dials: { "games.problemsAllowed": false },
+        });
+        assert.equal(switched.statusCode, 200, switched.body);
+        await play(kid);
+        assert.deepEqual((await open()).json(), {
+          ok: false,
+          code: "unavailable",
+        });
+        assert.deepEqual(
+          (
+            await call("GET", `${games(kid.learnerId)}/canyon-run`, kid.parent)
+          ).json().problems,
+          { enabled: false, cap: 10, open: false },
+        );
+      },
+    );
+
+    await t.test(
+      "a problem left open stops the meter only so long",
+      async () => {
+        const kid = await family("Wren Fixture", "Wim", { seconds: 3000 });
+        await play(kid);
+        await call(
+          "POST",
+          `${games(kid.learnerId)}/canyon-run/problem`,
+          kid.parent,
+          {},
+        );
+        const before = (await checkIn(kid, "game:canyon-run")).json()
+          .balance as number;
+        // Past `games.problemMaxSeconds`, checking in all along.
+        const over = DEFAULT_VALUES["games.problemMaxSeconds"] + 30;
+        for (let left = over; left > 0; left -= 30) {
+          await ago(kid.learnerId, 30);
+          await checkIn(kid, "game:canyon-run");
+        }
+        const now = (await checkIn(kid, "game:canyon-run")).json()
+          .balance as number;
+        assert.equal(before - now, 30 * DEFAULT_VALUES["burn.funGame"]);
+      },
+    );
+
+    await t.test(
+      "what a learner bought and saved in a game is in the family's export and goes with deletion",
+      async () => {
+        const kid = await family("Xan Fixture", "Xia", { seconds: 900 });
+        await play(kid);
+        assert.equal((await spend(kid, "paint-lime")).json().ok, true);
+        await call(
+          "PUT",
+          `${games(kid.learnerId)}/canyon-run/save`,
+          kid.parent,
+          { data: { level: 4 }, base: 0 },
+        );
+        const families = new FamilyRepository(db);
+        let exported = "";
+        for await (const chunk of families.export(kid.parent))
+          exported += chunk;
+        const lines = exported
+          .trim()
+          .split("\n")
+          .map(
+            (line) =>
+              JSON.parse(line) as {
+                type: string;
+                data: Record<string, unknown>;
+              },
+          );
+        const purchase = lines.find((line) => line.type === "game-purchase");
+        assert.equal(purchase?.data.sku, "paint-lime");
+        const saved = lines.find((line) => line.type === "game-save");
+        assert.deepEqual(saved?.data.data, { level: 4 });
+        await end(kid);
+        await families.deleteLearning(kid.parent, kid.learnerId);
+        for (const table of ["amp_game_purchases", "amp_game_saves"])
+          assert.equal(
+            (
+              await db.query(
+                `SELECT count(*)::int AS n FROM ${table} WHERE learner_id=$1`,
+                [kid.learnerId],
+              )
+            ).rows[0].n,
+            0,
+            table,
+          );
+      },
+    );
+  },
+);

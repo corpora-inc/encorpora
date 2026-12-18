@@ -1095,6 +1095,8 @@ test(
         "rewards' files are in the export only where rewards are open to the school or its students have rewards rows",
         async () => {
           const REWARD_FILES = [
+            "game_purchases.csv",
+            "game_saves.csv",
             "game_sessions.csv",
             "market_visits.csv",
             "reward_ledger.csv",

@@ -13,6 +13,8 @@ import {
 import fp from "fastify-plugin";
 import { registerBookRoutes } from "../books/routes.js";
 import { registerRewardRoutes } from "../rewards/routes.js";
+import { registerGameFiles } from "../rewards/game-files.js";
+import type { Shelf } from "../rewards/shelf.js";
 import {
   printableSkills,
   registerWorkbookRoutes,
@@ -120,6 +122,10 @@ type AppOptions = {
   explain?: ExplainService;
   /** Public https origin, for links printed on paper (workbook QR codes). */
   publicUrl?: string;
+  /** The arcade's shelf (docs/rewards.md, "Games"), read at start, and the
+   * origins AMP is served at, which a game's policy names. Absent (no
+   * shelf, or rewards offered nowhere): no arcade route exists. */
+  arcade?: { shelf: Shelf; origins: readonly string[] };
 };
 export function buildApp(options: AppOptions) {
   if (options.practicePolicy) assertPracticePolicy(options.practicePolicy);
@@ -917,7 +923,12 @@ function routes(app: FastifyInstance, options: AppOptions) {
     renderer: options.workbookRenderer,
     publicUrl: options.publicUrl,
   });
-  registerRewardRoutes(app, { repository: options.repository, parent });
+  registerRewardRoutes(app, {
+    repository: options.repository,
+    parent,
+    arcade: !!options.arcade,
+  });
+  if (options.arcade) registerGameFiles(app, options.arcade);
 }
 
 export { answerHelp, hintSupport, withGlossary } from "./practice-serve";

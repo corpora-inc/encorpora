@@ -1883,29 +1883,6 @@ test(
     );
 
     await t.test(
-      "a game's award is capped by the day's award limit",
-      async () => {
-        const ari = await onFamily("Ari Fixture", "Ada");
-        await seed(ari.learnerId, 600);
-        await start(ari.learnerId, ari.parent, "game:test-sums");
-        const award = (seconds: number, gameId = "test-sums") =>
-          learning.transaction(ari.parent, ari.learnerId, (tx) =>
-            tx.rewards!().creditGameAward({
-              requestId: randomUUID(),
-              gameId,
-              seconds,
-            }),
-          );
-        assert.equal(await award(400), 400);
-        assert.equal(await award(400), 200, "600 a day");
-        assert.equal(await award(400), 0);
-        await assert.rejects(award(10, "test-balloons"), /game-not-running/);
-        await save(ari.learnerId, ari.parent);
-        await assert.rejects(award(10), /session-needed/);
-      },
-    );
-
-    await t.test(
       "one child left off: nothing earned, no market, and back again",
       async () => {
         const person = (await get(settings(maya.classId), maya.parent)).json()

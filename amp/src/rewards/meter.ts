@@ -1,4 +1,4 @@
-import { meteredGameKind } from "./games.js";
+import { gameRate, meteredGame } from "./games.js";
 import { MS_PER_SECOND, type RewardValues } from "./variables.js";
 
 /**
@@ -40,9 +40,8 @@ export function rateOf(
   if (activity === "hub") return values["burn.hub"];
   if (activity === "studio") return values["burn.studio"];
   if (activity.startsWith("game:")) {
-    const kind = meteredGameKind(activity.slice("game:".length));
-    if (kind === "math") return values["burn.mathGame"];
-    if (kind === "fun") return values["burn.funGame"];
+    const game = meteredGame(activity.slice("game:".length));
+    if (game) return gameRate(game, values);
   }
   return undefined;
 }
@@ -61,7 +60,28 @@ export type MeterSession = {
   lastActiveAt: number;
   ranOutAt: number | null;
   ranOut: "bank" | "daily-limit" | null;
+  /** A game asked for a problem and the learner is working it: the meter
+   * stops from here for at most `games.problemMaxSeconds`. Opening and
+   * closing one charge the session to that moment first, so this is never
+   * later than `lastSeenAt`. Absent or null: no problem open. */
+  problemOpenedAt?: number | null;
 };
+
+/** Seconds of [`lastSeenAt`, `until`] a problem open in a game holds the
+ * meter stopped: from when it opened, for at most
+ * `games.problemMaxSeconds`. */
+export function problemSeconds(
+  session: MeterSession,
+  until: number,
+  values: RewardValues,
+): number {
+  if (session.problemOpenedAt == null || !isGame(session.activity)) return 0;
+  const stops =
+    session.problemOpenedAt + values["games.problemMaxSeconds"] * MS_PER_SECOND;
+  return (
+    Math.max(0, Math.min(until, stops) - session.lastSeenAt) / MS_PER_SECOND
+  );
+}
 
 /** How a session stands at `now`, before anything is charged. */
 export type Standing =
@@ -119,6 +139,10 @@ export function charge(
 ): MeterSession {
   const { values } = input;
   const elapsed = Math.max(0, (until - session.lastSeenAt) / MS_PER_SECOND);
+  // A problem's time comes first in the span (see `problemOpenedAt`) and
+  // costs nothing; it is the learner's, not the game's.
+  const free = Math.min(elapsed, problemSeconds(session, until, values));
+  const played = elapsed - free;
   const rate = session.active ? (rateOf(session.activity, values) ?? 0) : 0;
   const limit = values["limit.dailySeconds"];
   const bankRoom = Math.max(0, input.ledger - session.charged);
@@ -127,7 +151,7 @@ export function charge(
       ? Number.POSITIVE_INFINITY
       : Math.max(0, limit - input.spentToday - session.charged);
   const room = Math.min(bankRoom, limitRoom);
-  const wanted = elapsed * rate;
+  const wanted = played * rate;
   const next: MeterSession = {
     ...session,
     lastSeenAt: Math.max(session.lastSeenAt, until),
@@ -137,7 +161,7 @@ export function charge(
     activeSeconds: session.activeSeconds + (session.active ? elapsed : 0),
     gameSeconds:
       session.gameSeconds +
-      (session.active && isGame(session.activity) ? elapsed : 0),
+      (session.active && isGame(session.activity) ? played : 0),
   };
   if (session.ranOutAt !== null || rate === 0) return next;
   if (wanted < room) return { ...next, charged: session.charged + wanted };
@@ -145,7 +169,7 @@ export function charge(
   return {
     ...next,
     charged: session.charged + room,
-    ranOutAt: session.lastSeenAt + (room / rate) * MS_PER_SECOND,
+    ranOutAt: session.lastSeenAt + (free + room / rate) * MS_PER_SECOND,
     ranOut: bankRoom <= limitRoom ? "bank" : "daily-limit",
   };
 }
