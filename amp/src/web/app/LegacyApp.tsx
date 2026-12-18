@@ -11,7 +11,6 @@ import {
   usePracticeAdjustment,
   type PracticeIntent,
 } from "../features/practice/practice-settings";
-import type { ShownLook } from "../../learning/look";
 import { useLook } from "../features/practice/look";
 import { NavigationDrawer } from "../features/navigation/NavigationDrawer";
 import { useStudentStream } from "../features/live/RaiseHandSlot";
@@ -19,9 +18,7 @@ import { closeShellDrawer, useShellDrawerSettings } from "../lib/shell-slots";
 import { learnerFrontierOptions } from "../lib/learning-view";
 import { forSession, useSessionOrNull } from "../lib/session";
 import { createPortal } from "react-dom";
-import { withProblemHints, type HintedProblem } from "../lib/problem-hints";
-import { withMoneyArt } from "../scene/money-art";
-import type { ProblemHint } from "../../math/contracts";
+import type { HintedProblem } from "../lib/problem-hints";
 import { refreshMe, queryClient, meOptions, meKey } from "../lib/query";
 import type { Step } from "../../math/scene/timeline";
 import { useQuery } from "@tanstack/react-query";
@@ -47,9 +44,8 @@ import { useLoggedError, requestMessage } from "../feedback";
 import { Toast } from "../ui/Toast";
 import { AccountSessionChanged } from "../lib/account-session";
 import { loadFrontier } from "../lib/frontier-load";
-import { FILM_CAPABILITY } from "../../content/lesson-film-schema";
 import { noteActiveProblem } from "../lib/student-activity";
-import { forgetHelp, helpUsedBefore, noteHelp } from "../lib/help-events";
+import { noteHelp } from "../lib/help-events";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { buttonClass } from "../ui/Button";
 import { closeTo } from "../lib/return-to";
@@ -59,14 +55,9 @@ import { useAppRoute } from "../app-routes";
 import { PrintMathText, printMathStyles } from "../../content/PrintMathText";
 import { ReferenceLesson } from "../../content/ReferenceLesson";
 import { nativeRuntime } from "../native-runtime";
-import { ALREADY_REPORTED, noteAllowed } from "../../feedback/problem-flags";
 import { NativeFamily } from "../NativeGate";
 import { learningRequest, learningCatalogOptions } from "../learning-transport";
-import {
-  batchWithCapabilityFallback,
-  clientResponseCapabilities,
-  validationPaths,
-} from "../lib/batch-capability-fallback";
+import { validationPaths } from "../lib/batch-capability-fallback";
 import { ParentConsentCenter } from "../ParentConsentCenter";
 import { takeConsentChallenge, type ConsentChallenge } from "../consent-link";
 import { ProgressWorkspace, type ProgressView } from "../ProgressWorkspace";
@@ -96,20 +87,27 @@ import React, {
   useState,
   useRef,
 } from "react";
-import {
-  figureCapabilities,
-  type PublicProblem,
-  type TemplateMetadata,
-} from "../../math/contracts";
+import type { TemplateMetadata } from "../../math/contracts";
 import type { Learner, Outcome } from "../../server/repository";
-import type { ExplainAnswer } from "../../ai/explain/contracts";
 import type { ProgressSnapshot } from "../../server/progress";
 import type { Lesson } from "../../content/lessons";
-import { AnswerFeedback } from "../features/practice/AnswerFeedback";
-import { Celebration } from "../features/practice/celebration/Celebration";
-import { ProblemGrade } from "../features/practice/ProblemGrade";
-import { PracticeWorkspace, usePracticeViewport } from "../PracticeWorkspace";
-import { RewardsSeam } from "../features/practice/RewardsSeam";
+import { usePracticeViewport } from "../PracticeWorkspace";
+import { PracticeProblem } from "../features/practice/PracticeProblem";
+import {
+  allowanceEnded,
+  attemptFor,
+  frontierMoved,
+  HttpError,
+  requestProblems,
+  sendAttempt,
+  sendSkip,
+  type Attempt,
+  type ProblemBatch,
+} from "../features/practice/problem-requests";
+import {
+  openProblem,
+  rememberOpenProblem,
+} from "../features/practice/open-problem";
 import {
   signIn,
   signOut,
@@ -152,9 +150,6 @@ import {
   addressedIdentityNow,
   useAddressedIdentity,
 } from "../features/spaces/useAddressed";
-import { calculatorAllowed } from "../../math/calculator";
-import { gradeNumber } from "../../learning/frontier";
-import type { GradeBand } from "../../curriculum/types";
 import { LessonsUnavailable } from "../LessonsUnavailable";
 import { Home, type FrontierMap } from "../Home";
 import { practicingAsAdult } from "../lib/adult-learner";
@@ -174,26 +169,7 @@ import {
   useLessonPrint,
 } from "../features/lessons/LessonPrint";
 import { strandNames } from "../BirthYearPrompt";
-import type { ProblemLessonView } from "../../content/problem-lessons";
 import { logAhead } from "../lib/ahead";
-class HttpError extends Error {
-  constructor(
-    public status: number,
-    message: string,
-    public validationPaths:
-      readonly (readonly (string | number)[])[] | null = null,
-  ) {
-    super(message);
-  }
-  get code() {
-    return this.message;
-  }
-}
-/** The learner's free problems are used (402 from a batch, answer or skip). */
-const allowanceEnded = (error: unknown) =>
-  error instanceof HttpError &&
-  error.status === 402 &&
-  error.message === "free-allowance-complete";
 type Catalog = {
   templates: TemplateMetadata[];
   lessons: Lesson[];
@@ -748,13 +724,7 @@ function LegacyScreen({ owner }: { owner: string | null }) {
       (ProgressSnapshot & { learnerId: string }) | null
     >(null),
     [name, setName] = useState(""),
-    [pending, setPending] = useState<{
-      requestId: string;
-      response: string;
-      hintViewed?: boolean;
-      help?: ("hint" | "lesson" | "video" | "example")[];
-      look?: ShownLook;
-    } | null>(null);
+    [pending, setPending] = useState<Attempt | null>(null);
   useLoggedError(error);
   function updateAuth(session: AuthSession | null) {
     const next = session?.token ?? null,
@@ -1185,11 +1155,7 @@ function LegacyScreen({ owner }: { owner: string | null }) {
     setHintCue(null);
     setPending(null);
   }
-  type Batch = {
-    problems: HintedProblem[];
-    lesson: Lesson | null;
-    hints?: Record<string, ProblemHint>;
-  };
+  type Batch = ProblemBatch;
   function requestBatch(templateId = family, recoveryStrand?: string) {
     templateId ||= practiceFilter.current.template ?? "";
     recoveryStrand ??= practiceFilter.current.strand;
@@ -1201,21 +1167,12 @@ function LegacyScreen({ owner }: { owner: string | null }) {
       !templateId && !recoveryStrand && !nativeRuntime
         ? openProblem(learnerId)
         : null;
-    // A money problem shows once its coins and bills can paint whole.
-    return batchWithCapabilityFallback(
-      {
-        ...(templateId ? { templateId } : {}),
-        ...(recoveryStrand ? { recoveryStrand } : {}),
-        ...(resumeProblemId ? { resumeProblemId } : {}),
-        count: 1,
-        responseCapabilities: [...clientResponseCapabilities],
-        figureCapabilities: [...figureCapabilities],
-      },
-      (body) => api<Batch>(`/learners/${learnerId}/batches`, body),
+    return requestProblems(
+      api,
+      learnerId,
+      { templateId, recoveryStrand, resumeProblemId },
       () => authEpoch.current === epoch && learnerNow() === learnerId,
-    )
-      .then(withProblemHints)
-      .then(withMoneyArt);
+    );
   }
   // The next problem is planned as soon as an answer is recorded, so it adapts
   // to that answer and is already on hand when the learner continues.
@@ -1354,26 +1311,14 @@ function LegacyScreen({ owner }: { owner: string | null }) {
   }
   async function submit() {
     if (!learner || !problem) return;
-    // The kinds of help opened before this answer (a native shell's older
-    // attempt contract has no field for it).
-    const help = nativeRuntime ? [] : helpUsedBefore(problem.id);
-    const attempt = pending ?? {
-      requestId: crypto.randomUUID(),
-      response,
-      ...(problem.hintSupport && hint ? { hintViewed: true } : {}),
-      ...(help.length ? { help } : {}),
-      // The look actually shown, once known (older servers ignore it).
-      ...(practiceLook.shown ? { look: practiceLook.shown } : {}),
-    };
+    // A retry sends the same answer, under the same request id.
+    const attempt =
+      pending ??
+      attemptFor(problem, { response, hint, look: practiceLook.shown });
     setPending(attempt);
     try {
-      const result = await api<Outcome>(`/learners/${learner.id}/attempts`, {
-        problemId: problem.id,
-        ...attempt,
-      });
+      const result = await sendAttempt(api, learner.id, problem.id, attempt);
       if (learnerNow() !== learner.id) return;
-      rememberOpenProblem(learner.id, null);
-      forgetHelp(problem.id);
       setOutcome(result);
       setPending(null);
       track("practice_answer", { index: practiceAnswers.current });
@@ -1407,9 +1352,7 @@ function LegacyScreen({ owner }: { owner: string | null }) {
     if (!learner || !problem) return;
     let result: Outcome;
     try {
-      result = await api<Outcome>(`/learners/${learner.id}/skips`, {
-        problemId: problem.id,
-      });
+      result = await sendSkip(api, learner.id, problem.id);
     } catch (e) {
       if (learnerNow() === learner.id && allowanceEnded(e)) {
         setPausedFor(learner.id);
@@ -1421,7 +1364,6 @@ function LegacyScreen({ owner }: { owner: string | null }) {
       throw e;
     }
     if (learnerNow() !== learner.id) return;
-    rememberOpenProblem(learner.id, null);
     setOutcome(result);
     upcoming.current = { learnerId: learner.id, batch: requestBatch("") };
     upcoming.current.batch.catch((error: unknown) =>
@@ -1452,11 +1394,7 @@ function LegacyScreen({ owner }: { owner: string | null }) {
    * reads it (the Overview, Pathways) fetches it afresh, never from before
    * the problem. Nothing refetches now; the cache is only marked stale. */
   function answered(learnerId: string) {
-    if (!session) return;
-    void queryClient.invalidateQueries({
-      queryKey: learnerFrontierOptions(session, learnerId).queryKey,
-      refetchType: "none",
-    });
+    if (session) frontierMoved(session, learnerId);
   }
   /** While a learner's answers count toward their first result, the count
    * with this answer: shown at once from the level read before it, then as
@@ -1778,7 +1716,6 @@ function LegacyScreen({ owner }: { owner: string | null }) {
       !immersive &&
       (tab === "practice" || tab === "library"));
   usePracticeViewport((!!learner || familyOpen) && !flowPage);
-  const meta = catalog?.templates.find((t) => t.id === problem?.templateId);
   // `/practice` before its problem arrives: the wave from sign-in keeps moving,
   // never the overview behind it. A failure falls through to the overview,
   // which shows it and offers Go.
@@ -2185,17 +2122,20 @@ function LegacyScreen({ owner }: { owner: string | null }) {
             }
           />
         ) : problem && !exploring && !changingBirthYear ? (
-          <>
-          {/* Rewards' points and the way to the market (only where they
-           * are on: practice/RewardsSeam.tsx), outliving each problem. */}
-          {!nativeRuntime && (
-            <RewardsSeam problemId={problem.id} outcome={outcome} />
-          )}
-          <PracticeWorkspace
+          <PracticeProblem
+            learner={learner}
+            student={student}
+            accountId={accountId ?? null}
+            catalog={catalog}
+            lesson={lesson}
+            problem={problem}
+            api={api}
+            action={(run) => void action(run)}
             // The logo, drawer and a student's sign-out are the app
             // frame's (app/AppShell): practice adds only its tools.
             navigation={nativeRuntime ? undefined : <></>}
             toolbarInFrame={!nativeRuntime}
+            rewards="way"
             exit={() => setExploring(true)}
             exitHref="/"
             returnToMixed={
@@ -2208,126 +2148,31 @@ function LegacyScreen({ owner }: { owner: string | null }) {
                     )
                 : undefined
             }
-            key={problem.id}
-            problem={problem}
-            meta={meta}
-            skillTitle={
-              catalog?.skills.find((skill) => skill.id === problem.skillId)
-                ?.title
-            }
-            satMathFocus={!!learner?.satMathFocus}
-            strand={
-              catalog?.skills.find((skill) => skill.id === problem.skillId)
-                ?.strand
-            }
-            topicGrade={
-              <ProblemGrade
-                learnerId={learner.id}
-                problemId={problem.id}
-                strand={
-                  catalog?.skills.find((skill) => skill.id === problem.skillId)
-                    ?.strand ?? "math"
-                }
-                band={
-                  catalog?.skills.find((skill) => skill.id === problem.skillId)
-                    ?.gradeBand
-                }
-              />
-            }
             error={error}
             clearError={() => setError("")}
-            calculator={(() => {
-              const skill = catalog?.skills.find(
-                (entry) => entry.id === problem.skillId,
-              );
-              return calculatorAllowed(
-                { id: problem.templateId },
-                skill?.strand,
-                gradeNumber[skill?.gradeBand as GradeBand] ?? 0,
-              );
-            })()}
-            lesson={
-              catalog?.lessons.find((entry) =>
-                entry.templateIds.includes(problem.templateId),
-              ) ?? lesson
-            }
-            reportProblem={
-              // The native bridge has no report route; never offer one there.
-              nativeRuntime
-                ? undefined
-                : async (body) => {
-                    try {
-                      await api(`/learners/${learner.id}/problem-flags`, body);
-                      return "sent";
-                    } catch (failure) {
-                      if (
-                        failure instanceof HttpError &&
-                        failure.message === ALREADY_REPORTED
-                      )
-                        return "already";
-                      throw failure;
-                    }
-                  }
-            }
-            // The server offers it with the answer; the native bridge has no
-            // route for it.
-            explain={
-              nativeRuntime
-                ? undefined
-                : {
-                    ask: (ask, read) =>
-                      api<ExplainAnswer>(
-                        `/learners/${learner.id}/explain`,
-                        { problemId: problem.id, ask },
-                        read,
-                      ),
-                    report: (report) =>
-                      api(`/learners/${learner.id}/explain-reports`, report),
-                  }
-            }
-            reportNote={noteAllowed({
-              trial: false,
-              schoolRestricted: student && learner.namePending === true,
-              birthYear: learner.birthYear,
-            })}
             response={response}
             setResponse={setResponse}
             outcome={outcome}
-            celebration={<Celebration outcome={outcome} problem={problem} />}
-            answerFeedback={
+            finding={
               outcome &&
-              catalog &&
-              learner && (
-                <AnswerFeedback
-                  key={outcome.id}
-                  outcome={outcome}
-                  finding={
-                    findingCount?.outcome === outcome.id &&
-                    findingCount.answered <= FIRST_RESULT_ANSWERS
-                      ? findingCount.answered
-                      : undefined
-                  }
-                  skills={catalog.skills}
-                  templates={catalog.templates}
-                  identity={["account", accountId ?? "", learner.id]}
-                  loadProgress={() =>
-                    api<ProgressSnapshot>(
-                      `/learners/${learner.id}/progress?skill=${encodeURIComponent(outcome.skillId)}`,
-                    )
-                  }
-                  busy={busy}
-                  choose={(templateId, skillId) =>
-                    void action(() =>
-                      skillId && !nativeRuntime
-                        ? adjustPractice({ kind: "focus", skillId })
-                        : loadBatch(templateId),
-                    )
-                  }
-                />
+              findingCount?.outcome === outcome.id &&
+              findingCount.answered <= FIRST_RESULT_ANSWERS
+                ? findingCount.answered
+                : undefined
+            }
+            choose={(templateId, skillId) =>
+              void action(() =>
+                skillId && !nativeRuntime
+                  ? adjustPractice({ kind: "focus", skillId })
+                  : loadBatch(templateId),
               )
             }
             hint={hint}
             hintCue={hintCue}
+            showHint={(shown) => {
+              setHint(shown.hint);
+              setHintCue(shown.cue);
+            }}
             busy={busy}
             pending={!!pending}
             submit={() => void action(submit)}
@@ -2341,36 +2186,7 @@ function LegacyScreen({ owner }: { owner: string | null }) {
                     )
             }
             next={() => void action(nextOrResult)}
-            requestLesson={async () =>
-              (
-                await api<{ lesson: ProblemLessonView }>(
-                  `/learners/${learner.id}/lesson-support?film=${FILM_CAPABILITY}`,
-                  { problemId: problem.id },
-                )
-              ).lesson
-            }
-            requestHint={() => {
-              if (problem.hintSupport) {
-                const data = problem.hintSupport;
-                setHint(data.hint);
-                setHintCue(
-                  data.cue ? { problemId: problem.id, steps: data.cue } : null,
-                );
-                return;
-              }
-              void action(async () => {
-                const data = await api<{ hint: string; cue?: Step[] }>(
-                  `/learners/${learner.id}/hints`,
-                  { problemId: problem.id },
-                );
-                setHint(data.hint);
-                setHintCue(
-                  data.cue ? { problemId: problem.id, steps: data.cue } : null,
-                );
-              });
-            }}
           />
-          </>
         ) : (birthYearKnown || problem) && !changingBirthYear ? (
           <Home
             key={learner.id}
@@ -2574,25 +2390,4 @@ function LegacyScreen({ owner }: { owner: string | null }) {
       )}
     </div>
   );
-}
-
-/** The open (unanswered) problem per learner, for this tab only: a reload or
- * a restored tab asks for it again instead of a new one. Storage that is
- * unavailable only means a reload draws a new problem. */
-const openProblemKey = (learnerId: string) => `amp.open-problem.${learnerId}`;
-function openProblem(learnerId: string): string | null {
-  try {
-    return sessionStorage.getItem(openProblemKey(learnerId));
-  } catch (error) {
-    console.warn("The open problem could not be read", error);
-    return null;
-  }
-}
-function rememberOpenProblem(learnerId: string, problemId: string | null) {
-  try {
-    if (problemId) sessionStorage.setItem(openProblemKey(learnerId), problemId);
-    else sessionStorage.removeItem(openProblemKey(learnerId));
-  } catch (error) {
-    console.warn("The open problem could not be saved", error);
-  }
 }

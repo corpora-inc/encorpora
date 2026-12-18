@@ -115,11 +115,14 @@ export type LessonHelp = { source: HelpSource; problemId?: string };
 export function ProblemLesson({
   lesson,
   onWatchFilm,
+  playFilm,
   help,
   film = true,
 }: {
   lesson: ProblemLessonView;
   onWatchFilm?: () => void;
+  /** Plays the film where the lesson is, rather than at its own address. */
+  playFilm?: (templateId: string) => void;
   /** Offer its film at its top; false where the page offers it already
    * (Pathways' lesson layer, beside Try). */
   film?: boolean;
@@ -156,6 +159,7 @@ export function ProblemLesson({
             templateId={lesson.templateId}
             film={lesson.film}
             onOpen={onWatchFilm}
+            play={playFilm && (() => playFilm(lesson.templateId))}
             problemId={help?.problemId}
           />
         )}

@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { resolveOutfit } from "../../../rewards/outfit";
 import { useSession, useSessionOrNull } from "../../lib/session";
-import { useShellTools } from "../../lib/shell-slots";
+import { useShellTools } from "../../lib/shell-tools";
 import { useErrorToast } from "../../ui/useErrorToast";
 import { AvatarFigure } from "../avatar/AvatarFigure";
 import {
@@ -17,7 +17,7 @@ import {
 } from "./api";
 import { entranceLabel, entranceOf, ringOf } from "./entrance";
 import { marketPath, PRACTICE_FROM } from "./paths";
-import { shownAmount, shownGain } from "./units";
+import { shownAmount, shownGain, shownWords } from "./units";
 import styles from "./PracticePoints.module.css";
 
 /** What a graded answer paid, as the server says (docs/rewards.md,
@@ -58,23 +58,31 @@ function RootMark() {
 export function PracticePoints({
   learnerId,
   outcome,
+  way = true,
 }: {
   learnerId: string;
   outcome: { id: string; reward?: unknown } | null;
+  /** False: a picture, never the way to the market (over a paused game). */
+  way?: boolean;
 }) {
   const session = useSessionOrNull();
   const tools = useShellTools();
   if (!session || !tools) return null;
-  return createPortal(<Badge learnerId={learnerId} outcome={outcome} />, tools);
+  return createPortal(
+    <Badge learnerId={learnerId} outcome={outcome} way={way} />,
+    tools,
+  );
 }
 
 /** Rendered only once a session is on hand (PracticePoints). */
 function Badge({
   learnerId,
   outcome,
+  way,
 }: {
   learnerId: string;
   outcome: { id: string; reward?: unknown } | null;
+  way: boolean;
 }) {
   const session = useSession();
   const router = useRouter();
@@ -172,10 +180,12 @@ function Badge({
   if (entrance.kind === "off" && state)
     return <span className={styles.slot} aria-hidden="true" />;
   const display = entrance.kind === "off" ? null : entrance.display;
-  const label = entranceLabel(
-    entrance,
-    state?.enabled ? state.entrySeconds : 0,
-  );
+  // A picture only (over a paused game): the bank, never an invitation or
+  // the market's hours.
+  const still = !way && entrance.kind !== "off";
+  const label = still
+    ? shownWords(entrance.balance, entrance.display)
+    : entranceLabel(entrance, state?.enabled ? state.entrySeconds : 0);
   const fraction = ringOf(entrance);
   const body = (
     <>
@@ -235,14 +245,14 @@ function Badge({
   );
   const common = {
     className: styles.badge,
-    "data-state": entrance.kind,
+    "data-state": still && entrance.kind === "open" ? "full" : entrance.kind,
     "data-run": shown.run > 0 ? String(shown.run % 2) : undefined,
     "data-rewards-badge": "",
   };
   return (
     <span className={styles.slot}>
       <RootMark />
-      {entrance.kind === "open" ? (
+      {entrance.kind === "open" && way ? (
         <button
           type="button"
           {...common}

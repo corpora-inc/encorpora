@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   explainQuestions,
   explainReportReasons,
@@ -53,6 +53,7 @@ export function ExplainSheet({
   setExchanges,
   lesson,
   next: nextProblem,
+  nextLabel,
 }: {
   questions: readonly ExplainQuestionId[];
   /** The worked steps, for when there is no AI answer. */
@@ -66,6 +67,8 @@ export function ExplainSheet({
   /** Where to go when there is no AI answer to build on. */
   lesson: () => void;
   next: () => void;
+  /** What the way on says where it is not the next problem. */
+  nextLabel?: ReactNode;
 }) {
   const [reporting, setReporting] = useState<string | null>(null);
   const [reportFailed, setReportFailed] = useState(false);
@@ -202,7 +205,11 @@ export function ExplainSheet({
             Lesson
           </Button>
           <Button variant="primary" onClick={nextProblem}>
-            Next <span aria-hidden="true">→</span>
+            {nextLabel ?? (
+              <>
+                Next <span aria-hidden="true">→</span>
+              </>
+            )}
           </Button>
         </div>
       ) : (
