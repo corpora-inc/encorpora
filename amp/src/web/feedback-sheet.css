@@ -303,6 +303,13 @@
     transparent
   );
 }
+/* In the Explanation panel ("See why" beside an editor or over a compact
+   answer) the steps follow the skill's block a step below it. The negative
+   margin above cancels the sheet's own gap; the panel has none, and the
+   first step sat against "Builds on". */
+dialog .feedback-steps {
+  margin: var(--space-3) 0 0;
+}
 .feedback-steps li {
   margin: 0;
   padding-left: var(--space-1);
@@ -551,6 +558,12 @@
     flex: 0 1 112px;
     min-width: 0;
     padding-inline: var(--space-2);
+  }
+  /* Five tools (a skip where Explain is offered: See why, Explain, Try
+     easier, Lesson, the flag): each is as wide as its words. In equal
+     shares "Try easier" was wider than its share and ran into "Lesson". */
+  .shell.immersive .feedback .practice-tools:has(> :nth-child(5)) button {
+    flex: 0 1 auto;
   }
 }
 /* A skipped answer adds Try easier: four tools on the narrowest phones keep
