@@ -1,0 +1,104 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+
+import { emptySave, fitSave, mergeSaves, readSave, recordFinish, SAVE_LIMIT } from "./save.ts"
+import { PHYSICS_VERSION } from "./sim/tape.ts"
+
+const ghost = (n: number) => ({ tape: Array.from({ length: n * 2 }, (_, i) => (i % 2 === 0 ? 3 + (i % 7) : (i / 2) % 3)), car: "scout", paint: "tomato", wheels: "classic", decal: "none", boost: 0 })
+
+test("a stale save merges to the better of each", () => {
+  const ours = emptySave()
+  const theirs = emptySave()
+  recordFinish(ours, 0, 2, 2000, ghost(10))
+  recordFinish(theirs, 0, 3, 2100, ghost(12))
+  recordFinish(theirs, 1, 1, 3000, ghost(5))
+  ours.own.push("paint-lime")
+  theirs.own.push("wheels-star")
+  theirs.decals.push("bolt")
+  ours.paint = "lime"
+  theirs.paint = "grape"
+  ours.hint = 1
+  theirs.hint = 2
+  const merged = mergeSaves(ours, theirs)
+  assert.equal(merged.lv["0"]?.s, 3, "most stars")
+  assert.equal(merged.lv["0"]?.t, 2000, "fastest time")
+  assert.ok(merged.lv["0"]?.g, "with the fastest run's ghost")
+  assert.equal(merged.lv["1"]?.t, 3000, "levels only one side has")
+  assert.deepEqual([...merged.own].sort(), ["paint-lime", "wheels-star"])
+  assert.ok(merged.decals.includes("bolt"))
+  assert.equal(merged.paint, "lime", "our choices")
+  assert.equal(merged.hint, 3)
+})
+
+test("a finish keeps the best time and never loses stars", () => {
+  const save = emptySave()
+  assert.equal(recordFinish(save, 3, 1, 3000, ghost(4)), true)
+  assert.equal(recordFinish(save, 3, 3, 3100, ghost(4)), false)
+  assert.equal(save.lv["3"]?.s, 3)
+  assert.equal(save.lv["3"]?.t, 3000)
+  assert.equal(recordFinish(save, 3, 2, 2900, ghost(4)), true)
+  assert.equal(save.lv["3"]?.s, 3)
+})
+
+test("whatever is stored is read safely", () => {
+  assert.deepEqual(readSave(null), emptySave())
+  assert.deepEqual(readSave("nonsense"), emptySave())
+  const odd = readSave({ lv: { "0": { s: 9, t: 100, g: "!!", gv: PHYSICS_VERSION }, "999": { s: 1, t: 1 }, x: 3 }, car: 7, own: ["a", 5, "a"], boost: 99 })
+  assert.equal(odd.lv["0"]?.s, 3)
+  assert.equal(odd.lv["0"]?.g, undefined, "a broken ghost is dropped")
+  assert.equal(odd.lv["999"], undefined)
+  assert.equal(odd.car, "scout")
+  assert.deepEqual(odd.own, ["a"])
+  assert.equal(odd.boost, 5)
+  // Ghosts from older physics are dropped; the times stay.
+  const old = readSave({ lv: { "2": { s: 2, t: 500, g: "4.8", gv: PHYSICS_VERSION + 1 } } })
+  assert.equal(old.lv["2"]?.t, 500)
+  assert.equal(old.lv["2"]?.g, undefined)
+})
+
+test("a full save of long ghosts fits under the kit's limit, keeping every star", () => {
+  const save = emptySave()
+  for (let i = 0; i < 24; i++) recordFinish(save, i, 3, 4000 + i, ghost(400))
+  assert.ok(JSON.stringify(save).length > SAVE_LIMIT, "the test starts over the limit")
+  const fitted = fitSave(save)
+  assert.ok(new TextEncoder().encode(JSON.stringify(fitted)).length <= SAVE_LIMIT)
+  for (let i = 0; i < 24; i++) assert.equal(fitted.lv[String(i)]?.s, 3)
+  assert.ok(Object.values(fitted.lv).some((l) => l.g), "some ghosts stay")
+})
+
+test("a best time carries its physics version: under new physics the first finish is the new best, with its ghost; stars stay", () => {
+  const save = readSave({ lv: { "4": { s: 3, t: 1000, tv: PHYSICS_VERSION - 1 } } })
+  assert.equal(save.lv["4"]?.tv, PHYSICS_VERSION - 1, "the version is read back")
+  assert.equal(recordFinish(save, 4, 1, 3000, ghost(6)), true, "slower, but the old time was other physics")
+  assert.equal(save.lv["4"]?.t, 3000)
+  assert.equal(save.lv["4"]?.tv, PHYSICS_VERSION)
+  assert.equal(save.lv["4"]?.gv, PHYSICS_VERSION, "its ghost is recorded")
+  assert.ok(save.lv["4"]?.g)
+  assert.equal(save.lv["4"]?.s, 3, "stars stay")
+  assert.equal(recordFinish(save, 4, 1, 3100, ghost(6)), false, "now times compare as usual")
+
+  // A save from before versions were kept on times: its ghost's version stands for it, else none.
+  const older = readSave({ lv: { "1": { s: 2, t: 900, g: "4.8", gv: PHYSICS_VERSION }, "2": { s: 2, t: 900 } } })
+  assert.equal(older.lv["1"]?.tv, PHYSICS_VERSION)
+  assert.equal(older.lv["2"]?.tv, undefined)
+  assert.equal(recordFinish(older, 2, 1, 5000, ghost(3)), true)
+})
+
+test("a merge keeps the time from the current physics over a faster one from older physics", () => {
+  const ours = emptySave()
+  recordFinish(ours, 0, 1, 3000, ghost(4))
+  const theirs = readSave({ lv: { "0": { s: 3, t: 1000, tv: PHYSICS_VERSION - 1 } } })
+  const merged = mergeSaves(ours, theirs)
+  assert.equal(merged.lv["0"]?.t, 3000)
+  assert.equal(merged.lv["0"]?.s, 3)
+  assert.equal(mergeSaves(theirs, ours).lv["0"]?.t, 3000, "either way round")
+})
+
+test("stunts landed are kept and merged", () => {
+  const save = readSave({ stunts: 12 })
+  assert.equal(save.stunts, 12)
+  assert.equal(readSave({ stunts: -4 }).stunts, 0)
+  const other = emptySave()
+  other.stunts = 30
+  assert.equal(mergeSaves(save, other).stunts, 30)
+})
