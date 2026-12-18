@@ -1,178 +1,110 @@
-import { z } from "zod";
-import { rarities, type RewardItem } from "./catalog.js";
+import { catalog, type RewardItem } from "./catalog.js";
+import {
+  checkValue,
+  DEFAULT_VALUES,
+  policyIds,
+  rewardVariables,
+  type PolicyId,
+  type RewardValues,
+  type TermId,
+} from "./variables.js";
 
 /**
- * Every number in the reward economy (docs/rewards.md), as one validated,
- * frozen, versioned object, the pattern of `learning/frontier-policy.ts`.
- * A learner or a class is assigned a policy by version
- * (`amp_reward_policy_assignments`); each ledger row records the version
- * that paid it. A policy never changes once published: a new number is a new
- * version.
+ * A policy is a named, versioned, frozen assignment of values to the reward
+ * variables (variables.ts). A learner or a class is assigned one by version
+ * (`amp_reward_policy_assignments`). A policy sets only `experiment` and
+ * `adult` variables, and for an adult's variable it gives only the value
+ * used until an adult chooses one: it never overrides an adult. A variable
+ * a policy leaves out takes its default. A policy never changes once
+ * published: a new value is a new version.
  */
-const points = z.number().int().min(0).max(100);
-const multiplier = z.number().finite().min(0).max(1);
-export const rewardPolicySchema = z
-  .object({
-    schemaVersion: z.literal(1),
-    version: z
-      .string()
-      .min(1)
-      .max(100)
-      .regex(/^[a-z0-9][a-z0-9.-]*$/),
-    earn: z
-      .object({
-        /** A correct in-app answer, with or without a hint or a lesson:
-         * help is never penalized. */
-        correct: points,
-        /** A correct answer whose previous answer on the same skill was a
-         * miss. Paid on top of `correct`. */
-        correctAfterMiss: points,
-        /** A correct answer after the problem's lesson or film was opened.
-         * Paid on top of `correct`; a film with no answer pays nothing. */
-        lessonThenCorrect: points,
-        /** A day's session: the learner answers `answers` problems in their
-         * day. Paid once a day. */
-        sessionFinished: z
-          .object({ points, answers: z.number().int().min(1).max(500) })
-          .strict(),
-        /** Practicing on `days` different days of the learner's week
-         * (Monday start). Paid once a week. */
-        activeDays: z
-          .object({ points, days: z.number().int().min(1).max(7) })
-          .strict(),
-      })
-      .strict(),
-    /** Rapid guessing earns less. A floor that trips multiplies the answer's
-     * points by its `multiplier`, rounded down; both may trip. */
-    integrity: z
-      .object({
-        /** Answered within `seconds` of the problem being served or of the
-         * previous answer, whichever is later. */
-        pace: z
-          .object({
-            seconds: z.number().finite().min(0).max(60),
-            multiplier,
-          })
-          .strict(),
-        /** Fewer than `minCorrectShare` of the previous `window` answers
-         * correct (only once there are `window` of them). */
-        accuracy: z
-          .object({
-            window: z.number().int().min(1).max(100),
-            minCorrectShare: z.number().finite().min(0).max(1),
-            multiplier,
-          })
-          .strict(),
-      })
-      .strict(),
-    market: z
-      .object({
-        /** False: no market at all (the `none` comparison). */
-        enabled: z.boolean(),
-        /** Points earned since the last visit began that open the market. */
-        entryThreshold: z.number().int().min(0).max(10_000),
-        /** One clock for the whole visit: shop, avatar studio and games. */
-        visitMinutes: z.number().int().min(1).max(120),
-        /** Price = round(base price × rarity multiplier × all), at least 1
-         * unless the base price is 0. */
-        priceMultiplier: z
-          .object({
-            all: z.number().finite().min(0.1).max(10),
-            rarity: z
-              .object(
-                Object.fromEntries(
-                  rarities.map((rarity) => [
-                    rarity,
-                    z.number().finite().min(0.1).max(10),
-                  ]),
-                ) as Record<(typeof rarities)[number], z.ZodNumber>,
-              )
-              .strict(),
-          })
-          .strict(),
-      })
-      .strict(),
-    games: z
-      .object({
-        /** Points per minute of game time. */
-        pointsPerMinute: z.number().int().min(1).max(1_000),
-        /** Game minutes a learner may buy in their day, across visits. */
-        dailyCapMinutes: z.number().int().min(0).max(240),
-      })
-      .strict(),
-  })
-  .strict();
-export type RewardParameters = z.infer<typeof rewardPolicySchema>;
-type Frozen<T> = T extends object
-  ? { readonly [K in keyof T]: Frozen<T[K]> }
-  : T;
-export type RewardPolicy = Frozen<RewardParameters>;
+export type RewardPolicy = {
+  readonly version: string;
+  /** One plain line: what this policy is for. */
+  readonly description: string;
+  readonly values: Readonly<Partial<Record<PolicyId, unknown>>>;
+};
+
+const VERSION = /^[a-z0-9][a-z0-9.-]{0,99}$/;
 const compiled = new WeakSet<object>();
-function freeze<T>(value: T): Frozen<T> {
-  if (value !== null && typeof value === "object") {
-    for (const child of Object.values(value)) freeze(child);
-    Object.freeze(value);
+
+/** Validates and freezes a policy. Save its source with experiment results. */
+export function createRewardPolicy(input: {
+  version: string;
+  description: string;
+  values: Readonly<Partial<Record<string, unknown>>>;
+}): RewardPolicy {
+  if (!VERSION.test(input.version))
+    throw new RangeError(`Invalid policy version: ${input.version}`);
+  if (!input.description.trim())
+    throw new RangeError(`${input.version}: a policy says what it is for`);
+  const values: Record<string, unknown> = {};
+  for (const [id, value] of Object.entries(input.values)) {
+    if (!(policyIds as string[]).includes(id))
+      throw new RangeError(
+        rewardVariables[id as TermId]
+          ? `${input.version}: a policy cannot set ${id}`
+          : `${input.version}: ${id} is not a reward variable`,
+      );
+    const problem = checkValue(id as TermId, value);
+    if (problem) throw new RangeError(`${input.version}: ${problem}`);
+    values[id] = Array.isArray(value) ? Object.freeze([...value]) : value;
   }
-  return value as Frozen<T>;
-}
-/** Validates and freezes. Save the source JSON with experiment results. */
-export function createRewardPolicy(input: unknown): RewardPolicy {
-  const policy = freeze(rewardPolicySchema.parse(structuredClone(input)));
+  const policy = Object.freeze({
+    version: input.version,
+    description: input.description,
+    values: Object.freeze(values),
+  });
   compiled.add(policy);
   return policy;
 }
 export function assertRewardPolicy(policy: RewardPolicy): void {
   if (!compiled.has(policy))
-    throw new Error("Use createRewardPolicy to validate reward parameters");
+    throw new Error("Use createRewardPolicy to validate a reward policy");
 }
 
-/** The starting dials (build plan, 2026-12-06): one point per correct
- * answer with or without help, the market opens after 20 points earned
- * since the last visit, one 10-minute clock for the visit, game time a point
- * a minute. The other earn rules exist and pay nothing. */
-export const DEFAULT_REWARD_POLICY = createRewardPolicy({
-  schemaVersion: 1,
-  version: "rewards-default-v1",
-  earn: {
-    correct: 1,
-    correctAfterMiss: 0,
-    lessonThenCorrect: 0,
-    sessionFinished: { points: 0, answers: 20 },
-    activeDays: { points: 0, days: 3 },
-  },
-  integrity: {
-    pace: { seconds: 2, multiplier: 0 },
-    accuracy: { window: 10, minCorrectShare: 0.2, multiplier: 0 },
-  },
-  market: {
-    enabled: true,
-    entryThreshold: 20,
-    visitMinutes: 10,
-    priceMultiplier: {
-      all: 1,
-      rarity: { common: 1, uncommon: 1, rare: 1, epic: 1, legendary: 1 },
-    },
-  },
-  games: { pointsPerMinute: 1, dailyCapMinutes: 20 },
-} satisfies RewardParameters);
+/** Every policy variable at its value today, written out so that a later
+ * change of a default never changes what this policy was. */
+const DEFAULTS_NOW = Object.fromEntries(
+  policyIds.map((id) => [id, DEFAULT_VALUES[id]]),
+);
 
-/** No points and no market: the comparison condition. */
-export const NONE_REWARD_POLICY = createRewardPolicy({
-  ...structuredClone(DEFAULT_REWARD_POLICY),
-  version: "rewards-none-v1",
-  earn: {
-    correct: 0,
-    correctAfterMiss: 0,
-    lessonThenCorrect: 0,
-    sessionFinished: { points: 0, answers: 20 },
-    activeDays: { points: 0, days: 3 },
+/** The time bank: a right answer adds a minute, ten minutes open the
+ * market, the hub and studio run at a quarter of the clock, a math game at
+ * half and a game for fun at full speed. Shown as points, one a second. */
+export const TIME_BANK_POLICY = createRewardPolicy({
+  version: "time-bank-v1",
+  description: "The time bank at its starting values.",
+  values: DEFAULTS_NOW,
+});
+
+/** Coins to spend at once: no entry minimum, the hub and the studio free,
+ * shown as coins. */
+export const COINS_POLICY = createRewardPolicy({
+  version: "coins-v1",
+  description:
+    "No entry minimum; the hub and the studio cost nothing; the bank shows as coins.",
+  values: {
+    ...DEFAULTS_NOW,
+    "bank.entrySeconds": 0,
+    "burn.hub": 0,
+    "burn.studio": 0,
+    "display.unit": "coins",
   },
-  market: { ...structuredClone(DEFAULT_REWARD_POLICY.market), enabled: false },
-} satisfies RewardParameters);
+});
+
+/** No rewards: the comparison condition. */
+export const NONE_POLICY = createRewardPolicy({
+  version: "none-v1",
+  description: "No rewards: practice as it is without them.",
+  values: { ...DEFAULTS_NOW, "rewards.offered": false },
+});
+
+export const DEFAULT_REWARD_POLICY = TIME_BANK_POLICY;
 
 /** Every published policy, by version. An assignment names one of these. */
 export const rewardPolicies: ReadonlyMap<string, RewardPolicy> = new Map(
-  [DEFAULT_REWARD_POLICY, NONE_REWARD_POLICY].map((policy) => [
+  [TIME_BANK_POLICY, COINS_POLICY, NONE_POLICY].map((policy) => [
     policy.version,
     policy,
   ]),
@@ -183,32 +115,21 @@ export function rewardPolicy(version: string): RewardPolicy {
   return policy;
 }
 
-/** Whether a policy gives a learner anything at all. */
-export const policyActive = (policy: RewardPolicy) =>
-  policy.market.enabled ||
-  policy.earn.correct > 0 ||
-  policy.earn.correctAfterMiss > 0 ||
-  policy.earn.lessonThenCorrect > 0 ||
-  policy.earn.sessionFinished.points > 0 ||
-  policy.earn.activeDays.points > 0;
+/** Whether the values give a learner anything at all. */
+export const valuesActive = (values: RewardValues) =>
+  values["rewards.offered"];
 
-/** An item's price under a policy: 0 for a starter, otherwise at least 1. */
-export function itemPrice(item: RewardItem, policy: RewardPolicy): number {
+/** An item's price in seconds: 0 for a starter, otherwise at least a
+ * second. The catalog's prices are seconds. */
+export function itemPrice(item: RewardItem, values: RewardValues): number {
   if (item.basePrice === 0) return 0;
-  const { all, rarity } = policy.market.priceMultiplier;
-  return Math.max(1, Math.round(item.basePrice * rarity[item.rarity] * all));
+  return Math.max(1, Math.round(item.basePrice * values["price.multiplier"]));
 }
 
-/** What a learner's screen needs to know about their policy. */
-export function policySummary(policy: RewardPolicy) {
-  return {
-    version: policy.version,
-    pointsPerCorrect: policy.earn.correct,
-    market: policy.market.enabled,
-    entryThreshold: policy.market.entryThreshold,
-    visitMinutes: policy.market.visitMinutes,
-    gamePointsPerMinute: policy.games.pointsPerMinute,
-    dailyGameMinutes: policy.games.dailyCapMinutes,
-  };
-}
-export type RewardPolicySummary = ReturnType<typeof policySummary>;
+/** Every item with its price under these values. */
+export const pricedCatalog = (values: RewardValues) =>
+  catalog.map((item) => ({
+    ...item,
+    price: itemPrice(item, values),
+    starter: item.basePrice === 0,
+  }));

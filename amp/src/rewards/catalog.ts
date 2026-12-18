@@ -10,7 +10,9 @@
  * this file.
  *
  * An item with a base price of 0 is a starter: everyone owns it. Prices are
- * data here and multiplied by the learner's policy (policy.ts `itemPrice`).
+ * seconds of banked time (docs/rewards.md: the one unit is the second),
+ * data here, and multiplied by the learner's `price.multiplier`
+ * (policy.ts `itemPrice`).
  * `validateCatalog` runs when this module loads, so a bad entry stops the
  * server and fails the tests rather than reaching a child.
  */
@@ -121,7 +123,7 @@ type ItemOf<S extends Slot> = {
   readonly id: string;
   readonly slot: S;
   readonly rarity: Rarity;
-  /** Points before the policy's multipliers; 0 for a starter. */
+  /** Seconds before the price multiplier; 0 for a starter. */
   readonly basePrice: number;
   /** What the studio calls it. Short: a tile holds it on one line. */
   readonly name: string;
@@ -215,8 +217,8 @@ export const catalog: readonly RewardItem[] = Object.freeze(
       // Skin: every tone free, and two that look like nobody.
       ...starters("skin", "tone", "Skin", (main) => ({ shape: "tone", colors: { main } }), skinTones),
       ...items("skin", [
-        { id: "skin-ocean", rarity: "uncommon", basePrice: 15, name: "Ocean", art: { shape: "tone", colors: { main: "#4f9bb0", accent: "#8ff3ff" } } },
-        { id: "skin-starlight", rarity: "epic", basePrice: 70, name: "Starlight", art: { shape: "tone", colors: { main: "#9d8ee8", accent: "#fff1b8" }, trim: "sparkle", glow: 2 } },
+        { id: "skin-ocean", rarity: "uncommon", basePrice: 900, name: "Ocean", art: { shape: "tone", colors: { main: "#4f9bb0", accent: "#8ff3ff" } } },
+        { id: "skin-starlight", rarity: "epic", basePrice: 4200, name: "Starlight", art: { shape: "tone", colors: { main: "#9d8ee8", accent: "#fff1b8" }, trim: "sparkle", glow: 2 } },
       ]),
 
       // Build: free, every one.
@@ -235,9 +237,9 @@ export const catalog: readonly RewardItem[] = Object.freeze(
         { id: "face-cheeky", rarity: "common", basePrice: 0, name: "Cheeky", art: { shape: "cheeky", colors: { main: "#24160f", accent: "#ff6f86" } } },
         { id: "face-sleepy", rarity: "common", basePrice: 0, name: "Dreamy", art: { shape: "sleepy", colors: { main: "#24160f", accent: "#ff6f86" } } },
         { id: "face-freckles", rarity: "common", basePrice: 0, name: "Freckles", art: { shape: "bright", colors: { main: "#3a2516", accent: "#b86a45" }, trim: "freckles" } },
-        { id: "face-painted", rarity: "uncommon", basePrice: 12, name: "Face paint", art: { shape: "cheeky", colors: { main: "#24160f", second: "#43d9e6", accent: "#ff4fd8" }, trim: "paint" } },
-        { id: "face-star-eyes", rarity: "rare", basePrice: 30, name: "Star eyes", art: { shape: "star-eyes", colors: { main: "#2a1b3a", accent: "#ffd76a" }, trim: "sparkle", glow: 1 } },
-        { id: "face-glow-freckles", rarity: "epic", basePrice: 60, name: "Glow freckles", art: { shape: "bright", colors: { main: "#24160f", accent: "#7ff0ff" }, trim: "freckles", glow: 2 } },
+        { id: "face-painted", rarity: "uncommon", basePrice: 720, name: "Face paint", art: { shape: "cheeky", colors: { main: "#24160f", second: "#43d9e6", accent: "#ff4fd8" }, trim: "paint" } },
+        { id: "face-star-eyes", rarity: "rare", basePrice: 1800, name: "Star eyes", art: { shape: "star-eyes", colors: { main: "#2a1b3a", accent: "#ffd76a" }, trim: "sparkle", glow: 1 } },
+        { id: "face-glow-freckles", rarity: "epic", basePrice: 3600, name: "Glow freckles", art: { shape: "bright", colors: { main: "#24160f", accent: "#7ff0ff" }, trim: "freckles", glow: 2 } },
       ]),
 
       // Hair: every style in every natural colour, free, and a headscarf.
@@ -259,20 +261,20 @@ export const catalog: readonly RewardItem[] = Object.freeze(
         ],
       ),
       ...items("hair", [
-        { id: "hair-sky-coils", rarity: "uncommon", basePrice: 15, name: "Sky tips", art: { shape: "coils", colors: { main: "#17110e", accent: "#5fc8ff" }, trim: "tips" } },
-        { id: "hair-glow-braids", rarity: "rare", basePrice: 35, name: "Glow beads", art: { shape: "braids", colors: { main: "#17110e", accent: "#43f0ff" }, trim: "beads", glow: 1 } },
-        { id: "hair-star-locs", rarity: "epic", basePrice: 65, name: "Star locs", art: { shape: "locs", colors: { main: "#2a1a3a", accent: "#ffd76a" }, trim: "stars", glow: 2 } },
-        { id: "hair-comet-ponytail", rarity: "legendary", basePrice: 140, name: "Comet tail", art: { shape: "ponytail", colors: { main: "#4b2a9a", second: "#ff5fa8", accent: "#7ff0ff" }, trim: "sparkle", glow: 3 } },
+        { id: "hair-sky-coils", rarity: "uncommon", basePrice: 900, name: "Sky tips", art: { shape: "coils", colors: { main: "#17110e", accent: "#5fc8ff" }, trim: "tips" } },
+        { id: "hair-glow-braids", rarity: "rare", basePrice: 2100, name: "Glow beads", art: { shape: "braids", colors: { main: "#17110e", accent: "#43f0ff" }, trim: "beads", glow: 1 } },
+        { id: "hair-star-locs", rarity: "epic", basePrice: 3900, name: "Star locs", art: { shape: "locs", colors: { main: "#2a1a3a", accent: "#ffd76a" }, trim: "stars", glow: 2 } },
+        { id: "hair-comet-ponytail", rarity: "legendary", basePrice: 8400, name: "Comet tail", art: { shape: "ponytail", colors: { main: "#4b2a9a", second: "#ff5fa8", accent: "#7ff0ff" }, trim: "sparkle", glow: 3 } },
       ]),
 
       // Headwear: nothing on by default.
       ...items("headwear", [
         { id: "headwear-beanie", rarity: "common", basePrice: 0, name: "Beanie", art: { shape: "beanie", colors: { main: "#e0a43a", second: "#f6e7c8" } } },
-        { id: "headwear-star-cap", rarity: "rare", basePrice: 25, name: "Star cap", art: { shape: "cap", colors: { main: "#1d8a8f", second: "#145f63", accent: "#ffc15a" }, trim: "stars", glow: 1 } },
-        { id: "headwear-flowers", rarity: "uncommon", basePrice: 14, name: "Flower crown", art: { shape: "flower-crown", colors: { main: "#5bb381", second: "#ff8fb8", accent: "#ffe27a" } } },
-        { id: "headwear-headphones", rarity: "uncommon", basePrice: 18, name: "Headphones", art: { shape: "headphones", colors: { main: "#2a2350", second: "#8f6bff", accent: "#43f0ff" }, trim: "piping" } },
-        { id: "headwear-wizard", rarity: "epic", basePrice: 70, name: "Star wizard", art: { shape: "wizard", colors: { main: "#3d2f9a", second: "#2a1f6b", accent: "#ffd76a" }, trim: "stars", glow: 2 } },
-        { id: "headwear-tiara", rarity: "legendary", basePrice: 150, name: "Prism crown", art: { shape: "tiara", colors: { main: "#ffc15a", accent: "#bff6ff" }, trim: "sparkle", glow: 3 } },
+        { id: "headwear-star-cap", rarity: "rare", basePrice: 1500, name: "Star cap", art: { shape: "cap", colors: { main: "#1d8a8f", second: "#145f63", accent: "#ffc15a" }, trim: "stars", glow: 1 } },
+        { id: "headwear-flowers", rarity: "uncommon", basePrice: 840, name: "Flower crown", art: { shape: "flower-crown", colors: { main: "#5bb381", second: "#ff8fb8", accent: "#ffe27a" } } },
+        { id: "headwear-headphones", rarity: "uncommon", basePrice: 1080, name: "Headphones", art: { shape: "headphones", colors: { main: "#2a2350", second: "#8f6bff", accent: "#43f0ff" }, trim: "piping" } },
+        { id: "headwear-wizard", rarity: "epic", basePrice: 4200, name: "Star wizard", art: { shape: "wizard", colors: { main: "#3d2f9a", second: "#2a1f6b", accent: "#ffd76a" }, trim: "stars", glow: 2 } },
+        { id: "headwear-tiara", rarity: "legendary", basePrice: 9000, name: "Prism crown", art: { shape: "tiara", colors: { main: "#ffc15a", accent: "#bff6ff" }, trim: "sparkle", glow: 3 } },
       ]),
 
       // Tops.
@@ -290,11 +292,11 @@ export const catalog: readonly RewardItem[] = Object.freeze(
         ["Rose", "#c4607e"],
       ]),
       ...items("top", [
-        { id: "top-stripes", rarity: "common", basePrice: 5, name: "Stripes", art: { shape: "tee", colors: { main: "#f6efe2", second: "#e2574c" }, trim: "stripes" } },
-        { id: "top-varsity", rarity: "uncommon", basePrice: 16, name: "Varsity", art: { shape: "varsity", colors: { main: "#2b3f8f", second: "#f3ead8", accent: "#f2c14e" }, trim: "stripes" } },
-        { id: "top-lantern-jacket", rarity: "rare", basePrice: 30, name: "Lantern jacket", art: { shape: "jacket", colors: { main: "#1f6f78", second: "#ffe9c9", accent: "#ff4fd8" }, trim: "piping", glow: 1 } },
-        { id: "top-night-hoodie", rarity: "epic", basePrice: 60, name: "Night sky", art: { shape: "hoodie", colors: { main: "#1f1a4f", second: "#3a2d7a", accent: "#ffe27a" }, trim: "stars", glow: 2 } },
-        { id: "top-aurora", rarity: "legendary", basePrice: 150, name: "Aurora", art: { shape: "puffer", colors: { main: "#2d7fd0", second: "#ff5fa8", accent: "#7ff0ff" }, trim: "piping", glow: 3 } },
+        { id: "top-stripes", rarity: "common", basePrice: 300, name: "Stripes", art: { shape: "tee", colors: { main: "#f6efe2", second: "#e2574c" }, trim: "stripes" } },
+        { id: "top-varsity", rarity: "uncommon", basePrice: 960, name: "Varsity", art: { shape: "varsity", colors: { main: "#2b3f8f", second: "#f3ead8", accent: "#f2c14e" }, trim: "stripes" } },
+        { id: "top-lantern-jacket", rarity: "rare", basePrice: 1800, name: "Lantern jacket", art: { shape: "jacket", colors: { main: "#1f6f78", second: "#ffe9c9", accent: "#ff4fd8" }, trim: "piping", glow: 1 } },
+        { id: "top-night-hoodie", rarity: "epic", basePrice: 3600, name: "Night sky", art: { shape: "hoodie", colors: { main: "#1f1a4f", second: "#3a2d7a", accent: "#ffe27a" }, trim: "stars", glow: 2 } },
+        { id: "top-aurora", rarity: "legendary", basePrice: 9000, name: "Aurora", art: { shape: "puffer", colors: { main: "#2d7fd0", second: "#ff5fa8", accent: "#7ff0ff" }, trim: "piping", glow: 3 } },
       ]),
 
       // Bottoms.
@@ -314,9 +316,9 @@ export const catalog: readonly RewardItem[] = Object.freeze(
         ["Red", "#b8423f"],
       ]),
       ...items("bottom", [
-        { id: "bottom-star-skirt", rarity: "uncommon", basePrice: 14, name: "Star skirt", art: { shape: "skirt", colors: { main: "#2b2f7c", accent: "#ffd76a" }, trim: "stars" } },
-        { id: "bottom-glow-joggers", rarity: "rare", basePrice: 25, name: "Glow joggers", art: { shape: "joggers", colors: { main: "#232038", accent: "#43f0ff" }, trim: "piping", glow: 1 } },
-        { id: "bottom-galaxy", rarity: "epic", basePrice: 55, name: "Galaxy", art: { shape: "leggings", colors: { main: "#2a1f6b", second: "#ff5fa8", accent: "#fff1b8" }, trim: "stars", glow: 2 } },
+        { id: "bottom-star-skirt", rarity: "uncommon", basePrice: 840, name: "Star skirt", art: { shape: "skirt", colors: { main: "#2b2f7c", accent: "#ffd76a" }, trim: "stars" } },
+        { id: "bottom-glow-joggers", rarity: "rare", basePrice: 1500, name: "Glow joggers", art: { shape: "joggers", colors: { main: "#232038", accent: "#43f0ff" }, trim: "piping", glow: 1 } },
+        { id: "bottom-galaxy", rarity: "epic", basePrice: 3300, name: "Galaxy", art: { shape: "leggings", colors: { main: "#2a1f6b", second: "#ff5fa8", accent: "#fff1b8" }, trim: "stars", glow: 2 } },
       ]),
 
       // Shoes.
@@ -331,9 +333,9 @@ export const catalog: readonly RewardItem[] = Object.freeze(
         ["Black", "#25222e"],
       ]),
       ...items("shoes", [
-        { id: "shoes-high-tops", rarity: "uncommon", basePrice: 12, name: "High-tops", art: { shape: "high-tops", colors: { main: "#3d2f78", second: "#f1ede6", accent: "#7b63e0" } } },
-        { id: "shoes-glow-runners", rarity: "rare", basePrice: 28, name: "Glow runners", art: { shape: "runners", colors: { main: "#f1ede6", second: "#2a2350", accent: "#ff5fd2" }, trim: "piping", glow: 1 } },
-        { id: "shoes-comet-boots", rarity: "epic", basePrice: 65, name: "Comet boots", art: { shape: "boots", colors: { main: "#3d2f78", second: "#1d1633", accent: "#43f0ff" }, trim: "sparkle", glow: 2 } },
+        { id: "shoes-high-tops", rarity: "uncommon", basePrice: 720, name: "High-tops", art: { shape: "high-tops", colors: { main: "#3d2f78", second: "#f1ede6", accent: "#7b63e0" } } },
+        { id: "shoes-glow-runners", rarity: "rare", basePrice: 1680, name: "Glow runners", art: { shape: "runners", colors: { main: "#f1ede6", second: "#2a2350", accent: "#ff5fd2" }, trim: "piping", glow: 1 } },
+        { id: "shoes-comet-boots", rarity: "epic", basePrice: 3900, name: "Comet boots", art: { shape: "boots", colors: { main: "#3d2f78", second: "#1d1633", accent: "#43f0ff" }, trim: "sparkle", glow: 2 } },
       ]),
 
       // Accessories: glasses are free.
@@ -348,36 +350,36 @@ export const catalog: readonly RewardItem[] = Object.freeze(
         ["Red", "#c0413a"],
       ]),
       ...items("accessory", [
-        { id: "accessory-backpack", rarity: "common", basePrice: 8, name: "Backpack", art: { shape: "backpack", colors: { main: "#e0763a", second: "#f2c14e", accent: "#5bb381" } } },
-        { id: "accessory-scarf", rarity: "uncommon", basePrice: 14, name: "Cosy scarf", art: { shape: "scarf", colors: { main: "#c4384f", second: "#f6e7c8" }, trim: "stripes" } },
-        { id: "accessory-visor", rarity: "rare", basePrice: 32, name: "Glow visor", art: { shape: "visor", colors: { main: "#2a2350", accent: "#43f0ff" }, trim: "piping", glow: 1 } },
-        { id: "accessory-wings", rarity: "epic", basePrice: 80, name: "Crystal wings", art: { shape: "wings", colors: { main: "#9fe8ff", second: "#d9b8ff", accent: "#ffffff" }, trim: "sparkle", glow: 2 } },
+        { id: "accessory-backpack", rarity: "common", basePrice: 480, name: "Backpack", art: { shape: "backpack", colors: { main: "#e0763a", second: "#f2c14e", accent: "#5bb381" } } },
+        { id: "accessory-scarf", rarity: "uncommon", basePrice: 840, name: "Cosy scarf", art: { shape: "scarf", colors: { main: "#c4384f", second: "#f6e7c8" }, trim: "stripes" } },
+        { id: "accessory-visor", rarity: "rare", basePrice: 1920, name: "Glow visor", art: { shape: "visor", colors: { main: "#2a2350", accent: "#43f0ff" }, trim: "piping", glow: 1 } },
+        { id: "accessory-wings", rarity: "epic", basePrice: 4800, name: "Crystal wings", art: { shape: "wings", colors: { main: "#9fe8ff", second: "#d9b8ff", accent: "#ffffff" }, trim: "sparkle", glow: 2 } },
       ]),
 
       // Companions: one free friend.
       ...items("companion", [
         { id: "companion-paper-bird", rarity: "common", basePrice: 0, name: "Paper bird", art: { shape: "paper-bird", colors: { main: "#f4efe4", second: "#ff8f6b" } } },
-        { id: "companion-firefly", rarity: "uncommon", basePrice: 15, name: "Firefly", art: { shape: "firefly", colors: { main: "#3a2d5a", accent: "#fff27a" }, glow: 1 } },
-        { id: "companion-cube-bot", rarity: "rare", basePrice: 35, name: "Cube bot", art: { shape: "cube-bot", colors: { main: "#e8e4f4", second: "#2a2350", accent: "#43f0ff" }, glow: 1 } },
-        { id: "companion-lantern", rarity: "epic", basePrice: 70, name: "Lantern friend", art: { shape: "lantern", colors: { main: "#ffd59a", second: "#3b2a5a", accent: "#ff9a3c" }, glow: 2 } },
-        { id: "companion-star-whale", rarity: "legendary", basePrice: 160, name: "Star whale", art: { shape: "star-whale", colors: { main: "#3a4fc0", second: "#9fd8ff", accent: "#ffe27a" }, trim: "stars", glow: 3 } },
+        { id: "companion-firefly", rarity: "uncommon", basePrice: 900, name: "Firefly", art: { shape: "firefly", colors: { main: "#3a2d5a", accent: "#fff27a" }, glow: 1 } },
+        { id: "companion-cube-bot", rarity: "rare", basePrice: 2100, name: "Cube bot", art: { shape: "cube-bot", colors: { main: "#e8e4f4", second: "#2a2350", accent: "#43f0ff" }, glow: 1 } },
+        { id: "companion-lantern", rarity: "epic", basePrice: 4200, name: "Lantern friend", art: { shape: "lantern", colors: { main: "#ffd59a", second: "#3b2a5a", accent: "#ff9a3c" }, glow: 2 } },
+        { id: "companion-star-whale", rarity: "legendary", basePrice: 9600, name: "Star whale", art: { shape: "star-whale", colors: { main: "#3a4fc0", second: "#9fd8ff", accent: "#ffe27a" }, trim: "stars", glow: 3 } },
       ]),
 
       // Backgrounds: the place the avatar stands.
       ...items("background", [
         { id: "background-night-market", rarity: "common", basePrice: 0, name: "Night market", art: { shape: "night-market", colors: { main: "#16123a", second: "#4b2a78", accent: "#ffb35a" } } },
-        { id: "background-crystal-cave", rarity: "uncommon", basePrice: 20, name: "Crystal cave", art: { shape: "crystal-cave", colors: { main: "#0d2a33", second: "#1d5c66", accent: "#7ff0ff" } } },
-        { id: "background-aurora", rarity: "rare", basePrice: 40, name: "Aurora", art: { shape: "aurora", colors: { main: "#0b1a33", second: "#1e3f5a", accent: "#7dffb2" }, glow: 1 } },
-        { id: "background-lantern-festival", rarity: "epic", basePrice: 75, name: "Lantern festival", art: { shape: "lantern-festival", colors: { main: "#2a1236", second: "#7a2f5a", accent: "#ffb35a" }, glow: 2 } },
-        { id: "background-galaxy", rarity: "legendary", basePrice: 150, name: "Galaxy", art: { shape: "galaxy", colors: { main: "#0a0820", second: "#5a2a9a", accent: "#ff8fe0" }, glow: 3 } },
+        { id: "background-crystal-cave", rarity: "uncommon", basePrice: 1200, name: "Crystal cave", art: { shape: "crystal-cave", colors: { main: "#0d2a33", second: "#1d5c66", accent: "#7ff0ff" } } },
+        { id: "background-aurora", rarity: "rare", basePrice: 2400, name: "Aurora", art: { shape: "aurora", colors: { main: "#0b1a33", second: "#1e3f5a", accent: "#7dffb2" }, glow: 1 } },
+        { id: "background-lantern-festival", rarity: "epic", basePrice: 4500, name: "Lantern festival", art: { shape: "lantern-festival", colors: { main: "#2a1236", second: "#7a2f5a", accent: "#ffb35a" }, glow: 2 } },
+        { id: "background-galaxy", rarity: "legendary", basePrice: 9000, name: "Galaxy", art: { shape: "galaxy", colors: { main: "#0a0820", second: "#5a2a9a", accent: "#ff8fe0" }, glow: 3 } },
       ]),
 
       // Auras: the glow-up.
       ...items("aura", [
-        { id: "aura-soft-glow", rarity: "uncommon", basePrice: 15, name: "Soft glow", art: { shape: "soft-glow", colors: { main: "#ffd59a", accent: "#ffb35a" } } },
-        { id: "aura-fireflies", rarity: "rare", basePrice: 35, name: "Fireflies", art: { shape: "fireflies", colors: { main: "#fff27a", accent: "#ffc15a" }, glow: 1 } },
-        { id: "aura-crystal", rarity: "epic", basePrice: 75, name: "Crystal column", art: { shape: "crystal-column", colors: { main: "#43e6ff", second: "#ff4fd8", accent: "#ffffff" }, glow: 2 } },
-        { id: "aura-prism", rarity: "legendary", basePrice: 160, name: "Prism burst", art: { shape: "prism", colors: { main: "#ffc23d", second: "#ff4fd8", accent: "#43e6ff" }, trim: "sparkle", glow: 3 } },
+        { id: "aura-soft-glow", rarity: "uncommon", basePrice: 900, name: "Soft glow", art: { shape: "soft-glow", colors: { main: "#ffd59a", accent: "#ffb35a" } } },
+        { id: "aura-fireflies", rarity: "rare", basePrice: 2100, name: "Fireflies", art: { shape: "fireflies", colors: { main: "#fff27a", accent: "#ffc15a" }, glow: 1 } },
+        { id: "aura-crystal", rarity: "epic", basePrice: 4500, name: "Crystal column", art: { shape: "crystal-column", colors: { main: "#43e6ff", second: "#ff4fd8", accent: "#ffffff" }, glow: 2 } },
+        { id: "aura-prism", rarity: "legendary", basePrice: 9600, name: "Prism burst", art: { shape: "prism", colors: { main: "#ffc23d", second: "#ff4fd8", accent: "#43e6ff" }, trim: "sparkle", glow: 3 } },
       ]),
     ] as RewardItem[]
   ).map((item) =>
@@ -398,6 +400,8 @@ const HEX = /^#[0-9a-f]{6}$/;
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** A tile holds a name on one line. */
 export const NAME_MAX = 18;
+/** The longest id: an item's, a slot's, an activity's in a request. */
+export const ID_MAX = 100;
 
 /**
  * Everything that must hold for a catalog to ship: unique ids within the
@@ -412,7 +416,7 @@ export function validateCatalog(list: readonly RewardItem[]): string[] {
   const groups = new Map<string, RewardItem>();
   for (const item of list) {
     const at = item.id || "(no id)";
-    if (!ID.test(item.id) || item.id.length > 100)
+    if (!ID.test(item.id) || item.id.length > ID_MAX)
       problems.push(`${at}: id must be lowercase words joined by hyphens, at most 100 characters`);
     if (seen.has(item.id)) problems.push(`${at}: id is used twice`);
     seen.add(item.id);

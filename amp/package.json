@@ -21,6 +21,7 @@
     "start": "tsx src/server/main.ts",
     "access:grant": "tsx scripts/access-grant.ts",
     "rewards:policy": "tsx scripts/rewards-policy.ts",
+    "rewards:variables": "tsx scripts/rewards-variables.ts",
     "games:build": "tsx scripts/build-games.ts",
     "school:admin": "tsx scripts/school-admin.ts",
     "family:convert": "tsx scripts/convert-families.ts",
