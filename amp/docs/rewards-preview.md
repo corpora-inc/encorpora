@@ -1,6 +1,6 @@
 # Try the rewards loop locally
 
-Rewards are off unless `AMP_REWARDS` says otherwise ([rewards.md](rewards.md)). This runs the design preview (`scripts/design-preview.sh`: the real API in accounts mode, Vite, and the seeded personas) with rewards offered to every class, so a person can earn points in practice, open the market, and go back, on a laptop or a phone.
+Rewards are off unless `AMP_REWARDS` says otherwise ([rewards.md](rewards.md)). This runs the design preview (`scripts/design-preview.sh`: the real API in accounts mode, Vite, and the seeded personas) with rewards offered to every class, so a person can bank time in practice, open the market, and go back, on a laptop or a phone.
 
 Everything below runs from `amp/` in a checkout that has the rewards work. Ports are the preview's own (4700 web, 4701 API, 4702 render). 4310 is never used.
 
@@ -28,22 +28,21 @@ Either one works. The switch saves at once.
 - **A family.** Sign in as **Jonah Pell** (Homeschool family). Settings → Rewards → turn it on. Then open Wren's practice.
 - **A class.** Sign in as **Owen Sato** (Teacher, class pilot). Open the class's Settings → Rewards → turn it on. Then, in another browser or a private window, sign in as **A student** (Class student) and practice.
 
-With rewards on, practice shows the learner's avatar and points at the end of the bar. Twenty points earned since the last visit open the market (the default threshold). The class's "market opens" rule applies too.
+With rewards on, practice shows the learner's avatar and bank at the end of the bar. Each right answer adds a minute (60 points). Ten minutes in the bank open the market (the default entry minimum). The class's "market opens" rule applies too.
 
 ## 3. Walk the loop
 
-1. Answer correctly. The number rises with each point. An answer given within two seconds of the problem appearing earns nothing, by design.
-2. When the ring is full, the badge turns into the way in. Tap it: the visit starts and the hub opens at `/learners/<learner>/market`.
-3. Studio and Arcade are one tap each from the hub. Each leads back to the hub with "Market".
-4. "End visit" ends the visit and returns to the problem that was open. When the visit's ten minutes run out, "Time's up" does the same.
+1. Answer correctly. The badge shows "+60" and the ring fills. An answer given within two seconds of the problem appearing earns nothing, by design.
+2. When the ring is full, the badge turns into the way in. Tap it: a session starts and the hub opens at `/learners/<learner>/market`.
+3. Studio and Arcade are one tap each from the hub. Each leads back to the hub with "Market". The hub and the studio spend a quarter second of the bank each second; the status line counts the time left.
+4. "Save my time" ends the session and returns to the problem that was open, the rest of the bank kept. When the bank runs out, "Time's up" does the same.
 
-To skip the twenty answers in a demo, give the learner nineteen points directly. The learner's id is in the practice address (`/learners/<learner>/…`):
+To skip the answers in a demo, give the learner nine minutes directly. The learner's id is in the practice address (`/learners/<learner>/…`):
 
 ```sh
 psql postgres://amp:amp@127.0.0.1:55490/amp_design_pass -c "
-  INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version)
-  SELECT gen_random_uuid(), '<learner>', 1, 'correct', 'preview:' || gen_random_uuid(), 'rewards-default-v1'
-  FROM generate_series(1, 19)"
+  INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+  VALUES (gen_random_uuid(), '<learner>', 540, 'correct', 'preview:' || gen_random_uuid(), 'time-bank-v1', repeat('0',64))"
 ```
 
 Reload practice; one more correct answer opens the market.
@@ -66,7 +65,7 @@ scripts/design-preview.sh stop
 docker compose -p amp-preview stop
 ```
 
-`scripts/design-preview.sh reseed` starts again from fresh personas. To turn rewards off, remove the `AMP_REWARDS` line and restart: practice is then exactly as it was, and every point and item stays in the database for the next time.
+`scripts/design-preview.sh reseed` starts again from fresh personas. To turn rewards off, remove the `AMP_REWARDS` line and restart: practice is then exactly as it was, and the bank and every item stay in the database for the next time.
 
 ## Checks
 
