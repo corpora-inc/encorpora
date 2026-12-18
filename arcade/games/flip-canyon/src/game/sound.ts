@@ -289,10 +289,14 @@ export class Sound {
     this.burst(0.6, "highpass", 4000, 9000, 0.08, 0.36)
   }
 
-  star(index: number): void {
-    const f = note(659.25, index * 2)
-    this.tone("sine", f, f, 0.4, 0.22)
-    this.tone("triangle", f * 2, f * 2, 0.2, 0.06, 0.02)
+  /** The results card's stars, one after another, scheduled on the audio clock in one call. */
+  stars(count: number): void {
+    for (let i = 0; i < count; i++) {
+      const f = note(659.25, i * 2)
+      const at = 0.26 + i * 0.22
+      this.tone("sine", f, f, 0.4, 0.22, at)
+      this.tone("triangle", f * 2, f * 2, 0.2, 0.06, at + 0.02)
+    }
   }
 
   plank(): void {

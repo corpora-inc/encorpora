@@ -237,18 +237,22 @@ export class LevelRun {
     // Sound.
     this.sound.frame(this.sim, input)
 
-    if (this.finishedAt > 0 && !this.reported && now >= this.finishedAt + FINISH_HOLD_MS) {
-      this.reported = true
-      this.hooks.onFinish({
-        ticks: this.sim.finishTick,
-        tape: this.recorder.tape,
-        attempts: this.attempts,
-        flips: this.sim.stats.flips,
-        perfects: this.sim.stats.perfects,
-        bestAir: this.sim.stats.bestAir,
-        startBoost: this.startBoost,
-      })
-    }
+    if (now >= this.finishedAt + FINISH_HOLD_MS) this.finishNow()
+  }
+
+  /** Report a crossed flag now, without waiting out the hold (time is up). Once per finish. */
+  finishNow(): void {
+    if (this.finishedAt <= 0 || this.reported) return
+    this.reported = true
+    this.hooks.onFinish({
+      ticks: this.sim.finishTick,
+      tape: this.recorder.tape,
+      attempts: this.attempts,
+      flips: this.sim.stats.flips,
+      perfects: this.sim.stats.perfects,
+      bestAir: this.sim.stats.bestAir,
+      startBoost: this.startBoost,
+    })
   }
 
   /** The far side of the next crossing, once it is close (or while crossing it). */
