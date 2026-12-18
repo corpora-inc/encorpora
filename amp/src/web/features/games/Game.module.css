@@ -88,13 +88,15 @@ button.control:disabled {
   background: var(--color-surface);
   color: var(--color-on-surface);
 }
-/* The bar's pause: the game stays in view, dimmed, under one way back in. */
+/* The bar's pause: the game stays in view, dimmed by the one scrim
+   (ui/scrim.css) and blurred, so nothing of the game's own reads through,
+   under one way back in. */
 .held {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  background: var(--color-scrim);
+  --scrim-blur: 8px;
 }
 .coverLine {
   margin: 0;

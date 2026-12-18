@@ -29,6 +29,7 @@ import {
 import { gameCalls, shelvedGameOptions, type ShelvedGame } from "./api";
 import { hostServices } from "./host";
 import { useGameSound } from "./sound";
+import { scrimRef } from "../../ui/scrim";
 import styles from "./Game.module.css";
 
 /**
@@ -289,7 +290,12 @@ function GameStage({
           </div>
         ) : null}
         {held && phase === "playing" ? (
-          <div className={styles.held} data-game-held>
+          <div
+            className={styles.held}
+            data-game-held
+            data-scrim=""
+            ref={scrimRef}
+          >
             <Button variant="primary" onClick={() => setHeld(false)}>
               Play
             </Button>
