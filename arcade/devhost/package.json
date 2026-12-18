@@ -1,0 +1,20 @@
+{
+  "name": "@corpora/arcade-devhost",
+  "version": "1.0.0",
+  "private": true,
+  "license": "BUSL-1.1",
+  "type": "module",
+  "description": "The arcade's development host: a game mounted as AMP mounts it, with a panel for every dial.",
+  "bin": { "arcade-devhost": "./bin/devhost.ts" },
+  "scripts": {
+    "lint": "biome lint . && node ../kit/bin/rules.ts .",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "build": "node bin/build.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  }
+}
