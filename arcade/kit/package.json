@@ -5,6 +5,9 @@
   "license": "BUSL-1.1",
   "type": "module",
   "description": "The interface reward games are written against: connect, settings, clock, rounds, problems, wallet, saves, events, rooms. And the host's side of it.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./host": "./src/host.ts",
