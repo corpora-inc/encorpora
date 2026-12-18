@@ -84,10 +84,7 @@ import {
   workItem,
   workSummary,
 } from "./StructuredWorkInput";
-import {
-  structuredWorkAnswerText,
-  structuredWorkRows,
-} from "../math/structured-work";
+import { structuredWorkAnswerText } from "../math/structured-work";
 import {
   useEffect,
   useLayoutEffect,
@@ -1435,7 +1432,15 @@ export function PracticeWorkspace(props: Props) {
             key={problem.id}
             problemId={problem.id}
             response={work}
-            value={outcome ? outcome.response : response}
+            // A skip is neutral: the worked answer fills the rows it was
+            // asked in, with no marks on steps the learner never entered.
+            value={
+              outcome
+                ? outcome.skipped
+                  ? outcome.answer
+                  : outcome.response
+                : response
+            }
             onChange={setResponse}
             locked={locked}
             marks={outcome && !outcome.skipped ? (outcome.parts ?? null) : null}
@@ -1547,7 +1552,8 @@ export function PracticeWorkspace(props: Props) {
           aria-live="polite"
           aria-atomic="true"
           // A long answer may scroll inside the head; keyboards reach it.
-          tabIndex={longAnswer ? 0 : undefined}
+          // Inside the scrolling details the details are the stop instead.
+          tabIndex={longAnswer && !scrollFeedback ? 0 : undefined}
         >
           <span className="result-mark" aria-hidden="true">
             {outcome.correct ? "✓" : skipped ? "→" : "✕"}
@@ -1805,16 +1811,15 @@ export function PracticeWorkspace(props: Props) {
   const longAnswer =
     !!outcome &&
     !outcome.correct &&
-    ((!!work && skipped) ||
-      (!plot &&
-        !lineBuild &&
-        !trend &&
-        !shapes &&
-        !equalAddends &&
-        !pegs &&
-        !(work && !skipped) &&
-        !(parts && (skipped || parts.layout === "table")) &&
-        displayResponse(outcome.answer).length > 24));
+    !plot &&
+    !lineBuild &&
+    !trend &&
+    !shapes &&
+    !equalAddends &&
+    !pegs &&
+    !work &&
+    !(parts && (skipped || parts.layout === "table")) &&
+    displayResponse(outcome.answer).length > 24;
   /** The worked answer in the feedback title. A plotted answer is drawn on
    * the grid above the sheet, so the sheet names where to look and keeps the
    * coordinates for screen readers; the explanation lists them in full. */
@@ -1835,7 +1840,7 @@ export function PracticeWorkspace(props: Props) {
     ) : plot ||
       lineBuild ||
       trend ||
-      (work && !skipped) ||
+      work ||
       (parts && (skipped || parts.layout === "table")) ? (
       <span
         className="solution-answer plot-answer"
@@ -1844,7 +1849,9 @@ export function PracticeWorkspace(props: Props) {
         {lineBuild
           ? "Correct counts are below the plot"
           : work
-            ? `Each ${workItem(work)} is marked`
+            ? skipped
+              ? "The answer is filled in"
+              : `Each ${workItem(work)} is marked`
             : parts
               ? skipped
                 ? "The answer is filled in"
@@ -1860,23 +1867,6 @@ export function PracticeWorkspace(props: Props) {
         <span className="sr-only">
           . Answer: {spokenMath(displayResponse(raw))}
         </span>
-      </span>
-    ) : work && skipped ? (
-      // Skipped work fills no row: every found value is listed, one per
-      // line, as the steps would read.
-      <span
-        className="solution-answer"
-        data-text={displayResponse(raw)}
-        data-long=""
-      >
-        Answer
-        <ol className="solution-rows">
-          {structuredWorkRows(work, raw).map((row, index) => (
-            <li key={index}>
-              <MathText text={row} />
-            </li>
-          ))}
-        </ol>
       </span>
     ) : (
       <span

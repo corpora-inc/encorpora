@@ -221,8 +221,8 @@
 .feedback-title .solution-answer[data-long] strong {
   font-weight: 600;
 }
-/* The longest answers (every value of skipped work) scroll inside the head;
-   progress, Next and the tools below keep their full size. */
+/* The longest answers scroll inside the head; progress, Next and the tools
+   below keep their full size. */
 .feedback-head:has(.solution-answer[data-long]) {
   /* Top-aligned, so an answer taller than the head starts at its first line. */
   align-items: flex-start;
@@ -241,15 +241,6 @@
     var(--color-on-surface) calc(100% - var(--space-2)),
     transparent
   );
-}
-.solution-rows {
-  margin: var(--space-1) 0 0;
-  padding-left: var(--space-5);
-  font-size: 16px;
-  font-weight: 500;
-}
-.solution-rows li + li {
-  margin-top: var(--space-1);
 }
 /* A correct answer with nothing more to read centres its result in the
    answer area it replaced; Next stays at the bottom. */
@@ -377,6 +368,17 @@
 .feedback-details {
   margin: -6px -6px 0;
   padding: 6px 6px 0;
+}
+/* One scroller: a long answer's head never scrolls on its own inside the
+   details. A scroller inside a scroller, with its overscroll contained,
+   kept the wheel and the details behind it could not be moved. */
+.feedback-details .feedback-head:has(.solution-answer[data-long]) {
+  flex: none;
+  min-height: 0;
+  overflow: visible;
+  overscroll-behavior: auto;
+  padding-bottom: 0;
+  mask-image: none;
 }
 
 /* ── Progress: a mastery moment (AnswerFeedback styles its own block) ────── */
