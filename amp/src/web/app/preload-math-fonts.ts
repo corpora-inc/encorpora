@@ -76,13 +76,44 @@ export function mathFontsBeforePaint(wait = MATH_FONT_WAIT_MS): Promise<void> {
   ]).finally(() => clearTimeout(timer));
 }
 
-/** Start the files and the faces. `/` may be the pitch, which shows no math
- * (its document leaves these out, scripts/build-home-document.ts): boot.tsx
- * starts them once `/` resolves to the app; every other address starts them
- * now. */
+/** Start the files and the faces. */
 export function startMathFonts() {
   preloadMathFonts();
   void mathFontsReady();
 }
+
+/** Screens that draw no math: the way in and the public pages. */
+const QUIET = /^\/(?:sign-in|sign-up|schools|research|versus)(?:\/|$)/;
+export const showsNoMath = (pathname: string) => QUIET.test(pathname);
+
+/** How long after the page's load a screen with no math starts the fonts. */
+export const QUIET_FONT_DELAY_MS = 1_000;
+let waiting = false;
+/**
+ * Start the math fonts for the screen at `pathname`. A screen that may show
+ * math starts them now. One that shows none (`showsNoMath`) starts them a
+ * moment after the page has loaded: the faces nothing on it draws (250 KB
+ * on a public page; 190 KB on sign-in, whose document preloads three) no
+ * longer share a phone's connection with the screen's own code, styles and
+ * pictures, and they are still in before a visitor moves on. A move to a
+ * screen with math before then starts them at once (boot.tsx, on each
+ * resolved address), and that screen's loader waits for them
+ * (`mathFontsBeforePaint`), as on any cold load.
+ *
+ * `/` may be the pitch, which shows no math (its document leaves the
+ * preloads out, scripts/build-home-document.ts): boot.tsx starts them once
+ * `/` resolves to the app.
+ */
+export function startMathFontsFor(pathname: string) {
+  if (!showsNoMath(pathname)) return startMathFonts();
+  if (waiting) return;
+  waiting = true;
+  // The faces only: each fetches its own file, and a preload link added
+  // beside it would fetch the common three a second time.
+  const later = () =>
+    setTimeout(() => void mathFontsReady(), QUIET_FONT_DELAY_MS);
+  if (document.readyState === "complete") later();
+  else addEventListener("load", later, { once: true });
+}
 if (typeof location !== "undefined" && location.pathname !== "/")
-  startMathFonts();
+  startMathFontsFor(location.pathname);

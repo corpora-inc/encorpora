@@ -1,7 +1,9 @@
-/* The map's key (AreaKey.tsx): All, then the five areas, each a 44 px chip
-   that shows only its area. Chosen, a chip fills (`data-selected`, and
-   `aria-pressed`); weight, border and size stay, so
-   nothing moves. Labels stay on one line; chips wrap whole. */
+/* The map's key (AreaKey.tsx): All, then the five areas, each a chip at the
+   controls' height that shows only its area. A chip has the corner of the
+   search field, Browse and the view choice it sits under, so the page's
+   controls read as one set. Chosen, a chip fills (`data-selected`, and
+   `aria-pressed`); weight, border and size stay, so nothing moves. Labels
+   stay on one line; chips wrap whole. */
 /* A nav, so the app's legacy `nav` rules (style.css) are reset here. */
 .key {
   display: flex;
@@ -22,7 +24,7 @@
   min-height: var(--target-size, 44px);
   padding: 0 var(--space-3);
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--color-on-surface);
   font-size: var(--text-label);
@@ -30,6 +32,12 @@
   line-height: 1.2;
   white-space: nowrap;
   text-decoration: none;
+}
+/* Beside Browse, with Browse's side padding where it has room for it. */
+@media (min-width: 651px) {
+  .key .chip {
+    padding-inline: var(--space-4);
+  }
 }
 .key .chip:hover {
   background: var(--color-surface-hover);

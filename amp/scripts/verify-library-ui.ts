@@ -13,7 +13,8 @@
  * - the pitch ("What AMP adds", library/pitch.tsx) is in the flow, never
  *   on the first screen of a phone, nothing in it overflows or is cut, and
  *   its path, action and terms are whole;
- * - the header is one row, and one Try it free shows at a time;
+ * - the header is one row, and one Try it free shows at a time; and, for a
+ *   reader and a signed-in browser, one row at every width from 320 to 1440;
  * - "On this page" links each part, at 44 px: one link a row on phones, a
  *   wrapping row on one baseline wider, the rows an even step apart, at
  *   320, 390, 768 and 1280.
@@ -962,6 +963,46 @@ try {
   const skill = skills[0]!;
   const path = `/pathways/${skill}`;
 
+  // ---- The header at every width ---------------------------------------------
+  // One row from 320 px to 1440, every 10 px, for a reader ("Sign in") and a
+  // signed-in browser ("Open AMP", the longer word): every part on one line,
+  // none broken in two, cut or over another, and nothing past the edge. The
+  // four widths above can't see a row that breaks between them (it did, from
+  // 480 to 640).
+  for (const [who, storage] of [
+    ["reader", undefined],
+    ["signed in", { local: { "amp.signed-in": "1" } }],
+  ] as const) {
+    const context = await open(browser, storage ? { storage } : {});
+    const page = await context.newPage();
+    await load(page, path);
+    const wrong: string[] = [];
+    for (let width = 320; width <= 1440; width += 10) {
+      await page.setViewportSize({ width, height: 800 });
+      const found = await page.evaluate(() => {
+        const header = document.querySelector(".library-header")!;
+        const brand = header.querySelector<HTMLElement>(".library-brand")!;
+        const nav = header.querySelector("nav")!;
+        const parts = [brand, ...header.querySelectorAll<HTMLElement>("nav a")].filter(
+          (part) => part.getClientRects().length > 0,
+        );
+        const boxes = parts.map((part) => part.getBoundingClientRect());
+        const middles = boxes.map((box) => box.top + box.height / 2);
+        const said: string[] = [];
+        if (header.getBoundingClientRect().height > 66) said.push("two rows");
+        if (Math.max(...middles) - Math.min(...middles) > 2) said.push("a part off the row");
+        if (boxes.some((box) => box.height > 48)) said.push("a part on two lines");
+        if (brand.scrollWidth > brand.clientWidth + 1) said.push("the mark is cut");
+        if (brand.getBoundingClientRect().right > nav.getBoundingClientRect().left) said.push("the mark meets the links");
+        if (document.documentElement.scrollWidth > document.documentElement.clientWidth) said.push("the page scrolls sideways");
+        return said;
+      });
+      if (found.length) wrong.push(`${width}: ${found.join(", ")}`);
+    }
+    check(`${who}: the header is one row at every width from 320 to 1440`, !wrong.length, wrong.slice(0, 8));
+    await context.close();
+  }
+
   // ---- A reader's pitch -----------------------------------------------------
   {
     sent = [];
@@ -1190,7 +1231,8 @@ try {
 
     await load(page, path);
     await onLesson("lesson");
-    check("lesson: Open AMP from the first frame", (await framesOf(page)).filter((f) => f.way).every((f) => f.way === "Search,Skill map,Open AMP"));
+    // At 1280 px the row has Films too (from 600 px).
+    check("lesson: Open AMP from the first frame", (await framesOf(page)).filter((f) => f.way).every((f) => f.way === "Search,Films,Skill map,Open AMP"), [...new Set((await framesOf(page)).map((f) => f.way))]);
     const map = page.locator("a[data-map-link]");
     check("lesson: See it on the map is a link to the map", (await map.getAttribute("href")) === "/pathways");
     await map.click();
@@ -1372,7 +1414,8 @@ try {
   const elsewhere = [...new Set(foreign)].filter(
     (request) =>
       !request.includes(CDN) ||
-      !(/^image .*\/poster\.\w+$/.test(request) ||
+      // A still is `poster.<type>`, or `posters/<its hash>.<type>`.
+      !(/^image .*\/poster(?:s\/[\w-]+)?\.\w+$/.test(request) ||
         /^fetch .*\/data\.json$/.test(request) ||
         /^media .*\/audio\.m4a$/.test(request)),
   );

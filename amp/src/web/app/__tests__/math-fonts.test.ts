@@ -107,3 +107,35 @@ test("fonts already in: the screen paints at once", async () => {
   await vi.advanceTimersByTimeAsync(0);
   expect(painted).toBe(true);
 });
+
+test("a screen with no math leaves the fonts until a moment after the page has loaded", async () => {
+  vi.useFakeTimers();
+  faces = [face("KaTeX_Main")];
+  const fonts = await fresh();
+  for (const path of ["/sign-in", "/sign-up", "/schools/trust", "/versus/aleks"])
+    fonts.startMathFontsFor(path);
+  await vi.advanceTimersByTimeAsync(fonts.QUIET_FONT_DELAY_MS - 1);
+  expect(faces[0]!.load).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1);
+  expect(faces[0]!.load).toHaveBeenCalledTimes(1);
+});
+
+test("a screen that may show math starts its fonts at once, a quiet one before it or not", async () => {
+  vi.useFakeTimers();
+  faces = [face("KaTeX_Main")];
+  const fonts = await fresh();
+  fonts.startMathFontsFor("/research");
+  expect(faces[0]!.load).not.toHaveBeenCalled();
+  fonts.startMathFontsFor("/try-it");
+  expect(faces[0]!.load).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(fonts.QUIET_FONT_DELAY_MS);
+  expect(faces[0]!.load).toHaveBeenCalledTimes(1);
+});
+
+test("only the way in and the public pages count as showing no math", async () => {
+  const fonts = await fresh();
+  for (const path of ["/sign-in", "/sign-up", "/schools", "/schools/", "/research/pilot", "/versus"])
+    expect(fonts.showsNoMath(path), path).toBe(true);
+  for (const path of ["/", "/try-it", "/pathways", "/schoolhouse", "/family/1/today", "/sign-in-help"])
+    expect(fonts.showsNoMath(path), path).toBe(false);
+});

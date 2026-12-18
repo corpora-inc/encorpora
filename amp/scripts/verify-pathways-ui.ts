@@ -1293,6 +1293,15 @@ async function verifySkillAddress() {
       };
     });
     assert.deepEqual(rows, { rows: 1, small: 0 });
+    // The key's chips have the corner of the controls they sit with (Browse,
+    // the search field, the view choice), not a pill's.
+    const corners = await page.evaluate(() =>
+      ["[data-area-choice]", ".pathways-toolbar > button"].map(
+        (selector) =>
+          getComputedStyle(document.querySelector(selector)!).borderRadius,
+      ),
+    );
+    assert.equal(corners[0], corners[1], `chip ${corners[0]}, Browse ${corners[1]}`);
     await page.getByRole("button", { name: "Full screen" }).click();
     const key = page.locator(".pathways-viewport.is-full [data-area-key]");
     await key.waitFor();

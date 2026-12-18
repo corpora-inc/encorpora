@@ -27,7 +27,8 @@ export function FilmPlayer({ film }: { film: LibraryFilm }) {
       <button
         type="button"
         className="library-player-start"
-        aria-label={`Play ${film.title} (${time})`}
+        // Its name holds the card's own words, in their order (WCAG 2.5.3).
+        aria-label={`Play ${film.title} ${time}`}
         {...{ [DATA.filmStart]: "" }}
       >
         {film.poster && (
@@ -41,7 +42,7 @@ export function FilmPlayer({ film }: { film: LibraryFilm }) {
         )}
         <span className="library-player-disc" aria-hidden="true" />
         <span className="library-player-card" aria-hidden="true">
-          <span className="library-player-title">{film.title}</span>
+          <span className="library-player-title">{film.title}</span>{" "}
           <span className="library-player-time">{time}</span>
         </span>
       </button>

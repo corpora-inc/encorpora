@@ -76,7 +76,9 @@
   font: inherit;
   min-height: 44px;
   border: 1px solid var(--atlas-border);
-  border-radius: 10px;
+  /* The shared controls' corner (the search field, the view choice, the
+     area chips), so the page's own buttons match them. */
+  border-radius: var(--radius-control);
   background: var(--atlas-panel);
   color: var(--atlas-on-panel);
   padding: 10px 14px;
@@ -143,7 +145,7 @@
   justify-content: center;
   min-height: 44px;
   padding: 12px 20px;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   background: var(--atlas-accent);
   color: var(--atlas-on-accent);
   font-weight: 650;

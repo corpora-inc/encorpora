@@ -290,9 +290,15 @@ export function LibraryDocument({
         </a>
         <header className="library-header">
           <div className="library-bar">
-            <a className="library-brand" href="/" aria-label={brandTitle}>
+            {/* Named by its own words (WCAG 2.5.3), as the app's frames
+                name theirs. */}
+            <a
+              className="library-brand"
+              href="/"
+              aria-label={`${brand.name} ${brand.expansion}, home`}
+            >
               <WaveMark />
-              <span className="library-wordmark">{brand.name}</span>
+              <span className="library-wordmark">{brand.name}</span>{" "}
               <span className="library-expansion">{brand.expansion}</span>
             </a>
             <nav aria-label="AMP">
