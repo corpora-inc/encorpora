@@ -135,6 +135,9 @@
   --color-brand-microsoft-green: #7fba00;
   --color-brand-microsoft-blue: #00a4ef;
   --color-brand-microsoft-yellow: #ffb900;
+  /* The market's night, behind the avatar, the studio and the market's
+     hub: the same in every look and theme (features/avatar, features/market). */
+  --color-brand-arcade-night: #05060f;
   /* Practice heat: a diverging scale, cold blue (no practice) through a
      neutral at the weekly target to hot red (twice it and more). Nine stops,
      mixed between neighbours in OKLab (heat-scale.ts); blue against red stays
@@ -264,6 +267,7 @@
     --color-brand-microsoft-green: #7fba00;
     --color-brand-microsoft-blue: #00a4ef;
     --color-brand-microsoft-yellow: #ffb900;
+    --color-brand-arcade-night: #05060f;
     --color-heat-0: #8fbdf0;
     --color-heat-1: #5e98de;
     --color-heat-2: #3d72b8;
@@ -388,6 +392,7 @@
   --color-brand-microsoft-green: #7fba00;
   --color-brand-microsoft-blue: #00a4ef;
   --color-brand-microsoft-yellow: #ffb900;
+  --color-brand-arcade-night: #05060f;
   --color-heat-0: #8fbdf0;
   --color-heat-1: #5e98de;
   --color-heat-2: #3d72b8;

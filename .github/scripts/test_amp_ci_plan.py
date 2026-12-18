@@ -202,7 +202,7 @@ def test_workflow_wiring_keeps_parallel_lanes_behind_existing_required_statuses(
     assert 'git diff --no-renames' in detection
     browser = deep['amp-browser']
     assert browser['strategy']['fail-fast'] is False
-    assert browser['strategy']['matrix']['lane'] == '${{ fromJSON(needs.changes.outputs.amp_plan).browser && fromJSON(\'["ui-1a", "ui-1b", "ui-1c", "ui-2a", "ui-2b", "ui-2c", "ui-2d", "family-a", "family-b1", "family-b2", "family-b3", "family-b4", "family-b5", "family-b6", "family-b7", "no-flash-family-390", "no-flash-family-1280", "no-flash-second-parent-390", "no-flash-second-parent-1280", "no-flash-adult-390", "no-flash-adult-1280", "no-flash-tutor-390", "no-flash-tutor-1280", "no-flash-teacher-390", "no-flash-teacher-1280", "no-flash-school-390", "no-flash-school-1280", "no-flash-student-390", "no-flash-student-1280", "contrast-light-390", "contrast-light-1280", "contrast-dark-390", "contrast-dark-1280"]\') || fromJSON(\'["selected"]\') }}'
+    assert browser['strategy']['matrix']['lane'] == '${{ fromJSON(needs.changes.outputs.amp_plan).browser && fromJSON(\'["ui-1a", "ui-1b", "ui-1c", "ui-2a", "ui-2b", "ui-2c", "ui-2d", "family-a", "family-b1", "family-b2", "family-b3", "family-b4", "family-b5", "family-b6", "family-b7", "rewards", "no-flash-family-390", "no-flash-family-1280", "no-flash-second-parent-390", "no-flash-second-parent-1280", "no-flash-adult-390", "no-flash-adult-1280", "no-flash-tutor-390", "no-flash-tutor-1280", "no-flash-teacher-390", "no-flash-teacher-1280", "no-flash-school-390", "no-flash-school-1280", "no-flash-student-390", "no-flash-student-1280", "contrast-light-390", "contrast-light-1280", "contrast-dark-390", "contrast-dark-1280"]\') || fromJSON(\'["selected"]\') }}'
     commands = {step['run']: step for step in browser['steps'] if 'run' in step}
     for command, lane in [('npm run test:ui:1a', 'ui-1a'), ('npm run test:ui:1b', 'ui-1b'),
                           ('npm run test:ui:1c', 'ui-1c'),
@@ -212,6 +212,7 @@ def test_workflow_wiring_keeps_parallel_lanes_behind_existing_required_statuses(
                           ('npm run test:family-ui:b2', 'family-b2'), ('npm run test:family-ui:b3', 'family-b3'),
                           ('npm run test:family-ui:b4', 'family-b4'), ('npm run test:family-ui:b5', 'family-b5'),
                           ('npm run test:family-ui:b6', 'family-b6'), ('npm run test:family-ui:b7', 'family-b7'),
+                          ('npm run test:rewards-ui', 'rewards'),
                           ('node scripts/run-ci-tests.mjs browser', 'selected')]:
         assert commands[command]['if'] == f"matrix.lane == '{lane}'"
     no_flash = next(step for step in browser['steps'] if 'test:no-flash-ui' in step.get('run', ''))

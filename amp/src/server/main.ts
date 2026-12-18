@@ -76,6 +76,7 @@ import { registerResearchJoinRoutes } from "../research/join-routes.js";
 import { registerVisitRoutes } from "./visit/routes.js";
 import { visitKeys } from "./visit/seal.js";
 import { registerSchoolApplicationRoutes } from "../research/school-application-routes.js";
+import { rewardsAvailability } from "../rewards/availability.js";
 /** Comma-separated CIDRs, e.g. Google's load-balancer ranges plus the
  * ingress address. Anything else is a configuration error. */
 function trustedProxies(value: string | undefined) {
@@ -107,6 +108,9 @@ if (!development && process.env.AMP_HOSTED_PILOT_READY !== "true")
 const accountsConfig =
   authMode === "accounts" ? accountsConfiguration(process.env) : undefined;
 const cleverConfig = cleverConfiguration(process.env, accountsConfig);
+/** Rewards are offered nowhere until listed (rewards/availability.ts): the
+ * adults' controls, earning and spending all read this one value. */
+const rewards = rewardsAvailability(process.env);
 /** LMS Connect is off until enabled; it needs Clever and API v3.1. */
 const lmsConnect = lmsConnectEnabled(process.env);
 if (lmsConnect && !cleverConfig)
@@ -118,6 +122,7 @@ if (accountsConfig) {
 }
 const repository = new PostgresRepository(required("AMP_DATABASE_URL"), {
   pool: serverPoolOptions,
+  ...(rewards ? { rewards } : {}),
   development,
   freeProblems: freeProblemsSetting(process.env.AMP_FREE_PROBLEMS),
 });
@@ -257,6 +262,7 @@ await registerSchoolRoutes(app, {
     ...(cleverConfig && lmsConnect
       ? { lms: { environment: cleverConfig.environment } }
       : {}),
+    ...(rewards ? { rewards } : {}),
     secret: linkSecret,
     origin: accounts?.config.baseURL ?? "",
     origins: schoolPageOrigins,
@@ -391,6 +397,7 @@ await registerOfflineRoutes(app, {
   pool: repository.pool,
   authenticate,
   signer: await offlineSigningConfiguration(process.env),
+  ...(rewards ? { rewards } : {}),
 });
 await registerAnalyticsRoutes(app, {
   pool: repository.pool,

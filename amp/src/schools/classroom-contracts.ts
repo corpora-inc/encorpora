@@ -92,6 +92,10 @@ export const experienceResource = z.object({
   /** For a teacher of this class who practices themselves: whether their own
    * line shows on its map and board (docs/families.md). */
   teacherLine: z.object({ shown: z.boolean() }).optional(),
+  /** A class rewards are open to (`AMP_REWARDS`, docs/rewards.md): its
+   * Settings brings Settings → Rewards from this read, which it makes
+   * anyway. Absent everywhere else, so the answer is what it always was. */
+  rewards: z.literal(true).optional(),
 });
 export type Experience = z.infer<typeof experienceResource>;
 

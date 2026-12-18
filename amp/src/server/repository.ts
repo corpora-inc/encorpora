@@ -150,6 +150,8 @@ import { checkpointProgress, type PlacedAttempt } from "./checkpoint";
 import type { ProblemFlag } from "../feedback/problem-flags";
 import type { FilmFlag } from "../feedback/film-flags";
 import { saveFilmFlag } from "../feedback/film-flag-store.js";
+import type { RewardsAvailability } from "../rewards/availability.js";
+import { RewardStore } from "../rewards/store.js";
 import type { WorkbookRecord } from "../workbook/contracts";
 import {
   UNCHOSEN_ADULT_START,
@@ -321,6 +323,9 @@ export interface LearnerTransaction {
   recentWorkbooks(): Promise<WorkbookRecord[]>;
   /** A visit's answers become this new learner's first (server/visit). */
   adoptVisit?(visit: AdoptedVisit): Promise<"adopted" | "already" | "refused">;
+  /** This learner's points, market visits and game time (docs/rewards.md),
+   * in this transaction. Absent where a learner has no stored record. */
+  rewards?(): RewardStore;
 }
 /** A visit's answers, checked, for the learner made from it. */
 export type AdoptedVisit = {
@@ -426,6 +431,9 @@ export class PostgresRepository implements Repository {
       freeProblems?: number;
       /** Pool settings for the long-running server (`serverPoolOptions`). */
       pool?: Omit<PoolConfig, "max" | "connectionString">;
+      /** Where rewards are offered (`AMP_REWARDS`, rewards/availability.ts).
+       * Absent: nowhere, and the answer path does no rewards work. */
+      rewards?: RewardsAvailability;
     } = {},
   ) {
     this.pool = createDatabasePool({ connectionString, ...options.pool });
@@ -596,7 +604,13 @@ export class PostgresRepository implements Repository {
           throw new ApiError(401, "This free trial has ended");
       }
       const result = await run(
-        new PgTransaction(client, learnerId, this.limits, found.rows[0]),
+        new PgTransaction(
+          client,
+          learnerId,
+          this.limits,
+          found.rows[0],
+          this.options.rewards,
+        ),
       );
       await client.query("COMMIT");
       return result;
@@ -823,6 +837,14 @@ export class PgTransaction implements LearnerTransaction {
   classLooks(): Promise<ClassLook[]> {
     return learnerClassLooks(this.db, this.learnerId);
   }
+  private rewardStore?: RewardStore;
+  rewards(): RewardStore {
+    return (this.rewardStore ??= new RewardStore(
+      this.db,
+      this.learnerId,
+      this.rewardsAvailability,
+    ));
+  }
   async practiceChange(requestId: string) {
     const { rows } = await this.db.query(
       "SELECT change,result FROM amp_practice_changes WHERE learner_id=$1 AND request_id=$2",
@@ -862,6 +884,8 @@ export class PgTransaction implements LearnerTransaction {
     private limits: TrialLimits = trialLimits(),
     /** The locked learner row, so reading it again costs no round trip. */
     private learnerRow?: Record<string, unknown>,
+    /** Where rewards are offered (`AMP_REWARDS`); absent, nowhere. */
+    private rewardsAvailability?: RewardsAvailability,
   ) {}
   async startingPoint(): Promise<PracticeStartingPoint> {
     const result = await this.db.query(

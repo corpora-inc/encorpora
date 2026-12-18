@@ -3,6 +3,7 @@ import { isCancelledError, queryOptions } from "@tanstack/react-query";
 import {
   practiceStateSchema,
   type PracticeChange,
+  type PracticeState,
 } from "../../../learning/practice-settings";
 import { request } from "../../lib/api";
 import { qk } from "../../lib/keys";
@@ -65,7 +66,13 @@ export function usePracticeAdjustment(scope: PracticeScope) {
     intent: string;
     change: PracticeChange;
   } | null>(null);
-  async function change(intent: PracticeIntent) {
+  /** `unchanged`, given the settings this change reads, says the change is
+   * already made there: nothing is sent and those settings are the answer.
+   * It is asked only when the change reads, so no path reads twice. */
+  async function change(
+    intent: PracticeIntent,
+    unchanged?: (settings: PracticeState) => boolean,
+  ) {
     const identity = `${scope.identity}:${scope.learnerId}`;
     const active = () =>
       mounted.current &&
@@ -75,6 +82,7 @@ export function usePracticeAdjustment(scope: PracticeScope) {
     if (saved?.identity !== identity || saved.intent !== key) {
       const settings = await readForWrite(scope);
       if (!active()) return null;
+      if (unchanged?.(settings)) return settings;
       saved = {
         identity,
         intent: key,
@@ -125,7 +133,7 @@ export function usePracticeAdjustment(scope: PracticeScope) {
   async function hold(skillId: string | null) {
     for (let attempt = 1; ; attempt++)
       try {
-        return await change({ kind: "focus", skillId });
+        return await change({ kind: "focus", skillId }, heldThere(skillId));
       } catch (error) {
         if (
           attempt >= HOLD_ATTEMPTS ||
@@ -142,5 +150,14 @@ export function usePracticeAdjustment(scope: PracticeScope) {
   }
   return { scope, change, hold, isCurrent };
 }
+/**
+ * With rewards on, practice already held to the skill it opens for (a return
+ * from the market) saves nothing: saving it again would start a new revision,
+ * and the problem left open under the old one would give way to a new one
+ * instead of being served again (docs/rewards.md, "A visit"). Without
+ * rewards the hold is saved as it always was.
+ */
+const heldThere = (skillId: string | null) => (settings: PracticeState) =>
+  settings.rewards === true && settings.focusSkillId === skillId;
 /** How many times a hold is sent before its conflict is shown. */
 const HOLD_ATTEMPTS = 4;

@@ -50,6 +50,7 @@ async function ownFamily(session: AuthSession) {
 export function familyRoutes(root: AnyRoute) {
   const screens = () => import("../features/family/screens");
   const payHosts = () => import("../features/pay/hosts");
+  const rewardsReport = () => import("../features/rewards/report-route");
   const screen = (name: string) =>
     lazyRouteComponent(screens as never, name as never);
   const landing = createRoute({
@@ -328,6 +329,22 @@ export function familyRoutes(root: AnyRoute) {
       leaf("workbooks", "FamilyWorkbooksScreen"),
       leaf("workbooks/$date", "FamilyMarkingScreen"),
       leaf("reports/grades", "FamilyGradesScreen"),
+      // The family's rewards report, from Settings → Rewards: its own
+      // class's, with its reads before it paints.
+      createRoute({
+        getParentRoute: () => family,
+        path: "rewards",
+        loader: async ({ context, params, location }) =>
+          (await rewardsReport()).loadFamilyRewardsReport(
+            (context as unknown as { session: AuthSession }).session,
+            (params as { family: string }).family,
+            location.pathname,
+          ),
+        component: lazyRouteComponent(
+          () => rewardsReport().then((report) => report.rewardsScreens()),
+          "FamilyRewardsScreen",
+        ),
+      }),
       // Settings, and the overlays its rows open over it (billing, privacy,
       // sign-in, deleting the account, Pay): Settings stays mounted behind.
       settings.addChildren([...accountOverlays(settings)]),

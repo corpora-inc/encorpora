@@ -1,0 +1,1394 @@
+import { createHash, randomUUID } from "node:crypto";
+import type { PoolClient } from "pg";
+import { ApiError } from "../server/repository.js";
+import { studentInClassSql } from "../schools/principal.js";
+import {
+  rewardsAvailableFor,
+  type RewardsAvailability,
+} from "./availability.js";
+import { catalogItem, slots } from "./catalog.js";
+import { meteredGameKind, meteredGames } from "./games.js";
+import {
+  charge,
+  chargedSeconds,
+  endOf,
+  isActivity,
+  isGame,
+  rateOf,
+  standingOf,
+  type MeterSession,
+  type Standing,
+} from "./meter.js";
+import {
+  DEFAULT_REWARD_POLICY,
+  itemPrice,
+  pricedCatalog,
+  rewardPolicies,
+  valuesActive,
+  type RewardPolicy,
+} from "./policy.js";
+import {
+  learnerRewardSettings,
+  marketGateOf,
+  marketScheduleOpen,
+  REWARDS_LEFT_OFF_KEY,
+  settingsFromRow,
+  type LearnerRewardSettings,
+  type MarketGate,
+  type SettingsRow,
+} from "./settings.js";
+import {
+  DEFAULT_VALUES,
+  MS_PER_SECOND,
+  resolveRewardValues,
+  SECONDS_PER_MINUTE,
+  termIds,
+  type RewardValues,
+} from "./variables.js";
+
+type Database = Pick<PoolClient, "query">;
+
+/** Rewards in force for one learner: their classes' controls, their policy
+ * and the values those give. Absent when rewards are off for them. */
+export type RewardContext = {
+  settings: LearnerRewardSettings;
+  policy: RewardPolicy;
+  values: RewardValues;
+};
+/** An answer as the earn rules read it. */
+export type RewardAnswer = {
+  /** The attempt's id, for in-app answers; offline answers have none here. */
+  attemptId?: string;
+  /** When the server recorded the answer (the outcome's `createdAt`), for
+   * the pace floor. Absent: the database's clock now. */
+  answeredAt?: string;
+  problemId: string;
+  skillId?: string;
+  correct: boolean;
+  help?: readonly string[];
+  /** Offline answers were timed on the device, so the pace and accuracy
+   * floors (which read the server's own record) do not apply. */
+  source: "app" | "offline";
+};
+/** What an answer paid, in seconds, and the bank after it. */
+export type RewardCredit = {
+  earned: number;
+  balance: number;
+  entrySeconds: number;
+};
+
+/** The surfaces whose active time is practice: the time reports' own
+ * (rewards/class-routes.ts, schools/evidence.ts). */
+const PRACTICE_SURFACES = ["practice", "lesson", "feedback"];
+
+/** The policy for a learner: their own latest assignment, else the latest
+ * of their classes', else the default. A version this code doesn't know
+ * (a rollback, say) is logged and the default holds: a reward fault never
+ * stops practice. */
+export async function learnerPolicy(
+  db: Database,
+  learnerId: string,
+  classIds: readonly string[],
+): Promise<RewardPolicy> {
+  const row = (
+    await db.query(
+      `SELECT policy_version FROM amp_reward_policy_assignments
+       WHERE learner_id=$1 OR class_id=ANY($2::uuid[])
+       ORDER BY (learner_id IS NOT NULL) DESC,assigned_at DESC,id DESC LIMIT 1`,
+      [learnerId, classIds],
+    )
+  ).rows[0] as { policy_version: string } | undefined;
+  if (!row) return DEFAULT_REWARD_POLICY;
+  const policy = rewardPolicies.get(row.policy_version);
+  if (policy) return policy;
+  console.error("[rewards] unknown policy assigned; the default holds", {
+    learnerId,
+    version: row.policy_version,
+  });
+  return DEFAULT_REWARD_POLICY;
+}
+
+/** Assigns a policy to a learner or a class. Every assignment is kept with
+ * its time; the latest is in force. */
+export async function assignRewardPolicy(
+  db: Database,
+  scope: { learnerId: string } | { classId: string },
+  version: string,
+): Promise<{ id: string; assignedAt: Date }> {
+  if (!rewardPolicies.has(version))
+    throw new ApiError(400, `Unknown reward policy: ${version}`);
+  const row = (
+    await db.query(
+      `INSERT INTO amp_reward_policy_assignments(id,learner_id,class_id,policy_version)
+       VALUES($1,$2,$3,$4) RETURNING id,assigned_at`,
+      [
+        randomUUID(),
+        "learnerId" in scope ? scope.learnerId : null,
+        "classId" in scope ? scope.classId : null,
+        version,
+      ],
+    )
+  ).rows[0];
+  return { id: row.id, assignedAt: row.assigned_at };
+}
+
+/** The terms row's id: the policy and every value, hashed. */
+export function termsIdOf(version: string, values: RewardValues): string {
+  const ordered = termIds.map((id) => [id, values[id]]);
+  return createHash("sha256")
+    .update(JSON.stringify([version, ordered]))
+    .digest("hex");
+}
+/** The values a terms row holds, by id. */
+const termsValues = (values: RewardValues) =>
+  Object.fromEntries(termIds.map((id) => [id, values[id]]));
+
+type SessionRow = {
+  id: string;
+  terms_id: string;
+  policy_version: string;
+  day: string;
+  activity: string;
+  active: boolean;
+  tab_id: string;
+  tab_seq: string;
+  last_seen_at: Date;
+  last_active_at: Date;
+  charged: string;
+  active_seconds: string;
+  game_seconds: string;
+  ran_out_at: Date | null;
+  ran_out: "bank" | "daily-limit" | null;
+  day_end: Date;
+  values: RewardValues;
+};
+/** An open session as the meter reads it, with what the store needs. */
+type OpenSession = MeterSession & {
+  id: string;
+  termsId: string;
+  policyVersion: string;
+  day: string;
+  dayEnd: number;
+  values: RewardValues;
+  tabId: string;
+  tabSeq: number;
+};
+/** A terms row's values over today's defaults: a session opened before a
+ * release added a variable reads that variable's default, never nothing. */
+export const storedValues = (stored: Partial<RewardValues>): RewardValues => ({
+  ...DEFAULT_VALUES,
+  ...stored,
+});
+const sessionOf = (row: SessionRow): OpenSession => ({
+  id: row.id,
+  termsId: row.terms_id,
+  policyVersion: row.policy_version,
+  day: row.day,
+  dayEnd: row.day_end.getTime(),
+  values: storedValues(row.values),
+  tabId: row.tab_id,
+  tabSeq: Number(row.tab_seq),
+  activity: row.activity,
+  active: row.active,
+  charged: Number(row.charged),
+  activeSeconds: Number(row.active_seconds),
+  gameSeconds: Number(row.game_seconds),
+  lastSeenAt: row.last_seen_at.getTime(),
+  lastActiveAt: row.last_active_at.getTime(),
+  ranOutAt: row.ran_out_at?.getTime() ?? null,
+  ranOut: row.ran_out,
+});
+type EndReason =
+  | "saved"
+  | "lapsed"
+  | "bank"
+  | "daily-limit"
+  | "midnight"
+  | "rewards-off"
+  | "terms";
+/** A check-in's word: where the page is, whether the learner is there, and
+ * which tab says so: its id, and its count of check-ins (`seq`, rising). */
+export type CheckInWord = {
+  activity: string;
+  active: boolean;
+  tab: string;
+  seq: number;
+};
+
+/**
+ * One learner's bank, its sessions and their items. Every method runs
+ * inside a transaction that holds the learner's row lock
+ * (`PostgresRepository.transaction`, `OfflineRepository`), so two requests
+ * for one learner never interleave: a balance read and the spend that
+ * follows it are one step, and two check-ins never charge the same second.
+ */
+export class RewardStore {
+  private loaded?: Promise<RewardContext | null>;
+  /** Known off for this learner: later answers skip the step whole. */
+  private off = false;
+  private terms = new Map<string, Promise<string>>();
+  constructor(
+    private readonly db: Database,
+    readonly learnerId: string,
+    /** Where rewards are offered at all (`AMP_REWARDS`): unset, nowhere, and
+     * no method reads the database to say so. */
+    private readonly availability: RewardsAvailability | undefined,
+  ) {}
+
+  /** Null when rewards are off for this learner (`learnerRewardSettings`):
+   * no class open to rewards turned them on, one turned them off or left
+   * them off, or they have no class. Read once per store. */
+  context(): Promise<RewardContext | null> {
+    if (!this.availability) return Promise.resolve(null);
+    this.loaded ??= this.load(this.availability);
+    return this.loaded;
+  }
+  private async load(
+    availability: RewardsAvailability,
+  ): Promise<RewardContext | null> {
+    const rows = (
+      await this.db.query(
+        `SELECT c.id AS class_id,c.org_id,o.path::text[] AS path,
+           s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials,
+           COALESCE(ss."values"->$2::text ? p.id::text,false) AS left_off
+         FROM amp_people p JOIN amp_enrollments e ON e.person_id=p.id
+         JOIN amp_classes c ON c.id=e.class_id AND c.archived_at IS NULL
+         JOIN amp_orgs o ON o.id=c.org_id
+         LEFT JOIN amp_reward_class_settings s ON s.class_id=c.id
+         LEFT JOIN amp_scope_settings ss ON ss.scope_kind='class' AND ss.scope_id=c.id
+         WHERE p.learner_id=$1 AND ${studentInClassSql("e", "p", "c", "o")}`,
+        [this.learnerId, REWARDS_LEFT_OFF_KEY],
+      )
+    ).rows as (Partial<SettingsRow> & {
+      class_id: string;
+      org_id: string;
+      path: string[];
+      left_off: boolean;
+    })[];
+    const settings = learnerRewardSettings(
+      rows.map((row) => ({
+        settings:
+          row.enabled == null ? null : settingsFromRow(row as SettingsRow),
+        available: rewardsAvailableFor(availability, {
+          classId: row.class_id,
+          orgId: row.org_id,
+          path: row.path,
+        }),
+        leftOff: row.left_off,
+      })),
+    );
+    if (!settings) {
+      this.off = true;
+      return null;
+    }
+    const policy = await learnerPolicy(
+      this.db,
+      this.learnerId,
+      rows.map((row) => row.class_id),
+    );
+    const values = resolveRewardValues({
+      policy: policy.values,
+      dials: settings.dials,
+    });
+    if (!valuesActive(values)) this.off = true;
+    return { settings, policy, values };
+  }
+
+  /** Whether rewards are on for this learner: what practice reads to show
+   * the bank and the market's way in (`practiceState`). Offered nowhere:
+   * false, with no query. A fault here is logged and reads as off: rewards
+   * never stop practice. */
+  async on(): Promise<boolean> {
+    if (!this.availability) return false;
+    await this.db.query("SAVEPOINT amp_reward_on");
+    try {
+      // Off, a session still open under them closes here as it would on
+      // the market's side: `rewards-off`.
+      const context = await this.onOrClose();
+      await this.db.query("RELEASE SAVEPOINT amp_reward_on");
+      return context !== null && context !== "closed";
+    } catch (error) {
+      await this.db.query("ROLLBACK TO SAVEPOINT amp_reward_on");
+      console.error("[rewards] whether rewards are on was not read", {
+        learnerId: this.learnerId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      this.off = true;
+      this.loaded = Promise.resolve(null);
+      return false;
+    }
+  }
+
+  /** The terms row for these values, written once. */
+  private termsFor(context: Pick<RewardContext, "policy" | "values">) {
+    const id = termsIdOf(context.policy.version, context.values);
+    let written = this.terms.get(id);
+    if (!written) {
+      written = this.db
+        .query(
+          `INSERT INTO amp_reward_terms(id,policy_version,"values") VALUES($1,$2,$3)
+           ON CONFLICT(id) DO NOTHING`,
+          [
+            id,
+            context.policy.version,
+            JSON.stringify(termsValues(context.values)),
+          ],
+        )
+        .then(() => id);
+      this.terms.set(id, written);
+    }
+    return written;
+  }
+
+  private async ledger(): Promise<number> {
+    return Number(
+      (
+        await this.db.query(
+          "SELECT COALESCE(sum(amount),0)::int AS sum FROM amp_reward_ledger WHERE learner_id=$1",
+          [this.learnerId],
+        )
+      ).rows[0].sum,
+    );
+  }
+  /** The bank: the ledger's sum less what an open session has charged so
+   * far, in whole seconds rounded in the child's favor. What every reader
+   * sees, and what a purchase checks. */
+  async balance(): Promise<number> {
+    const row = (
+      await this.db.query(
+        `SELECT COALESCE((SELECT sum(amount) FROM amp_reward_ledger WHERE learner_id=$1),0)::int
+           -COALESCE((SELECT floor(charged) FROM amp_reward_sessions WHERE learner_id=$1 AND ended_at IS NULL),0)::int AS balance`,
+        [this.learnerId],
+      )
+    ).rows[0];
+    return Math.max(0, Number(row.balance));
+  }
+
+  /**
+   * Credits an answer under the learner's values, in the caller's
+   * transaction. Rewards offered nowhere (`AMP_REWARDS` unset): no database
+   * work at all. Off for this learner: their controls are read once per
+   * store and nothing is written. A failure here is logged and undone to a
+   * savepoint, so a reward fault never costs a child their answer.
+   */
+  async creditAnswer(answer: RewardAnswer): Promise<RewardCredit | null> {
+    if (!this.availability || this.off) return null;
+    await this.db.query("SAVEPOINT amp_reward_credit");
+    try {
+      const credit = await this.credit(answer);
+      await this.db.query("RELEASE SAVEPOINT amp_reward_credit");
+      return credit;
+    } catch (error) {
+      await this.db.query("ROLLBACK TO SAVEPOINT amp_reward_credit");
+      console.error("[rewards] answer not credited", {
+        learnerId: this.learnerId,
+        problemId: answer.problemId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return null;
+    }
+  }
+  private async credit(answer: RewardAnswer): Promise<RewardCredit | null> {
+    const context = await this.context();
+    if (!context || !valuesActive(context.values)) return null;
+    const { values } = context;
+    let earned = 0;
+    // Offline problems have their own ids; keep them apart from the app's.
+    const source =
+      answer.source === "offline"
+        ? `offline:${answer.problemId}`
+        : answer.problemId;
+    if (answer.correct) {
+      const rate =
+        answer.source === "app" && answer.attemptId
+          ? await this.integrityRate(values, {
+              ...answer,
+              attemptId: answer.attemptId,
+            })
+          : 1;
+      const pay = (seconds: number) => Math.floor(seconds * rate);
+      if (values["earn.basis"] === "right-answers")
+        earned += await this.pay(
+          context,
+          "correct",
+          source,
+          pay(values["earn.secondsPerRightAnswer"]),
+        );
+      if (
+        values["earn.retryBonusSeconds"] > 0 &&
+        answer.skillId &&
+        (await this.previousMissed(answer.skillId, answer.attemptId))
+      )
+        earned += await this.pay(
+          context,
+          "correct-after-miss",
+          source,
+          pay(values["earn.retryBonusSeconds"]),
+        );
+    }
+    if (values["earn.basis"] === "active-time")
+      earned += await this.payActiveTime(context);
+    return {
+      earned,
+      balance: await this.balance(),
+      entrySeconds: values["bank.entrySeconds"],
+    };
+  }
+  /** What the bank can still take under `bank.maxSeconds`. */
+  private async room(values: RewardValues): Promise<number> {
+    const max = values["bank.maxSeconds"];
+    return max === null
+      ? Number.POSITIVE_INFINITY
+      : Math.max(0, max - (await this.balance()));
+  }
+  /** One earned row, once per (reason, source), within the bank's room.
+   * Returns what it paid. */
+  private async pay(
+    context: RewardContext,
+    reason: "correct" | "correct-after-miss" | "game-award",
+    sourceId: string,
+    seconds: number,
+  ): Promise<number> {
+    const amount = Math.min(seconds, await this.room(context.values));
+    if (amount <= 0) return 0;
+    const inserted = await this.db.query(
+      `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+       VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(learner_id,reason,source_id) DO NOTHING`,
+      [
+        randomUUID(),
+        this.learnerId,
+        amount,
+        reason,
+        sourceId,
+        context.policy.version,
+        await this.termsFor(context),
+      ],
+    );
+    return inserted.rowCount ? amount : 0;
+  }
+  /**
+   * Earning by active practice time: the whole minutes of active practice
+   * the learner's own record holds for today and yesterday (their days,
+   * the measure the time reports use: `amp_active_days`, credited by the
+   * page's heartbeat, visible and touched within the last minute, never
+   * more than the wall clock), less those already paid. One row per day
+   * and count reached (`<day>#<minutes>`), so a retry pays nothing twice,
+   * and minutes counted while the bank was full pay 0 and are not paid
+   * later.
+   */
+  private async payActiveTime(context: RewardContext): Promise<number> {
+    const days = (
+      await this.db.query(
+        `SELECT to_char(a.day,'YYYY-MM-DD') AS day,
+           floor(sum(a.active_ms)/$3::numeric/$4::numeric)::int AS minutes,
+           COALESCE((SELECT max(reverse(split_part(reverse(r.source_id),'#',1))::int) FROM amp_reward_ledger r
+             WHERE r.learner_id=$1 AND r.reason='active-time'
+               AND split_part(r.source_id,'#',1)=to_char(a.day,'YYYY-MM-DD')),0) AS paid
+         FROM amp_active_days a
+         WHERE a.learner_id=$1 AND a.surface=ANY($2::text[])
+           AND a.day>=(clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date-1
+         GROUP BY a.day ORDER BY a.day`,
+        [this.learnerId, PRACTICE_SURFACES, MS_PER_SECOND, SECONDS_PER_MINUTE],
+      )
+    ).rows as { day: string; minutes: number; paid: number }[];
+    let earned = 0;
+    const rate = days.some(({ minutes, paid }) => minutes > paid)
+      ? await this.carefulShare(context.values)
+      : 1;
+    for (const { day, minutes, paid } of days) {
+      if (minutes <= paid) continue;
+      const amount = Math.min(
+        Math.floor(
+          (minutes - paid) *
+            context.values["earn.secondsPerActiveMinute"] *
+            rate,
+        ),
+        await this.room(context.values),
+      );
+      const inserted = await this.db.query(
+        `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+         VALUES($1,$2,$3,'active-time',$4,$5,$6) ON CONFLICT(learner_id,reason,source_id) DO NOTHING`,
+        [
+          randomUUID(),
+          this.learnerId,
+          amount,
+          `${day}#${minutes}`,
+          context.policy.version,
+          await this.termsFor(context),
+        ],
+      );
+      if (inserted.rowCount) earned += amount;
+    }
+    return earned;
+  }
+  /**
+   * What new active minutes pay, times their worth: the share of the
+   * answers since minutes were last paid (this one included) that did not
+   * come at a guess's pace (`integrity.paceSeconds` from the problem or the
+   * answer before it); the rest pay `integrity.accuracyMultiplier`. A slow,
+   * careful child's minutes pay in full; minutes of tapping fast pay as
+   * much of them as was not.
+   */
+  private async carefulShare(values: RewardValues): Promise<number> {
+    const paceSeconds = values["integrity.paceSeconds"];
+    const multiplier = values["integrity.accuracyMultiplier"];
+    if (paceSeconds <= 0 || multiplier >= 1) return 1;
+    const row = (
+      await this.db.query(
+        `SELECT count(*)::int AS answers,
+           count(*) FILTER (WHERE seconds IS NULL OR seconds>=$2)::int AS careful
+         FROM (SELECT a.created_at,
+             EXTRACT(EPOCH FROM a.created_at-GREATEST(i.created_at,lag(a.created_at) OVER (ORDER BY a.created_at,a.id)))::float8 AS seconds
+           FROM amp_attempts a LEFT JOIN amp_instances i ON i.id=a.problem_id
+           WHERE a.learner_id=$1
+             AND a.created_at>=((clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date-1)::timestamp AT TIME ZONE amp_learner_zone($1)) paced
+         WHERE created_at>COALESCE((SELECT max(created_at) FROM amp_reward_ledger
+           WHERE learner_id=$1 AND reason='active-time'),'-infinity'::timestamptz)`,
+        [this.learnerId, paceSeconds],
+      )
+    ).rows[0] as { answers: number; careful: number };
+    if (row.answers === 0) return 1;
+    const share = row.careful / row.answers;
+    return share + (1 - share) * multiplier;
+  }
+  /** The product of the floors that trip for this answer (1: none). */
+  private async integrityRate(
+    values: RewardValues,
+    answer: RewardAnswer & { attemptId: string },
+  ): Promise<number> {
+    const { attemptId, problemId } = answer;
+    let rate = 1;
+    const paceSeconds = values["integrity.paceSeconds"];
+    const paceMultiplier = values["integrity.paceMultiplier"];
+    if (paceSeconds > 0 && paceMultiplier < 1) {
+      // From serving (or the last answer, if later) to this answer.
+      const seconds = (
+        await this.db.query(
+          `SELECT EXTRACT(EPOCH FROM COALESCE($4::timestamptz,clock_timestamp())-GREATEST(
+             (SELECT created_at FROM amp_instances WHERE id=$2 AND learner_id=$1),
+             (SELECT max(created_at) FROM amp_attempts WHERE learner_id=$1 AND id<>$3)))::float8 AS seconds`,
+          [this.learnerId, problemId, attemptId, answer.answeredAt ?? null],
+        )
+      ).rows[0].seconds as number | null;
+      if (seconds !== null && seconds < paceSeconds) rate *= paceMultiplier;
+    }
+    if (await this.guessing(values, attemptId))
+      rate *= values["integrity.accuracyMultiplier"];
+    return rate;
+  }
+  /**
+   * The combined floor: among the learner's last `integrity.accuracyWindow`
+   * answers (but `attemptId`), fewer than `integrity.accuracyMinShare` were
+   * right or careful. A miss is careful unless it came at a guess's pace
+   * (`integrity.paceSeconds` from its problem or the answer before it, the
+   * pace floor's measure). A slow, struggling child is never here; a child
+   * tapping fast through misses is.
+   */
+  private async guessing(values: RewardValues, attemptId?: string) {
+    const window = values["integrity.accuracyWindow"];
+    const minShare = values["integrity.accuracyMinShare"];
+    const paceSeconds = values["integrity.paceSeconds"];
+    if (minShare <= 0 || paceSeconds <= 0) return false;
+    if (values["integrity.accuracyMultiplier"] >= 1) return false;
+    const recent = (
+      await this.db.query(
+        `SELECT correct,seconds FROM (
+           SELECT r.id,r.created_at,r.correct,
+             EXTRACT(EPOCH FROM r.created_at-GREATEST(r.served,lag(r.created_at) OVER (ORDER BY r.created_at,r.id)))::float8 AS seconds
+           FROM (SELECT a.id,a.created_at,(a.outcome->>'correct')::boolean AS correct,i.created_at AS served
+             FROM amp_attempts a LEFT JOIN amp_instances i ON i.id=a.problem_id
+             WHERE a.learner_id=$1 AND a.id<>COALESCE($2,'')
+             ORDER BY a.created_at DESC,a.id DESC LIMIT $3+1) r) paced
+         ORDER BY created_at DESC,id DESC LIMIT $3`,
+        [this.learnerId, attemptId ?? null, window],
+      )
+    ).rows as { correct: boolean; seconds: number | null }[];
+    if (recent.length < window) return false;
+    const careful = recent.filter(
+      (row) =>
+        row.correct || row.seconds === null || row.seconds >= paceSeconds,
+    ).length;
+    return careful / recent.length < minShare;
+  }
+  private async previousMissed(skillId: string, attemptId?: string) {
+    const row = (
+      await this.db.query(
+        `SELECT (outcome->>'correct')::boolean AS correct FROM amp_attempts
+         WHERE learner_id=$1 AND outcome->>'skillId'=$2 AND id<>COALESCE($3,'')
+         ORDER BY created_at DESC,id DESC LIMIT 1`,
+        [this.learnerId, skillId, attemptId ?? null],
+      )
+    ).rows[0] as { correct: boolean } | undefined;
+    return row?.correct === false;
+  }
+
+  /** The server's clock and the learner's own day. */
+  private async clock() {
+    const row = (
+      await this.db.query(
+        `SELECT clock_timestamp() AS now,to_char(d,'YYYY-MM-DD') AS day,EXTRACT(DOW FROM d)::int AS weekday
+         FROM (SELECT (clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date AS d) today`,
+        [this.learnerId],
+      )
+    ).rows[0] as { now: Date; day: string; weekday: number };
+    return { now: row.now.getTime(), day: row.day, weekday: row.weekday };
+  }
+  /** Answers in the learner's day, for a market that opens after practice. */
+  private async answersToday(): Promise<number> {
+    return (
+      await this.db.query(
+        `SELECT count(*)::int AS answers FROM amp_attempts WHERE learner_id=$1
+           AND (created_at AT TIME ZONE amp_learner_zone($1))::date=(clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date`,
+        [this.learnerId],
+      )
+    ).rows[0].answers as number;
+  }
+  /** Whole seconds the learner's sessions of `day` charged, but `except`. */
+  private async spentOn(day: string, except?: string): Promise<number> {
+    return Number(
+      (
+        await this.db.query(
+          `SELECT COALESCE(sum(floor(charged)),0)::int AS spent FROM amp_reward_sessions
+           WHERE learner_id=$1 AND day=$2::date AND id<>COALESCE($3::uuid,'00000000-0000-0000-0000-000000000000')`,
+          [this.learnerId, day, except ?? null],
+        )
+      ).rows[0].spent,
+    );
+  }
+
+  /** Rewards in force, or a refusal the client can act on. */
+  private async required(): Promise<RewardContext> {
+    const context = await this.context();
+    if (!context || !valuesActive(context.values))
+      throw new ApiError(409, "rewards-off");
+    return context;
+  }
+
+  /** The open session as stored, or none. */
+  private async openRow(): Promise<OpenSession | null> {
+    const row = (
+      await this.db.query(
+        `SELECT s.id,s.terms_id,s.policy_version,to_char(s.day,'YYYY-MM-DD') AS day,s.activity,s.active,
+           s.tab_id,s.tab_seq,s.last_seen_at,s.last_active_at,s.charged,s.active_seconds,s.game_seconds,s.ran_out_at,s.ran_out,
+           ((s.day+1)::timestamp AT TIME ZONE amp_learner_zone($1)) AS day_end,t."values"
+         FROM amp_reward_sessions s JOIN amp_reward_terms t ON t.id=s.terms_id
+         WHERE s.learner_id=$1 AND s.ended_at IS NULL`,
+        [this.learnerId],
+      )
+    ).rows[0] as SessionRow | undefined;
+    return row ? sessionOf(row) : null;
+  }
+  /** Writes the meter's fields of an open session. */
+  private async persist(session: OpenSession): Promise<void> {
+    await this.db.query(
+      `UPDATE amp_reward_sessions SET activity=$2,active=$3,last_seen_at=$4,charged=$5,
+         active_seconds=$6,game_seconds=$7,ran_out_at=$8,ran_out=$9,tab_id=$10,tab_seq=$11,last_active_at=$12 WHERE id=$1`,
+      [
+        session.id,
+        session.activity,
+        session.active,
+        new Date(session.lastSeenAt),
+        session.charged,
+        session.activeSeconds,
+        session.gameSeconds,
+        session.ranOutAt === null ? null : new Date(session.ranOutAt),
+        session.ranOut,
+        session.tabId,
+        session.tabSeq,
+        new Date(session.lastActiveAt),
+      ],
+    );
+  }
+  /** Closes a session at `at`, writing its one ledger row: what it charged,
+   * in whole seconds. */
+  private async close(
+    session: OpenSession,
+    at: number,
+    reason: EndReason,
+  ): Promise<void> {
+    await this.persist(session);
+    const spent = chargedSeconds(session);
+    let ledgerId: string | null = null;
+    if (spent > 0) {
+      ledgerId = randomUUID();
+      await this.db.query(
+        `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+         VALUES($1,$2,$3,'market',$4,$5,$6)`,
+        [
+          ledgerId,
+          this.learnerId,
+          -spent,
+          session.id,
+          session.policyVersion,
+          session.termsId,
+        ],
+      );
+    }
+    await this.db.query(
+      `UPDATE amp_reward_sessions SET ended_at=GREATEST(started_at,$2::timestamptz),end_reason=$3,ledger_id=$4 WHERE id=$1`,
+      [session.id, new Date(at), reason, ledgerId],
+    );
+  }
+  /** The open session at `now`, closing it first if it is over: gone past
+   * resuming, or out of time. */
+  private async settle(
+    now: number,
+  ): Promise<{ session: OpenSession; standing: Standing } | null> {
+    const session = await this.openRow();
+    if (!session) return null;
+    const standing = standingOf(session, now, session.values);
+    if (standing !== "over") return { session, standing };
+    const ended = await this.chargedToEnd(session, now);
+    await this.close(
+      ended,
+      endOf(ended, ended.values),
+      ended.ranOut ?? "lapsed",
+    );
+    return null;
+  }
+  /**
+   * A session charged to where it ends if it closes at `now`: to now while
+   * it runs; past the lapse window, the window once, at the rate the page
+   * last said (a page whose last word was that the learner had left pays
+   * nothing); out of time, nothing more. A gap is charged once: a return
+   * after the lapse window charged it already, and moved the last word on.
+   */
+  private async chargedToEnd(
+    session: OpenSession,
+    now: number,
+  ): Promise<OpenSession> {
+    const standing = standingOf(session, now, session.values);
+    if (session.ranOutAt !== null) return session;
+    const until =
+      standing === "running"
+        ? now
+        : session.lastSeenAt +
+          session.values["session.lapseSeconds"] * MS_PER_SECOND;
+    return {
+      ...session,
+      ...charge(session, Math.min(until, now, session.dayEnd), {
+        values: session.values,
+        ledger: await this.ledger(),
+        spentToday: await this.spentOn(session.day, session.id),
+      }),
+    };
+  }
+  /** Opens a session for `day`, from `at`. */
+  private async insertSession(
+    context: RewardContext,
+    input: {
+      day: string;
+      at: number;
+      activity: string;
+      active: boolean;
+      tab: string;
+      seq: number;
+    },
+  ): Promise<OpenSession> {
+    const id = randomUUID();
+    const termsId = await this.termsFor(context);
+    await this.db.query(
+      `INSERT INTO amp_reward_sessions(id,learner_id,terms_id,policy_version,day,started_at,activity,active,last_seen_at,last_active_at,tab_id,tab_seq)
+       VALUES($1,$2,$3,$4,$5::date,$6,$7,$8,$6,$6,$9,$10)`,
+      [
+        id,
+        this.learnerId,
+        termsId,
+        context.policy.version,
+        input.day,
+        new Date(input.at),
+        input.activity,
+        input.active,
+        input.tab,
+        input.seq,
+      ],
+    );
+    return (await this.openRow())!;
+  }
+  /**
+   * Charges a running session up to `now`. Past midnight in the learner's
+   * zone, the time before it is the old day's: that session closes at
+   * midnight and the next goes on, with no entry minimum, if the class's
+   * schedule opens the market on the new day (its days, the practice it
+   * asks first); otherwise the session ends at midnight. Out of time, a
+   * session in the hub or the studio closes then; a game's round has its
+   * grace. Returns the session still open, if any.
+   */
+  private async advance(
+    context: RewardContext,
+    session: OpenSession,
+    now: number,
+    clock: { day: string; weekday: number },
+  ): Promise<OpenSession | null> {
+    let open = session;
+    if (now > open.dayEnd) {
+      const before = charge(open, open.dayEnd, {
+        values: open.values,
+        ledger: await this.ledger(),
+        spentToday: await this.spentOn(open.day, open.id),
+      });
+      if (before.ranOutAt !== null) {
+        const over = { ...open, ...before };
+        await this.close(over, endOf(over, over.values), over.ranOut!);
+        return null;
+      }
+      await this.close({ ...open, ...before }, open.dayEnd, "midnight");
+      if (!(await this.scheduleOpen(context, clock))) return null;
+      const next = await this.insertSession(context, {
+        day: clock.day,
+        at: open.dayEnd,
+        activity: open.activity,
+        active: open.active,
+        tab: open.tabId,
+        seq: open.tabSeq,
+      });
+      // Midnight is no word from the learner: the time they were last
+      // there carries over.
+      open = {
+        ...next,
+        lastActiveAt: Math.min(next.lastActiveAt, before.lastActiveAt),
+      };
+    }
+    const after: OpenSession = {
+      ...open,
+      ...charge(open, now, {
+        values: open.values,
+        ledger: await this.ledger(),
+        spentToday: await this.spentOn(open.day, open.id),
+      }),
+    };
+    if (
+      after.ranOutAt !== null &&
+      standingOf(after, now, after.values) === "over"
+    ) {
+      await this.close(after, endOf(after, after.values), after.ranOut!);
+      return null;
+    }
+    return after;
+  }
+
+  /** Whether the class's schedule opens the market today: its days, and the
+   * practice it asks first. Not the entry minimum. */
+  private async scheduleOpen(
+    context: RewardContext,
+    clock: { weekday: number },
+  ): Promise<boolean> {
+    const needsAnswers = context.settings.schedules.some(
+      (rule) => rule.marketOpens === "after-practice",
+    );
+    return marketScheduleOpen(context.settings, {
+      weekday: clock.weekday,
+      answers: needsAnswers ? await this.answersToday() : 0,
+    });
+  }
+
+  /** Whether a session could start now, and if not, why. */
+  private async gate(
+    context: RewardContext,
+    clock: { day: string; weekday: number },
+  ): Promise<MarketGate> {
+    const needsAnswers = context.settings.schedules.some(
+      (rule) => rule.marketOpens === "after-practice",
+    );
+    return marketGateOf({
+      settings: context.settings,
+      today: {
+        weekday: clock.weekday,
+        answers: needsAnswers ? await this.answersToday() : 0,
+      },
+      balance: await this.balance(),
+      entrySeconds: context.values["bank.entrySeconds"],
+      spentToday: await this.spentOn(clock.day),
+      dailyLimit: context.values["limit.dailySeconds"],
+    });
+  }
+
+  /** What a screen needs of an open session, by the server's clock. */
+  private async sessionView(
+    session: OpenSession,
+    standing: Standing,
+    now: number,
+  ) {
+    const limit = session.values["limit.dailySeconds"];
+    const spent = await this.spentOn(session.day, session.id);
+    const grace = isGame(session.activity)
+      ? session.values["round.graceSeconds"]
+      : 0;
+    return {
+      id: session.id,
+      activity: session.activity,
+      active: session.active,
+      standing,
+      /** Bank seconds spent per second here, while the learner is here. */
+      rate: rateOf(session.activity, session.values) ?? 0,
+      /** Seconds the day's limit has left, or null with no limit. */
+      limitLeftSeconds:
+        limit === null
+          ? null
+          : Math.max(0, Math.floor(limit - spent - session.charged)),
+      /** Out of time: which ran out, and the round's grace left. */
+      ranOut: session.ranOut,
+      graceSeconds:
+        session.ranOutAt === null
+          ? null
+          : Math.max(
+              0,
+              Math.ceil(
+                (session.ranOutAt + grace * MS_PER_SECOND - now) /
+                  MS_PER_SECOND,
+              ),
+            ),
+      checkInSeconds: session.values["session.checkInSeconds"],
+    };
+  }
+  /** How the learner's latest session ended, if it ended within the resume
+   * window: what a screen says when its session is gone. A bank that ran
+   * out is old news once practice has added time since the session's own
+   * ledger row (written when it closed; `ended_at` is when time ran out,
+   * which can be earlier), or since it ended, when it charged nothing and
+   * wrote no row. */
+  private async lastEnded(context: RewardContext) {
+    const row = (
+      await this.db.query(
+        `SELECT s.end_reason FROM amp_reward_sessions s WHERE s.learner_id=$1 AND s.ended_at IS NOT NULL
+           AND s.ended_at>clock_timestamp()-make_interval(secs=>$2)
+           AND NOT (s.end_reason='bank' AND EXISTS (
+             SELECT 1 FROM amp_reward_ledger l WHERE l.learner_id=s.learner_id AND l.amount>0
+               AND l.created_at>COALESCE((SELECT spent.created_at FROM amp_reward_ledger spent WHERE spent.id=s.ledger_id),s.ended_at)))
+         ORDER BY s.ended_at DESC LIMIT 1`,
+        [this.learnerId, context.values["session.resumeSeconds"]],
+      )
+    ).rows[0] as { end_reason: EndReason } | undefined;
+    return row?.end_reason ?? null;
+  }
+
+  /** Everything a learner's screen shows. Off: `{ enabled: false }`. */
+  async state() {
+    const context = await this.onOrClose();
+    if (context === null || context === "closed")
+      return { enabled: false as const };
+    const { values } = context;
+    const clock = await this.clock();
+    const open = await this.settle(clock.now);
+    const market: MarketGate = open
+      ? { open: true, reason: null }
+      : await this.gate(context, clock);
+    const limit = values["limit.dailySeconds"];
+    return {
+      enabled: true as const,
+      policy: context.policy.version,
+      balance: await this.balance(),
+      display: {
+        unit: values["display.unit"],
+        pointsPerSecond: values["display.pointsPerSecond"],
+      },
+      earn: {
+        basis: values["earn.basis"],
+        secondsPerRightAnswer: values["earn.secondsPerRightAnswer"],
+        secondsPerActiveMinute: values["earn.secondsPerActiveMinute"],
+      },
+      entrySeconds: values["bank.entrySeconds"],
+      market,
+      session: open
+        ? await this.sessionView(open.session, open.standing, clock.now)
+        : null,
+      ended: open ? null : await this.lastEnded(context),
+      today: {
+        spentSeconds: await this.spentOn(clock.day),
+        limitSeconds: limit,
+      },
+      inventory: await this.inventory(),
+      equipped: await this.equipped(),
+    };
+  }
+  /** The items with their prices in seconds, and the games the server
+   * meters with their rates, under this learner's values. */
+  async catalog() {
+    const { values } = await this.required();
+    return {
+      items: pricedCatalog(values),
+      games: meteredGames().map(({ id, kind }) => ({
+        id,
+        kind,
+        rate: rateOf(`game:${id}`, values) ?? 0,
+      })),
+    };
+  }
+  async inventory(): Promise<string[]> {
+    return (
+      await this.db.query(
+        "SELECT item_id FROM amp_reward_inventory WHERE learner_id=$1 ORDER BY acquired_at,item_id",
+        [this.learnerId],
+      )
+    ).rows.map((row) => row.item_id as string);
+  }
+  async equipped(): Promise<Record<string, string>> {
+    return Object.fromEntries(
+      (
+        await this.db.query(
+          "SELECT slot,item_id FROM amp_reward_equipped WHERE learner_id=$1 ORDER BY slot",
+          [this.learnerId],
+        )
+      ).rows.map((row) => [row.slot, row.item_id]),
+    );
+  }
+
+  /** An activity the server meters, or a refusal. */
+  private activity(activity: string, values: RewardValues): string {
+    if (isActivity(activity) && rateOf(activity, values) !== undefined)
+      return activity;
+    if (isActivity(activity) && isGame(activity))
+      throw new ApiError(404, "game-not-found");
+    throw new ApiError(400, "activity-unknown");
+  }
+
+  /** Rewards in force; or, off, `"closed"` after closing the session open
+   * under them (charged to now under its own terms, ending `rewards-off`),
+   * or null with none open. */
+  private async onOrClose(): Promise<RewardContext | "closed" | null> {
+    const context = await this.context();
+    if (context && valuesActive(context.values)) return context;
+    // Offered nowhere: no session was ever opened, and no query.
+    if (!this.availability) return null;
+    const open = await this.openRow();
+    if (!open) return null;
+    // Charged as it would be had it closed itself, and ended where it
+    // ends, but for why: rewards were turned off.
+    const ended = await this.chargedToEnd(open, (await this.clock()).now);
+    await this.close(ended, endOf(ended, ended.values), "rewards-off");
+    return "closed";
+  }
+  /** Rewards in force, or while they are off: the session just closed
+   * under them (a write, so an answer, not a refusal that would undo it),
+   * else a refusal. */
+  private async onOrOff() {
+    const context = await this.onOrClose();
+    if (context === null) throw new ApiError(409, "rewards-off");
+    if (context !== "closed") return context;
+    return {
+      session: null,
+      ended: "rewards-off" as const,
+      balance: await this.balance(),
+    };
+  }
+
+  /**
+   * Opens the market for the learner, or goes on with the session already
+   * open (another tab, a refresh, a return within the resume window): an
+   * accident never costs the entry minimum again. The tab that opens it
+   * holds it. A place that spends time opens only on a bank with time in
+   * it, whatever the entry minimum.
+   */
+  async startSession(word: Omit<CheckInWord, "active">) {
+    const context = await this.onOrOff();
+    if (!("policy" in context)) return context;
+    const where = this.activity(word.activity, context.values);
+    const clock = await this.clock();
+    const open = await this.settle(clock.now);
+    if (open)
+      return this.checkInWith(context, open, clock, {
+        ...word,
+        activity: where,
+        active: true,
+      });
+    const gate = await this.gate(context, clock);
+    if (!gate.open) throw new ApiError(409, gate.reason);
+    if ((rateOf(where, context.values) ?? 0) > 0 && (await this.balance()) < 1)
+      throw new ApiError(409, "not-enough-time");
+    const session = await this.insertSession(context, {
+      ...word,
+      day: clock.day,
+      at: clock.now,
+      activity: where,
+      active: true,
+    });
+    return this.view(session, "running", clock.now);
+  }
+  /** The page's check-in: what it is doing, and whether the learner is
+   * there. Charges the time since the last one at what the page said then. */
+  async checkIn(word: CheckInWord) {
+    const context = await this.onOrOff();
+    if (!("policy" in context)) return context;
+    const where = this.activity(word.activity, context.values);
+    const clock = await this.clock();
+    const open = await this.settle(clock.now);
+    if (!open) return this.closedView(context);
+    return this.checkInWith(context, open, clock, { ...word, activity: where });
+  }
+  private async checkInWith(
+    context: RewardContext,
+    open: { session: OpenSession; standing: Standing },
+    clock: { now: number; day: string; weekday: number },
+    word: CheckInWord,
+  ) {
+    // Another tab, hidden, or a word from the holding tab older than one
+    // already counted: nothing changes. Another tab where the learner is
+    // takes the session over.
+    if (
+      open.session.tabId === word.tab
+        ? word.seq <= open.session.tabSeq
+        : !word.active
+    )
+      return this.view(open.session, open.standing, clock.now);
+    let session: OpenSession | null = open.session;
+    if (open.standing === "running")
+      session = await this.advance(context, session, clock.now, clock);
+    else if (open.standing === "paused")
+      // Back after the lapse window: the gap costs the window, once, at
+      // what the page said last. A page that checks in less often than
+      // the window pays for it as if it had.
+      session = await this.advance(
+        context,
+        session,
+        session.lastSeenAt +
+          session.values["session.lapseSeconds"] * MS_PER_SECOND,
+        clock,
+      );
+    if (session && session.day !== clock.day) {
+      // Back after midnight: yesterday's session ends where it was left,
+      // and the next goes on if today's schedule opens the market.
+      const before = session;
+      await this.close(before, endOf(before, before.values), "midnight");
+      session = (await this.scheduleOpen(context, clock))
+        ? await this.continued(context, before, word, clock)
+        : null;
+    }
+    if (
+      session &&
+      session.ranOutAt !== null &&
+      standingOf(session, clock.now, session.values) === "over"
+    ) {
+      await this.close(
+        session,
+        endOf(session, session.values),
+        session.ranOut!,
+      );
+      session = null;
+    }
+    if (!session) return this.closedView(context);
+    if (
+      session.ranOutAt === null &&
+      termsIdOf(context.policy.version, context.values) !== session.termsId
+    ) {
+      // An adult changed something (or the policy did): the time so far
+      // stays under the terms it was charged under, and the session goes
+      // on under the new ones, with no entry minimum.
+      await this.close(session, session.lastSeenAt, "terms");
+      session = await this.continued(context, session, word, clock);
+    }
+    if (
+      word.active &&
+      word.activity !== session.activity &&
+      session.ranOutAt === null &&
+      (rateOf(word.activity, session.values) ?? 0) > 0 &&
+      (await this.ledger()) - session.charged < 1
+    )
+      // An empty bank opens no place that spends time: no round, and no
+      // round's grace. The session where the learner is goes on (the
+      // refusal undoes nothing it keeps: the next word charges the time).
+      throw new ApiError(409, "not-enough-time");
+    const next: OpenSession = {
+      ...session,
+      activity: word.activity,
+      active: word.active,
+      tabId: word.tab,
+      tabSeq: word.seq,
+      lastSeenAt: Math.max(session.lastSeenAt, clock.now),
+      // A word that the learner is here keeps the session alive; one that
+      // they are not keeps nothing past the resume window.
+      lastActiveAt: word.active
+        ? Math.max(session.lastActiveAt, clock.now)
+        : session.lastActiveAt,
+    };
+    await this.persist(next);
+    return this.view(next, standingOf(next, clock.now, next.values), clock.now);
+  }
+  /** The session that goes on from `before` (split at midnight, or by an
+   * adult's change) as this word reaches it. A word that the learner is not
+   * there keeps the time they were last there. */
+  private async continued(
+    context: RewardContext,
+    before: OpenSession,
+    word: CheckInWord,
+    clock: { now: number; day: string },
+  ): Promise<OpenSession> {
+    const next = await this.insertSession(context, {
+      ...word,
+      day: clock.day,
+      at: clock.now,
+    });
+    return word.active
+      ? next
+      : {
+          ...next,
+          lastActiveAt: Math.min(next.lastActiveAt, before.lastActiveAt),
+        };
+  }
+  private async view(session: OpenSession, standing: Standing, now: number) {
+    return {
+      session: await this.sessionView(session, standing, now),
+      ended: null,
+      balance: await this.balance(),
+    };
+  }
+  private async closedView(context: RewardContext) {
+    return {
+      session: null,
+      ended: await this.lastEnded(context),
+      balance: await this.balance(),
+    };
+  }
+  /** "Save time": the session ends now, charged to this moment, and
+   * nothing more is spent. */
+  async endSession() {
+    const context = await this.onOrOff();
+    if (!("policy" in context)) return context;
+    const clock = await this.clock();
+    const open = await this.settle(clock.now);
+    if (open) {
+      const session =
+        open.standing === "running"
+          ? await this.advance(context, open.session, clock.now, clock)
+          : open.session;
+      if (session)
+        await this.close(
+          session,
+          session.ranOutAt === null
+            ? clock.now
+            : endOf(session, session.values),
+          session.ranOut ?? "saved",
+        );
+    }
+    return this.closedView(context);
+  }
+  /** The open session, or a refusal: the studio's steps need one. */
+  private async sessionNeeded() {
+    const clock = await this.clock();
+    const open = await this.settle(clock.now);
+    if (!open) throw new ApiError(409, "session-needed");
+    return open.session;
+  }
+
+  /** Buys an item with banked seconds: price and balance checked here,
+   * against what the open session has charged, and ledger and inventory
+   * written together. A retry with the same request id returns the same
+   * purchase. */
+  async purchase(requestId: string, itemId: string) {
+    const prior = await this.spent(requestId);
+    if (prior) {
+      const owned = (
+        await this.db.query(
+          "SELECT item_id FROM amp_reward_inventory WHERE purchase_id=$1",
+          [prior.id],
+        )
+      ).rows[0];
+      if (owned?.item_id !== itemId) throw new ApiError(409, "request-reused");
+      return { itemId, price: -prior.amount, balance: await this.balance() };
+    }
+    const context = await this.required();
+    const item = catalogItem(itemId);
+    if (!item) throw new ApiError(404, "item-not-found");
+    await this.sessionNeeded();
+    if (item.basePrice === 0 || (await this.owns(itemId)))
+      throw new ApiError(409, "already-owned");
+    const price = itemPrice(item, context.values);
+    if ((await this.balance()) < price)
+      throw new ApiError(409, "not-enough-time");
+    const id = randomUUID();
+    await this.db.query(
+      `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+       VALUES($1,$2,$3,'purchase',$4,$5,$6)`,
+      [
+        id,
+        this.learnerId,
+        -price,
+        requestId,
+        context.policy.version,
+        await this.termsFor(context),
+      ],
+    );
+    await this.db.query(
+      "INSERT INTO amp_reward_inventory(learner_id,item_id,purchase_id) VALUES($1,$2,$3)",
+      [this.learnerId, itemId, id],
+    );
+    return { itemId, price, balance: await this.balance() };
+  }
+  private async owns(itemId: string) {
+    return !!(
+      await this.db.query(
+        "SELECT 1 FROM amp_reward_inventory WHERE learner_id=$1 AND item_id=$2",
+        [this.learnerId, itemId],
+      )
+    ).rowCount;
+  }
+  private async spent(requestId: string) {
+    return (
+      await this.db.query(
+        "SELECT id,amount FROM amp_reward_ledger WHERE learner_id=$1 AND reason='purchase' AND source_id=$2",
+        [this.learnerId, requestId],
+      )
+    ).rows[0] as { id: string; amount: number } | undefined;
+  }
+
+  /** Puts an owned (or starter) item on, or takes a slot's item off. */
+  async equip(slot: string, itemId: string | null) {
+    await this.required();
+    if (!(slots as readonly string[]).includes(slot))
+      throw new ApiError(404, "slot-not-found");
+    await this.sessionNeeded();
+    if (itemId === null)
+      await this.db.query(
+        "DELETE FROM amp_reward_equipped WHERE learner_id=$1 AND slot=$2",
+        [this.learnerId, slot],
+      );
+    else {
+      const item = catalogItem(itemId);
+      if (!item || item.slot !== slot)
+        throw new ApiError(404, "item-not-found");
+      if (item.basePrice > 0 && !(await this.owns(itemId)))
+        throw new ApiError(409, "not-owned");
+      await this.db.query(
+        `INSERT INTO amp_reward_equipped(learner_id,slot,item_id) VALUES($1,$2,$3)
+         ON CONFLICT(learner_id,slot) DO UPDATE SET item_id=EXCLUDED.item_id,updated_at=clock_timestamp()`,
+        [this.learnerId, slot, itemId],
+      );
+    }
+    return { equipped: await this.equipped() };
+  }
+
+  /**
+   * A game's award, while that game is the session's activity: `seconds`
+   * from the award's own definition (never from the page), once per
+   * request id, and never past `games.dailyAwardSeconds` in the learner's
+   * day or the bank's room. Returns what it paid.
+   */
+  async creditGameAward(input: {
+    requestId: string;
+    gameId: string;
+    seconds: number;
+  }): Promise<number> {
+    const context = await this.required();
+    if (!meteredGameKind(input.gameId))
+      throw new ApiError(404, "game-not-found");
+    const session = await this.sessionNeeded();
+    if (session.activity !== `game:${input.gameId}`)
+      throw new ApiError(409, "game-not-running");
+    const today = Number(
+      (
+        await this.db.query(
+          `SELECT COALESCE(sum(amount),0)::int AS paid FROM amp_reward_ledger
+           WHERE learner_id=$1 AND reason='game-award'
+             AND (created_at AT TIME ZONE amp_learner_zone($1))::date=(clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date`,
+          [this.learnerId],
+        )
+      ).rows[0].paid,
+    );
+    const left = Math.max(0, context.values["games.dailyAwardSeconds"] - today);
+    return this.pay(
+      context,
+      "game-award",
+      `${input.gameId}:${input.requestId}`,
+      Math.min(Math.max(0, Math.floor(input.seconds)), left),
+    );
+  }
+}

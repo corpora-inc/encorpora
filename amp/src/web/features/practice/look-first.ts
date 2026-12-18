@@ -31,8 +31,21 @@ export async function lookBeforePaint(scope: PracticeScope) {
     // A student's screens hold the look through this (LookHost.tsx).
     preloadLookHostScreen(),
   ]);
-  if (state.effectiveLook !== "bold" || !canShowColorful()) return;
-  await loadDress();
+  // Rewards on: the points badge and the learner's rewards, in hand for
+  // the first frame, so the bar never makes room for it later. A failure
+  // is logged; practice still paints, and the badge follows.
+  const rewards = state.rewards
+    ? import("../market/practice-ahead")
+        .then((module) => module.rewardsBeforePaint(scope))
+        .catch((error: unknown) =>
+          logAhead("The points badge didn’t load ahead", error),
+        )
+    : null;
+  if (state.effectiveLook !== "bold" || !canShowColorful()) {
+    await rewards;
+    return;
+  }
+  await Promise.all([loadDress(), rewards]);
   // The moments and the points chip: wanted soon, never waited for.
   // One chain, so a failure to load or to start is logged, never an
   // unhandled rejection (the screen fetches it again when it needs it).

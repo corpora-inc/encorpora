@@ -1,0 +1,92 @@
+/* The market session's one status line (session.tsx): the same box, in the
+   same place, on the hub, the studio and the arcade. Its height is fixed for
+   every state (the time left, what opens the market), so opening or saving
+   moves nothing below it. */
+.status {
+  box-sizing: border-box;
+  /* The tallest state on a phone: a line of words over a button, as a
+     closed market's line wraps; from 600 px they share a row. */
+  min-height: calc(
+    2 * var(--space-4) + 2px + 2 * var(--target-size) + var(--space-3)
+  );
+  display: grid;
+  align-items: center;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+}
+.statusRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
+.statusText {
+  flex: 1 1 14rem;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.statusText p {
+  margin: 0;
+}
+@media (min-width: 600px) {
+  .status {
+    min-height: calc(3 * var(--space-4) + 2px + var(--target-size));
+  }
+}
+
+.timeUp {
+  display: grid;
+  gap: var(--space-4);
+}
+.timeUp p {
+  margin: 0;
+}
+.timeUpActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* The time left here: fixed-width figures in a box sized for the longest
+   value, so the count ticks without moving anything beside it. */
+.countdown {
+  display: inline-grid;
+  gap: var(--space-1);
+}
+.countdownLabel {
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+.countdownTime {
+  min-width: 8ch;
+  font-size: var(--text-heading-3);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+/* An open session: the time left, and "Save time" at the end of the
+   line. The count's box is sized for its longest value, so it never moves
+   the button. */
+.sessionRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Words a screen reader hears beside a button, where the screen has no
+   room for them. */
+.hiddenWords {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

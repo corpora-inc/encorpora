@@ -130,6 +130,7 @@ import {
 } from "../features/profiles/practice-mode";
 import { logAhead } from "../lib/ahead";
 import { underStaticPaint } from "./static-paint";
+import { rewardsAhead } from "./settings-rewards";
 // The served-address list is only read by the missing-screen fallback. It
 // loads beside the entry, not in it (scripts/check-bundle-budget.ts), and
 // starts loading at once so the fallback never waits for it. A failed load
@@ -993,6 +994,55 @@ const workbookResults = createRoute({
     "WorkbookResultsScreen",
   ),
 });
+/** The arcade (features/games, docs/rewards.md "Games"): the games a market
+ * visit buys time for (`/learners/<learner>/arcade`), and a game in play
+ * (`…/arcade/<game>`, not found while the shelf is empty). One route for
+ * both, so the app's entry carries one. Behind the rewards flag: with
+ * rewards off for the learner, the loader finds no arcade (not found), and
+ * nothing links here. The screens are their own chunks, so practice carries
+ * none of it. */
+const gamesLoaders = () => import("../features/games/loaders");
+const arcade = createRoute({
+  getParentRoute: () => root,
+  path: "/learners/$learnerId/arcade/{-$gameId}",
+  staticData: { space: "learner" },
+  beforeLoad: ({ location }) => requireSignedIn(location, { web: true }),
+  loader: async ({ params }) =>
+    (await gamesLoaders()).arcadeRouteLoader({ params }),
+  component: lazyRouteComponent(
+    () => gamesLoaders().then((games) => games.arcadeScreens()),
+    "ArcadeRoute",
+  ),
+});
+/** The avatar studio (features/avatar, docs/avatar.md): try on, buy and
+ * wear items during a market visit, one slot per address. Its loader and
+ * screen come with the arcade's module, so the entry carries this route
+ * and nothing more. */
+const studio = createRoute({
+  getParentRoute: () => root,
+  path: "/learners/$learnerId/studio/{-$slot}",
+  staticData: { space: "learner" },
+  beforeLoad: ({ location }) => requireSignedIn(location, { web: true }),
+  loader: async ({ params }) => (await gamesLoaders()).studioLoader({ params }),
+  component: lazyRouteComponent(
+    () => gamesLoaders().then((games) => games.studioScreens()),
+    "StudioScreen",
+  ),
+});
+/** A market visit's hub (features/market, docs/rewards.md "A visit"):
+ * practice's badge opens it; the studio and the arcade are one tap from it.
+ * Its loader and screen come with the arcade's module, as the studio's. */
+const market = createRoute({
+  getParentRoute: () => root,
+  path: "/learners/$learnerId/market",
+  staticData: { space: "learner" },
+  beforeLoad: ({ location }) => requireSignedIn(location, { web: true }),
+  loader: async ({ params }) => (await gamesLoaders()).marketLoader({ params }),
+  component: lazyRouteComponent(
+    () => gamesLoaders().then((games) => games.marketScreens()),
+    "MarketScreen",
+  ),
+});
 /** The account (`/account`, the IA v2 spec, §4): one page for every adult,
  * and the overlays its rows open over it (app/account-overlays.tsx):
  * billing, privacy, sign-in & security, deleting the account, Pay. They
@@ -1272,7 +1322,15 @@ const schoolClassSettings = createRoute({
       { kind?: string; solo?: boolean } | undefined;
     const small = org?.kind === "family" || org?.solo === true;
     await Promise.all([
-      preload(experienceOptions(session, { kind: "class", id: params.class })),
+      // The class's experience, which says whether rewards are open to the
+      // class: only then do Settings → Rewards' code and controls load.
+      rewardsAhead(
+        session,
+        params.class,
+        preload(
+          experienceOptions(session, { kind: "class", id: params.class }),
+        ),
+      ),
       // A small class's year, or the terms its school's grading line names.
       preload(school.calendarOptions(session, params.org)),
       // A school class's grading line (ClassGrading) draws nothing until
@@ -1471,6 +1529,23 @@ const schoolClassExperience = createRoute({
   getParentRoute: () => schoolClass,
   path: "experience",
   component: lazyRouteComponent(classroomScreens, "ClassExperienceScreen"),
+});
+const rewardsReport = () => import("../features/rewards/report-route");
+/** The class's rewards report: who spent how much of their time in the
+ * market and games, beside practice. Its reads arrive with it. */
+const schoolClassRewards = createRoute({
+  getParentRoute: () => schoolClass,
+  path: "rewards",
+  loader: async ({ context, params, location }) =>
+    (await rewardsReport()).loadRewardsReport(
+      (context as { session: AuthSession }).session,
+      params.class,
+      location.pathname,
+    ),
+  component: lazyRouteComponent(
+    () => rewardsReport().then((report) => report.rewardsScreens()),
+    "ClassRewardsScreen",
+  ),
 });
 const schoolClassWorkbooks = createRoute({
   getParentRoute: () => schoolClass,
@@ -1945,6 +2020,7 @@ export const router = createRouter({
       schoolClassCards,
       schoolClassStudentCard,
       schoolClassExperience,
+      schoolClassRewards,
       schoolClassWorkbooks,
       schoolClassMarks,
       schoolClassMissing,
@@ -2001,6 +2077,9 @@ export const router = createRouter({
     workbookHistory,
     workbookDay,
     workbookResults,
+    arcade,
+    studio,
+    market,
     accountHub.addChildren([...accountOverlays(accountHub)]),
     invoiceArkansas,
     invoiceArizona,

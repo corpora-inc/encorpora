@@ -116,8 +116,16 @@ const budget = {
    * 2026-12-17: 309,669 B, +126 B: on a screen with no math (sign-in, the
    * school, research and comparison pages) the math fonts start after the
    * page has loaded (app/preload-math-fonts.ts `startMathFontsFor`), so
-   * up to 250 KB of faces no longer loads beside that screen's own files. */
-  entryJs: 302.5 * KB,
+   * up to 250 KB of faces no longer loads beside that screen's own files.
+   * 2026-12-18: 310,514 B, +836 B over main's 309,678 B (ad4bcc5f1): rewards
+   * (docs/rewards.md). The router must know before any screen the market's
+   * three routes (hub, studio, arcade) with the one module that loads their
+   * screens, the shell's pattern that gives them the plain bar, the family's
+   * and the class's rewards report routes, Settings' check of the class's
+   * experience read before it loads the rewards section, and the rule that
+   * a route that found nothing keeps the not-found title. Every screen, its
+   * loader and its words load with its route. */
+  entryJs: 302.5 * KB + 836,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:
