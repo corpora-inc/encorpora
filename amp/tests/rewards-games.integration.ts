@@ -480,6 +480,103 @@ test(
     );
 
     await t.test(
+      "a spend is checked against the bank as the meter stands now, an avatar's as a game's",
+      async () => {
+        // 1,230 s banked; 30 s played at 1 s a second since the page last
+        // checked in. The meter is about to take those 30: 1,200 left, so
+        // the 1,200 s wheels fit, with nothing over.
+        const kid = await family("Ula Fixture", "Uri", { seconds: 1230 });
+        await play(kid);
+        await ago(kid.learnerId, 30);
+        const tight = await spend(kid, "wheels-gold");
+        assert.equal(tight.statusCode, 200, tight.body);
+        assert.equal(tight.json().ok, true, tight.body);
+        assert.equal(tight.json().balance, 0);
+        // 10 s fewer: refused, rather than spending the meter's share twice.
+        const other = await family("Vera Fixture", "Vik", { seconds: 1220 });
+        await play(other);
+        await ago(other.learnerId, 30);
+        assert.deepEqual((await spend(other, "wheels-gold")).json(), {
+          ok: false,
+          code: "insufficient",
+        });
+        // The avatar's studio, at a quarter second a second: 725 s banked,
+        // 40 s there (10 charged), and 720 s shoes no longer fit.
+        const dresser = await family("Wes Fixture", "Wim", { seconds: 725 });
+        assert.equal((await start(dresser, "studio")).statusCode, 200);
+        await ago(dresser.learnerId, 40);
+        const shoes = await call(
+          "POST",
+          `${rewards(dresser.learnerId)}/purchases`,
+          dresser.parent,
+          { requestId: randomUUID(), itemId: "shoes-high-tops" },
+        );
+        assert.equal(shoes.statusCode, 409, shoes.body);
+        assert.equal(shoes.json().error, "not-enough-time");
+        // The ledger never goes below zero, and a check-in after the spend
+        // does not charge those seconds again.
+        const sum = async (learnerId: string) =>
+          Number(
+            (
+              await db.query(
+                "SELECT COALESCE(sum(amount),0)::int AS sum FROM amp_reward_ledger WHERE learner_id=$1",
+                [learnerId],
+              )
+            ).rows[0].sum,
+          );
+        const ticked = await checkIn(kid, "game:canyon-run");
+        assert.equal(ticked.statusCode, 200, ticked.body);
+        assert.equal(ticked.json().balance, 0);
+        await end(kid);
+        assert.ok((await sum(kid.learnerId)) >= 0);
+      },
+    );
+
+    await t.test(
+      "two spends of one sku at once: one purchase and one refusal, never a fault",
+      async () => {
+        // Each request takes the learner's row lock first
+        // (PostgresRepository.transaction): the second reads the first's
+        // purchase, and the ownership table's key is never what refuses it.
+        const kid = await family("Xan Fixture", "Xia", { seconds: 2000 });
+        await play(kid);
+        for (let round = 0; round < 5; round++) {
+          const sku = round % 2 ? "wheels-gold" : "paint-lime";
+          if (round > 1)
+            await db.query(
+              "DELETE FROM amp_game_purchases WHERE learner_id=$1 AND sku=$2",
+              [kid.learnerId, sku],
+            );
+          await seed(kid.learnerId, 1200);
+          const replies = await Promise.all([
+            spend(kid, sku),
+            spend(kid, sku),
+            spend(kid, sku),
+          ]);
+          for (const reply of replies)
+            assert.equal(reply.statusCode, 200, reply.body);
+          const outcomes = replies.map((reply) =>
+            reply.json().ok ? "bought" : reply.json().code,
+          );
+          assert.deepEqual(
+            outcomes.sort(),
+            ["bought", "unavailable", "unavailable"],
+            `round ${round}`,
+          );
+        }
+        assert.equal(
+          (
+            await db.query(
+              "SELECT count(*)::int AS n FROM amp_game_purchases WHERE learner_id=$1",
+              [kid.learnerId],
+            )
+          ).rows[0].n,
+          2,
+        );
+      },
+    );
+
+    await t.test(
       "awards: from the manifest, once, daily or per visit, and the day's cap whole",
       async () => {
         const kid = await family("Sol Fixture", "Sam", { seconds: 900 });

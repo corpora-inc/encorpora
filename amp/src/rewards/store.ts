@@ -1331,6 +1331,31 @@ export class RewardStore {
     if (!open) throw new ApiError(409, "session-needed");
     return open.session;
   }
+  /**
+   * What a spend may use: the open session charged to this moment first,
+   * so a price is never paid from seconds the meter is about to take. A
+   * running session is charged to now and saved (the next check-in starts
+   * from here); one between check-ins past the lapse window is checked as
+   * it would close, its window charged once, and left for its return to
+   * charge. Every spend, an avatar's and a game's, reads the bank here.
+   */
+  private async spendable(context: RewardContext) {
+    const clock = await this.clock();
+    const open = await this.settle(clock.now);
+    if (!open) throw new ApiError(409, "session-needed");
+    let session: OpenSession | null = open.session;
+    let charged = session.charged;
+    if (open.standing === "running") {
+      session = await this.advance(context, open.session, clock.now, clock);
+      if (!session) throw new ApiError(409, "session-needed");
+      await this.persist(session);
+      charged = session.charged;
+    } else charged = (await this.chargedToEnd(session, clock.now)).charged;
+    return {
+      session,
+      balance: Math.max(0, (await this.ledger()) - chargedSeconds({ charged })),
+    };
+  }
 
   /** Buys an item with banked seconds: price and balance checked here,
    * against what the open session has charged, and ledger and inventory
@@ -1351,12 +1376,11 @@ export class RewardStore {
     const context = await this.required();
     const item = catalogItem(itemId);
     if (!item) throw new ApiError(404, "item-not-found");
-    await this.sessionNeeded();
+    const { balance } = await this.spendable(context);
     if (item.basePrice === 0 || (await this.owns(itemId)))
       throw new ApiError(409, "already-owned");
     const price = itemPrice(item, context.values);
-    if ((await this.balance()) < price)
-      throw new ApiError(409, "not-enough-time");
+    if (balance < price) throw new ApiError(409, "not-enough-time");
     const id = randomUUID();
     await this.db.query(
       `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
@@ -1554,7 +1578,8 @@ export class RewardStore {
     await this.inGame(input.gameId);
     if ((await this.owned(input.gameId)).includes(input.sku))
       return { ok: false as const, code: "unavailable" as const };
-    if ((await this.balance()) < declared.price)
+    const { balance } = await this.spendable(context);
+    if (balance < declared.price)
       return { ok: false as const, code: "insufficient" as const };
     const id = randomUUID();
     await this.db.query(
