@@ -45,6 +45,8 @@ import {
   type Page,
 } from "playwright";
 const chromium = secureChromium(rawChromium);
+import { randomUUID } from "node:crypto";
+import { generateProblem } from "../src/math/engine";
 import { startShellFixture, type ShellState } from "./app-shell-fixture";
 
 const argument = (name: string) => {
@@ -64,6 +66,23 @@ const mathArrivals = Number(argument("math-arrivals") ?? 1);
 /** A problem type whose answer control is as wide as its widest math. */
 const MATH_SIZED = "decimal-model-written-method";
 const MATH_CONTROL = ".multi-part-blank[aria-label^='Written method']";
+/** The first seed that draws the written method (an equation picker), not
+ * the grid-groups surface: found, not assumed, so a reweighted axis still
+ * gives this check its picker. */
+const WRITTEN_SEED = (() => {
+  for (let n = 0; n < 100; n++) {
+    const seed = `smooth-navigation-written-${n}`;
+    const drawn = generateProblem(MATH_SIZED, seed);
+    if (
+      drawn.public.response.kind === "multi-part-choice" &&
+      drawn.public.response.blanks.some(
+        (blank) => blank.label === "Written method",
+      )
+    )
+      return seed;
+  }
+  throw new Error(`${MATH_SIZED} drew no written method in 100 seeds`);
+})();
 
 const fixture = await startShellFixture({
   webPort: Number(process.env.AMP_SMOOTH_WEB_PORT ?? 4970),
@@ -504,7 +523,12 @@ try {
     {
       const learner = fixture.starter.learnerId;
       /** The child's open problem becomes the math-sized one: its id, and
-       * the child's own sign-in from the handed-over tab (for their look). */
+       * the child's own sign-in from the handed-over tab (for their look).
+       * The problem is the written-method surface on a fixed seed, saved as
+       * the server saves one it serves (under the child's current practice
+       * settings, so it resumes as the tab's open problem). Drawn by the
+       * server it was the grid-groups surface two times in five (#2782),
+       * whose pickers hold short numbers, not equations. */
       const holdProblem = async () => {
         const setup = await open(browser, "starter", 1280, "light", "setup");
         await familyToday(setup.page);
@@ -513,14 +537,19 @@ try {
           .first()
           .click();
         await setup.page.locator(".problem-stage").waitFor();
-        await setup.page.evaluate((path) => {
-          history.pushState({}, "", path);
-          dispatchEvent(new PopStateEvent("popstate"));
-        }, `/practice/${learner}/types/${MATH_SIZED}`);
-        await setup.page.locator(MATH_CONTROL).waitFor();
-        const problem = await setup.page
-          .locator(".problem-content")
-          .getAttribute("data-problem-id");
+        const pinned = generateProblem(MATH_SIZED, WRITTEN_SEED);
+        pinned.public.id = randomUUID();
+        await fixture.repository.transaction(
+          fixture.starter.account,
+          learner,
+          async (tx) => {
+            const practice = await tx.practiceSettings();
+            pinned.practiceEpoch = practice.epoch;
+            pinned.practiceRevision = practice.revision;
+            await tx.saveProblem(pinned);
+          },
+        );
+        const problem = pinned.public.id;
         const token = await setup.page.evaluate(
           () =>
             (
