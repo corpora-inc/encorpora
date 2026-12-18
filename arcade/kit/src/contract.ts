@@ -2,7 +2,7 @@
 // limit, and the guards both sides run on what arrives.
 //
 // The envelope, the handshake and the call deadlines are the pack SDK's
-// (`dynawalla/packs/sdk`, as `wire.ts` holds it): one `MessagePort`, handed over after `ready`, with
+// (as `wire.ts` holds it): one `MessagePort`, handed over after `ready`, with
 // `{ id, method, params }` requests and `{ id, ok, result | error }` replies.
 // What is new here is the method table. A game imports this file only through
 // `index.ts`; a host imports it through `host.ts`.

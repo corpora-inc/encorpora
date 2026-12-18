@@ -231,9 +231,22 @@ inputs:
 The development host does each of these with pretend services
 ([`../devhost`](../devhost/README.md)).
 
+## AMP's copy
+
+AMP's images build from `amp/` alone, so AMP cannot import this directory. It
+carries a generated copy of the host's side in `amp/src/arcade-kit/`, written
+by one command:
+
+    npm run vendor      write amp/src/arcade-kit/ from src/ (host.ts and what it imports)
+
+`bin/vendor.test.ts` builds the copy in memory and compares it with AMP's, byte
+for byte: a change here without `npm run vendor` fails the kit's test. Never
+edit the copy; AMP's formatter leaves it alone (`amp/.prettierignore`).
+
 ## Commands
 
     npm test            unit tests: manifest, session, guest and session together, rooms, lint rules
     npm run typecheck
     npm run lint        Biome and the arcade's own rules
     npm run build       dist/: JavaScript and declarations
+    npm run vendor      AMP's copy of the host's side (above)

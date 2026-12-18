@@ -2,8 +2,8 @@
 //
 // AMP runs the host side of this kit and builds from its own directory alone,
 // so `host.ts`, `contract.ts` and `manifest.ts` reach nothing outside
-// `arcade/kit/`. These few lines are the pack SDK's (`dynawalla/packs/sdk`):
-// `wire.test.ts` pins them to it, constants, parse results and types, so the
+// `arcade/kit/`. These few lines are Dynawalla's pack SDK's: `wire.test.ts`
+// pins them to it, constants, parse results and types, so the
 // two cannot drift. A game's side (`guest.ts`) still imports the SDK itself.
 
 /** Bumped when a message shape changes in a way an old client would misread. */
