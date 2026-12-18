@@ -8,7 +8,9 @@ import { secureChromium } from "../browser-security.mjs";
  *   npx tsx scripts/verify-scene-components-ui.ts [output-dir]
  *
  * Fails on a layout probe issue (overflow, clipped or unreachable text or
- * controls), a figure label under 12 px or overlapping another, a figure
+ * controls), a figure label under 12 px where the learner chooses (on the
+ * page, or in the answer sheet that holds a lettered figure's options) or
+ * overlapping another, a figure
  * that moves after fonts settle, or a print oracle issue. Screenshots of
  * every state are written to the output directory (default
  * artifacts/scene-components-review/).
@@ -20,7 +22,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { chromium as rawChromium } from "playwright";
+import { chromium as rawChromium, type Locator } from "playwright";
 const chromium = secureChromium(rawChromium);
 import { createServer } from "vite";
 import { generateProblem, templates } from "../src/math/engine";
@@ -240,45 +242,72 @@ try {
         const issues = await probePracticeLayout(page);
         for (const i of issues)
           failures.push(`${where}: ${i.kind} ${i.detail}`);
-        const labels = await figure.evaluate((svg) => {
-          const items = [...svg.querySelectorAll("g[data-label]")].map((g) => {
-            const t = g.querySelector("text")!;
-            const m = t.getScreenCTM()!;
-            // The glyphs, not a label's paper backing.
-            const b = t.getBoundingClientRect();
-            return {
-              id: g.getAttribute("data-id"),
-              text: g.textContent,
-              px:
-                parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.c, m.d),
-              box: { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom },
-            };
-          });
-          const overlaps: string[] = [];
-          for (let i = 0; i < items.length; i++)
-            for (let j = i + 1; j < items.length; j++) {
-              const a = items[i]!.box,
-                b = items[j]!.box;
-              // Ink boxes: trim the font's internal leading.
-              const h = (q: typeof a) => (q.y1 - q.y0) * 0.2;
-              if (
-                Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 1 &&
-                Math.min(a.y1 - h(a), b.y1 - h(b)) -
-                  Math.max(a.y0 + h(a), b.y0 + h(b)) >
-                  1
-              )
-                overlaps.push(`${items[i]!.text}/${items[j]!.text}`);
-            }
-          return { items, overlaps };
-        });
-        const smallest = Math.min(...labels.items.map((l) => l.px));
-        if (labels.items.length && smallest < 11.99)
-          failures.push(
-            `${where}: a figure label is ${smallest.toFixed(1)} px`,
-          );
+        const labels = await figureLabels(figure);
+        // A figure whose lettered parts are the options, with the options in
+        // the answer sheet (the dock's data-answer-dialog="all"): the page
+        // keeps the whole figure in view even below 12 px labels, and the
+        // learner chooses in the sheet, where it reads at full size
+        // (PracticeWorkspace, LetterSheet). The 12 px rule applies there.
+        const inSheet =
+          (await page
+            .locator(".problem-content [data-letter-figure]")
+            .count()) > 0 &&
+          (await page
+            .locator('.answer-dock[data-answer-dialog="all"]')
+            .count()) > 0;
         if (labels.overlaps.length)
           failures.push(
             `${where}: overlapping labels ${labels.overlaps.join(", ")}`,
+          );
+        // The page draws it below 12 px only for want of room: it takes all
+        // the height the stage leaves it (a fit measured in a stage that
+        // was still settling once left most of a 390 px phone empty).
+        const spare = await figure.evaluate((svg) => {
+          const stage = svg.closest(".problem-stage")!;
+          return (
+            stage.getBoundingClientRect().bottom -
+            (parseFloat(getComputedStyle(stage).paddingBottom) || 0) -
+            svg.getBoundingClientRect().bottom
+          );
+        });
+        if (inSheet && smallest(labels) < 11.99 && spare > 24)
+          failures.push(
+            `${where}: the page draws the figure at ${smallest(labels).toFixed(1)} px labels with ${spare.toFixed(0)} px of the stage unused`,
+          );
+        await page.screenshot({
+          path: `${out}${c.name}-${width}-${theme}.png`,
+        });
+        let read = labels;
+        if (inSheet) {
+          await page.locator(".compact-answer-action").click();
+          const sheet = page
+            .locator("dialog[open] .letter-sheet-figure svg.scene-figure")
+            .first();
+          await sheet.waitFor();
+          await page.evaluate(
+            () =>
+              new Promise<void>((r) =>
+                requestAnimationFrame(() => requestAnimationFrame(() => r())),
+              ),
+          );
+          read = await figureLabels(sheet);
+          if (read.items.length !== labels.items.length)
+            failures.push(
+              `${where}: the sheet's figure has ${read.items.length} labels, the page's ${labels.items.length}`,
+            );
+          if (read.overlaps.length)
+            failures.push(
+              `${where} sheet: overlapping labels ${read.overlaps.join(", ")}`,
+            );
+          await page.screenshot({
+            path: `${out}${c.name}-${width}-${theme}-sheet.png`,
+          });
+          await page.keyboard.press("Escape");
+          await page.locator("dialog[open]").waitFor({ state: "detached" });
+        }
+        if (read.items.length && smallest(read) < 11.99)
+          failures.push(
+            `${where}${inSheet ? " sheet" : ""}: a figure label is ${smallest(read).toFixed(1)} px`,
           );
         rows.push({
           case: c.name,
@@ -286,17 +315,53 @@ try {
           seed: c.seed,
           width,
           theme,
-          smallestLabelPx: +smallest.toFixed(2),
+          smallestLabelPx: +smallest(labels).toFixed(2),
+          ...(inSheet && { sheetLabelPx: +smallest(read).toFixed(2) }),
           figure: settled,
           issues: issues.length,
-        });
-        await page.screenshot({
-          path: `${out}${c.name}-${width}-${theme}.png`,
         });
       }
 } finally {
   await browser.close();
   await vite.close();
+}
+
+/** Each lettered label's size on screen and its ink box, and the pairs whose
+ * ink overlaps. */
+function figureLabels(figure: Locator) {
+  return figure.evaluate((svg) => {
+    const items = [...svg.querySelectorAll("g[data-label]")].map((g) => {
+      const t = g.querySelector("text")!;
+      const m = t.getScreenCTM()!;
+      // The glyphs, not a label's paper backing.
+      const b = t.getBoundingClientRect();
+      return {
+        id: g.getAttribute("data-id"),
+        text: g.textContent,
+        px: parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.c, m.d),
+        box: { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom },
+      };
+    });
+    const overlaps: string[] = [];
+    for (let i = 0; i < items.length; i++)
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i]!.box,
+          b = items[j]!.box;
+        // Ink boxes: trim the font's internal leading.
+        const h = (q: typeof a) => (q.y1 - q.y0) * 0.2;
+        if (
+          Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 1 &&
+          Math.min(a.y1 - h(a), b.y1 - h(b)) -
+            Math.max(a.y0 + h(a), b.y0 + h(b)) >
+            1
+        )
+          overlaps.push(`${items[i]!.text}/${items[j]!.text}`);
+      }
+    return { items, overlaps };
+  });
+}
+function smallest(labels: { items: { px: number }[] }) {
+  return Math.min(...labels.items.map((l) => l.px));
 }
 
 // Print: each figure as a worksheet exercise, Letter and A4.
