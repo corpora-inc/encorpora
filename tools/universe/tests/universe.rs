@@ -162,6 +162,44 @@ fn a_private_import_fails_in_the_public_repository_alone() {
     assert!(!ok && out.contains("direction: low/web/src/a.ts"), "{out}");
 }
 
+/// A clone of each repository named, side by side, as a repository's own CI has them.
+fn alone(u: &Universe, repos: &[&str]) -> PathBuf {
+    let dir = u.tmp.path().join("alone");
+    fs::create_dir_all(&dir).unwrap();
+    for r in repos {
+        git(&dir, &["clone", "-q", u.p(r).to_str().unwrap(), r]);
+    }
+    dir
+}
+
+#[test]
+fn a_missing_path_beside_the_repository_fails_in_the_universe_as_it_does_alone() {
+    let u = Universe::new();
+    // A comment's example path that leads to a directory beside the repository, where nothing is.
+    write(&u.p("low/web/src/a.ts"), "// as in `../../../other/packs/x`\nexport const a = 1;\n");
+    u.check_fails("direction: low/web/src/a.ts depends on a path outside every repository checked out here");
+    git(&u.p("low"), &["commit", "-qam", "example"]);
+    let (ok, out) = u.uni_in(&alone(&u, &["low"]).join("low"), &["check"]);
+    assert!(!ok && out.contains("direction: low/web/src/a.ts"), "{out}");
+
+    // The same inside a repository it does not build against, which its CI does not check out.
+    write(&u.p("low/web/src/a.ts"), "// as in `../../../mid/engine/gone`\nexport const a = 1;\n");
+    u.check_fails("direction: low/web/src/a.ts");
+}
+
+#[test]
+fn paths_into_a_listed_upstream_are_as_before() {
+    let u = Universe::new();
+    write(&u.p("mid/engine/a.ts"), "import \"../../low/web/src/a\";\n// once `../../low/web/src/gone`\n");
+    let (ok, out) = u.uni(&["check"]);
+    assert!(ok, "{out}");
+    assert!(u.uni(&["graph"]).1.contains("mid/engine\n    low/plug\n    low/web"));
+    git(&u.p("mid"), &["add", "-A"]);
+    git(&u.p("mid"), &["commit", "-qm", "import"]);
+    let (ok, out) = u.uni_in(&alone(&u, &["low", "mid"]).join("mid"), &["check"]);
+    assert!(ok, "{out}");
+}
+
 #[test]
 fn a_file_name_beside_the_repository_is_not_a_repository() {
     let u = Universe::new();

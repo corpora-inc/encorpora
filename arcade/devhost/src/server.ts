@@ -17,6 +17,7 @@ import { type ChildProcess, spawn } from "node:child_process"
 import { existsSync, type FSWatcher, readFileSync, statSync, watch } from "node:fs"
 import { createServer, type ServerResponse } from "node:http"
 import type { AddressInfo } from "node:net"
+import { networkInterfaces } from "node:os"
 import { stripTypeScriptTypes } from "node:module"
 import { extname, join, normalize, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -65,9 +66,36 @@ export type DevhostOptions = {
   readonly port?: number
   /** Rebuild on change (`npm run build -- --watch`) and reload the page. */
   readonly watch?: boolean
+  /**
+   * The address to listen on. 127.0.0.1 (the default) is this machine only;
+   * 0.0.0.0 is every network this machine is on, so a phone on the same Wi-Fi
+   * can open it. Nothing here is private, but anyone on that network can play.
+   */
+  readonly host?: string
+  /** `/` is the player's page (`?play=1`); the developer's page stays at `/?play=0`. */
+  readonly play?: boolean
 }
 
-export type Devhost = { readonly url: string; close(): Promise<void> }
+export type Devhost = {
+  readonly url: string
+  /** Where to open it from other devices, when it listens beyond this machine. */
+  readonly lanUrls: readonly string[]
+  close(): Promise<void>
+}
+
+/** Whether an address keeps the page to this machine. */
+export function isLoopback(address: string): boolean {
+  return address === "localhost" || address === "::1" || /^127\./.test(address)
+}
+
+/** This machine's addresses on its networks, for a phone to open. */
+export function lanAddresses(): string[] {
+  const found: string[] = []
+  for (const list of Object.values(networkInterfaces())) {
+    for (const entry of list ?? []) if (entry.family === "IPv4" && !entry.internal) found.push(entry.address)
+  }
+  return found
+}
 
 /** `dir` inside `root`, or null when a request tries to climb out. */
 function inside(root: string, path: string): string | null {
@@ -153,9 +181,21 @@ export async function startDevhost(options: DevhostOptions): Promise<Devhost> {
 
   const server = createServer((req, res) => {
     const origin = `http://${req.headers.host ?? "localhost"}`
-    const url = new URL(req.url ?? "/", origin)
+    let url: URL
+    try {
+      url = new URL(req.url ?? "/", origin)
+    } catch (error) {
+      // A Host header or path no URL can be made of: the request's fault, not the host's.
+      console.warn(`[devhost] a malformed request was refused: ${error instanceof Error ? error.message : String(error)}`)
+      send(res, 400, "bad request", { "Content-Type": TYPES[".txt"] as string })
+      return
+    }
     try {
       if (url.pathname === "/" || url.pathname === "/index.html") {
+        if (options.play && url.search === "") {
+          send(res, 302, "", { Location: "/?play=1" })
+          return
+        }
         send(res, 200, readFileSync(PAGE), { "Content-Type": TYPES[".html"] as string })
       } else if (url.pathname === "/game.json") {
         send(res, 200, readFileSync(join(gameDir, "game.json")), { "Content-Type": TYPES[".json"] as string })
@@ -181,9 +221,16 @@ export async function startDevhost(options: DevhostOptions): Promise<Devhost> {
 
   await new Promise<void>((done, fail) => {
     server.once("error", fail)
-    server.listen(options.port ?? 4400, "127.0.0.1", () => done())
+    server.listen(options.port ?? 4400, options.host ?? "127.0.0.1", () => done())
   })
   const { port } = server.address() as AddressInfo
+  const listening = options.host ?? "127.0.0.1"
+  const everywhere = listening === "0.0.0.0" || listening === "::"
+  const lanUrls = everywhere
+    ? lanAddresses().map((address) => `http://${address}:${port}/`)
+    : isLoopback(listening)
+      ? []
+      : [`http://${listening}:${port}/`]
 
   if (options.watch) {
     builder = spawn("npm", ["run", "build", "--", "--watch"], { cwd: gameDir, stdio: "inherit" })
@@ -204,6 +251,7 @@ export async function startDevhost(options: DevhostOptions): Promise<Devhost> {
 
   return {
     url: `http://127.0.0.1:${port}/`,
+    lanUrls,
     async close() {
       watcher?.close()
       builder?.kill()

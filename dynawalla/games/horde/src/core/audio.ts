@@ -34,17 +34,34 @@ export class Audio {
   enabled = true
   private started = false
   private pickupStep = 0
+  /**
+   * A context the host owns and pauses (the arcade), instead of one of our
+   * own. Then the host alone starts and suspends it: this class never calls
+   * `resume`, and never closes it.
+   */
+  private borrow: (() => AudioContext | null) | null
+
+  constructor(borrow: (() => AudioContext | null) | null = null) {
+    this.borrow = borrow
+  }
 
   /** Must be called from a user gesture on iOS; safe to call repeatedly. */
   async init(): Promise<void> {
     if (this.ctx) {
-      if (this.ctx.state === "suspended") await this.ctx.resume().catch(() => {})
+      if (!this.borrow && this.ctx.state === "suspended") await this.ctx.resume().catch(() => {})
       return
     }
-    const Ctor: typeof AudioContext =
-      window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
-    if (!Ctor) return
-    const ctx = new Ctor({ latencyHint: "interactive" })
+    let ctx: AudioContext
+    if (this.borrow) {
+      const lent = this.borrow()
+      if (!lent) return
+      ctx = lent
+    } else {
+      const Ctor: typeof AudioContext =
+        window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+      if (!Ctor) return
+      ctx = new Ctor({ latencyHint: "interactive" })
+    }
     this.ctx = ctx
 
     this.bus = ctx.createDynamicsCompressor()
@@ -74,7 +91,7 @@ export class Audio {
     this.noise = n
 
     this.buildPad()
-    if (ctx.state === "suspended") await ctx.resume().catch(() => {})
+    if (!this.borrow && ctx.state === "suspended") await ctx.resume().catch(() => {})
   }
 
   private buildPad(): void {
@@ -370,7 +387,8 @@ export class Audio {
   destroy(): void {
     for (const o of this.padOscs) { try { o.stop() } catch { /* already stopped */ } }
     this.padOscs.length = 0
-    this.ctx?.close().catch(() => {})
+    if (this.borrow) this.master?.disconnect()
+    else this.ctx?.close().catch(() => {})
     this.ctx = null
   }
 }

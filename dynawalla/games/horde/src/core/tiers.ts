@@ -30,6 +30,12 @@ export type Tier = {
   maxDpr: number
   /** Particle count multiplier. */
   particleScale: number
+  /**
+   * The soft glow discs behind creatures, gems and shock rings. Pure fill: on a
+   * GPU that cannot keep up (or drawing in software) they are most of what a
+   * crowded frame costs, and the shapes read without them.
+   */
+  halos: boolean
   /** Enemy separation neighbour budget per enemy per frame. */
   separationBudget: number
 }
@@ -49,6 +55,7 @@ const TIERS: Record<TierName, Tier> = {
     renderScale: 1,
     maxDpr: 1.25,
     particleScale: 0.42,
+    halos: false,
     separationBudget: 5,
   },
   mid: {
@@ -65,6 +72,7 @@ const TIERS: Record<TierName, Tier> = {
     renderScale: 1,
     maxDpr: 1.75,
     particleScale: 1,
+    halos: true,
     separationBudget: 8,
   },
   ultra: {
@@ -81,6 +89,7 @@ const TIERS: Record<TierName, Tier> = {
     renderScale: 1,
     maxDpr: 2,
     particleScale: 1.9,
+    halos: true,
     separationBudget: 10,
   },
 }
@@ -102,24 +111,66 @@ export function detectTier(): TierName {
   return "mid"
 }
 
+/** Frames longer than this are long: under about 36 a second. */
+const LONG_MS = 28
+/** Frames this short or shorter are calm: about 50 a second or better. */
+const CALM_MS = 20
+/** Long frames, net of the good ones between them, that make a burst. */
+const BURST_MS = 500
+/** Frames after loading that are never evidence. */
+const WARM_FRAMES = 20
+/** Calm play before a tier comes back, at first. */
+const RECOVER_MS = 20_000
+/** A fall this soon after coming back doubles the wait, up to `RECOVER_MAX_MS`. */
+const RELAPSE_MS = 15_000
+const RECOVER_MAX_MS = 160_000
+
+const ORDER: readonly TierName[] = ["low", "mid", "ultra"]
+
 /**
- * A running frame-time judge. It only ever steps *down*, and only on sustained
- * evidence, so a single hitch during a level-up never costs a child their
- * bloom for the rest of the run.
+ * A running frame-time judge. It steps down on two kinds of evidence: a slow
+ * 90th percentile over 120 frames (the long view, after a few windows of
+ * grace), and a burst — about half a second of long frames, net of the good
+ * ones between them — which a pack kill on a weak GPU makes in a moment and a
+ * 120-frame window would take seconds to see. One hitch during a level-up
+ * never costs a child their bloom. It steps back up only after a long calm
+ * (20 s, doubling each time a tier that came back falls again soon), and never
+ * above the tier it started at.
  */
 export class TierGovernor {
   private samples = new Float32Array(120)
   private i = 0
   private filled = 0
   private cooldown = 4
+  private seen = 0
+  private burst = 0
+  private calm = 0
+  private recoverMs = RECOVER_MS
+  private clock = 0
+  private lastUp = Number.NEGATIVE_INFINITY
   current: TierName
+  private readonly ceiling: TierName
 
   constructor(current: TierName) {
     this.current = current
+    this.ceiling = current
   }
 
   /** @returns the new tier if it changed, else null. */
   sample(dtMs: number): TierName | null {
+    this.clock += dtMs
+    if (++this.seen <= WARM_FRAMES) return null
+
+    // The burst: long frames add their time, good ones take back twice theirs.
+    this.burst = dtMs > LONG_MS ? this.burst + dtMs : Math.max(0, this.burst - 2 * dtMs)
+    if (this.burst >= BURST_MS && this.current !== "low") return this.step(-1)
+
+    // The calm, for coming back up.
+    if (dtMs > LONG_MS) this.calm = 0
+    else if (dtMs <= CALM_MS) this.calm += dtMs
+    if (this.calm >= this.recoverMs && this.current !== this.ceiling) return this.step(1)
+
+    // The long view.
     this.samples[this.i] = dtMs
     this.i = (this.i + 1) % this.samples.length
     if (this.filled < this.samples.length) this.filled++
@@ -135,16 +186,20 @@ export class TierGovernor {
     const p90 = sorted[Math.floor(sorted.length * 0.9)] as number
     this.filled = 0
 
-    if (p90 > 26 && this.current === "ultra") {
-      this.current = "mid"
-      this.cooldown = 6
-      return "mid"
-    }
-    if (p90 > 30 && this.current === "mid") {
-      this.current = "low"
-      this.cooldown = 999999
-      return "low"
-    }
+    if (p90 > 26 && this.current === "ultra") return this.step(-1)
+    if (p90 > 30 && this.current === "mid") return this.step(-1)
     return null
+  }
+
+  private step(by: -1 | 1): TierName {
+    const next = ORDER[ORDER.indexOf(this.current) + by] as TierName
+    if (by < 0 && this.clock - this.lastUp < RELAPSE_MS) this.recoverMs = Math.min(RECOVER_MAX_MS, this.recoverMs * 2)
+    if (by > 0) this.lastUp = this.clock
+    this.current = next
+    this.burst = 0
+    this.calm = 0
+    this.filled = 0
+    this.cooldown = 1
+    return next
   }
 }

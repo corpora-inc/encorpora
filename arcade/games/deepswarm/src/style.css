@@ -1,0 +1,24 @@
+/* The page around the game. The game's own stylesheet travels inside it
+   (dynawalla/games/horde/src/style.css). Safe-area insets come from the host
+   as --arcade-safe-*; the game reads them from its settings. */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  /* clip, not hidden: a focused element can scroll a hidden box, never a clipped one. */
+  overflow: clip;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  background: #04060f;
+}
+:root[data-arcade-scheme="light"] body {
+  background: #133850;
+}
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+}

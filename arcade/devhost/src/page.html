@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Arcade development host</title>
     <style>
       :root {
@@ -43,6 +43,9 @@
       }
       #main {
         position: relative;
+        /* hidden, not clip: hidden also lets the grid shrink #main below the
+           stage (clip would size the row to the stage and push the page past
+           the window). Nothing scrolls it: the sheet focuses with preventScroll. */
         overflow: hidden;
         display: grid;
         place-items: center;
@@ -205,9 +208,85 @@
       body.frame-only #stage {
         box-shadow: none;
       }
+      /* The player's page: a slim host bar standing in for AMP's, and the game
+         in everything under it. The bar keeps clear of the device's notch and
+         rounded corners; the game is told the rest of the insets. */
+      #bar,
+      #inset-probe {
+        display: none;
+      }
+      #inset-probe {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 0;
+        height: 0;
+        visibility: hidden;
+        pointer-events: none;
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+          env(safe-area-inset-left, 0px);
+      }
+      body.play {
+        display: block;
+        --bar: 44px;
+        background: #000;
+      }
+      body.play #panel,
+      body.play #log {
+        display: none;
+      }
+      body.play #bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: calc(var(--bar) + env(safe-area-inset-top, 0px));
+        padding: env(safe-area-inset-top, 0px) calc(10px + env(safe-area-inset-right, 0px)) 0
+          calc(10px + env(safe-area-inset-left, 0px));
+        background: #0b0e13;
+        border-bottom: 1px solid var(--line);
+        font: 600 15px/1 system-ui, sans-serif;
+        z-index: 3;
+      }
+      body.play #bar .time {
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      body.play #bar .spacer {
+        flex: 1;
+      }
+      body.play #bar button {
+        min-height: 34px;
+        padding: 0 12px;
+        border-radius: 17px;
+        font: 600 14px/1 system-ui, sans-serif;
+        white-space: nowrap;
+      }
+      body.play #bar button[aria-pressed="true"] {
+        border-color: var(--warn);
+      }
+      body.play #main {
+        position: fixed;
+        top: calc(var(--bar) + env(safe-area-inset-top, 0px));
+        left: 0;
+        right: 0;
+        bottom: 0;
+      }
+      body.play #stage {
+        box-shadow: none;
+      }
+      @media (max-width: 359px) {
+        body.play #bar button {
+          padding: 0 9px;
+        }
+      }
     </style>
   </head>
   <body>
+    <nav id="bar" aria-label="Host"></nav>
     <aside id="panel" aria-label="Controls"></aside>
     <main id="main"><div id="stage"></div></main>
     <section id="log" aria-label="Messages"></section>

@@ -30,9 +30,13 @@ first — it tells you what exists.
   a device with a green suite behind it. Call `installSafeArea(root, onChange)` from
   `packs/shared/game-chrome` — one call publishes `--dw-safe-*` for the stylesheet,
   subscribes for rotation and Split View, and hands the same numbers to the canvas, so the
-  two halves of one game cannot disagree about where the screen is. The only permitted
-  spelling in CSS is `var(--dw-safe-<side>, env(safe-area-inset-<side>, 0px))`, and in
-  CSS-in-TS you interpolate `SAFE_VARS.<side>` rather than typing it.
+  two halves of one game cannot disagree about where the screen is. In CSS read
+  `var(--dw-safe-<side>, …)`: the fallback may be `env(safe-area-inset-<side>, 0px)` (right
+  in a bare browser tab) or plain `0px`, and an `env()` anywhere else fails the build. A game
+  that also builds for the arcade (`dynawalla/games/horde`) writes `0px`: the arcade may not
+  ship `env()` at all, and the variables are always published before first paint, so the
+  fallback is never what a child sees. In CSS-in-TS you interpolate `SAFE_VARS.<side>`
+  rather than typing it.
   `packs/sdk/src/safearea.test.ts` parses every pack's shipped stylesheet, runs the cascade
   at ten real viewports and resolves each edge offset to a number; it fails the build for a
   bare `env()`, for a `padding:` shorthand in a media query that throws a longhand away,

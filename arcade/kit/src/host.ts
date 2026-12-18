@@ -35,12 +35,14 @@ import type {
   RoomEvent,
   RoomScope,
   Save,
+  HostSettings,
   Settings,
   WarningSeconds,
 } from "./contract.ts"
 import {
   AWARD_REFUSALS,
   CONTRACT,
+  ownedAmong,
   DEFAULT_GRACE_SECONDS,
   KIT_VERSION,
   MAX_REQUESTS,
@@ -86,9 +88,13 @@ export type HostServices = {
   }>
   /** Ask the child, over the paused game, whether to spend. */
   confirmSpend(input: { sku: string; points: number }): Promise<boolean>
-  /** Spend from the child's balance. The server checks it again. */
+  /**
+   * Spend from the child's balance. The server checks it again and records the
+   * purchase. `owned`, when given, is every sku of this game the server now has
+   * on record; left out, the session adds this sku to what it knew.
+   */
   spend(input: { sku: string; seconds: number }): Promise<
-    { ok: true; balance: number } | { ok: false; code: "insufficient" | "unavailable" }
+    { ok: true; balance: number; owned?: readonly string[] } | { ok: false; code: "insufficient" | "unavailable" }
   >
   /**
    * Pay a declared award. The server applies its repeat rule and its daily cap
@@ -113,7 +119,7 @@ export type WireEntry = { readonly at: number; readonly from: "game" | "host"; r
 export type SessionOptions = {
   readonly manifest: GameManifest
   readonly services: HostServices
-  readonly settings: Settings
+  readonly settings: HostSettings
   readonly avatar: readonly string[] | null
   /** Seconds of play left, or `null` when play is not metered. */
   readonly remaining: number | null
@@ -121,6 +127,12 @@ export type SessionOptions = {
   readonly rate?: BurnRate
   /** The child's balance in display points, or `null` with no child's wallet. */
   readonly balance: number | null
+  /**
+   * The skus of this game the host has recorded as bought. `null` or left out
+   * when the host cannot say: the game is told ownership is unknown and falls
+   * back to its own save. Ids the manifest does not declare are dropped, loudly.
+   */
+  readonly owned?: readonly string[] | null
   readonly saves: boolean
   readonly problems: { readonly enabled: boolean; readonly cap: number | null }
   readonly rooms: readonly RoomScope[]
@@ -131,6 +143,13 @@ export type SessionOptions = {
   readonly observe?: (entry: WireEntry) => void
   /** Something a host page may draw changed. */
   readonly onChange?: () => void
+  /**
+   * For the acceptance check and the development host only; AMP never sets
+   * it. `stress` puts a game that declares `"stress": true` under its
+   * heaviest load, and then nothing it does counts: no score, save, award,
+   * spend or report reaches the services.
+   */
+  readonly checkOnly?: { readonly stress?: boolean }
   readonly now?: () => number
 }
 
@@ -144,6 +163,8 @@ export type SessionState = {
   readonly ended: EndReason | null
   readonly round: { readonly open: boolean; readonly begun: number; readonly ended: number; readonly lastScore: number | null }
   readonly balance: number | null
+  /** The skus on record as bought, or `null` when unknown. */
+  readonly owned: readonly string[] | null
   readonly problems: ProblemsState & { readonly asked: number }
   readonly settings: Settings
   readonly room: { readonly id: string; readonly scope: RoomScope; readonly members: readonly Member[] } | null
@@ -160,8 +181,13 @@ export type ArcadeSession = {
   /** Any rate from 0 to 4; anything else throws a `RangeError`. */
   setRate(rate: BurnRate): void
   setBalance(points: number | null): void
+  /**
+   * What the host now has on record as bought (a purchase on another device),
+   * or `null` when it cannot say. The game hears it with its balance.
+   */
+  setOwned(skus: readonly string[] | null): void
   setProblems(problems: { enabled: boolean; cap: number | null }): void
-  setSettings(settings: Partial<Settings>): void
+  setSettings(settings: Partial<HostSettings>): void
   setGrace(seconds: number): void
   /** Send a warning now, as if the clock had crossed it. For a host's own controls. */
   warn(seconds: WarningSeconds): void
@@ -207,7 +233,11 @@ export function createSession(options: SessionOptions): ArcadeSession {
 
   let port: MessagePort | null = null
   let disposed = false
-  let settings = options.settings
+  /** Stress: the game declares it and the host named the check. Fixed for the session. */
+  const stress = options.checkOnly?.stress === true && manifest.stress === true
+  /** The host's settings, with `stress` the session's own whatever a host wrote into them. */
+  const gameSettings = (given: HostSettings): Settings => ({ ...given, stress })
+  let settings = gameSettings(options.settings)
   let rate: BurnRate = checkedRate(options.rate ?? burnRateOf(manifest))
   /** Exact seconds left; the game is told the whole seconds, rounded up. */
   let remaining: number | null = options.remaining
@@ -217,6 +247,15 @@ export function createSession(options: SessionOptions): ArcadeSession {
   let over = false
   let ended: EndReason | null = null
   let balance = options.balance
+  /** Only what the manifest declares: a retired or foreign sku is never the game's. */
+  const declaredOwned = (given: readonly string[] | null | undefined, from: string) => {
+    const { owned: kept, dropped } = ownedAmong(given, manifest.skus)
+    if (dropped.length > 0) {
+      console.error(`[arcade] ${from} named skus ${manifest.id}'s game.json does not declare, or named one twice; dropped: ${dropped.map(String).join(", ")}`)
+    }
+    return kept
+  }
+  let owned = declaredOwned(options.owned, "the host's owned skus")
   let problems = { ...options.problems }
   let asked = 0
   let busy: "problem" | "spend" | null = null
@@ -373,7 +412,8 @@ export function createSession(options: SessionOptions): ArcadeSession {
         }
         round.open = false
         round.ended += 1
-        round.lastScore = score === undefined ? null : (score as number)
+        // A stress run's score is not a score.
+        round.lastScore = score === undefined || stress ? null : (score as number)
         // A round that ends in its grace is the kind ending the grace was for.
         if (graceLeft !== null) timeUp()
         changed()
@@ -426,7 +466,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
         const sku = params["sku"]
         const declared = typeof sku === "string" && Object.hasOwn(manifest.skus, sku) ? manifest.skus[sku] : undefined
         if (typeof sku !== "string" || !declared) return err(id, "invalid_params", "sku must be one game.json declares")
-        if (balance === null || over || busy !== null) return ok(id, { ok: false, code: "unavailable" })
+        if (balance === null || stress || over || busy !== null) return ok(id, { ok: false, code: "unavailable" })
         const price = points(declared.price)
         // Never ask a child to confirm something that cannot go through.
         if (balance < price) return ok(id, { ok: false, code: "insufficient" })
@@ -436,8 +476,12 @@ export function createSession(options: SessionOptions): ArcadeSession {
           const yes = await services.confirmSpend({ sku, points: price })
           if (!yes) return ok(id, { ok: false, code: "declined" })
           const result = await services.spend({ sku, seconds: declared.price })
-          if (result.ok) setBalance(result.balance)
-          return ok(id, result)
+          if (!result.ok) return ok(id, result)
+          // The wallet event (balance and what is owned) goes before the answer,
+          // so the game's `spend` resolves with both already current.
+          const kept = result.owned === undefined ? (owned === null ? null : [...new Set([...owned, sku])]) : declaredOwned(result.owned, "the spend service's owned skus")
+          setWallet(result.balance, kept)
+          return ok(id, { ok: true, balance: result.balance })
         } finally {
           busy = null
           resume("spend")
@@ -448,7 +492,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
         const name = params["name"]
         const declared = typeof name === "string" && Object.hasOwn(manifest.awards, name) ? manifest.awards[name] : undefined
         if (typeof name !== "string" || !declared) return err(id, "invalid_params", "name must be an award game.json declares")
-        if (balance === null) return ok(id, { ok: false, code: "unavailable" })
+        if (balance === null || stress) return ok(id, { ok: false, code: "unavailable" })
         const result = await services.award({ name, seconds: declared.amount, repeat: declared.repeat })
         if (!result.ok) {
           if (AWARD_REFUSALS.includes(result.code)) return ok(id, { ok: false, code: result.code })
@@ -460,7 +504,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
       }
 
       case "save.load": {
-        if (!options.saves) return ok(id, { ok: false, code: "unavailable" })
+        if (!options.saves || stress) return ok(id, { ok: false, code: "unavailable" })
         return ok(id, { ok: true, save: await services.loadSave() })
       }
 
@@ -472,7 +516,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
         const bytes = jsonBytes(params["data"])
         if (bytes === null) return err(id, "invalid_params", "data must be plain JSON")
         if (bytes > SAVE_MAX_BYTES) return ok(id, { ok: false, code: "too-large" })
-        if (!options.saves) return ok(id, { ok: false, code: "unavailable" })
+        if (!options.saves || stress) return ok(id, { ok: false, code: "unavailable" })
         const result = await services.storeSave({ data: params["data"] as Json, base: base as number })
         return ok(id, result.ok ? result : { ok: false, code: "stale", save: result.save })
       }
@@ -507,6 +551,10 @@ export function createSession(options: SessionOptions): ArcadeSession {
           }
           clean[key] = value
         }
+        // Dropped quietly, answered ok: a stress run's events, and anything said
+        // after time-up once its last round has ended. Until then a game may
+        // still report the round time-up cut short.
+        if (stress || (over && !round.open)) return ok(id, null)
         services.report({ name, fields: clean })
         return ok(id, null)
       }
@@ -601,12 +649,18 @@ export function createSession(options: SessionOptions): ArcadeSession {
     changed()
   }
 
-  const setBalance = (value: number | null) => {
-    if (value === balance) return
+  const ownership = () => ({ owned: owned ?? [], ownedKnown: owned !== null })
+  const sameOwned = (a: readonly string[] | null, b: readonly string[] | null) =>
+    a === b || (a !== null && b !== null && a.length === b.length && a.every((sku) => b.includes(sku)))
+  /** One wallet event for a change to either, and none for no change. */
+  const setWallet = (value: number | null, skus: readonly string[] | null) => {
+    if (value === balance && sameOwned(skus, owned)) return
     balance = value
-    if (value !== null) emit({ event: "wallet", data: { balance: value } })
+    owned = skus
+    if (value !== null && !stress && features.includes("wallet")) emit({ event: "wallet", data: { balance: value, ...ownership() } })
     changed()
   }
+  const setBalance = (value: number | null) => setWallet(value, owned)
 
   return {
     open(given) {
@@ -635,14 +689,15 @@ export function createSession(options: SessionOptions): ArcadeSession {
         paused: paused.size > 0,
         over,
         wallet:
-          balance === null || !features.includes("wallet")
+          balance === null || stress || !features.includes("wallet")
             ? null
             : {
                 balance,
                 prices: Object.fromEntries(Object.entries(manifest.skus).map(([sku, { price }]) => [sku, points(price)])),
+                ...ownership(),
               },
         problems: problemsState(),
-        saves: options.saves && features.includes("saves"),
+        saves: options.saves && !stress && features.includes("saves"),
         rooms: features.includes("rooms") ? [...options.rooms] : [],
       }
       options.observe?.({ at: now(), from: "host", data: connect })
@@ -675,12 +730,15 @@ export function createSession(options: SessionOptions): ArcadeSession {
       pushClock()
     },
     setBalance,
+    setOwned(skus) {
+      setWallet(balance, declaredOwned(skus, "setOwned"))
+    },
     setProblems(next) {
       problems = { ...next }
       pushProblems()
     },
     setSettings(next) {
-      settings = { ...settings, ...next }
+      settings = gameSettings({ ...settings, ...next })
       emit({ event: "settings", data: settings })
       changed()
     },
@@ -700,6 +758,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
       ended,
       round: { ...round },
       balance,
+      owned,
       problems: { ...problemsState(), asked },
       settings,
       room: room ? { id: room.link.room, scope: room.scope, members: room.members } : null,

@@ -150,6 +150,7 @@ uniform vec2  u_cam;
 uniform float u_time;
 uniform float u_intensity;   // 0..1 how deep the run has gone
 uniform float u_scale;       // world units per pixel
+uniform float u_light;       // 0 the abyss; 1 the sunlit shallows (a light scheme)
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -166,12 +167,15 @@ void main() {
 
   // Deep water: indigo that warms very slightly as the run escalates.
   vec3 col = mix(vec3(0.016, 0.021, 0.055), vec3(0.045, 0.017, 0.062), u_intensity);
+  // Shallows: open teal water with the light coming down through it. Still
+  // dark enough under the HUD for the swarm's glow to read against.
+  col = mix(col, mix(vec3(0.036, 0.092, 0.125), vec3(0.042, 0.08, 0.118), u_intensity), u_light);
 
   // Slow caustic sheets, two octaves, drifting in opposite directions.
   float c1 = noise(world * 0.0032 + vec2(u_time * 0.019, -u_time * 0.011));
   float c2 = noise(world * 0.0071 - vec2(u_time * 0.013, u_time * 0.023));
   float caustic = pow(max(0.0, c1 * 0.65 + c2 * 0.5 - 0.44), 2.4);
-  col += vec3(0.10, 0.26, 0.42) * caustic * (0.5 + u_intensity * 0.9);
+  col += vec3(0.10, 0.26, 0.42) * caustic * (0.5 + u_intensity * 0.9 + u_light * 0.6);
 
   // The lattice. Two scales, the finer one fading out as you zoom.
   vec2 g = world * 0.0125;

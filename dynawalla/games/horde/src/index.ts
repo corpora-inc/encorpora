@@ -1,19 +1,30 @@
-import css from "./style.css?inline"
+import {
+  SAFE_PREFIX,
+  createInstructions,
+  onInsetsChange,
+  publishSafeVars,
+  safeInsets,
+} from "../../../packs/shared/game-chrome/index.ts"
 import type { Host } from "./contract.ts"
-import { Game } from "./game/game.ts"
+import { mountWith } from "./mount.ts"
+import type { Shell } from "./shell.ts"
+import { CHROME_TOP } from "./ui/layout.ts"
 
 export type { Host, Question } from "./contract.ts"
 export { createStubHost } from "./stubHost.ts"
 
-let styleTag: HTMLStyleElement | null = null
-let mounts = 0
-
-function ensureStyles(): void {
-  if (styleTag) return
-  styleTag = document.createElement("style")
-  styleTag.setAttribute("data-horde", "")
-  styleTag.textContent = css
-  document.head.appendChild(styleTag)
+/**
+ * Dynawalla's frame: insets from the host through `game-chrome`, a back
+ * chevron and a how-to-play button floated over the top corners, and the
+ * manual behind that button.
+ */
+const DYNAWALLA: Shell = {
+  insets: { current: () => safeInsets(), watch: (fn) => onInsetsChange(fn) },
+  publish: (root, insets) => {
+    publishSafeVars(root, SAFE_PREFIX, insets)
+  },
+  chromeTop: CHROME_TOP,
+  instructions: createInstructions,
 }
 
 /**
@@ -21,35 +32,5 @@ function ensureStyles(): void {
  * it and never touches anything outside it.
  */
 export function mount(el: HTMLElement, host: Host): { unmount(): void } {
-  ensureStyles()
-  mounts++
-  const root = document.createElement("div")
-  root.className = "hz-root"
-  el.appendChild(root)
-
-  let game: Game | null = null
-  try {
-    game = new Game(root, host)
-  } catch (err) {
-    // Never fail silently: a black rectangle with no explanation is the worst
-    // possible outcome for a child and for whoever has to debug it.
-    console.error("[horde] failed to start", err)
-    root.innerHTML =
-      '<div class="hz-modal hz-open"><div class="hz-big">NO LIGHT</div>' +
-      '<div class="hz-tagline">THIS DEVICE CANNOT OPEN THE DEEP</div>' +
-      '<div class="hz-hint">DEEPSWARM needs WebGL2. Try another browser, or turn hardware acceleration back on.</div></div>'
-  }
-
-  return {
-    unmount() {
-      game?.destroy()
-      game = null
-      root.remove()
-      mounts--
-      if (mounts <= 0 && styleTag) {
-        styleTag.remove()
-        styleTag = null
-      }
-    },
-  }
+  return mountWith(el, host, DYNAWALLA, null)
 }
