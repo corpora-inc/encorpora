@@ -3,6 +3,7 @@
 import argparse
 from functools import lru_cache
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -76,6 +77,19 @@ FILM_MANIFEST_TEST = 'tests/lesson-films.test.ts'
 RATCHET_BASELINE = 'amp/tests/architecture-ratchet.baseline.json'
 RATCHET_TEST = 'tests/architecture-ratchet.test.ts'
 WEB = 'amp/src/web/'
+
+# amp-core and amp-database run as a matrix of shards, each on its own runner
+# with its own database. One core file sets that lane's floor: 9 to 14
+# minutes alone, 12 to 19 beside other files (2026-12-18). The longest files
+# run in shards of their own (see split); six shards keep the shared ones under
+# the core floor on a slow runner. More would not finish sooner.
+SHARDS = {'core': 6, 'database': 6}
+# Files a shard runs at once: run-ci-tests.mjs uses the runner's cores less one.
+SLOTS = 3
+# A shard costs a runner and about a minute of setup: small selections, such
+# as most quick plans, stay on one.
+MIN_SHARD_SECONDS = 300
+WEIGHTS = 'amp/scripts/ci-test-weights.json'
 
 
 # Import attributes after a specifier: `with { type: "json" }`.
@@ -287,6 +301,47 @@ def helper_users(helper, root):
     return sorted(users), outside
 
 
+def file_weights(root):
+    """Measured seconds per test file (WEIGHTS). A missing table weighs every
+    file the same: the split is then by count, and still complete."""
+    path = Path(root) / WEIGHTS
+    if not path.is_file():
+        return {'default': {'core': 1, 'database': 1}, 'core': {}, 'database': {}}
+    return json.loads(path.read_text())
+
+
+def split(files, weights, default, most):
+    """Files in shards of about equal cost, for a matrix job.
+
+    Every file is in exactly one shard. The result depends only on the set of
+    files and their weights. A file not in `weights` (a new one) costs
+    `default`. There are never more shards than files, and a selection under
+    about MIN_SHARD_SECONDS stays in one, so no shard is empty unless there are
+    no files at all (the lane's job is then skipped).
+
+    A shard runs SLOTS files at once. A file that would take longer by itself
+    than a shared shard takes in all runs alone: the longest files use several
+    cores, and other files beside them only slow them down. Each shard lists
+    its files costliest first, so the runner starts the long ones early."""
+    files = sorted(set(files))
+    cost = {name: float(weights.get(name, default)) for name in files}
+    count = max(1, min(most, len(files), math.ceil(sum(cost.values()) / MIN_SHARD_SECONDS)))
+    order = sorted(files, key=lambda name: (-cost[name], name))
+    alone = []
+    while len(alone) < count - 1:
+        rest = order[len(alone):]
+        if cost[rest[0]] < sum(cost[name] for name in rest) / (count - len(alone)) / SLOTS:
+            break
+        alone.append(rest[0])
+    shared = count - len(alone)
+    shards, loads = [[] for _ in range(shared)], [0.0] * shared
+    for name in order[len(alone):]:
+        lightest = min(range(shared), key=lambda index: (loads[index], index))
+        shards[lightest].append(name)
+        loads[lightest] += cost[name]
+    return [[name] for name in alone] + shards
+
+
 def plan(paths, root=ROOT, full=False, quick=False):
     paths = sorted(set(paths))
     # A change to the selection policy or its workflows is validated by the
@@ -470,6 +525,12 @@ def plan(paths, root=ROOT, full=False, quick=False):
         result['browser_scripts'] = []
     result['reasons'] = sorted(set(reasons))
     result['mode'] = 'full' if full else 'quick' if quick else 'affected'
+    weights = file_weights(root)
+    result['shards'] = {lane: split(result[lane], weights[lane], weights['default'][lane], most)
+                        for lane, most in SHARDS.items()}
+    # The matrix values: `amp-core 2/3` runs `run-ci-tests.mjs core --shard 2/3`.
+    result['shard_ids'] = {lane: [f'{index}/{len(shards)}' for index in range(1, len(shards) + 1)]
+                           for lane, shards in result['shards'].items()}
     return result
 
 

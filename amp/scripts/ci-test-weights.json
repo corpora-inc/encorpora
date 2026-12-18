@@ -1,0 +1,41 @@
+{
+  "about": "Seconds each AMP test file takes on a CI runner. The planner (.github/scripts/amp_ci_plan.py) splits amp-core and amp-database into shards of equal cost with them; run-ci-tests.mjs stops a file that runs past limit.multiple times its weight, and never sooner than limit.floor_seconds. Only files of a minute or more are listed: any other file weighs default. Refresh from a full CI run: python3 .github/scripts/amp_test_weights.py RUN_ID",
+  "limit": {
+    "multiple": 3,
+    "floor_seconds": 600
+  },
+  "default": {
+    "core": 6,
+    "database": 15
+  },
+  "core": {
+    "tests/frontier-production-calibration.test.ts": 890,
+    "tests/frontier-guessing.test.ts": 225,
+    "tests/level-range-honesty.test.ts": 201,
+    "tests/typeset-worked-oracles.test.ts": 162,
+    "tests/multi-part-cards.test.ts": 136,
+    "tests/workbook.test.ts": 119,
+    "tests/frontier.test.ts": 93,
+    "tests/content-oracle-entrypoints.test.ts": 89,
+    "tests/problem-type-complete.test.ts": 88,
+    "tests/contracts.test.ts": 76,
+    "tests/guessing-placement.test.ts": 62,
+    "tests/glossary-rendered.test.ts": 62
+  },
+  "database": {
+    "tests/funding-purchase.integration.ts": 361,
+    "tests/acquisition.integration.ts": 350,
+    "tests/funding-invoice.integration.ts": 253,
+    "tests/parent-consent.integration.ts": 136,
+    "tests/google-delivery.integration.ts": 118,
+    "tests/school-live-stream.integration.ts": 109,
+    "tests/funded-pending-access.integration.ts": 99,
+    "tests/purchase-consent.integration.ts": 94,
+    "tests/funnel.integration.ts": 88,
+    "tests/quiet-learner-mail.integration.ts": 87,
+    "tests/school-demo.integration.ts": 82,
+    "tests/funded-monthly-adult.integration.ts": 78,
+    "tests/school-practice-recheck.integration.ts": 78,
+    "tests/free-allowance.integration.ts": 73
+  }
+}

@@ -91,8 +91,8 @@ def test_deep_checks_are_separate_from_release_gate():
     assert 'amp-browser' not in ci['jobs']
     assert 'amp-content' not in ci['jobs']
     assert set(ci['jobs']['amp']['needs']) == {'changes', 'amp-core', 'amp-database', 'amp-build'}
-    for lane, command in (('amp-core', 'node scripts/run-ci-tests.mjs core'),
-                          ('amp-database', 'node scripts/run-ci-tests.mjs database'),
+    for lane, command in (('amp-core', 'node scripts/run-ci-tests.mjs core --shard "$AMP_CI_SHARD"'),
+                          ('amp-database', 'node scripts/run-ci-tests.mjs database --shard "$AMP_CI_SHARD"'),
                           ('amp-build', 'npm run build')):
         assert command in [s.get('run', '') for s in ci['jobs'][lane]['steps']]
     assert set(deep['jobs']['report']['needs']) == {

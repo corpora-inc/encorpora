@@ -1986,11 +1986,20 @@ jobs:
       - name: House-voice service offline tests
         run: python -m pytest film/spark-voice -q
   amp-core:
-    name: amp-core
+    # One job per planner shard (amp_ci_plan.py). The `amp` aggregate sees
+    # the matrix as one result: any failed or cancelled shard fails it.
+    name: amp-core ${{ matrix.shard }}
     needs: changes
     if: needs.changes.outputs.amp_core == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.changes.outputs.amp_plan).shard_ids.core }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    # Full runs, 2026-12-18, six shards: 11.6-14.7 min, set by one file that
+    # runs alone in 9-14 min (its own limit is 45, ci-test-weights.json).
+    # Unsharded: 31-46 min.
+    timeout-minutes: 50
     defaults:
       run:
         working-directory: amp
@@ -2030,13 +2039,23 @@ jobs:
       - name: Install PDF inspection tools
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - name: Selected application and math tests
-        run: node scripts/run-ci-tests.mjs core
+        env:
+          AMP_CI_SHARD: ${{ matrix.shard }}
+        run: node scripts/run-ci-tests.mjs core --shard "$AMP_CI_SHARD"
   amp-database:
-    name: amp-database
+    # Sharded like amp-core. Each shard starts its own PostgreSQL on its own
+    # runner, so no state is shared between shards.
+    name: amp-database ${{ matrix.shard }}
     needs: changes
     if: needs.changes.outputs.amp_database == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.changes.outputs.amp_plan).shard_ids.database }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # Full runs, 2026-12-18, five or six shards: 8.8 min (the slowest file's
+    # own limit is 18, ci-test-weights.json). Unsharded: 35 min.
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: amp
@@ -2085,11 +2104,13 @@ jobs:
             sleep $((attempt * 5))
           done
           [ -n "$image" ] || { echo 'PostgreSQL image unavailable from Docker Hub and ECR Public' >&2; exit 1; }
+          # A throwaway database: no durability. Most tests migrate a fresh
+          # schema (about 190 migrations), which is mostly fsync without this.
           container_id=$(docker run --detach \
             --publish 127.0.0.1:5432:5432 \
             --env POSTGRES_USER=amp --env POSTGRES_PASSWORD=amp --env POSTGRES_DB=amp_test \
             --health-cmd 'pg_isready -U amp' --health-interval 5s --health-timeout 5s --health-retries 10 \
-            "$image")
+            "$image" -c fsync=off -c synchronous_commit=off -c full_page_writes=off)
           [[ "$container_id" =~ ^[0-9a-f]{64}$ ]]
           printf 'container_id=%s\n' "$container_id" >> "$GITHUB_OUTPUT"
           for attempt in {1..20}; do
@@ -2109,7 +2130,9 @@ jobs:
       - run: npm ci
       - run: npx tsx scripts/test-database-preflight.ts
       - name: Selected database tests
-        run: node scripts/run-ci-tests.mjs database
+        env:
+          AMP_CI_SHARD: ${{ matrix.shard }}
+        run: node scripts/run-ci-tests.mjs database --shard "$AMP_CI_SHARD"
       - name: Remove this job's PostgreSQL container
         if: ${{ always() && steps.ci-postgres.outputs.container_id != '' }}
         shell: bash
