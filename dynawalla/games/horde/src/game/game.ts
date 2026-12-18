@@ -529,7 +529,10 @@ export class Game {
         )
       }
     }
-    if (this.mode === "play") {
+    // The title draws the same water as play, and is the first thing a
+    // child sees: a device that cannot hold it steps down there, before the
+    // first dive. Menus and level-ups pause the swarm and are not judged.
+    if (this.mode === "play" || this.mode === "title") {
       const t = this.gov.sample(frameMs)
       if (t) this.retier(t)
     }

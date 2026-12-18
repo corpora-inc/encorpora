@@ -34,9 +34,13 @@ area from the host's settings, and may not ship `env()`.
 ## Holding the frame rate
 
 The game drops ornament, never mechanics, when a device cannot keep up
-(`horde/src/core/tiers.ts`): it starts at a quality tier from the device and
-steps down on a slow 90th percentile or on about half a second of long frames,
-and comes back after 20 s of calm. The low tier also leaves out the soft
+(`horde/src/core/tiers.ts`): it starts at a quality tier from the device and,
+on the title screen and in play, steps down on a slow 90th percentile or on
+about half a second of long frames, and comes back after 20 s of calm. A
+device that cannot hold the title steps down before the first dive. On the
+CI runner, which draws in software, a title held at the mid tier at desktop
+sizes drew about 8 frames a second, and the host's pause took longer than
+30 s to reach the game. The low tier also leaves out the soft
 halos behind creatures, gems and shock rings: pure fill, most of what a
 crowded frame costs a weak GPU. Effects spend a budget from that tier
 (`horde/src/game/effects.ts`): so many particles a frame and so many alive.
