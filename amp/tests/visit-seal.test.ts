@@ -84,14 +84,17 @@ test("AMP_VISIT_KEYS replaces the link secret and rotates", () => {
 test("a sealed problem opens only with the key, at its own place", () => {
   const k = keys();
   const nonce = newVisitNonce();
-  const problem = { public: { id: "p1" }, answer: "17", explanation: "why" };
+  // The answer is long on purpose: random bytes hold any two given characters
+  // about once in a thousand runs, and never hold twenty.
+  const answer = "seventeen-and-a-half";
+  const problem = { public: { id: "p1" }, answer, explanation: "why" };
   const sealed = seal(k, place(nonce, 3), problem);
   // Nothing readable in what the browser holds.
   const body = Buffer.from(sealed.split(".")[3]!, "base64url").toString(
     "latin1",
   );
   assert.equal(body.includes("answer"), false);
-  assert.equal(body.includes("17"), false);
+  assert.equal(body.includes(answer), false);
   assert.deepEqual(unseal(k, place(nonce, 3), sealed), problem);
   // Another place, visit or start; another server; a changed byte.
   assert.equal(unseal(k, place(nonce, 4), sealed), null);
