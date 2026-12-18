@@ -171,7 +171,8 @@ export function startStarCatch(arcade: Arcade, root: HTMLElement, options: { rou
       if (arcade.problems.available) parts.push(button("Solve one to keep going", () => void keepGoing(), true))
       parts.push(button("End the round", () => finish("missed")))
     } else if (phase === "over") {
-      line(`${format(lastScore ?? 0)} stars`, "title")
+      const stars = lastScore ?? 0
+      line(`${format(stars)} ${stars === 1 ? "star" : "stars"}`, "title")
       line(`Best: ${format(best)}`)
       parts.push(button("Play again", play, true))
       if (next.wide) line("A wide basket is ready.")
@@ -191,7 +192,8 @@ export function startStarCatch(arcade: Arcade, root: HTMLElement, options: { rou
   // ─── Rooms: other players' scores, when the adults allow it ──────────────
 
   const joinRoom = async () => {
-    const scope = arcade.rooms.scopes[0]
+    // The widest scope the adults allow: more players, more stars.
+    const scope = arcade.rooms.scopes.at(-1)
     if (scope === undefined) return
     room = await arcade.rooms.join(scope)
     if (!room) return

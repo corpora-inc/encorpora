@@ -60,7 +60,10 @@ export function createRoomHub(): RoomHub {
       return {
         room: id,
         self,
-        members: [...seats.values()].map((entry) => entry.member),
+        // Who is here now: a subscriber that arrives after a join still sees it.
+        get members() {
+          return [...seats.values()].map((entry) => entry.member)
+        },
         send(state) {
           if (left) return
           const copy = [...state]

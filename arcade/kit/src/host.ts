@@ -62,6 +62,7 @@ import { burnRateOf, featuresOf } from "./manifest.ts"
 export type RoomLink = {
   readonly room: string
   readonly self: string
+  /** Everyone in the room now, `self` included. */
   readonly members: readonly Member[]
   send(state: readonly number[]): void
   leave(): void
@@ -532,8 +533,10 @@ export function createSession(options: SessionOptions): ArcadeSession {
       return err(id, parsed.code, parsed.message)
     }
     const { request } = parsed
-    if (!permits(features, request.method)) {
-      return err(request.id, "denied", `${request.method} needs game.json to declare ${DECLARES[METHODS[request.method].feature ?? "problems"]}`)
+    const needs = METHODS[request.method].feature
+    // A method open to every game (needs === null) is always permitted.
+    if (needs !== null && !permits(features, request.method)) {
+      return err(request.id, "denied", `${request.method} needs game.json to declare ${DECLARES[needs]}`)
     }
     if (!withinRate(requests, MAX_REQUESTS)) {
       return err(request.id, "rate_limited", `at most ${MAX_REQUESTS} requests a second`)
