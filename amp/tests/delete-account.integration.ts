@@ -554,6 +554,12 @@ test(
         ),
         2,
       );
+      // A Google Classroom permission not yet used, in the school that stays.
+      await db.query(
+        `INSERT INTO amp_google_classroom_grants(account_id,org_id,sealed_token,expires_at)
+         VALUES ($1,$2,'sealed',now()+interval '10 minutes')`,
+        [ids.account, sharedSchool],
+      );
       await ok(
         api("POST", "/account/delete", holder.token, {
           confirmation: "delete-my-account",
@@ -638,6 +644,14 @@ test(
           sharedClass.id,
         ]),
         1,
+      );
+      // The deleted account's Google Classroom permission did not stay behind.
+      assert.equal(
+        await count(
+          "SELECT count(*) n FROM amp_google_classroom_grants WHERE org_id=$1",
+          [sharedSchool],
+        ),
+        0,
       );
       // The colleague still runs it, and the pupil's work is intact.
       assert.equal(

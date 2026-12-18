@@ -685,7 +685,13 @@ export async function deleteAccount(
         "UPDATE amp_class_authorizations SET account_id='removed',signer_name='Removed',signer_title='Removed' WHERE account_id=$1",
         [accountId],
       );
-      for (const table of ["amp_school_starts", "amp_school_purchase_requests"])
+      // The Classroom grant is a sealed Google token. It goes with a school
+      // removed whole by cascade; in a school that stays, only this does it.
+      for (const table of [
+        "amp_school_starts",
+        "amp_school_purchase_requests",
+        "amp_google_classroom_grants",
+      ])
         await client.query(`DELETE FROM ${table} WHERE account_id=$1`, [
           accountId,
         ]);
