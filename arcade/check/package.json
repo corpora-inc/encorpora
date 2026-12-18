@@ -14,6 +14,9 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json"
   },
+  "nx": {
+    "includedScripts": []
+  },
   "dependencies": {
     "playwright": "1.66.1",
     "vite": "8.4.4"

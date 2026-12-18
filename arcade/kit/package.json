@@ -17,6 +17,9 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json"
   },
+  "nx": {
+    "includedScripts": []
+  },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@types/node": "26.6.12",

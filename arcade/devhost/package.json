@@ -5,12 +5,17 @@
   "license": "BUSL-1.1",
   "type": "module",
   "description": "The arcade's development host: a game mounted as AMP mounts it, with a panel for every dial.",
-  "bin": { "arcade-devhost": "./bin/devhost.ts" },
+  "bin": {
+    "arcade-devhost": "./bin/devhost.ts"
+  },
   "scripts": {
     "lint": "biome lint . && node ../kit/bin/rules.ts .",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "build": "node bin/build.ts"
+  },
+  "nx": {
+    "includedScripts": []
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
