@@ -75,6 +75,27 @@ test("outside a host, connect resolves null and says why in the console", async 
   t.mock.method(console, "error", (...args: unknown[]) => logged.push(args))
   assert.equal(await connect(null, { timeoutMs: 100 }), null)
   assert.equal(logged.length, 1)
+  assert.match(text(logged), /^\[arcade\] this game is not framed by an arcade host/)
+})
+
+/** Everything logged, as one line of text. */
+const text = (logged: unknown[]) => logged.flat().map(String).join(" ")
+
+test("a host that never answers: the console names an arcade host and the wait, never a pack's host", async (t) => {
+  ;(globalThis as { window?: unknown }).window = {
+    parent: { postMessage() {} },
+    addEventListener() {},
+    removeEventListener() {},
+  }
+  t.after(() => {
+    delete (globalThis as { window?: unknown }).window
+  })
+  const logged: unknown[] = []
+  t.mock.method(console, "error", (...args: unknown[]) => logged.push(args))
+  assert.equal(await connect(null, { timeoutMs: 20 }), null)
+  assert.equal(logged.length, 1)
+  assert.match(text(logged), /^\[arcade\] no arcade host connected within 20 ms/)
+  assert.doesNotMatch(text(logged), /Dynawalla|pack/i)
 })
 
 test("host events update what the game reads and reach its listeners", async (t) => {
@@ -229,9 +250,12 @@ test("a room carries members and state both ways, and closes at time-up", async 
 
 test("dispose from the host closes the client: every later call fails closed", async (t) => {
   const { arcade, session } = await framed(t)
-  t.mock.method(console, "error", () => {})
+  const logged: unknown[] = []
+  t.mock.method(console, "error", (...args: unknown[]) => logged.push(args))
   session.dispose()
   await flush()
   assert.equal(arcade.over, true)
   assert.deepEqual(await arcade.problems.ask("revive"), { outcome: "unavailable", secondsAdded: 0 })
+  assert.match(text(logged), /problem\.ask failed: the host closed this game/)
+  assert.doesNotMatch(text(logged), /pack/i)
 })
