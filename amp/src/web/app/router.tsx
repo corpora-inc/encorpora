@@ -1257,7 +1257,8 @@ const schoolClassSettings = createRoute({
   getParentRoute: () => schoolClass,
   path: "settings",
   // Every section's data before the page renders, so it paints once, whole
-  // (docs/design/ia.md, "Smoothness"): a small class's year and grades, and
+  // (docs/design/ia.md, "Smoothness"): a small class's year and grades, a
+  // school class's grading periods (the school's choice and its terms), and
   // what its children see.
   loader: async ({ context, params }) => {
     const session = (context as { session: AuthSession }).session;
@@ -1272,7 +1273,12 @@ const schoolClassSettings = createRoute({
     const small = org?.kind === "family" || org?.solo === true;
     await Promise.all([
       preload(experienceOptions(session, { kind: "class", id: params.class })),
-      small && preload(school.calendarOptions(session, params.org)),
+      // A small class's year, or the terms its school's grading line names.
+      preload(school.calendarOptions(session, params.org)),
+      // A school class's grading line (ClassGrading) draws nothing until
+      // the school's choice is in: read late, it pushed every section under
+      // it down.
+      !small && preload(school.schoolGradingOptions(session, params.org)),
       org?.kind === "family" &&
         preload(gradebookOptions(session, params, undefined)),
       // The class's students, first page (the roster pages on from there).

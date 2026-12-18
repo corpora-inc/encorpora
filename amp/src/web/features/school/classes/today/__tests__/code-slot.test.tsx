@@ -132,6 +132,7 @@ const states: Record<string, [Access, string]> = {
   ],
 };
 let show: (state: string) => void = () => {};
+let lock: (locked: boolean) => void = () => {};
 
 async function mount(can: string[] = []) {
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
@@ -167,6 +168,9 @@ async function mount(can: string[] = []) {
       // The access given before mounting, until a test shows a state.
       const [state, setState] = useState<string | null>(null);
       show = setState;
+      // Sign-in paused by guessing: read with the code, after the slot paints.
+      const [locked, setLocked] = useState(false);
+      lock = setLocked;
       if (state) access = states[state]![0];
       return (
         <main>
@@ -182,7 +186,7 @@ async function mount(can: string[] = []) {
               }}
               board={false}
               manage
-              locked={false}
+              locked={locked}
             />
           </header>
           <ol>
@@ -310,6 +314,25 @@ test("every state of the slot is the same slot over the same height-holder, and 
       first.parentElement,
     );
   }
+});
+
+test("sign-in pausing, read after the slot paints, leaves the height-holder as it was", async () => {
+  seed("ABCDEF");
+  access = states.open![0];
+  const { container } = await mount();
+  const hold = container.querySelector("[data-code-slot]")!.firstElementChild!;
+  const holdHtml = hold.outerHTML;
+  // New code's wider form is already held: no width to grow into.
+  expect(hold.querySelector("[class*=primaryAct]")).toBeTruthy();
+  await act(async () => lock(true));
+  const shown = container.querySelector("[data-code-slot]")!.lastElementChild!;
+  expect(shown.querySelector("[class*=primaryAct]")?.textContent).toBe(
+    "New code",
+  );
+  expect(container.querySelector("[data-code-slot]")!.firstElementChild).toBe(
+    hold,
+  );
+  expect(hold.outerHTML).toBe(holdHtml);
 });
 
 test("a school year that's over offers its next year to someone who can set it up", async () => {
