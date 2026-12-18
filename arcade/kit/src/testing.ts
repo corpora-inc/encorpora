@@ -1,6 +1,6 @@
 // Shared by the kit's own tests. Not part of the kit's surface.
 
-import type { AwardRefusal, Json, Save, Settings } from "./contract.ts"
+import type { AwardRefusal, Json, ProblemOutcome, Save, Settings } from "./contract.ts"
 import type { HostServices, RoomLink, SessionOptions } from "./host.ts"
 import type { GameManifest } from "./manifest.ts"
 import { parseManifest } from "./manifest.ts"
@@ -55,7 +55,7 @@ export function testManifest(overrides: Record<string, unknown> = {}): GameManif
 export function recordingServices() {
   const calls: { method: string; input: unknown }[] = []
   const answers = {
-    problem: { outcome: "correct" as "correct" | "incorrect" | "declined", secondsAdded: 60 },
+    problem: { outcome: "correct" as ProblemOutcome, secondsAdded: 60 },
     confirm: true,
     award: { ok: true as const, balance: 0 } as { ok: true; balance: number } | { ok: false; code: AwardRefusal },
     /** What the spend service says is owned after a spend; left out, it says nothing. */

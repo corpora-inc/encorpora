@@ -30,6 +30,7 @@ import type {
   Json,
   Member,
   Method,
+  ProblemOutcome,
   ProblemReason,
   ProblemResult,
   ProblemsState,
@@ -81,10 +82,12 @@ export type RoomLink = {
 export type HostServices = {
   /**
    * Show one of the host's own problems over the paused game and resolve when
-   * the child is done with it. The game never sees the problem.
+   * the child is done with it. The game never sees the problem. `unavailable`
+   * when the host had none to show after all (its server refused, or nothing
+   * was ready): the game plays on as if it had been told so at once.
    */
   askProblem(input: { reason: ProblemReason }): Promise<{
-    outcome: "correct" | "incorrect" | "declined"
+    outcome: ProblemOutcome
     secondsAdded: number
   }>
   /** Ask the child, over the paused game, whether to spend. */
@@ -447,7 +450,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
         pause("problem")
         try {
           const answer = await services.askProblem({ reason: reason as ProblemReason })
-          const added = remaining === null || over ? 0 : Math.max(0, Math.floor(answer.secondsAdded))
+          const added = remaining === null || over || answer.outcome === "unavailable" ? 0 : Math.max(0, Math.floor(answer.secondsAdded))
           if (added > 0 && remaining !== null) {
             remaining += added
             checkWarnings()

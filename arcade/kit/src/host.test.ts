@@ -274,6 +274,16 @@ test("a problem pauses the game, adds the host's seconds, and counts against the
   assert.equal(opened.events().length, before)
 })
 
+test("a host with no problem to show after all says unavailable, and adds nothing", async (t) => {
+  const opened = open(t, { remaining: 100, problems: { enabled: true, cap: 3 } })
+  opened.answers.problem = { outcome: "unavailable", secondsAdded: 60 }
+  const reply = await opened.ask("problem.ask", { reason: "revive" })
+  assert.deepEqual(reply.result, { outcome: "unavailable", secondsAdded: 0 })
+  assert.equal(clockOf(opened).remaining, 100)
+  // The game was paused while the host looked, and runs again.
+  assert.deepEqual(opened.session.state().paused, [])
+})
+
 test("a problem for a reason the manifest does not declare is refused", async (t) => {
   const opened = open(t)
   assert.equal((await opened.ask("problem.ask", { reason: "chest" })).error?.code, "invalid_params")
