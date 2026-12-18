@@ -130,6 +130,7 @@ import {
 } from "../features/profiles/practice-mode";
 import { logAhead } from "../lib/ahead";
 import { underStaticPaint } from "./static-paint";
+import { rewardsAhead } from "./settings-rewards";
 // The served-address list is only read by the missing-screen fallback. It
 // loads beside the entry, not in it (scripts/check-bundle-budget.ts), and
 // starts loading at once so the fallback never waits for it. A failed load
@@ -1311,25 +1312,25 @@ const schoolClassSettings = createRoute({
   // what its children see.
   loader: async ({ context, params }) => {
     const session = (context as { session: AuthSession }).session;
-    const [
-      school,
-      { experienceOptions },
-      { gradebookOptions },
-      { loadRewardClass },
-    ] = await Promise.all([
-      import("../features/school/api"),
-      import("../features/school/classroom/api"),
-      import("../features/school/classes/teacher-api"),
-      import("../features/rewards/api"),
-    ]);
+    const [school, { experienceOptions }, { gradebookOptions }] =
+      await Promise.all([
+        import("../features/school/api"),
+        import("../features/school/classroom/api"),
+        import("../features/school/classes/teacher-api"),
+      ]);
     const org = (await preload(school.orgOptions(session, params.org))) as
       { kind?: string; solo?: boolean } | undefined;
     const small = org?.kind === "family" || org?.solo === true;
     await Promise.all([
-      preload(experienceOptions(session, { kind: "class", id: params.class })),
-      // Rewards, and their section's code, only where they are open to the
-      // class.
-      loadRewardClass(session, params.class),
+      // The class's experience, which says whether rewards are open to the
+      // class: only then do Settings → Rewards' code and controls load.
+      rewardsAhead(
+        session,
+        params.class,
+        preload(
+          experienceOptions(session, { kind: "class", id: params.class }),
+        ),
+      ),
       // A small class's year, or the terms its school's grading line names.
       preload(school.calendarOptions(session, params.org)),
       // A school class's grading line (ClassGrading) draws nothing until
