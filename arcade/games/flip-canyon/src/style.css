@@ -320,7 +320,7 @@ button:focus-visible {
 
 /* Home */
 .screen.home {
-  justify-content: space-between;
+  justify-content: flex-start;
 }
 .home-top {
   align-self: flex-end;
@@ -333,7 +333,7 @@ button:focus-visible {
   line-height: 0.86;
   transform: rotate(-4deg);
   pointer-events: none;
-  margin-top: -2vh;
+  margin-top: clamp(0px, 2vh, 24px);
 }
 .logo span {
   font-weight: 900;
@@ -352,10 +352,7 @@ button:focus-visible {
   margin-top: 0.12em;
 }
 .home-play {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  margin-top: clamp(6px, 3vh, 36px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -376,6 +373,7 @@ button:focus-visible {
   paint-order: stroke fill;
 }
 .home-row {
+  margin-top: auto;
   display: flex;
   gap: 14px;
 }
