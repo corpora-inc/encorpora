@@ -14,8 +14,13 @@ flag; stars come from the time.
 | Moon Base | craters, domes, a ringed planet | low gravity, moving platforms (ferries and lifts), seesaws |
 
 Each world brings its things in one at a time, then mixes them. Six buggies
-unlock with stars (handling differs a little; none is bought). Paints and
-wheel sets are bought with the kit's wallet; stickers come from chests.
+unlock with stars (handling differs a little; none is bought).
+
+The game is whole with points or problems turned off. Every paint and wheel
+set is earned by stars, and every sticker by levels finished or stunts landed.
+Where the host has a wallet, points buy a paint or wheel set sooner; a chest
+(a problem solved) gives the next sticker sooner. With no wallet there are no
+prices: each item shows what play earns it.
 
 - `src/sim/`: the physics and the track. Pure, deterministic, no DOM.
   - `dmath.ts`: the only maths the simulation may use (see Determinism).
@@ -25,7 +30,8 @@ wheel sets are bought with the kit's wallet; stickers come from chests.
   - `vehicles.ts`: the six buggies' numbers.
 - `src/levels/*.json`: the levels, one file per world; `replays.json`: the proofs.
 - `src/levels.ts`, `src/progress.ts`, `src/save.ts`: level loading, stars and unlocks, the save.
-- `src/game/`: everything you see and hear. `app.ts` holds the screens and every call to the kit.
+- `src/game/`: everything you see and hear. `app.ts` holds the screens; `seam.ts` the save and
+  its store, rounds, offers and the shop, tested against a fake `Arcade` in `seam.test.ts`.
 - `tools/`: the solver, a level inspector and the level formatter.
 
 Commands: [`../README.md`](../README.md#commands), and `npm run solve`.
@@ -96,7 +102,9 @@ in the air (or pressing back) flips.
 
 A change to anything in `src/sim/` that changes a run must bump
 `PHYSICS_VERSION` in `tape.ts` and re-run `npm run solve`: saved ghosts from
-the old physics are dropped, never replayed wrong.
+the old physics are dropped, never replayed wrong, and a best time carries the
+physics it was driven under, so the first finish under new physics is the new
+best (its stars stay).
 
 ## The level format
 
@@ -226,8 +234,26 @@ silence. Light and dark schemes for every world.
 
 ## Rooms
 
-With `multiplayer: optional`, the game joins the class room (or the widest it
-may) and sends its position ten times a second as five numbers: level, x, y and
+With `multiplayer: optional`, the game joins the narrowest room the adults
+allow that is not solo (class, then school, then everyone) and sends its position ten times a second as five numbers: level, x, y and
 the chassis's angle as (cos, sin). Others on the same level appear as faint
 buggies with a coloured marker, half a beat behind so they move smoothly.
-Nobody collides.
+Nobody collides. A peer's level must be a real level and its position is
+clamped, so a bad message draws nothing strange.
+
+## The seam with the host
+
+- A purchase is never lost: after a spend the save is stored again and again
+  until it is kept, and no spend is offered while it is not, before the save
+  has loaded, or where saves are not kept. Ownership is read through one
+  function, `Seam.owned()`, ready to take the host's own list.
+- Nothing is stored before the load resolves, and the save's revision never
+  goes down.
+- Offers come only between levels. One not answered goes quietly; nothing is
+  reported after time-up; an `unavailable` answer gives the offer back.
+- At time-up a run already past its flag is kept at once (saved, reported, its
+  round ended with its stars), then the end card shows.
+- The game names no amount of time or points: more time is "More time!" with a
+  clock; prices and the balance are the host's bare numbers beside the coin.
+- Hosts own pause and closing. The in-level menu offers Restart and Levels and
+  hushes the engine while open; Escape on the home screen does nothing.

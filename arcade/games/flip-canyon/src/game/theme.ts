@@ -198,37 +198,46 @@ export const PALETTES: Record<Look, Record<Scheme, Palette>> = {
 
 export const paletteOf = (look: Look, scheme: Scheme): Palette => PALETTES[look][scheme]
 
-/** Paints for the buggy. `stripe` is drawn over the body; `trim` on the cage and bumpers. */
-export type Paint = { readonly id: string; readonly name: string; readonly body: string; readonly shade: string; readonly stripe: string; readonly trim: string; readonly sku: string | null; readonly pattern?: "stars" | "chrome" | "flames" }
+/**
+ * Paints for the buggy. `stripe` is drawn over the body; `trim` on the cage and
+ * bumpers. Every paint is earned by play at `stars`; `sku`, where the host
+ * sells it, buys it sooner.
+ */
+export type Paint = { readonly id: string; readonly name: string; readonly body: string; readonly shade: string; readonly stripe: string; readonly trim: string; readonly stars: number; readonly sku: string | null; readonly pattern?: "stars" | "chrome" | "flames" }
 
 export const PAINTS: readonly Paint[] = [
-  { id: "tomato", name: "Tomato", body: "#ff5a3c", shade: "#d23d25", stripe: "#fff1d6", trim: "#ffd23f", sku: null },
-  { id: "sky", name: "Sky", body: "#3fa7ff", shade: "#2477cf", stripe: "#ffffff", trim: "#ffd23f", sku: null },
-  { id: "lime", name: "Lime", body: "#8be04e", shade: "#5aa52c", stripe: "#1f3d16", trim: "#ffffff", sku: "paint-lime" },
-  { id: "grape", name: "Grape", body: "#9b5cff", shade: "#6c35d1", stripe: "#ffd6ff", trim: "#5cf2d0", sku: "paint-grape" },
-  { id: "bubblegum", name: "Bubblegum", body: "#ff7fbf", shade: "#e04b96", stripe: "#ffffff", trim: "#7fe6ff", sku: "paint-bubblegum" },
-  { id: "midnight", name: "Midnight", body: "#2b2d5c", shade: "#181a3a", stripe: "#ffcf3f", trim: "#ff6b6b", sku: "paint-midnight" },
-  { id: "flames", name: "Hot Rod", body: "#2a2633", shade: "#16141c", stripe: "#ff8a2a", trim: "#ffcf3f", sku: "paint-flames", pattern: "flames" },
-  { id: "chrome", name: "Chrome", body: "#d9e1ea", shade: "#9aa7b6", stripe: "#ffffff", trim: "#3a4656", sku: "paint-chrome", pattern: "chrome" },
-  { id: "galaxy", name: "Galaxy", body: "#3b1f7a", shade: "#22104d", stripe: "#ff8af0", trim: "#5cf2d0", sku: "paint-galaxy", pattern: "stars" },
+  { id: "tomato", name: "Tomato", body: "#ff5a3c", shade: "#d23d25", stripe: "#fff1d6", trim: "#ffd23f", stars: 0, sku: null },
+  { id: "sky", name: "Sky", body: "#3fa7ff", shade: "#2477cf", stripe: "#ffffff", trim: "#ffd23f", stars: 0, sku: null },
+  { id: "lime", name: "Lime", body: "#8be04e", shade: "#5aa52c", stripe: "#1f3d16", trim: "#ffffff", stars: 4, sku: "paint-lime" },
+  { id: "grape", name: "Grape", body: "#9b5cff", shade: "#6c35d1", stripe: "#ffd6ff", trim: "#5cf2d0", stars: 10, sku: "paint-grape" },
+  { id: "bubblegum", name: "Bubblegum", body: "#ff7fbf", shade: "#e04b96", stripe: "#ffffff", trim: "#7fe6ff", stars: 16, sku: "paint-bubblegum" },
+  { id: "midnight", name: "Midnight", body: "#2b2d5c", shade: "#181a3a", stripe: "#ffcf3f", trim: "#ff6b6b", stars: 24, sku: "paint-midnight" },
+  { id: "flames", name: "Hot Rod", body: "#2a2633", shade: "#16141c", stripe: "#ff8a2a", trim: "#ffcf3f", stars: 32, sku: "paint-flames", pattern: "flames" },
+  { id: "chrome", name: "Chrome", body: "#d9e1ea", shade: "#9aa7b6", stripe: "#ffffff", trim: "#3a4656", stars: 44, sku: "paint-chrome", pattern: "chrome" },
+  { id: "galaxy", name: "Galaxy", body: "#3b1f7a", shade: "#22104d", stripe: "#ff8af0", trim: "#5cf2d0", stars: 60, sku: "paint-galaxy", pattern: "stars" },
 ]
 
-export type WheelSet = { readonly id: string; readonly name: string; readonly hub: string; readonly tyre: string; readonly spokes: number; readonly sku: string | null; readonly style: "spokes" | "star" | "daisy" | "gold" }
+/** Wheel sets, earned like paints: by play at `stars`, sooner with `sku` where the host sells it. */
+export type WheelSet = { readonly id: string; readonly name: string; readonly hub: string; readonly tyre: string; readonly spokes: number; readonly stars: number; readonly sku: string | null; readonly style: "spokes" | "star" | "daisy" | "gold" }
 
 export const WHEELS: readonly WheelSet[] = [
-  { id: "classic", name: "Classic", hub: "#ffd23f", tyre: "#2b2734", spokes: 5, sku: null, style: "spokes" },
-  { id: "star", name: "Star", hub: "#ffffff", tyre: "#2b2734", spokes: 5, sku: "wheels-star", style: "star" },
-  { id: "daisy", name: "Daisy", hub: "#ff9ad5", tyre: "#2b2734", spokes: 8, sku: "wheels-daisy", style: "daisy" },
-  { id: "gold", name: "Gold", hub: "#ffcc33", tyre: "#3a2a12", spokes: 6, sku: "wheels-gold", style: "gold" },
+  { id: "classic", name: "Classic", hub: "#ffd23f", tyre: "#2b2734", spokes: 5, stars: 0, sku: null, style: "spokes" },
+  { id: "star", name: "Star", hub: "#ffffff", tyre: "#2b2734", spokes: 5, stars: 8, sku: "wheels-star", style: "star" },
+  { id: "daisy", name: "Daisy", hub: "#ff9ad5", tyre: "#2b2734", spokes: 8, stars: 20, sku: "wheels-daisy", style: "daisy" },
+  { id: "gold", name: "Gold", hub: "#ffcc33", tyre: "#3a2a12", spokes: 6, stars: 52, sku: "wheels-gold", style: "gold" },
 ]
 
-/** Stickers come only from chests: a correct answer, never points. */
-export type Decal = { readonly id: string; readonly name: string }
+/**
+ * Stickers are earned by play: levels finished or stunts landed. A chest (a
+ * problem solved) gives the next one sooner. None is ever sold.
+ */
+export type Earn = { readonly levels: number } | { readonly stunts: number } | null
+export type Decal = { readonly id: string; readonly name: string; readonly earn: Earn }
 export const DECALS: readonly Decal[] = [
-  { id: "none", name: "None" },
-  { id: "bolt", name: "Bolt" },
-  { id: "star", name: "Star" },
-  { id: "heart", name: "Heart" },
-  { id: "number", name: "Number 7" },
-  { id: "paw", name: "Paw" },
+  { id: "none", name: "None", earn: null },
+  { id: "bolt", name: "Bolt", earn: { levels: 2 } },
+  { id: "star", name: "Star", earn: { stunts: 10 } },
+  { id: "heart", name: "Heart", earn: { levels: 6 } },
+  { id: "number", name: "Number 7", earn: { stunts: 40 } },
+  { id: "paw", name: "Paw", earn: { levels: 12 } },
 ]

@@ -682,8 +682,9 @@ button:focus-visible {
   color: var(--panel-ink);
   box-shadow: 0 3px 0 var(--ink);
 }
-.swatch:disabled {
-  opacity: 0.45;
+/* Not yet the child's: the face dims; the price (where sold) and what play earns it show below. */
+.swatch.shop > :first-child {
+  opacity: 0.55;
 }
 .chip {
   width: 30px;
@@ -715,9 +716,22 @@ button:focus-visible {
   background: radial-gradient(circle, #ffd23f 0 3px, #fff 4px 6px, var(--a) 7px 9px, var(--b) 10px);
 }
 .price {
+  display: flex;
+  align-items: center;
+  gap: 2px;
   font-size: 12px;
   font-weight: 800;
   margin-top: 2px;
+}
+.price .coin {
+  width: 10px;
+  height: 10px;
+  border-width: 1.5px;
+}
+.earn {
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
 }
 .sticker {
   width: 28px;
@@ -755,8 +769,8 @@ button:focus-visible {
   content: "🐾";
   font-size: 13px;
 }
-.swatch.chest-only .sticker {
-  filter: grayscale(1) opacity(0.5);
+.swatch.shop .sticker {
+  filter: grayscale(1);
 }
 .hint {
   margin: 0;
@@ -881,6 +895,9 @@ button:focus-visible {
   font-size: 14px;
 }
 .reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-weight: 800;
   font-size: 15px;
   color: var(--ink);
@@ -952,15 +969,45 @@ button:focus-visible {
   background: rgba(20, 14, 34, 0.45);
 }
 .menu-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding: 18px;
+  padding-top: 52px;
   background: var(--panel);
   border: 3px solid var(--ink);
   border-radius: 24px;
   box-shadow: 0 6px 0 var(--ink);
   min-width: 210px;
+}
+
+.menu-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: #ffffff;
+  box-shadow: 0 2px 0 var(--ink);
+}
+.menu-close::before,
+.menu-close::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 4px;
+  margin: -2px 0 0 -9px;
+  border-radius: 2px;
+  background: var(--ink);
+  transform: rotate(45deg);
+}
+.menu-close::after {
+  transform: rotate(-45deg);
 }
 
 /* ─── The HUD ───────────────────────────────────────────────────────────── */
