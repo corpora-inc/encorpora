@@ -9,10 +9,15 @@ import { useWindowSize } from "./lib/layout-measure";
  * behind "Problem and diagram", as a multi-select's do, so the options and
  * Check show whole and the figure is one tap away.
  *
- * Decided once per problem and window size, before paint: the sheet opens
- * in its dialog's own layout effect, after this one, and its options take
- * their columns (ChoiceList) as it opens; measured once they have them.
+ * Decided once per problem and window size, before the sheet's first frame:
+ * the sheet opens in its dialog's own layout effect, after this one, and its
+ * options take their columns (ChoiceList) in the same task; measured once
+ * they have them. The decision outlives the sheet, so opening it again for
+ * the same problem (after a wrong answer, say) folds it the same way at
+ * once, whatever the answer or its feedback.
  */
+let decided: { key: string; folded: boolean } | null = null;
+
 export function ChoiceSheetContext({
   problemId,
   children,
@@ -22,11 +27,8 @@ export function ChoiceSheetContext({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const key = `${problemId}:${useWindowSize()}`;
-  const [fold, setFold] = useState<{ key: string; folded: boolean } | null>(
-    null,
-  );
   const [, setMeasure] = useState(0);
-  const current = fold?.key === key ? fold : null;
+  const current = decided?.key === key ? decided : null;
   useLayoutEffect(() => {
     if (current) return;
     const dialog = box.current?.closest("dialog");
@@ -42,7 +44,10 @@ export function ChoiceSheetContext({
     // Not laid out (a test document): the problem stays shown.
     if (!content.clientHeight) return;
     if (content.querySelector(".choice-options:not([data-columns])")) {
-      // Their columns arrive from a ResizeObserver, still before paint.
+      // ChoiceList sets their columns in a microtask once the sheet is open,
+      // still in this task. Measured any later (a ResizeObserver's step),
+      // the dock would already have been laid out under the unfolded
+      // problem, and folding then moves it: a layout shift.
       const columns = new MutationObserver(() => {
         if (content.querySelector(".choice-options:not([data-columns])"))
           return;
@@ -56,7 +61,8 @@ export function ChoiceSheetContext({
       });
       return () => columns.disconnect();
     }
-    setFold({ key, folded: content.scrollHeight > content.clientHeight + 1 });
+    decided = { key, folded: content.scrollHeight > content.clientHeight + 1 };
+    setMeasure((n) => n + 1);
   });
   return current?.folded ? (
     <details className="multi-select-question">

@@ -235,9 +235,27 @@
   padding: 12px 20px;
   box-sizing: border-box;
 }
+/* The figure's box, the same while the history loads (the wave) and when a
+   list is empty (the picture): the lines under it never move when one
+   replaces the other. */
+.progress-empty .progress-path {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 1 60px;
+  width: 150px;
+  height: 60px;
+  min-height: 0;
+}
+.progress-empty h2 {
+  align-self: stretch;
+}
+.progress-empty p {
+  width: 100%;
+}
 .progress-empty svg {
   width: 150px;
-  max-height: 60px;
+  max-height: 100%;
   flex-shrink: 1;
   stroke: var(--color-border-strong);
   stroke-width: 2;
