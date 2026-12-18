@@ -1,5 +1,6 @@
 import { cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { request } from "../../../lib/api";
 import { AppError } from "../../../lib/AppError";
 import { queryClient } from "../../../lib/query";
 import {
@@ -11,6 +12,8 @@ import {
 const server = vi.hoisted(() => ({
   revision: 0,
   focusSkillId: null as string | null,
+  /** Rewards on for this learner: practice-state says `rewards: true`. */
+  rewards: false,
   /** Changes another device saves between a read here and its write. */
   elsewhere: [] as string[],
   writes: [] as {
@@ -31,6 +34,7 @@ vi.mock("../../../lib/api", async (actual) => ({
       const state = () => ({
         revision: server.revision,
         focusSkillId: server.focusSkillId,
+        ...(server.rewards ? { rewards: true as const } : {}),
       });
       if (!options.body) return state();
       server.writes.push(options.body);
@@ -62,6 +66,7 @@ beforeEach(() => {
   queryClient.clear();
   server.revision = 3;
   server.focusSkillId = null;
+  server.rewards = false;
   server.elsewhere = [];
   server.writes = [];
   server.failure = null;
@@ -82,12 +87,47 @@ test("practice opened for a skill is held to it", async () => {
   expect(console.warn).not.toHaveBeenCalled();
 });
 
-test("practice opened for the skill it is already held to saves nothing, so the problem left open is served again", async () => {
+/** Each request the hold made: a read of practice-state, or a write. */
+const requests = () =>
+  vi
+    .mocked(request)
+    .mock.calls.map(([, , options]) =>
+      (options as { body?: unknown } | undefined)?.body ? "write" : "read",
+    );
+
+test("a hold reads practice-state once and writes once, as before rewards", async () => {
+  vi.mocked(request).mockClear();
+  await adjustment().hold("compound-probability");
+  expect(requests()).toEqual(["read", "write"]);
+});
+
+test("without rewards, opening the skill practice is already held to saves it again: a new revision, so a new problem", async () => {
   server.focusSkillId = "compound-probability";
+  vi.mocked(request).mockClear();
   const saved = await adjustment().hold("compound-probability");
+  expect(requests()).toEqual(["read", "write"]);
+  expect(saved?.revision).toBe(4);
+  expect(server.writes).toHaveLength(1);
+});
+
+test("with rewards, practice opened for the skill it is already held to saves nothing, so the problem left open is served again", async () => {
+  server.rewards = true;
+  server.focusSkillId = "compound-probability";
+  vi.mocked(request).mockClear();
+  const saved = await adjustment().hold("compound-probability");
+  expect(requests()).toEqual(["read"]);
   expect(saved?.focusSkillId).toBe("compound-probability");
   expect(saved?.revision).toBe(3);
   expect(server.writes).toHaveLength(0);
+});
+
+test("with rewards, a hold to another skill reads once and writes once", async () => {
+  server.rewards = true;
+  server.focusSkillId = "scatterplots";
+  vi.mocked(request).mockClear();
+  const saved = await adjustment().hold("compound-probability");
+  expect(requests()).toEqual(["read", "write"]);
+  expect(saved?.focusSkillId).toBe("compound-probability");
 });
 
 test("another device's change saved between this screen's read and its write: the hold is read again and made over it", async () => {
