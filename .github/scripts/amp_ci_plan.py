@@ -79,7 +79,7 @@ RATCHET_TEST = 'tests/architecture-ratchet.test.ts'
 WEB = 'amp/src/web/'
 
 # amp-core and amp-database run as a matrix of shards, each on its own runner
-# with its own database. One core file sets that lane's floor: 9 to 11
+# with its own database. One core file sets that lane's floor: 9 to 14
 # minutes alone, 12 to 19 beside other files (2026-12-18). The longest files
 # run in shards of their own (see split); six shards keep the shared ones under
 # the core floor on a slow runner. More would not finish sooner.
