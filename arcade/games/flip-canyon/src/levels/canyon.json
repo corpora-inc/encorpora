@@ -6,7 +6,7 @@
   "levels": [
     {
       "name": "First Flight",
-      "stars": [17, 25],
+      "stars": [17, 26],
       "track": [
         ["flat", 4], ["down", 28, 8], ["flat", 3], ["kicker", 10, 3, 30], ["gap", 18, -9, -26], ["down", 46, 9],
         ["flat", 16], ["hill", 26, 3], ["flat", 8], ["down", 14, 3], ["kicker", 8, 1.8, 22], ["gap", 12, -4, -20],
@@ -16,7 +16,7 @@
     },
     {
       "name": "Big Drop",
-      "stars": [22, 32],
+      "stars": [22.5, 35],
       "track": [
         ["flat", 4], ["down", 20, 5], ["flat", 6], ["kicker", 8, 2, 22], ["gap", 12, -4, -18], ["down", 28, 4],
         ["flat", 10], ["up", 20, 6], ["flat", 6], ["kicker", 7, 1.5, 20], ["gap", 20, -14, -30], ["down", 42, 10],
@@ -28,7 +28,7 @@
     },
     {
       "name": "Spring Fling",
-      "stars": [28, 36],
+      "stars": [29, 40],
       "track": [
         ["flat", 4], ["down", 16, 3], ["flat", 10], ["spring", 8, 15], ["flat", 2], ["up", 2.5, 4], ["flat", 20],
         ["down", 16, 4], ["flat", 10], ["spring", 8, 16], ["gap", 14, 0, 0], ["flat", 14], ["hill", 24, 3],
@@ -42,7 +42,7 @@
     },
     {
       "name": "Bounce Bridge",
-      "stars": [24.5, 34],
+      "stars": [26.5, 38],
       "track": [
         ["flat", 4], ["down", 18, 4], ["flat", 8], ["spring", 8, 16], ["gap", 16, 2, 0], ["flat", 12], ["down", 14, 4],
         ["flat", 6], ["kicker", 8, 2, 24], ["gap", 14, -3, -18], ["down", 28, 3], ["flat", 8], ["spring", 6, 15],
@@ -56,7 +56,7 @@
     },
     {
       "name": "Rocket Road",
-      "stars": [24.5, 34],
+      "stars": [26, 38],
       "track": [
         ["flat", 4], ["boost", 10], ["flat", 14], ["kicker", 8, 2, 22], ["gap", 22, -4, -18], ["down", 34, 4],
         ["flat", 10], ["up", 24, 8], ["flat", 4], ["flat", 8], ["flat", 8], ["kicker", 8, 3, 32],
@@ -69,7 +69,7 @@
     },
     {
       "name": "Flip Flop",
-      "stars": [27, 40],
+      "stars": [27, 41],
       "track": [
         ["flat", 4], ["down", 20, 5], ["flat", 4], ["boost", 8], ["kicker", 8, 3, 34], ["gap", 22, -14, -30],
         ["down", 42, 9], ["flat", 12], ["up", 18, 5], ["flat", 6], ["kicker", 8, 2.5, 30], ["gap", 18, -12, -32],
@@ -82,7 +82,7 @@
     },
     {
       "name": "Mesa Hopper",
-      "stars": [22.5, 31],
+      "stars": [23.5, 32],
       "track": [
         ["flat", 4], ["down", 20, 5], ["flat", 6], ["spring", 8, 16], ["flat", 1.5], ["up", 3, 5.5], ["flat", 8],
         ["boost", 8], ["kicker", 8, 2, 22], ["gap", 26, 0, -14], ["down", 30, 2], ["flat", 10], ["hill", 24, 4],
@@ -95,7 +95,7 @@
     },
     {
       "name": "Grand Canyon",
-      "stars": [40.5, 53],
+      "stars": [37, 54],
       "track": [
         ["flat", 4], ["down", 30, 9], ["flat", 4], ["kicker", 9, 2.5, 26], ["gap", 20, -8, -24], ["down", 38, 7],
         ["flat", 10], ["spring", 8, 16], ["flat", 1.5], ["up", 3, 5.5], ["flat", 6], ["boost", 8], ["flat", 4],
