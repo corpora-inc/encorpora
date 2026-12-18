@@ -313,7 +313,10 @@ jobs:
           # imports `dynawalla/packs/sdk/src/index.ts` by path for the handshake
           # and call book (`port.ts`), and Node reads the SDK's package.json for
           # its module type. An SDK-only change runs the arcade's tests too.
-          set_output arcade '^(arcade/|dynawalla/packs/sdk/(src/|package\.json$))'
+          # DEEPSWARM (arcade/games/deepswarm) builds the Dynawalla horde game
+          # and the shared pack modules it imports by path, so a change to
+          # either runs the arcade's acceptance check on it.
+          set_output arcade '^(arcade/|dynawalla/packs/sdk/(src/|package\.json$)|dynawalla/games/horde/|dynawalla/packs/shared/)'
           # Cross-product area: it answers "did shared code move", and a
           # workflow edit is not a change to it. No job consumes it yet.
           set_output shared_ts '^(shared/|corpan/packs/shared/)'
@@ -2494,6 +2497,25 @@ jobs:
       - name: The acceptance check's browser suite
         working-directory: arcade/check
         run: npm test
+      # Each game's own `npm run accept`, games by glob, as its author runs it.
+      # Every game is checked even after one fails, so the log names them all.
+      # The sample game is accepted in one place, the check's own suite above.
+      - name: Each game's acceptance check
+        run: |
+          set -uo pipefail
+          shopt -s nullglob
+          games=(arcade/games/*/package.json)
+          failed=()
+          for game in "${games[@]%/package.json}"; do
+            if [ "${game}" = arcade/games/hello ]; then continue; fi
+            echo "::group::${game}"
+            if ! npm run --prefix "${game}" accept; then failed+=("${game}"); fi
+            echo "::endgroup::"
+          done
+          if [ "${#failed[@]}" -gt 0 ]; then
+            echo "::error::the acceptance check failed for: ${failed[*]}"
+            exit 1
+          fi
       - name: Keep the check's screenshots and clips
         if: failure()
         uses: actions/upload-artifact@v4
@@ -2502,6 +2524,8 @@ jobs:
           path: |
             arcade/games/*/.check/
             arcade/check/fixtures/*/.check/
+          # .check/ is a hidden directory: without this the step finds nothing.
+          include-hidden-files: true
           retention-days: 7
 
   ci-gate:

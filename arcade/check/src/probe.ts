@@ -5,13 +5,28 @@
 export type Probe = {
   readonly violations: string[]
   readonly rtc: number
+  /** Draw calls the game has made, WebGL and 2D canvas: to tell a held game from one still drawing. */
+  readonly draws: number
   /** Audio contexts running, plus media elements playing with sound. */
   sounding(): number
 }
 
 export const PROBE_SCRIPT = `(() => {
   if (window === window.top) return;
-  const probe = { violations: [], rtc: 0, contexts: [], media: new Set() };
+  const probe = { violations: [], rtc: 0, draws: 0, contexts: [], media: new Set() };
+  const count = (proto, names) => {
+    if (!proto) return;
+    for (const name of names) {
+      const real = proto[name];
+      if (typeof real !== "function") continue;
+      proto[name] = function (...args) { probe.draws++; return real.apply(this, args); };
+    }
+  };
+  for (const gl of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+    count(gl && gl.prototype, ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced", "drawRangeElements", "clear"]);
+  }
+  const c2d = window.CanvasRenderingContext2D;
+  count(c2d && c2d.prototype, ["fillRect", "clearRect", "strokeRect", "fill", "stroke", "fillText", "strokeText", "drawImage", "putImageData"]);
   Object.defineProperty(window, "__arcadeProbe", { value: probe });
   document.addEventListener("securitypolicyviolation", (event) => {
     probe.violations.push(event.violatedDirective + " " + (event.blockedURI || "(inline)"));
@@ -85,5 +100,112 @@ export function frameTimesInFrame(ms: number): Promise<number[]> {
       else done(times)
     }
     requestAnimationFrame(tick)
+  })
+}
+
+/**
+ * Milliseconds a fixed amount of work takes in the game's frame. With no
+ * `rounds`, finds how many rounds take about `ms` here and now. Run before and
+ * after the CPU is slowed, the ratio is the slowdown the game itself feels.
+ * One synchronous loop: nothing else runs on the thread while it is timed.
+ */
+export function workInFrame(arg: { rounds?: number; ms: number }): { rounds: number; ms: number } {
+  const work = (rounds: number) => {
+    let x = 1
+    for (let i = 0; i < rounds; i++) x = (x * 1_103_515_245 + 12_345) % 2_147_483_648
+    return x
+  }
+  const time = (rounds: number) => {
+    const start = performance.now()
+    ;(globalThis as { __sink?: number }).__sink = work(rounds)
+    return performance.now() - start
+  }
+  // The best of three: anything else on the thread (a timer, a frame) only
+  // ever adds. Each loop is long enough to span many of the throttler's
+  // slices, so a slowed thread cannot run one whole between them.
+  const best = (rounds: number) => Math.min(time(rounds), time(rounds), time(rounds))
+  if (arg.rounds !== undefined) return { rounds: arg.rounds, ms: best(arg.rounds) }
+  let rounds = 10_000
+  for (;;) {
+    const spent = time(rounds)
+    if (spent >= arg.ms / 4) {
+      const scaled = Math.round((rounds * arg.ms) / spent)
+      return { rounds: scaled, ms: best(scaled) }
+    }
+    rounds *= 2
+  }
+}
+
+/**
+ * Run inside the game's frame: a fixed drawing load, and the frame rate it
+ * holds. A canvas over the whole frame, and `layers` blended quads the size of
+ * the frame each animation frame, through a fragment shader of the kind games
+ * draw glows with. It measures the machine's drawing, not the game's, so the
+ * game should be held while it runs. The canvas is removed after.
+ */
+export function drawLoadInFrame(arg: { layers: number; ms: number }): Promise<{ fps: number; frames: number } | { error: string }> {
+  return new Promise((done) => {
+    const canvas = document.createElement("canvas")
+    canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:2147483647;pointer-events:none"
+    canvas.width = Math.round(window.innerWidth * (window.devicePixelRatio || 1))
+    canvas.height = Math.round(window.innerHeight * (window.devicePixelRatio || 1))
+    document.documentElement.append(canvas)
+    const gl = canvas.getContext("webgl2", { antialias: false, alpha: true, premultipliedAlpha: true })
+    if (!gl) {
+      canvas.remove()
+      done({ error: "no WebGL 2" })
+      return
+    }
+    const shader = (type: number, source: string) => {
+      const s = gl.createShader(type) as WebGLShader
+      gl.shaderSource(s, source)
+      gl.compileShader(s)
+      return s
+    }
+    const program = gl.createProgram() as WebGLProgram
+    gl.attachShader(program, shader(gl.VERTEX_SHADER, `#version 300 es
+      out vec2 v_uv;
+      void main() {
+        vec2 p = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1));
+        v_uv = p * 2.0 - 1.0;
+        gl_Position = vec4(v_uv, 0.0, 1.0);
+      }`))
+    gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `#version 300 es
+      precision mediump float;
+      in vec2 v_uv;
+      uniform float u_layer;
+      uniform float u_time;
+      out vec4 o_col;
+      void main() {
+        vec2 c = vec2(sin(u_time + u_layer), cos(u_time * 0.7 + u_layer)) * 0.4;
+        float r = length(v_uv - c);
+        float a = pow(max(0.0, 1.0 - r), 1.9) * 0.08 + smoothstep(0.02, 0.0, abs(r - 0.5)) * 0.05;
+        o_col = vec4(vec3(0.3, 0.8, 1.0) * a, a);
+      }`))
+    gl.linkProgram(program)
+    gl.useProgram(program)
+    const layer = gl.getUniformLocation(program, "u_layer")
+    const time = gl.getUniformLocation(program, "u_time")
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    gl.viewport(0, 0, canvas.width, canvas.height)
+    const start = performance.now()
+    let frames = 0
+    const frame = (now: number) => {
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.uniform1f(time, (now - start) / 1000)
+      for (let i = 0; i < arg.layers; i++) {
+        gl.uniform1f(layer, i)
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+      }
+      frames++
+      if (now - start < arg.ms) requestAnimationFrame(frame)
+      else {
+        canvas.remove()
+        done({ fps: (frames * 1000) / (now - start), frames })
+      }
+    }
+    requestAnimationFrame(frame)
   })
 }

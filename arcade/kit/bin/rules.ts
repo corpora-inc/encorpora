@@ -7,6 +7,11 @@
 //                   Use --arcade-safe-* or settings.safeArea.
 //
 //     node arcade/kit/bin/rules.ts <dir>
+//     node arcade/kit/bin/rules.ts --host <dir>
+//
+// --host is for a host's own page, outside every game's frame (the development
+// host): safe-area-env does not apply there, since reading the device's insets
+// and passing them to the game is the host's job. The other rules do.
 //
 // Skips node_modules, dist, .check, fixtures (the check's deliberately broken
 // games) and test files, which hold the bad examples their tests need.
@@ -54,7 +59,10 @@ function enclosed(source: string, open: number): string | null {
 
 const LOGS = /console\.(error|warn)\s*\(|\bthrow\b/
 
-export function checkSource(file: string, source: string): Finding[] {
+/** Where the code runs: in a game's frame (every rule), or a host's own page. */
+export type Place = "game" | "host"
+
+export function checkSource(file: string, source: string, place: Place = "game"): Finding[] {
   const findings: Finding[] = []
   const code = withoutComments(source, file)
   const lineOf = (index: number) => code.slice(0, index).split("\n").length
@@ -75,7 +83,7 @@ export function checkSource(file: string, source: string): Finding[] {
     }
   }
 
-  for (const match of code.matchAll(/env\(\s*safe-area-inset/g)) {
+  if (place === "game") for (const match of code.matchAll(/env\(\s*safe-area-inset/g)) {
     add(match.index, "safe-area-env", "the env() safe-area insets are zero in a framed game: use var(--arcade-safe-*) or settings.safeArea")
   }
   return findings
@@ -90,15 +98,17 @@ function* files(dir: string): Generator<string> {
   }
 }
 
-export function checkDirectory(dir: string): Finding[] {
+export function checkDirectory(dir: string, place: Place = "game"): Finding[] {
   const findings: Finding[] = []
-  for (const file of files(dir)) findings.push(...checkSource(relative(dir, file), readFileSync(file, "utf8")))
+  for (const file of files(dir)) findings.push(...checkSource(relative(dir, file), readFileSync(file, "utf8"), place))
   return findings
 }
 
 if (import.meta.main) {
-  const dir = process.argv[2] ?? "."
-  const findings = checkDirectory(dir)
+  const args = process.argv.slice(2)
+  const place: Place = args.includes("--host") ? "host" : "game"
+  const dir = args.find((arg) => arg !== "--host") ?? "."
+  const findings = checkDirectory(dir, place)
   for (const finding of findings) console.error(`${finding.file}:${finding.line}  ${finding.rule}  ${finding.message}`)
   if (findings.length > 0) process.exitCode = 1
 }

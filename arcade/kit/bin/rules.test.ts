@@ -23,6 +23,13 @@ test("a catch that does not log is refused", () => {
   assert.deepEqual(rules("try { a() } catch (error) { if (x) { console.error(error) } }"), [])
 })
 
+test("a host's own page may read the device's insets; it is held to every other rule", () => {
+  const css = "#bar { padding-top: env(safe-area-inset-top, 0px); }"
+  assert.deepEqual(checkSource("page.html", css, "host"), [])
+  assert.deepEqual(checkSource("page.html", css).map((finding) => finding.rule), ["safe-area-env"])
+  assert.deepEqual(checkSource("page.ts", "alert(1)", "host").map((finding) => finding.rule), ["no-dialog"])
+})
+
 test("reading env(safe-area-inset-*) is refused, in code and in styles, but not in a comment", () => {
   assert.deepEqual(rules("body { padding-top: env(safe-area-inset-top); }", "a.css"), ["safe-area-env"])
   assert.deepEqual(rules('el.style.top = "env(safe-area-inset-top, 0px)"'), ["safe-area-env"])

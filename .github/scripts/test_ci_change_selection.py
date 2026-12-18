@@ -170,6 +170,20 @@ def test_a_pack_sdk_change_runs_the_arcade_kit_that_compiles_it(tmp_path, repo, 
     assert on(values) == {'arcade', 'dynawalla_packs'}
 
 
+@pytest.mark.parametrize('path', [
+    'dynawalla/games/horde/src/game/game.ts',
+    'dynawalla/packs/shared/game-chrome/insets.ts',
+    'dynawalla/packs/shared/game-audio/index.ts',
+    'dynawalla/packs/shared/game-pacing/index.ts',
+    'dynawalla/packs/shared/a-module-added-later/index.ts',
+])
+def test_a_change_to_what_deepswarm_builds_runs_its_acceptance_check(tmp_path, repo, path):
+    base = repo.git('rev-parse', 'HEAD')
+    head = repo.commit([path])
+    values = repo.select(tmp_path, 'pull_request', base, head)
+    assert values['arcade'] == 'true'
+
+
 def test_pull_request_behind_main_is_compared_from_its_fork_point(tmp_path, repo):
     fork = repo.git('rev-parse', 'HEAD')
     repo.git('checkout', '-q', '-b', 'feature')

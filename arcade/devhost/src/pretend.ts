@@ -61,6 +61,15 @@ export function createPretendWallet(options: { storage: StorageLike; gameId: str
       return {}
     }
   }
+  const bought = (): string[] => {
+    try {
+      const kept = JSON.parse(options.storage.getItem(ownedKey(options.gameId)) ?? "[]") as unknown
+      return Array.isArray(kept) ? kept.filter((sku): sku is string => typeof sku === "string") : []
+    } catch (error) {
+      console.error("[devhost] the purchases kept were not JSON; starting them again", error)
+      return []
+    }
+  }
   return {
     get balance() {
       return balance
@@ -68,10 +77,18 @@ export function createPretendWallet(options: { storage: StorageLike; gameId: str
     setBalance(points: number) {
       balance = Math.max(0, Math.floor(points))
     },
-    spend(seconds: number): { ok: true; balance: number } | { ok: false; code: "insufficient" } {
-      if (balance < seconds) return { ok: false, code: "insufficient" }
-      balance -= seconds
-      return { ok: true, balance }
+    /** Spend, and record the sku as bought, as AMP's server does. */
+    spend(input: { sku: string; seconds: number }): { ok: true; balance: number; owned: string[] } | { ok: false; code: "insufficient" } {
+      if (balance < input.seconds) return { ok: false, code: "insufficient" }
+      balance -= input.seconds
+      const owned = [...new Set([...bought(), input.sku])]
+      options.storage.setItem(ownedKey(options.gameId), JSON.stringify(owned))
+      return { ok: true, balance, owned }
+    },
+    /** Every sku of this game with a spend on record. */
+    owned: () => bought(),
+    forgetPurchases() {
+      options.storage.removeItem(ownedKey(options.gameId))
     },
     setCapped(value: boolean) {
       capped = value
@@ -101,7 +118,7 @@ export function createPretendWallet(options: { storage: StorageLike; gameId: str
 
 /** One save per game, kept by the host page. */
 export function createPretendSaves(options: { storage: StorageLike; gameId: string }) {
-  const key = `arcade-devhost:save:${options.gameId}`
+  const key = saveKey(options.gameId)
   const read = (): Save | null => {
     const raw = options.storage.getItem(key)
     if (raw === null) return null
@@ -127,11 +144,23 @@ export function createPretendSaves(options: { storage: StorageLike; gameId: stri
       const current = read()
       options.storage.setItem(key, JSON.stringify({ data: current?.data ?? null, revision: (current?.revision ?? 0) + 1 }))
     },
+    /** Put a save in place, one revision newer than the one kept: as a game on another device would. */
+    seed(data: Json): number {
+      const revision = (read()?.revision ?? 0) + 1
+      options.storage.setItem(key, JSON.stringify({ data, revision }))
+      return revision
+    },
     clear() {
       options.storage.removeItem(key)
     },
   }
 }
+
+/** Where the host page keeps a game's save: `localStorage`, under this key. */
+export const saveKey = (gameId: string) => `arcade-devhost:save:${gameId}`
+
+/** Where the host page keeps what was bought in a game, beside its save. */
+export const ownedKey = (gameId: string) => `arcade-devhost:owned:${gameId}`
 
 // ─── Bots ────────────────────────────────────────────────────────────────────
 

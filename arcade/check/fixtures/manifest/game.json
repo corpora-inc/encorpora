@@ -28,5 +28,6 @@
   "media": {
     "image": "card.svg"
   },
-  "burn": "standard"
+  "burn": "standard",
+  "stress": false
 }

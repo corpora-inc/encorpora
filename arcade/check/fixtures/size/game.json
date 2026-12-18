@@ -33,6 +33,7 @@
     "image": "card.svg"
   },
   "burn": "standard",
+  "stress": false,
   "budget": {
     "initial": 2000,
     "reason": "a fixture with a budget too small for itself"

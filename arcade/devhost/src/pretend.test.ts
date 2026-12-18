@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { mock, test } from "node:test"
 
 import { createRoomHub } from "../../kit/src/rooms.ts"
-import { createPretendSaves, createPretendWallet, grade, sampleProblem, startGhostBots } from "./pretend.ts"
+import { createPretendSaves, createPretendWallet, grade, ownedKey, sampleProblem, saveKey, startGhostBots } from "./pretend.ts"
 
 const memory = () => {
   const map = new Map<string, string>()
@@ -39,8 +39,22 @@ test("with the award cap reached, every award is refused as capped and nothing i
 
 test("the wallet spends only what it has", () => {
   const wallet = createPretendWallet({ storage: memory(), gameId: "g", balance: 40, today: () => "2026-01-01" })
-  assert.deepEqual(wallet.spend(30), { ok: true, balance: 10 })
-  assert.deepEqual(wallet.spend(30), { ok: false, code: "insufficient" })
+  assert.deepEqual(wallet.spend({ sku: "a", seconds: 30 }), { ok: true, balance: 10, owned: ["a"] })
+  assert.deepEqual(wallet.spend({ sku: "b", seconds: 30 }), { ok: false, code: "insufficient" })
+  assert.deepEqual(wallet.owned(), ["a"])
+})
+
+test("what was bought is kept beside the save, per game, across a reload, until forgotten", () => {
+  const storage = memory()
+  const open = (gameId: string) => createPretendWallet({ storage, gameId, balance: 100, today: () => "2026-01-01" })
+  open("g").spend({ sku: "a", seconds: 10 })
+  open("g").spend({ sku: "a", seconds: 10 })
+  open("g").spend({ sku: "b", seconds: 10 })
+  assert.deepEqual(open("g").owned(), ["a", "b"])
+  assert.deepEqual(open("other").owned(), [])
+  assert.equal(ownedKey("g"), "arcade-devhost:owned:g")
+  open("g").forgetPurchases()
+  assert.deepEqual(open("g").owned(), [])
 })
 
 test("an award keeps its repeat rule: once ever, once a day, once a session", () => {
@@ -71,6 +85,16 @@ test("saves refuse a stale revision with the newer save, and another device can 
   assert.deepEqual(saves.store({ data: { best: 2 }, base: 2 }), { ok: true, revision: 3 })
   saves.clear()
   assert.equal(saves.load(), null)
+})
+
+test("a seeded save is kept in the page's storage under the game's key, one revision newer", () => {
+  const storage = memory()
+  const saves = createPretendSaves({ storage, gameId: "deep" })
+  assert.equal(saves.seed({ best: 9 }), 1)
+  assert.equal(storage.getItem(saveKey("deep")), JSON.stringify({ data: { best: 9 }, revision: 1 }))
+  assert.equal(saveKey("deep"), "arcade-devhost:save:deep")
+  assert.equal(saves.seed({ best: 10 }), 2)
+  assert.deepEqual(createPretendSaves({ storage, gameId: "deep" }).load(), { data: { best: 10 }, revision: 2 })
 })
 
 test("bots replay the player's messages, each a second further behind", (t) => {

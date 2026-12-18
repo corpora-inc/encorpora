@@ -3,7 +3,7 @@
 // one `postMessage`. Everything the game talks over is the real transport.
 
 import assert from "node:assert/strict"
-import { test } from "node:test"
+import { mock, test } from "node:test"
 
 import type { Arcade } from "./guest.ts"
 import { connect } from "./guest.ts"
@@ -15,7 +15,7 @@ type Listener = (event: { data: unknown; ports: readonly MessagePort[] }) => voi
 type Context = { after: (fn: () => void) => void }
 
 /** Frame a fake game document and connect it to a real session. */
-async function framed(t: Context, overrides: Partial<SessionOptions> = {}) {
+async function framed(t: Context, overrides: Partial<SessionOptions> = {}, wire: (connect: unknown) => unknown = (c) => c) {
   const recorded = recordingServices()
   const session: ArcadeSession = createSession(sessionOptions({ services: recorded.services, ...overrides }))
   const listeners = new Set<Listener>()
@@ -24,7 +24,7 @@ async function framed(t: Context, overrides: Partial<SessionOptions> = {}) {
     postMessage(data: unknown) {
       ready.push(data)
       const channel = new MessageChannel()
-      const message = session.open(channel.port1)
+      const message = wire(session.open(channel.port1))
       queueMicrotask(() => {
         for (const listener of [...listeners]) listener({ data: message, ports: [channel.port2] })
       })
@@ -265,4 +265,86 @@ test("dispose from the host closes the client: every later call fails closed", a
   assert.deepEqual(await arcade.problems.ask("revive"), { outcome: "unavailable", secondsAdded: 0 })
   assert.match(text(logged), /problem\.ask failed: the host closed this game/)
   assert.doesNotMatch(text(logged), /pack/i)
+})
+
+test("a game always reads stress as a boolean: false unless the session is the check's, true when it is", async (t) => {
+  const { arcade } = await framed(t)
+  assert.equal(arcade.settings.stress, false)
+  const checked = await framed(t, { manifest: testManifest({ stress: true }), checkOnly: { stress: true } })
+  assert.equal(checked.arcade.settings.stress, true)
+  checked.session.setSettings({ sound: false })
+  await flush()
+  assert.equal(checked.arcade.settings.stress, true)
+})
+
+// ─── What the child owns ─────────────────────────────────────────────────────
+
+const SHOP = testManifest({ skus: { magnet: { price: 30 }, shield: { price: 20 } } })
+
+test("a game reads what the host has on record as bought, and hears it change", async (t) => {
+  const { arcade, session } = await framed(t, { manifest: SHOP, owned: ["magnet"] })
+  assert.deepEqual(arcade.wallet.owned, ["magnet"])
+  assert.equal(arcade.wallet.ownedKnown, true)
+  const heard: unknown[] = []
+  arcade.on("owned", (owned) => heard.push(owned))
+  // A spend's answer comes after its wallet event: what is owned is current when it resolves.
+  assert.deepEqual(await arcade.wallet.spend("shield"), { ok: true, balance: 80 })
+  assert.deepEqual(arcade.wallet.owned, ["magnet", "shield"])
+  // A purchase on another device, and then a host that can no longer say.
+  session.setOwned(["shield"])
+  session.setOwned(null)
+  await flush()
+  assert.deepEqual(heard, [
+    { skus: ["magnet", "shield"], known: true },
+    { skus: ["shield"], known: true },
+    { skus: [], known: false },
+  ])
+  assert.deepEqual(arcade.wallet.owned, [])
+  assert.equal(arcade.wallet.ownedKnown, false)
+})
+
+test("a host that cannot say what was bought leaves the game to its save", async (t) => {
+  const { arcade } = await framed(t, { manifest: SHOP })
+  assert.deepEqual(arcade.wallet.owned, [])
+  assert.equal(arcade.wallet.ownedKnown, false)
+})
+
+test("a host from before ownership: unknown, and its balance-only events still count", async (t) => {
+  const old = (connect: unknown) => {
+    const { owned: _owned, ownedKnown: _known, ...wallet } = (connect as { wallet: Record<string, unknown> }).wallet
+    return { ...(connect as object), wallet }
+  }
+  const { arcade, session } = await framed(t, { manifest: SHOP }, old)
+  assert.equal(arcade.wallet.ownedKnown, false)
+  const heard: string[] = []
+  arcade.on("owned", () => heard.push("owned"))
+  arcade.on("wallet", (balance) => heard.push(`wallet:${balance}`))
+  session.setBalance(55)
+  await flush()
+  assert.deepEqual(heard, ["wallet:55"])
+})
+
+test("the game believes only skus it sells, and says so once", async (t) => {
+  const error = mock.method(console, "error", () => {})
+  t.after(() => error.mock.restore())
+  const forged = (connect: unknown) => {
+    const c = connect as { wallet: Record<string, unknown> }
+    return { ...c, wallet: { ...c.wallet, owned: ["magnet", "gold"], ownedKnown: true } }
+  }
+  const { arcade } = await framed(t, { manifest: SHOP }, forged)
+  assert.deepEqual(arcade.wallet.owned, ["magnet"])
+  assert.equal(arcade.wallet.ownedKnown, true)
+  assert.equal(error.mock.calls.filter((call) => String(call.arguments[0]).includes("gold")).length, 1)
+})
+
+test("owned skus outside the contract make ownership unknown, never a guess", async (t) => {
+  const error = mock.method(console, "error", () => {})
+  t.after(() => error.mock.restore())
+  const forged = (connect: unknown) => {
+    const c = connect as { wallet: Record<string, unknown> }
+    return { ...c, wallet: { ...c.wallet, owned: "magnet", ownedKnown: true } }
+  }
+  const { arcade } = await framed(t, { manifest: SHOP }, forged)
+  assert.equal(arcade.wallet.ownedKnown, false)
+  assert.deepEqual(arcade.wallet.owned, [])
 })
