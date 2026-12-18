@@ -12,6 +12,7 @@ import { secureChromium } from "../browser-security.mjs";
  * ranked, each measured rather than inspected.
  */
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { chromium as rawChromium, webkit, type Page } from "playwright";
 const chromium = secureChromium(rawChromium);
@@ -109,6 +110,33 @@ async function open(
 
 const box = (page: Page, selector: string) =>
   page.locator(selector).first().boundingBox();
+/** Jordan's grown-up turns "Show grade level" on or off (the family's
+ * Practice settings, features/family/Practice.tsx), through the real API. */
+async function showGradeLevel(shown: boolean) {
+  const context = await fixture.context(browser, "paid");
+  try {
+    const session = (await (
+      await context.request.get(`${origin}/api/auth/get-session`)
+    ).json()) as { session: { token: string } };
+    const headers = {
+      authorization: `Bearer ${session.session.token}`,
+      Origin: origin,
+    };
+    const path = `${origin}/api/v1/learners/${fixture.paid.jordan.id}/practice-state`;
+    const state = await context.request.get(path, { headers });
+    assert.equal(state.status(), 200, await state.text());
+    const { revision } = (await state.json()) as { revision: number };
+    const changed = await context.request.post(path, {
+      headers,
+      data: { kind: "gradeLevel", shown, revision, requestId: randomUUID() },
+    });
+    assert.equal(changed.status(), 200, await changed.text());
+    const saved = (await changed.json()) as { gradeLevelShown: boolean };
+    assert.equal(saved.gradeLevelShown, shown);
+  } finally {
+    await context.close();
+  }
+}
 async function verifyShell() {
   // 1. Every screen: no overflow, no overlapping controls, no broken words.
   for (const scenario of shellScenarios(fixture))
@@ -292,17 +320,24 @@ async function verifyShell() {
     );
     await context.close();
   }
-  // The level view (ui/level-range), grade numbers shown:
-  // bars on one scale, axis labels that never collide, and every dot
-  // inside the card.
-  for (const id of ["starter-overview", "home"])
+  // The level view (ui/level-range): bars on one scale, axis labels that
+  // never collide, and every dot inside the card. A child's own Overview
+  // names no grade until a grown-up turns "Show grade level" on
+  // (schools/student-me.ts `studentLevels`); then it names them. The day-0
+  // hero always draws the whole scale, kindergarten to precalculus.
+  for (const [id, grades] of [
+    ["starter-overview", "scale"],
+    ["home", "hidden"],
+    ["home", "shown"],
+  ] as const) {
+    if (id === "home") await showGradeLevel(grades === "shown");
     for (const width of [320, 390, 768, 1280]) {
       const { page, context } = await open(id, { width, height: 900 }, "light");
+      const tag = `${id} ${width}${id === "home" ? ` grades ${grades}` : ""}`;
       check(
         (await page.locator(".frontier-map [data-level-bar]").count()) > 0,
-        `${id} ${width}: the level bars are missing`,
+        `${tag}: the level bars are missing`,
       );
-      // A grown-up's view always names grades.
       const geometry = await page.evaluate(() => {
         const labels = [
           ...document.querySelectorAll(".frontier-map [data-level-axis-label]"),
@@ -323,16 +358,29 @@ async function verifyShell() {
         ]
           .map((d) => d.getBoundingClientRect())
           .filter((d) => d.left < map.left || d.right > map.right).length;
-        return { collide, outside, labels: labels.length };
+        const readout = !!document.querySelector(
+          ".frontier-map [data-testid='level-readout']",
+        );
+        return { collide, outside, labels: labels.length, readout };
       });
-      check(geometry.labels > 0, `${id} ${width}: grade axis has no labels`);
-      check(!geometry.collide, `${id} ${width}: axis labels collide`);
+      if (grades === "hidden") {
+        check(geometry.labels === 0, `${tag}: the grade axis names grades`);
+        check(!geometry.readout, `${tag}: the best guess names a grade`);
+      } else {
+        check(geometry.labels > 0, `${tag}: grade axis has no labels`);
+        check(!geometry.collide, `${tag}: axis labels collide`);
+      }
+      if (grades === "shown")
+        check(geometry.readout, `${tag}: the best guess is missing`);
       check(
         geometry.outside === 0,
-        `${id} ${width}: ${geometry.outside} dots leave the card`,
+        `${tag}: ${geometry.outside} dots leave the card`,
       );
       await context.close();
     }
+  }
+  // Hidden again, as for a child by default, for the checks that follow.
+  await showGradeLevel(false);
 
   // 6. Home: one way to each view. A day-0 learner's start (the page's
   //    one Practice; later the bar's) has a button's shape, and a failed
