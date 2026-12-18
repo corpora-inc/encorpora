@@ -15,8 +15,9 @@ export const FUNDED_CAMPAIGN_NAMES = [
 ] as const;
 /** Every campaign AMP runs: the funded ones, and campaigns tied to no
  * program (lessons, comparisons, the home page's and the skill map's search,
- * video and social ads, and the nationwide Performance Max to home and the
- * study's page). A campaign with no program is recorded with a
+ * video and social ads, the nationwide Performance Max to home and the
+ * study's page, and a partner network's link to the study's page). A
+ * campaign with no program is recorded with a
  * visitor's arrival for the funnel (scripts/monetization-scorecard.sql
  * `ad:<campaign>`), never as funded attribution. Append only: retained
  * attribution must keep parsing. */
@@ -31,6 +32,7 @@ export const CAMPAIGN_NAMES = [
   "parents-social",
   "world-search",
   "growth-pmax",
+  "aln-pilot",
 ] as const;
 
 /** Fixed campaign vocabulary. Never accept arbitrary URL/query values. */

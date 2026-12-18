@@ -37,7 +37,7 @@ async function lookOf(tx: LearnerTransaction, settings: PracticeSettings) {
 }
 
 /** The settings with the look that applies now, whether a class locked it,
- * and the learner's points. */
+ * the learner's points, and whether rewards are on for them. */
 export async function practiceState(
   tx: LearnerTransaction,
   settings: PracticeSettings,
@@ -45,6 +45,10 @@ export async function practiceState(
   // One transaction, one connection: one query after the other.
   const { look, locked, lockedBy } = await lookOf(tx, settings);
   const evidence = await tx.skillEvidence();
+  // Rewards on: practice loads the bank and the market's way in. Off
+  // (or offered nowhere, with no query): the answer is unchanged. A fault
+  // in rewards reads as off (`RewardStore.on`): it never stops practice.
+  const rewards = (await tx.rewards?.().on()) ?? false;
   return {
     ...settings,
     gradeLevelShown: gradeLevelShownFor(
@@ -55,6 +59,7 @@ export async function practiceState(
     lookLocked: locked,
     lookLockedBy: lockedBy,
     points: pointsOf(evidence),
+    ...(rewards ? { rewards: true as const } : {}),
   };
 }
 

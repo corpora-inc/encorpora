@@ -1,0 +1,32 @@
+/* An avatar figure fills the box its caller gives it: the canvas is laid
+   over the box, so painting never changes a size. Until the first paint the
+   box shows the market's night. */
+.figure {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-brand-arcade-night);
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.turnable {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.turnable:active {
+  cursor: grabbing;
+}
+.turnable:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.thumb {
+  display: block;
+  justify-self: center;
+  border-radius: var(--radius-control);
+  background: var(--color-brand-arcade-night);
+}

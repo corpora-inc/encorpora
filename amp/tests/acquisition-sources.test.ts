@@ -186,6 +186,7 @@ const PROGRAMLESS = [
   "parents-social",
   "world-search",
   "growth-pmax",
+  "aln-pilot",
 ];
 
 test("a campaign with no program is never a click's funded attribution", async () => {

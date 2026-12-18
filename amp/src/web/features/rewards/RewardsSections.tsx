@@ -1,0 +1,87 @@
+import { PageSection } from "../../ui/PageSection";
+import { RowLink, RowList } from "../../ui/RowList";
+import type { FamilyPlace } from "../family/FamilyFrame";
+import schoolStyles from "../school/School.module.css";
+import {
+  RewardsControls,
+  rewardWords,
+  useRewardClass,
+} from "./RewardsControls";
+import styles from "./Rewards.module.css";
+
+/** The report's address for a teacher's class, and for a family. */
+export const classRewardsPath = (org: string, classId: string) =>
+  `school/${org}/classes/${classId}/rewards`;
+export const familyRewardsPath = (family: string) => `family/${family}/rewards`;
+
+function ReportLink({ to, family }: { to: string; family: boolean }) {
+  return (
+    <RowList label="Rewards report">
+      <RowLink
+        title="Time in rewards"
+        meta={`Time earned, in the market and in games, for each ${rewardWords(family).one}`}
+        to={to}
+        data-rewards-report-link=""
+      />
+    </RowList>
+  );
+}
+
+/**
+ * A class's Settings → Rewards, for its teacher (and a tutor's group): the
+ * controls and the way to the report. Nothing at all where rewards aren't
+ * open to the class, so the page is as it was.
+ */
+export function ClassRewardsSection({
+  orgId,
+  classId,
+  family,
+}: {
+  orgId: string;
+  classId: string;
+  family: boolean;
+}) {
+  const rewards = useRewardClass(classId);
+  if (!rewards) return null;
+  return (
+    <section
+      className={`${schoolStyles.settingsSection} ${styles.section}`}
+      aria-labelledby="class-rewards"
+      data-rewards-section=""
+    >
+      <h2 id="class-rewards">Rewards</h2>
+      <RewardsControls
+        classId={classId}
+        rewards={rewards}
+        words={rewardWords(family)}
+      />
+      <ReportLink to={classRewardsPath(orgId, classId)} family={family} />
+    </section>
+  );
+}
+
+/**
+ * A family's Settings → Rewards: its own class's controls, the same ones a
+ * teacher has, and the way to the report. Nothing where rewards aren't open
+ * to the family.
+ */
+export function FamilyRewardsSection({ place }: { place: FamilyPlace }) {
+  const own = place.own;
+  const rewards = useRewardClass(own?.id ?? "");
+  if (!own || !rewards || !place.family) return null;
+  return (
+    <PageSection
+      title="Rewards"
+      titleId="family-rewards"
+      className={styles.section}
+      data-rewards-section=""
+    >
+      <RewardsControls
+        classId={own.id}
+        rewards={rewards}
+        words={rewardWords(true)}
+      />
+      <ReportLink to={familyRewardsPath(place.family)} family />
+    </PageSection>
+  );
+}

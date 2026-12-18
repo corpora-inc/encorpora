@@ -1,0 +1,443 @@
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Link, useRouter } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AppError } from "../../lib/AppError";
+import { sessionOptions } from "../../lib/query";
+import { useSession } from "../../lib/session";
+import { closeTo, previousEntry, stepTo } from "../../lib/return-to";
+import { Button, buttonClass } from "../../ui/Button";
+import { Dialog } from "../../ui/Dialog";
+import { Meter } from "../../ui/Meter";
+import { useErrorToast } from "../../ui/useErrorToast";
+import {
+  checkIn,
+  checkOut,
+  endSession,
+  invalidateRewards,
+  putSession,
+  rewardsStateOptions,
+  startSession,
+  type RewardsOn,
+} from "./api";
+import {
+  carriedPractice,
+  marketPath,
+  PRACTICE_FROM,
+  practiceReturn,
+} from "./paths";
+import { clockText, shownWords, spokenTime } from "./units";
+import styles from "./Visit.module.css";
+
+const MS_PER_SECOND = 1000;
+
+/** Whether this page is on screen: a hidden tab spends nothing. */
+function subscribeVisibility(change: () => void) {
+  document.addEventListener("visibilitychange", change);
+  return () => document.removeEventListener("visibilitychange", change);
+}
+const pageVisible = () => document.visibilityState === "visible";
+export const usePageVisible = () =>
+  useSyncExternalStore(subscribeVisibility, pageVisible, () => true);
+
+/** This device's clock, read again every second while `active`. */
+export function useNow(active: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return;
+    const id = window.setInterval(() => setNow(Date.now()), MS_PER_SECOND);
+    return () => window.clearInterval(id);
+  }, [active]);
+  return now;
+}
+
+/**
+ * Time left at this place, as this device counts between check-ins: the
+ * bank less what the server's rate has spent since its last answer, over
+ * the rate; or the day's limit, if that is nearer. The count is only a
+ * view: the server charges, and its next answer wins.
+ */
+export function timeLeftOf(
+  on: RewardsOn,
+  readAt: number,
+  now: number,
+): { seconds: number | null; bank: number; grace: number | null } {
+  const open = on.session;
+  const elapsed = Math.max(0, now - readAt) / MS_PER_SECOND;
+  if (!open) return { seconds: null, bank: on.balance, grace: null };
+  if (open.standing === "grace")
+    return {
+      seconds: 0,
+      bank: 0,
+      grace: Math.max(0, (open.graceSeconds ?? 0) - elapsed),
+    };
+  const spending = open.standing === "running" && open.active;
+  const bank = Math.max(0, on.balance - (spending ? open.rate * elapsed : 0));
+  if (open.rate === 0) return { seconds: null, bank, grace: null };
+  const limit =
+    open.limitLeftSeconds === null
+      ? Number.POSITIVE_INFINITY
+      : Math.max(
+          0,
+          open.limitLeftSeconds - (spending ? open.rate * elapsed : 0),
+        );
+  return { seconds: Math.min(bank, limit) / open.rate, bank, grace: null };
+}
+
+/**
+ * One market session as each of its screens runs it (docs/rewards.md, "The
+ * meter"): the learner's state from the one cache, and a check-in now and
+ * every `checkInSeconds`, saying where the learner is (`activity`) and
+ * whether they are there (the page on screen). The server spends; this
+ * only reports.
+ */
+export function useMarketSession(learnerId: string, activity: string) {
+  const router = useRouter();
+  const session = useSession();
+  const client = useQueryClient();
+  const state = useQuery(rewardsStateOptions(session, learnerId));
+  const on = state.data?.enabled ? state.data : null;
+  const open = on?.session ?? null;
+  const visible = usePageVisible();
+  const active = visible;
+  const now = useNow(!!open);
+  const readAt = state.dataUpdatedAt;
+
+  const historyState = router.history.location.state;
+  // Carried from screen to screen of the market, else the entry it was
+  // opened from.
+  const practice =
+    carriedPractice(historyState) ??
+    practiceReturn(previousEntry(historyState), learnerId);
+
+  const tick = useMutation({
+    mutationFn: (input: { activity: string; active: boolean }) =>
+      checkIn(session, learnerId, input),
+    onSuccess: (reply) => putSession(client, session, learnerId, reply),
+    onError: (error) => {
+      console.error("A market check-in failed", error);
+      // Rewards turned off, or the market closed under the page: read the
+      // state again, and the screen says so.
+      if (error instanceof AppError && error.status === 409)
+        void invalidateRewards(client, session, learnerId);
+    },
+  });
+  const send = tick.mutate;
+  const sessionId = open?.id ?? null;
+  const every = open?.checkInSeconds ?? null;
+  // The server is an outside system: a check-in now (a new place, the page
+  // shown), then one every `checkInSeconds`. Hidden, the first word goes
+  // with `keepalive`, so it reaches the server as the page goes.
+  useEffect(() => {
+    if (!sessionId || !every) return;
+    if (active) send({ activity, active });
+    else checkOut(session, learnerId, activity);
+    const id = window.setInterval(
+      () => send({ activity, active }),
+      every * MS_PER_SECOND,
+    );
+    return () => window.clearInterval(id);
+  }, [sessionId, every, activity, active, send, session, learnerId]);
+  // Leaving this screen of the market (for practice, or another screen,
+  // which says where the learner is next): the learner is not here. Keyed
+  // on there being a session, not on its id, so a session split at
+  // midnight or by an adult's change goes on without a word between. Said
+  // by the tab's sign-in as it is when the screen goes: practice on a
+  // handed device is the learner's own, and the screen's may have ended
+  // with it. Signed out, there is no one to say it.
+  const inSession = sessionId !== null;
+  useEffect(() => {
+    if (!inSession) return;
+    return () => {
+      const now = client.getQueryData(sessionOptions.queryKey);
+      if (now) checkOut(now, learnerId, activity);
+    };
+  }, [inSession, client, learnerId, activity]);
+
+  // When this device's count reaches zero, ask the server at once rather
+  // than at the next check-in.
+  const left = on ? timeLeftOf(on, readAt, now) : null;
+  const atRead = on ? timeLeftOf(on, readAt, readAt) : null;
+  const zeroAt =
+    atRead?.grace != null
+      ? readAt + Math.ceil(atRead.grace) * MS_PER_SECOND
+      : atRead?.seconds != null && open?.standing === "running" && open.active
+        ? readAt + Math.ceil(atRead.seconds) * MS_PER_SECOND
+        : null;
+  useEffect(() => {
+    if (zeroAt === null || !sessionId) return;
+    const timer = window.setTimeout(
+      () => send({ activity, active }),
+      Math.max(0, zeroAt - Date.now()) + MS_PER_SECOND / 4,
+    );
+    return () => window.clearTimeout(timer);
+  }, [zeroAt, sessionId, activity, active, send]);
+
+  return {
+    learnerId,
+    activity,
+    /** Rewards on: the state. Off (turned off under the page): null. */
+    on,
+    /** Whether the state was read at all (the loader read it). */
+    read: state.data !== undefined,
+    open,
+    left,
+    practice,
+  };
+}
+export type MarketView = ReturnType<typeof useMarketSession>;
+
+/** Moves to another screen of the market, carrying where practice was. */
+export function goWithinMarket(
+  router: Parameters<typeof stepTo>[0],
+  target: string,
+  practice: string,
+) {
+  stepTo(router, target, { [PRACTICE_FROM]: practice });
+}
+
+/** The way from the studio or the arcade to the market's hub. */
+export function ToMarket({ view }: { view: MarketView }) {
+  const router = useRouter();
+  const hub = marketPath(view.learnerId);
+  return (
+    <Link
+      to={hub as never}
+      state={{ [PRACTICE_FROM]: view.practice } as never}
+      className={buttonClass("secondary")}
+      onClick={(event) => {
+        // A modified click opens the hub in a new tab as usual.
+        if (
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+          return;
+        event.preventDefault();
+        goWithinMarket(router as never, hub, view.practice);
+      }}
+    >
+      Market
+    </Link>
+  );
+}
+
+/** Rewards turned off while a market screen was open: no market, and the
+ * one step that works. */
+export function RewardsOffNotice({ practice }: { practice: string }) {
+  return (
+    <section className={styles.status} aria-label="Market" data-rewards-off>
+      <div className={styles.statusRow}>
+        <p className={styles.statusText}>
+          The market is closed. Practice is ready.
+        </p>
+        <Link to={practice as never} className={buttonClass("primary")}>
+          Return to practice
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The market's one status line, in the same place on every screen of it:
+ * the time left here, counted calmly, and "Save time", always there.
+ * With no session (it closed while the page was away), what opens one.
+ * When time runs out, "Time's up", kindly, and back to practice with the
+ * learner's place kept.
+ */
+export function SessionStatus({ view }: { view: MarketView }) {
+  const router = useRouter();
+  const session = useSession();
+  const client = useQueryClient();
+  const errors = useErrorToast();
+  const { learnerId, practice, on, open, left } = view;
+  const back = () => closeTo(router, practice, practice);
+  const save = useMutation({
+    mutationFn: () => endSession(session, learnerId),
+    onSuccess: (reply) => {
+      putSession(client, session, learnerId, reply);
+      back();
+    },
+    onError: (error) => errors.report(error, "save your time"),
+  });
+  const reopen = useMutation({
+    mutationFn: () => startSession(session, learnerId, view.activity),
+    onSuccess: (reply) => putSession(client, session, learnerId, reply),
+    onError: (error) => {
+      errors.report(error, "open the market");
+      void invalidateRewards(client, session, learnerId);
+    },
+  });
+  if (!on) return <RewardsOffNotice practice={practice} />;
+  const timeUp = !open && (on.ended === "bank" || on.ended === "daily-limit");
+  const saveId = `${learnerId}-save-words`;
+  const saveButton = (
+    <Button
+      variant="secondary"
+      aria-busy={save.isPending || undefined}
+      aria-describedby={saveId}
+      onClick={() => {
+        if (!save.isPending) save.mutate();
+      }}
+    >
+      Save time
+    </Button>
+  );
+  // What the button does, for a screen reader: no number that ticks.
+  const saveWords = (
+    <span id={saveId} className={styles.hiddenWords}>
+      Ends market time and goes back to math. What is left stays in the bank.
+    </span>
+  );
+  return (
+    <>
+      <section
+        className={styles.status}
+        aria-label="Market"
+        data-session-status
+      >
+        {open ? (
+          <div className={styles.sessionRow}>
+            <TimeLeft view={view} />
+            {saveButton}
+            {saveWords}
+          </div>
+        ) : (
+          <Gate
+            state={on}
+            practice={practice}
+            opening={reopen.isPending}
+            onOpen={() => {
+              if (!reopen.isPending) reopen.mutate();
+            }}
+          />
+        )}
+      </section>
+      <Dialog open={timeUp} onOpenChange={back} title="Time’s up">
+        <div className={styles.timeUp}>
+          <p>
+            {on.ended === "daily-limit"
+              ? "That’s today’s market time. Your bank is saved for tomorrow."
+              : "You used all your time. Nice! Practice is right where you left it."}
+          </p>
+          <div className={styles.timeUpActions}>
+            <Button variant="primary" onClick={back}>
+              Return to practice
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+      {errors.toast}
+    </>
+  );
+}
+
+/** The time left here: a countdown in fixed-width figures, or "Free here"
+ * where nothing is spent, or the last round's grace. */
+function TimeLeft({ view }: { view: MarketView }) {
+  const left = view.left!;
+  const open = view.open!;
+  if (left.grace !== null)
+    return <Countdown seconds={left.grace} label="Last round" />;
+  if (left.seconds === null)
+    return (
+      <span className={styles.countdown}>
+        <span className={styles.countdownLabel}>Time here</span>
+        <span className={styles.countdownTime}>Free</span>
+      </span>
+    );
+  return (
+    <Countdown
+      seconds={left.seconds}
+      label={
+        open.standing === "running" && open.active ? "Time left" : "Paused"
+      }
+    />
+  );
+}
+
+/** A calm countdown: fixed-width figures in a box sized for its longest
+ * value, so it never moves what is beside it. A screen reader hears it as
+ * a timer, labelled in words, not read aloud every second. */
+export function Countdown({
+  seconds,
+  label,
+}: {
+  seconds: number;
+  label: string;
+}) {
+  return (
+    <span className={styles.countdown}>
+      <span className={styles.countdownLabel}>{label}</span>
+      <span
+        className={styles.countdownTime}
+        role="timer"
+        aria-label={`${label}: ${spokenTime(seconds)}`}
+      >
+        {clockText(seconds)}
+      </span>
+    </span>
+  );
+}
+
+/** No session: open one, or what opens one. Each with a step that works. */
+function Gate({
+  state,
+  practice,
+  opening,
+  onOpen,
+}: {
+  state: RewardsOn;
+  practice: string;
+  opening: boolean;
+  onOpen: () => void;
+}) {
+  if (state.market.open)
+    return (
+      <div className={styles.statusRow}>
+        <p className={styles.statusText}>
+          {shownWords(state.balance, state.display)} in your bank.
+        </p>
+        <Button
+          variant="primary"
+          aria-busy={opening || undefined}
+          onClick={onOpen}
+        >
+          Open the market
+        </Button>
+      </div>
+    );
+  if (state.market.reason === "market-locked") {
+    const short = Math.max(0, state.entrySeconds - state.balance);
+    return (
+      <div className={styles.statusRow}>
+        <div className={styles.statusText}>
+          <p>{shownWords(short, state.display)} more open the market.</p>
+          <Meter
+            value={Math.min(state.balance, state.entrySeconds)}
+            max={Math.max(1, state.entrySeconds)}
+            label="Toward the market"
+            bare
+          />
+        </div>
+        <Link to={practice as never} className={buttonClass("primary")}>
+          Practice
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <div className={styles.statusRow}>
+      <p className={styles.statusText}>
+        {state.market.reason === "daily-limit"
+          ? "That’s today’s market time. It opens again tomorrow."
+          : "The market is closed right now."}
+      </p>
+      <Link to={practice as never} className={buttonClass("primary")}>
+        Practice
+      </Link>
+    </div>
+  );
+}

@@ -204,12 +204,23 @@ test("joining the study carries only its step, never an answer", () => {
       },
     ]).success,
   );
+  // A partner network's link to the study's page, a known campaign.
+  assert.ok(
+    batch([
+      {
+        event: "research_join",
+        at: 1,
+        props: { step: "start", campaign: "aln-pilot" },
+      },
+    ]).success,
+  );
   for (const props of [
     undefined,
     { step: "consent" },
     { step: "apply", role: "parent" },
     { step: "apply", place: "AZ" },
     { step: "apply", campaign: "someone@example.com" },
+    { step: "apply", campaign: "made-up" },
   ])
     assert.equal(
       batch([{ event: "research_join", at: 1, ...(props ? { props } : {}) }])

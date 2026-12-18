@@ -80,6 +80,9 @@ export const renamedMigrations: Readonly<Record<string, readonly string[]>> = {
   ],
   // Merged minutes after 0158-film-flags.sql took the same number.
   "0159-hash-session-tokens.sql": ["0158-hash-session-tokens.sql"],
+  // Local previews of rewards applied it as 0173, before main's 0173 to 0187
+  // landed; the file is unchanged.
+  "0188-rewards.sql": ["0173-rewards.sql"],
 };
 /** Applied files rewritten before release, with the checksums a development or
  * preview database may hold. Each earlier version reached the same schema

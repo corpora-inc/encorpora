@@ -71,6 +71,12 @@
 :global(:root[data-chip-room]) .chip[data-shown] {
   opacity: 1;
 }
+/* Rewards on (features/market/PracticePoints.tsx): their badge is the one
+   count of points on practice, so this chip, and the "+1" that flies to it,
+   step aside. The rest of Colorful plays as ever. */
+:global(:root[data-rewards-points]) :is(.chip, .flyer) {
+  display: none;
+}
 /* A phone's chip: compact, one size whatever its number. */
 @media (max-width: 419px) {
   .chip {

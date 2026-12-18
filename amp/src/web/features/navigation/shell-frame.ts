@@ -131,6 +131,11 @@ export function shellFrame(
   // quiet button (docs/design/ia.md): the Progress tabs stay, Overview marked.
   if (/^\/learners\/[^/]+\/workbooks(?:\/|$)/.test(path))
     return { kind: "progress", active: "overview" };
+  // The market's screens (its hub, the studio, the arcade): the way back
+  // to practice is the session's own "Save time" (features/market/
+  // session.tsx), so the bar holds no second one.
+  if (/^\/learners\/[^/]+\/(arcade|studio|market)(\/[^/]+)?$/.test(path))
+    return { kind: "plain" };
   // Practice at a level: its hub (saved profiles), the level step, a new
   // profile and a profile's levels; each way back is the bar's.
   if (path === "/me/level") return { kind: "plain" };

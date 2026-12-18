@@ -395,13 +395,18 @@ button:focus-visible {
   font-size: 17px;
 }
 
-/* Map */
+/* The header of an overlay (the levels map, the garage): what the child has,
+   the overlay's tabs, and its one ✕. Tall frames put the tabs on a row of
+   their own; a short frame puts all three in one row (below). */
 .bar {
   align-self: stretch;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "lead . close"
+    "tabs tabs tabs";
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
 }
 /* An overlay's one way out: an ✕ in its top corner. */
 .close-x {
@@ -435,6 +440,18 @@ button:focus-visible {
   gap: 8px;
   width: 100%;
   max-width: 720px;
+}
+.bar > :first-child {
+  grid-area: lead;
+  justify-self: start;
+}
+.bar > .tabs {
+  grid-area: tabs;
+  max-width: none;
+}
+.bar > .close-x {
+  grid-area: close;
+  justify-self: end;
 }
 .tab {
   flex: 1 1 0;
@@ -474,14 +491,6 @@ button:focus-visible {
     font-size: 13px;
   }
 }
-/* Overlays over home. Where a small screen cannot hold them, they scroll, and
-   the fade at the bottom says there is more below. */
-.screen.map,
-.screen.garage {
-  overflow-y: auto;
-  padding-bottom: 40px;
-  mask-image: linear-gradient(#000 calc(100% - 36px), transparent);
-}
 @media (max-height: 640px) {
   .screen.map {
     gap: 8px;
@@ -489,8 +498,12 @@ button:focus-visible {
   .screen.map .grid {
     gap: 6px;
   }
-  .card canvas {
-    aspect-ratio: 160 / 36;
+  .screen.map .card {
+    padding: 4px 8px;
+  }
+  .screen.map .card canvas {
+    height: 22px;
+    margin: 2px 0;
   }
 }
 .screen.map::before,
@@ -521,7 +534,8 @@ button:focus-visible {
   gap: 8px;
   width: 100%;
   max-width: 720px;
-  min-height: 0;
+  /* Never squeezed below its cards: a squeezed grid shrinks its rows to the cards' min-height and their pictures spill. */
+  flex-shrink: 0;
 }
 @media (min-aspect-ratio: 5/4) {
   .grid {
@@ -547,9 +561,10 @@ button:focus-visible {
 }
 .card canvas {
   grid-column: 1 / -1;
+  /* A fixed height (not an aspect ratio) so the card's row grows to hold it. */
   width: 100%;
-  height: auto;
-  aspect-ratio: 160 / 52;
+  height: 44px;
+  object-fit: cover;
   border-radius: 9px;
   background: rgba(127, 208, 255, 0.35);
   margin: 4px 0 2px;
@@ -616,6 +631,14 @@ button:focus-visible {
 .screen.garage {
   gap: 6px;
 }
+.garage-body,
+.shelf-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
 .garage-hero {
   display: flex;
   align-items: center;
@@ -655,8 +678,15 @@ button:focus-visible {
   box-sizing: border-box;
   flex-shrink: 0;
 }
+/* Six buggies: one row of six where it fits, else two rows of three. */
 .shelf.cars {
-  --cell: 54px;
+  --cell: 66px;
+  grid-template-columns: repeat(6, var(--cell));
+}
+@media (max-width: 600px) {
+  .shelf.cars {
+    grid-template-columns: repeat(3, var(--cell));
+  }
 }.shelf-label {
   font-weight: 800;
   font-size: 14px;
@@ -849,6 +879,13 @@ button:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.result-main,
+.result-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
 .big-stars {
   display: flex;
   gap: 4px;
@@ -947,6 +984,8 @@ button:focus-visible {
 }
 .result-actions {
   display: flex;
+  /* Wider type (another system's fonts) wraps a button to a second row rather than off the card. */
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 6px;
   justify-content: center;
@@ -959,6 +998,16 @@ button:focus-visible {
 .result-actions .round {
   padding: 0;
   width: 52px;
+}
+/* On the narrowest frames Again is its icon alone, like Levels beside it. */
+@media (max-width: 360px) {
+  .result-actions .again {
+    padding: 0;
+    width: 52px;
+  }
+  .result-actions .again-text {
+    display: none;
+  }
 }
 .offer {
   display: inline-flex;
@@ -1235,4 +1284,135 @@ button:focus-visible {
   content: "←";
   font-size: 18px;
   margin-left: 8px;
+}
+
+/* The pads do nothing while the menu is open; they go so nothing sits beside its buttons. */
+.hud.menu-open .pad {
+  visibility: hidden;
+}
+
+/* ─── Fitting a short frame ─────────────────────────────────────────────────
+
+   A phone held sideways leaves a frame under 460 px tall. Every screen fits
+   it the same way: tighter margins, an overlay's header in one row, and a
+   screen's parts side by side instead of stacked: the title's logo beside
+   Play, the garage's buggy beside its shelf, the results' time beside what
+   to do next, the menu's buttons in a row. Every control stays 44 px or more.
+   tools/layout.ts proves each screen at each size. */
+
+@media (max-height: 460px) {
+  .screen {
+    padding: 8px 14px;
+    gap: 8px;
+  }
+  .bar {
+    grid-template-areas: "lead tabs close";
+  }
+  .tab {
+    min-height: 44px;
+    flex-direction: row;
+    gap: 6px;
+    padding: 2px 6px;
+    font-size: 13px;
+  }
+  .tab-name {
+    line-height: 1.05;
+  }
+
+  /* Title: the logo and the row of tiles on the left, Play on the right. */
+  .screen.home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "logo top"
+      "logo play"
+      "row play";
+    align-items: center;
+    justify-items: center;
+  }
+  .home-top {
+    grid-area: top;
+    justify-self: end;
+    align-self: start;
+  }
+  .logo {
+    grid-area: logo;
+    margin: 0;
+  }
+  .home-play {
+    grid-area: play;
+    margin: 0;
+  }
+  .home-row {
+    grid-area: row;
+    margin: 0;
+  }
+  .play {
+    min-width: 180px;
+    min-height: 72px;
+    font-size: 30px;
+  }
+  .tile {
+    min-height: 60px;
+  }
+
+  /* Levels: four to a row, with slim pictures. */
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .card canvas {
+    height: 22px;
+  }
+
+  /* Garage: the buggy beside the shelf. */
+  .garage-body {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .garage-hero {
+    flex-direction: column;
+    gap: 0;
+    padding: 4px 10px 6px;
+    flex: 0 0 auto;
+  }
+  .hero-text {
+    align-items: center;
+  }
+  .garage-body > .shelf,
+  .garage-body > .shelf-group {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* Results: the run on the left, what to do next on the right. */
+  .result-card {
+    width: min(100%, 640px);
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 16px;
+  }
+  .result-main {
+    flex: 0 0 auto;
+  }
+  .result-side {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .big-stars {
+    font-size: 44px;
+  }
+  .result-time {
+    font-size: 32px;
+  }
+
+  /* The menu: its buttons in a row, the ✕ in the corner beside them. */
+  .menu-card {
+    flex-direction: row;
+    align-items: center;
+    padding: 18px 64px 18px 18px;
+  }
 }

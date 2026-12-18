@@ -241,6 +241,7 @@ test.each([
   "parents-social",
   "world-search",
   "growth-pmax",
+  "aln-pilot",
 ])("an ad's arrival keeps its %s campaign for the scorecard", (campaign) => {
   // The app's own entry (home, /pathways) keeps any well-formed label; the
   // scorecard files the browser under `ad:<campaign>`.
@@ -257,6 +258,24 @@ test.each([
     utmSource: "google",
     utmMedium: "cpc",
   });
+});
+
+test("a partner network's link to the study's page keeps its campaign with no source or medium", () => {
+  // The visitor's arrival needs only `utm_campaign`; the link is shared by
+  // mail, social groups and a website, so it names no single source.
+  const landing = landingProps(
+    {
+      search: "?utm_campaign=aln-pilot",
+      hostname: "amp.corpora.inc",
+    },
+    "https://www.facebook.com/",
+  );
+  expect(landing).toMatchObject({
+    utmCampaign: "aln-pilot",
+    referrer: "social",
+  });
+  expect(landing.utmSource).toBeUndefined();
+  expect(landing.utmMedium).toBeUndefined();
 });
 
 test("privacy opt-out suppresses session storage and payment attribution headers", () => {

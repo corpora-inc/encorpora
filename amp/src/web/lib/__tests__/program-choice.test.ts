@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { CAMPAIGN_NAMES } from "../../../analytics/campaign-names";
 import { fundedPrograms } from "../funded-entry";
 import { arrivalQuery } from "../../features/auth/browser-handoff";
 import {
@@ -67,6 +68,18 @@ test("free text and an opted-out visitor's labels are never kept", () => {
   expect(arrivalLabels()).toEqual({});
   expect(chosenProgram()).toBe("az-esa");
   vi.unstubAllGlobals();
+});
+
+test("a partner network's link to the study's page keeps its campaign alone", () => {
+  // `/research/pilot?utm_campaign=aln-pilot`: the study page's steps read
+  // it from here (features/research/PilotScreen.tsx `trackJoin`).
+  keepArrival({ utm_campaign: "aln-pilot" });
+  resetProgramChoiceForTests();
+  expect(arrivalLabels()).toEqual({ utm_campaign: "aln-pilot" });
+  expect(CAMPAIGN_NAMES).toContain(arrivalLabels().utm_campaign);
+  // A label outside the vocabulary is kept here but is no campaign there.
+  keepArrival({ utm_campaign: "made-up" });
+  expect(CAMPAIGN_NAMES).not.toContain(arrivalLabels().utm_campaign);
 });
 
 test("the sign-up entries are exactly the server's", async () => {

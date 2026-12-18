@@ -1,0 +1,21 @@
+/* The arcade (features/games). Built from the shared tokens only: the
+   arcade's look is to be redone to a chosen art direction, so nothing here
+   is ornament. The market's status line is the session's own, shared with
+   the hub and the studio: features/market/Visit.module.css. */
+
+.arcade {
+  gap: var(--space-5);
+}
+
+/* No game listed yet: one line and the way back. */
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-panel);
+}
+.emptyLine {
+  margin: 0;
+}

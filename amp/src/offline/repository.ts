@@ -37,6 +37,8 @@ import {
   type ReconcileInput,
 } from "./contracts.js";
 import type { PackSigner } from "./signing.js";
+import type { RewardsAvailability } from "../rewards/availability.js";
+import { RewardStore } from "../rewards/store.js";
 
 export function supportedOfflineTemplates(
   input: IssueInput,
@@ -65,6 +67,8 @@ export class OfflineRepository {
     private pool: Pool,
     private signer: PackSigner,
     private practicePolicy: PracticePolicy = DEFAULT_PRACTICE_POLICY,
+    /** Where rewards are offered (`AMP_REWARDS`); absent, nowhere. */
+    private rewards?: RewardsAvailability,
   ) {
     assertPracticePolicy(practicePolicy);
   }
@@ -350,6 +354,9 @@ export class OfflineRepository {
     return this.transaction(account, learner, async (c, revision, now) => {
       await this.eligible(c, learner, packId, revision, now, account);
       const results: Record<string, unknown>[] = [];
+      // One store for the whole sync: the learner's reward controls are read
+      // at most once, and not at all where rewards are offered nowhere.
+      const rewards = new RewardStore(c, learner, this.rewards);
       for (const attempt of input.attempts) {
         const digest = createHash("sha256")
           .update(JSON.stringify([attempt.problemId, attempt.response]))
@@ -441,6 +448,14 @@ export class OfflineRepository {
                 ],
               )
             ).rows[0];
+            // Points for an offline answer when it syncs (docs/rewards.md),
+            // in this transaction; off for the learner, nothing is written.
+            await rewards.creditAnswer({
+              problemId: attempt.problemId,
+              skillId: problem.public.skillId,
+              correct: saved.correct,
+              source: "offline",
+            });
             result = {
               requestId: attempt.requestId,
               problemId: attempt.problemId,

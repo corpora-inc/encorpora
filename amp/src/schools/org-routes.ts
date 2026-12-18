@@ -367,7 +367,7 @@ export function defineOrgRoutes(define: typeof defineSchoolRoute) {
     url: `${ORG}/privacy/export.zip`,
     action: "privacy.export",
     target: orgParam,
-    handler: async ({ reply, actor, target, pool, repository }) => {
+    handler: async ({ reply, actor, target, pool, repository, services }) => {
       const { name } = (
         await pool.query("SELECT name FROM amp_orgs WHERE id=$1", [
           target.orgId,
@@ -389,7 +389,7 @@ export function defineOrgRoutes(define: typeof defineSchoolRoute) {
           "Content-Disposition",
           `attachment; filename="${fileSlug(name, "student-data")}.zip"`,
         )
-        .send(schoolExport(pool, target));
+        .send(schoolExport(pool, target, services.rewards));
     },
   });
   define({

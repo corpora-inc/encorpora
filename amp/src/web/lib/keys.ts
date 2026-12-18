@@ -61,6 +61,9 @@ export type AccountResources = {
   pathways: [learner?: string, part?: "skill", skill?: string];
   /** A learner's level estimate, as the map frames it. */
   "pathways-frontier": [learner?: string];
+  /** A learner's rewards (features/market/api.ts): their state and the
+   * market's catalog (`"catalog"`). */
+  rewards: [learner: string, part?: "catalog"];
 };
 type Resource = keyof AccountResources;
 

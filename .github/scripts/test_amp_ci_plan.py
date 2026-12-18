@@ -8,7 +8,8 @@ import subprocess
 import pytest
 import yaml
 
-from amp_ci_plan import COMPLETENESS_TEST, RATCHET_TEST, ROOT, browser_entries, browser_inputs, plan, test_catalog as catalog
+from amp_ci_plan import (COMPLETENESS_TEST, MIN_SHARD_SECONDS, RATCHET_TEST, ROOT, SHARDS, WEIGHTS, browser_entries,
+                         browser_inputs, file_weights, plan, split, test_catalog as catalog)
 
 
 def test_single_database_regression_does_not_rebuild_or_sweep_unrelated_suites():
@@ -37,7 +38,9 @@ def test_the_no_flash_guard_runs_only_as_its_sharded_matrix(path):
 @pytest.mark.parametrize('path', ['amp/docs/deployment.md', 'amp/README.md', 'amp/AGENTS.md'])
 def test_documentation_does_not_start_expensive_jobs(path):
     result = plan([path])
-    assert not any(value for key, value in result.items() if key not in ('reasons', 'mode', 'affected'))
+    assert not any(value for key, value in result.items()
+                   if key not in ('reasons', 'mode', 'affected', 'shards', 'shard_ids'))
+    assert result['shards'] == {'core': [[]], 'database': [[]]}
 
 
 def test_ui_screens_keep_unit_build_browser_coverage_without_database_or_inventory():
@@ -199,7 +202,7 @@ def test_workflow_wiring_keeps_parallel_lanes_behind_existing_required_statuses(
     assert 'git diff --no-renames' in detection
     browser = deep['amp-browser']
     assert browser['strategy']['fail-fast'] is False
-    assert browser['strategy']['matrix']['lane'] == '${{ fromJSON(needs.changes.outputs.amp_plan).browser && fromJSON(\'["ui-1a", "ui-1b", "ui-1c", "ui-2a", "ui-2b", "ui-2c", "ui-2d", "family-a", "family-b1", "family-b2", "family-b3", "family-b4", "family-b5", "family-b6", "family-b7", "no-flash-family-390", "no-flash-family-1280", "no-flash-second-parent-390", "no-flash-second-parent-1280", "no-flash-adult-390", "no-flash-adult-1280", "no-flash-tutor-390", "no-flash-tutor-1280", "no-flash-teacher-390", "no-flash-teacher-1280", "no-flash-school-390", "no-flash-school-1280", "no-flash-student-390", "no-flash-student-1280", "contrast-light-390", "contrast-light-1280", "contrast-dark-390", "contrast-dark-1280"]\') || fromJSON(\'["selected"]\') }}'
+    assert browser['strategy']['matrix']['lane'] == '${{ fromJSON(needs.changes.outputs.amp_plan).browser && fromJSON(\'["ui-1a", "ui-1b", "ui-1c", "ui-2a", "ui-2b", "ui-2c", "ui-2d", "family-a", "family-b1", "family-b2", "family-b3", "family-b4", "family-b5", "family-b6", "family-b7", "rewards", "no-flash-family-390", "no-flash-family-1280", "no-flash-second-parent-390", "no-flash-second-parent-1280", "no-flash-adult-390", "no-flash-adult-1280", "no-flash-tutor-390", "no-flash-tutor-1280", "no-flash-teacher-390", "no-flash-teacher-1280", "no-flash-school-390", "no-flash-school-1280", "no-flash-student-390", "no-flash-student-1280", "contrast-light-390", "contrast-light-1280", "contrast-dark-390", "contrast-dark-1280"]\') || fromJSON(\'["selected"]\') }}'
     commands = {step['run']: step for step in browser['steps'] if 'run' in step}
     for command, lane in [('npm run test:ui:1a', 'ui-1a'), ('npm run test:ui:1b', 'ui-1b'),
                           ('npm run test:ui:1c', 'ui-1c'),
@@ -209,6 +212,7 @@ def test_workflow_wiring_keeps_parallel_lanes_behind_existing_required_statuses(
                           ('npm run test:family-ui:b2', 'family-b2'), ('npm run test:family-ui:b3', 'family-b3'),
                           ('npm run test:family-ui:b4', 'family-b4'), ('npm run test:family-ui:b5', 'family-b5'),
                           ('npm run test:family-ui:b6', 'family-b6'), ('npm run test:family-ui:b7', 'family-b7'),
+                          ('npm run test:rewards-ui', 'rewards'),
                           ('node scripts/run-ci-tests.mjs browser', 'selected')]:
         assert commands[command]['if'] == f"matrix.lane == '{lane}'"
     no_flash = next(step for step in browser['steps'] if 'test:no-flash-ui' in step.get('run', ''))
@@ -721,3 +725,97 @@ def test_a_missing_guard_is_named(tmp_path):
     (tmp_path / 'amp/tests/example.integration.ts').write_text('')
     with pytest.raises(ValueError, match='tests/adult-grant-readers.test.ts'):
         plan(['amp/src/advertising/permission.ts'], root=tmp_path, quick=True)
+
+
+@pytest.mark.parametrize('lane', ['core', 'database'])
+@pytest.mark.parametrize('most', [1, 2, 3, 4, 6])
+def test_split_puts_every_file_in_exactly_one_shard_and_is_stable(lane, most):
+    weights = file_weights(ROOT)
+    files = catalog(ROOT)[lane]
+    shards = split(files, weights[lane], weights['default'][lane], most)
+    flat = [name for shard in shards for name in shard]
+    assert sorted(flat) == sorted(files) and len(flat) == len(set(flat))
+    assert len(shards) == most and all(shards)
+    # The same set of files, in any order, splits the same way.
+    assert split(list(reversed(files)), weights[lane], weights['default'][lane], most) == shards
+    assert split(files + files[:3], weights[lane], weights['default'][lane], most) == shards
+
+
+def test_split_never_makes_an_empty_shard():
+    assert split([], {}, 10, 3) == [[]]
+    # Fewer files than shards: one shard each, none empty.
+    assert split(['tests/a.test.ts', 'tests/b.test.ts'], {}, 400, 3) == [['tests/a.test.ts'], ['tests/b.test.ts']]
+    # A small selection is not worth a second runner.
+    assert split([f'tests/{n}.test.ts' for n in range(20)], {}, 6, 3) == [sorted(f'tests/{n}.test.ts' for n in range(20))]
+    assert len(split([f'tests/{n}.test.ts' for n in range(20)], {}, MIN_SHARD_SECONDS / 5, 3)) == 3
+
+
+def test_split_balances_cost_and_weighs_an_unlisted_file_as_the_default():
+    files = ['tests/slow.test.ts', 'tests/new.test.ts'] + [f'tests/{n}.test.ts' for n in range(9)]
+    shards = split(files, {'tests/slow.test.ts': 1000}, 100, 2)
+    # The slow file is first in its shard and alone in it; the rest share the other.
+    assert shards[0] == ['tests/slow.test.ts']
+    assert sorted(shards[1]) == sorted(files[1:])
+
+
+@pytest.mark.parametrize('paths,modes', [
+    (['.github/workflows/ci.yml'], ('quick', 'affected', 'full')),
+    (['amp/src/math/engine.ts'], ('quick', 'affected', 'full')),
+    (['amp/src/web/app/LegacyApp.tsx'], ('quick', 'affected')),
+    (['amp/src/billing/routes.ts', 'amp/tests/frontier.test.ts'], ('quick', 'affected')),
+    (['amp/tests/trial-exhaustion.integration.ts'], ('quick', 'affected')),
+    (['amp/docs/deployment.md'], ('quick', 'affected')),
+])
+def test_every_plan_shards_its_whole_selection(paths, modes):
+    # pull_request and merge_group plan quick, push affected, workflow_dispatch full.
+    for mode in modes:
+        result = plan(paths, quick=mode == 'quick', full=mode == 'full')
+        for lane in ('core', 'database'):
+            shards = result['shards'][lane]
+            flat = [name for shard in shards for name in shard]
+            assert sorted(flat) == result[lane] and len(flat) == len(set(flat)), (paths, mode, lane)
+            assert 1 <= len(shards) <= SHARDS[lane]
+            assert all(shards) or not result[lane]
+            assert result['shard_ids'][lane] == [f'{n}/{len(shards)}' for n in range(1, len(shards) + 1)]
+    full = plan(paths, full=True)
+    assert all(len(full['shards'][lane]) == SHARDS[lane] for lane in SHARDS)
+
+
+def test_weights_table_is_valid_and_each_file_limit_ends_before_its_job_does():
+    weights = json.loads((ROOT / WEIGHTS).read_text())
+    assert weights['limit']['multiple'] >= 2 and weights['limit']['floor_seconds'] >= 60
+    jobs = yaml.safe_load((ROOT / '.github/workflows/ci.yml').read_text())['jobs']
+    for lane in ('core', 'database'):
+        assert weights['default'][lane] > 0
+        assert all(name.startswith('tests/') and seconds > 0 for name, seconds in weights[lane].items())
+        slowest = max([weights['default'][lane], *weights[lane].values()])
+        limit = max(weights['limit']['floor_seconds'], weights['limit']['multiple'] * slowest)
+        # Room for setup before the file starts: the file's own limit names it.
+        assert limit + 5 * 60 <= jobs[f'amp-{lane}']['timeout-minutes'] * 60, lane
+    assert file_weights(ROOT) == weights
+
+
+@pytest.mark.parametrize('lane', ['core', 'database'])
+def test_lanes_run_one_job_per_planned_shard(lane):
+    job = yaml.safe_load((ROOT / '.github/workflows/ci.yml').read_text())['jobs'][f'amp-{lane}']
+    assert job['name'] == f'amp-{lane} ${{{{ matrix.shard }}}}'
+    assert job['strategy']['fail-fast'] is False
+    assert job['strategy']['matrix'] == {
+        'shard': f'${{{{ fromJSON(needs.changes.outputs.amp_plan).shard_ids.{lane} }}}}'}
+    step = next(s for s in job['steps'] if 'run-ci-tests.mjs' in s.get('run', ''))
+    assert step['run'] == f'node scripts/run-ci-tests.mjs {lane} --shard "$AMP_CI_SHARD"'
+    assert step['env'] == {'AMP_CI_SHARD': '${{ matrix.shard }}'}
+
+
+def test_a_file_longer_than_a_shared_shard_runs_alone():
+    files = ['tests/calibration.test.ts'] + [f'tests/{n:03}.test.ts' for n in range(300)]
+    shards = split(files, {'tests/calibration.test.ts': 900}, 6, 3)
+    # Shared shards hold 900 s each, about 300 s with three at a time: the
+    # 900 s file would only be slowed by company.
+    assert shards[0] == ['tests/calibration.test.ts']
+    assert [len(shard) for shard in shards[1:]] == [150, 150]
+    # A file no longer than a shared shard keeps company.
+    assert len(split(files, {'tests/calibration.test.ts': 200}, 6, 3)[0]) > 1
+    # The last shard is never given away: every other file still has one.
+    assert split(['tests/a.test.ts', 'tests/b.test.ts'], {'tests/a.test.ts': 900}, 600, 2) == [
+        ['tests/a.test.ts'], ['tests/b.test.ts']]
