@@ -5,13 +5,28 @@
 export type Probe = {
   readonly violations: string[]
   readonly rtc: number
+  /** Draw calls the game has made, WebGL and 2D canvas: to tell a held game from one still drawing. */
+  readonly draws: number
   /** Audio contexts running, plus media elements playing with sound. */
   sounding(): number
 }
 
 export const PROBE_SCRIPT = `(() => {
   if (window === window.top) return;
-  const probe = { violations: [], rtc: 0, contexts: [], media: new Set() };
+  const probe = { violations: [], rtc: 0, draws: 0, contexts: [], media: new Set() };
+  const count = (proto, names) => {
+    if (!proto) return;
+    for (const name of names) {
+      const real = proto[name];
+      if (typeof real !== "function") continue;
+      proto[name] = function (...args) { probe.draws++; return real.apply(this, args); };
+    }
+  };
+  for (const gl of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+    count(gl && gl.prototype, ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced", "drawRangeElements", "clear"]);
+  }
+  const c2d = window.CanvasRenderingContext2D;
+  count(c2d && c2d.prototype, ["fillRect", "clearRect", "strokeRect", "fill", "stroke", "fillText", "strokeText", "drawImage", "putImageData"]);
   Object.defineProperty(window, "__arcadeProbe", { value: probe });
   document.addEventListener("securitypolicyviolation", (event) => {
     probe.violations.push(event.violatedDirective + " " + (event.blockedURI || "(inline)"));

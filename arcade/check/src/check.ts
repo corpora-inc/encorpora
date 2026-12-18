@@ -79,7 +79,12 @@ export type Report = { readonly game: string; readonly results: readonly Result[
 const CHECK_DIR = fileURLToPath(new URL("..", import.meta.url))
 const VITE = join(CHECK_DIR, "node_modules", "vite", "bin", "vite.js")
 
-type GameFrame = { frame: Frame; probe: () => Promise<{ violations: string[]; rtc: number; sounding: number }> }
+type GameFrame = {
+  frame: Frame
+  probe: () => Promise<{ violations: string[]; rtc: number; sounding: number }>
+  /** Draw calls the game has made so far. */
+  draws: () => Promise<number>
+}
 
 type Session = {
   context: BrowserContext
@@ -118,12 +123,12 @@ const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 /** A screenshot that did not come: it fails the rule that needed it, and no other. */
 class ShotError extends Error {
-  /** How long holding the game took first, when it was held. */
-  readonly holdMs: number | null
-  constructor(cause: unknown, holdMs: number | null = null) {
+  /** What holding the game first came to, when it was held. */
+  readonly hold: string | null
+  constructor(cause: unknown, hold: string | null = null) {
     super(cause instanceof Error ? cause.message.split("\n")[0] : String(cause))
     this.name = "ShotError"
-    this.holdMs = holdMs
+    this.hold = hold
   }
 }
 
@@ -250,6 +255,7 @@ export async function runCheck(options: {
           if (!read) throw new Error("the check's probe did not run in the game's frame")
           return read
         },
+        draws: () => frame.evaluate(() => (window as unknown as { __arcadeProbe?: Probe }).__arcadeProbe?.draws ?? 0),
       }
       return { context, page, game, errors, fetched, startedAt }
     }
@@ -288,17 +294,39 @@ export async function runCheck(options: {
         return !paused
       })
       const holdMs = Date.now() - asked
-      // A frame or two for the game's loop to see the pause and stop.
-      await sleep(120)
+      // Until the game stops drawing: nothing for 300 ms, or 5 s at most. A
+      // game not connected yet cannot be held, and is not waited for.
+      const connected = await session.page.evaluate(() => window.devhost.state()?.connected === true)
+      let draws = await session.game.draws()
+      let quietSince = Date.now()
+      const waitEnd = connected ? Date.now() + 5_000 : Date.now()
+      while (Date.now() < waitEnd && Date.now() - quietSince < 300) {
+        await sleep(100)
+        const now = await session.game.draws()
+        if (now !== draws) quietSince = Date.now()
+        draws = now
+      }
+      const stillDrawing = connected && Date.now() - quietSince < 300
+      const state = await session.page.evaluate(() => window.devhost.state()?.paused ?? null)
+      const hold =
+        `holding the game took ${(holdMs / 1000).toFixed(1)} s` +
+        (stillDrawing ? `, and it was still drawing ${((Date.now() - asked) / 1000).toFixed(1)} s later` : ", and it stopped drawing") +
+        `; paused for ${JSON.stringify(state)}`
       try {
-        return await session.page.screenshot({ animations: "allow", timeout: LIMITS.screenshotMs, ...(path ? { path } : {}) }).catch((error: unknown) => {
-          throw new ShotError(error, holdMs)
+        const png = await session.page.screenshot({ animations: "allow", timeout: LIMITS.screenshotMs, ...(path ? { path } : {}) }).catch((error: unknown) => {
+          throw new ShotError(error, hold)
         })
+        return { png, asked }
       } finally {
         if (held) await session.page.evaluate(() => window.devhost.resume())
       }
     }
-    const drawn = async (session: Session) => colours(decodePng(await still(session))) > 1
+    /** When the frame was asked for, if it shows more than one colour. */
+    const drawnAt = async (session: Session) => {
+      const { png, asked } = await still(session)
+      return colours(decodePng(png)) > 1 ? asked : null
+    }
+    const drawn = async (session: Session) => (await drawnAt(session)) !== null
     const gameCalls = (session: Session, method: string) =>
       session.page.evaluate(
         (name) => window.devhost.log().filter((entry) => entry.from === "game" && (entry.data as { method?: unknown })?.method === name).length,
@@ -357,7 +385,7 @@ export async function runCheck(options: {
         const why =
           error instanceof ShotError
             ? `a screenshot could not be taken within ${LIMITS.screenshotMs / 1000} s: the page did not hand over a frame` +
-              (error.holdMs !== null ? ` (holding the game took ${(error.holdMs / 1000).toFixed(1)} s)` : "") +
+              (error.hold !== null ? ` (${error.hold})` : "") +
               (kept ? `; a trace is in .check/${basename(kept)}` : "")
             : `the check stopped here: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`
         for (const rule of rules) if (!results.has(rule)) record(rule, { ok: false, detail: "", problems: [why] })
@@ -379,7 +407,7 @@ export async function runCheck(options: {
       await part(["first-frame", "size"], async () => {
         say("loading the game: first frame and size")
         const session = await open({}, phone, { video: true })
-        const first = await until(10_000, async () => ((await drawn(session)) ? Date.now() : null), 50)
+        const first = await until(10_000, () => drawnAt(session), 50)
         const firstMs = first === null ? null : first - session.startedAt
         await sleep(500)
         const initialFiles = new Map<string, number>()
