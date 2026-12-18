@@ -11,13 +11,19 @@
  * The bar's pause holds the game and the meter; play resumes both. A game
  * the server doesn't list is not found. Once: Flip Canyon sells a paint for
  * banked time, owned after a reload; its save comes back; time running out
- * in a game ends play and shows "Time's up". Every state is checked for
+ * in a game ends play and shows "Time's up". A game's entry opened as a
+ * page of its own runs at an opaque origin (the policy's `sandbox`). At
+ * 390 px in each look, Deepswarm asks for a problem (its sealed cache, or
+ * rising again after a fall): practice's problem opens over the paused game, its Hint, Lesson and film
+ * leave the meter stopped, a right answer adds practice's minute to the
+ * bar's clock, and the game goes on. Every state is checked for
  * horizontal overflow, small targets and layout shift at 320, 390, 768 and
  * 1280 px in Colorful and in Calm light and dark (lib/fixture-look.ts);
  * screenshots go to `--shots` (default artifacts/arcade). `--shelf <dir>`
  * names a shelf already built (default artifacts/arcade-shelf, built here
  * when missing); `--port` moves the web server (the API takes the next
- * port); `--widths 390,1280` narrows the run.
+ * port); `--widths 390,1280` narrows the run; `--only problem` runs the
+ * problem pass alone.
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -35,6 +41,9 @@ import { startShellFixture } from "./app-shell-fixture";
 import { lookThemes, wearLook } from "./lib/fixture-look";
 import { practicePath } from "../src/web/features/spaces/identity";
 import { GLOBAL_RATE_LIMIT } from "../src/server/app";
+import { generateProblem } from "../src/math/engine";
+import type { SavedProblem } from "../src/server/repository";
+import { DEFAULT_VALUES } from "../src/rewards/variables";
 
 const argument = (key: string) => {
   const i = process.argv.indexOf(`--${key}`);
@@ -350,6 +359,7 @@ async function journey(page: Page, name: string) {
   await page.locator('[data-game-card="flip-canyon"]').click();
   await running(page, `${name} flip-canyon`);
   await sealed(page, `${name} flip-canyon`);
+  await alone(page, `${name} flip-canyon`);
 
   // The garage: Lime is for sale. AMP asks the child, the server sells.
   const game = gameFrame(page);
@@ -418,6 +428,228 @@ async function journey(page: Page, name: string) {
   await page.waitForURL(`${fixture.origin}${practice}`);
 }
 
+/** The game's entry opened as a page of its own, outside AMP's frame: the
+ * policy's `sandbox` still gives it an opaque origin. Its own errors there
+ * (no host to connect to) are not this check's. */
+async function alone(page: Page, label: string) {
+  const entry = page
+    .frames()
+    .find((frame) => frame.url().includes("/api/arcade/"))!
+    .url();
+  const top = await page.context().newPage();
+  try {
+    const response = await top.goto(entry);
+    assert.match(
+      response?.headers()["content-security-policy"] ?? "",
+      /(^|;)\s*sandbox allow-scripts\s*(;|$)/,
+      `${label}: the entry's policy`,
+    );
+    assert.equal(
+      await top.evaluate(() => self.origin),
+      "null",
+      `${label}: the entry opened alone has an opaque origin`,
+    );
+  } finally {
+    await top.close();
+  }
+}
+
+/** The clock in the game's bar, in seconds (`clockText`: m:ss or h:mm:ss). */
+async function clock(page: Page) {
+  const text =
+    (await page.locator("[data-game-bar] [role=timer]").textContent()) ?? "";
+  const parts = text.trim().split(":").map(Number);
+  assert.ok(
+    parts.length >= 2 && parts.every(Number.isFinite),
+    `the clock reads "${text}"`,
+  );
+  return parts.reduce((total, part) => total * 60 + part, 0);
+}
+const visit = async () =>
+  (
+    await fixture.pool.query<{
+      id: string;
+      charged: number;
+      problems_asked: number;
+      open: boolean;
+    }>(
+      "SELECT id,charged,problems_asked,problem_opened_at IS NOT NULL AS open FROM amp_reward_sessions WHERE learner_id=$1 AND ended_at IS NULL",
+      [learner],
+    )
+  ).rows[0];
+/** A typed-number problem with a lesson film (count-objects), left open
+ * in practice so the game's ask resumes it: its answer is known. */
+async function leaveFilmedOpen() {
+  let problem = generateProblem("count-objects", randomUUID());
+  while (problem.public.response.kind !== "number")
+    problem = generateProblem("count-objects", randomUUID());
+  await fixture.repository.transaction(
+    fixture.paid.account,
+    learner,
+    async (tx) => {
+      const settings = await tx.practiceSettings();
+      await tx.saveProblem({
+        ...problem,
+        practiceEpoch: settings.epoch,
+        practiceRevision: settings.revision,
+        selection: { reason: "fixture", strand: "operations" },
+      } as SavedProblem);
+    },
+  );
+  return problem;
+}
+
+/** Deepswarm on a phone: the game asks, the child answers practice's
+ * problem right, and plays on with the time it added. */
+async function problemPass(page: Page, name: string) {
+  await reset(2400);
+  await toArcade(page);
+  await page.getByRole("button", { name: "Open the market" }).click();
+  await page.getByRole("timer", { name: /^Time left:/ }).waitFor();
+  await page.locator('[data-game-card="deepswarm"]').click();
+  await running(page, `${name} deepswarm`);
+  // The problem the overlay will resume, as practice leaves one open.
+  const problem = await leaveFilmedOpen();
+  await page.evaluate(([key, id]) => sessionStorage.setItem(key, id), [
+    `amp.open-problem.${learner}`,
+    problem.public.id,
+  ] as const);
+  // Dive and play on, taking an upgrade at each level, until the game
+  // asks: the sealed cache every third level, or rising again after a fall.
+  const game = gameFrame(page);
+  await game.getByRole("button", { name: "DIVE" }).click();
+  const seal = game.locator("button.hz-seal-offer");
+  const rise = game.getByRole("button", { name: "RISE AGAIN" });
+  const upgrade = game.locator(".hz-open button.hz-card:not(.hz-sealed)");
+  const askBy = Date.now() + 200_000;
+  let asks: "chest" | "revive" | null = null;
+  while (!asks) {
+    assert.ok(Date.now() < askBy, `${name}: the game never asked`);
+    if (await seal.isVisible()) asks = "chest";
+    else if (await rise.isVisible()) asks = "revive";
+    else if (await upgrade.first().isVisible()) await upgrade.first().click();
+    else await page.waitForTimeout(400);
+  }
+  await settle(page);
+  await page.screenshot({
+    path: `${shots}/problem-1-offer-${name}.png`,
+    ...still,
+  });
+  // The bar's clock as the game asks; the problem stops it.
+  const before = await clock(page);
+  await (asks === "chest" ? seal : rise).click();
+  const sheet = page.locator("[data-practice-overlay] [role=dialog]");
+  await page.locator('[data-practice-overlay="problem"]').waitFor();
+  await sheet.locator(".question").waitFor();
+  assert.equal(
+    await sheet.locator(".problem-content").getAttribute("data-problem-id"),
+    problem.public.id,
+    `${name}: practice's open problem`,
+  );
+  await settle(page);
+  await page.screenshot({
+    path: `${shots}/problem-2-asked-${name}.png`,
+    ...still,
+  });
+  const opened = (await visit())!;
+  assert.equal(opened.open, true, `${name}: the problem is open`);
+  assert.equal(opened.problems_asked, 1, `${name}: one asked`);
+
+  // Hint, Lesson and the film: the meter stays stopped through all three.
+  await sheet.getByRole("button", { name: "Hint", exact: true }).click();
+  await page.locator("dialog[open]").waitFor();
+  await settle(page);
+  await page.screenshot({
+    path: `${shots}/problem-3-hint-${name}.png`,
+    ...still,
+  });
+  await page.keyboard.press("Escape");
+  await page.locator("dialog[open]").waitFor({ state: "detached" });
+  await sheet.getByRole("button", { name: "Lesson", exact: true }).click();
+  await page.locator("dialog[open]").waitFor();
+  await settle(page);
+  await page.screenshot({
+    path: `${shots}/problem-4-lesson-${name}.png`,
+    ...still,
+  });
+  await page.locator("dialog[open] [data-film-link]").click();
+  await sheet.locator(".film-route").waitFor();
+  await sheet.locator(".live").waitFor({ timeout: 20_000 });
+  await settle(page, 800);
+  await page.screenshot({
+    path: `${shots}/problem-5-film-${name}.png`,
+    ...still,
+  });
+  // Longer than a check-in's spacing, on the film.
+  await page.waitForTimeout(6_000);
+  await page.keyboard.press("Escape");
+  await sheet.locator(".film-route").waitFor({ state: "detached" });
+  const helped = (await visit())!;
+  assert.equal(helped.open, true, `${name}: still open after the help`);
+  assert.equal(
+    helped.charged,
+    opened.charged,
+    `${name}: nothing charged while it was open`,
+  );
+
+  // The right answer, after the pace floor; then back to the game.
+  await page.waitForTimeout(2300);
+  const compact = sheet.locator(".compact-answer-action");
+  if (await compact.isVisible()) await compact.click();
+  const field = sheet.locator("#answer:visible");
+  await field.fill(String(problem.answer));
+  await field.press("Enter");
+  await sheet.locator(".feedback").waitFor();
+  await settle(page);
+  await page.screenshot({
+    path: `${shots}/problem-6-right-${name}.png`,
+    ...still,
+  });
+  const attempt = (
+    await fixture.pool.query(
+      "SELECT outcome FROM amp_attempts WHERE problem_id=$1",
+      [problem.public.id],
+    )
+  ).rows[0]?.outcome as
+    | { correct: boolean; context?: { gameId: string; sessionId: string } }
+    | undefined;
+  assert.equal(attempt?.correct, true, `${name}: answered right`);
+  assert.deepEqual(
+    attempt?.context,
+    { kind: "game", gameId: "deepswarm", sessionId: opened.id },
+    `${name}: the game and the visit are named on the answer`,
+  );
+  await sheet.getByRole("button", { name: "Keep playing" }).click();
+  await page.locator("[data-practice-overlay]").waitFor({ state: "detached" });
+  // The game hears the outcome once the server has closed the problem
+  // (the learner's requests are paced here, so it can take a moment): the
+  // cache opens, or the child rises.
+  await (asks === "chest" ? seal : rise).waitFor({ state: "hidden" });
+  await settle(page);
+  await page.screenshot({
+    path: `${shots}/problem-7-playing-${name}.png`,
+    ...still,
+  });
+  const closed = (await visit())!;
+  assert.equal(closed.open, false, `${name}: the problem is closed`);
+  assert.equal(closed.problems_asked, 1, `${name}: an answer counts`);
+  // The bar's clock shows the minute practice paid.
+  const pay = DEFAULT_VALUES["earn.secondsPerRightAnswer"];
+  const deadline = Date.now() + 15_000;
+  let after = await clock(page);
+  while (after < before + pay - 10) {
+    assert.ok(
+      Date.now() < deadline,
+      `${name}: the clock went from ${before} to ${after}`,
+    );
+    await page.waitForTimeout(250);
+    after = await clock(page);
+  }
+  // The game goes on: drawing, the meter running.
+  await running(page, `${name} deepswarm after the problem`);
+  await expectActive(true, `${name} deepswarm after the problem`);
+}
+
 let nextApiAt = 0;
 const requestSpacing = Math.ceil(60000 / (GLOBAL_RATE_LIMIT * 0.8));
 const widths = [
@@ -480,9 +712,10 @@ async function open(
   return { context, page };
 }
 
+const only = argument("only");
 try {
   for (const { look, theme, name: lookName } of lookThemes())
-    for (const viewport of widths) {
+    for (const viewport of only === "problem" ? [] : widths) {
       const name = `${viewport.width}-${lookName}`;
       await wearLook(fixture.repository, fixture.paid.account, learner, look);
       const { context, page } = await open(name, viewport, theme);
@@ -495,7 +728,26 @@ try {
       await context.close();
       console.log(`ok ${name}`);
     }
-  {
+  // The problem pass: a phone, in each look.
+  if (widths.some((viewport) => viewport.width === 390))
+    for (const { look, theme, name: lookName } of lookThemes()) {
+      const name = `390-${lookName}`;
+      await wearLook(fixture.repository, fixture.paid.account, learner, look);
+      const { context, page } = await open(
+        `${name} problem`,
+        { width: 390, height: 844 },
+        theme,
+      );
+      await problemPass(page, name).catch(async (error: unknown) => {
+        await page
+          .screenshot({ path: `${shots}/failed-problem-${name}.png` })
+          .catch(() => undefined);
+        throw error;
+      });
+      await context.close();
+      console.log(`ok ${name} problem`);
+    }
+  if (only !== "problem") {
     const viewport = widths.at(-1)!;
     const name = `${viewport.width}-journey`;
     const { context, page } = await open(name, viewport, "light");

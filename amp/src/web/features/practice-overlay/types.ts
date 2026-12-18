@@ -3,8 +3,9 @@
 export type PracticeOverlayContext = {
   kind: "game";
   gameId: string;
-  /** The play session, a UUID: the game's own, the same for each problem
-   * it asks for while it runs. */
+  /** The visit, a UUID: the reward session the arcade opened the problem
+   * in (`POST …/rewards/games/:gameId/problem` names it), the same for each problem
+   * asked while it lasts. */
   sessionId: string;
 };
 

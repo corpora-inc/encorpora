@@ -48,7 +48,7 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 | `arcade.on("time-up")` | Play is over. End any open round with its score; nothing resumes. |
 | `arcade.paused`, `arcade.over` | The current state, for a game that reads rather than listens. |
 | `arcade.round.begin()` / `.end(score?)` | Rounds. A round open when time runs out gets a grace (default 20 s); ending it then, or the grace running out, brings `time-up`. |
-| `arcade.problems.available`, `.remaining` | Whether asking could show a problem now; how many more this session (`null`: no cap). `on("problems")` when either changes. |
+| `arcade.problems.available`, `.remaining` | Whether asking could show a problem now; how many more this session (`null`: no cap). Only an answered problem (`correct` or `incorrect`) counts: one declined or never shown leaves `remaining` as it was. `on("problems")` when either changes. |
 | `arcade.problems.ask(reason)` | Reasons: `revive`, `boost`, `chest`, `between-levels`, `extend-time`, as declared. The host pauses the game and shows its own problem. Resolves `{ outcome: correct, incorrect, declined or unavailable, secondsAdded }`. Never rejects. A game must let a child retry a failed level without one. |
 | `arcade.wallet.balance` | Display points, or `null` when there is no child's wallet. `on("wallet")` when it changes. |
 | `arcade.wallet.price(sku)` | A declared sku's price in display points. |
