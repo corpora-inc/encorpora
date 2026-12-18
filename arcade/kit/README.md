@@ -30,7 +30,7 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 |---|---|
 | `connect(root)` | Handshake with the host. The client, or `null` after drawing "This game can't start here." |
 | `arcade.game` | The manifest id the host started. |
-| `arcade.settings` | `sound`, `reducedMotion`, `scheme` (light, dark), `locale`, `safeArea` insets. Also applied to the document: `--arcade-safe-top/right/bottom/left`, `data-arcade-scheme`, `data-arcade-motion`, `lang`, `color-scheme`. |
+| `arcade.settings` | `sound`, `reducedMotion`, `scheme` (light, dark), `locale`, `safeArea` insets, `stress` (below). Also applied to the document: `--arcade-safe-top/right/bottom/left`, `data-arcade-scheme`, `data-arcade-motion`, `lang`, `color-scheme`. |
 | `arcade.on("settings")` | Settings changed. |
 | `arcade.avatar` | The child's avatar as opaque catalog ids, or `null`. |
 | `arcade.clock` | `remaining` seconds (`null` when unmetered), `rate` (seconds of time per second of play, any number from 0 to 4: 1 normal, 0.5 half price, 0 free), `grace` (time ran out; the open round may finish). |
@@ -44,7 +44,8 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 | `arcade.problems.ask(reason)` | Reasons: `revive`, `boost`, `chest`, `between-levels`, `extend-time`, as declared. The host pauses the game and shows its own problem. Resolves `{ outcome: correct, incorrect, declined or unavailable, secondsAdded }`. Never rejects. A game must let a child retry a failed level without one. |
 | `arcade.wallet.balance` | Display points, or `null` when there is no child's wallet. `on("wallet")` when it changes. |
 | `arcade.wallet.price(sku)` | A declared sku's price in display points. |
-| `arcade.wallet.spend(sku)` | The host asks the child, then spends. `{ ok: true, balance }` or `{ ok: false, code: declined, insufficient or unavailable }`. |
+| `arcade.wallet.owned`, `.ownedKnown` | The game's skus the host has on record as bought, each once, and whether the host can say at all. `on("owned")` with `{ skus, known }` when it changes: after a spend, or a purchase on another device. When `ownedKnown` is false the list is empty: use the game's own save. A host from before this sends neither and reads as unknown. |
+| `arcade.wallet.spend(sku)` | The host asks the child, then spends. `{ ok: true, balance }` or `{ ok: false, code: declined, insufficient or unavailable }`. On `ok`, `balance` and `owned` are already current. |
 | `arcade.wallet.award(name)` | Claims a declared award: the host applies its amount and repeat rule. `{ ok: true, amount, balance }` or `{ ok: false, code: repeat, capped or unavailable }`: `repeat` when its repeat rule says it was paid, `capped` when the server's daily cap on awards is reached. A game never names an amount. |
 | `arcade.saves.load()` / `.store(data, revision)` | One save per game, plain JSON up to 32 KB. A store over a stale revision is refused with the newer save. `available` is false with no child to keep it for. |
 | `arcade.report(name, fields)` | A declared event: integer, number or one of a declared set of names per field, nothing else. |
@@ -59,6 +60,31 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 Every call a manifest does not declare is refused locally with one logged
 error, and again by the host.
 
+`settings.stress` asks a game that declares `"stress": true` to start in its
+heaviest representative state: the population, effects and loadout of its late
+game, at once, with nothing that stops the load (death, a panel of choices)
+while frames are timed. It is true only when the game declares it **and** the
+session was made with `createSession({ ..., checkOnly: { stress: true } })`,
+which only the acceptance check and the development host (`?stress=1`) do.
+**AMP never sets `checkOnly`.** A host cannot turn stress on through
+`settings` or `setSettings`. Under stress nothing the game does counts: the
+session tells it there is no wallet and no saves, refuses spends, awards and
+saves as `unavailable`, keeps no round score, and drops its reports.
+
+After `time-up` a game may still end its open round and report on it; once
+that round has ended, the session drops any further report quietly (answered
+ok, never forwarded).
+
+## What the host owns
+
+The host draws a bar around the game (AMP's own, and the development host's
+player's page): the time left, **pause** and **sound**, and close. So a game
+draws no pause button and no sound or mute button of its own. It listens:
+`on("pause")` / `on("resume")` for pause, `settings.sound` and
+`on("settings")` for sound (`arcade.audio()` and `arcade.loop` already obey
+both). A game may still pause itself inside its own play, as between levels,
+but it never offers the child a second pause or mute control beside the host's.
+
 ## The wire
 
 The pack SDK's transport, unchanged:
@@ -67,8 +93,8 @@ The pack SDK's transport, unchanged:
 2. The host checks the message came from its own frame (origin `"null"`,
    `source` its frame's window), then transfers a `MessagePort` with
    `{ event: "connect", ... }`: contract, kit version, game id, granted
-   features, settings, avatar, clock, paused, over, wallet (balance and
-   prices) or `null`, problems, saves, room scopes.
+   features, settings, avatar, clock, paused, over, wallet (balance, prices,
+   `owned` and `ownedKnown`) or `null`, problems, saves, room scopes.
 3. Requests `{ id, method, params }`; answers `{ id, ok: true, result }` or
    `{ id, ok: false, error: { code, message } }`; events `{ event, data }`.
 
@@ -84,7 +110,10 @@ The pack SDK's transport, unchanged:
 | `room.send`, `room.leave` | `rooms` | 5 s |
 
 Events: `settings`, `pause`, `resume`, `clock`, `warning`, `time-up`,
-`wallet`, `problems`, `room` (members, state, closed), `dispose`.
+`wallet` (balance, `owned`, `ownedKnown`), `problems`, `room` (members,
+state, closed), `dispose`. `owned` and `ownedKnown` are additive in
+`arcade/1`: a guest reads their absence as "unknown", and a game that
+ignores them works as before.
 
 At most 120 requests a second. Expected outcomes (a declined spend, a stale
 save) are results, not errors; errors are for a game that broke the contract.
@@ -107,12 +136,20 @@ refused.
 | `saves`, `multiplayer` | Boolean; `none`, `optional` or `required`. |
 | `stage` | `internal`, `panel`, `released` or `retired`. |
 | `problems` | The reasons it asks with. |
-| `skus` | `{ name: { price } }`, seconds, 1 to 3600. |
-| `awards` | `{ name: { amount, repeat } }`, seconds 1 to 600; `once`, `daily` or `session`. |
-| `events` | `{ name: { field: { type: integer or number, min, max } or { type: enum, values } } }`, at most 8 fields. |
+| `skus` | `{ name: { price } }`, seconds, 1 to 3600. `{}` when it sells nothing. |
+| `awards` | `{ name: { amount, repeat } }`, seconds 1 to 600; `once`, `daily` or `session`. `{}` when it pays none. |
+| `events` | `{ name: { field: { type: integer or number, min, max } or { type: enum, values } } }`, at most 8 fields. `{}` when it reports none. |
 | `media` | `image` (png, webp, jpg, svg) and an optional short `clip` (webm, mp4), inside the directory. |
 | `burn` | `standard` (1), `half` (0.5) or `free` (0): how fast play time burns by default. The host may set any rate from 0 to 4. |
+| `stress` | `true` when the game has a heaviest-load mode for `settings.stress` (the check's frame-rate rule then times it too), `false` when not. |
 | `budget` | Optional `{ initial?, total?, reason }` in compressed bytes, above 1.5 MB and 8 MB. |
+
+`skus`, `awards`, `events` and `stress` are required even when empty or
+false, and a missing one is refused with what to write (`write "skus": {} if
+the game sells nothing`). They are the money, the data and the checking a game
+asks of the host: an empty `{}` or a `false` is a statement a reviewer reads,
+where a missing field could be one nobody thought about. The one optional
+field, `budget`, only ever asks for more room, with a reason.
 
 ## Why not pack capabilities
 
@@ -147,13 +184,16 @@ inputs:
    `null` when unmetered; the burn rate, any number from 0 to 4 (the
    manifest's class unless an adult or an experiment set another; anything
    outside 0 to 4 throws); the balance in display points or `null` with no child's
-   wallet; saves on or off; problems on or off and the session cap; the room
+   wallet; `owned`, the game's skus the server has on record as bought, or
+   `null` when it cannot say (ids the manifest does not declare are dropped,
+   loudly); saves on or off; problems on or off and the session cap; the room
    scopes adults allow; the grace; `points(seconds)` when display points are
    not one a second.
 4. **Pause** with `session.pause("hidden")` when the page is hidden, and resume.
 5. **Keep the clock honest**: call `setRemaining` when the server's number
-   differs (another device spent time), `setRate`, `setBalance`,
-   `setProblems`, `setSettings` when they change. Send play-time burn to the
+   differs (another device spent time), `setRate`, `setBalance`, `setOwned`
+   (a purchase on another device), `setProblems`, `setSettings` when they
+   change. Send play-time burn to the
    server from the session's state; the game is never trusted with it. The
    session charges at most one second for any one reading of its clock, so a
    stall in the page's timers (a laptop asleep, a throttled background tab)
@@ -161,8 +201,11 @@ inputs:
 6. **`askProblem`**: show an AMP problem over the paused game; resolve
    `correct`, `incorrect` or `declined` and the seconds the server added.
 7. **`confirmSpend`**: ask the child, over the paused game, in AMP's own
-   dialog. **`spend`**: the server spends the sku's declared seconds and
-   checks the balance again.
+   dialog. **`spend`**: the server spends the sku's declared seconds, checks
+   the balance again, and records the purchase; it answers with every sku
+   of this game it has on record (`owned`), or leaves that out and the
+   session adds the sku to what it knew. A purchase lives on the server, so a
+   failed or stale save never loses what a child paid for.
 8. **`award`**: the server pays the declared amount under its repeat rule,
    once per child, and refuses with `capped` when its daily cap on awards is
    reached. Any other refusal reaches the game as `unavailable`, logged.

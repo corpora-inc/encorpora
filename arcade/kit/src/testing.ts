@@ -12,6 +12,7 @@ export const SETTINGS: Settings = {
   scheme: "dark",
   locale: "en-US",
   safeArea: { top: 0, right: 0, bottom: 0, left: 0 },
+  stress: false,
 }
 
 export function testManifest(overrides: Record<string, unknown> = {}): GameManifest {
@@ -42,6 +43,7 @@ export function testManifest(overrides: Record<string, unknown> = {}): GameManif
     },
     media: { image: "media/card.svg" },
     burn: "standard",
+    stress: false,
     ...overrides,
   })
   if (!result.ok) throw new Error(`test manifest is invalid: ${result.problems.join("; ")}`)
@@ -55,6 +57,8 @@ export function recordingServices() {
     problem: { outcome: "correct" as "correct" | "incorrect" | "declined", secondsAdded: 60 },
     confirm: true,
     award: { ok: true as const, balance: 0 } as { ok: true; balance: number } | { ok: false; code: AwardRefusal },
+    /** What the spend service says is owned after a spend; left out, it says nothing. */
+    owned: undefined as readonly string[] | undefined,
   }
   let save: Save | null = null
   let balance = 100
@@ -72,7 +76,7 @@ export function recordingServices() {
     async spend(input) {
       calls.push({ method: "spend", input })
       balance -= input.seconds
-      return { ok: true, balance }
+      return answers.owned === undefined ? { ok: true, balance } : { ok: true, balance, owned: answers.owned }
     },
     async award(input) {
       calls.push({ method: "award", input })

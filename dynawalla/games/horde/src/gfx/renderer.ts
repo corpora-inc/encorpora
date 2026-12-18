@@ -365,6 +365,8 @@ void main(){ vec3 c = texture(u_tex, v_uv).rgb; o_col = vec4(c, 1.0); }`)
     vignette: number
     desat: number
     bloom: number
+    /** 0 the abyss, 1 the shallows. Omitted: the abyss. */
+    light?: number
   }): void {
     const gl = this.gl
     const camVec = [this.camX, this.camY, 1 / this.halfW, 1 / this.halfH] as const
@@ -403,6 +405,7 @@ void main(){ vec3 c = texture(u_tex, v_uv).rgb; o_col = vec4(c, 1.0); }`)
     gl.uniform1f(this.u(this.pAbyss, "u_time"), opts.time)
     gl.uniform1f(this.u(this.pAbyss, "u_intensity"), opts.intensity)
     gl.uniform1f(this.u(this.pAbyss, "u_scale"), (this.halfW * 2) / this.w)
+    gl.uniform1f(this.u(this.pAbyss, "u_light"), opts.light ?? 0)
     this.fsPass(this.pAbyss, this.scene)
 
     /* --- 3. stain into the scene ---------------------------------------- */

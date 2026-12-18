@@ -46,17 +46,14 @@
  * `watchChromeVars` keeps them current across a rotation.
  */
 
-import {
-  HOST_CONTROL,
-  HOST_MARGIN,
-  HOST_PROGRESS_H,
-  SAFE_PREFIX,
-  onInsetsChange,
-  publishSafeVars,
-  safeInsets,
-  type Insets,
-  type Rect,
-} from "../../../../packs/shared/game-chrome/index.ts"
+// The modules themselves, not the package's index: the index also loads the
+// manual and the audio hold, which arm themselves on import. `index.ts` is
+// where the Dynawalla shell brings those in; see `shell.ts`.
+import { HOST_CONTROL, HOST_MARGIN, HOST_PROGRESS_H, type Rect } from "../../../../packs/shared/game-chrome/hostChrome.ts"
+import { SAFE_PREFIX, type Insets } from "../../../../packs/shared/game-chrome/insets.ts"
+import type { InsetSource } from "../shell.ts"
+
+type Publish = (root: HTMLElement, insets: Insets) => void
 
 /**
  * How far below the safe top edge the readouts start.
@@ -118,6 +115,7 @@ export function hudRects(
   w: number,
   h: number,
   insets: Insets,
+  chromeTop = CHROME_TOP,
 ): { xpbar: Rect; top: Rect; corner: Rect; fps: Rect; life: Rect } {
   const left = insets.left
   const right = insets.right
@@ -133,7 +131,7 @@ export function hudRects(
     xpbar: { x: left, y: insets.top + XP_TOP, w: Math.max(0, w - left - right), h: XP_H },
     top: {
       x: left,
-      y: insets.top + CHROME_TOP,
+      y: insets.top + chromeTop,
       w: Math.max(0, w - left - right),
       h: TOP_H,
     },
@@ -143,7 +141,7 @@ export function hudRects(
       w: iconsW,
       h: ICON,
     },
-    fps: { x: left + FPS_EDGE, y: insets.top + CHROME_TOP, w: 170, h: 46 },
+    fps: { x: left + FPS_EDGE, y: insets.top + chromeTop, w: 170, h: 46 },
   }
 }
 
@@ -154,8 +152,13 @@ export function hudRects(
  * without a mounted root still looks right; these overwrite them, and these are
  * what the tests see.
  */
-export function applyChromeVars(root: HTMLElement, insets: Insets = safeInsets()): void {
-  root.style.setProperty("--hz-chrome-top", `${CHROME_TOP}px`)
+export function applyChromeVars(
+  root: HTMLElement,
+  insets: Insets,
+  chromeTop = CHROME_TOP,
+  publish: Publish = applySafeVars,
+): void {
+  root.style.setProperty("--hz-chrome-top", `${chromeTop}px`)
   root.style.setProperty("--hz-xp-top", `${XP_TOP}px`)
   root.style.setProperty("--hz-icon", `${ICON}px`)
   root.style.setProperty("--hz-icon-gap", `${ICON_GAP}px`)
@@ -164,7 +167,7 @@ export function applyChromeVars(root: HTMLElement, insets: Insets = safeInsets()
   root.style.setProperty("--hz-fps-edge", `${FPS_EDGE}px`)
   root.style.setProperty("--hz-life-h", `${LIFE_H}px`)
   root.style.setProperty("--hz-life-bottom", `${LIFE_BOTTOM}px`)
-  applySafeVars(root, insets)
+  publish(root, insets)
 }
 
 /**
@@ -174,8 +177,14 @@ export function applyChromeVars(root: HTMLElement, insets: Insets = safeInsets()
  * falls back to `env()` only when the property is ABSENT, and inside the app
  * `env()` is the wrong answer even when the real inset is 0.
  */
-export function applySafeVars(root: HTMLElement, insets: Insets = safeInsets()): void {
-  publishSafeVars(root, SAFE_PREFIX, insets)
+export function applySafeVars(root: HTMLElement, insets: Insets): void {
+  // Written here rather than through `game-chrome`'s `publishSafeVars`, whose
+  // default argument reaches the `env()` probe: the arcade's bundle may not
+  // carry it. Dynawalla's shell still publishes through `publishSafeVars`
+  // (`index.ts`); the four writes are the same.
+  for (const side of ["top", "right", "bottom", "left"] as const) {
+    root.style.setProperty(`${SAFE_PREFIX}${side}`, `${Math.max(0, insets[side])}px`)
+  }
 }
 
 /**
@@ -184,7 +193,7 @@ export function applySafeVars(root: HTMLElement, insets: Insets = safeInsets()):
  *
  * @returns an unsubscribe. `Overlay.destroy` calls it.
  */
-export function watchChromeVars(root: HTMLElement): () => void {
-  applySafeVars(root)
-  return onInsetsChange((insets) => applySafeVars(root, insets))
+export function watchChromeVars(root: HTMLElement, source: InsetSource, publish: Publish = applySafeVars): () => void {
+  publish(root, source.current())
+  return source.watch((insets) => publish(root, insets))
 }

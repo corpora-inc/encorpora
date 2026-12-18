@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "id": "deepswarm",
+  "version": "0.1.0",
+  "title": "DEEPSWARM",
+  "pitch": {
+    "child": "Steer a glowing diver through the deep and outlast a swarm of sea creatures.",
+    "adult": "Survival action: steer a diver whose light fires by itself; sea creatures burst into light. No reading needed. Caches and one revive are optional offers."
+  },
+  "play": "rounds",
+  "categories": [
+    "action"
+  ],
+  "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+  ],
+  "math": false,
+  "contentNotes": [
+    "cartoon-combat",
+    "mild-peril",
+    "flashing-lights"
+  ],
+  "roundSeconds": 240,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "problems": [
+    "chest",
+    "revive"
+  ],
+  "skus": {},
+  "awards": {},
+  "events": {
+    "run-ended": {
+      "seconds": {
+        "type": "integer",
+        "min": 0,
+        "max": 7200
+      },
+      "level": {
+        "type": "integer",
+        "min": 1,
+        "max": 999
+      },
+      "slain": {
+        "type": "integer",
+        "min": 0,
+        "max": 1000000
+      },
+      "ending": {
+        "type": "enum",
+        "values": [
+          "fell",
+          "time-up"
+        ]
+      }
+    },
+    "seal": {
+      "kind": {
+        "type": "enum",
+        "values": [
+          "chest",
+          "revive",
+          "carry"
+        ]
+      },
+      "step": {
+        "type": "enum",
+        "values": [
+          "offered",
+          "opened",
+          "shut",
+          "declined",
+          "unavailable",
+          "kept",
+          "ripened"
+        ]
+      }
+    }
+  },
+  "media": {
+    "image": "media/card.webp",
+    "clip": "media/clip.webm"
+  },
+  "burn": "standard",
+  "stress": true
+}

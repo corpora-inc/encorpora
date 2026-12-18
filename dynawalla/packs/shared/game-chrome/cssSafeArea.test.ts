@@ -111,6 +111,8 @@ test("a media query only applies at the viewports it matches", () => {
     @media (max-width: 360px) { .a { left: 4px; } }
     @media (min-width: 900px) and (min-height: 620px) { .a { left: 30px; } }
     @media (prefers-reduced-motion: reduce) { .a { left: 999px; } }
+    @media (hover: none) { .a { left: 998px; } }
+    @media (pointer: coarse) and (max-width: 360px) { .a { left: 997px; } }
   `)
   const at = (w: number, h: number): number => lengthOf(rules, ".a", "left", { w, h }, new Map())
   assert.equal(at(320, 568), 4)
@@ -309,4 +311,35 @@ test("the media parser understands the queries this fleet actually writes", () =
   const orient = parseCss(`.b { left: 1px } @media (orientation: landscape) { .b { left: 2px } }`)
   assert.equal(lengthOf(orient, ".b", "left", { w: 851, h: 393 }, new Map()), 2)
   assert.equal(lengthOf(orient, ".b", "left", { w: 393, h: 851 }, new Map()), 1)
+})
+
+/* ── input media blocks: about input, never about layout ─────────────────── */
+
+const INPUT_GEOMETRY = [
+  "top: 4px", "right: 4px", "bottom: 4px", "left: 4px", "inset: 0", "inset-inline: 2px",
+  "padding: 4px", "padding-top: 4px", "padding-right: 4px", "padding-bottom: 4px", "padding-left: 4px",
+  "margin: 4px", "margin-top: 4px", "margin-right: 4px", "margin-bottom: 4px", "margin-left: 4px",
+  "width: 40px", "height: 40px", "transform: translateY(-6px)", "transform: scale(1.02) translate(2px, 0)",
+]
+
+for (const decl of INPUT_GEOMETRY) {
+  for (const query of ["(hover: none)", "(pointer: coarse)", "(any-hover: hover)", "(any-pointer: fine)"]) {
+    test(`an input media block ${query} may not set ${decl}`, () => {
+      const found = audit(`@media ${query} { .card:hover { ${decl}; } }`)
+      assert.equal(found.length, 1, found.join("\n"))
+      const [found0 = ""] = found
+      assert.ok(found0.startsWith(".card:hover: "), found0)
+      assert.ok(found0.includes(`@media ${query}`) && found0.includes(`\`${decl}\``), found0)
+    })
+  }
+}
+
+test("an input media block that only turns a hover effect off passes", () => {
+  assert.deepEqual(
+    audit(`@media (hover: none) {
+      .card:hover:not(:focus-visible), .btn:hover { transform: none; }
+      .orb:hover { background: none; box-shadow: none; }
+    }`),
+    [],
+  )
 })

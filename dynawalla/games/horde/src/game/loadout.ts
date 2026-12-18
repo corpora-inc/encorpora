@@ -177,16 +177,20 @@ type Offer = { weight: number; make: () => Card }
  * @param rng deterministic per-run
  * @param sealed when true, only rare and epic offers are eligible — this is
  *        what the arithmetic lock on the fourth card buys you.
+ * @param plain state each figure without the sum behind it (`36`, not
+ *        `3 × 12 = 36`). The arcade: a game there never shows the child a
+ *        sum; the host owns every problem. The integers are the same ones.
  */
 export function rollCards(
-  build: Build, rng: () => number, n: number, minutes: number, sealed = false,
+  build: Build, rng: () => number, n: number, minutes: number, sealed = false, plain = false,
 ): Card[] {
   const s = build.stats
   const offers: Offer[] = []
+  const volley = (count: number, each: number) => (plain ? String(count * each) : `${count} × ${each} = ${count * each}`)
+  const crit = (pct: number, mul: number) => (plain ? `${pct}% at ×${mul}` : `${pct}% × ${mul}`)
 
   /* ---- weapon damage / count, one card each so the trade is a real one -- */
   for (const w of build.weapons) {
-    const p0 = power(w, s.dmgPct)
     const d0 = realDamage(w, s.dmgPct)
 
     const addCount = w.key === "pulse" ? 0 : (w.key === "halo" || w.key === "swarm" ? 2 : (w.key === "lance" ? 1 : 2))
@@ -198,8 +202,8 @@ export function rollCards(
           kind: "weapon-up",
           title: w.name,
           tag: `+${addCount} ${countNoun(w.key, addCount)}`,
-          before: `${w.count} × ${d0} = ${p0}`,
-          after: `${w.count + addCount} × ${d0} = ${(w.count + addCount) * d0}`,
+          before: volley(w.count, d0),
+          after: volley(w.count + addCount, d0),
           head: String((w.count + addCount) * d0),
           sub: "VOLLEY",
           rarity: 1,
@@ -222,8 +226,8 @@ export function rollCards(
           kind: "weapon-up",
           title: w.name,
           tag: `+${addDmg} DAMAGE`,
-          before: `${w.count} × ${d0} = ${p0}`,
-          after: `${w.count} × ${d1} = ${w.count * d1}`,
+          before: volley(w.count, d0),
+          after: volley(w.count, d1),
           head: String(w.count * d1),
           sub: "VOLLEY",
           rarity: 0,
@@ -305,7 +309,7 @@ export function rollCards(
             title: w.name,
             tag: "NEW WEAPON",
             before: WEAPON_BLURB[key],
-            after: `${w.count} × ${realDamage(w, s.dmgPct)} = ${power(w, s.dmgPct)}`,
+            after: volley(w.count, realDamage(w, s.dmgPct)),
             head: String(power(w, s.dmgPct)),
             sub: "VOLLEY",
             rarity: 2,
@@ -379,7 +383,7 @@ export function rollCards(
       weight: 13,
       make: () => ({
         id: "p-crit", kind: "passive", title: "FRACTURE", tag: "+10% CRIT",
-        before: `${s.critPct}% × ${s.critMul}`, after: `${s.critPct + 10}% × ${s.critMul}`,
+        before: crit(s.critPct, s.critMul), after: crit(s.critPct + 10, s.critMul),
         head: `${s.critPct + 10}%`, sub: "CRIT", rarity: 1, hue: PASSIVE_HUE,
         apply: () => { s.critPct += 10 },
       }),
@@ -388,7 +392,7 @@ export function rollCards(
       weight: 7,
       make: () => ({
         id: "p-critmul", kind: "passive", title: "SHATTER", tag: "CRIT ×1 MORE",
-        before: `${s.critPct}% × ${s.critMul}`, after: `${s.critPct}% × ${s.critMul + 1}`,
+        before: crit(s.critPct, s.critMul), after: crit(s.critPct, s.critMul + 1),
         head: `×${s.critMul + 1}`, sub: "ON CRIT", rarity: 2, hue: PASSIVE_HUE,
         apply: () => { s.critMul += 1 },
       }),

@@ -13,7 +13,7 @@
   },
   "scripts": {
     "lint": "biome lint . && node ../kit/bin/rules.ts .",
-    "test": "node --test \"src/**/*.test.ts\"",
+    "test": "node --test --test-concurrency=1 \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json"
   },

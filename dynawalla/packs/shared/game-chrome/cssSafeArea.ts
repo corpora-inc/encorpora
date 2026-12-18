@@ -224,7 +224,9 @@ export function parseCss(src: string): Rule[] {
  *
  * `prefers-reduced-motion` is always FALSE here: none of these assertions are
  * about motion, and a reduced-motion block that changed geometry would be a
- * defect of its own.
+ * defect of its own. The same for the input features (`hover`, `any-hover`,
+ * `pointer`, `any-pointer`): a block that turns a hover effect off for touch
+ * screens is about input, and one that moved a layout would be a defect too.
  */
 export function mediaMatches(query: string, vp: Viewport): boolean {
   if (query === "") return true
@@ -237,6 +239,7 @@ export function mediaMatches(query: string, vp: Viewport): boolean {
       const feature = m[1] as string
       const raw = m[2] as string
       if (feature === "prefers-reduced-motion") return false
+      if (feature === "hover" || feature === "any-hover" || feature === "pointer" || feature === "any-pointer") return false
       if (feature === "orientation") {
         if (raw.trim() === "landscape") return vp.w >= vp.h
         if (raw.trim() === "portrait") return vp.w < vp.h
@@ -741,6 +744,16 @@ function exemptionFor(rules: readonly Rule[], selector: string, vp: Viewport): s
  * @param css the SHIPPED stylesheet text, interpolations already resolved.
  * @param shapes the screens to hold it to. Defaults to the fleet's `SHAPES`.
  */
+/** A media query that asks about input: hover or pointer, any or primary. */
+const INPUT_FEATURE = /\((?:any-)?(?:hover|pointer)\s*:[^)]*\)/
+
+/** A declaration that moves or sizes a box. */
+function movesOrSizes(d: Decl): boolean {
+  if (/^(top|right|bottom|left|width|height)$/.test(d.prop)) return true
+  if (/^(inset|padding|margin)(-|$)/.test(d.prop)) return true
+  return d.prop === "transform" && /translate/i.test(d.value)
+}
+
 export function auditStylesheet(
   css: string,
   shapes: readonly Shape[] = SHAPES,
@@ -752,6 +765,23 @@ export function auditStylesheet(
 
   const rules = parseCss(css)
   const selectors = selectorsOf(rules)
+
+  // `mediaMatches` reads a hover or pointer block as never matching, which is
+  // only true of what such a block may hold: on a phone `(hover: none)` always
+  // matches, so a block that moved or sized anything would do it unaudited.
+  for (const rule of rules) {
+    const input = INPUT_FEATURE.exec(rule.media)
+    if (!input) continue
+    for (const d of rule.decls) {
+      if (!movesOrSizes(d)) continue
+      for (const selector of rule.selectors) {
+        const message =
+          `\`${d.prop}: ${d.value}\` inside @media ${rule.media}: a hover or pointer block is about input ` +
+          `and may not move or size anything (on a phone \`(hover: none)\` always matches)`
+        out.push({ rule: selector, message, key: `${selector}|input|${rule.media}|${d.prop}` })
+      }
+    }
+  }
 
   /** Published exactly as `installSafeArea` publishes it, zeros written out. */
   const publish = (insets: Insets): Map<string, string> =>

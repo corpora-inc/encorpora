@@ -58,7 +58,7 @@ export function totalSize(dist: string, budget: number): Finding & { bytes: numb
   return {
     ok,
     bytes,
-    detail: `total ${kb(bytes)} of ${kb(budget)}`,
+    detail: `total ${kb(bytes)} of ${kb(budget)} (all of dist/)`,
     problems: ok ? [] : [`everything in dist/ is ${kb(bytes)} compressed, over the ${kb(budget)} budget (raise it in game.json with a reason)`],
   }
 }

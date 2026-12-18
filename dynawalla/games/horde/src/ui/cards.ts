@@ -58,7 +58,7 @@
  */
 
 import { CHROME_TOP } from "./layout.ts"
-import { NO_INSETS, safeInsets, type Insets } from "../../../../packs/shared/game-chrome/index.ts"
+import { NO_INSETS, type Insets } from "../../../../packs/shared/game-chrome/insets.ts"
 
 /**
  * The line box every card label gets, per em, written into the stylesheet.
@@ -258,8 +258,8 @@ export type CardMetrics = {
  * the whole frame puts a tappable card under both. `CHROME_TOP` is where they
  * end; it is the host's own published geometry, not a number typed here.
  */
-export function band(h: number, insets: Insets): { top: number; avail: number } {
-  const top = Math.max(EDGE, insets.top + CHROME_TOP)
+export function band(h: number, insets: Insets, chromeTop = CHROME_TOP): { top: number; avail: number } {
+  const top = Math.max(EDGE, insets.top + chromeTop)
   const bottom = h - Math.max(EDGE, insets.bottom)
   return { top, avail: Math.max(0, bottom - top) }
 }
@@ -274,9 +274,10 @@ export function metrics(
   insets: Insets = NO_INSETS,
   n = 3,
   sealed = false,
+  chromeTop = CHROME_TOP,
 ): CardMetrics {
   const column = w / h <= 0.8
-  const { top, avail } = band(h, insets)
+  const { top, avail } = band(h, insets, chromeTop)
 
   const gap = clamp(BOX.gap, w)
   const pad = clamp(BOX.pad, w)
@@ -471,13 +472,14 @@ export function applyCardVars(
   root: HTMLElement,
   n: number,
   sealed: boolean,
+  insets: Insets,
+  chromeTop = CHROME_TOP,
   // The same fallback `Game.resize` uses: before the first layout a root
   // reports 0×0, and a panel measured against nothing comes out at the floor.
   w = Math.max(200, root.clientWidth || window.innerWidth),
   h = Math.max(200, root.clientHeight || window.innerHeight),
-  insets: Insets = safeInsets(),
 ): CardMetrics {
-  const m = metrics(w, h, insets, n, sealed)
+  const m = metrics(w, h, insets, n, sealed, chromeTop)
   const px = (v: number) => `${v}px`
   root.style.setProperty("--hz-c-title", px(m.title))
   root.style.setProperty("--hz-c-tag", px(m.tag))

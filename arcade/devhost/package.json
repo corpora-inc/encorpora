@@ -12,7 +12,7 @@
     "arcade-devhost": "./bin/devhost.ts"
   },
   "scripts": {
-    "lint": "biome lint . && node ../kit/bin/rules.ts .",
+    "lint": "biome lint . && node ../kit/bin/rules.ts --host .",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "build": "node bin/build.ts"

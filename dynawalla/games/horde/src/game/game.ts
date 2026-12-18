@@ -13,19 +13,23 @@
  * And underneath all of it, every upgrade card states its own arithmetic, so
  * choosing well is comparing products under pressure.
  */
-import { createInstructions, type Instructions } from "../../../../packs/shared/game-chrome/index.ts"
+import type { Instructions } from "../../../../packs/shared/game-chrome/instructions.ts"
 import type { Host, Question } from "../contract.ts"
+import type { PlayClock, PlayHost, PlayReport, PlaySettings, RunEnding } from "../play.ts"
+import type { Shell } from "../shell.ts"
 import { Audio } from "../core/audio.ts"
 import { Input } from "../core/input.ts"
 import { integrate, worldFromScreen, type Diver } from "../core/motion.ts"
 import { detectTier, tier, TierGovernor, type Tier, type TierName } from "../core/tiers.ts"
 import { Renderer, SHAPE } from "../gfx/renderer.ts"
 import { BEHAVIOUR, ENEMIES, E_INDEX, hpScale, speedScale, targetPopulation } from "./enemies.ts"
+import { bloomScale, clusterDeaths, type Death, type FxBudget, fxBudget, shareBudget } from "./effects.ts"
 import { Feel } from "./feel.ts"
 import {
-  cooldown, makeBuild, realDamage, reach, rollCards, xpForLevel,
+  cooldown, makeBuild, makeWeapon, power, realDamage, reach, rollCards, xpForLevel,
   type Build, type Card,
 } from "./loadout.ts"
+import { BONUS_WEAPONS, chooseStart, freshProgress, mergeProgress, nextUnlock, recordRun, unlocked, type Progress } from "./progress.ts"
 import { Curriculum } from "./curriculum.ts"
 import { LevelUps } from "./levelup.ts"
 import { ORB_RADIUS, type Orb, advance as advanceOrbs, place as placeOrbs, reached } from "./orbs.ts"
@@ -35,6 +39,41 @@ import { Overlay } from "../ui/overlay.ts"
 const STEP = 1 / 60
 const AREA = 402 // sqrt(halfW*halfH): a constant amount of world on any screen
 
+/**
+ * The arcade's runs, against Dynawalla's. A child there has five to twenty
+ * minutes of earned play, so a run reaches its peak sooner: the escalation
+ * clock (which creatures come, how many, how tough) runs this much faster.
+ * The game is the same; the arc is shorter.
+ */
+const ARCADE_PACE = 1.5
+/** Seconds of survival a carried cache needs before it opens on its own. */
+const CARRY_SECONDS = 30
+/** Time is up: the last light, before the run is counted. */
+const FINALE_SECONDS = 1.6
+/**
+ * The arcade's first ten seconds. A child who has not read a word should see
+ * something burst within two: a ring of drifters closes in, the light bursts
+ * outward through all of them, their gems stream home, and the first upgrade
+ * is in hand a moment later. Gems come from further away all run. Dynawalla's
+ * opening is left as it is.
+ *
+ * And because the arcade's escalation clock runs at `ARCADE_PACE`, so does
+ * the child's: experience counts that much more, and upgrades keep step with
+ * the swarm.
+ */
+/**
+ * The arcade's stress setting (the acceptance check's frame-rate rule): the
+ * water as the late game fills it. The escalation clock starts this many
+ * minutes in, so the population, the creature mix and their toughness are the
+ * late game's; the diver carries a late loadout and cannot be hurt, and every
+ * upgrade is taken at once, so nothing pauses the swarm while frames are timed.
+ * Nothing is saved from such a run.
+ */
+/** The most creatures one ring of the director brings in. */
+const RING = 14
+const STRESS = { minutes: 7, weapons: ["halo", "arc", "pulse", "swarm"] as const }
+const OPENING = { at: 0.4, shoal: 16, reach: 0.62, shoalHp: 5, burst: 2.1, sweep: 1.6, magnet: 128, firstLevel: 5 }
+
 type Mode = "title" | "play" | "levelup" | "core" | "rift" | "over" | "paused"
 
 export class Game {
@@ -43,12 +82,48 @@ export class Game {
   private canvas: HTMLCanvasElement
   private r: Renderer
   private input: Input
-  private audio = new Audio()
+  private audio: Audio
   private feel = new Feel()
   private ui: Overlay
-  private guide: Instructions
+  private guide: Instructions | null
+  /** The arcade mode, or `null` under Dynawalla. See `play.ts`. */
+  private play: PlayHost | null
+  private unsubs: (() => void)[] = []
+  /** The host paused us, or play is over: nothing moves, nothing draws. */
+  private held = false
+  /** Steps due on the game's own clock (`wallT`), which stops while held. */
+  private due: { at: number; run: () => void }[] = []
+  /** A round is open with the host. */
+  private roundOpen = false
+  /** The arcade's dealt fourth card, this panel. */
+  private seal: "offer" | "carry" | null = null
+  /** Seconds of survival left before a carried cache opens; -1 for none. */
+  private carry = -1
+  /** The arcade's opening shoal has come this run. */
+  private shoaled = false
+  /** The opening burst has gone off this run. */
+  private burst = false
+  /** Seconds left in which every gem in the water comes home. */
+  private sweep = 0
+  /** Seconds left in the time-up finale; 0 when there is none. */
+  private finale = 0
+  /** Ten seconds of play left: the swarm stops coming. */
+  private windDown = false
+  /** How fast the escalation clock runs. 1 under Dynawalla. */
+  private pace = 1
+  /** Under the host's stress setting: see `STRESS`. Read once, at mount. */
+  private stressed = false
+  /** What the SLAIN counter shows, so it is written only when it changes. */
+  private shownKills = -1
+  private progress: Progress = freshProgress()
+  private scheme = 0
   private gov: TierGovernor
   private T: Tier
+  /** What effects a frame may start and keep alive, from the tier the governor holds. */
+  private fx!: FxBudget
+  private fxSpent = 0
+  /** Ordinary deaths this frame, drawn together after the simulation steps. */
+  private deaths: Death[] = []
 
   private E!: Enemies
   private B!: Bullets
@@ -150,11 +225,16 @@ export class Game {
   private debug = false
   private reduced = false
 
-  constructor(root: HTMLElement, host: Host) {
+  constructor(root: HTMLElement, host: Host, shell: Shell, play: PlayHost | null = null) {
     this.root = root
     this.host = host
-    this.reduced = host.prefersReducedMotion()
+    this.play = play
+    this.audio = new Audio(play ? () => play.audio() : null)
+    this.reduced = play ? play.settings.reducedMotion : host.prefersReducedMotion()
     this.feel.reduced = this.reduced
+    this.feel.still = play !== null && this.reduced
+    if (play) this.pace = ARCADE_PACE
+    this.stressed = play?.settings.stress === true
 
     this.canvas = document.createElement("canvas")
     this.canvas.className = "hz-canvas"
@@ -162,13 +242,14 @@ export class Game {
 
     const name: TierName = detectTier()
     this.T = tier(name)
+    this.fx = fxBudget(this.T)
     this.gov = new TierGovernor(name)
     this.r = new Renderer(this.canvas, this.T.maxInstances)
     this.applyTier(this.T)
     this.allocate(this.T)
 
     this.input = new Input(this.canvas)
-    this.ui = new Overlay(root)
+    this.ui = new Overlay(root, shell, play !== null)
     this.wireUi()
 
     // How to play. The title card carries three lines of hint and then it is
@@ -176,7 +257,7 @@ export class Game {
     // the CORE, the sealed CACHE and the RIFT all arrive minutes later and none
     // of them were ever named. The manual stays behind the how-to-play button
     // for the whole session, and the swarm holds still while it is open.
-    this.guide = createInstructions(root, {
+    this.guide = shell.instructions && shell.instructions(root, {
       title: "DEEPSWARM",
       summary: [
         "You are one small light in the deep. The swarm comes for you and never stops.",
@@ -253,6 +334,7 @@ export class Game {
     window.addEventListener("resize", this.onWinResize)
 
     this.reset()
+    if (play) this.wirePlay(play)
     this.lastT = performance.now()
     this.raf = requestAnimationFrame(this.tick)
   }
@@ -277,15 +359,22 @@ export class Game {
 
   private wireUi(): void {
     this.ui.onStart = () => {
+      if (this.play && (this.mode !== "title" || this.play.over)) return
       void this.audio.init().then(() => this.audio.markStarted())
       this.ui.hideTitle()
       this.reset()
       this.mode = "play"
+      this.beginRound()
     }
     this.ui.onRestart = () => {
+      if (this.play && (this.mode !== "over" || this.play.over)) return
+      // From the fallen panel with the revive still on offer: the run counts
+      // as it stood. Diving again is free and immediate either way.
+      if (this.play) this.closeRun("fell")
       this.ui.hideOver()
       this.reset()
       this.mode = "play"
+      this.beginRound()
     }
     this.ui.onToggleSound = () => {
       const on = !this.audio.enabled
@@ -306,6 +395,21 @@ export class Game {
     this.ui.onPickCard = (i) => this.pickCard(i)
     this.ui.onSealed = (res) => this.sealedAnswer(res)
     this.ui.onRiftAnswer = (res) => this.riftAnswer(res)
+    this.ui.onSealOffer = () => void this.takeSeal()
+    this.ui.onRevive = () => void this.askRevive()
+    this.ui.onChooseLoadout = (key) => {
+      const chosen = BONUS_WEAPONS.find((w) => w.key === key)
+      if (!chosen || !this.play) return
+      this.progress = chooseStart(this.progress, chosen.key)
+      this.play.progress
+        .store(this.progress)
+        .then((kept) => {
+          this.progress = mergeProgress(this.progress, kept)
+          this.showTitleInfo()
+        })
+        .catch((err: unknown) => console.error("[horde] the start weapon was not kept", err))
+      this.showTitleInfo()
+    }
   }
 
   /* -------------------------------------------------------------- lifecycle */
@@ -334,6 +438,14 @@ export class Game {
     this.S.pool.reset()
     this.r.clearStain()
     this.build = makeBuild()
+    if (this.play && this.progress.start) this.build.weapons.push(makeWeapon(this.progress.start))
+    if (this.stressed) {
+      for (const key of STRESS.weapons) if (!this.build.has(key)) this.build.weapons.push(makeWeapon(key))
+    }
+    if (this.play) {
+      this.build.stats.magnet = OPENING.magnet
+      this.build.stats.xpPct = Math.round(100 * ARCADE_PACE)
+    }
     this.runT = 0
     this.kills = 0
     this.level = 1
@@ -366,15 +478,25 @@ export class Game {
     this.ui.hideCards()
     this.ui.hideRift()
     this.ui.setPaused(false)
+    this.seal = null
+    this.carry = -1
+    this.finale = 0
+    this.shoaled = false
+    this.burst = false
+    this.sweep = 0
+    if (this.play) this.xpNeed = OPENING.firstLevel
+    this.ui.setCache(null)
     this.syncHud()
   }
 
   destroy(): void {
     this.alive = false
     cancelAnimationFrame(this.raf)
+    for (const off of this.unsubs) off()
+    this.unsubs.length = 0
     this.ro?.disconnect()
     window.removeEventListener("resize", this.onWinResize)
-    this.guide.destroy()
+    this.guide?.destroy()
     this.input.destroy()
     this.audio.destroy()
     this.r.destroy()
@@ -385,7 +507,7 @@ export class Game {
   /* -------------------------------------------------------------- the loop */
 
   private tick = (now: number) => {
-    if (!this.alive) return
+    if (!this.alive || this.held) return
     this.raf = requestAnimationFrame(this.tick)
 
     let frame = (now - this.lastT) / 1000
@@ -407,12 +529,16 @@ export class Game {
         )
       }
     }
-    if (this.mode === "play") {
+    // The title draws the same water as play, and is the first thing a
+    // child sees: a device that cannot hold it steps down there, before the
+    // first dive. Menus and level-ups pause the swarm and are not judged.
+    if (this.mode === "play" || this.mode === "title") {
       const t = this.gov.sample(frameMs)
-      if (t) this.downgrade(t)
+      if (t) this.retier(t)
     }
 
     this.wallT += frame
+    this.runDue()
     this.audio.frame()
     this.input.update(frame)
     this.feel.update(frame)
@@ -421,7 +547,7 @@ export class Game {
     // its shape, the rift clock stops, and the finger resting on the panel is
     // not a steer — a child who looks something up must not be eaten for it.
     // The renderer keeps drawing, so the world is still there behind the sheet.
-    const reading = this.guide.isOpen
+    const reading = this.guide?.isOpen === true
     if (!reading) this.keyboard()
 
     // Hitstop freezes the simulation, never the renderer.
@@ -429,6 +555,7 @@ export class Game {
       this.feel.hitstopMs -= frameMs
     } else {
       const simming = !reading && (this.mode === "play" || this.mode === "core")
+      this.fxSpent = 0
       if (simming) {
         this.timeScale += (this.timeScaleTarget - this.timeScale) * Math.min(1, frame * 9)
         this.acc += frame
@@ -439,6 +566,7 @@ export class Game {
           steps++
         }
         if (steps === 4) this.acc = 0
+        this.flushDeaths()
       } else {
         this.acc = 0
       }
@@ -452,13 +580,26 @@ export class Game {
     // middle of the step that earned it. See `levelup.ts`.
     if (!reading && this.levels.take(this.mode)) this.levelUp()
 
+    // Every creature slain counts at once, written at most once a frame.
+    if (this.kills !== this.shownKills) {
+      this.shownKills = this.kills
+      this.ui.setKills(this.kills)
+    }
+
     this.draw(frame)
+  }
+
+  /** How far the escalation clock has run: the run's time, at the host's pace. */
+  private minutes(): number {
+    return (this.runT * this.pace) / 60 + (this.stressed ? STRESS.minutes : 0)
   }
 
   /** Desktop is deliberate: a keyboard plays the whole game, menus included. */
   private keyboard(): void {
     if (this.input.pressed("escape") || this.input.pressed("p")) {
-      if (this.mode === "play" || this.mode === "paused") this.ui.onTogglePause()
+      // The arcade's host owns pausing: a pause of our own would stop the
+      // swarm and not the play clock.
+      if (!this.play && (this.mode === "play" || this.mode === "paused")) this.ui.onTogglePause()
     }
     if (this.mode === "title" || this.mode === "over") {
       if (this.input.pressed("enter") || this.input.pressed(" ")) {
@@ -471,13 +612,15 @@ export class Game {
       for (let i = 0; i < 3; i++) {
         if (this.input.pressed(String(i + 1))) this.pickCard(i)
       }
+      if (this.seal && this.input.pressed("4")) void this.takeSeal()
     }
     this.input.takeAnyPress()
   }
 
-  private downgrade(name: TierName): void {
-    console.warn(`[horde] frame budget missed — dropping to the ${name} tier`)
+  private retier(name: TierName): void {
+    console.warn(`[horde] the frame times moved quality from the ${this.T.name} tier to ${name}`)
     this.T = tier(name)
+    this.fx = fxBudget(this.T)
     this.applyTier(this.T)
     this.r.setCapacity(this.T.maxInstances)
     // Entity pools keep their size: shrinking them mid-run would delete the
@@ -494,7 +637,7 @@ export class Game {
     const pdt = rawDt * (0.62 + 0.38 * this.timeScale)
 
     if (this.mode === "play") this.runT += dt
-    const minutes = this.runT / 60
+    const minutes = this.minutes()
 
     this.movePlayer(pdt)
     this.buildGrid()
@@ -508,9 +651,20 @@ export class Game {
     this.contact(dt)
 
     if (this.mode === "play") {
-      this.director(dt, minutes)
+      if (this.play && !this.shoaled && this.runT >= OPENING.at) this.shoal(minutes)
+      if (this.play && !this.burst && this.runT >= OPENING.burst) this.openingBurst()
+      if (this.sweep > 0) {
+        this.sweep -= dt
+        for (let k = 0; k < this.G.pool.cap; k++) if (this.G.pool.alive[k] === 1) this.G.pulled[k] = 1
+      }
+      if (!this.windDown && this.finale <= 0) this.director(dt, minutes)
       this.regen(dt)
       this.checkCore()
+      if (this.carry > 0) this.ripen(dt)
+      if (this.finale > 0) {
+        this.finale -= rawDt
+        if (this.finale <= 0) this.endInLight()
+      }
     }
     if (this.mode === "core") this.questTick(rawDt)
 
@@ -1090,6 +1244,8 @@ export class Game {
     const E = this.E
     if (E.pool.alive[i] === 0) return
     const dmg = crit ? amount * this.build.stats.critMul : amount
+    // The arcade shows what the hit took, not a wave's nominal 9999.
+    const shown = this.play ? Math.min(dmg, Math.max(1, E.hp[i])) : dmg
     E.hp[i] -= dmg
     E.flash[i] = 1
 
@@ -1100,7 +1256,7 @@ export class Game {
     E.vx[i] += (dx / d) * knock * mi
     E.vy[i] += (dy / d) * knock * mi
 
-    this.number(E.x[i], E.y[i] + E.radius[i], Math.round(dmg), crit)
+    this.number(E.x[i], E.y[i] + E.radius[i], Math.round(shown), crit)
 
     const hard = this.P.pool.n > this.T.maxParticles * 0.8
     const n = hard ? 1 : Math.round((crit ? 7 : 3) * this.T.particleScale)
@@ -1125,16 +1281,18 @@ export class Game {
     const [cr, cg, cb] = def.col
     this.kills++
 
-    const burst = Math.round((def.elite ? 60 : 8) * this.T.particleScale)
-    for (let k = 0; k < burst; k++) {
-      const a = this.rng() * Math.PI * 2
-      const sp = (def.elite ? 240 : 110) * (0.35 + this.rng())
-      this.particle(
-        x, y, Math.cos(a) * sp, Math.sin(a) * sp,
-        0.35 + this.rng() * (def.elite ? 0.9 : 0.35),
-        (def.elite ? 9 : 4) + this.rng() * 6,
-        cr, cg, cb, this.rng() < 0.4 ? SHAPE.SPARK : SHAPE.DISC, 0.4,
-      )
+    if (def.elite) {
+      for (let k = 0; k < Math.round(60 * this.T.particleScale); k++) {
+        const a = this.rng() * Math.PI * 2
+        const sp = 240 * (0.35 + this.rng())
+        this.particle(
+          x, y, Math.cos(a) * sp, Math.sin(a) * sp, 0.35 + this.rng() * 0.9, 9 + this.rng() * 6,
+          cr, cg, cb, this.rng() < 0.4 ? SHAPE.SPARK : SHAPE.DISC, 0.4, "moment",
+        )
+      }
+    } else {
+      // Drawn with the frame's other deaths: see `flushDeaths`.
+      this.deaths.push({ x, y, r: cr, g: cg, b: cb, radius: def.radius })
     }
     this.r.stain(x, y, def.radius * (def.elite ? 3.4 : 1.9), cr * 0.16, cg * 0.16, cb * 0.16, def.elite ? 0.5 : 0.16)
 
@@ -1159,7 +1317,7 @@ export class Game {
     if (def.behaviour === BEHAVIOUR.SPLIT) {
       for (let k = 0; k < 3; k++) {
         const a = (k / 3) * Math.PI * 2 + this.rng()
-        const j = this.spawnAt(x + Math.cos(a) * 26, y + Math.sin(a) * 26, E_INDEX.sporeling, this.runT / 60)
+        const j = this.spawnAt(x + Math.cos(a) * 26, y + Math.sin(a) * 26, E_INDEX.sporeling, (this.runT * this.pace) / 60)
         if (j >= 0) {
           this.E.vx[j] = Math.cos(a) * 220
           this.E.vy[j] = Math.sin(a) * 220
@@ -1173,6 +1331,8 @@ export class Game {
 
   private hurt(amount: number): void {
     if (this.invuln > 0 || this.mode !== "play") return
+    // Under stress the diver stays in the swarm for as long as frames are timed.
+    if (this.stressed) return
     const s = this.build.stats
     const dmg = Math.max(1, amount - s.armor)
     s.hp -= dmg
@@ -1280,15 +1440,29 @@ export class Game {
       this.ui.setLevel(this.level)
     }
     this.ui.setXp(this.xp / this.xpNeed)
-    this.ui.setKills(this.kills)
   }
 
   /* -------------------------------------------------------------- particles */
 
+  /**
+   * One particle, if the budget allows. `spark`: hits, trails, wakes, which
+   * leave the frame's reserve to the deaths. `death`: the deaths' blooms, which
+   * may spend the whole frame. `moment`: a once-a-run burst (a revive, an
+   * overcharge, a warden), bounded only by the particles alive.
+   */
   private particle(
     x: number, y: number, vx: number, vy: number, life: number, size: number,
     r: number, g: number, b: number, shape: number, drag: number,
+    budget: "spark" | "death" | "moment" = "spark",
+    /** How far the particle is lifted toward white: a hot one blooms. */
+    glow = 0.4,
   ): void {
+    if (this.P.pool.n >= this.fx.live) return
+    if (budget !== "moment") {
+      const limit = budget === "death" ? this.fx.perFrame : this.fx.perFrame - this.fx.reserve
+      if (this.fxSpent >= limit) return
+    }
+    this.fxSpent++
     const i = this.P.pool.spawn()
     if (i < 0) return
     const P = this.P
@@ -1299,7 +1473,56 @@ export class Game {
     P.spin[i] = (this.rng() - 0.5) * 9
     P.drag[i] = drag
     P.shape[i] = shape
-    P.glow[i] = 0.4
+    P.glow[i] = glow
+  }
+
+  /**
+   * The frame's ordinary deaths. While the budget covers a spray each, each
+   * gets the spray it always had. A pack kill that would overrun it becomes one
+   * bloom per cluster: a flash ring, and a spray from the budget that is larger,
+   * faster and lifted toward white as the pack grows.
+   */
+  private flushDeaths(): void {
+    const deaths = this.deaths
+    if (deaths.length === 0) return
+    this.deaths = []
+    const each = Math.round(8 * this.T.particleScale)
+    const left = Math.max(0, this.fx.perFrame - this.fxSpent)
+    if (deaths.length * each <= left) {
+      for (const d of deaths) this.deathSpray(d.x, d.y, d.r, d.g, d.b, each, 1, 1)
+      return
+    }
+    const blooms = clusterDeaths(deaths)
+    const shares = shareBudget(blooms, left)
+    for (let k = 0; k < blooms.length; k++) {
+      const b = blooms[k] as (typeof blooms)[number]
+      const s = bloomScale(b.count)
+      const lift = Math.min(0.5, 0.12 * Math.sqrt(b.count))
+      const r = b.r + (1 - b.r) * lift
+      const g = b.g + (1 - b.g) * lift
+      const bl = b.b + (1 - b.b) * lift
+      const share = shares[k] ?? 0
+      if (b.count > 1 && share > 0) {
+        // The pack's moment: a hot core that the bloom pass carries, and a ring.
+        this.particle(b.x, b.y, 0, 0, 0.3, 16 + 12 * Math.sqrt(b.count), r, g, bl, SHAPE.DISC, 0, "death", 0.6 + lift * 0.6)
+        this.shock(b.x, b.y, s.ring, 0, 0.34, 1, r, g, bl, 0)
+      }
+      this.deathSpray(b.x, b.y, r, g, bl, share - (b.count > 1 && share > 0 ? 1 : 0), s.size, s.speed, 0.4 + lift)
+    }
+  }
+
+  /** The spray one death always had, `n` particles, scaled for a bloom. */
+  private deathSpray(x: number, y: number, r: number, g: number, b: number, n: number, size: number, speed: number, glow = 0.4): void {
+    for (let k = 0; k < n; k++) {
+      const a = this.rng() * Math.PI * 2
+      const sp = 110 * speed * (0.35 + this.rng())
+      this.particle(
+        x, y, Math.cos(a) * sp, Math.sin(a) * sp,
+        (0.35 + this.rng() * 0.35) * (size > 1 ? 1.25 : 1),
+        (4 + this.rng() * 6) * size,
+        r, g, b, this.rng() < 0.4 ? SHAPE.SPARK : SHAPE.DISC, 0.4, "death", glow,
+      )
+    }
   }
 
   private updateParticles(dt: number): void {
@@ -1397,9 +1620,16 @@ export class Game {
   private director(dt: number, minutes: number): void {
     const want = targetPopulation(minutes, this.T.maxEnemies - 40)
     const deficit = want - this.E.pool.n
-    if (deficit > 0) {
+    if (this.stressed) {
+      // Under stress the water is full from the first frame: the whole deficit
+      // at once, ring by ring, each ring its own kind, so the swarm is the late
+      // game's mix and not one kind drawn once.
+      for (let left = deficit; left > 0; left -= RING) {
+        this.spawnRing(Math.min(RING, left), this.pickType(minutes), minutes, this.rng() * Math.PI * 2, 1.1)
+      }
+    } else if (deficit > 0) {
       this.spawnAcc += dt * (7 + minutes * 5)
-      const n = Math.min(Math.floor(this.spawnAcc), deficit, 14)
+      const n = Math.min(Math.floor(this.spawnAcc), deficit, RING)
       if (n > 0) {
         this.spawnAcc -= n
         const a = this.rng() * Math.PI * 2
@@ -1518,7 +1748,7 @@ export class Game {
       for (let k = 0; k < Math.round(120 * this.T.particleScale); k++) {
         const a = this.rng() * Math.PI * 2
         const sp = 220 + this.rng() * 780
-        this.particle(this.px, this.py, Math.cos(a) * sp, Math.sin(a) * sp, 0.5 + this.rng() * 0.7, 6 + this.rng() * 9, 1, 0.86, 0.42, this.rng() < 0.5 ? SHAPE.SPARK : SHAPE.DISC, 0.5)
+        this.particle(this.px, this.py, Math.cos(a) * sp, Math.sin(a) * sp, 0.5 + this.rng() * 0.7, 6 + this.rng() * 9, 1, 0.86, 0.42, this.rng() < 0.5 ? SHAPE.SPARK : SHAPE.DISC, 0.5, "moment")
       }
     } else {
       this.audio.answerWrong()
@@ -1535,7 +1765,7 @@ export class Game {
       }
       for (let k = 0; k < Math.round(40 * this.T.particleScale); k++) {
         const a = this.rng() * Math.PI * 2
-        this.particle(o.x, o.y, Math.cos(a) * 260, Math.sin(a) * 260, 0.5, 6, 1, 0.32, 0.5, SHAPE.SPARK, 0.6)
+        this.particle(o.x, o.y, Math.cos(a) * 260, Math.sin(a) * 260, 0.5, 6, 1, 0.32, 0.5, SHAPE.SPARK, 0.6, "moment")
       }
     }
     // A short beat to read the result, then back to the fight.
@@ -1580,12 +1810,23 @@ export class Game {
     this.timeScale = 1
     this.timeScaleTarget = 1
 
-    this.cards = rollCards(this.build, this.rng, 3, this.runT / 60)
+    const minutes = this.minutes()
+    this.cards = rollCards(this.build, this.rng, 3, minutes, false, this.play !== null)
     this.sealedQ = null
-    if (this.levelUps % 3 === 0) {
-      this.sealedQ = this.curriculum.ask(this.host)
+    this.seal = null
+    if (this.stressed) {
+      this.pickCard(0)
+      return
     }
-    this.ui.showCards(this.cards, this.sealedQ, this.level)
+    if (this.levelUps % 3 === 0) {
+      if (!this.play) this.sealedQ = this.curriculum.ask(this.host)
+      // The arcade: an offer when the host can show a problem, and otherwise a
+      // cache to carry, one at a time.
+      else if (this.play.offersOpen) this.seal = "offer"
+      else if (this.carry < 0) this.seal = "carry"
+    }
+    if (this.seal) this.report({ name: "seal", kind: this.seal === "offer" ? "chest" : "carry", step: "offered" })
+    this.ui.showCards(this.cards, this.seal ? { kind: this.seal } : this.sealedQ, this.level)
   }
 
   private pickCard(i: number): void {
@@ -1595,6 +1836,7 @@ export class Game {
     this.audio.card()
     this.host.haptic("light")
     this.ui.hideCards()
+    this.seal = null
     this.ui.say(c.title, c.tag, "#9fe8ff")
     this.feel.punch(0.22)
     this.syncHud()
@@ -1603,31 +1845,53 @@ export class Game {
     this.acc = 0
   }
 
+  /**
+   * The sealed cache opens: a rare card, at once, and the panel closes on it.
+   * Reached by a right answer under either host.
+   */
+  private openCache(): void {
+    this.audio.evolve()
+    this.host.haptic("success")
+    const reward = rollCards(this.build, this.rng, 1, (this.runT * this.pace) / 60, true, this.play !== null)[0]
+    reward.apply()
+    this.feel.flash(1, 0.88, 0.5, 0.28, 3.6)
+    this.feel.punch(0.5)
+    this.feel.shake(0.4)
+    // Tagged with the panel it belongs to. A child who opens the cache and
+    // then picks an upgrade inside this beat is already back in play, and a
+    // banked level may have opened the NEXT panel by the time this fires —
+    // which this would then close without a card being taken.
+    // On the game's clock: a host that holds the game holds this too.
+    const panel = this.levelUps
+    this.after(0.52, () => {
+      if (this.levelUps !== panel || this.mode !== "levelup") return
+      this.ui.hideCards()
+      this.ui.say(reward.title, `${reward.tag} — SEALED CACHE`, "#ffd166")
+      this.syncHud()
+      this.mode = "play"
+      this.lastT = performance.now()
+      this.acc = 0
+    })
+  }
+
+  /** Run `step` after `seconds` of the game's own clock, which a hold stops. */
+  private after(seconds: number, step: () => void): void {
+    this.due.push({ at: this.wallT + seconds, run: step })
+  }
+
+  private runDue(): void {
+    if (this.due.length === 0) return
+    const now = this.due.filter((d) => d.at <= this.wallT)
+    if (now.length === 0) return
+    this.due = this.due.filter((d) => d.at > this.wallT)
+    for (const d of now) d.run()
+  }
+
   private sealedAnswer(res: { correct: boolean; ms: number; answered: string }): void {
     if (!this.sealedQ) return
     this.curriculum.answered(this.host, this.sealedQ, res.answered, res.correct, res.ms)
     if (res.correct) {
-      this.audio.evolve()
-      this.host.haptic("success")
-      const reward = rollCards(this.build, this.rng, 1, this.runT / 60, true)[0]
-      reward.apply()
-      this.feel.flash(1, 0.88, 0.5, 0.28, 3.6)
-      this.feel.punch(0.5)
-      this.feel.shake(0.4)
-      // Tagged with the panel it belongs to. A child who opens the cache and
-      // then picks an upgrade inside this beat is already back in play, and a
-      // banked level may have opened the NEXT panel by the time this fires —
-      // which this would then close without a card being taken.
-      const panel = this.levelUps
-      window.setTimeout(() => {
-        if (this.levelUps !== panel || this.mode !== "levelup") return
-        this.ui.hideCards()
-        this.ui.say(reward.title, `${reward.tag} — SEALED CACHE`, "#ffd166")
-        this.syncHud()
-        this.mode = "play"
-        this.lastT = performance.now()
-        this.acc = 0
-      }, 520)
+      this.openCache()
     } else {
       this.audio.answerWrong()
       this.host.haptic("failure")
@@ -1647,7 +1911,11 @@ export class Game {
     for (let k = 0; k < Math.round(90 * this.T.particleScale); k++) {
       const a = this.rng() * Math.PI * 2
       const sp = 120 + this.rng() * 420
-      this.particle(this.px, this.py, Math.cos(a) * sp, Math.sin(a) * sp, 0.8 + this.rng(), 7, 1, 0.94, 0.7, SHAPE.SPARK, 0.4)
+      this.particle(this.px, this.py, Math.cos(a) * sp, Math.sin(a) * sp, 0.8 + this.rng(), 7, 1, 0.94, 0.7, SHAPE.SPARK, 0.4, "moment")
+    }
+    if (this.play) {
+      this.fall()
+      return
     }
     this.mode = "rift"
     this.riftNeeded = this.revives + 1
@@ -1709,12 +1977,12 @@ export class Game {
     this.feel.shake(0.85)
     this.feel.punch(0.7)
     this.feel.flash(1, 0.95, 0.8, 0.34, 2.6)
-    this.ui.say("RISEN", "THE RIFT HELD", "#ffe6a8")
+    this.ui.say("RISEN", this.play ? "THE LIGHT RETURNS" : "THE RIFT HELD", "#ffe6a8")
     this.shock(this.px, this.py, Math.max(this.halfW, this.halfH) * 1.7, 9999, 0.9, 1, 1, 0.95, 0.7, 900)
     for (let k = 0; k < Math.round(160 * this.T.particleScale); k++) {
       const a = this.rng() * Math.PI * 2
       const sp = 260 + this.rng() * 900
-      this.particle(this.px, this.py, Math.cos(a) * sp, Math.sin(a) * sp, 0.6 + this.rng() * 0.8, 7 + this.rng() * 10, 1, 0.95, 0.75, SHAPE.SPARK, 0.45)
+      this.particle(this.px, this.py, Math.cos(a) * sp, Math.sin(a) * sp, 0.6 + this.rng() * 0.8, 7 + this.rng() * 10, 1, 0.95, 0.75, SHAPE.SPARK, 0.45, "moment")
     }
     this.ui.setLife(s.hp, s.maxHp)
   }
@@ -1753,7 +2021,9 @@ export class Game {
     this.ui.setXp(this.xp / this.xpNeed)
     this.ui.setKills(this.kills)
     this.ui.setWeapons(
-      this.build.weapons.map((w) => `${w.name} <b>${w.count}×${realDamage(w, s.dmgPct)}</b>`),
+      this.build.weapons.map((w) =>
+        this.play ? `${w.name} <b>${power(w, s.dmgPct)}</b>` : `${w.name} <b>${w.count}×${realDamage(w, s.dmgPct)}</b>`,
+      ),
     )
   }
 
@@ -1789,7 +2059,7 @@ export class Game {
       const a = (1 - u) * (1 - u) * 0.95
       const rr = S.r[i]
       r.sprite(S.x[i], S.y[i], rr, rr, 0, S.cr[i], S.cg[i], S.cb[i], a, SHAPE.RING, 0.1 + u * 0.16, 0.3)
-      r.sprite(S.x[i], S.y[i], rr * 0.96, rr * 0.96, 0, S.cr[i], S.cg[i], S.cb[i], a * 0.18, SHAPE.DISC, 2.4, 0)
+      if (this.T.halos) r.sprite(S.x[i], S.y[i], rr * 0.96, rr * 0.96, 0, S.cr[i], S.cg[i], S.cb[i], a * 0.18, SHAPE.DISC, 2.4, 0)
     }
 
     /* gems */
@@ -1805,7 +2075,7 @@ export class Game {
       const cr = big ? 1 : 0.34
       const cg = big ? 0.86 : 1
       const cb = big ? 0.36 : 0.86
-      r.sprite(x, y, sz * 2.6, sz * 2.6, 0, cr, cg, cb, 0.22, SHAPE.DISC, 1.7, 0)
+      if (this.T.halos) r.sprite(x, y, sz * 2.6, sz * 2.6, 0, cr, cg, cb, 0.22, SHAPE.DISC, 1.7, 0)
       r.sprite(x, y, sz * pulse, sz * pulse, t * 2 + i, cr, cg, cb, 1, SHAPE.GEM, 1, 0.3)
     }
 
@@ -1820,7 +2090,7 @@ export class Game {
       const rad = E.radius[i]
       const f = E.flash[i]
       const [cr, cg, cb] = def.col
-      r.sprite(x, y, rad * 2.3, rad * 2.3, 0, cr, cg, cb, 0.20 + f * 0.3, SHAPE.DISC, 1.9, 0)
+      if (this.T.halos) r.sprite(x, y, rad * 2.3, rad * 2.3, 0, cr, cg, cb, 0.20 + f * 0.3, SHAPE.DISC, 1.9, 0)
       r.sprite(x, y, rad, rad, E.rot[i], cr, cg, cb, 0.95, def.shape, 0.15, f * 0.9)
       if (def.elite) {
         const hpf = Math.max(0, E.hp[i] / E.maxHp[i])
@@ -1950,12 +2220,14 @@ export class Game {
       aberration: this.T.aberration && !this.reduced
         ? Math.min(0.010, this.feel.trauma * this.feel.trauma * 0.014 + (this.overcharge > 0 ? 0.0018 : 0))
         : 0,
-      vignette: 0.85,
+      vignette: 0.85 - this.scheme * 0.2,
       desat: this.desat,
       bloom: 1 + (this.overcharge > 0 ? 0.42 : 0),
+      light: this.scheme,
     })
 
-    if (this.mode === "play" || this.mode === "core") this.ui.setClock(this.runT)
+    // The arcade shows the host's play clock there instead, from its events.
+    if ((this.mode === "play" || this.mode === "core") && this.play?.clock.remaining == null) this.ui.setClock(this.runT)
   }
 
   private drawMelee(t: number): void {
@@ -2047,6 +2319,376 @@ export class Game {
     if (!this.coreLive || this.mode !== "play") return
     const dx = this.coreX - this.px
     const dy = this.coreY - this.py
-    if (dx * dx + dy * dy < 46 * 46) this.openQuestion()
+    if (dx * dx + dy * dy < 46 * 46) {
+      if (this.play) this.surge()
+      else this.openQuestion()
+    }
+  }
+
+
+  /** What is on screen now: for measuring, never for play. */
+  stats(): { creatures: number; particles: number; tier: TierName; level: number; slain: number; seconds: number } {
+    return {
+      creatures: this.E.pool.n,
+      particles: this.P.pool.n,
+      tier: this.T.name,
+      level: this.level,
+      slain: this.kills,
+      seconds: Math.round(this.runT),
+    }
+  }
+
+  /* ---------------------------------------------------------- the arcade */
+  //
+  // Everything below runs only under the arcade mode (`play.ts`). Dynawalla
+  // never passes a `PlayHost`, and none of it is reached there.
+
+  private wirePlay(play: PlayHost): void {
+    this.applySettings(play.settings)
+    this.onClock(play.clock)
+    const on = this.unsubs
+    on.push(play.on("settings", (s) => this.applySettings(s)))
+    on.push(play.on("pause", () => this.setHeld(true)))
+    on.push(play.on("resume", () => this.setHeld(false)))
+    on.push(play.on("clock", (c) => this.onClock(c)))
+    on.push(play.on("warning", (seconds) => this.onWarning(seconds)))
+    on.push(play.on("time-up", () => this.timeUp()))
+    if (play.paused) this.setHeld(true)
+    play.progress
+      .load()
+      .then((loaded) => {
+        // A run may have ended before the save arrived: its numbers and the
+        // save's are the same child's, so neither is dropped.
+        this.progress = mergeProgress(this.progress, loaded)
+        this.showTitleInfo()
+      })
+      .catch((err: unknown) => console.error("[horde] the save did not load", err))
+    this.showTitleInfo()
+  }
+
+  private applySettings(s: PlaySettings): void {
+    this.audio.setEnabled(s.sound)
+    if (s.reducedMotion !== this.reduced) {
+      this.reduced = s.reducedMotion
+      this.feel.reduced = this.reduced
+      this.feel.still = this.reduced
+      this.applyTier(this.T)
+    }
+    this.root.dataset["hzMotion"] = this.reduced ? "reduce" : "full"
+    this.root.dataset["hzScheme"] = s.scheme
+    this.scheme = s.scheme === "light" ? 1 : 0
+    // The insets themselves reach the overlay through the shell's source.
+    this.resize()
+    if (this.held) this.draw(0)
+  }
+
+  /**
+   * Stop, or carry on. While held nothing steps and nothing draws, and every
+   * animation on the page is held on its current frame, so the screen does not
+   * change by a pixel. The host suspends the sound.
+   */
+  private setHeld(on: boolean): void {
+    if (this.play?.over) on = true
+    if (on === this.held) return
+    this.held = on
+    this.root.classList.toggle("hz-held", on)
+    cancelAnimationFrame(this.raf)
+    if (!on) {
+      this.lastT = performance.now()
+      this.acc = 0
+      this.raf = requestAnimationFrame(this.tick)
+    }
+  }
+
+  private beginRound(): void {
+    if (!this.play || this.play.over || this.roundOpen) return
+    this.roundOpen = true
+    this.play.beginRound()
+    // A clock that already ran out (no round was open to give a grace to) has
+    // nothing left to start; the host answers with time-up.
+    this.onClock(this.play.clock)
+  }
+
+  private report(event: PlayReport): void {
+    this.play?.report(event)
+  }
+
+  /**
+   * The run is over: tell the host its score, keep its numbers, and say what
+   * it earned. The score is everything slain.
+   */
+  private closeRun(ending: RunEnding): { news: string[] } {
+    if (!this.play || !this.roundOpen) return { news: [] }
+    this.roundOpen = false
+    // The report first: ending the round in its grace is time-up, and after
+    // time-up the host takes nothing more about play.
+    this.report({ name: "run-ended", seconds: Math.round(this.runT), level: this.level, slain: this.kills, ending })
+    this.play.endRound(this.kills)
+    // A stress run is a measurement, not a child's run: it earns nothing.
+    if (this.stressed) return { news: [] }
+    const record = recordRun(this.progress, { slain: this.kills, seconds: this.runT, level: this.level })
+    this.progress = record.progress
+    this.play.progress
+      .store(this.progress)
+      .then((kept) => {
+        // What was kept may hold another device's larger numbers.
+        this.progress = mergeProgress(this.progress, kept)
+        this.showTitleInfo()
+      })
+      .catch((err: unknown) => console.error("[horde] the save was not kept", err))
+    const news: string[] = []
+    if (record.newBest) news.push("NEW BEST")
+    for (const name of record.earned) news.push(`${name} EARNED — IT DIVES WITH YOU NEXT TIME`)
+    if (record.earned.length === 0) {
+      const next = nextUnlock(this.progress)
+      if (next) news.push(`${next.name} IN ${next.more.toLocaleString("en-US")} MORE`)
+    }
+    return { news }
+  }
+
+  private runStats(): { label: string; value: string }[] {
+    const mm = Math.floor(this.runT / 60)
+    const ss = Math.floor(this.runT % 60)
+    return [
+      { label: "SLAIN", value: this.kills.toLocaleString("en-US") },
+      { label: "SURVIVED", value: `${mm}:${ss < 10 ? "0" : ""}${ss}` },
+      { label: "LEVEL", value: String(this.level) },
+      { label: "BEST", value: Math.max(this.progress.best.slain, this.kills).toLocaleString("en-US") },
+    ]
+  }
+
+  /**
+   * The child fell. One revive a run is offered, through the host's problem;
+   * diving again from the start sits beside it and is always free.
+   */
+  private fall(): void {
+    if (!this.play) return
+    this.mode = "over"
+    const revive = this.revives === 0 && this.play.offersOpen && !this.play.clock.grace && !this.play.over
+    if (!revive) {
+      const { news } = this.closeRun("fell")
+      this.ui.showOver(this.runStats(), "THE DARK TOOK YOU", { news, revive: false, again: "DIVE AGAIN" })
+      return
+    }
+    this.report({ name: "seal", kind: "revive", step: "offered" })
+    this.ui.showOver(this.runStats(), "THE DARK TOOK YOU", { news: [], revive: true, again: "DIVE AGAIN" })
+  }
+
+  private async askRevive(): Promise<void> {
+    if (!this.play || this.mode !== "over" || !this.roundOpen || this.revives > 0) return
+    this.ui.holdRevive()
+    const result = await this.play.offer("revive")
+    // Time ran out while the problem was up: the run is counted, nothing more to say.
+    if (!this.roundOpen || this.play.over) return
+    this.report({ name: "seal", kind: "revive", step: result.outcome })
+    if (this.mode !== "over") return
+    if (result.outcome === "unavailable") {
+      // The host could not show a problem: the offer stands, to try again.
+      this.ui.releaseRevive()
+      return
+    }
+    if (result.outcome === "opened") {
+      this.ui.hideOver()
+      this.revive()
+      this.celebrateTime(result.secondsAdded)
+      return
+    }
+    // Shut or declined: no second ask, no lecture. The run counts as it stood.
+    this.ui.withdrawRevive()
+    const { news } = this.closeRun("fell")
+    this.ui.showOver(this.runStats(), "THE DARK TOOK YOU", { news, revive: false, again: "DIVE AGAIN" })
+  }
+
+  /** The sealed card was chosen: ask for the problem, or carry the cache. */
+  private async takeSeal(): Promise<void> {
+    if (!this.play || this.mode !== "levelup" || !this.seal) return
+    const kind = this.seal
+    this.seal = null
+    if (kind === "carry") {
+      this.carry = CARRY_SECONDS
+      this.ui.setCache(0)
+      this.report({ name: "seal", kind: "carry", step: "kept" })
+      this.audio.card()
+      this.ui.hideCards()
+      this.ui.say("CACHE KEPT", "IT OPENS AS YOU SURVIVE", "#ffd166")
+      this.mode = "play"
+      this.lastT = performance.now()
+      this.acc = 0
+      return
+    }
+    const panel = this.levelUps
+    const result = await this.play.offer("chest")
+    // Time ran out while the problem was up: the run is counted, nothing more to say.
+    if (!this.roundOpen || this.play.over) return
+    this.report({ name: "seal", kind: "chest", step: result.outcome })
+    if (this.levelUps !== panel || this.mode !== "levelup") return
+    if (result.outcome === "opened") {
+      this.openCache()
+      this.celebrateTime(result.secondsAdded)
+    } else if (result.outcome === "unavailable" && this.carry < 0) {
+      // The host could not show a problem: the cache is the child's to carry.
+      this.seal = "carry"
+      this.ui.sealAsCache()
+    } else {
+      this.ui.shutSeal()
+    }
+  }
+
+  /** The arcade's opening: a full ring of drifters, close, all at once. */
+  private shoal(minutes: number): void {
+    this.shoaled = true
+    const rad = Math.max(this.halfW, this.halfH) * OPENING.reach
+    const turn = this.rng() * Math.PI * 2
+    for (let k = 0; k < OPENING.shoal; k++) {
+      const a = turn + (k / OPENING.shoal) * Math.PI * 2
+      const i = this.spawnAt(this.px + Math.cos(a) * rad, this.py + Math.sin(a) * rad, E_INDEX.drifter, minutes)
+      if (i < 0) continue
+      // One splinter each: the first thing the light touches bursts.
+      this.E.hp[i] = OPENING.shoalHp
+      this.E.maxHp[i] = OPENING.shoalHp
+    }
+  }
+
+  /** The light's first breath: a wave through the opening ring. */
+  private openingBurst(): void {
+    this.burst = true
+    this.sweep = OPENING.sweep
+    const rad = Math.max(this.halfW, this.halfH) * (OPENING.reach + 0.12)
+    this.shock(this.px, this.py, rad, OPENING.shoalHp * 4, 0.55, 1, 0.62, 0.95, 1, 260)
+    this.audio.nova()
+    this.feel.shake(0.3)
+    this.feel.punch(0.3)
+    this.feel.flash(0.55, 0.92, 1, 0.16, 4)
+  }
+
+  /** A carried cache fills as the child survives, then opens by itself. */
+  private ripen(dt: number): void {
+    this.carry -= dt
+    this.ui.setCache(1 - Math.max(0, this.carry) / CARRY_SECONDS)
+    if (this.carry > 0) return
+    this.carry = -1
+    this.ui.setCache(null)
+    this.report({ name: "seal", kind: "carry", step: "ripened" })
+    const reward = rollCards(this.build, this.rng, 1, (this.runT * this.pace) / 60, true, true)[0]
+    reward.apply()
+    this.audio.evolve()
+    this.feel.flash(1, 0.88, 0.5, 0.22, 3.6)
+    this.feel.punch(0.35)
+    this.ui.say(reward.title, `${reward.tag} — CACHE OPEN`, "#ffd166")
+    this.syncHud()
+  }
+
+  /**
+   * A CORE, in the arcade: swim into it and the light overcharges. A breath of
+   * bullet time, a wave that clears the water round you, nine seconds of ruin.
+   */
+  private surge(): void {
+    this.coreLive = false
+    this.overcharge = 9
+    this.timeScale = 0.2
+    this.timeScaleTarget = 1
+    this.audio.coreOpen()
+    this.audio.overcharge()
+    this.feel.stop(110)
+    this.feel.shake(0.6)
+    this.feel.punch(0.5)
+    this.feel.flash(1, 0.9, 0.55, 0.3, 3.4)
+    this.ui.say("OVERCHARGE", "NINE SECONDS OF RUIN", "#ffe08a")
+    this.shock(this.px, this.py, Math.max(this.halfW, this.halfH) * 0.95, 9999, 0.7, 1, 1, 0.86, 0.4, 620)
+    for (let k = 0; k < Math.round(90 * this.T.particleScale); k++) {
+      const a = this.rng() * Math.PI * 2
+      const sp = 220 + this.rng() * 700
+      this.particle(this.px, this.py, Math.cos(a) * sp, Math.sin(a) * sp, 0.5 + this.rng() * 0.6, 6 + this.rng() * 8, 1, 0.86, 0.42, this.rng() < 0.5 ? SHAPE.SPARK : SHAPE.DISC, 0.5, "moment")
+    }
+  }
+
+  /** A right answer added play time: the clock glows. The host owns the amount. */
+  private celebrateTime(seconds: number): void {
+    if (seconds <= 0) return
+    this.ui.celebrateTime()
+    this.ui.say("MORE TIME", "", "#7dffd0")
+  }
+
+  private onClock(clock: PlayClock): void {
+    const left = clock.remaining
+    this.windDown = left !== null && left <= 10 && this.roundOpen
+    this.ui.setTimeLeft(left, left !== null && left <= 10)
+    // Time ran out with a run in progress: close it in light, quickly.
+    if (clock.grace && this.roundOpen && this.finale <= 0) this.startFinale()
+  }
+
+  private onWarning(seconds: number): void {
+    if (!this.roundOpen || this.mode !== "play") return
+    if (seconds >= 60) this.ui.say("ONE MINUTE LEFT", "", "#ffe08a")
+    else this.ui.say("LAST SECONDS", "THE SWARM IS THINNING", "#ffe08a")
+  }
+
+  /**
+   * The grace: the run ends on a high. The swarm stops coming, a last wave of
+   * light clears the water, every gem comes home, and then the run is counted.
+   */
+  private startFinale(): void {
+    if (this.mode === "over") {
+      // Fallen, with the revive still on offer: count the run as it stood.
+      const { news } = this.closeRun("fell")
+      this.ui.showOver(this.runStats(), "TIME TO SURFACE", { news, revive: false, again: null })
+      return
+    }
+    if (this.mode === "levelup") {
+      this.ui.hideCards()
+      this.seal = null
+    }
+    this.mode = "play"
+    this.finale = FINALE_SECONDS
+    this.invuln = FINALE_SECONDS + 1
+    this.lastT = performance.now()
+    this.acc = 0
+    this.audio.nova()
+    this.feel.flash(1, 0.95, 0.75, 0.26, 2)
+    this.ui.say("TIME TO SURFACE", "WHAT A DIVE", "#ffe6a8", FINALE_SECONDS * 1000)
+    this.shock(this.px, this.py, Math.max(this.halfW, this.halfH) * 1.7, 9999, 1.2, 1, 1, 0.95, 0.7, 900)
+    for (let k = 0; k < this.G.pool.cap; k++) if (this.G.pool.alive[k] === 1) this.G.pulled[k] = 1
+  }
+
+  private endInLight(): void {
+    this.finale = 0
+    this.mode = "over"
+    const { news } = this.closeRun("time-up")
+    this.ui.showOver(this.runStats(), "TIME TO SURFACE", { news, revive: false, again: null })
+  }
+
+  /**
+   * Play is over. Any run still open is counted now, the last frame is drawn,
+   * and nothing moves again.
+   */
+  private timeUp(): void {
+    if (this.roundOpen) {
+      const fell = this.mode === "over"
+      this.finale = 0
+      this.mode = "over"
+      const { news } = this.closeRun(fell ? "fell" : "time-up")
+      this.ui.showOver(this.runStats(), "TIME TO SURFACE", { news, revive: false, again: null })
+    } else if (this.mode === "over") {
+      this.ui.showOver(this.runStats(), "TIME TO SURFACE", { revive: false, again: null })
+    } else if (this.mode === "title") {
+      this.ui.hideTitle()
+      this.mode = "over"
+      this.ui.showOver([], "TIME TO SURFACE", { news: ["SEE YOU IN THE DEEP"], revive: false, again: null })
+    }
+    this.ui.hideCards()
+    this.root.classList.add("hz-over")
+    this.draw(0)
+    this.setHeld(true)
+  }
+
+  /** The best run and the bonus weapons, on the title screen. */
+  private showTitleInfo(): void {
+    if (!this.play) return
+    const best = this.progress.best.slain > 0 ? `BEST ${this.progress.best.slain.toLocaleString("en-US")} SLAIN` : null
+    const have = new Set(unlocked(this.progress))
+    this.ui.setTitleInfo(
+      best,
+      BONUS_WEAPONS.map((w) => ({ key: w.key, name: w.name, unlocked: have.has(w.key), chosen: this.progress.start === w.key })),
+    )
   }
 }
