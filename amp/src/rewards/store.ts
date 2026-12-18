@@ -37,6 +37,7 @@ import {
   type SettingsRow,
 } from "./settings.js";
 import {
+  DEFAULT_VALUES,
   MS_PER_SECOND,
   resolveRewardValues,
   SECONDS_PER_MINUTE,
@@ -148,6 +149,8 @@ type SessionRow = {
   day: string;
   activity: string;
   active: boolean;
+  tab_id: string;
+  tab_seq: string;
   last_seen_at: Date;
   charged: string;
   active_seconds: string;
@@ -165,14 +168,24 @@ type OpenSession = MeterSession & {
   day: string;
   dayEnd: number;
   values: RewardValues;
+  tabId: string;
+  tabSeq: number;
 };
+/** A terms row's values over today's defaults: a session opened before a
+ * release added a variable reads that variable's default, never nothing. */
+export const storedValues = (stored: Partial<RewardValues>): RewardValues => ({
+  ...DEFAULT_VALUES,
+  ...stored,
+});
 const sessionOf = (row: SessionRow): OpenSession => ({
   id: row.id,
   termsId: row.terms_id,
   policyVersion: row.policy_version,
   day: row.day,
   dayEnd: row.day_end.getTime(),
-  values: row.values,
+  values: storedValues(row.values),
+  tabId: row.tab_id,
+  tabSeq: Number(row.tab_seq),
   activity: row.activity,
   active: row.active,
   charged: Number(row.charged),
@@ -188,7 +201,16 @@ type EndReason =
   | "bank"
   | "daily-limit"
   | "midnight"
-  | "rewards-off";
+  | "rewards-off"
+  | "terms";
+/** A check-in's word: where the page is, whether the learner is there, and
+ * which tab says so: its id, and its count of check-ins (`seq`, rising). */
+export type CheckInWord = {
+  activity: string;
+  active: boolean;
+  tab: string;
+  seq: number;
+};
 
 /**
  * One learner's bank, its sessions and their items. Every method runs
@@ -301,7 +323,11 @@ export class RewardStore {
         .query(
           `INSERT INTO amp_reward_terms(id,policy_version,"values") VALUES($1,$2,$3)
            ON CONFLICT(id) DO NOTHING`,
-          [id, context.policy.version, JSON.stringify(termsValues(context.values))],
+          [
+            id,
+            context.policy.version,
+            JSON.stringify(termsValues(context.values)),
+          ],
         )
         .then(() => id);
       this.terms.set(id, written);
@@ -396,7 +422,7 @@ export class RewardStore {
         );
     }
     if (values["earn.basis"] === "active-time")
-      earned += await this.payActiveTime(context);
+      earned += await this.payActiveTime(context, answer.attemptId);
     return {
       earned,
       balance: await this.balance(),
@@ -445,12 +471,15 @@ export class RewardStore {
    * and minutes counted while the bank was full pay 0 and are not paid
    * later.
    */
-  private async payActiveTime(context: RewardContext): Promise<number> {
+  private async payActiveTime(
+    context: RewardContext,
+    attemptId?: string,
+  ): Promise<number> {
     const days = (
       await this.db.query(
         `SELECT to_char(a.day,'YYYY-MM-DD') AS day,
            floor(sum(a.active_ms)/$3::numeric/$4::numeric)::int AS minutes,
-           COALESCE((SELECT max(split_part(r.source_id,'#',2)::int) FROM amp_reward_ledger r
+           COALESCE((SELECT max(reverse(split_part(reverse(r.source_id),'#',1))::int) FROM amp_reward_ledger r
              WHERE r.learner_id=$1 AND r.reason='active-time'
                AND split_part(r.source_id,'#',1)=to_char(a.day,'YYYY-MM-DD')),0) AS paid
          FROM amp_active_days a
@@ -461,10 +490,20 @@ export class RewardStore {
       )
     ).rows as { day: string; minutes: number; paid: number }[];
     let earned = 0;
+    // Minutes spent guessing fast (the combined floor) pay its share.
+    const rate =
+      days.some(({ minutes, paid }) => minutes > paid) &&
+      (await this.guessing(context.values, attemptId))
+        ? context.values["integrity.accuracyMultiplier"]
+        : 1;
     for (const { day, minutes, paid } of days) {
       if (minutes <= paid) continue;
       const amount = Math.min(
-        (minutes - paid) * context.values["earn.secondsPerActiveMinute"],
+        Math.floor(
+          (minutes - paid) *
+            context.values["earn.secondsPerActiveMinute"] *
+            rate,
+        ),
         await this.room(context.values),
       );
       const inserted = await this.db.query(
@@ -504,24 +543,43 @@ export class RewardStore {
       ).rows[0].seconds as number | null;
       if (seconds !== null && seconds < paceSeconds) rate *= paceMultiplier;
     }
+    if (await this.guessing(values, attemptId))
+      rate *= values["integrity.accuracyMultiplier"];
+    return rate;
+  }
+  /**
+   * The combined floor: among the learner's last `integrity.accuracyWindow`
+   * answers (but `attemptId`), fewer than `integrity.accuracyMinShare` were
+   * right or careful. A miss is careful unless it came at a guess's pace
+   * (`integrity.paceSeconds` from its problem or the answer before it, the
+   * pace floor's measure). A slow, struggling child is never here; a child
+   * tapping fast through misses is.
+   */
+  private async guessing(values: RewardValues, attemptId?: string) {
     const window = values["integrity.accuracyWindow"];
     const minShare = values["integrity.accuracyMinShare"];
-    const accuracyMultiplier = values["integrity.accuracyMultiplier"];
-    if (minShare > 0 && accuracyMultiplier < 1) {
-      const recent = (
-        await this.db.query(
-          `SELECT (outcome->>'correct')::boolean AS correct FROM amp_attempts
-           WHERE learner_id=$1 AND id<>$2 ORDER BY created_at DESC,id DESC LIMIT $3`,
-          [this.learnerId, attemptId, window],
-        )
-      ).rows as { correct: boolean }[];
-      if (
-        recent.length >= window &&
-        recent.filter((row) => row.correct).length / recent.length < minShare
+    const paceSeconds = values["integrity.paceSeconds"];
+    if (minShare <= 0 || paceSeconds <= 0) return false;
+    if (values["integrity.accuracyMultiplier"] >= 1) return false;
+    const recent = (
+      await this.db.query(
+        `SELECT correct,seconds FROM (
+           SELECT r.id,r.created_at,r.correct,
+             EXTRACT(EPOCH FROM r.created_at-GREATEST(r.served,lag(r.created_at) OVER (ORDER BY r.created_at,r.id)))::float8 AS seconds
+           FROM (SELECT a.id,a.created_at,(a.outcome->>'correct')::boolean AS correct,i.created_at AS served
+             FROM amp_attempts a LEFT JOIN amp_instances i ON i.id=a.problem_id
+             WHERE a.learner_id=$1 AND a.id<>COALESCE($2,'')
+             ORDER BY a.created_at DESC,a.id DESC LIMIT $3+1) r) paced
+         ORDER BY created_at DESC,id DESC LIMIT $3`,
+        [this.learnerId, attemptId ?? null, window],
       )
-        rate *= accuracyMultiplier;
-    }
-    return rate;
+    ).rows as { correct: boolean; seconds: number | null }[];
+    if (recent.length < window) return false;
+    const careful = recent.filter(
+      (row) =>
+        row.correct || row.seconds === null || row.seconds >= paceSeconds,
+    ).length;
+    return careful / recent.length < minShare;
   }
   private async previousMissed(skillId: string, attemptId?: string) {
     const row = (
@@ -582,7 +640,7 @@ export class RewardStore {
     const row = (
       await this.db.query(
         `SELECT s.id,s.terms_id,s.policy_version,to_char(s.day,'YYYY-MM-DD') AS day,s.activity,s.active,
-           s.last_seen_at,s.charged,s.active_seconds,s.game_seconds,s.ran_out_at,s.ran_out,
+           s.tab_id,s.tab_seq,s.last_seen_at,s.charged,s.active_seconds,s.game_seconds,s.ran_out_at,s.ran_out,
            ((s.day+1)::timestamp AT TIME ZONE amp_learner_zone($1)) AS day_end,t."values"
          FROM amp_reward_sessions s JOIN amp_reward_terms t ON t.id=s.terms_id
          WHERE s.learner_id=$1 AND s.ended_at IS NULL`,
@@ -595,7 +653,7 @@ export class RewardStore {
   private async persist(session: OpenSession): Promise<void> {
     await this.db.query(
       `UPDATE amp_reward_sessions SET activity=$2,active=$3,last_seen_at=$4,charged=$5,
-         active_seconds=$6,game_seconds=$7,ran_out_at=$8,ran_out=$9 WHERE id=$1`,
+         active_seconds=$6,game_seconds=$7,ran_out_at=$8,ran_out=$9,tab_id=$10,tab_seq=$11 WHERE id=$1`,
       [
         session.id,
         session.activity,
@@ -606,6 +664,8 @@ export class RewardStore {
         session.gameSeconds,
         session.ranOutAt === null ? null : new Date(session.ranOutAt),
         session.ranOut,
+        session.tabId,
+        session.tabSeq,
       ],
     );
   }
@@ -658,13 +718,20 @@ export class RewardStore {
   /** Opens a session for `day`, from `at`. */
   private async insertSession(
     context: RewardContext,
-    input: { day: string; at: number; activity: string; active: boolean },
+    input: {
+      day: string;
+      at: number;
+      activity: string;
+      active: boolean;
+      tab: string;
+      seq: number;
+    },
   ): Promise<OpenSession> {
     const id = randomUUID();
     const termsId = await this.termsFor(context);
     await this.db.query(
-      `INSERT INTO amp_reward_sessions(id,learner_id,terms_id,policy_version,day,started_at,activity,active,last_seen_at)
-       VALUES($1,$2,$3,$4,$5::date,$6,$7,$8,$6)`,
+      `INSERT INTO amp_reward_sessions(id,learner_id,terms_id,policy_version,day,started_at,activity,active,last_seen_at,tab_id,tab_seq)
+       VALUES($1,$2,$3,$4,$5::date,$6,$7,$8,$6,$9,$10)`,
       [
         id,
         this.learnerId,
@@ -674,6 +741,8 @@ export class RewardStore {
         new Date(input.at),
         input.activity,
         input.active,
+        input.tab,
+        input.seq,
       ],
     );
     return (await this.openRow())!;
@@ -709,6 +778,8 @@ export class RewardStore {
         at: open.dayEnd,
         activity: open.activity,
         active: open.active,
+        tab: open.tabId,
+        seq: open.tabSeq,
       });
     }
     const after: OpenSession = {
@@ -719,7 +790,10 @@ export class RewardStore {
         spentToday: await this.spentOn(open.day, open.id),
       }),
     };
-    if (after.ranOutAt !== null && standingOf(after, now, after.values) === "over") {
+    if (
+      after.ranOutAt !== null &&
+      standingOf(after, now, after.values) === "over"
+    ) {
       await this.close(after, endOf(after, after.values), after.ranOut!);
       return null;
     }
@@ -748,7 +822,11 @@ export class RewardStore {
   }
 
   /** What a screen needs of an open session, by the server's clock. */
-  private async sessionView(session: OpenSession, standing: Standing, now: number) {
+  private async sessionView(
+    session: OpenSession,
+    standing: Standing,
+    now: number,
+  ) {
     const limit = session.values["limit.dailySeconds"];
     const spent = await this.spentOn(session.day, session.id);
     const grace = isGame(session.activity)
@@ -803,8 +881,8 @@ export class RewardStore {
 
   /** Everything a learner's screen shows. Off: `{ enabled: false }`. */
   async state() {
-    const context = await this.context();
-    if (!context || !valuesActive(context.values))
+    const context = await this.onOrClose();
+    if (context === null || context === "closed")
       return { enabled: false as const };
     const { values } = context;
     const clock = await this.clock();
@@ -832,7 +910,10 @@ export class RewardStore {
         ? await this.sessionView(open.session, open.standing, clock.now)
         : null,
       ended: open ? null : await this.lastEnded(context),
-      today: { spentSeconds: await this.spentOn(clock.day), limitSeconds: limit },
+      today: {
+        spentSeconds: await this.spentOn(clock.day),
+        limitSeconds: limit,
+      },
       inventory: await this.inventory(),
       equipped: await this.equipped(),
     };
@@ -878,20 +959,75 @@ export class RewardStore {
     throw new ApiError(400, "activity-unknown");
   }
 
+  /** Rewards in force; or, off, `"closed"` after closing the session open
+   * under them (charged to now under its own terms, ending `rewards-off`),
+   * or null with none open. */
+  private async onOrClose(): Promise<RewardContext | "closed" | null> {
+    const context = await this.context();
+    if (context && valuesActive(context.values)) return context;
+    // Offered nowhere: no session was ever opened, and no query.
+    if (!this.availability) return null;
+    const clock = await this.clock();
+    const open = await this.settle(clock.now);
+    if (open) {
+      let session = open.session;
+      if (open.standing === "running")
+        session = {
+          ...session,
+          ...charge(session, Math.min(clock.now, session.dayEnd), {
+            values: session.values,
+            ledger: await this.ledger(),
+            spentToday: await this.spentOn(session.day, session.id),
+          }),
+        };
+      await this.close(
+        session,
+        session.ranOutAt ?? session.lastSeenAt,
+        "rewards-off",
+      );
+      return "closed";
+    }
+    return null;
+  }
+  /** Rewards in force, or while they are off: the session just closed
+   * under them (a write, so an answer, not a refusal that would undo it),
+   * else a refusal. */
+  private async onOrOff() {
+    const context = await this.onOrClose();
+    if (context === null) throw new ApiError(409, "rewards-off");
+    if (context !== "closed") return context;
+    return {
+      session: null,
+      ended: "rewards-off" as const,
+      balance: await this.balance(),
+    };
+  }
+
   /**
    * Opens the market for the learner, or goes on with the session already
    * open (another tab, a refresh, a return within the resume window): an
-   * accident never costs the entry minimum again.
+   * accident never costs the entry minimum again. The tab that opens it
+   * holds it. A place that spends time opens only on a bank with time in
+   * it, whatever the entry minimum.
    */
-  async startSession(activity: string) {
-    const context = await this.required();
-    const where = this.activity(activity, context.values);
+  async startSession(word: Omit<CheckInWord, "active">) {
+    const context = await this.onOrOff();
+    if (!("policy" in context)) return context;
+    const where = this.activity(word.activity, context.values);
     const clock = await this.clock();
     const open = await this.settle(clock.now);
-    if (open) return this.checkInWith(context, open, clock, where, true);
+    if (open)
+      return this.checkInWith(context, open, clock, {
+        ...word,
+        activity: where,
+        active: true,
+      });
     const gate = await this.gate(context, clock);
     if (!gate.open) throw new ApiError(409, gate.reason);
+    if ((rateOf(where, context.values) ?? 0) > 0 && (await this.balance()) < 1)
+      throw new ApiError(409, "not-enough-time");
     const session = await this.insertSession(context, {
+      ...word,
       day: clock.day,
       at: clock.now,
       activity: where,
@@ -901,40 +1037,98 @@ export class RewardStore {
   }
   /** The page's check-in: what it is doing, and whether the learner is
    * there. Charges the time since the last one at what the page said then. */
-  async checkIn(activity: string, active: boolean) {
-    const context = await this.required();
-    const where = this.activity(activity, context.values);
+  async checkIn(word: CheckInWord) {
+    const context = await this.onOrOff();
+    if (!("policy" in context)) return context;
+    const where = this.activity(word.activity, context.values);
     const clock = await this.clock();
     const open = await this.settle(clock.now);
     if (!open) return this.closedView(context);
-    return this.checkInWith(context, open, clock, where, active);
+    return this.checkInWith(context, open, clock, { ...word, activity: where });
   }
   private async checkInWith(
     context: RewardContext,
     open: { session: OpenSession; standing: Standing },
     clock: { now: number; day: string },
-    activity: string,
-    active: boolean,
+    word: CheckInWord,
   ) {
+    // Another tab, hidden, or a word from the holding tab older than one
+    // already counted: nothing changes. Another tab where the learner is
+    // takes the session over.
+    if (
+      open.session.tabId === word.tab
+        ? word.seq <= open.session.tabSeq
+        : !word.active
+    )
+      return this.view(open.session, open.standing, clock.now);
     let session: OpenSession | null = open.session;
     if (open.standing === "running")
       session = await this.advance(context, session, clock.now, clock.day);
-    else if (open.standing === "paused" && clock.day !== session.day) {
+    else if (open.standing === "paused")
+      // Back after the lapse window: the gap costs the window, once, at
+      // what the page said last. A page that checks in less often than
+      // the window pays for it as if it had.
+      session = await this.advance(
+        context,
+        session,
+        session.lastSeenAt +
+          session.values["session.lapseSeconds"] * MS_PER_SECOND,
+        clock.day,
+      );
+    if (session && session.day !== clock.day) {
       // Back after midnight: yesterday's session ends where it was left.
       await this.close(session, session.lastSeenAt, "midnight");
       session = await this.insertSession(context, {
+        ...word,
         day: clock.day,
         at: clock.now,
-        activity,
-        active,
       });
     }
+    if (
+      session &&
+      session.ranOutAt !== null &&
+      standingOf(session, clock.now, session.values) === "over"
+    ) {
+      await this.close(
+        session,
+        endOf(session, session.values),
+        session.ranOut!,
+      );
+      session = null;
+    }
     if (!session) return this.closedView(context);
-    // Paused or in grace: nothing is charged for the time since.
+    if (
+      session.ranOutAt === null &&
+      termsIdOf(context.policy.version, context.values) !== session.termsId
+    ) {
+      // An adult changed something (or the policy did): the time so far
+      // stays under the terms it was charged under, and the session goes
+      // on under the new ones, with no entry minimum.
+      await this.close(session, session.lastSeenAt, "terms");
+      session = await this.insertSession(context, {
+        ...word,
+        day: clock.day,
+        at: clock.now,
+      });
+    }
+    if (
+      word.active &&
+      word.activity !== session.activity &&
+      session.ranOutAt === null &&
+      (rateOf(word.activity, session.values) ?? 0) > 0 &&
+      (await this.ledger()) - session.charged < 1
+    ) {
+      // An empty bank opens no place that spends time: no round, and no
+      // round's grace.
+      await this.close(session, session.lastSeenAt, "bank");
+      return this.closedView(context);
+    }
     const next: OpenSession = {
       ...session,
-      activity,
-      active,
+      activity: word.activity,
+      active: word.active,
+      tabId: word.tab,
+      tabSeq: word.seq,
       lastSeenAt: Math.max(session.lastSeenAt, clock.now),
     };
     await this.persist(next);
@@ -954,10 +1148,11 @@ export class RewardStore {
       balance: await this.balance(),
     };
   }
-  /** "Save my time": the session ends now, charged to this moment, and
+  /** "Save time": the session ends now, charged to this moment, and
    * nothing more is spent. */
   async endSession() {
-    const context = await this.required();
+    const context = await this.onOrOff();
+    if (!("policy" in context)) return context;
     const clock = await this.clock();
     const open = await this.settle(clock.now);
     if (open) {
@@ -968,7 +1163,9 @@ export class RewardStore {
       if (session)
         await this.close(
           session,
-          session.ranOutAt === null ? clock.now : endOf(session, session.values),
+          session.ranOutAt === null
+            ? clock.now
+            : endOf(session, session.values),
           session.ranOut ?? "saved",
         );
     }
@@ -1096,10 +1293,7 @@ export class RewardStore {
         )
       ).rows[0].paid,
     );
-    const left = Math.max(
-      0,
-      context.values["games.dailyAwardSeconds"] - today,
-    );
+    const left = Math.max(0, context.values["games.dailyAwardSeconds"] - today);
     return this.pay(
       context,
       "game-award",

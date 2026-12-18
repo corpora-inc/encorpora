@@ -116,8 +116,7 @@ export function rewardPolicy(version: string): RewardPolicy {
 }
 
 /** Whether the values give a learner anything at all. */
-export const valuesActive = (values: RewardValues) =>
-  values["rewards.offered"];
+export const valuesActive = (values: RewardValues) => values["rewards.offered"];
 
 /** An item's price in seconds: 0 for a starter, otherwise at least a
  * second. The catalog's prices are seconds. */

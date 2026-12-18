@@ -40,21 +40,32 @@ export function registerRewardRoutes(
     withRewards(request, (r) => r.catalog()),
   );
   const activity = z.string().min(1).max(ID_MAX);
+  /** Which tab says so, and its count of check-ins (rising). */
+  const tab = {
+    tab: z.string().min(1).max(ID_MAX),
+    seq: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+  };
   /** Opens the market, or goes on with the open session. */
   app.post(`${base}/session`, (request) => {
     const body = z
-      .strictObject({ activity: activity.optional() })
+      .strictObject({ activity: activity.optional(), ...tab })
       .parse(request.body ?? {});
-    return withRewards(request, (r) => r.startSession(body.activity ?? "hub"));
+    return withRewards(request, (r) =>
+      r.startSession({
+        activity: body.activity ?? "hub",
+        tab: body.tab,
+        seq: body.seq,
+      }),
+    );
   });
   /** What the page is doing now, and whether the learner is there. */
   app.post(`${base}/session/check-in`, (request) => {
     const body = z
-      .strictObject({ activity, active: z.boolean() })
+      .strictObject({ activity, active: z.boolean(), ...tab })
       .parse(request.body);
-    return withRewards(request, (r) => r.checkIn(body.activity, body.active));
+    return withRewards(request, (r) => r.checkIn(body));
   });
-  /** "Save my time": the session ends now. */
+  /** "Save time": the session ends now. */
   app.post(`${base}/session/end`, (request) => {
     empty.parse(request.body ?? {});
     return withRewards(request, (r) => r.endSession());

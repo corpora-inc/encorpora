@@ -56,8 +56,11 @@ CREATE INDEX amp_reward_ledger_terms ON amp_reward_ledger(terms_id);
 -- (`DialId`, by variable id). A dial not named takes the policy's value.
 ALTER TABLE amp_reward_class_settings
   ADD COLUMN dials jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(dials)='object');
+-- 0188's game minutes a day (0 to 240) become the daily limit, held in the
+-- registry's range (`limit.dailySeconds`, 60 to 14400): 0, no games, is its
+-- strictest, one minute.
 UPDATE amp_reward_class_settings
-  SET dials=jsonb_build_object('limit.dailySeconds',daily_play_minutes*60)
+  SET dials=jsonb_build_object('limit.dailySeconds',LEAST(GREATEST(daily_play_minutes*60,60),14400))
   WHERE daily_play_minutes IS NOT NULL;
 ALTER TABLE amp_reward_class_settings DROP COLUMN daily_play_minutes;
 
@@ -86,6 +89,11 @@ CREATE TABLE amp_reward_sessions (
   activity text NOT NULL CHECK (activity ~ '^(hub|studio|(game|film):[a-z][a-z0-9-]{0,63})$'),
   active boolean NOT NULL,
   last_seen_at timestamptz NOT NULL,
+  -- The tab that holds the session, and the count of its last check-in
+  -- counted: another tab's hidden word changes nothing, and an older word
+  -- from this one is not counted after a newer.
+  tab_id text NOT NULL CHECK (length(tab_id) BETWEEN 1 AND 100),
+  tab_seq bigint NOT NULL CHECK (tab_seq>=0),
   -- Seconds charged so far, with the fraction kept; the ledger row is its
   -- whole seconds, rounded down.
   charged numeric NOT NULL DEFAULT 0 CHECK (charged>=0),
@@ -97,7 +105,12 @@ CREATE TABLE amp_reward_sessions (
   ran_out_at timestamptz,
   ran_out text CHECK (ran_out IN ('bank','daily-limit')),
   ended_at timestamptz,
-  end_reason text CHECK (end_reason IN ('saved','lapsed','bank','daily-limit','midnight','rewards-off')),
+  -- Wall-clock seconds from opening to the close, beside what it charged:
+  -- for analysis only (the server cannot see who was there).
+  open_seconds numeric GENERATED ALWAYS AS (EXTRACT(EPOCH FROM ended_at-started_at)) STORED,
+  -- `terms`: an adult's change reached the session; the rest goes on in
+  -- the next, under the new values.
+  end_reason text CHECK (end_reason IN ('saved','lapsed','bank','daily-limit','midnight','rewards-off','terms')),
   ledger_id uuid REFERENCES amp_reward_ledger(id) ON DELETE SET NULL,
   CHECK ((ended_at IS NULL) = (end_reason IS NULL)),
   CHECK ((ran_out_at IS NULL) = (ran_out IS NULL))

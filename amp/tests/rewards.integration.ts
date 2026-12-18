@@ -14,7 +14,10 @@ import { catalogItem } from "../src/rewards/catalog.js";
 import type { RewardsAvailability } from "../src/rewards/availability.js";
 import { listMeteredGame } from "../src/rewards/games.js";
 import { assignRewardPolicy } from "../src/rewards/store.js";
-import { DEFAULT_VALUES, resolveRewardValues } from "../src/rewards/variables.js";
+import {
+  DEFAULT_VALUES,
+  resolveRewardValues,
+} from "../src/rewards/variables.js";
 import {
   registerSchoolRoutes,
   type SchoolServices,
@@ -291,17 +294,32 @@ test(
       `/api/v1/school/classes/${classId}/rewards`;
 
     const sessionPath = (learnerId: string) => `${rewards(learnerId)}/session`;
-    const start = (learnerId: string, credential: string, activity?: string) =>
-      post(sessionPath(learnerId), credential, activity ? { activity } : {});
+    /** Each tab counts its check-ins; one count serves every tab here. */
+    let said = 0;
+    const start = (
+      learnerId: string,
+      credential: string,
+      activity?: string,
+      tab = "tab-a",
+    ) =>
+      post(sessionPath(learnerId), credential, {
+        ...(activity ? { activity } : {}),
+        tab,
+        seq: ++said,
+      });
     const checkIn = (
       learnerId: string,
       credential: string,
       activity: string,
       active = true,
+      tab = "tab-a",
+      seq = ++said,
     ) =>
       post(`${sessionPath(learnerId)}/check-in`, credential, {
         activity,
         active,
+        tab,
+        seq,
       });
     const save = (learnerId: string, credential: string) =>
       post(`${sessionPath(learnerId)}/end`, credential);
@@ -359,8 +377,11 @@ test(
           enabled: false,
         });
         for (const [path, body] of [
-          ["session", {}],
-          ["session/check-in", { activity: "hub", active: true }],
+          ["session", { tab: "tab-a", seq: 1 }],
+          [
+            "session/check-in",
+            { activity: "hub", active: true, tab: "tab-a", seq: 1 },
+          ],
           ["session/end", {}],
           ["purchases", { requestId: randomUUID(), itemId: "top-stripes" }],
           ["equipped", { slot: "top", itemId: null }],
@@ -603,8 +624,13 @@ test(
         { activity: "hub", active: true, charged: 0 },
       ])
         assert.equal(
-          (await post(`${sessionPath(maya.learnerId)}/check-in`, mayaToken, body))
-            .statusCode,
+          (
+            await post(
+              `${sessionPath(maya.learnerId)}/check-in`,
+              mayaToken,
+              body,
+            )
+          ).statusCode,
           400,
         );
       for (const path of ["ledger", "balance", "points", "grants", "visit"]) {
@@ -639,8 +665,14 @@ test(
         assert.equal(before.enabled, true);
         assert.equal(before.balance, 240);
         assert.equal(before.entrySeconds, 600);
-        assert.deepEqual(before.display, { unit: "points", pointsPerSecond: 1 });
-        assert.deepEqual(before.market, { open: false, reason: "market-locked" });
+        assert.deepEqual(before.display, {
+          unit: "points",
+          pointsPerSecond: 1,
+        });
+        assert.deepEqual(before.market, {
+          open: false,
+          reason: "market-locked",
+        });
         assert.equal(before.session, null);
         assert.equal(
           (
@@ -694,7 +726,7 @@ test(
         assert.equal(back.json().balance, 585, "hidden time is free");
         // Everyone reads the same bank while the session is open.
         assert.equal((await state(maya.learnerId, maya.parent)).balance, 585);
-        // Save my time: 8 s more in the studio, then nothing more is spent.
+        // Save time: 8 s more in the studio, then nothing more is spent.
         await ago(maya.learnerId, 8);
         const saved = await save(maya.learnerId, mayaToken);
         assert.equal(saved.statusCode, 200, saved.body);
@@ -717,6 +749,17 @@ test(
           583,
           "one ledger row when it closed",
         );
+        // Beside what it charged, how long it was open by the wall clock:
+        // the 108 s, hidden time included.
+        assert.equal(
+          (
+            await db.query(
+              "SELECT round(open_seconds)::int AS s FROM amp_reward_sessions WHERE learner_id=$1",
+              [maya.learnerId],
+            )
+          ).rows[0].s,
+          108,
+        );
         // 583 is short of 600 again: three right answers open it.
         const gate = await state(maya.learnerId, mayaToken);
         assert.deepEqual(gate.market, { open: false, reason: "market-locked" });
@@ -729,7 +772,7 @@ test(
     );
 
     await t.test(
-      "a lost connection: paused, resumed within the window with no minimum, closed after it at the last check-in",
+      "a lost connection: paused, resumed within the window with no minimum for the lapse window once, closed after it at the last check-in",
       async () => {
         const lily = await onFamily("Lior Fixture", "Lily");
         await seed(lily.learnerId, 620);
@@ -742,84 +785,319 @@ test(
           (await checkIn(lily.learnerId, lily.parent, "hub")).json().balance,
           610,
         );
-        // Gone 100 s: paused, and nothing is charged for the gap.
+        // Gone 100 s: paused.
         await ago(lily.learnerId, 100);
         assert.equal(
           (await state(lily.learnerId, lily.parent)).session.standing,
           "paused",
         );
-        // Back within the window, under the minimum now: the same session.
+        // Back within the window, under the minimum now: the same session,
+        // and the gap costs the lapse window once (45 s at a quarter is
+        // 11.25), never the whole 100 s.
         const resumed = await checkIn(lily.learnerId, lily.parent, "hub");
         assert.equal(resumed.json().session.standing, "running");
-        assert.equal(resumed.json().balance, 610);
+        assert.equal(
+          resumed.json().balance,
+          599,
+          "21.25 in all, rounded in the child's favor",
+        );
         assert.equal((await sessions(lily.learnerId)).length, 1);
         // A refresh (a start from the badge again) goes on with it too.
         await ago(lily.learnerId, 30);
         const refreshed = await start(lily.learnerId, lily.parent);
         assert.equal(refreshed.statusCode, 200, refreshed.body);
-        assert.equal(
-          refreshed.json().balance,
-          603,
-          "30 s at a quarter is 7.5: 17.5 in all, rounded in the child's favor",
-        );
-        // A page that never checks in again: closed where it was last seen.
+        assert.equal(refreshed.json().balance, 592, "28.75 in all");
+        // A page that never checks in again: closed where it was last seen,
+        // with nothing more charged.
         await ago(lily.learnerId, 200);
         const after = await state(lily.learnerId, lily.parent);
         assert.equal(after.session, null);
-        assert.equal(after.ended, null, "it ended long ago, as far as the page knows");
+        assert.equal(
+          after.ended,
+          null,
+          "it ended long ago, as far as the page knows",
+        );
         const [only] = await sessions(lily.learnerId);
         assert.equal(only!.end_reason, "lapsed");
-        assert.equal(only!.charged, 17);
-        assert.equal(only!.ledger, -17);
-        assert.equal(after.balance, 603);
-        assert.deepEqual(after.market, { open: true, reason: null }, "603 of 600");
+        assert.equal(only!.charged, 28);
+        assert.equal(only!.ledger, -28);
+        assert.equal(after.balance, 592);
         // A check-in to a closed session says so and charges nothing.
         const late = await checkIn(lily.learnerId, lily.parent, "hub");
         assert.equal(late.statusCode, 200, late.body);
         assert.equal(late.json().session, null);
-        assert.equal(late.json().balance, 603);
+        assert.equal(late.json().balance, 592);
       },
     );
 
     await t.test(
-      "two devices and concurrent check-ins share one session and charge the wall clock once",
+      "a page that checks in once a minute pays the lapse window of every minute, not nothing",
+      async () => {
+        const ivo = await onFamily("Ines Fixture", "Ivo");
+        await seed(ivo.learnerId, 1000);
+        assert.equal(
+          (await start(ivo.learnerId, ivo.parent, "game:test-sums")).statusCode,
+          200,
+        );
+        // Four minutes, a check-in each: 45 s of each at half is 22.5.
+        for (let minute = 0; minute < 4; minute++) {
+          await ago(ivo.learnerId, 60);
+          const word = await checkIn(
+            ivo.learnerId,
+            ivo.parent,
+            "game:test-sums",
+          );
+          assert.equal(word.statusCode, 200, word.body);
+        }
+        assert.equal((await state(ivo.learnerId, ivo.parent)).balance, 910);
+        assert.equal((await save(ivo.learnerId, ivo.parent)).statusCode, 200);
+      },
+    );
+
+    await t.test(
+      "two tabs or devices: a hidden one changes nothing, the one where the learner is holds the session, the wall clock is charged once",
       async () => {
         const dev = await onFamily("Dara Fixture", "Dev");
         await seed(dev.learnerId, 1000);
         assert.equal(
-          (await start(dev.learnerId, dev.parent, "game:test-sums")).statusCode,
+          (await start(dev.learnerId, dev.parent, "game:test-sums", "game-tab"))
+            .statusCode,
           200,
         );
+        const now = async () => {
+          const open = (await state(dev.learnerId, dev.parent)).session;
+          return [open.activity, open.active];
+        };
+        // A hub tab left open behind the game, hidden: its word changes
+        // nothing.
         await ago(dev.learnerId, 30);
-        // Two devices, at the same moment: 30 s at half, once.
+        const hidden = await checkIn(
+          dev.learnerId,
+          dev.parent,
+          "hub",
+          false,
+          "hub-tab",
+        );
+        assert.equal(hidden.statusCode, 200, hidden.body);
+        assert.deepEqual(await now(), ["game:test-sums", true]);
+        // The game's own check-in: 30 s at half, charged.
+        assert.equal(
+          (
+            await checkIn(
+              dev.learnerId,
+              dev.parent,
+              "game:test-sums",
+              true,
+              "game-tab",
+            )
+          ).json().balance,
+          985,
+        );
+        // Both at the same moment: the wall clock once, and the game holds.
+        await ago(dev.learnerId, 30);
         const [a, b] = await Promise.all([
-          checkIn(dev.learnerId, dev.parent, "game:test-sums"),
-          checkIn(dev.learnerId, dev.parent, "studio"),
+          checkIn(
+            dev.learnerId,
+            dev.parent,
+            "game:test-sums",
+            true,
+            "game-tab",
+          ),
+          checkIn(dev.learnerId, dev.parent, "hub", false, "hub-tab"),
         ]);
         assert.equal(a.statusCode, 200, a.body);
         assert.equal(b.statusCode, 200, b.body);
         assert.equal(a.json().session.id, b.json().session.id);
-        assert.equal((await state(dev.learnerId, dev.parent)).balance, 985);
+        assert.equal((await state(dev.learnerId, dev.parent)).balance, 970);
+        assert.deepEqual(await now(), ["game:test-sums", true]);
         assert.equal((await sessions(dev.learnerId)).length, 1);
+        // The learner goes to the other tab: it takes the session over, and
+        // the game's tab, hidden now, changes nothing.
+        const taken = await checkIn(
+          dev.learnerId,
+          dev.parent,
+          "studio",
+          true,
+          "hub-tab",
+        );
+        assert.equal(taken.json().session.activity, "studio");
+        await ago(dev.learnerId, 40);
+        await checkIn(
+          dev.learnerId,
+          dev.parent,
+          "game:test-sums",
+          false,
+          "game-tab",
+        );
+        assert.deepEqual(await now(), ["studio", true]);
+        // A word from the holding tab older than one already counted (it
+        // was on its way) changes nothing either.
+        await checkIn(dev.learnerId, dev.parent, "studio", false, "hub-tab", 1);
+        assert.deepEqual(await now(), ["studio", true]);
+        assert.equal(
+          (
+            await checkIn(dev.learnerId, dev.parent, "studio", true, "hub-tab")
+          ).json().balance,
+          960,
+          "40 s in the studio at a quarter",
+        );
         // An unlisted game, a film, a made-up place: refused, nothing charged.
         assert.equal(
-          (await checkIn(dev.learnerId, dev.parent, "game:not-listed")).statusCode,
+          (
+            await checkIn(
+              dev.learnerId,
+              dev.parent,
+              "game:not-listed",
+              true,
+              "hub-tab",
+            )
+          ).statusCode,
           404,
         );
         for (const activity of ["film:intro", "lobby", "game:"])
           assert.equal(
-            (await checkIn(dev.learnerId, dev.parent, activity)).statusCode,
+            (
+              await checkIn(
+                dev.learnerId,
+                dev.parent,
+                activity,
+                true,
+                "hub-tab",
+              )
+            ).statusCode,
             400,
             activity,
           );
         // A game for fun spends at full speed.
-        await checkIn(dev.learnerId, dev.parent, "game:test-balloons");
+        await checkIn(
+          dev.learnerId,
+          dev.parent,
+          "game:test-balloons",
+          true,
+          "hub-tab",
+        );
         await ago(dev.learnerId, 20);
         assert.equal(
-          (await checkIn(dev.learnerId, dev.parent, "hub")).json().balance,
-          965,
+          (
+            await checkIn(dev.learnerId, dev.parent, "hub", true, "hub-tab")
+          ).json().balance,
+          940,
         );
         assert.equal((await save(dev.learnerId, dev.parent)).statusCode, 200);
+      },
+    );
+
+    await t.test(
+      "an adult's change reaches an open session; rewards off closes it, charged to then",
+      async () => {
+        const ada = await onFamily("Abe Fixture", "Ada");
+        await seed(ada.learnerId, 3000);
+        assert.equal((await start(ada.learnerId, ada.parent)).statusCode, 200);
+        await ago(ada.learnerId, 40);
+        assert.equal(
+          (await checkIn(ada.learnerId, ada.parent, "hub")).json().balance,
+          2990,
+        );
+        // The parent sets a one-minute day mid-play: the next check-in
+        // closes what came before under the old terms and goes on under
+        // the new, with no entry minimum.
+        assert.equal(
+          (
+            await post(settings(ada.classId), ada.parent, {
+              dials: { "limit.dailySeconds": 60 },
+            })
+          ).statusCode,
+          200,
+        );
+        const split = await checkIn(
+          ada.learnerId,
+          ada.parent,
+          "game:test-balloons",
+        );
+        assert.equal(split.statusCode, 200, split.body);
+        assert.equal(split.json().session.limitLeftSeconds, 50);
+        // A game for fun: the limit's 50 s, then the round's grace, and it
+        // closes for the day.
+        await ago(ada.learnerId, 40);
+        await checkIn(ada.learnerId, ada.parent, "game:test-balloons");
+        await ago(ada.learnerId, 40);
+        const over = await checkIn(
+          ada.learnerId,
+          ada.parent,
+          "game:test-balloons",
+        );
+        assert.equal(over.json().session, null);
+        assert.equal(over.json().ended, "daily-limit");
+        assert.deepEqual(
+          (await sessions(ada.learnerId)).map((row) => [
+            row.end_reason,
+            row.charged,
+          ]),
+          [
+            ["terms", 10],
+            ["daily-limit", 50],
+          ],
+        );
+        // Rewards turned off under an open session: the check-in closes it
+        // with what it charged, and says so.
+        assert.equal(
+          (
+            await post(settings(ada.classId), ada.parent, {
+              dials: { "limit.dailySeconds": null },
+            })
+          ).statusCode,
+          200,
+        );
+        assert.equal((await start(ada.learnerId, ada.parent)).statusCode, 200);
+        await ago(ada.learnerId, 40);
+        await post(settings(ada.classId), ada.parent, { enabled: false });
+        const off = await checkIn(ada.learnerId, ada.parent, "hub");
+        assert.equal(off.statusCode, 200, off.body);
+        assert.deepEqual(off.json(), {
+          session: null,
+          ended: "rewards-off",
+          balance: 2930,
+        });
+        const closed = (await sessions(ada.learnerId)).at(-1)!;
+        assert.deepEqual(
+          [closed.end_reason, closed.charged, closed.ledger],
+          ["rewards-off", 10, -10],
+        );
+        // Read with nothing but the state: closed the same way.
+        await post(settings(ada.classId), ada.parent, { enabled: true });
+        assert.equal((await start(ada.learnerId, ada.parent)).statusCode, 200);
+        await ago(ada.learnerId, 20);
+        await post(settings(ada.classId), ada.parent, { enabled: false });
+        assert.deepEqual(await state(ada.learnerId, ada.parent), {
+          enabled: false,
+        });
+        const last = (await sessions(ada.learnerId)).at(-1)!;
+        assert.deepEqual([last.end_reason, last.charged], ["rewards-off", 5]);
+      },
+    );
+
+    await t.test(
+      "with no entry minimum, an empty bank opens no place that spends time, and grants no round's grace",
+      async () => {
+        const nia = await onFamily("Nadia Fixture", "Nia");
+        await db.query(
+          "INSERT INTO amp_reward_policy_assignments(id,learner_id,policy_version) VALUES($1,$2,'coins-v1')",
+          [randomUUID(), nia.learnerId],
+        );
+        const game = await start(nia.learnerId, nia.parent, "game:test-sums");
+        assert.equal(game.statusCode, 409, game.body);
+        assert.equal(game.json().error, "not-enough-time");
+        // The hub costs nothing here: it opens on an empty bank.
+        assert.equal((await start(nia.learnerId, nia.parent)).statusCode, 200);
+        // From it, a game: the session ends at once, with no round's grace.
+        const into = await checkIn(nia.learnerId, nia.parent, "game:test-sums");
+        assert.equal(into.statusCode, 200, into.body);
+        assert.equal(into.json().session, null);
+        assert.equal(into.json().ended, "bank");
+        assert.equal(
+          (await sessions(nia.learnerId)).at(-1)!.end_reason,
+          "bank",
+        );
       },
     );
 
@@ -830,7 +1108,10 @@ test(
         // 1,505: the 1,500 cap, once 10 s of the studio are charged, is out
         // of reach.
         await seed(pia.learnerId, 1505);
-        assert.equal((await start(pia.learnerId, pia.parent, "studio")).statusCode, 200);
+        assert.equal(
+          (await start(pia.learnerId, pia.parent, "studio")).statusCode,
+          200,
+        );
         await ago(pia.learnerId, 40);
         await checkIn(pia.learnerId, pia.parent, "studio");
         const buy = (itemId: string, requestId = randomUUID()) =>
@@ -851,7 +1132,10 @@ test(
           price: 480,
           balance: 1015,
         });
-        assert.deepEqual((await buy("accessory-backpack", requestId)).json(), bought.json());
+        assert.deepEqual(
+          (await buy("accessory-backpack", requestId)).json(),
+          bought.json(),
+        );
         assert.equal(
           (await buy("shoes-high-tops", requestId)).json().error,
           "request-reused",
@@ -864,8 +1148,12 @@ test(
         ]);
         assert.equal(ticked.statusCode, 200, ticked.body);
         const sum = async () =>
-          (await ledger(pia.learnerId)).reduce((total, r) => total + r.amount, 0);
-        const balance = (await state(pia.learnerId, pia.parent)).balance as number;
+          (await ledger(pia.learnerId)).reduce(
+            (total, r) => total + r.amount,
+            0,
+          );
+        const balance = (await state(pia.learnerId, pia.parent))
+          .balance as number;
         assert.ok(balance >= 0);
         assert.equal(raced.statusCode, 200, raced.body);
         assert.equal(balance, 1015 - 960 - 10);
@@ -892,18 +1180,25 @@ test(
         assert.equal((await state(pia.learnerId, pia.parent)).ended, null);
         // Two purchases at once cannot both spend the same seconds.
         await seed(pia.learnerId, 940);
-        assert.equal((await start(pia.learnerId, pia.parent, "studio")).statusCode, 200);
+        assert.equal(
+          (await start(pia.learnerId, pia.parent, "studio")).statusCode,
+          200,
+        );
         const [x, y] = await Promise.all([
           buy("top-lantern-jacket"), // 1,800: too dear alone
           buy("shoes-high-tops"), // 720
         ]);
-        assert.deepEqual(
-          [x.statusCode, y.statusCode].sort(),
-          [200, 409],
-        );
+        assert.deepEqual([x.statusCode, y.statusCode].sort(), [200, 409]);
         await seed(pia.learnerId, 1000);
-        const [z, w] = await Promise.all([buy("face-painted"), buy("hair-sky-coils")]); // 720, 900 of 1,280
-        assert.deepEqual([z.statusCode, w.statusCode].sort(), [200, 409], `${z.body} ${w.body}`);
+        const [z, w] = await Promise.all([
+          buy("face-painted"),
+          buy("hair-sky-coils"),
+        ]); // 720, 900 of 1,280
+        assert.deepEqual(
+          [z.statusCode, w.statusCode].sort(),
+          [200, 409],
+          `${z.body} ${w.body}`,
+        );
         assert.ok((await sum()) >= 0);
         assert.equal((await save(pia.learnerId, pia.parent)).statusCode, 200);
       },
@@ -915,11 +1210,16 @@ test(
         const gus = await onFamily("Gael Fixture", "Gus");
         await seed(gus.learnerId, 610);
         assert.equal(
-          (await start(gus.learnerId, gus.parent, "game:test-balloons")).statusCode,
+          (await start(gus.learnerId, gus.parent, "game:test-balloons"))
+            .statusCode,
           200,
         );
         await ago(gus.learnerId, 30);
-        const ten = await checkIn(gus.learnerId, gus.parent, "game:test-balloons");
+        const ten = await checkIn(
+          gus.learnerId,
+          gus.parent,
+          "game:test-balloons",
+        );
         assert.equal(ten.json().balance, 580);
         // Spend down to 0 inside the lapse window, a check-in at a time.
         for (let i = 0; i < 14; i++) {
@@ -928,19 +1228,30 @@ test(
         }
         // 20 left: out 20 s into the next 30.
         await ago(gus.learnerId, 30);
-        const zero = await checkIn(gus.learnerId, gus.parent, "game:test-balloons");
+        const zero = await checkIn(
+          gus.learnerId,
+          gus.parent,
+          "game:test-balloons",
+        );
         assert.equal(zero.statusCode, 200, zero.body);
         const view = zero.json().session;
         assert.equal(zero.json().balance, 0);
         assert.equal(view.standing, "grace");
         assert.equal(view.ranOut, "bank");
-        assert.ok(view.graceSeconds > 8 && view.graceSeconds <= 10, String(view.graceSeconds));
+        assert.ok(
+          view.graceSeconds > 8 && view.graceSeconds <= 10,
+          String(view.graceSeconds),
+        );
         // Grace is not charged, and the bank never goes below zero.
         await checkIn(gus.learnerId, gus.parent, "game:test-balloons");
         assert.equal((await state(gus.learnerId, gus.parent)).balance, 0);
         // Past the grace: play ends, whatever the page says.
         await ago(gus.learnerId, 11);
-        const over = await checkIn(gus.learnerId, gus.parent, "game:test-balloons");
+        const over = await checkIn(
+          gus.learnerId,
+          gus.parent,
+          "game:test-balloons",
+        );
         assert.equal(over.json().session, null);
         assert.equal(over.json().ended, "bank");
         const [closed] = await sessions(gus.learnerId);
@@ -962,21 +1273,42 @@ test(
         });
         await seed(dot.learnerId, 5000);
         // An earlier session today spent 590.
-        assert.equal((await start(dot.learnerId, dot.parent, "game:test-balloons")).statusCode, 200);
+        assert.equal(
+          (await start(dot.learnerId, dot.parent, "game:test-balloons"))
+            .statusCode,
+          200,
+        );
         await db.query(
           "UPDATE amp_reward_sessions SET charged=590 WHERE learner_id=$1 AND ended_at IS NULL",
           [dot.learnerId],
         );
-        assert.equal((await save(dot.learnerId, dot.parent)).json().balance, 4410);
-        const second = await start(dot.learnerId, dot.parent, "game:test-balloons");
+        assert.equal(
+          (await save(dot.learnerId, dot.parent)).json().balance,
+          4410,
+        );
+        const second = await start(
+          dot.learnerId,
+          dot.parent,
+          "game:test-balloons",
+        );
         assert.equal(second.json().session.limitLeftSeconds, 10);
         await ago(dot.learnerId, 15);
-        const capped = await checkIn(dot.learnerId, dot.parent, "game:test-balloons");
+        const capped = await checkIn(
+          dot.learnerId,
+          dot.parent,
+          "game:test-balloons",
+        );
         assert.equal(capped.json().session.ranOut, "daily-limit");
-        assert.equal(capped.json().balance, 4400, "10 more, then the day's limit");
+        assert.equal(
+          capped.json().balance,
+          4400,
+          "10 more, then the day's limit",
+        );
         await ago(dot.learnerId, 25);
         assert.equal(
-          (await checkIn(dot.learnerId, dot.parent, "game:test-balloons")).json().ended,
+          (
+            await checkIn(dot.learnerId, dot.parent, "game:test-balloons")
+          ).json().ended,
           "daily-limit",
         );
         const shut = await state(dot.learnerId, dot.parent);
@@ -1007,7 +1339,11 @@ test(
         let east = (20 - zone + 86_400) % 86_400; // local - UTC, seconds
         if (east > 43_200) east -= 86_400;
         const abs = Math.abs(east);
-        const hms = [Math.floor(abs / 3600), Math.floor((abs % 3600) / 60), abs % 60]
+        const hms = [
+          Math.floor(abs / 3600),
+          Math.floor((abs % 3600) / 60),
+          abs % 60,
+        ]
           .map((n) => String(n).padStart(2, "0"))
           .join(":");
         // POSIX zones count west as positive.
@@ -1022,8 +1358,15 @@ test(
           )
         ).rows[0].t as string;
         assert.match(local, /^00:00:(1|2)\d$/, `local time ${local}`);
-        await db.query("UPDATE amp_reward_sessions SET day=day-5 WHERE learner_id=$1", [dot.learnerId]);
-        assert.equal((await start(dot.learnerId, dot.parent, "game:test-balloons")).statusCode, 200);
+        await db.query(
+          "UPDATE amp_reward_sessions SET day=day-5 WHERE learner_id=$1",
+          [dot.learnerId],
+        );
+        assert.equal(
+          (await start(dot.learnerId, dot.parent, "game:test-balloons"))
+            .statusCode,
+          200,
+        );
         // Opened 30 s ago, in yesterday.
         await db.query(
           `UPDATE amp_reward_sessions SET day=(clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date-1,
@@ -1031,7 +1374,11 @@ test(
            WHERE learner_id=$1 AND ended_at IS NULL`,
           [dot.learnerId],
         );
-        const across = await checkIn(dot.learnerId, dot.parent, "game:test-balloons");
+        const across = await checkIn(
+          dot.learnerId,
+          dot.parent,
+          "game:test-balloons",
+        );
         assert.equal(across.statusCode, 200, across.body);
         assert.equal(across.json().session.standing, "running");
         const split = (await sessions(dot.learnerId)).slice(-2);
@@ -1042,7 +1389,10 @@ test(
           Math.abs(split[0]!.charged + split[1]!.charged - 30) <= 1,
           `${split[0]!.charged} + ${split[1]!.charged} is the 30 s, split at midnight`,
         );
-        assert.ok(split[0]!.charged >= 8 && split[0]!.charged <= 11, String(split[0]!.charged));
+        assert.ok(
+          split[0]!.charged >= 8 && split[0]!.charged <= 11,
+          String(split[0]!.charged),
+        );
         assert.equal((await save(dot.learnerId, dot.parent)).statusCode, 200);
       },
     );
@@ -1052,7 +1402,8 @@ test(
       async () => {
         const ana = await onFamily("Abel Fixture", "Ana");
         await seed(ana.learnerId, 900);
-        const balance = async () => (await state(ana.learnerId, ana.parent)).balance;
+        const balance = async () =>
+          (await state(ana.learnerId, ana.parent)).balance;
         assert.equal(await balance(), 900);
         await assignRewardPolicy(db, { classId: ana.classId }, "coins-v1");
         const coins = await state(ana.learnerId, ana.parent);
@@ -1093,11 +1444,17 @@ test(
         assert.equal(row.policy_version, "coins-v1");
         assert.equal(row.terms_policy, "coins-v1");
         const expected = resolveRewardValues({
-          policy: (await import("../src/rewards/policy.js")).COINS_POLICY.values,
-          dials: [{ "bank.entrySeconds": 300, "earn.secondsPerRightAnswer": 30 }],
+          policy: (await import("../src/rewards/policy.js")).COINS_POLICY
+            .values,
+          dials: [
+            { "bank.entrySeconds": 300, "earn.secondsPerRightAnswer": 30 },
+          ],
         });
         assert.deepEqual(row.values, { ...expected });
-        assert.equal(Object.keys(row.values).length, Object.keys(DEFAULT_VALUES).length);
+        assert.equal(
+          Object.keys(row.values).length,
+          Object.keys(DEFAULT_VALUES).length,
+        );
         // A session records its terms too, and its ledger row the same.
         assert.equal((await start(ana.learnerId, ana.parent)).statusCode, 200);
         await ago(ana.learnerId, 20);
@@ -1121,10 +1478,16 @@ test(
         assert.equal(await balance(), 930 - 10);
         // The none policy for the learner alone: rewards off, the bank kept.
         await assignRewardPolicy(db, { learnerId: ana.learnerId }, "none-v1");
-        assert.deepEqual(await state(ana.learnerId, ana.parent), { enabled: false });
+        assert.deepEqual(await state(ana.learnerId, ana.parent), {
+          enabled: false,
+        });
         const quiet = await answer(ana.parent, ana.learnerId);
         assert.equal("reward" in quiet.body, false);
-        await assignRewardPolicy(db, { learnerId: ana.learnerId }, "time-bank-v1");
+        await assignRewardPolicy(
+          db,
+          { learnerId: ana.learnerId },
+          "time-bank-v1",
+        );
         assert.equal(await balance(), 920);
         await assert.rejects(
           assignRewardPolicy(db, { classId: ana.classId }, "rewards-made-up"),
@@ -1166,7 +1529,11 @@ test(
             ).statusCode,
             200,
           );
-        const practiced = (learnerId: string, minutes: number, surface = "practice") =>
+        const practiced = (
+          learnerId: string,
+          minutes: number,
+          surface = "practice",
+        ) =>
           db.query(
             `INSERT INTO amp_active_days(learner_id,day,surface,skill_id,active_ms)
              VALUES($1,(clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date,$2,'',$3)
@@ -1195,7 +1562,9 @@ test(
         // minute pays a minute's worth, right or wrong.
         assert.equal(await earned(slow, 1), 0);
         await practiced(slow.learnerId, 1.5);
-        const wrong = await answer(slow.parent, slow.learnerId, { correct: false });
+        const wrong = await answer(slow.parent, slow.learnerId, {
+          correct: false,
+        });
         assert.equal(wrong.body.reward.earned, 60);
         assert.equal(
           (
@@ -1206,6 +1575,51 @@ test(
           ).rows[0].n,
           0,
           "a right answer pays nothing more on this basis",
+        );
+      },
+    );
+
+    await t.test(
+      "the guessing floor: fast misses trip it, a slow, struggling child's never do, and it holds active time too",
+      async () => {
+        const cy = await onFamily("Cara Fixture", "Cy");
+        // Nine slow misses and a right answer: one right in the last ten,
+        // all careful.
+        for (let i = 0; i < 9; i++)
+          await answer(cy.parent, cy.learnerId, { correct: false });
+        await answer(cy.parent, cy.learnerId);
+        const struggling = await answer(cy.parent, cy.learnerId);
+        assert.equal(
+          struggling.body.reward.earned,
+          60,
+          "a slow, struggling child's right answer pays in full",
+        );
+        const teo = await onFamily("Tam Fixture", "Teo");
+        // Ten misses tapped through, a second each.
+        for (let i = 0; i < 10; i++)
+          await answer(teo.parent, teo.learnerId, { correct: false, after: 1 });
+        const lucky = await answer(teo.parent, teo.learnerId);
+        assert.equal(lucky.body.reward.earned, 0, "guessing fast trips it");
+        // Earning by active time: the same floor.
+        for (const child of [cy, teo]) {
+          await post(settings(child.classId), child.parent, {
+            dials: { "earn.basis": "active-time" },
+          });
+          await db.query(
+            `INSERT INTO amp_active_days(learner_id,day,surface,skill_id,active_ms)
+             VALUES($1,(clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date,'practice','',120000)`,
+            [child.learnerId],
+          );
+        }
+        assert.equal(
+          (await answer(cy.parent, cy.learnerId)).body.reward.earned,
+          120,
+          "two careful minutes pay two minutes",
+        );
+        assert.equal(
+          (await answer(teo.parent, teo.learnerId)).body.reward.earned,
+          0,
+          "two minutes of tapping fast through misses pay nothing",
         );
       },
     );
@@ -1244,7 +1658,8 @@ test(
           });
         assert.equal((await leave(true, kai.parent)).statusCode, 404);
         assert.equal((await leave(true, mayaToken)).statusCode, 401);
-        const balance = (await state(maya.learnerId, maya.parent)).balance as number;
+        const balance = (await state(maya.learnerId, maya.parent))
+          .balance as number;
         const off = await leave(true);
         assert.equal(off.statusCode, 200, off.body);
         assert.deepEqual(off.json(), { id: person, leftOff: true });
@@ -1274,12 +1689,42 @@ test(
           [randomUUID(), learnerId],
         );
         // Ten minutes active in the market, six of them in a game.
-        assert.equal((await start(learnerId, rosa.parent, "hub")).statusCode, 200);
+        assert.equal(
+          (await start(learnerId, rosa.parent, "hub")).statusCode,
+          200,
+        );
         await db.query(
           "UPDATE amp_reward_sessions SET active_seconds=600,game_seconds=360,charged=300.6 WHERE learner_id=$1 AND ended_at IS NULL",
           [learnerId],
         );
         await save(learnerId, rosa.parent);
+        // A session of a day before the range, its row written today: its
+        // spend is that day's, not today's.
+        const old = randomUUID();
+        const oldRow = randomUUID();
+        await db.query(
+          `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+           VALUES($1,$2,-50,'market',$3,'time-bank-v1',repeat('0',64))`,
+          [oldRow, learnerId, old],
+        );
+        await db.query(
+          `INSERT INTO amp_reward_sessions(id,learner_id,terms_id,policy_version,day,started_at,activity,active,
+             last_seen_at,tab_id,tab_seq,charged,ended_at,end_reason,ledger_id)
+           VALUES($1,$2,repeat('0',64),'time-bank-v1',(now() AT TIME ZONE amp_learner_zone($2))::date-60,
+             now()-interval '60 days','hub',true,now()-interval '60 days','tab-a',1,50,
+             now()-interval '60 days','lapsed',$3)`,
+          [old, learnerId, oldRow],
+        );
+        // A session open now: what it has charged is spent, and out of the
+        // bank, before its row is written.
+        assert.equal(
+          (await start(learnerId, rosa.parent, "hub")).statusCode,
+          200,
+        );
+        await db.query(
+          "UPDATE amp_reward_sessions SET charged=100.4 WHERE learner_id=$1 AND ended_at IS NULL",
+          [learnerId],
+        );
         await db.query(
           `INSERT INTO amp_active_days(learner_id,day,surface,skill_id,active_ms) VALUES
              ($1::text,(now() AT TIME ZONE amp_learner_zone($1::text))::date,'practice','add-within-20',1560000),
@@ -1301,8 +1746,8 @@ test(
             name: "Rosa",
             leftOff: false,
             earnedSeconds: 1800,
-            spentSeconds: 300,
-            balanceSeconds: 1920,
+            spentSeconds: 400,
+            balanceSeconds: 1770,
             marketMinutes: 10,
             gameMinutes: 6,
             practiceMinutes: 30,
@@ -1368,7 +1813,9 @@ test(
           return response.json().results;
         };
         const paid = async () =>
-          (await ledger(learnerId)).map((row) => [row.source_id, row.amount]).sort();
+          (await ledger(learnerId))
+            .map((row) => [row.source_id, row.amount])
+            .sort();
         const person = (await get(settings(omar.classId), omar.parent)).json()
           .students[0].id as string;
         const [first, ...rest] = attempts;
@@ -1390,14 +1837,22 @@ test(
           ["replay", "replay"],
         );
         assert.deepEqual(await paid(), once, "a re-sync pays once");
-        await post(`${settings(omar.classId)}/students/${person}`, omar.parent, {
-          leftOff: true,
-        });
+        await post(
+          `${settings(omar.classId)}/students/${person}`,
+          omar.parent,
+          {
+            leftOff: true,
+          },
+        );
         assert.equal((await sync([fourth!]))[0]!.status, "accepted");
         assert.deepEqual(await paid(), once);
-        await post(`${settings(omar.classId)}/students/${person}`, omar.parent, {
-          leftOff: false,
-        });
+        await post(
+          `${settings(omar.classId)}/students/${person}`,
+          omar.parent,
+          {
+            leftOff: false,
+          },
+        );
         const narrowed = await server(new Set([randomUUID()]));
         assert.equal(
           (await sync([fifth!], narrowed.app))[0]!.status,
@@ -1456,29 +1911,45 @@ test(
         const learnerId = lena.learnerId;
         await seed(learnerId, 900);
         assert.equal((await start(learnerId, lena.parent)).statusCode, 200);
-        const bought = await post(`${rewards(learnerId)}/purchases`, lena.parent, {
-          requestId: randomUUID(),
-          itemId: "top-stripes",
-        });
+        const bought = await post(
+          `${rewards(learnerId)}/purchases`,
+          lena.parent,
+          {
+            requestId: randomUUID(),
+            itemId: "top-stripes",
+          },
+        );
         assert.equal(bought.statusCode, 200, bought.body);
         await save(learnerId, lena.parent);
         const before = await state(learnerId, lena.parent);
         const kept = await rewardRows(learnerId);
         for (const availability of [undefined, new Set([kai.classId])]) {
           const { app: withdrawn } = await server(availability);
-          const quiet = await answer(lena.parent, learnerId, { via: withdrawn });
+          const quiet = await answer(lena.parent, learnerId, {
+            via: withdrawn,
+          });
           assert.equal("reward" in quiet.body, false);
           assert.deepEqual(
             (await get(rewards(learnerId), lena.parent, withdrawn)).json(),
             { enabled: false },
           );
-          const refused = await get(`${rewards(learnerId)}/catalog`, lena.parent, withdrawn);
+          const refused = await get(
+            `${rewards(learnerId)}/catalog`,
+            lena.parent,
+            withdrawn,
+          );
           assert.equal(refused.json().error, "rewards-off");
           for (const [path, body] of [
-            ["session", {}],
-            ["session/check-in", { activity: "hub", active: true }],
+            ["session", { tab: "tab-a", seq: 1 }],
+            [
+              "session/check-in",
+              { activity: "hub", active: true, tab: "tab-a", seq: 1 },
+            ],
             ["session/end", {}],
-            ["purchases", { requestId: randomUUID(), itemId: "shoes-high-tops" }],
+            [
+              "purchases",
+              { requestId: randomUUID(), itemId: "shoes-high-tops" },
+            ],
             ["equipped", { slot: "top", itemId: "top-stripes" }],
           ] as const) {
             const response = await post(
@@ -1515,9 +1986,13 @@ test(
           [id, email],
         );
         const rui = `amp|${id}`;
-        const invited = await post("/api/v1/family/second-parent", ines.parent, {
-          email,
-        });
+        const invited = await post(
+          "/api/v1/family/second-parent",
+          ines.parent,
+          {
+            email,
+          },
+        );
         assert.equal(invited.statusCode, 201, invited.body);
         const link = mailed.filter((m) => m.to === email).at(-1)!.url;
         const [token, proof] = new URL(link).hash.slice(1).split(".");
@@ -1529,7 +2004,8 @@ test(
         const controls = await get(settings(ines.classId), rui);
         assert.equal(controls.json().canEdit, true);
         assert.equal(
-          (await post(settings(ines.classId), rui, { enabled: true })).statusCode,
+          (await post(settings(ines.classId), rui, { enabled: true }))
+            .statusCode,
           200,
         );
         await answer(ines.parent, learnerId);
@@ -1543,8 +2019,11 @@ test(
           200,
         );
         for (const [path, body] of [
-          ["session", {}],
-          ["session/check-in", { activity: "hub", active: true }],
+          ["session", { tab: "tab-a", seq: 1 }],
+          [
+            "session/check-in",
+            { activity: "hub", active: true, tab: "tab-a", seq: 1 },
+          ],
           ["session/end", {}],
           ["purchases", { requestId: randomUUID(), itemId: "top-stripes" }],
           ["equipped", { slot: "top", itemId: null }],
@@ -1576,7 +2055,9 @@ test(
         const classOff = await practiceState();
         assert.equal(classOff, unset);
         assert.equal("rewards" in JSON.parse(unset), false);
-        const offAnswer = await answer(lea.parent, lea.learnerId, { via: nowhere });
+        const offAnswer = await answer(lea.parent, lea.learnerId, {
+          via: nowhere,
+        });
         // Which optional fields a problem has varies by problem.
         const keys = Object.keys(offAnswer.body)
           .filter((key) => key !== "variant")
@@ -1591,8 +2072,13 @@ test(
         // On: practice-state says so, and every answer says what it paid.
         await post(settings(lea.classId), lea.parent, { enabled: true });
         assert.equal(JSON.parse(await practiceState()).rewards, true);
-        assert.equal("rewards" in JSON.parse(await practiceState(nowhere)), false);
-        const wrong = await answer(lea.parent, lea.learnerId, { correct: false });
+        assert.equal(
+          "rewards" in JSON.parse(await practiceState(nowhere)),
+          false,
+        );
+        const wrong = await answer(lea.parent, lea.learnerId, {
+          correct: false,
+        });
         assert.deepEqual(wrong.body.reward, {
           earned: 0,
           balance: 0,
@@ -1633,14 +2119,25 @@ test(
         });
         await ago(fay.learnerId, 20);
         await save(fay.learnerId, fay.parent);
-        await assignRewardPolicy(db, { learnerId: fay.learnerId }, "time-bank-v1");
+        await assignRewardPolicy(
+          db,
+          { learnerId: fay.learnerId },
+          "time-bank-v1",
+        );
         const families = new FamilyRepository(db);
         let exported = "";
-        for await (const chunk of families.export(fay.parent)) exported += chunk;
+        for await (const chunk of families.export(fay.parent))
+          exported += chunk;
         const lines = exported
           .trim()
           .split("\n")
-          .map((line) => JSON.parse(line) as { type: string; data: Record<string, unknown> });
+          .map(
+            (line) =>
+              JSON.parse(line) as {
+                type: string;
+                data: Record<string, unknown>;
+              },
+          );
         const types = new Set(lines.map((line) => line.type));
         for (const type of [
           "reward-ledger",
@@ -1654,11 +2151,15 @@ test(
         // Every terms row the export's rows name is in it.
         const named = new Set(
           lines
-            .filter((l) => l.type === "reward-ledger" || l.type === "reward-session")
+            .filter(
+              (l) => l.type === "reward-ledger" || l.type === "reward-session",
+            )
             .map((l) => l.data.terms_id as string),
         );
         const terms = new Set(
-          lines.filter((l) => l.type === "reward-terms").map((l) => l.data.id as string),
+          lines
+            .filter((l) => l.type === "reward-terms")
+            .map((l) => l.data.id as string),
         );
         assert.deepEqual([...named].sort(), [...terms].sort());
         assert.notEqual(await rewardRows(fay.learnerId), "0");

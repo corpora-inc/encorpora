@@ -26,6 +26,10 @@
 export const SECONDS_PER_MINUTE = 60;
 export const MS_PER_SECOND = 1000;
 export const DAYS_PER_WEEK = 7;
+/** How finely the adults' report rounds: minutes to a tenth, a share to a
+ * thousandth. Display only. */
+export const REPORT_MINUTE_STEPS = 10;
+export const REPORT_SHARE_STEPS = 1000;
 
 export type Setter = "adult" | "experiment" | "fixed";
 export type Unit =
@@ -504,7 +508,7 @@ const definitions = {
     min: 1,
     max: 100,
     inEffect: true,
-    description: "How many recent answers the accuracy floor reads.",
+    description: "How many recent answers the guessing floor reads.",
   },
   "integrity.accuracyMinShare": {
     type: "number",
@@ -515,7 +519,7 @@ const definitions = {
     max: 1,
     inEffect: true,
     description:
-      "Below this share right among the recent answers, the accuracy floor trips.",
+      "Below this share right or careful among the recent answers, the guessing floor trips. A miss is careful unless it came at a guess's pace (integrity.paceSeconds): a slow, struggling learner never trips it.",
   },
   "integrity.accuracyMultiplier": {
     type: "number",
@@ -526,7 +530,7 @@ const definitions = {
     max: 1,
     inEffect: true,
     description:
-      "What a right answer earns while the accuracy floor trips, times its usual pay.",
+      "What a right answer, or a minute of active practice, earns while the guessing floor trips, times its usual pay.",
   },
 } as const satisfies Record<string, RewardVariable>;
 
@@ -627,7 +631,9 @@ function checkTogether(values: RewardValues): string[] {
   if (values["session.lapseSeconds"] <= values["session.checkInSeconds"])
     problems.push("session.lapseSeconds must exceed session.checkInSeconds");
   if (values["session.resumeSeconds"] < values["session.lapseSeconds"])
-    problems.push("session.resumeSeconds must be at least session.lapseSeconds");
+    problems.push(
+      "session.resumeSeconds must be at least session.lapseSeconds",
+    );
   return problems;
 }
 
@@ -647,7 +653,9 @@ export const DEFAULT_VALUES: RewardValues = (() => {
   ) as RewardValues;
   problems.push(...checkTogether(values));
   if (problems.length)
-    throw new Error(`The reward variables are invalid:\n${problems.join("\n")}`);
+    throw new Error(
+      `The reward variables are invalid:\n${problems.join("\n")}`,
+    );
   return values;
 })();
 
@@ -661,6 +669,34 @@ export function parseDials(raw: unknown): Dials {
       throw new RangeError(`${id} is not an adult's dial`);
     const problem = checkValue(id as VariableId, value);
     if (problem) throw new RangeError(problem);
+    dials[id] = value;
+  }
+  return dials as Dials;
+}
+
+/** Dials as stored: a dial this release would refuse (a range narrowed
+ * since, a variable gone) is dropped with a logged error, so the class's
+ * settings still open and its adults can choose again. */
+export function storedDials(raw: unknown): Dials {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    console.error("[rewards] stored dials are not an object; none hold", {
+      raw,
+    });
+    return {};
+  }
+  const dials: Record<string, unknown> = {};
+  for (const [id, value] of Object.entries(raw)) {
+    const problem = (dialIds as string[]).includes(id)
+      ? checkValue(id as VariableId, value)
+      : `${id} is not an adult's dial`;
+    if (problem) {
+      console.error("[rewards] a stored dial was dropped", {
+        id,
+        value,
+        problem,
+      });
+      continue;
+    }
     dials[id] = value;
   }
   return dials as Dials;
@@ -718,6 +754,11 @@ export function resolveRewardValues(input: {
         ? input.policy[id as PolicyId]
         : (variable.default as unknown);
   }
+  // A bank that can't hold the entry minimum would never open the market:
+  // the minimum is held at the cap.
+  const max = values["bank.maxSeconds"] as number | null;
+  if (max !== null && (values["bank.entrySeconds"] as number) > max)
+    values["bank.entrySeconds"] = max;
   return freeze(values) as RewardValues;
 }
 

@@ -109,9 +109,7 @@ export function charge(
 ): MeterSession {
   const { values } = input;
   const elapsed = Math.max(0, (until - session.lastSeenAt) / MS_PER_SECOND);
-  const rate = session.active
-    ? (rateOf(session.activity, values) ?? 0)
-    : 0;
+  const rate = session.active ? (rateOf(session.activity, values) ?? 0) : 0;
   const limit = values["limit.dailySeconds"];
   const bankRoom = Math.max(0, input.ledger - session.charged);
   const limitRoom =

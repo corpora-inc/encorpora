@@ -22,6 +22,7 @@ import {
   learnerRewardSettings,
   marketGateOf,
   marketScheduleOpen,
+  settingsFromRow,
   type RewardSettings,
 } from "../src/rewards/settings.js";
 import {
@@ -156,8 +157,16 @@ test("an adult's dial beats the policy; of several adults the strictest holds", 
     dials: [{ "earn.secondsPerRightAnswer": 30, "limit.dailySeconds": null }],
   });
   assert.equal(chosen["earn.secondsPerRightAnswer"], 30);
-  assert.equal(chosen["limit.dailySeconds"], null, "an adult's 'no limit' holds");
-  assert.equal(chosen["bank.entrySeconds"], 60, "a dial not chosen: the policy's");
+  assert.equal(
+    chosen["limit.dailySeconds"],
+    null,
+    "an adult's 'no limit' holds",
+  );
+  assert.equal(
+    chosen["bank.entrySeconds"],
+    60,
+    "a dial not chosen: the policy's",
+  );
   assert.equal(chosen["burn.studio"], 1, "experiment values: the policy's");
   // Several adults: least earned, most needed, the tightest limit, right
   // answers over time.
@@ -193,21 +202,21 @@ test("an adult's dials: only the adults' variables, only allowed values", () => 
     "bank.entrySeconds": 300,
   });
   assert.throws(() => parseDials({ "burn.hub": 0 }), /not an adult's dial/);
-  assert.throws(() => parseDials({ "schedule.opens": "always" }), /not an adult/);
+  assert.throws(
+    () => parseDials({ "schedule.opens": "always" }),
+    /not an adult/,
+  );
   assert.throws(() => parseDials({ "bank.entrySeconds": 3601 }), /0 to 3600/);
   assert.throws(() => parseDials({ "limit.dailySeconds": 30 }), /60 to 14400/);
   assert.throws(() => parseDials([]));
-  assert.deepEqual(
-    [...dialIds].sort(),
-    [
-      "bank.entrySeconds",
-      "earn.basis",
-      "earn.secondsPerActiveMinute",
-      "earn.secondsPerRightAnswer",
-      "games.problemsAllowed",
-      "limit.dailySeconds",
-    ],
-  );
+  assert.deepEqual([...dialIds].sort(), [
+    "bank.entrySeconds",
+    "earn.basis",
+    "earn.secondsPerActiveMinute",
+    "earn.secondsPerRightAnswer",
+    "games.problemsAllowed",
+    "limit.dailySeconds",
+  ]);
   assert.ok(!termIds.includes("rewards.switch" as never));
 });
 
@@ -221,7 +230,11 @@ test("prices are seconds: the catalog's, times the price multiplier", () => {
   });
   assert.equal(itemPrice(cap, dearer), 2250);
   for (const item of catalog) {
-    assert.equal(item.basePrice % 60, 0, `${item.id}: whole minutes of seconds`);
+    assert.equal(
+      item.basePrice % 60,
+      0,
+      `${item.id}: whole minutes of seconds`,
+    );
     assert.equal(
       itemPrice(item, dearer) === 0,
       item.basePrice === 0,
@@ -305,27 +318,59 @@ test("a class rewards aren't open to (AMP_REWARDS) cannot turn them on", () => {
   assert.equal(marketScheduleOpen(mixed, { weekday: 4, answers: 0 }), true);
   // An adult's "off" stays off when availability is withdrawn.
   assert.equal(
-    learnerRewardSettings([open(on()), open({ ...on(), enabled: false }, false)]),
+    learnerRewardSettings([
+      open(on()),
+      open({ ...on(), enabled: false }, false),
+    ]),
     null,
   );
   assert.equal(
-    learnerRewardSettings([open(on()), { ...open(on(), false), leftOff: true }]),
+    learnerRewardSettings([
+      open(on()),
+      { ...open(on(), false), leftOff: true },
+    ]),
     null,
   );
 });
 
 test("the gate: the schedule, the day's limit, then the bank against the entry minimum", () => {
-  const settings = { schedules: [{ marketOpens: "always" as const, marketDays: [], practiceAnswers: 20 }] };
+  const settings = {
+    schedules: [
+      { marketOpens: "always" as const, marketDays: [], practiceAnswers: 20 },
+    ],
+  };
   const today = { weekday: 1, answers: 0 };
-  const gate = (balance: number, spentToday = 0, dailyLimit: number | null = null) =>
-    marketGateOf({ settings, today, balance, entrySeconds: 600, spentToday, dailyLimit });
-  assert.deepEqual(gate(599), { open: false, reason: "market-locked" }, "one second short");
+  const gate = (
+    balance: number,
+    spentToday = 0,
+    dailyLimit: number | null = null,
+  ) =>
+    marketGateOf({
+      settings,
+      today,
+      balance,
+      entrySeconds: 600,
+      spentToday,
+      dailyLimit,
+    });
+  assert.deepEqual(
+    gate(599),
+    { open: false, reason: "market-locked" },
+    "one second short",
+  );
   assert.deepEqual(gate(600), { open: true, reason: null }, "exactly at it");
-  assert.deepEqual(gate(5000, 1200, 1200), { open: false, reason: "daily-limit" });
+  assert.deepEqual(gate(5000, 1200, 1200), {
+    open: false,
+    reason: "daily-limit",
+  });
   assert.deepEqual(gate(5000, 1199, 1200), { open: true, reason: null });
   assert.deepEqual(
     marketGateOf({
-      settings: { schedules: [{ marketOpens: "days", marketDays: [5], practiceAnswers: 20 }] },
+      settings: {
+        schedules: [
+          { marketOpens: "days", marketDays: [5], practiceAnswers: 20 },
+        ],
+      },
       today,
       balance: 5000,
       entrySeconds: 0,
@@ -360,19 +405,76 @@ test("a settings write changes what it names, merges dials and refuses what can'
   );
   assert.throws(() => applyRewardSettings(next, {}));
   assert.throws(() => applyRewardSettings(next, { balance: 100 }));
-  assert.throws(() =>
-    applyRewardSettings(next, { dials: { "burn.hub": 0 } }),
-  );
+  assert.throws(() => applyRewardSettings(next, { dials: { "burn.hub": 0 } }));
   assert.throws(() =>
     applyRewardSettings(next, { dials: { "bank.entrySeconds": -1 } }),
   );
 });
 
+test("a bank cap under the entry minimum holds the minimum at the cap", () => {
+  const values = resolveRewardValues({
+    policy: { "bank.maxSeconds": 600 },
+    dials: [{ "bank.entrySeconds": 1200 }],
+  });
+  assert.equal(values["bank.entrySeconds"], 600);
+  assert.equal(
+    resolveRewardValues({ policy: { "bank.maxSeconds": 3600 }, dials: [] })[
+      "bank.entrySeconds"
+    ],
+    DEFAULT_VALUES["bank.entrySeconds"],
+  );
+});
+
+test("a stored dial this release refuses is dropped and logged, and the settings still open", () => {
+  const logged: unknown[] = [];
+  const original = console.error;
+  console.error = (...args: unknown[]) => logged.push(args);
+  try {
+    const settings = settingsFromRow({
+      enabled: true,
+      market_opens: "always",
+      market_days: [],
+      practice_answers: 20,
+      dials: {
+        "limit.dailySeconds": 0,
+        "bank.entrySeconds": 300,
+        "gone.variable": 1,
+      },
+    });
+    assert.deepEqual(settings.dials, { "bank.entrySeconds": 300 });
+  } finally {
+    console.error = original;
+  }
+  assert.equal(logged.length, 2);
+});
+
+test("a session's stored terms read over today's defaults", async () => {
+  const { storedValues } = await import("../src/rewards/store.js");
+  const stored = { ...DEFAULT_VALUES } as Record<string, unknown>;
+  delete stored["round.graceSeconds"];
+  stored["burn.hub"] = 0.5;
+  const values = storedValues(stored as never);
+  assert.equal(
+    values["round.graceSeconds"],
+    DEFAULT_VALUES["round.graceSeconds"],
+  );
+  assert.equal(values["burn.hub"], 0.5);
+});
+
 /**
  * Every number in the reward economy is a named variable. The economy's
- * code (below) may use no numeric literal but 0 and 1; a number it needs
+ * server code (below) may use no numeric literal but 0 and 1, in its
+ * TypeScript or inside its strings (the SQL it sends); a number it needs
  * comes from the registry (variables.ts), whose own file and the catalog's
- * prices (data, in seconds) are the only places numbers are written.
+ * prices (data, in seconds) are the only places numbers are written. An
+ * HTTP status passed to `ApiError` or `SchoolError` is not one.
+ *
+ * What it cannot see: a number built at run time (from a string, the
+ * environment or the database); the migrations' SQL (0189's conversion of
+ * 0188's rows); the school and family exports (schools/privacy.ts,
+ * family/repository.ts), which only read; and the web client
+ * (src/web/features/market, rewards, games, avatar), which shows the
+ * server's numbers and converts units for display only.
  */
 test("no number in the reward economy outside the registry", () => {
   const economy = [
@@ -382,7 +484,19 @@ test("no number in the reward economy outside the registry", () => {
     "src/rewards/settings.ts",
     "src/rewards/routes.ts",
     "src/rewards/games.ts",
+    "src/rewards/class-routes.ts",
+    "src/rewards/availability.ts",
   ];
+  const strings = new Set([
+    ts.SyntaxKind.StringLiteral,
+    ts.SyntaxKind.NoSubstitutionTemplateLiteral,
+    ts.SyntaxKind.TemplateHead,
+    ts.SyntaxKind.TemplateMiddle,
+    ts.SyntaxKind.TemplateTail,
+  ]);
+  // A number standing alone in a string: not a `$1` placeholder, nor part
+  // of a word (`float8`), a name or a longer number.
+  const inString = /(?<![$\w.])\d+(?:\.\d+)?(?![\w.])/g;
   const allowed = new Set(["0", "1"]);
   const found: string[] = [];
   for (const file of economy) {
@@ -398,16 +512,32 @@ test("no number in the reward economy outside the registry", () => {
     const stack: ("template" | "brace")[] = [];
     const K = ts.SyntaxKind;
     const beforeRegex = new Set([
-      K.Unknown, K.EqualsToken, K.OpenParenToken, K.CommaToken, K.ColonToken,
-      K.OpenBracketToken, K.ExclamationToken, K.AmpersandAmpersandToken,
-      K.BarBarToken, K.QuestionToken, K.OpenBraceToken, K.CloseBraceToken,
-      K.SemicolonToken, K.ReturnKeyword, K.EqualsGreaterThanToken,
+      K.Unknown,
+      K.EqualsToken,
+      K.OpenParenToken,
+      K.CommaToken,
+      K.ColonToken,
+      K.OpenBracketToken,
+      K.ExclamationToken,
+      K.AmpersandAmpersandToken,
+      K.BarBarToken,
+      K.QuestionToken,
+      K.OpenBraceToken,
+      K.CloseBraceToken,
+      K.SemicolonToken,
+      K.ReturnKeyword,
+      K.EqualsGreaterThanToken,
     ]);
     let previous: ts.SyntaxKind = K.Unknown;
     // An HTTP status (`new ApiError(409, …)`) is not an economy number.
     let call = "";
     let callee = "";
-    for (let kind = scanner.scan(); kind !== K.EndOfFileToken; kind = scanner.scan()) {
+    let property = "";
+    for (
+      let kind = scanner.scan();
+      kind !== K.EndOfFileToken;
+      kind = scanner.scan()
+    ) {
       if (kind === K.TemplateHead) stack.push("template");
       else if (kind === K.OpenBraceToken) stack.push("brace");
       else if (kind === K.CloseBraceToken) {
@@ -420,17 +550,31 @@ test("no number in the reward economy outside the registry", () => {
         beforeRegex.has(previous)
       )
         kind = scanner.reScanSlashToken();
+      if (strings.has(kind))
+        for (const match of scanner.getTokenText().matchAll(inString))
+          if (!allowed.has(String(Number(match[0])))) {
+            const line = text
+              .slice(0, scanner.getTokenStart() + match.index)
+              .split("\n").length;
+            found.push(`${file}:${line}: ${match[0]} (in a string)`);
+          }
       if (kind === K.NumericLiteral) {
         const literal = scanner.getTokenText().replaceAll("_", "");
+        // An HTTP status, or a route's request size limit (`bodyLimit:`),
+        // is not an economy number.
         const status =
-          (call === "ApiError" || call === "SchoolError") &&
-          previous === K.OpenParenToken;
+          ((call === "ApiError" || call === "SchoolError") &&
+            previous === K.OpenParenToken) ||
+          (property === "bodyLimit" && previous === K.ColonToken);
         if (!status && !allowed.has(String(Number(literal)))) {
-          const line = text.slice(0, scanner.getTokenStart()).split("\n").length;
+          const line = text
+            .slice(0, scanner.getTokenStart())
+            .split("\n").length;
           found.push(`${file}:${line}: ${literal}`);
         }
       }
       if (kind === K.OpenParenToken) call = callee;
+      if (kind === K.ColonToken) property = callee;
       callee = kind === K.Identifier ? scanner.getTokenText() : "";
       previous = kind;
     }

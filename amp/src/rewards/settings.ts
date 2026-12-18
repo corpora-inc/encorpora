@@ -4,6 +4,7 @@ import {
   DAYS_PER_WEEK,
   marketOpenings,
   parseDials,
+  storedDials,
   rewardVariables,
   type Dials,
 } from "./variables.js";
@@ -12,24 +13,26 @@ import {
  * its family class's, so a parent and a teacher use the same ones: the
  * switch, when the market opens, and the dials (variables.ts, `adult`). */
 export { marketOpenings };
-const weekday = z.number().int().min(0).max(DAYS_PER_WEEK - 1);
+const weekday = z
+  .number()
+  .int()
+  .min(0)
+  .max(DAYS_PER_WEEK - 1);
 const answers = rewardVariables["schedule.practiceAnswers"] as {
   min: number;
   max: number;
 };
-const dialsSchema = z
-  .record(z.string(), z.unknown())
-  .transform((raw, ctx) => {
-    try {
-      return parseDials(raw);
-    } catch (error) {
-      ctx.addIssue({
-        code: "custom",
-        message: error instanceof Error ? error.message : String(error),
-      });
-      return z.NEVER;
-    }
-  });
+const dialsSchema = z.record(z.string(), z.unknown()).transform((raw, ctx) => {
+  try {
+    return parseDials(raw);
+  } catch (error) {
+    ctx.addIssue({
+      code: "custom",
+      message: error instanceof Error ? error.message : String(error),
+    });
+    return z.NEVER;
+  }
+});
 export const rewardSettingsSchema = z.strictObject({
   /** Off by default: nothing is earned, shown or written. */
   enabled: z.boolean(),
@@ -99,7 +102,7 @@ export function settingsFromRow(row: SettingsRow): RewardSettings {
     marketOpens: row.market_opens,
     marketDays: row.market_days.map(Number),
     practiceAnswers: row.practice_answers,
-    dials: parseDials(row.dials ?? {}),
+    dials: storedDials(row.dials ?? {}),
   };
 }
 
@@ -172,8 +175,7 @@ export function marketScheduleOpen(
  * (web/features/market/entrance.ts). */
 export type GateReason = "market-closed" | "daily-limit" | "market-locked";
 export type MarketGate =
-  | { open: true; reason: null }
-  | { open: false; reason: GateReason };
+  { open: true; reason: null } | { open: false; reason: GateReason };
 export function marketGateOf(input: {
   settings: Pick<LearnerRewardSettings, "schedules">;
   today: { weekday: number; answers: number };
