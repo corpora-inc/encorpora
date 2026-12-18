@@ -46,7 +46,9 @@ import {
   ROOM_SENDS_PER_SECOND,
   SAVE_MAX_BYTES,
   SCORE_MAX,
+  MAX_BURN_RATE,
   WARNING_SECONDS,
+  isBurnRate,
   isMethod,
   isRoomScope,
   isRoomState,
@@ -109,7 +111,7 @@ export type SessionOptions = {
   readonly avatar: readonly string[] | null
   /** Seconds of play left, or `null` when play is not metered. */
   readonly remaining: number | null
-  /** Defaults to the manifest's burn class. */
+  /** Any rate from 0 to 4. Defaults to the manifest's burn class. */
   readonly rate?: BurnRate
   /** The child's balance in display points, or `null` with no child's wallet. */
   readonly balance: number | null
@@ -149,6 +151,7 @@ export type ArcadeSession = {
   pause(reason?: PauseReason): void
   resume(reason?: PauseReason): void
   setRemaining(seconds: number | null): void
+  /** Any rate from 0 to 4; anything else throws a `RangeError`. */
   setRate(rate: BurnRate): void
   setBalance(points: number | null): void
   setProblems(problems: { enabled: boolean; cap: number | null }): void
@@ -174,6 +177,12 @@ const DECLARES: Record<Feature, string> = {
   rooms: "multiplayer: optional or required",
 }
 
+/** A rate outside 0 to 4 is the host's bug, not something to burn at. */
+function checkedRate(rate: unknown): BurnRate {
+  if (!isBurnRate(rate)) throw new RangeError(`a burn rate is a number from 0 to ${MAX_BURN_RATE}, not ${String(rate)}`)
+  return rate
+}
+
 // ─── The session ─────────────────────────────────────────────────────────────
 
 export function createSession(options: SessionOptions): ArcadeSession {
@@ -185,7 +194,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
   let port: MessagePort | null = null
   let disposed = false
   let settings = options.settings
-  let rate: BurnRate = options.rate ?? burnRateOf(manifest)
+  let rate: BurnRate = checkedRate(options.rate ?? burnRateOf(manifest))
   /** Exact seconds left; the game is told the whole seconds, rounded up. */
   let remaining: number | null = options.remaining
   let graceSeconds = options.graceSeconds ?? DEFAULT_GRACE_SECONDS
@@ -636,8 +645,9 @@ export function createSession(options: SessionOptions): ArcadeSession {
       checkExpiry()
     },
     setRate(next) {
+      const checked = checkedRate(next)
       tick()
-      rate = next
+      rate = checked
       pushClock()
     },
     setBalance,

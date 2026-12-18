@@ -5,7 +5,7 @@
 // Scripts drive it through `window.devhost` (see the README).
 
 import type { ProblemReason, Save, Settings, WarningSeconds } from "../../kit/src/contract.ts"
-import { ROOM_SCOPES, type BurnRate } from "../../kit/src/contract.ts"
+import { MAX_BURN_RATE, ROOM_SCOPES, type BurnRate } from "../../kit/src/contract.ts"
 import { type ArcadeSession, createSession, type HostServices, type MountedGame, mountGame, type RoomLink, type WireEntry } from "../../kit/src/host.ts"
 import { burnRateOf, type GameManifest, parseManifest } from "../../kit/src/manifest.ts"
 import { createRoomHub } from "../../kit/src/rooms.ts"
@@ -292,7 +292,7 @@ function settings(): Settings {
 
 function rate(): BurnRate {
   if (config.rate === "manifest") return manifest ? burnRateOf(manifest) : 1
-  return Number(config.rate) as BurnRate
+  return config.rate
 }
 
 function teardown(): void {
@@ -484,7 +484,35 @@ function checkbox(key: "metered" | "wallet" | "problems" | "sound" | "reducedMot
   return el
 }
 
-function select<K extends "rate" | "confirm" | "next" | "scheme" | "locale" | "viewport" | "slow">(
+/** The burn rate: any number from 0 to 4, and the game's own and three presets a click away. */
+function burnRateControl(): HTMLElement {
+  const field = h("input", { type: "number", value: String(rate()), min: "0", max: String(MAX_BURN_RATE), step: "0.05" })
+  field.addEventListener("change", () => {
+    set({ rate: field.value.trim() === "" ? Number.NaN : Number(field.value) })
+    // A rate outside 0 to 4 is noted in the log and not taken: show the one in force.
+    field.value = String(rate())
+  })
+  const preset = (label: string, value: Config["rate"]) => {
+    const el = buttonEl(label, () => set({ rate: value }))
+    el.setAttribute("aria-pressed", String(config.rate === value))
+    return el
+  }
+  return h(
+    "div",
+    {},
+    row("Burn rate", field),
+    h(
+      "div",
+      { class: "buttons" },
+      preset(`Game's own (${manifest ? burnRateOf(manifest) : 1}×)`, "manifest"),
+      preset("1×", 1),
+      preset("½×", 0.5),
+      preset("Free", 0),
+    ),
+  )
+}
+
+function select<K extends "confirm" | "next" | "scheme" | "locale" | "viewport" | "slow">(
   key: K,
   options: readonly (readonly [string, string])[],
 ): HTMLSelectElement {
@@ -514,15 +542,7 @@ function renderPanel(): void {
     h("h2", {}, "Clock"),
     row("Metered", checkbox("metered")),
     row("Seconds left", numberInput("remaining")),
-    row(
-      "Burn rate",
-      select("rate", [
-        ["manifest", `game's own (${manifest ? burnRateOf(manifest) : 1}×)`],
-        ["1", "1×"],
-        ["0.5", "½×"],
-        ["0", "free"],
-      ]),
-    ),
+    burnRateControl(),
     row("Grace seconds", numberInput("grace")),
     h(
       "div",

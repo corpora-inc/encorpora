@@ -109,6 +109,17 @@ test("host events update what the game reads and reach its listeners", async (t)
   assert.deepEqual(heard, ["pause", "resume", "settings:false", "wallet:42", "clock:55", "warning:60", "time-up"])
 })
 
+test("a burn rate other than the three presets reaches the game", async (t) => {
+  const { arcade, session } = await framed(t, { rate: 1.5 })
+  assert.equal(arcade.clock.rate, 1.5)
+  const heard: number[] = []
+  arcade.on("clock", (clock) => heard.push(clock.rate))
+  session.setRate(3)
+  await flush()
+  assert.deepEqual(heard, [3])
+  assert.equal(arcade.clock.rate, 3)
+})
+
 test("a listener that throws is logged and the others still hear the event", async (t) => {
   const { arcade, session } = await framed(t)
   t.mock.method(console, "error", () => {})

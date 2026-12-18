@@ -105,6 +105,28 @@ test("the clock runs only while the game runs, at the burn rate", (t) => {
   assert.equal(clockOf(opened).remaining, null)
 })
 
+test("any burn rate from 0 to 4 burns at that rate; one outside it is the host's bug and throws", (t) => {
+  withClock(t)
+  const opened = open(t, { remaining: 100, rate: 2 })
+  mock.timers.tick(10_000)
+  assert.equal(clockOf(opened).remaining, 80)
+  assert.equal(clockOf(opened).rate, 2)
+
+  opened.session.setRate(0.25)
+  mock.timers.tick(20_000)
+  assert.equal(clockOf(opened).remaining, 75)
+
+  opened.session.setRate(4)
+  mock.timers.tick(5_000)
+  assert.equal(clockOf(opened).remaining, 55)
+
+  assert.throws(() => opened.session.setRate(4.5), RangeError)
+  assert.throws(() => opened.session.setRate(-1), RangeError)
+  assert.throws(() => opened.session.setRate(Number.NaN), RangeError)
+  assert.equal(clockOf(opened).rate, 4)
+  assert.throws(() => open(t, { rate: 9 }), RangeError)
+})
+
 test("each warning is sent once at 60 and at 10, and again only after time rises above it", async (t) => {
   withClock(t)
   const opened = open(t, { remaining: 65 })

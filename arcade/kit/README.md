@@ -33,7 +33,7 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 | `arcade.settings` | `sound`, `reducedMotion`, `scheme` (light, dark), `locale`, `safeArea` insets. Also applied to the document: `--arcade-safe-top/right/bottom/left`, `data-arcade-scheme`, `data-arcade-motion`, `lang`, `color-scheme`. |
 | `arcade.on("settings")` | Settings changed. |
 | `arcade.avatar` | The child's avatar as opaque catalog ids, or `null`. |
-| `arcade.clock` | `remaining` seconds (`null` when unmetered), `rate` (1, 0.5, 0), `grace` (time ran out; the open round may finish). |
+| `arcade.clock` | `remaining` seconds (`null` when unmetered), `rate` (seconds of time per second of play, any number from 0 to 4: 1 normal, 0.5 half price, 0 free), `grace` (time ran out; the open round may finish). |
 | `arcade.on("clock")` | The clock changed: each second while it runs, and on any change of rate or grace. |
 | `arcade.on("warning")` | 60 and 10 seconds left, once each per crossing. |
 | `arcade.on("pause")` / `("resume")` | Stop every motion and sound / carry on. The host pauses for its own problems and confirmations and when the page is hidden. |
@@ -111,7 +111,7 @@ refused.
 | `awards` | `{ name: { amount, repeat } }`, seconds 1 to 600; `once`, `daily` or `session`. |
 | `events` | `{ name: { field: { type: integer or number, min, max } or { type: enum, values } } }`, at most 8 fields. |
 | `media` | `image` (png, webp, jpg, svg) and an optional short `clip` (webm, mp4), inside the directory. |
-| `burn` | `standard` (1), `half` (0.5) or `free` (0): how fast play time burns by default. |
+| `burn` | `standard` (1), `half` (0.5) or `free` (0): how fast play time burns by default. The host may set any rate from 0 to 4. |
 | `budget` | Optional `{ initial?, total?, reason }` in compressed bytes, above 1.5 MB and 8 MB. |
 
 ## Why not pack capabilities
@@ -144,8 +144,9 @@ inputs:
 3. **Start the session** with: the parsed manifest; settings, safe-area insets
    included (measured from the host's own chrome and the device); the
    avatar's catalog ids or `null`; remaining seconds from the server or
-   `null` when unmetered; the burn rate (the manifest's class unless an adult
-   changed it); the balance in display points or `null` with no child's
+   `null` when unmetered; the burn rate, any number from 0 to 4 (the
+   manifest's class unless an adult or an experiment set another; anything
+   outside 0 to 4 throws); the balance in display points or `null` with no child's
    wallet; saves on or off; problems on or off and the session cap; the room
    scopes adults allow; the grace; `points(seconds)` when display points are
    not one a second.

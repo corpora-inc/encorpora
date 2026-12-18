@@ -18,7 +18,7 @@ reload needs a network connection the frame does not have.
 | Section | Dials |
 |---|---|
 | Now | Connected, clock, why paused, over, rounds and last score, balance, problems asked and left, room. Reload. |
-| Clock | Metered or not, seconds left, burn rate (the game's own, 1×, ½×, free), grace seconds. Pause, Resume, Warn 60, Warn 10, Time up. |
+| Clock | Metered or not, seconds left, burn rate (any number from 0 to 4, with the game's own, 1×, ½× and free a click away), grace seconds. Pause, Resume, Warn 60, Warn 10, Time up. |
 | Wallet | Wallet or none, points, how a spend is answered (ask, always yes, always no), forget awards already paid. |
 | Problems | Available or not, a session cap, how the next one resolves (show a sample problem, correct, incorrect, declined), seconds added for a right answer (60). |
 | Settings | Sound, reduced motion, light or dark, locale, avatar or none. |

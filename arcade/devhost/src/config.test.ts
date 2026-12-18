@@ -37,3 +37,14 @@ test("what does not fit is named and skipped", () => {
 test("a stored panel never sets the layout", () => {
   assert.equal(configFrom({ stored: { layout: "frame" } }).config.layout, "panel")
 })
+
+test("the burn rate is the game's own, or any number from 0 to 4", () => {
+  assert.equal(DEFAULTS.rate, "manifest")
+  assert.equal(configFrom({ params: new URLSearchParams("rate=2.5") }).config.rate, 2.5)
+  assert.equal(configFrom({ params: new URLSearchParams("rate=0") }).config.rate, 0)
+  assert.equal(configFrom({ params: new URLSearchParams("rate=manifest") }).config.rate, "manifest")
+  assert.equal(configFrom({ stored: { rate: 0.75 } }).config.rate, 0.75)
+  const { config, problems } = configFrom({ params: new URLSearchParams("rate=4.5&rate=fast") })
+  assert.equal(config.rate, "manifest")
+  assert.deepEqual(problems, ['page address: rate cannot be "4.5"', 'page address: rate cannot be "fast"'])
+})
