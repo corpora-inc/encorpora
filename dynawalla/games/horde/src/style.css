@@ -2,7 +2,14 @@
    Near-black indigo, luminous edges, heavy geometric numerals. No serif on
    anything a child has to read in under half a second. */
 
-/* The host's chrome floats over this game: a back chevron top-LEFT, a
+/* The safe area is read from `--dw-safe-*` alone, which `ui/layout.ts`
+   publishes on the root at mount, zeros written out, before a rule here can
+   apply, and republishes on every change — under Dynawalla from the host's
+   measurement (or, in a bare browser tab, `game-chrome`'s probe), under the
+   arcade from the host's settings. There is no `env()` behind it: in a frame
+   it is zero, and the arcade forbids reading it at all.
+
+   The host's chrome floats over this game: a back chevron top-LEFT, a
    how-to-play button top-RIGHT, 44px each. `ui/layout.ts` owns these numbers
    and writes them onto the root at mount; the values here are the fallbacks,
    and they are the same numbers. Nothing a child reads or touches may land in
@@ -53,7 +60,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  padding: max(10px, var(--dw-safe-top, env(safe-area-inset-top, 0px))) max(10px, var(--dw-safe-right, env(safe-area-inset-right, 0px))) max(10px, var(--dw-safe-bottom, env(safe-area-inset-bottom, 0px))) max(10px, var(--dw-safe-left, env(safe-area-inset-left, 0px)));
+  padding: max(10px, var(--dw-safe-top, 0px)) max(10px, var(--dw-safe-right, 0px)) max(10px, var(--dw-safe-bottom, 0px)) max(10px, var(--dw-safe-left, 0px));
 }
 
 /* The XP bar had no `env()` at all: flush to y=0 and edge to edge, so on a
@@ -62,9 +69,9 @@
    now starts under the host's own 3px hairline rather than beneath it. */
 .hz-xpbar {
   position: absolute;
-  top: calc(var(--dw-safe-top, env(safe-area-inset-top, 0px)) + var(--hz-xp-top));
-  left: var(--dw-safe-left, env(safe-area-inset-left, 0px));
-  right: var(--dw-safe-right, env(safe-area-inset-right, 0px));
+  top: calc(var(--dw-safe-top, 0px) + var(--hz-xp-top));
+  left: var(--dw-safe-left, 0px);
+  right: var(--dw-safe-right, 0px);
   height: 7px;
   background: rgba(120, 190, 255, 0.10);
 }
@@ -83,8 +90,8 @@
    them. */
 .hz-top {
   position: absolute;
-  top: calc(var(--dw-safe-top, env(safe-area-inset-top, 0px)) + var(--hz-chrome-top));
-  left: var(--dw-safe-left, env(safe-area-inset-left, 0px)); right: var(--dw-safe-right, env(safe-area-inset-right, 0px));
+  top: calc(var(--dw-safe-top, 0px) + var(--hz-chrome-top));
+  left: var(--dw-safe-left, 0px); right: var(--dw-safe-right, 0px);
   display: flex;
   justify-content: center;
   gap: clamp(10px, 3vw, 26px);
@@ -129,7 +136,7 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(var(--hz-life-bottom, 18px) + var(--dw-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  bottom: calc(var(--hz-life-bottom, 18px) + var(--dw-safe-bottom, 0px));
   width: min(380px, 62vw);
   height: var(--hz-life-h, 22px);
   background: rgba(70, 12, 26, 0.62);
@@ -169,8 +176,8 @@
 
 .hz-weps {
   position: absolute;
-  left: calc(12px + var(--dw-safe-left, env(safe-area-inset-left, 0px)));
-  bottom: calc(40px + var(--dw-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  left: calc(12px + var(--dw-safe-left, 0px));
+  bottom: calc(40px + var(--dw-safe-bottom, 0px));
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -235,10 +242,10 @@
 
      */
   padding:
-    max(12px, var(--dw-safe-top, env(safe-area-inset-top, 0px)))
-    max(12px, var(--dw-safe-right, env(safe-area-inset-right, 0px)))
-    max(12px, var(--dw-safe-bottom, env(safe-area-inset-bottom, 0px)))
-    max(12px, var(--dw-safe-left, env(safe-area-inset-left, 0px)));
+    max(12px, var(--dw-safe-top, 0px))
+    max(12px, var(--dw-safe-right, 0px))
+    max(12px, var(--dw-safe-bottom, 0px))
+    max(12px, var(--dw-safe-left, 0px));
   background:
     radial-gradient(120% 90% at 50% 40%, rgba(8, 14, 34, 0.62), rgba(2, 4, 12, 0.93));
   backdrop-filter: blur(9px) saturate(0.85);
@@ -256,7 +263,7 @@
    top padding on a phone held sideways pushed DIVE AGAIN toward the bottom edge
    for nothing. */
 .hz-picks {
-  padding-top: max(12px, calc(var(--dw-safe-top, env(safe-area-inset-top, 0px)) + var(--hz-chrome-top)));
+  padding-top: max(12px, calc(var(--dw-safe-top, 0px) + var(--hz-chrome-top)));
 }
 
 .hz-modal.hz-open { display: flex; animation: hz-fade 170ms ease-out; }
@@ -662,8 +669,8 @@
    and the host paints nothing down there. */
 .hz-corner {
   position: absolute;
-  bottom: calc(var(--hz-icon-bottom) + var(--dw-safe-bottom, env(safe-area-inset-bottom, 0px)));
-  right: calc(var(--hz-icon-edge) + var(--dw-safe-right, env(safe-area-inset-right, 0px)));
+  bottom: calc(var(--hz-icon-bottom) + var(--dw-safe-bottom, 0px));
+  right: calc(var(--hz-icon-edge) + var(--dw-safe-right, 0px));
   display: flex;
   gap: var(--hz-icon-gap);
   pointer-events: auto;
@@ -687,8 +694,8 @@
 /* Behind `?debug`, but it sat under the back chevron too. */
 .hz-fps {
   position: absolute;
-  left: calc(var(--hz-fps-edge) + var(--dw-safe-left, env(safe-area-inset-left, 0px)));
-  top: calc(var(--dw-safe-top, env(safe-area-inset-top, 0px)) + var(--hz-chrome-top));
+  left: calc(var(--hz-fps-edge) + var(--dw-safe-left, 0px));
+  top: calc(var(--dw-safe-top, 0px) + var(--hz-chrome-top));
   font-size: 10px;
   letter-spacing: 0.1em;
   color: #4f7ea0;
@@ -703,3 +710,211 @@
   .hz-card:hover { transform: none; }
   .hz-btn:hover { transform: none; }
 }
+
+/* Under both hosts: a touch screen keeps :hover on whatever was tapped last,
+   so a card or button under the finger rose on its own and stayed up (in the
+   arcade, the card under the host's problem sheet when it closed). The hover
+   lift is now only for a pointer that hovers; a keyboard's focus still lifts
+   everywhere. This block moves nothing: it only takes a lift away. */
+@media (hover: none) {
+  .hz-card:hover:not(:focus-visible),
+  .hz-sealed.hz-seal-offer:hover:not(:focus-visible),
+  .hz-sealed.hz-seal-carry:hover:not(:focus-visible),
+  .hz-btn:hover,
+  .hz-orb:hover,
+  .hz-answer:hover { transform: none; }
+}
+
+/* ------------------------------------------------------------- the arcade
+
+   Everything below applies only in the arcade mode: it is keyed to the
+   attributes the arcade sets on the root (`data-hz-host="arcade"`,
+   `data-hz-motion`, `data-hz-scheme`), to its states (`.hz-held`, `.hz-over`),
+   or to elements and classes only the arcade mode builds (the title's best and
+   loadout, the end card's news and buttons, the cache, the play clock, the
+   offered seal). Under Dynawalla none of them is ever present, so this section
+   changes nothing there. */
+
+/* The host paused: every animation holds its frame, so nothing on screen
+   changes by a pixel until it resumes. */
+.hz-root.hz-held *,
+.hz-root.hz-held *::before,
+.hz-root.hz-held *::after {
+  animation-play-state: paused !important;
+  transition: none !important;
+}
+/* Play is over: every animation jumps to where it rests, for good. */
+.hz-root.hz-over *,
+.hz-root.hz-over *::before,
+.hz-root.hz-over *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Reduced motion, from the host's setting: no scaling, sliding or pulsing.
+   The banners still come and go, by fading — they carry information. */
+.hz-root[data-hz-motion="reduce"] .hz-banner.hz-on { animation: hz-fadeword 1500ms linear forwards; }
+.hz-root[data-hz-motion="reduce"] .hz-sub.hz-on { animation: hz-fadeword 1500ms linear forwards; }
+@keyframes hz-fadeword { 0% { opacity: 0; } 10% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+.hz-root[data-hz-motion="reduce"] .hz-card { animation: none; }
+.hz-root[data-hz-motion="reduce"] .hz-card:hover,
+.hz-root[data-hz-motion="reduce"] .hz-card:focus-visible,
+.hz-root[data-hz-motion="reduce"] .hz-btn:hover { transform: none; }
+.hz-root[data-hz-motion="reduce"] .hz-life.hz-low .hz-lifefill { animation: none; }
+.hz-root[data-hz-motion="reduce"] .hz-clock.hz-gain,
+.hz-root[data-hz-motion="reduce"] .hz-clock.hz-warn { animation: none; }
+
+/* The title: the whole screen dives. */
+.hz-tapstart { cursor: pointer; }
+.hz-best {
+  margin-top: 14px;
+  font-size: clamp(12px, 3vw, 15px);
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  color: #ffe08a;
+  text-shadow: 0 0 16px rgba(255, 200, 80, 0.5);
+  text-align: center;
+}
+.hz-loadout { margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.hz-loadout[hidden], .hz-best[hidden], .hz-news[hidden], .hz-cache[hidden] { display: none; }
+.hz-loadout-label {
+  font-size: clamp(9px, 2.2vw, 11px);
+  letter-spacing: 0.24em;
+  font-weight: 800;
+  color: #86b6d6;
+}
+.hz-loadout-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: min(520px, 92vw); }
+.hz-chipbtn {
+  min-height: 44px;
+  min-width: 72px;
+  padding: 0 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(140, 200, 255, 0.34);
+  background: rgba(10, 20, 40, 0.55);
+  color: #b6d8f2;
+  font: 900 13px/1 inherit;
+  font-family: inherit;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+}
+.hz-chipbtn.hz-chosen {
+  border-color: #ffd166;
+  color: #241800;
+  background: linear-gradient(180deg, #ffe7a3, #ffc94d);
+  box-shadow: 0 0 22px -4px rgba(255, 200, 80, 0.8);
+}
+.hz-chipbtn:focus { outline: none; }
+.hz-chipbtn:focus-visible { outline: 2px solid #eaf7ff; outline-offset: 2px; }
+
+/* The end of a run: what it earned, then the two ways on. */
+.hz-news { margin-top: clamp(12px, 3vw, 22px); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.hz-newsline {
+  font-size: clamp(11px, 2.8vw, 15px);
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: #ffe08a;
+  text-align: center;
+  text-shadow: 0 0 18px rgba(255, 200, 80, 0.55);
+  max-width: 92vw;
+}
+.hz-overbtns { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.hz-overbtns .hz-btn[hidden] { display: none; }
+.hz-btn.hz-gold {
+  color: #241800;
+  background: linear-gradient(180deg, #ffe7a3, #ffc94d);
+  box-shadow: 0 0 40px -6px rgba(255, 200, 80, 0.9);
+}
+.hz-btn.hz-gold:disabled { opacity: 0.55; cursor: default; }
+.hz-root[data-hz-host="arcade"] .hz-btn:focus { outline: none; }
+.hz-root[data-hz-host="arcade"] .hz-btn:focus-visible { outline: 2px solid #eaf7ff; outline-offset: 3px; }
+
+/* The play clock: time left to play, from the host. */
+.hz-clock.hz-left::after {
+  content: "LEFT";
+  margin-left: 0.4em;
+  font-size: 0.36em;
+  letter-spacing: 0.2em;
+  vertical-align: 0.5em;
+  color: #8fb6d8;
+  text-shadow: none;
+}
+.hz-clock.hz-warn { color: #ffe08a; text-shadow: 0 0 20px rgba(255, 200, 80, 0.8); animation: hz-warnpulse 900ms ease-in-out infinite alternate; }
+@keyframes hz-warnpulse { from { opacity: 0.75; } to { opacity: 1; } }
+.hz-clock.hz-gain { animation: hz-gain 1400ms ease-out; }
+@keyframes hz-gain {
+  0% { color: #7dffd0; text-shadow: 0 0 30px #35ffd6, 0 0 60px #35ffd6; transform: scale(1.25); }
+  100% { transform: none; }
+}
+
+/* A carried cache, filling as the run goes on. */
+.hz-cache {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(var(--dw-safe-top, 0px) + var(--hz-chrome-top) + 50px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  color: #ffd166;
+}
+.hz-cachebar { display: block; width: 64px; height: 6px; border-radius: 3px; background: rgba(255, 209, 102, 0.18); overflow: hidden; }
+.hz-cachebar b { display: block; height: 100%; width: 0; background: #ffd166; box-shadow: 0 0 10px #ffb03a; }
+
+/* The arcade's sealed card is a card you choose, like the others. */
+.hz-sealed.hz-seal-offer, .hz-sealed.hz-seal-carry { cursor: pointer; }
+.hz-sealed.hz-seal-offer:hover, .hz-sealed.hz-seal-carry:hover,
+.hz-sealed.hz-seal-offer:focus-visible, .hz-sealed.hz-seal-carry:focus-visible {
+  transform: translateY(-6px) scale(1.025);
+  border-color: #ffd166;
+  box-shadow: 0 0 0 1px #ffd166, 0 18px 60px -18px #ffd166;
+  outline: none;
+}
+.hz-seal-action { display: block; text-align: center; pointer-events: none; }
+.hz-sealed.hz-shut { opacity: 0.5; cursor: default; transform: none; box-shadow: none; }
+
+/* Light: the sunlit shallows. The water lifts to teal (see the abyss shader);
+   the panels become frosted daylight with ink-dark lettering. */
+.hz-root[data-hz-scheme="light"] { background: #133850; }
+.hz-root[data-hz-scheme="light"] .hz-modal {
+  background: radial-gradient(120% 90% at 50% 40%, rgba(214, 236, 246, 0.8), rgba(176, 210, 228, 0.94));
+  color: #0d2236;
+}
+.hz-root[data-hz-scheme="light"] .hz-big { color: #0b3550; text-shadow: 0 0 30px rgba(255, 255, 255, 0.9); }
+.hz-root[data-hz-scheme="light"] .hz-tagline,
+.hz-root[data-hz-scheme="light"] .hz-hint,
+.hz-root[data-hz-scheme="light"] .hz-loadout-label { color: #2c5470; }
+.hz-root[data-hz-scheme="light"] .hz-hint b { color: #0b3550; }
+.hz-root[data-hz-scheme="light"] .hz-title { color: #075d78; text-shadow: none; }
+.hz-root[data-hz-scheme="light"] .hz-best,
+.hz-root[data-hz-scheme="light"] .hz-newsline { color: #8a5a00; text-shadow: none; }
+.hz-root[data-hz-scheme="light"] .hz-stat b { color: #0b3550; text-shadow: none; }
+.hz-root[data-hz-scheme="light"] .hz-stat span { color: #3d6684; }
+.hz-root[data-hz-scheme="light"] .hz-chipbtn:not(.hz-chosen) { background: rgba(255, 255, 255, 0.7); color: #0b3550; border-color: rgba(11, 53, 80, 0.3); }
+.hz-root[data-hz-scheme="light"] .hz-card:not(.hz-sealed) {
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.96), rgba(232, 244, 250, 0.96));
+  border-color: rgba(11, 53, 80, 0.2);
+}
+.hz-root[data-hz-scheme="light"] .hz-card:not(.hz-sealed) .hz-card-title { color: #0b3550; }
+.hz-root[data-hz-scheme="light"] .hz-card:not(.hz-sealed) .hz-card-tag { color: #12324a; }
+.hz-root[data-hz-scheme="light"] .hz-card:not(.hz-sealed) .hz-card-head b { color: #0b3550; text-shadow: none; }
+.hz-root[data-hz-scheme="light"] .hz-card:not(.hz-sealed) .hz-card-head span,
+.hz-root[data-hz-scheme="light"] .hz-card:not(.hz-sealed) .hz-card-math { color: #3d6684; }
+.hz-root[data-hz-scheme="light"] .hz-card:not(.hz-sealed) .hz-card-math .hz-now { color: #0b3550; }
+
+/* The arcade's smallest phone is 320 wide, and its frame is inset: the title
+   word sizes to the frame's width, with the trailing letter-space paid for on
+   the left so it sits centred. Longer titles wrap between words. */
+.hz-root[data-hz-host="arcade"] .hz-big {
+  font-size: clamp(30px, 11.6vw, 118px);
+  padding-left: 0.14em;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+}
+
+/* In the arcade nothing may scroll the game: `hidden` still lets focus or a
+   script scroll the root; `clip` cannot be scrolled at all. */
+.hz-root[data-hz-host="arcade"] { overflow: clip; }

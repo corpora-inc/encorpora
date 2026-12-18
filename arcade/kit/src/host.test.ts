@@ -6,7 +6,7 @@ import { mock, test } from "node:test"
 
 import type { ArcadeSession } from "./host.ts"
 import { createSession, gamePolicy } from "./host.ts"
-import { flush, recordingPort, recordingServices, sessionOptions, testManifest } from "./testing.ts"
+import { flush, recordingPort, recordingServices, SETTINGS, sessionOptions, testManifest } from "./testing.ts"
 
 type Opened = ReturnType<typeof recordingServices> & {
   session: ArcadeSession
@@ -65,7 +65,7 @@ test("connect carries what the manifest grants, and prices in the host's points"
   assert.equal(connect.contract, "arcade/1")
   assert.equal(connect.game, "test-game")
   assert.deepEqual([...connect.features].sort(), ["events", "problems", "rooms", "saves", "wallet"])
-  assert.deepEqual(connect.wallet, { balance: 100, prices: { magnet: 60 } })
+  assert.deepEqual(connect.wallet, { balance: 100, prices: { magnet: 60 }, owned: [], ownedKnown: false })
   assert.deepEqual(connect.problems, { available: true, remaining: 3 })
   assert.deepEqual(connect.rooms, ["class"])
   assert.deepEqual(connect.clock, { remaining: 300, rate: 1, grace: false })
@@ -307,7 +307,9 @@ test("a spend asks the child, then the server, and the balance follows", async (
   assert.deepEqual(opened.calls.map((c) => c.method), ["confirmSpend", "spend"])
   assert.deepEqual(opened.calls[0]?.input, { sku: "magnet", points: 30 })
   assert.equal(opened.session.state().balance, 70)
-  assert.ok(opened.events().some((e) => JSON.stringify(e) === JSON.stringify({ event: "wallet", data: { balance: 70 } })))
+  assert.ok(
+    opened.events().some((e) => JSON.stringify(e) === JSON.stringify({ event: "wallet", data: { balance: 70, owned: [], ownedKnown: false } })),
+  )
 
   opened.answers.confirm = false
   assert.deepEqual((await opened.ask("wallet.spend", { sku: "magnet" })).result, { ok: false, code: "declined" })
@@ -448,4 +450,138 @@ test("the game's policy names only its own directory", () => {
   assert.doesNotMatch(policy, /'self'|\*/)
   assert.throws(() => gamePolicy("http://127.0.0.1:4310/game"))
   assert.throws(() => gamePolicy("http://a.test/x/; script-src *"))
+})
+
+test("stress reaches a game only when it declares it and the host names the check", (t) => {
+  const stressOf = (manifest: Record<string, unknown>, extra: Record<string, unknown>) => {
+    const session = createSession(
+      sessionOptions({ services: recordingServices().services, manifest: testManifest(manifest), ...extra } as never),
+    )
+    t.after(() => session.dispose())
+    return session.open(recordingPort().port).settings.stress
+  }
+  const declared = { stress: true }
+  assert.equal(stressOf({}, {}), false)
+  assert.equal(stressOf(declared, {}), false, "a game turned stress on by itself")
+  assert.equal(stressOf({}, { checkOnly: { stress: true } }), false, "stress reached a game that never declared it")
+  assert.equal(stressOf({ stress: false }, { checkOnly: { stress: true } }), false)
+  // A host that writes it into settings (a production host's mistake) is not obeyed.
+  assert.equal(stressOf(declared, { settings: { ...SETTINGS, stress: true } }), false)
+  assert.equal(stressOf(declared, { checkOnly: { stress: true } }), true)
+})
+
+test("a host cannot switch stress with setSettings", (t) => {
+  const opened = open(t, { manifest: testManifest({ stress: true }) })
+  opened.session.setSettings({ stress: true } as never)
+  assert.equal(opened.session.state().settings.stress, false)
+})
+
+test("under stress nothing counts: no score, save, award, spend or report reaches the host", async (t) => {
+  const opened = open(t, { manifest: testManifest({ stress: true }), checkOnly: { stress: true } } as never)
+  assert.equal(opened.session.state().settings.stress, true)
+  assert.equal((await opened.ask("round.begin")).ok, true)
+  assert.equal((await opened.ask("round.end", { score: 900 })).ok, true)
+  assert.equal(opened.session.state().round.lastScore, null)
+  assert.deepEqual((await opened.ask("save.store", { data: { best: 1 }, revision: 0 })).result, { ok: false, code: "unavailable" })
+  assert.deepEqual((await opened.ask("save.load")).result, { ok: false, code: "unavailable" })
+  assert.deepEqual((await opened.ask("wallet.spend", { sku: "magnet" })).result, { ok: false, code: "unavailable" })
+  assert.deepEqual((await opened.ask("wallet.award", { name: "first-clear" })).result, { ok: false, code: "unavailable" })
+  assert.equal((await opened.ask("event.report", { name: "round-over", fields: { stars: 1, ending: "time" } })).ok, true)
+  assert.deepEqual(opened.calls, [])
+})
+
+test("a stress session tells the game it has no wallet and no saves", (t) => {
+  const session = createSession(
+    sessionOptions({ services: recordingServices().services, manifest: testManifest({ stress: true }), checkOnly: { stress: true } } as never),
+  )
+  t.after(() => session.dispose())
+  const connect = session.open(recordingPort().port)
+  assert.equal(connect.wallet, null)
+  assert.equal(connect.saves, false)
+})
+
+test("after time-up, the last round's own reports are taken until it ends; later ones are dropped quietly", async (t) => {
+  const opened = open(t)
+  const report = () => opened.ask("event.report", { name: "round-over", fields: { stars: 1, ending: "time" } })
+  await opened.ask("round.begin")
+  opened.session.timeUp()
+  assert.equal((await report()).ok, true)
+  assert.equal(opened.calls.filter((c) => c.method === "report").length, 1)
+  await opened.ask("round.end", { score: 3 })
+  const late = await report()
+  assert.equal(late.ok, true, "a late report is refused quietly, not as an error the game must log")
+  assert.equal(opened.calls.filter((c) => c.method === "report").length, 1)
+})
+
+// ─── What the child owns ─────────────────────────────────────────────────────
+
+const SHOP = { skus: { magnet: { price: 30 }, shield: { price: 20 } } }
+
+const wallets = (opened: Opened) =>
+  opened.events().filter((e) => (e as { event: string }).event === "wallet").map((e) => (e as { data: unknown }).data)
+
+test("what the host has on record as bought reaches the game at connect, only skus the manifest declares", (t) => {
+  const error = mock.method(console, "error", () => {})
+  t.after(() => error.mock.restore())
+  const session = createSession(
+    sessionOptions({ services: recordingServices().services, manifest: testManifest(SHOP), owned: ["shield", "gold", "shield"] }),
+  )
+  t.after(() => session.dispose())
+  const connect = session.open(recordingPort().port)
+  assert.deepEqual(connect.wallet, { balance: 100, prices: { magnet: 30, shield: 20 }, owned: ["shield"], ownedKnown: true })
+  assert.deepEqual(session.state().owned, ["shield"])
+  assert.equal(error.mock.callCount(), 1)
+  assert.match(String(error.mock.calls[0]?.arguments[0]), /gold, shield/)
+})
+
+test("a host that cannot say what was bought tells the game so, with an empty list", (t) => {
+  const opened = open(t, { manifest: testManifest(SHOP) })
+  assert.equal(opened.session.state().owned, null)
+  opened.session.setBalance(90)
+  assert.deepEqual(wallets(opened), [{ balance: 90, owned: [], ownedKnown: false }])
+})
+
+test("a spend adds its sku to what is owned, and the game hears both before the answer", async (t) => {
+  const opened = open(t, { manifest: testManifest(SHOP), owned: [] })
+  const asked = opened.ask("wallet.spend", { sku: "shield" })
+  const result = (await asked).result
+  assert.deepEqual(result, { ok: true, balance: 80 })
+  assert.deepEqual(wallets(opened), [{ balance: 80, owned: ["shield"], ownedKnown: true }])
+  assert.deepEqual(opened.session.state().owned, ["shield"])
+})
+
+test("after a spend the server's own list wins, checked against the manifest", async (t) => {
+  const error = mock.method(console, "error", () => {})
+  t.after(() => error.mock.restore())
+  const opened = open(t, { manifest: testManifest(SHOP), owned: [] })
+  opened.answers.owned = ["magnet", "shield", "retired"]
+  await opened.ask("wallet.spend", { sku: "shield" })
+  assert.deepEqual(opened.session.state().owned, ["magnet", "shield"])
+  assert.equal(error.mock.callCount(), 1)
+})
+
+test("a spend while ownership is unknown leaves it unknown", async (t) => {
+  const opened = open(t, { manifest: testManifest(SHOP) })
+  await opened.ask("wallet.spend", { sku: "shield" })
+  assert.equal(opened.session.state().owned, null)
+  assert.deepEqual(wallets(opened), [{ balance: 80, owned: [], ownedKnown: false }])
+})
+
+test("setOwned tells the game of a purchase made elsewhere, once, and null makes it unknown", (t) => {
+  const opened = open(t, { manifest: testManifest(SHOP), owned: [] })
+  opened.session.setOwned(["magnet"])
+  opened.session.setOwned(["magnet"])
+  opened.session.setOwned(null)
+  assert.deepEqual(wallets(opened), [
+    { balance: 100, owned: ["magnet"], ownedKnown: true },
+    { balance: 100, owned: [], ownedKnown: false },
+  ])
+})
+
+test("with no wallet, or under stress, nothing about what is owned is sent", (t) => {
+  for (const extra of [{ balance: null }, { manifest: testManifest({ ...SHOP, stress: true }), checkOnly: { stress: true } }]) {
+    const opened = open(t, { manifest: testManifest(SHOP), owned: ["magnet"], ...extra } as never)
+    opened.session.setOwned(["shield"])
+    assert.deepEqual(wallets(opened), [])
+  }
 })

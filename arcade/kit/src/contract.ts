@@ -89,6 +89,22 @@ export type Settings = {
    * resolves to zero inside a cross-origin frame. These are the real numbers.
    */
   readonly safeArea: Insets
+  /**
+   * Put the game under its heaviest representative load. True only when the
+   * game declares `"stress": true` in game.json and the host session was made
+   * with `checkOnly: { stress: true }`, which only the acceptance check and the
+   * development host do. Nothing a stress session does counts: see the kit's
+   * README. A host that does not send it means false.
+   */
+  readonly stress: boolean
+}
+
+/** Settings as a host gives them. `stress` is not a host's to set: see `SessionOptions.checkOnly`. */
+export type HostSettings = Omit<Settings, "stress">
+
+/** Settings with `stress` a boolean, whatever arrived on the wire. */
+export function withStress(settings: HostSettings & { readonly stress?: unknown }): Settings {
+  return { ...settings, stress: settings.stress === true }
 }
 
 export type Clock = {
@@ -123,6 +139,20 @@ export type Member = {
 export const FEATURES = ["problems", "wallet", "saves", "events", "rooms"] as const
 export type Feature = (typeof FEATURES)[number]
 
+/**
+ * What the host records of what the child bought, as the wire carries it: the
+ * ids of this game's skus with a spend on record, each once. A host that cannot
+ * say sends `owned: []` and `ownedKnown: false`, and the game falls back to its
+ * own save. Both fields are additive in `arcade/1`: a host that predates them
+ * sends neither, which a guest reads as unknown.
+ */
+export type Ownership = { readonly owned: readonly string[]; readonly ownedKnown: boolean }
+
+export type Wallet = Ownership & {
+  readonly balance: number
+  readonly prices: Readonly<Record<string, number>>
+}
+
 /** The host's first message, sent with the port. */
 export type Connect = {
   readonly event: "connect"
@@ -139,7 +169,7 @@ export type Connect = {
   /** Time is up already. Nothing will resume. */
   readonly over: boolean
   /** `null` when there is no child's wallet here (an adult trying a game, a public page). */
-  readonly wallet: { readonly balance: number; readonly prices: Readonly<Record<string, number>> } | null
+  readonly wallet: Wallet | null
   readonly problems: ProblemsState
   /** Whether saves are kept here. False with no child to keep them for. */
   readonly saves: boolean
@@ -160,7 +190,7 @@ export type HostEvent =
   | { readonly event: "clock"; readonly data: Clock }
   | { readonly event: "warning"; readonly data: { readonly seconds: WarningSeconds } }
   | { readonly event: "time-up" }
-  | { readonly event: "wallet"; readonly data: { readonly balance: number } }
+  | { readonly event: "wallet"; readonly data: { readonly balance: number } & Partial<Ownership> }
   | { readonly event: "problems"; readonly data: ProblemsState }
   | { readonly event: "room"; readonly data: RoomEvent }
   | { readonly event: "dispose" }
@@ -262,7 +292,8 @@ export function isSettings(value: unknown): value is Settings {
     (value["scheme"] === "light" || value["scheme"] === "dark") &&
     typeof value["locale"] === "string" &&
     /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(value["locale"]) &&
-    isInsets(value["safeArea"])
+    isInsets(value["safeArea"]) &&
+    (value["stress"] === undefined || typeof value["stress"] === "boolean")
   )
 }
 
@@ -326,6 +357,34 @@ export function isAwardResult(value: unknown): value is AwardResult {
   return value["ok"] === false && AWARD_REFUSALS.includes(value["code"] as AwardRefusal)
 }
 
+/** A list of sku ids, each once: the shape of `owned`, before it is checked against the skus. */
+export function isSkuList(value: unknown): value is readonly string[] {
+  return (
+    Array.isArray(value) &&
+    value.every((sku) => typeof sku === "string" && sku.length > 0) &&
+    new Set(value).size === value.length
+  )
+}
+
+/**
+ * The owned skus a side may believe: only ids among `skus` (the manifest's on
+ * the host, the connect's prices in the game), each once. `null` when nothing
+ * was said. `dropped` names what was refused, for the side to say so loudly.
+ */
+export function ownedAmong(
+  owned: readonly unknown[] | null | undefined,
+  skus: Readonly<Record<string, unknown>>,
+): { readonly owned: readonly string[] | null; readonly dropped: readonly unknown[] } {
+  if (owned === null || owned === undefined) return { owned: null, dropped: [] }
+  const kept: string[] = []
+  const dropped: unknown[] = []
+  for (const sku of owned) {
+    if (typeof sku === "string" && Object.hasOwn(skus, sku) && !kept.includes(sku)) kept.push(sku)
+    else dropped.push(sku)
+  }
+  return { owned: kept, dropped }
+}
+
 export function isConnect(value: unknown): value is Connect {
   if (!isRecord(value) || value["event"] !== "connect" || value["contract"] !== CONTRACT) return false
   const wallet = value["wallet"]
@@ -385,15 +444,22 @@ export function parseHostEvent(value: unknown): HostEvent | null {
     case "dispose":
       return { event: value["event"] }
     case "settings":
-      return isSettings(data) ? { event: "settings", data } : null
+      return isSettings(data) ? { event: "settings", data: withStress(data) } : null
     case "clock":
       return isClock(data) ? { event: "clock", data } : null
     case "warning":
       return isRecord(data) && WARNING_SECONDS.includes(data["seconds"] as WarningSeconds)
         ? { event: "warning", data: { seconds: data["seconds"] as WarningSeconds } }
         : null
-    case "wallet":
-      return isRecord(data) && isCount(data["balance"]) ? { event: "wallet", data: { balance: data["balance"] } } : null
+    case "wallet": {
+      if (!isRecord(data) || !isCount(data["balance"])) return null
+      const owned = data["owned"]
+      const known = data["ownedKnown"]
+      // Ownership is additive: without it, or malformed, the balance still counts.
+      return isSkuList(owned) && typeof known === "boolean"
+        ? { event: "wallet", data: { balance: data["balance"], owned, ownedKnown: known } }
+        : { event: "wallet", data: { balance: data["balance"] } }
+    }
     case "problems":
       return isProblemsState(data) ? { event: "problems", data } : null
     case "room": {

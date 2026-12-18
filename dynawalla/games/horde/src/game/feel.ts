@@ -29,6 +29,13 @@ export class Feel {
   private flashWindowStart = 0
 
   reduced = false
+  /**
+   * No camera movement and no flash at all: no kick, no punch-zoom, not even
+   * the dim tint. The arcade's reduced-motion setting asks for this; `reduced`
+   * alone keeps all three, softened. What a flash tells (a hit, a cache) is
+   * also told by sound, the life bar and the banners.
+   */
+  still = false
 
   /** Absolute ceilings. Nothing may exceed these, ever. */
   static readonly MAX_FLASH = 0.34
@@ -42,12 +49,14 @@ export class Feel {
   }
 
   kick(dx: number, dy: number, amount: number): void {
+    if (this.still) return
     const d = Math.hypot(dx, dy) || 1
     this.kickX += (dx / d) * amount
     this.kickY += (dy / d) * amount
   }
 
   punch(amount: number): void {
+    if (this.still) return
     this.zoomVel += amount
   }
 
@@ -58,6 +67,7 @@ export class Feel {
   }
 
   flash(r: number, g: number, b: number, a: number, decay = 6): void {
+    if (this.still) return
     const cap = this.reduced ? Feel.MAX_FLASH_REDUCED : Feel.MAX_FLASH
     let amt = Math.min(a, cap)
     const now = this.t

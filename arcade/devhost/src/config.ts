@@ -6,8 +6,12 @@ import { isBurnRate, ROOM_SCOPES, type RoomScope } from "../../kit/src/contract.
 import { VIEWPORTS } from "./viewports.ts"
 
 export type Config = {
-  /** Only the game's frame, filling the window: for scripts and screenshots. */
-  layout: "panel" | "frame"
+  /**
+   * "panel": the developer's page. "frame": only the game's frame, filling the
+   * window, for scripts and screenshots. "play": the player's page, the game
+   * full screen under a slim host bar, for judging a game on a phone or laptop.
+   */
+  layout: "panel" | "frame" | "play"
   /** One of VIEWPORTS by name, or "fill" for the whole stage. */
   viewport: string
   /** 1 is off; 2, 4 or 6 times slower. */
@@ -39,6 +43,8 @@ export type Config = {
   reducedMotion: boolean
   scheme: "dark" | "light"
   locale: string
+  /** The game's heaviest representative load (`settings.stress`), for the frame-rate rule. */
+  stress: boolean
 
   avatar: boolean
   saves: boolean
@@ -66,6 +72,7 @@ export const DEFAULTS: Config = {
   reducedMotion: false,
   scheme: "dark",
   locale: "en",
+  stress: false,
   avatar: true,
   saves: true,
   rooms: ["class"],
@@ -73,7 +80,7 @@ export const DEFAULTS: Config = {
 }
 
 const CHOICES: Partial<Record<keyof Config, readonly string[]>> = {
-  layout: ["panel", "frame"],
+  layout: ["panel", "frame", "play"],
   viewport: ["fill", ...VIEWPORTS.map((viewport) => viewport.name)],
   confirm: ["ask", "yes", "no"],
   next: ["ask", "correct", "incorrect", "declined"],
@@ -119,9 +126,40 @@ function read<K extends keyof Config>(key: K, raw: unknown): Config[K] | undefin
   return choices?.includes(raw) ? (raw as Config[K]) : undefined
 }
 
-/** The defaults, then a stored panel, then the page address. What does not fit is reported and skipped. */
+/**
+ * The player's page starts from what a child at home would have: ten metered
+ * minutes, a wallet of 3,000 points, the sample problems, saves that last, the
+ * whole window.
+ */
+export const PLAY_DEFAULTS: Partial<Config> = {
+  layout: "play",
+  viewport: "fill",
+  metered: true,
+  remaining: 600,
+  wallet: true,
+  balance: 3000,
+  confirm: "ask",
+  problems: true,
+  cap: 0,
+  next: "ask",
+  saves: true,
+  bots: 0,
+}
+
+/** `?play=1` (or `layout=play`) asks for the player's page. */
+export function wantsPlay(params: URLSearchParams | undefined): boolean {
+  const play = params?.get("play")
+  return play === "1" || play === "true" || params?.get("layout") === "play"
+}
+
+/**
+ * The defaults, then a stored panel, then the page address. What does not fit
+ * is reported and skipped. The player's page starts from `PLAY_DEFAULTS` and
+ * ignores the stored panel.
+ */
 export function configFrom(sources: { stored?: unknown; params?: URLSearchParams }): { config: Config; problems: string[] } {
-  const config: Config = { ...DEFAULTS, rooms: [...DEFAULTS.rooms] }
+  const play = wantsPlay(sources.params)
+  const config: Config = { ...DEFAULTS, ...(play ? PLAY_DEFAULTS : {}), rooms: [...DEFAULTS.rooms] }
   const problems: string[] = []
   const take = (key: string, raw: unknown, from: string) => {
     if (!(key in DEFAULTS)) {
@@ -133,10 +171,13 @@ export function configFrom(sources: { stored?: unknown; params?: URLSearchParams
     else (config as Record<string, unknown>)[key] = value
   }
   const stored = sources.stored
-  if (typeof stored === "object" && stored !== null) {
+  if (!play && typeof stored === "object" && stored !== null) {
     for (const [key, raw] of Object.entries(stored)) if (key !== "layout") take(key, raw, "stored panel")
   }
-  for (const [key, raw] of sources.params ?? []) take(key, raw, "page address")
+  for (const [key, raw] of sources.params ?? []) {
+    if (key === "play") continue
+    take(key, raw, "page address")
+  }
   return { config, problems }
 }
 

@@ -4,12 +4,12 @@
 //
 // Scripts drive it through `window.devhost` (see the README).
 
-import type { ProblemReason, Save, Settings, WarningSeconds } from "../../kit/src/contract.ts"
+import type { HostSettings, Json, ProblemReason, Save, Settings, WarningSeconds } from "../../kit/src/contract.ts"
 import { MAX_BURN_RATE, ROOM_SCOPES, type BurnRate } from "../../kit/src/contract.ts"
 import { type ArcadeSession, createSession, type HostServices, type MountedGame, mountGame, type RoomLink, type WireEntry } from "../../kit/src/host.ts"
 import { burnRateOf, type GameManifest, parseManifest } from "../../kit/src/manifest.ts"
 import { createRoomHub } from "../../kit/src/rooms.ts"
-import { type Config, configFrom, DEFAULTS, withDials } from "./config.ts"
+import { type Config, configFrom, DEFAULTS, wantsPlay, withDials } from "./config.ts"
 import { createPretendSaves, createPretendWallet, grade, sampleProblem, startGhostBots } from "./pretend.ts"
 import { VIEWPORTS, viewportNamed } from "./viewports.ts"
 
@@ -21,7 +21,9 @@ const AVATAR = ["skin-2", "hair-5", "top-3", "hat-1"]
 type LogEntry = { readonly at: number; readonly from: "game" | "host" | "note"; readonly data: unknown }
 
 const params = new URLSearchParams(location.search)
-const frameOnly = params.get("layout") === "frame"
+const playMode = wantsPlay(params)
+/** No developer panel: the frame alone (scripts), or the player's page. */
+const frameOnly = params.get("layout") === "frame" || playMode
 const stored = (() => {
   if (frameOnly) return undefined
   try {
@@ -38,7 +40,9 @@ const panel = document.getElementById("panel") as HTMLElement
 const stage = document.getElementById("stage") as HTMLElement
 const main = document.getElementById("main") as HTMLElement
 const logBox = document.getElementById("log") as HTMLElement
-document.body.classList.toggle("frame-only", frameOnly)
+const bar = document.getElementById("bar") as HTMLElement
+document.body.classList.toggle("frame-only", frameOnly && !playMode)
+document.body.classList.toggle("play", playMode)
 
 const started = performance.now()
 const log: LogEntry[] = []
@@ -121,13 +125,16 @@ function showOverlay(card: HTMLElement): void {
   overlay?.remove()
   overlay = h("div", { class: "overlay", role: "dialog", "aria-modal": "true" }, card)
   stage.append(overlay)
-  ;(card.querySelector("input") ?? card.querySelector("button.primary"))?.focus()
+  // Focus without scrolling: #main clips the stage, and a scrolled #main
+  // stays scrolled after the sheet closes, moving the game.
+  ;(card.querySelector("input") ?? card.querySelector("button.primary"))?.focus({ preventScroll: true })
 }
 
 function closeOverlay(): void {
   overlay?.remove()
   overlay = null
-  mounted?.frame.focus()
+  // Back to the game, without scrolling anything to show it.
+  mounted?.frame.focus({ preventScroll: true })
 }
 
 const REASONS: Record<ProblemReason, string> = {
@@ -218,9 +225,9 @@ function services(): HostServices {
   return {
     askProblem: ({ reason }) => askProblem(reason),
     confirmSpend: ({ sku, points }) => confirmSpend(sku, points),
-    async spend({ seconds }) {
+    async spend({ sku, seconds }) {
       if (!pretendWallet) return { ok: false, code: "unavailable" }
-      const result = pretendWallet.spend(seconds)
+      const result = pretendWallet.spend({ sku, seconds })
       config.balance = pretendWallet.balance
       renderPanel()
       return result
@@ -283,10 +290,13 @@ function services(): HostServices {
 // ─── Mounting ────────────────────────────────────────────────────────────────
 
 function viewportSettings(): Settings["safeArea"] {
+  // The player's page: the device's own insets, less the top one, which the
+  // host bar already stands clear of. The game gets the area under the bar.
+  if (playMode) return { ...deviceInsets(), top: 0 }
   return config.viewport === "fill" ? { top: 0, right: 0, bottom: 0, left: 0 } : viewportNamed(config.viewport).insets
 }
 
-function settings(): Settings {
+function settings(): HostSettings {
   return {
     sound: config.sound,
     reducedMotion: config.reducedMotion,
@@ -323,10 +333,14 @@ function mount(): void {
     manifest,
     services: services(),
     settings: settings(),
+    // The development host is a checking host: `?stress=1` reaches a game
+    // that declares it, and then nothing the game does counts.
+    checkOnly: { stress: config.stress },
     avatar: config.avatar ? AVATAR : null,
     remaining: config.metered ? config.remaining : null,
     rate: rate(),
     balance: pretendWallet ? pretendWallet.balance : null,
+    owned: pretendWallet ? pretendWallet.owned() : null,
     saves: config.saves,
     problems: { enabled: config.problems, cap: config.cap > 0 ? config.cap : null },
     rooms: allowed,
@@ -361,8 +375,9 @@ document.addEventListener("visibilitychange", () => {
 
 function layoutStage(): void {
   if (frameOnly || config.viewport === "fill") {
-    stage.style.width = frameOnly ? "100vw" : "100%"
-    stage.style.height = frameOnly ? "100vh" : "100%"
+    const whole = frameOnly && !playMode
+    stage.style.width = whole ? "100vw" : "100%"
+    stage.style.height = whole ? "100vh" : "100%"
     stage.style.transform = ""
     return
   }
@@ -444,6 +459,7 @@ function scheduleStatus(): void {
   requestAnimationFrame(() => {
     statusQueued = false
     renderStatus()
+    renderBar()
   })
 }
 
@@ -463,6 +479,7 @@ function renderStatus(): void {
     `over       ${state.over ? "time is up" : "no"}${state.ended ? `, game ended: ${state.ended}` : ""}`,
     `round      ${state.round.open ? "open" : "closed"}  begun ${state.round.begun}  ended ${state.round.ended}  last score ${state.round.lastScore ?? "–"}`,
     `balance    ${state.balance ?? "no wallet"}`,
+    `owned      ${state.balance === null ? "no wallet" : state.owned === null ? "unknown" : state.owned.join(", ") || "nothing"}`,
     `problems   ${state.problems.available ? "available" : "unavailable"}  asked ${state.problems.asked}  left ${state.problems.remaining ?? "no cap"}`,
     `room       ${state.room ? `${state.room.scope}, ${state.room.members.length} members` : "none"}`,
   ]
@@ -574,7 +591,16 @@ function renderPanel(): void {
       ]),
     ),
     row("Award cap hit", checkbox("capped")),
-    h("div", { class: "buttons" }, buttonEl("Forget awards paid", () => pretendWallet?.clearAwards())),
+    h(
+      "div",
+      { class: "buttons" },
+      buttonEl("Forget awards paid", () => pretendWallet?.clearAwards()),
+      buttonEl("Forget purchases", () => {
+        pretendWallet?.forgetPurchases()
+        if (pretendWallet) session?.setOwned([])
+        note("purchases forgotten")
+      }),
+    ),
 
     h("h2", {}, "Problems"),
     row("Available", checkbox("problems")),
@@ -651,6 +677,119 @@ function renderPanel(): void {
   renderSave()
 }
 
+// ─── The player's page: the host bar ─────────────────────────────────────────
+//
+// What AMP's own bar will do, plainly: time left, pause, sound, close. The bar
+// sits in the device's top safe area and the game gets everything under it,
+// with the device's other insets passed on as its safe area.
+
+let insetProbe: HTMLElement | null = null
+
+/** The device's safe-area insets, read from a probe the host page owns. */
+function deviceInsets(): Settings["safeArea"] {
+  if (!insetProbe) {
+    insetProbe = h("div", { id: "inset-probe", "aria-hidden": "true" })
+    document.body.append(insetProbe)
+  }
+  const style = getComputedStyle(insetProbe)
+  const px = (value: string) => Math.max(0, Math.round(Number.parseFloat(value) || 0))
+  return { top: px(style.paddingTop), right: px(style.paddingRight), bottom: px(style.paddingBottom), left: px(style.paddingLeft) }
+}
+
+const clockText = h("span", { class: "time", "aria-live": "off" }, "–:––")
+const pauseButton = buttonEl("Pause", () => {
+  const state = session?.state()
+  if (!state || state.over) return
+  if (state.paused.includes("host")) session?.resume("host")
+  else session?.pause("host")
+  renderBar()
+})
+const soundButton = buttonEl("Sound on", () => {
+  set({ sound: !config.sound })
+  renderBar()
+})
+const closeButton = buttonEl("Close", () => endVisit())
+closeButton.classList.add("close")
+let playedSeconds = 0
+let visitTimer: ReturnType<typeof setInterval> | null = null
+let afterTimeUp: ReturnType<typeof setTimeout> | null = null
+
+function mmss(seconds: number): string {
+  const whole = Math.max(0, Math.ceil(seconds))
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`
+}
+
+function renderBar(): void {
+  if (!playMode) return
+  const state = session?.state()
+  const remaining = state?.clock.remaining ?? null
+  // No session: the visit is over and the played card says so. Only Sound stays.
+  clockText.textContent = !state ? "" : state.over ? "Time's up" : remaining === null ? "Free play" : `${mmss(remaining)} left`
+  pauseButton.hidden = !state
+  closeButton.hidden = !state
+  const held = state?.paused.includes("host") === true
+  pauseButton.textContent = held ? "Resume" : "Pause"
+  pauseButton.setAttribute("aria-pressed", String(held))
+  pauseButton.disabled = !state || state.over
+  soundButton.textContent = config.sound ? "Sound on" : "Sound off"
+  soundButton.setAttribute("aria-pressed", String(!config.sound))
+  if (state?.over && !afterTimeUp && session) {
+    // The game's own last card first, then the visit is over.
+    afterTimeUp = setTimeout(() => endVisit(), 6000)
+  }
+}
+
+/** Close: the game is taken down, as AMP's close would, and a card says so. */
+function endVisit(): void {
+  if (afterTimeUp) clearTimeout(afterTimeUp)
+  afterTimeUp = null
+  if (visitTimer) clearInterval(visitTimer)
+  visitTimer = null
+  teardown()
+  renderBar()
+  const card = h(
+    "div",
+    { class: "card played" },
+    h("div", { class: "big" }, "Played"),
+    h("div", {}, `${manifest?.title ?? "The game"} · ${mmss(playedSeconds)}`),
+    h(
+      "div",
+      { class: "buttons" },
+      buttonEl(
+        "Play again",
+        () => {
+          config.remaining = start.config.remaining
+          startVisit()
+        },
+        "primary",
+      ),
+    ),
+  )
+  showOverlay(card)
+}
+
+function startVisit(): void {
+  playedSeconds = 0
+  mount()
+  if (visitTimer) clearInterval(visitTimer)
+  visitTimer = setInterval(() => {
+    const state = session?.state()
+    if (state?.connected && state.paused.length === 0 && !state.over) playedSeconds++
+  }, 1000)
+  renderBar()
+}
+
+if (playMode) {
+  bar.replaceChildren(clockText, h("span", { class: "spacer" }), pauseButton, soundButton, closeButton)
+  // A turn of the device moves its insets: pass them on.
+  const reinset = () => {
+    session?.setSettings({ safeArea: viewportSettings() })
+    layoutStage()
+  }
+  window.addEventListener("resize", reinset)
+  window.addEventListener("orientationchange", reinset)
+}
+
 // ─── The scripting surface ───────────────────────────────────────────────────
 
 const devhost = {
@@ -670,6 +809,13 @@ const devhost = {
   save: () => pretendSaves?.load() ?? null,
   anotherDeviceSaved: () => pretendSaves?.bump(),
   clearSave: () => pretendSaves?.clear(),
+  /** Put `data` in place as the kept save, then restart the game so it loads it. */
+  seedSave: (data: Json) => {
+    if (!pretendSaves) throw new Error("devhost: saves are off; turn them on before seeding one")
+    const revision = pretendSaves.seed(data)
+    mount()
+    return revision
+  },
   frame: () => mounted?.frame ?? null,
   defaults: () => ({ ...DEFAULTS }),
 }
@@ -690,8 +836,9 @@ try {
   const parsed = parseManifest(await response.json())
   if (parsed.ok) {
     manifest = parsed.manifest
-    document.title = `${manifest.title} · arcade development host`
-    mount()
+    document.title = playMode ? manifest.title : `${manifest.title} · arcade development host`
+    if (playMode) startVisit()
+    else mount()
   } else {
     for (const problem of parsed.problems) note(`game.json: ${problem}`)
     renderPanel()

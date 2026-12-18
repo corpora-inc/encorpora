@@ -135,3 +135,35 @@ test("the wordiest thing on any card is a weapon's own description", () => {
   assert.equal(longest, "a ring that shoves the swarm off you")
   assert.ok(longest.length + 3 + 13 <= CHARS.math)
 })
+
+test("plain cards (the arcade) state figures, never a sum to work out", () => {
+  let dealt = 0
+  for (let seed = 0; seed < 300; seed++) {
+    for (const minutes of [0, 2, 6, 12]) {
+      const build = makeBuild()
+      for (const key of KEYS.slice(0, MAX_WEAPONS)) if (!build.has(key)) build.weapons.push(makeWeapon(key))
+      for (const sealed of [false, true]) {
+        for (const card of rollCards(build, rng(seed * 31 + minutes), 4, minutes, sealed, true)) {
+          dealt++
+          for (const line of [card.before, card.after, card.head, card.sub, card.tag]) {
+            assert.ok(!line.includes("="), `${card.title}: "${line}" shows a sum`)
+            assert.ok(!/\d\s[×x+−-]\s\d/.test(line), `${card.title}: "${line}" shows a sum`)
+          }
+        }
+      }
+    }
+  }
+  assert.ok(dealt > 2000)
+})
+
+test("the same deal, plain or not, gives the same cards with the same totals", () => {
+  for (let seed = 0; seed < 200; seed++) {
+    const a = rollCards(makeBuild(), rng(seed), 3, 3)
+    const b = rollCards(makeBuild(), rng(seed), 3, 3, false, true)
+    assert.deepEqual(b.map((c) => c.id), a.map((c) => c.id))
+    for (let i = 0; i < a.length; i++) {
+      const total = a[i].after.match(/= (\d+)$/)
+      if (total) assert.equal(b[i].after, total[1])
+    }
+  }
+})

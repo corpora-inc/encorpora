@@ -32,7 +32,7 @@ import type {
   StoreResult,
   WarningSeconds,
 } from "./contract.ts"
-import { CONTRACT, METHODS, isAwardResult, isConnect, parseHostEvent, permits } from "./contract.ts"
+import { CONTRACT, METHODS, isAwardResult, isConnect, isSkuList, ownedAmong, parseHostEvent, permits, withStress } from "./contract.ts"
 
 /** What a game can listen for. */
 export type ArcadeEvents = {
@@ -46,6 +46,8 @@ export type ArcadeEvents = {
   readonly "time-up": undefined
   /** The balance changed, in display points. */
   readonly wallet: number
+  /** What the host has on record as bought changed: after a spend, or a purchase on another device. */
+  readonly owned: { readonly skus: readonly string[]; readonly known: boolean }
   readonly problems: ProblemsState
 }
 
@@ -104,7 +106,14 @@ export type Arcade = {
     readonly balance: number | null
     /** What an sku costs in display points, or `null` when it cannot be bought here. */
     price(sku: string): number | null
-    /** Spend on an sku game.json declares. The host asks the child first. */
+    /**
+     * The skus of this game the host has on record as bought, each once. When
+     * `ownedKnown` is false the host cannot say (it is empty then): use the
+     * game's own save.
+     */
+    readonly owned: readonly string[]
+    readonly ownedKnown: boolean
+    /** Spend on an sku game.json declares. The host asks the child first. On `ok`, `owned` is already current. */
     spend(sku: string): Promise<SpendResult>
     /** Claim an award game.json declares. The host applies its amount and repeat rule. */
     award(name: string): Promise<AwardResult>
@@ -193,11 +202,26 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
     console.error(`[arcade] ${message}`)
   }
 
-  let settings = connect.settings
+  let settings = withStress(connect.settings)
   let clock = connect.clock
   let paused = connect.paused
   let over = connect.over
   let balance = connect.wallet?.balance ?? null
+  const prices = connect.wallet?.prices ?? {}
+  /** `null` is unknown. Only skus the connect priced, each once; a host that predates ownership sends none. */
+  const believe = (skus: unknown, known: unknown): readonly string[] | null => {
+    if (skus === undefined && known === undefined) return null
+    if (!isSkuList(skus) || typeof known !== "boolean") {
+      say("owned-shape", "the host sent owned skus outside the contract; ownership is unknown, use the game's save.")
+      return null
+    }
+    if (!known) return null
+    const { owned: kept, dropped } = ownedAmong(skus, prices)
+    if (dropped.length > 0) say("owned-sku", `the host said skus this game does not sell are owned (${dropped.map(String).join(", ")}); they are ignored.`)
+    return kept
+  }
+  const given = connect.wallet as (Partial<Record<"owned" | "ownedKnown", unknown>> | null)
+  let owned = given ? believe(given.owned, given.ownedKnown) : null
   let problems = connect.problems
   let room: RoomImpl | null = null
 
@@ -301,10 +325,18 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
         syncAudio()
         fire("time-up", undefined)
         return
-      case "wallet":
+      case "wallet": {
+        const before = balance
         balance = message.data.balance
-        fire("wallet", balance)
+        if (balance !== before) fire("wallet", balance)
+        if (message.data.owned === undefined) return
+        const next = believe(message.data.owned, message.data.ownedKnown)
+        const same = next === owned || (next !== null && owned !== null && next.length === owned.length && next.every((sku) => owned?.includes(sku)))
+        if (same) return
+        owned = next
+        fire("owned", { skus: owned ?? [], known: owned !== null })
         return
+      }
       case "problems":
         problems = message.data
         fire("problems", problems)
@@ -445,9 +477,12 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
       get balance() {
         return balance
       },
-      price: (sku) => {
-        const prices = connect.wallet?.prices
-        return prices && Object.hasOwn(prices, sku) ? (prices[sku] ?? null) : null
+      price: (sku) => (Object.hasOwn(prices, sku) ? (prices[sku] ?? null) : null),
+      get owned() {
+        return owned ?? []
+      },
+      get ownedKnown() {
+        return owned !== null
       },
       async spend(sku) {
         const reply = await call("wallet.spend", { sku })

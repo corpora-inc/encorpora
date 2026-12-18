@@ -26,6 +26,7 @@ const valid = () => ({
   events: {},
   media: { image: "media/card.svg" },
   burn: "standard",
+  stress: false,
 })
 
 const problemsOf = (input: unknown): readonly string[] => {
@@ -143,4 +144,21 @@ test("the budget and burn rate fall back to the defaults", () => {
   assert.ok(half.ok)
   assert.equal(burnRateOf(half.manifest), 0.5)
   assert.deepEqual(budgetOf(half.manifest), { initial: DEFAULT_BUDGET.initial, total: 9_000_000 })
+})
+
+test("an empty skus, awards or events is written out, and a missing one says exactly what to write", () => {
+  for (const field of ["skus", "awards", "events"] as const) {
+    const { [field]: _gone, ...rest } = valid()
+    const problems = problemsOf(rest)
+    assert.equal(problems.length, 1, problems.join())
+    assert.match(problems[0] ?? "", new RegExp(`^${field} is missing: write "${field}": \\{\\} if the game`))
+  }
+})
+
+test("stress is written out, true or false, and a missing one says what to write", () => {
+  assert.deepEqual(problemsOf({ ...valid(), stress: true }), [])
+  assert.deepEqual(problemsOf({ ...valid(), stress: false }), [])
+  assert.match(problemsOf({ ...valid(), stress: "yes" }).join(), /stress must be true or false/)
+  const { stress: _gone, ...rest } = valid()
+  assert.deepEqual(problemsOf(rest), ['stress is missing: write "stress": false if the game has no heaviest-load mode'])
 })
