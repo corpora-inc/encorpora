@@ -9,7 +9,7 @@ import { MAX_BURN_RATE, ROOM_SCOPES, type BurnRate } from "../../kit/src/contrac
 import { type ArcadeSession, createSession, type HostServices, type MountedGame, mountGame, type RoomLink, type WireEntry } from "../../kit/src/host.ts"
 import { burnRateOf, type GameManifest, parseManifest } from "../../kit/src/manifest.ts"
 import { createRoomHub } from "../../kit/src/rooms.ts"
-import { type Config, configFrom, DEFAULTS } from "./config.ts"
+import { type Config, configFrom, DEFAULTS, withDials } from "./config.ts"
 import { createPretendSaves, createPretendWallet, grade, sampleProblem, startGhostBots } from "./pretend.ts"
 import { VIEWPORTS, viewportNamed } from "./viewports.ts"
 
@@ -404,7 +404,7 @@ function save(): void {
 }
 
 function set(partial: Partial<Config>): void {
-  const merged = configFrom({ stored: { ...config, ...partial } })
+  const merged = withDials(config, partial)
   for (const problem of merged.problems) note(problem)
   const before = { ...config }
   Object.assign(config, merged.config, { layout: before.layout })

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { configFrom, DEFAULTS } from "./config.ts"
+import { configFrom, DEFAULTS, withDials } from "./config.ts"
 
 test("with nothing given, the defaults", () => {
   assert.deepEqual(configFrom({}), { config: DEFAULTS, problems: [] })
@@ -52,4 +52,13 @@ test("the burn rate is the game's own, or any number from 0 to 4", () => {
 test("the award cap is off by default and set from the address", () => {
   assert.equal(DEFAULTS.capped, false)
   assert.equal(configFrom({ params: new URLSearchParams("capped=1") }).config.capped, true)
+})
+
+test("a dial set to what does not fit keeps the value it had, not the default", () => {
+  const now = { ...DEFAULTS, rate: 2.5, remaining: 30 }
+  const { config, problems } = withDials(now, { rate: 9, remaining: 45 })
+  assert.equal(config.rate, 2.5)
+  assert.equal(config.remaining, 45)
+  assert.deepEqual(problems, ["panel: rate cannot be 9"])
+  assert.equal(now.remaining, 30, "the config given is not changed")
 })

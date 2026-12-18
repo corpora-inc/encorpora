@@ -139,3 +139,19 @@ export function configFrom(sources: { stored?: unknown; params?: URLSearchParams
   for (const [key, raw] of sources.params ?? []) take(key, raw, "page address")
   return { config, problems }
 }
+
+/** Dials changed from the panel or a script. A value that does not fit is reported and the dial keeps what it had. */
+export function withDials(config: Config, partial: Partial<Config>): { config: Config; problems: string[] } {
+  const next: Config = { ...config, rooms: [...config.rooms] }
+  const problems: string[] = []
+  for (const [key, raw] of Object.entries(partial)) {
+    if (!(key in DEFAULTS)) {
+      problems.push(`panel: no setting ${key}`)
+      continue
+    }
+    const value = read(key as keyof Config, raw)
+    if (value === undefined) problems.push(`panel: ${key} cannot be ${JSON.stringify(raw)}`)
+    else (next as Record<string, unknown>)[key] = value
+  }
+  return { config: next, problems }
+}
