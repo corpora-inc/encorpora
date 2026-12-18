@@ -243,6 +243,13 @@ impl Graph {
                 || ["ts", "tsx", "js", "mjs"].iter().any(|e| p.with_added_extension(e).exists())
                 || source.iter().any(|e| p.with_extension(e).exists())
         };
+        // Beside a repository, its own CI has only the upstreams its repo.toml lists. On its own, that
+        // is what is checked out here. In the universe the rest is here too, so a path that leads
+        // nowhere counts unless it is in one of those: CI cannot look, and reports it.
+        let seen = |p: &Path| match ws.universe {
+            None => ws.repo_of(p).is_some(),
+            Some(_) => repo.path.parent().is_some_and(|up| repo.upstream.keys().any(|u| p.starts_with(up.join(u)))),
+        };
         TEXT.captures_iter(&text)
             .filter_map(|c| {
                 let s = c.get(1).unwrap().as_str();
@@ -260,7 +267,7 @@ impl Graph {
                 let beside = ext != "py"
                     && !p.starts_with(&repo.path)
                     && repo.path.parent().and_then(|up| p.strip_prefix(up).ok()).is_some_and(|r| r.components().count() > 1);
-                there(p) || (beside && ws.repo_of(p).is_none() && ws.universe.is_none())
+                there(p) || (beside && !seen(p))
             })
             .filter_map(|p| self.edge(from, file, p, Kind::Reference))
             .collect()
