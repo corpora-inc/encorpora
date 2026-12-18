@@ -258,11 +258,18 @@ test(
         // other (a CHECK says so), is neither "learner" nor "place" alone.
         const either = (
           await db.query<{ table_name: string }>(
-            `SELECT DISTINCT c.conrelid::regclass::text AS table_name FROM pg_constraint c
-             JOIN pg_namespace n ON n.oid=c.connamespace
-             WHERE n.nspname=current_schema() AND c.contype='c'
-               AND pg_get_constraintdef(c.oid) ~ 'learner_id IS NULL'
-               AND pg_get_constraintdef(c.oid) ~ '(class|org)_id IS NULL'`,
+            // This schema's constraints are chosen first (MATERIALIZED), so
+            // the catalog function never reads a constraint of another
+            // test's schema, which that test may be dropping right now
+            // ("could not open relation with OID").
+            `WITH own AS MATERIALIZED (
+               SELECT c.oid,r.relname FROM pg_constraint c
+               JOIN pg_class r ON r.oid=c.conrelid
+               JOIN pg_namespace n ON n.oid=c.connamespace
+               WHERE n.nspname=current_schema() AND c.contype='c')
+             SELECT DISTINCT relname AS table_name FROM own
+             WHERE pg_get_constraintdef(oid) ~ 'learner_id IS NULL'
+               AND pg_get_constraintdef(oid) ~ '(class|org)_id IS NULL'`,
           )
         ).rows.map((row) => row.table_name.replace(/^.*\./, ""));
         assert.deepEqual(
