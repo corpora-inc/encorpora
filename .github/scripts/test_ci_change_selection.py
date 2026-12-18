@@ -157,9 +157,26 @@ def test_native_change_runs_the_native_job(tmp_path, repo, event, path):
 @pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
 def test_an_arcade_change_runs_only_the_arcade_job(tmp_path, repo, event):
     base = repo.git('rev-parse', 'HEAD')
-    head = repo.commit(['arcade/kit/src/host.ts', 'arcade/games/hello/game.json', 'arcade/README.md'])
+    head = repo.commit(['arcade/games/hello/game.json', 'arcade/devhost/src/main.ts', 'arcade/README.md'])
     values = repo.select(tmp_path, event, base, head)
     assert on(values) == {'arcade'}
+
+
+@pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
+def test_an_arcade_kit_change_runs_amps_checks(tmp_path, repo, event):
+    # AMP builds from a generated copy of the kit's host side
+    # (amp/src/arcade-kit): a kit change is AMP's change too.
+    base = repo.git('rev-parse', 'HEAD')
+    kit = repo.commit(['arcade/kit/src/host.ts'])
+    copy = repo.commit(['amp/src/arcade-kit/host.ts'])
+    from_kit = on(repo.select(tmp_path, event, base, kit))
+    from_copy = on(repo.select(tmp_path, event, kit, copy))
+    # AMP's checks run, the build and the database tests among them, and
+    # nothing a change to the copy itself would not run. (The films read
+    # AMP's code and not the kit's, so a kit change alone leaves them; a
+    # real kit change brings its copy along, which the vendor test holds.)
+    assert {'arcade', 'amp', 'amp_core', 'amp_build', 'amp_database'} <= from_kit
+    assert from_kit - {'arcade'} <= from_copy
 
 
 @pytest.mark.parametrize('path', ['dynawalla/packs/sdk/src/port.ts', 'dynawalla/packs/sdk/package.json'])
