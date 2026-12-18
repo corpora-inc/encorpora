@@ -30,6 +30,7 @@ import {
 import {
   learnerRewardSettings,
   marketGateOf,
+  marketScheduleOpen,
   REWARDS_LEFT_OFF_KEY,
   settingsFromRow,
   type LearnerRewardSettings,
@@ -152,6 +153,7 @@ type SessionRow = {
   tab_id: string;
   tab_seq: string;
   last_seen_at: Date;
+  last_active_at: Date;
   charged: string;
   active_seconds: string;
   game_seconds: string;
@@ -192,6 +194,7 @@ const sessionOf = (row: SessionRow): OpenSession => ({
   activeSeconds: Number(row.active_seconds),
   gameSeconds: Number(row.game_seconds),
   lastSeenAt: row.last_seen_at.getTime(),
+  lastActiveAt: row.last_active_at.getTime(),
   ranOutAt: row.ran_out_at?.getTime() ?? null,
   ranOut: row.ran_out,
 });
@@ -299,9 +302,11 @@ export class RewardStore {
     if (!this.availability) return false;
     await this.db.query("SAVEPOINT amp_reward_on");
     try {
-      const context = await this.context();
+      // Off, a session still open under them closes here as it would on
+      // the market's side: `rewards-off`.
+      const context = await this.onOrClose();
       await this.db.query("RELEASE SAVEPOINT amp_reward_on");
-      return !!context && valuesActive(context.values);
+      return context !== null && context !== "closed";
     } catch (error) {
       await this.db.query("ROLLBACK TO SAVEPOINT amp_reward_on");
       console.error("[rewards] whether rewards are on was not read", {
@@ -664,7 +669,7 @@ export class RewardStore {
     const row = (
       await this.db.query(
         `SELECT s.id,s.terms_id,s.policy_version,to_char(s.day,'YYYY-MM-DD') AS day,s.activity,s.active,
-           s.tab_id,s.tab_seq,s.last_seen_at,s.charged,s.active_seconds,s.game_seconds,s.ran_out_at,s.ran_out,
+           s.tab_id,s.tab_seq,s.last_seen_at,s.last_active_at,s.charged,s.active_seconds,s.game_seconds,s.ran_out_at,s.ran_out,
            ((s.day+1)::timestamp AT TIME ZONE amp_learner_zone($1)) AS day_end,t."values"
          FROM amp_reward_sessions s JOIN amp_reward_terms t ON t.id=s.terms_id
          WHERE s.learner_id=$1 AND s.ended_at IS NULL`,
@@ -677,7 +682,7 @@ export class RewardStore {
   private async persist(session: OpenSession): Promise<void> {
     await this.db.query(
       `UPDATE amp_reward_sessions SET activity=$2,active=$3,last_seen_at=$4,charged=$5,
-         active_seconds=$6,game_seconds=$7,ran_out_at=$8,ran_out=$9,tab_id=$10,tab_seq=$11 WHERE id=$1`,
+         active_seconds=$6,game_seconds=$7,ran_out_at=$8,ran_out=$9,tab_id=$10,tab_seq=$11,last_active_at=$12 WHERE id=$1`,
       [
         session.id,
         session.activity,
@@ -690,6 +695,7 @@ export class RewardStore {
         session.ranOut,
         session.tabId,
         session.tabSeq,
+        new Date(session.lastActiveAt),
       ],
     );
   }
@@ -724,7 +730,7 @@ export class RewardStore {
     );
   }
   /** The open session at `now`, closing it first if it is over: gone past
-   * resuming (charged to its last check-in), or out of time. */
+   * resuming, or out of time. */
   private async settle(
     now: number,
   ): Promise<{ session: OpenSession; standing: Standing } | null> {
@@ -732,12 +738,40 @@ export class RewardStore {
     if (!session) return null;
     const standing = standingOf(session, now, session.values);
     if (standing !== "over") return { session, standing };
+    const ended = await this.chargedToEnd(session, now);
     await this.close(
-      session,
-      endOf(session, session.values),
-      session.ranOut ?? "lapsed",
+      ended,
+      endOf(ended, ended.values),
+      ended.ranOut ?? "lapsed",
     );
     return null;
+  }
+  /**
+   * A session charged to where it ends if it closes at `now`: to now while
+   * it runs; past the lapse window, the window once, at the rate the page
+   * last said (a page whose last word was that the learner had left pays
+   * nothing); out of time, nothing more. A gap is charged once: a return
+   * after the lapse window charged it already, and moved the last word on.
+   */
+  private async chargedToEnd(
+    session: OpenSession,
+    now: number,
+  ): Promise<OpenSession> {
+    const standing = standingOf(session, now, session.values);
+    if (session.ranOutAt !== null) return session;
+    const until =
+      standing === "running"
+        ? now
+        : session.lastSeenAt +
+          session.values["session.lapseSeconds"] * MS_PER_SECOND;
+    return {
+      ...session,
+      ...charge(session, Math.min(until, now, session.dayEnd), {
+        values: session.values,
+        ledger: await this.ledger(),
+        spentToday: await this.spentOn(session.day, session.id),
+      }),
+    };
   }
   /** Opens a session for `day`, from `at`. */
   private async insertSession(
@@ -754,8 +788,8 @@ export class RewardStore {
     const id = randomUUID();
     const termsId = await this.termsFor(context);
     await this.db.query(
-      `INSERT INTO amp_reward_sessions(id,learner_id,terms_id,policy_version,day,started_at,activity,active,last_seen_at,tab_id,tab_seq)
-       VALUES($1,$2,$3,$4,$5::date,$6,$7,$8,$6,$9,$10)`,
+      `INSERT INTO amp_reward_sessions(id,learner_id,terms_id,policy_version,day,started_at,activity,active,last_seen_at,last_active_at,tab_id,tab_seq)
+       VALUES($1,$2,$3,$4,$5::date,$6,$7,$8,$6,$6,$9,$10)`,
       [
         id,
         this.learnerId,
@@ -774,7 +808,9 @@ export class RewardStore {
   /**
    * Charges a running session up to `now`. Past midnight in the learner's
    * zone, the time before it is the old day's: that session closes at
-   * midnight and the next goes on, with no entry minimum. Out of time, a
+   * midnight and the next goes on, with no entry minimum, if the class's
+   * schedule opens the market on the new day (its days, the practice it
+   * asks first); otherwise the session ends at midnight. Out of time, a
    * session in the hub or the studio closes then; a game's round has its
    * grace. Returns the session still open, if any.
    */
@@ -782,7 +818,7 @@ export class RewardStore {
     context: RewardContext,
     session: OpenSession,
     now: number,
-    day: string,
+    clock: { day: string; weekday: number },
   ): Promise<OpenSession | null> {
     let open = session;
     if (now > open.dayEnd) {
@@ -797,14 +833,21 @@ export class RewardStore {
         return null;
       }
       await this.close({ ...open, ...before }, open.dayEnd, "midnight");
-      open = await this.insertSession(context, {
-        day,
+      if (!(await this.scheduleOpen(context, clock))) return null;
+      const next = await this.insertSession(context, {
+        day: clock.day,
         at: open.dayEnd,
         activity: open.activity,
         active: open.active,
         tab: open.tabId,
         seq: open.tabSeq,
       });
+      // Midnight is no word from the learner: the time they were last
+      // there carries over.
+      open = {
+        ...next,
+        lastActiveAt: Math.min(next.lastActiveAt, before.lastActiveAt),
+      };
     }
     const after: OpenSession = {
       ...open,
@@ -822,6 +865,21 @@ export class RewardStore {
       return null;
     }
     return after;
+  }
+
+  /** Whether the class's schedule opens the market today: its days, and the
+   * practice it asks first. Not the entry minimum. */
+  private async scheduleOpen(
+    context: RewardContext,
+    clock: { weekday: number },
+  ): Promise<boolean> {
+    const needsAnswers = context.settings.schedules.some(
+      (rule) => rule.marketOpens === "after-practice",
+    );
+    return marketScheduleOpen(context.settings, {
+      weekday: clock.weekday,
+      answers: needsAnswers ? await this.answersToday() : 0,
+    });
   }
 
   /** Whether a session could start now, and if not, why. */
@@ -992,27 +1050,13 @@ export class RewardStore {
     if (context && valuesActive(context.values)) return context;
     // Offered nowhere: no session was ever opened, and no query.
     if (!this.availability) return null;
-    const clock = await this.clock();
-    const open = await this.settle(clock.now);
-    if (open) {
-      let session = open.session;
-      if (open.standing === "running")
-        session = {
-          ...session,
-          ...charge(session, Math.min(clock.now, session.dayEnd), {
-            values: session.values,
-            ledger: await this.ledger(),
-            spentToday: await this.spentOn(session.day, session.id),
-          }),
-        };
-      await this.close(
-        session,
-        session.ranOutAt ?? session.lastSeenAt,
-        "rewards-off",
-      );
-      return "closed";
-    }
-    return null;
+    const open = await this.openRow();
+    if (!open) return null;
+    // Charged as it would be had it closed itself, and ended where it
+    // ends, but for why: rewards were turned off.
+    const ended = await this.chargedToEnd(open, (await this.clock()).now);
+    await this.close(ended, endOf(ended, ended.values), "rewards-off");
+    return "closed";
   }
   /** Rewards in force, or while they are off: the session just closed
    * under them (a write, so an answer, not a refusal that would undo it),
@@ -1074,7 +1118,7 @@ export class RewardStore {
   private async checkInWith(
     context: RewardContext,
     open: { session: OpenSession; standing: Standing },
-    clock: { now: number; day: string },
+    clock: { now: number; day: string; weekday: number },
     word: CheckInWord,
   ) {
     // Another tab, hidden, or a word from the holding tab older than one
@@ -1088,7 +1132,7 @@ export class RewardStore {
       return this.view(open.session, open.standing, clock.now);
     let session: OpenSession | null = open.session;
     if (open.standing === "running")
-      session = await this.advance(context, session, clock.now, clock.day);
+      session = await this.advance(context, session, clock.now, clock);
     else if (open.standing === "paused")
       // Back after the lapse window: the gap costs the window, once, at
       // what the page said last. A page that checks in less often than
@@ -1098,16 +1142,19 @@ export class RewardStore {
         session,
         session.lastSeenAt +
           session.values["session.lapseSeconds"] * MS_PER_SECOND,
-        clock.day,
+        clock,
       );
     if (session && session.day !== clock.day) {
-      // Back after midnight: yesterday's session ends where it was left.
-      await this.close(session, session.lastSeenAt, "midnight");
-      session = await this.insertSession(context, {
-        ...word,
-        day: clock.day,
-        at: clock.now,
-      });
+      // Back after midnight: yesterday's session ends where it was left,
+      // and the next goes on if today's schedule opens the market.
+      await this.close(session, endOf(session, session.values), "midnight");
+      session = (await this.scheduleOpen(context, clock))
+        ? await this.insertSession(context, {
+            ...word,
+            day: clock.day,
+            at: clock.now,
+          })
+        : null;
     }
     if (
       session &&
@@ -1154,6 +1201,11 @@ export class RewardStore {
       tabId: word.tab,
       tabSeq: word.seq,
       lastSeenAt: Math.max(session.lastSeenAt, clock.now),
+      // A word that the learner is here keeps the session alive; one that
+      // they are not keeps nothing past the resume window.
+      lastActiveAt: word.active
+        ? Math.max(session.lastActiveAt, clock.now)
+        : session.lastActiveAt,
     };
     await this.persist(next);
     return this.view(next, standingOf(next, clock.now, next.values), clock.now);
@@ -1182,7 +1234,7 @@ export class RewardStore {
     if (open) {
       const session =
         open.standing === "running"
-          ? await this.advance(context, open.session, clock.now, clock.day)
+          ? await this.advance(context, open.session, clock.now, clock)
           : open.session;
       if (session)
         await this.close(

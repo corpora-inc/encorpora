@@ -112,6 +112,11 @@ CREATE TABLE amp_reward_sessions (
   activity text NOT NULL CHECK (activity ~ '^(hub|studio|(game|film):[a-z][a-z0-9-]{0,63})$'),
   active boolean NOT NULL,
   last_seen_at timestamptz NOT NULL,
+  -- The last moment the learner was there: a word that said so, or the end
+  -- of time charged at their place's rate. With no such word for
+  -- `session.resumeSeconds`, the session is over: a hidden tab's words
+  -- keep nothing alive.
+  last_active_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   -- The tab that holds the session, and the count of its last check-in
   -- counted: another tab's hidden word changes nothing, and an older word
   -- from this one is not counted after a newer.

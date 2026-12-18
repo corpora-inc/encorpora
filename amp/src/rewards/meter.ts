@@ -9,11 +9,14 @@ import { MS_PER_SECOND, type RewardValues } from "./variables.js";
  * The page checks in every `session.checkInSeconds` with what it is doing
  * and whether the learner is there. The time since the last check-in is
  * charged at the rate of what the page said then: the hub's, the studio's or
- * the game's, and nothing for a hidden tab, a locked screen or a game still
- * loading. A gap longer than `session.lapseSeconds` charges nothing (the
- * page was gone), and a return within `session.resumeSeconds` goes on with
- * the same session. The charge never passes the bank or the day's limit,
- * and keeps its fraction; what is shown and written is rounded down, in the
+ * the game's, and nothing for a hidden tab or a locked screen. A gap longer
+ * than `session.lapseSeconds` pauses the session: the gap costs the lapse
+ * window once, at the rate the page last said, when the page returns or the
+ * session closes, and nothing more. A session is over once
+ * `session.resumeSeconds` pass with no word at all, or with no word that the
+ * learner is there (`lastActiveAt`): a tab left open and hidden keeps
+ * nothing alive. The charge never passes the bank or the day's limit, and
+ * keeps its fraction; what is shown and written is rounded down, in the
  * child's favor.
  */
 
@@ -53,6 +56,9 @@ export type MeterSession = {
   activeSeconds: number;
   gameSeconds: number;
   lastSeenAt: number;
+  /** The last moment the learner was there: a word that said so, or the
+   * end of the time charged at their place's rate. */
+  lastActiveAt: number;
   ranOutAt: number | null;
   ranOut: "bank" | "daily-limit" | null;
 };
@@ -66,7 +72,8 @@ export type Standing =
   | "paused"
   /** Out of time in a game, within the round's grace. */
   | "grace"
-  /** Over: gone past resuming, or out of time (and grace). */
+  /** Over: gone past resuming, with no word or with no word that the
+   * learner is there, or out of time (and grace). */
   | "over";
 export function standingOf(
   session: MeterSession,
@@ -79,14 +86,17 @@ export function standingOf(
     return now < session.ranOutAt + grace * MS_PER_SECOND ? "grace" : "over";
   }
   if (gap > values["session.resumeSeconds"]) return "over";
+  const away = (now - session.lastActiveAt) / MS_PER_SECOND;
+  if (away > values["session.resumeSeconds"]) return "over";
   if (gap > values["session.lapseSeconds"]) return "paused";
   return "running";
 }
 
-/** When a session that is over ended: at its last check-in when it lapsed,
- * when time ran out (after the round's grace, in a game). */
+/** When a session that is over ended: the last moment the learner was
+ * there when it lapsed, when time ran out (after the round's grace, in a
+ * game). */
 export function endOf(session: MeterSession, values: RewardValues): number {
-  if (session.ranOutAt === null) return session.lastSeenAt;
+  if (session.ranOutAt === null) return session.lastActiveAt;
   const grace = isGame(session.activity) ? values["round.graceSeconds"] : 0;
   return session.ranOutAt + grace * MS_PER_SECOND;
 }
@@ -121,6 +131,9 @@ export function charge(
   const next: MeterSession = {
     ...session,
     lastSeenAt: Math.max(session.lastSeenAt, until),
+    lastActiveAt: session.active
+      ? Math.max(session.lastActiveAt, until)
+      : session.lastActiveAt,
     activeSeconds: session.activeSeconds + (session.active ? elapsed : 0),
     gameSeconds:
       session.gameSeconds +

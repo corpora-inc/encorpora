@@ -330,6 +330,7 @@ test(
     const ago = (learnerId: string, seconds: number) =>
       db.query(
         `UPDATE amp_reward_sessions SET last_seen_at=last_seen_at-make_interval(secs=>$2),
+           last_active_at=last_active_at-make_interval(secs=>$2),
            started_at=started_at-make_interval(secs=>$2),ran_out_at=ran_out_at-make_interval(secs=>$2),
            ended_at=ended_at-make_interval(secs=>$2)
          WHERE learner_id=$1`,
@@ -355,6 +356,37 @@ test(
         activity: string;
         ledger: number | null;
       }[];
+    /** Moves the learner's zone so that their midnight was `seconds` ago
+     * (under a minute). */
+    const midnightAgo = async (learnerId: string, seconds: number) => {
+      const zone = (
+        await db.query(
+          `SELECT EXTRACT(EPOCH FROM clock_timestamp()-date_trunc('day',clock_timestamp() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC')::int AS utc`,
+        )
+      ).rows[0].utc as number;
+      let east = (seconds - zone + 86_400) % 86_400; // local - UTC, seconds
+      if (east > 43_200) east -= 86_400;
+      const abs = Math.abs(east);
+      const hms = [
+        Math.floor(abs / 3600),
+        Math.floor((abs % 3600) / 60),
+        abs % 60,
+      ]
+        .map((n) => String(n).padStart(2, "0"))
+        .join(":");
+      // POSIX zones count west as positive.
+      await db.query("UPDATE amp_people SET timezone=$2 WHERE learner_id=$1", [
+        learnerId,
+        `TST${east >= 0 ? "-" : "+"}${hms}`,
+      ]);
+      const local = (
+        await db.query(
+          "SELECT to_char(clock_timestamp() AT TIME ZONE amp_learner_zone($1),'HH24:MI:SS') AS t",
+          [learnerId],
+        )
+      ).rows[0].t as string;
+      assert.match(local, /^00:00:[0-5]\d$/, `local time ${local}`);
+    };
     /** A family with rewards on, for a test of its own. */
     const onFamily = async (parentName: string, childName: string) => {
       const made = await family(parentName, childName);
@@ -794,7 +826,7 @@ test(
     );
 
     await t.test(
-      "a lost connection: paused, resumed within the window with no minimum for the lapse window once, closed after it at the last check-in",
+      "a lost connection: paused, resumed within the window with no minimum for the lapse window once, closed after it with the lapse window once more",
       async () => {
         const lily = await onFamily("Lior Fixture", "Lily");
         await seed(lily.learnerId, 620);
@@ -829,8 +861,9 @@ test(
         const refreshed = await start(lily.learnerId, lily.parent);
         assert.equal(refreshed.statusCode, 200, refreshed.body);
         assert.equal(refreshed.json().balance, 592, "28.75 in all");
-        // A page that never checks in again: closed where it was last seen,
-        // with nothing more charged.
+        // A page that never checks in again, its last word that the learner
+        // was there: closed, the lapse window charged once (45 s at a
+        // quarter), and that gap never again.
         await ago(lily.learnerId, 200);
         const after = await state(lily.learnerId, lily.parent);
         assert.equal(after.session, null);
@@ -841,14 +874,168 @@ test(
         );
         const [only] = await sessions(lily.learnerId);
         assert.equal(only!.end_reason, "lapsed");
-        assert.equal(only!.charged, 28);
-        assert.equal(only!.ledger, -28);
-        assert.equal(after.balance, 592);
+        assert.equal(only!.charged, 40);
+        assert.equal(only!.ledger, -40);
+        assert.equal(after.balance, 580);
         // A check-in to a closed session says so and charges nothing.
         const late = await checkIn(lily.learnerId, lily.parent, "hub");
         assert.equal(late.statusCode, 200, late.body);
         assert.equal(late.json().session, null);
-        assert.equal(late.json().balance, 592);
+        assert.equal(late.json().balance, 580);
+        // Paused, back (the window charged), gone again: the second gap's
+        // window, not the first's twice.
+        await seed(lily.learnerId, 400);
+        assert.equal(
+          (await start(lily.learnerId, lily.parent)).statusCode,
+          200,
+        );
+        await ago(lily.learnerId, 100);
+        assert.equal(
+          (await checkIn(lily.learnerId, lily.parent, "hub")).json().balance,
+          969,
+          "the window once: 11.25, rounded in the child's favor",
+        );
+        await ago(lily.learnerId, 200);
+        assert.equal((await state(lily.learnerId, lily.parent)).balance, 958);
+        assert.equal((await sessions(lily.learnerId)).at(-1)!.charged, 22);
+        // Gone honestly: the page's last word was that the learner had
+        // left, and the close charges nothing for the gap.
+        assert.equal(
+          (await start(lily.learnerId, lily.parent)).statusCode,
+          200,
+        );
+        await ago(lily.learnerId, 20);
+        await checkIn(lily.learnerId, lily.parent, "hub", false);
+        await ago(lily.learnerId, 200);
+        assert.equal((await state(lily.learnerId, lily.parent)).balance, 953);
+        const honest = (await sessions(lily.learnerId)).at(-1)!;
+        assert.deepEqual([honest.end_reason, honest.charged], ["lapsed", 5]);
+      },
+    );
+
+    await t.test(
+      "a tab left open and hidden keeps nothing alive; a look away and back goes on, the gap free",
+      async () => {
+        const bo = await onFamily("Bea Fixture", "Bo");
+        await seed(bo.learnerId, 1000);
+        assert.equal((await start(bo.learnerId, bo.parent)).statusCode, 200);
+        await ago(bo.learnerId, 20);
+        // The learner looks away: the page says so, and keeps saying so.
+        await checkIn(bo.learnerId, bo.parent, "hub", false);
+        for (let i = 0; i < 3; i++) {
+          await ago(bo.learnerId, 20);
+          await checkIn(bo.learnerId, bo.parent, "hub", false);
+        }
+        // Back after 60 s: the same session, nothing charged for the gap.
+        const back = await checkIn(bo.learnerId, bo.parent, "hub");
+        assert.equal(back.json().session.standing, "running");
+        assert.equal(back.json().balance, 995, "the 20 s before, at a quarter");
+        assert.equal((await sessions(bo.learnerId)).length, 1);
+        // Gone all day, the tab still checking in from behind another.
+        await checkIn(bo.learnerId, bo.parent, "hub", false);
+        for (let i = 0; i < 12; i++) {
+          await ago(bo.learnerId, 15);
+          await checkIn(bo.learnerId, bo.parent, "hub", false);
+        }
+        const left = await state(bo.learnerId, bo.parent);
+        assert.equal(
+          left.session,
+          null,
+          "over once no word said they were there",
+        );
+        assert.equal(left.balance, 995);
+        const [only] = await sessions(bo.learnerId);
+        assert.deepEqual([only!.end_reason, only!.charged], ["lapsed", 5]);
+        // Clicking back in later: a new visit, through the gate.
+        const later = await checkIn(bo.learnerId, bo.parent, "hub");
+        assert.equal(later.json().session, null);
+      },
+    );
+
+    await t.test(
+      "midnight: the next day's session goes on only if the class's schedule opens the market that day",
+      async () => {
+        const fay = await onFamily("Fern Fixture", "Fay");
+        await seed(fay.learnerId, 3000);
+        await midnightAgo(fay.learnerId, 20);
+        const today = (
+          await db.query(
+            "SELECT EXTRACT(DOW FROM (clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date)::int AS d",
+            [fay.learnerId],
+          )
+        ).rows[0].d as number;
+        const yesterday = (today + 6) % 7;
+        const schedule = (body: object) =>
+          db.query(
+            `UPDATE amp_reward_class_settings SET market_opens=$2,market_days=$3::smallint[],practice_answers=$4
+             WHERE class_id=$1`,
+            [
+              fay.classId,
+              ...Object.values({
+                opens: "always",
+                days: [],
+                answers: 20,
+                ...body,
+              }),
+            ],
+          );
+        /** The open session was last seen 5 s before midnight, in
+         * yesterday. */
+        const yesterdays = () =>
+          db.query(
+            `UPDATE amp_reward_sessions SET day=today-1,started_at=midnight-interval '5 seconds',
+               last_seen_at=midnight-interval '5 seconds',last_active_at=midnight-interval '5 seconds'
+             FROM (SELECT d AS today,d::timestamp AT TIME ZONE amp_learner_zone($1) AS midnight
+               FROM (SELECT (clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date AS d) local) now
+             WHERE learner_id=$1 AND ended_at IS NULL`,
+            [fay.learnerId],
+          );
+        // Fridays only, into Saturday: yesterday's visit ends at midnight.
+        await schedule({ opens: "days", days: [today] });
+        assert.equal((await start(fay.learnerId, fay.parent)).statusCode, 200);
+        await yesterdays();
+        await schedule({ opens: "days", days: [yesterday] });
+        const saturday = await checkIn(fay.learnerId, fay.parent, "hub");
+        assert.equal(saturday.statusCode, 200, saturday.body);
+        assert.equal(saturday.json().session, null);
+        assert.deepEqual(
+          (await sessions(fay.learnerId)).map((row) => row.end_reason),
+          ["midnight"],
+        );
+        // After practice: today's answers open the next day's session...
+        await schedule({ opens: "after-practice", answers: 1 });
+        await answer(fay.parent, fay.learnerId);
+        await db.query(
+          "UPDATE amp_attempts SET created_at=clock_timestamp() WHERE learner_id=$1",
+          [fay.learnerId],
+        );
+        assert.equal((await start(fay.learnerId, fay.parent)).statusCode, 200);
+        await yesterdays();
+        const practiced = await checkIn(fay.learnerId, fay.parent, "hub");
+        assert.equal(practiced.json().session.standing, "running");
+        // ...and with none today, the visit ends at midnight, with no
+        // minimum asked: it is the schedule, not the bank, that closes it.
+        await yesterdays();
+        await db.query(
+          "UPDATE amp_attempts SET created_at=created_at-interval '2 days' WHERE learner_id=$1",
+          [fay.learnerId],
+        );
+        const none = await checkIn(fay.learnerId, fay.parent, "hub");
+        assert.equal(none.json().session, null);
+        assert.deepEqual(
+          (await sessions(fay.learnerId)).map((row) => row.end_reason),
+          ["midnight", "midnight", "midnight"],
+        );
+        // The same at midnight with no word at all: the state's read.
+        await schedule({});
+        assert.equal((await start(fay.learnerId, fay.parent)).statusCode, 200);
+        await yesterdays();
+        await schedule({ opens: "days", days: [yesterday] });
+        assert.equal((await save(fay.learnerId, fay.parent)).statusCode, 200);
+        assert.equal(
+          (await sessions(fay.learnerId)).at(-1)!.end_reason,
+          "midnight",
+        );
       },
     );
 
@@ -1095,6 +1282,22 @@ test(
         });
         const last = (await sessions(ada.learnerId)).at(-1)!;
         assert.deepEqual([last.end_reason, last.charged], ["rewards-off", 5]);
+        // Read from practice's side, the session long gone quiet: closed as
+        // turned off, charged the lapse window once, not left to lapse.
+        await post(settings(ada.classId), ada.parent, { enabled: true });
+        assert.equal((await start(ada.learnerId, ada.parent)).statusCode, 200);
+        await post(settings(ada.classId), ada.parent, { enabled: false });
+        await ago(ada.learnerId, 300);
+        const practice = await get(
+          `/api/v1/learners/${ada.learnerId}/practice-state`,
+          ada.parent,
+        );
+        assert.equal(practice.statusCode, 200, practice.body);
+        const fromPractice = (await sessions(ada.learnerId)).at(-1)!;
+        assert.deepEqual(
+          [fromPractice.end_reason, fromPractice.charged],
+          ["rewards-off", 11],
+        );
       },
     );
 
@@ -1371,33 +1574,7 @@ test(
         // A session across midnight: its time before midnight is the old
         // day's, after it the new day's, and it goes on with no minimum.
         // The learner's zone puts midnight 20 s ago.
-        const zone = (
-          await db.query(
-            `SELECT EXTRACT(EPOCH FROM clock_timestamp()-date_trunc('day',clock_timestamp() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC')::int AS utc`,
-          )
-        ).rows[0].utc as number;
-        let east = (20 - zone + 86_400) % 86_400; // local - UTC, seconds
-        if (east > 43_200) east -= 86_400;
-        const abs = Math.abs(east);
-        const hms = [
-          Math.floor(abs / 3600),
-          Math.floor((abs % 3600) / 60),
-          abs % 60,
-        ]
-          .map((n) => String(n).padStart(2, "0"))
-          .join(":");
-        // POSIX zones count west as positive.
-        await db.query(
-          "UPDATE amp_people SET timezone=$2 WHERE learner_id=$1",
-          [dot.learnerId, `TST${east >= 0 ? "-" : "+"}${hms}`],
-        );
-        const local = (
-          await db.query(
-            "SELECT to_char(clock_timestamp() AT TIME ZONE amp_learner_zone($1),'HH24:MI:SS') AS t",
-            [dot.learnerId],
-          )
-        ).rows[0].t as string;
-        assert.match(local, /^00:00:(1|2)\d$/, `local time ${local}`);
+        await midnightAgo(dot.learnerId, 20);
         await db.query(
           "UPDATE amp_reward_sessions SET day=day-5 WHERE learner_id=$1",
           [dot.learnerId],
@@ -1410,7 +1587,8 @@ test(
         // Opened 30 s ago, in yesterday.
         await db.query(
           `UPDATE amp_reward_sessions SET day=(clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date-1,
-             started_at=clock_timestamp()-interval '30 seconds',last_seen_at=clock_timestamp()-interval '30 seconds'
+             started_at=clock_timestamp()-interval '30 seconds',last_seen_at=clock_timestamp()-interval '30 seconds',
+             last_active_at=clock_timestamp()-interval '30 seconds'
            WHERE learner_id=$1 AND ended_at IS NULL`,
           [dot.learnerId],
         );
