@@ -776,6 +776,7 @@ test(
       assert.equal(await f.active(), false);
       assert.deepEqual(await f.deliver(p), { processed: 1, failed: 0 });
       assert.equal(await f.active(), false);
+      assert.equal(f.cancellations.has(p.subscriptionId), false);
       p.fullRefundAt = now;
       assert.deepEqual(await f.deliver(p), { processed: 1, failed: 0 });
       assert.equal(
@@ -786,6 +787,9 @@ test(
         ).rows[0].status,
         "revoked",
       );
+      // A claimed purchase refunded in its running term: the plan ends in
+      // Stripe too, so nothing renews (the first live refund, 2026-12-17).
+      assert.equal(f.cancellations.has(p.subscriptionId), true);
       assert.equal(
         (await paymentHistory(f.pool, "parent"))[0]!.successfulRefundMinor,
         p.paid,

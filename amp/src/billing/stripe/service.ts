@@ -20,6 +20,7 @@ import {
 import type { Pool, PoolClient } from "pg";
 import { applyCommerceEventInTransaction } from "../../commerce/postgres.js";
 import { recordSubscriptionEvent } from "./subscriptions.js";
+import { endRefundedPlan } from "./refunded-plan.js";
 import { annualEvents } from "./model.js";
 import {
   BillingError,
@@ -445,6 +446,8 @@ export class StripeBilling {
       }
     });
     if (projectionError) throw projectionError;
+    // After the refund is on record: a failure here retries the whole event.
+    await endRefundedPlan(this.gateway, binding, payment);
   }
   /** One bounded pass. Durable failures retain only a safe category, never API bodies. */
   async runBatch(limit = 20): Promise<{ processed: number; failed: number }> {
