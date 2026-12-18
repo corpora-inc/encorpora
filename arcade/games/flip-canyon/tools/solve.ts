@@ -72,10 +72,16 @@ function push(tape: number[], count: number, input: number): void {
 
 type Found = { tape: Tape; ticks: number }
 
-/** Where holding gas (or coasting) from here gets to in `ticks`: the search's sense of what comes next. */
-function rollout(from: Sim, tape: readonly number[], ticks: number, input: number, found: { best: Found | null }): number {
+/**
+ * Where holding an input from here gets to in `ticks`: the search's sense of
+ * what comes next. `air` is held instead while both wheels are off the
+ * ground, so a stunt begun is judged as finished.
+ */
+function rollout(from: Sim, tape: readonly number[], ticks: number, input: number, found: { best: Found | null }, air = input): number {
   const sim = cloneSim(from)
   for (let k = 0; k < ticks; k++) {
+    const now = sim.wheelAir > 0 ? air : input
+    if (now !== input) return rolloutMixed(sim, tape, k, ticks, input, air, found)
     step(sim, input)
     sim.events.length = 0
     if (sim.status === "finished") {
@@ -84,6 +90,24 @@ function rollout(from: Sim, tape: readonly number[], ticks: number, input: numbe
         push(whole, k + 1, input)
         found.best = { tape: whole, ticks: sim.finishTick }
       }
+      return 10_000 - sim.finishTick / TICK_HZ
+    }
+    if (sim.status === "crashed") return sim.chassis.x - (sim.checkpoint < 0 ? 1000 : 60)
+  }
+  return sim.chassis.x + sim.chassis.vx * 0.2
+}
+
+/** The rest of a rollout whose input changes in the air: its tape is spelled out tick by tick. */
+function rolloutMixed(sim: Sim, tape: readonly number[], from: number, ticks: number, input: number, air: number, found: { best: Found | null }): number {
+  const whole = tape.slice()
+  if (from > 0) push(whole, from, input)
+  for (let k = from; k < ticks; k++) {
+    const now = sim.wheelAir > 0 ? air : input
+    push(whole, 1, now)
+    step(sim, now)
+    sim.events.length = 0
+    if (sim.status === "finished") {
+      if (!found.best || sim.finishTick < found.best.ticks) found.best = { tape: whole, ticks: sim.finishTick }
       return 10_000 - sim.finishTick / TICK_HZ
     }
     if (sim.status === "crashed") return sim.chassis.x - (sim.checkpoint < 0 ? 1000 : 60)
@@ -132,7 +156,9 @@ function search(level: LevelRef, vehicle: Vehicle, how: Search, guide?: Found): 
           if (!found.best || sim.finishTick < found.best.ticks) found.best = { tape, ticks: sim.finishTick }
           continue
         }
-        const ahead = Math.max(rollout(sim, tape, how.lookahead, GAS, found), rollout(sim, tape, how.lookahead, 0, found) - 2)
+        let ahead = Math.max(rollout(sim, tape, how.lookahead, GAS, found), rollout(sim, tape, how.lookahead, 0, found) - 2)
+        // In the air, also judge leaning back until the wheels are down: a flip finished.
+        if (sim.wheelAir > 0) ahead = Math.max(ahead, rollout(sim, tape, how.lookahead, GAS, found, BACK))
         const score = (sim.status === "crashed" ? sim.chassis.x - 60 : ahead) + gas * how.gasBias
         next.push({ sim, tape, score, gas, guided: choice === "guide" })
       }
