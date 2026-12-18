@@ -8,6 +8,10 @@ import { lessonVideos } from "../src/content/lesson-videos";
 import { problemLesson } from "../src/content/problem-lessons";
 import { generateProblem, gradeAnswer, templates } from "../src/math/engine";
 
+// These tests read Python's traceback text. Python 3.13 and later colour it
+// when FORCE_COLOR is set (Nx sets it), which splits "ValueError: Unapproved".
+const plainTracebacks = { ...process.env, PYTHON_COLORS: "0" };
+
 test("YouTube release policy enforces hold, cadence, audience review, and fail-forward behavior", () => {
   const result = spawnSync(
     "python3",
@@ -59,7 +63,7 @@ test("the YouTube uploader rejects an unapproved voice even with Python optimiza
           new URL(`../scripts/${script}`, import.meta.url).pathname,
           ...args,
         ],
-        { encoding: "utf8", timeout: 5000 },
+        { encoding: "utf8", timeout: 5000, env: plainTracebacks },
       );
       assert.equal(result.status, 1, script);
       assert.match(result.stderr, /ValueError: Unapproved/, script);
@@ -91,7 +95,7 @@ test("YouTube uploader accepts a declared wordless film but never a missing voic
           "--plan",
           path,
         ],
-        { encoding: "utf8", timeout: 5000 },
+        { encoding: "utf8", timeout: 5000, env: plainTracebacks },
       );
     };
     const assets = {
