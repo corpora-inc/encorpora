@@ -4,9 +4,8 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { resolveOutfit } from "../../../rewards/outfit";
-import { useSessionOrNull } from "../../lib/session";
+import { useSession, useSessionOrNull } from "../../lib/session";
 import { useShellTools } from "../../lib/shell-slots";
-import type { AuthSession } from "../../auth";
 import { useErrorToast } from "../../ui/useErrorToast";
 import { AvatarFigure } from "../avatar/AvatarFigure";
 import {
@@ -63,20 +62,20 @@ export function PracticePoints({
   }, []);
   if (!session || !tools) return null;
   return createPortal(
-    <Badge session={session} learnerId={learnerId} outcome={outcome} />,
+    <Badge learnerId={learnerId} outcome={outcome} />,
     tools,
   );
 }
 
+/** Rendered only once a session is on hand (PracticePoints). */
 function Badge({
-  session,
   learnerId,
   outcome,
 }: {
-  session: AuthSession;
   learnerId: string;
   outcome: { id: string; reward?: unknown } | null;
 }) {
+  const session = useSession();
   const router = useRouter();
   const queryClient = useQueryClient();
   const errors = useErrorToast();
