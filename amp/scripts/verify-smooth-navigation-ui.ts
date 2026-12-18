@@ -47,6 +47,7 @@ import {
 const chromium = secureChromium(rawChromium);
 import { randomUUID } from "node:crypto";
 import { generateProblem } from "../src/math/engine";
+import type { SavedProblem } from "../src/server/repository";
 import { startShellFixture, type ShellState } from "./app-shell-fixture";
 
 const argument = (name: string) => {
@@ -537,7 +538,7 @@ try {
           .first()
           .click();
         await setup.page.locator(".problem-stage").waitFor();
-        const pinned = generateProblem(MATH_SIZED, WRITTEN_SEED);
+        const pinned: SavedProblem = generateProblem(MATH_SIZED, WRITTEN_SEED);
         pinned.public.id = randomUUID();
         await fixture.repository.transaction(
           fixture.starter.account,
