@@ -50,6 +50,8 @@ export type Repeat = "once" | "daily" | "session"
 export function createPretendWallet(options: { storage: StorageLike; gameId: string; balance: number; today: () => string }) {
   const key = `arcade-devhost:awards:${options.gameId}`
   let balance = options.balance
+  /** The server's daily cap on awards, reached: every award is refused. */
+  let capped = false
   const thisSession = new Set<string>()
   const history = (): Record<string, string[]> => {
     try {
@@ -71,7 +73,11 @@ export function createPretendWallet(options: { storage: StorageLike; gameId: str
       balance -= seconds
       return { ok: true, balance }
     },
-    award(input: { name: string; seconds: number; repeat: Repeat }): { ok: true; balance: number } | { ok: false; code: "repeat" } {
+    setCapped(value: boolean) {
+      capped = value
+    },
+    award(input: { name: string; seconds: number; repeat: Repeat }): { ok: true; balance: number } | { ok: false; code: "repeat" | "capped" } {
+      if (capped) return { ok: false, code: "capped" }
       const past = history()
       const days = past[input.name] ?? []
       const repeated =

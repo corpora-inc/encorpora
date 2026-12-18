@@ -5,6 +5,9 @@
   "license": "BUSL-1.1",
   "type": "module",
   "description": "Star Catch: the sample arcade game every game is copied from.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
     "dev": "node ../../devhost/bin/devhost.ts --watch .",
     "build": "vite build",

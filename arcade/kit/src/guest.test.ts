@@ -75,6 +75,27 @@ test("outside a host, connect resolves null and says why in the console", async 
   t.mock.method(console, "error", (...args: unknown[]) => logged.push(args))
   assert.equal(await connect(null, { timeoutMs: 100 }), null)
   assert.equal(logged.length, 1)
+  assert.match(text(logged), /^\[arcade\] this game is not framed by an arcade host/)
+})
+
+/** Everything logged, as one line of text. */
+const text = (logged: unknown[]) => logged.flat().map(String).join(" ")
+
+test("a host that never answers: the console names an arcade host and the wait, never a pack's host", async (t) => {
+  ;(globalThis as { window?: unknown }).window = {
+    parent: { postMessage() {} },
+    addEventListener() {},
+    removeEventListener() {},
+  }
+  t.after(() => {
+    delete (globalThis as { window?: unknown }).window
+  })
+  const logged: unknown[] = []
+  t.mock.method(console, "error", (...args: unknown[]) => logged.push(args))
+  assert.equal(await connect(null, { timeoutMs: 20 }), null)
+  assert.equal(logged.length, 1)
+  assert.match(text(logged), /^\[arcade\] no arcade host connected within 20 ms/)
+  assert.doesNotMatch(text(logged), /Dynawalla|pack/i)
 })
 
 test("host events update what the game reads and reach its listeners", async (t) => {
@@ -107,6 +128,17 @@ test("host events update what the game reads and reach its listeners", async (t)
   session.resume()
   await flush()
   assert.deepEqual(heard, ["pause", "resume", "settings:false", "wallet:42", "clock:55", "warning:60", "time-up"])
+})
+
+test("a burn rate other than the three presets reaches the game", async (t) => {
+  const { arcade, session } = await framed(t, { rate: 1.5 })
+  assert.equal(arcade.clock.rate, 1.5)
+  const heard: number[] = []
+  arcade.on("clock", (clock) => heard.push(clock.rate))
+  session.setRate(3)
+  await flush()
+  assert.deepEqual(heard, [3])
+  assert.equal(arcade.clock.rate, 3)
 })
 
 test("a listener that throws is logged and the others still hear the event", async (t) => {
@@ -171,6 +203,13 @@ test("spend, award and saves round-trip with the host's results", async (t) => {
   assert.deepEqual(await arcade.saves.store({ best: 10 }, 0), { ok: false, code: "stale", save: { data: { best: 9 }, revision: 1 } })
 })
 
+test("an award at the server's daily cap reaches the game as capped", async (t) => {
+  const { arcade, answers } = await framed(t)
+  answers.award = { ok: false, code: "capped" }
+  assert.deepEqual(await arcade.wallet.award("first-clear"), { ok: false, code: "capped" })
+  assert.equal(arcade.wallet.balance, 100)
+})
+
 test("rounds and events reach the host's record", async (t) => {
   const { arcade, session, calls } = await framed(t)
   arcade.round.begin()
@@ -218,9 +257,12 @@ test("a room carries members and state both ways, and closes at time-up", async 
 
 test("dispose from the host closes the client: every later call fails closed", async (t) => {
   const { arcade, session } = await framed(t)
-  t.mock.method(console, "error", () => {})
+  const logged: unknown[] = []
+  t.mock.method(console, "error", (...args: unknown[]) => logged.push(args))
   session.dispose()
   await flush()
   assert.equal(arcade.over, true)
   assert.deepEqual(await arcade.problems.ask("revive"), { outcome: "unavailable", secondsAdded: 0 })
+  assert.match(text(logged), /problem\.ask failed: the host closed this game/)
+  assert.doesNotMatch(text(logged), /pack/i)
 })

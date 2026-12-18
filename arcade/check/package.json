@@ -5,6 +5,9 @@
   "license": "BUSL-1.1",
   "type": "module",
   "description": "The arcade's acceptance check: one command against a game's directory, a clear list of what fails.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "bin": {
     "arcade-check": "./bin/check.ts"
   },

@@ -5,11 +5,11 @@
 // Scripts drive it through `window.devhost` (see the README).
 
 import type { ProblemReason, Save, Settings, WarningSeconds } from "../../kit/src/contract.ts"
-import { ROOM_SCOPES, type BurnRate } from "../../kit/src/contract.ts"
+import { MAX_BURN_RATE, ROOM_SCOPES, type BurnRate } from "../../kit/src/contract.ts"
 import { type ArcadeSession, createSession, type HostServices, type MountedGame, mountGame, type RoomLink, type WireEntry } from "../../kit/src/host.ts"
 import { burnRateOf, type GameManifest, parseManifest } from "../../kit/src/manifest.ts"
 import { createRoomHub } from "../../kit/src/rooms.ts"
-import { type Config, configFrom, DEFAULTS } from "./config.ts"
+import { type Config, configFrom, DEFAULTS, withDials } from "./config.ts"
 import { createPretendSaves, createPretendWallet, grade, sampleProblem, startGhostBots } from "./pretend.ts"
 import { VIEWPORTS, viewportNamed } from "./viewports.ts"
 
@@ -52,7 +52,12 @@ let connected = new Promise<void>((done) => {
   connectedOnce = done
 })
 
-const wallet = () => (manifest ? createPretendWallet({ storage: localStorage, gameId: manifest.id, balance: config.balance, today }) : null)
+const wallet = () => {
+  if (!manifest) return null
+  const made = createPretendWallet({ storage: localStorage, gameId: manifest.id, balance: config.balance, today })
+  made.setCapped(config.capped)
+  return made
+}
 let pretendWallet: ReturnType<typeof wallet> = null
 let pretendSaves: ReturnType<typeof createPretendSaves> | null = null
 
@@ -223,6 +228,7 @@ function services(): HostServices {
     async award(input) {
       if (!pretendWallet) return { ok: false, code: "unavailable" }
       const result = pretendWallet.award(input)
+      if (!result.ok) note(`award ${input.name} refused: ${result.code}`)
       config.balance = pretendWallet.balance
       renderPanel()
       return result
@@ -292,7 +298,7 @@ function settings(): Settings {
 
 function rate(): BurnRate {
   if (config.rate === "manifest") return manifest ? burnRateOf(manifest) : 1
-  return Number(config.rate) as BurnRate
+  return config.rate
 }
 
 function teardown(): void {
@@ -379,6 +385,7 @@ const LIVE: readonly (keyof Config)[] = [
   "grace",
   "balance",
   "confirm",
+  "capped",
   "problems",
   "cap",
   "next",
@@ -397,7 +404,7 @@ function save(): void {
 }
 
 function set(partial: Partial<Config>): void {
-  const merged = configFrom({ stored: { ...config, ...partial } })
+  const merged = withDials(config, partial)
   for (const problem of merged.problems) note(problem)
   const before = { ...config }
   Object.assign(config, merged.config, { layout: before.layout })
@@ -412,6 +419,7 @@ function set(partial: Partial<Config>): void {
   if (changed.includes("metered") || changed.includes("remaining")) live.setRemaining(config.metered ? config.remaining : null)
   if (changed.includes("rate")) live.setRate(rate())
   if (changed.includes("grace")) live.setGrace(config.grace)
+  if (changed.includes("capped")) pretendWallet?.setCapped(config.capped)
   if (changed.includes("balance") && pretendWallet) {
     pretendWallet.setBalance(config.balance)
     live.setBalance(pretendWallet.balance)
@@ -477,14 +485,42 @@ function numberInput(key: "remaining" | "balance" | "grace" | "cap" | "secondsPe
   return el
 }
 
-function checkbox(key: "metered" | "wallet" | "problems" | "sound" | "reducedMotion" | "avatar" | "saves"): HTMLInputElement {
+function checkbox(key: "metered" | "wallet" | "capped" | "problems" | "sound" | "reducedMotion" | "avatar" | "saves"): HTMLInputElement {
   const el = h("input", { type: "checkbox" })
   el.checked = config[key]
   el.addEventListener("change", () => set({ [key]: el.checked }))
   return el
 }
 
-function select<K extends "rate" | "confirm" | "next" | "scheme" | "locale" | "viewport" | "slow">(
+/** The burn rate: any number from 0 to 4, and the game's own and three presets a click away. */
+function burnRateControl(): HTMLElement {
+  const field = h("input", { type: "number", value: String(rate()), min: "0", max: String(MAX_BURN_RATE), step: "0.05" })
+  field.addEventListener("change", () => {
+    set({ rate: field.value.trim() === "" ? Number.NaN : Number(field.value) })
+    // A rate outside 0 to 4 is noted in the log and not taken: show the one in force.
+    field.value = String(rate())
+  })
+  const preset = (label: string, value: Config["rate"]) => {
+    const el = buttonEl(label, () => set({ rate: value }))
+    el.setAttribute("aria-pressed", String(config.rate === value))
+    return el
+  }
+  return h(
+    "div",
+    {},
+    row("Burn rate", field),
+    h(
+      "div",
+      { class: "buttons" },
+      preset(`Game's own (${manifest ? burnRateOf(manifest) : 1}×)`, "manifest"),
+      preset("1×", 1),
+      preset("½×", 0.5),
+      preset("Free", 0),
+    ),
+  )
+}
+
+function select<K extends "confirm" | "next" | "scheme" | "locale" | "viewport" | "slow">(
   key: K,
   options: readonly (readonly [string, string])[],
 ): HTMLSelectElement {
@@ -514,15 +550,7 @@ function renderPanel(): void {
     h("h2", {}, "Clock"),
     row("Metered", checkbox("metered")),
     row("Seconds left", numberInput("remaining")),
-    row(
-      "Burn rate",
-      select("rate", [
-        ["manifest", `game's own (${manifest ? burnRateOf(manifest) : 1}×)`],
-        ["1", "1×"],
-        ["0.5", "½×"],
-        ["0", "free"],
-      ]),
-    ),
+    burnRateControl(),
     row("Grace seconds", numberInput("grace")),
     h(
       "div",
@@ -545,6 +573,7 @@ function renderPanel(): void {
         ["no", "always no"],
       ]),
     ),
+    row("Award cap hit", checkbox("capped")),
     h("div", { class: "buttons" }, buttonEl("Forget awards paid", () => pretendWallet?.clearAwards())),
 
     h("h2", {}, "Problems"),

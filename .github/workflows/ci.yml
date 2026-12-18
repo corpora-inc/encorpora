@@ -71,6 +71,7 @@ jobs:
       terraform: ${{ steps.filter.outputs.terraform }}
       web: ${{ steps.filter.outputs.web }}
       amp_ads: ${{ steps.filter.outputs.amp_ads }}
+      arcade: ${{ steps.filter.outputs.arcade }}
     steps:
       - name: Initialize verified client trust
         id: ci-trust
@@ -308,6 +309,11 @@ jobs:
           # no job under it runs the pack build, so a rename would otherwise
           # land green and break only the release.
           set_output dynawalla_packs '^(dynawalla/(games|packs)/|dynawalla/dynawalla-app/package\.json$)'
+          # The arcade, and the pack SDK files its kit compiles: the kit
+          # imports `dynawalla/packs/sdk/src/index.ts` by path for the handshake
+          # and call book (`port.ts`), and Node reads the SDK's package.json for
+          # its module type. An SDK-only change runs the arcade's tests too.
+          set_output arcade '^(arcade/|dynawalla/packs/sdk/(src/|package\.json$))'
           # Cross-product area: it answers "did shared code move", and a
           # workflow edit is not a change to it. No job consumes it yet.
           set_output shared_ts '^(shared/|corpan/packs/shared/)'
@@ -411,7 +417,7 @@ jobs:
           # app compiles all of them). `.github/workflows/ios-native.yml`
           # additionally compiles their Swift, but it is advisory and does not
           # count here.
-          covered='^(tools/universe/|amp/|corpan-beyond/|corpan/corpan-app/|corpan/dja/|corpan/infra/terraform/lambda/|corpan/packs/|corpan/infra/terraform/.*(\.tf|\.tfvars|\.tf\.json)$|corpan/infra/terraform/\.terraform\.lock\.hcl$|web/(io|data|pages|scripts)/|corpan/plugins/|dynawalla/dynawalla-app/|dynawalla/(curriculum|engine|games|packs)/)'
+          covered='^(tools/universe/|amp/|corpan-beyond/|corpan/corpan-app/|corpan/dja/|corpan/infra/terraform/lambda/|corpan/packs/|corpan/infra/terraform/.*(\.tf|\.tfvars|\.tf\.json)$|corpan/infra/terraform/\.terraform\.lock\.hcl$|web/(io|data|pages|scripts)/|corpan/plugins/|dynawalla/dynawalla-app/|dynawalla/(curriculum|engine|games|packs)/|arcade/)'
 
           # Carve-outs checked BEFORE `covered`, because a broader area prefix
           # would otherwise swallow them. grep -E has no negative lookahead,
@@ -2374,6 +2380,110 @@ jobs:
         working-directory: corpan-beyond
         run: npm test
 
+  arcade:
+    # The arcade (arcade/README.md): the kit reward games are written against,
+    # the development host, the acceptance check and the games. Path gated,
+    # so it is not a required context: it reports into `ci-gate`, like every
+    # job above.
+    #
+    # Node 22, the arcade's floor (`engines` in each package.json) and the
+    # version AMP, its host, runs on. The kit compiles the pack SDK's
+    # transport by path, which is why the `arcade` filter includes the SDK.
+    name: arcade · kit, devhost, games, check
+    needs: changes
+    if: needs.changes.outputs.arcade == 'true'
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Initialize verified client trust
+        id: ci-trust
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, os, pathlib, subprocess, sys, tempfile, urllib.request
+          url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/7ac9640a94395e199ea6edf38318b3aa1efb2212/.github/scripts/ci_trust.py'
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+          with opener.open(url, timeout=30) as response:
+              if response.url != url:
+                  raise SystemExit('Unexpected CI trust helper redirect')
+              source = response.read(50001)
+          if hashlib.sha256(source).hexdigest() != 'd28194d064f7e633e894d99a40bf8521da9c7bb1b749e8a38a1a3d832d56717c':
+              raise SystemExit('CI trust helper checksum mismatch')
+          descriptor, name = tempfile.mkstemp(prefix='corpora-ci-bootstrap-', suffix='.py', dir=os.environ['RUNNER_TEMP'])
+          try:
+              with os.fdopen(descriptor, 'wb') as output:
+                  output.write(source)
+              subprocess.run([sys.executable, '-I', name, '--source-commit', '7ac9640a94395e199ea6edf38318b3aa1efb2212'], check=True)
+          finally:
+              pathlib.Path(name).unlink()
+          PY
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+          cache: "npm"
+          cache-dependency-path: |
+            arcade/*/package-lock.json
+            arcade/games/*/package-lock.json
+      # Every project, games by glob: a new game is covered by existing.
+      - name: Install
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          games=(arcade/games/*/package.json)
+          if [ "${#games[@]}" -eq 0 ]; then
+            echo "::error::no game under arcade/games/: this glob has gone stale."
+            exit 1
+          fi
+          for dir in arcade/kit arcade/devhost arcade/check "${games[@]%/package.json}"; do
+            npm ci --no-audit --no-fund --prefix "${dir}"
+          done
+      # The check's own tests start a browser; they run in their own step below.
+      - name: Lint, typecheck, test and build
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          games=(arcade/games/*/package.json)
+          for dir in arcade/kit arcade/devhost arcade/check "${games[@]%/package.json}"; do
+            echo "::group::${dir}"
+            npm run --prefix "${dir}" lint
+            npm run --prefix "${dir}" typecheck
+            if [ "${dir}" != arcade/check ]; then npm run --prefix "${dir}" test; fi
+            npm run --prefix "${dir}" build
+            echo "::endgroup::"
+          done
+      - id: playwright
+        name: Read the check's Playwright version
+        run: echo "version=$(jq -r '.packages["node_modules/playwright"].version' arcade/check/package-lock.json)" >> "$GITHUB_OUTPUT"
+      # Chromium's headless shell, cached on the Playwright version that pins it.
+      - id: chromium-cache
+        name: Cache Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: arcade-chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Install Chromium's system libraries
+        working-directory: arcade/check
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/browser-deps.sh" chromium
+      - name: Install Chromium
+        if: steps.chromium-cache.outputs.cache-hit != 'true'
+        working-directory: arcade/check
+        run: npx playwright install --only-shell chromium
+      # The sample game and every fixture, in headless Chromium (arcade/check/README.md).
+      - name: The acceptance check's browser suite
+        working-directory: arcade/check
+        run: npm test
+      - name: Keep the check's screenshots and clips
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcade-check
+          path: |
+            arcade/games/*/.check/
+            arcade/check/fixtures/*/.check/
+          retention-days: 7
+
   ci-gate:
     name: ci-gate
     needs:
@@ -2401,6 +2511,7 @@ jobs:
         dynawalla-curriculum,
         dynawalla-engine,
         dynawalla-packs,
+        arcade,
       ]
     if: ${{ always() }}
     permissions:

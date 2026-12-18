@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { configFrom, DEFAULTS } from "./config.ts"
+import { configFrom, DEFAULTS, withDials } from "./config.ts"
 
 test("with nothing given, the defaults", () => {
   assert.deepEqual(configFrom({}), { config: DEFAULTS, problems: [] })
@@ -36,4 +36,29 @@ test("what does not fit is named and skipped", () => {
 
 test("a stored panel never sets the layout", () => {
   assert.equal(configFrom({ stored: { layout: "frame" } }).config.layout, "panel")
+})
+
+test("the burn rate is the game's own, or any number from 0 to 4", () => {
+  assert.equal(DEFAULTS.rate, "manifest")
+  assert.equal(configFrom({ params: new URLSearchParams("rate=2.5") }).config.rate, 2.5)
+  assert.equal(configFrom({ params: new URLSearchParams("rate=0") }).config.rate, 0)
+  assert.equal(configFrom({ params: new URLSearchParams("rate=manifest") }).config.rate, "manifest")
+  assert.equal(configFrom({ stored: { rate: 0.75 } }).config.rate, 0.75)
+  const { config, problems } = configFrom({ params: new URLSearchParams("rate=4.5&rate=fast") })
+  assert.equal(config.rate, "manifest")
+  assert.deepEqual(problems, ['page address: rate cannot be "4.5"', 'page address: rate cannot be "fast"'])
+})
+
+test("the award cap is off by default and set from the address", () => {
+  assert.equal(DEFAULTS.capped, false)
+  assert.equal(configFrom({ params: new URLSearchParams("capped=1") }).config.capped, true)
+})
+
+test("a dial set to what does not fit keeps the value it had, not the default", () => {
+  const now = { ...DEFAULTS, rate: 2.5, remaining: 30 }
+  const { config, problems } = withDials(now, { rate: 9, remaining: 45 })
+  assert.equal(config.rate, 2.5)
+  assert.equal(config.remaining, 45)
+  assert.deepEqual(problems, ["panel: rate cannot be 9"])
+  assert.equal(now.remaining, 30, "the config given is not changed")
 })

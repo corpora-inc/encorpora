@@ -59,9 +59,16 @@ export type ProblemReason = (typeof PROBLEM_REASONS)[number]
 export const ROOM_SCOPES = ["solo", "class", "school", "everyone"] as const
 export type RoomScope = (typeof ROOM_SCOPES)[number]
 
-/** How fast play spends the child's time: 1 normal, 0.5 half price, 0 free. */
-export const BURN_RATES = [1, 0.5, 0] as const
-export type BurnRate = (typeof BURN_RATES)[number]
+/** The fastest play may spend the child's time: four seconds for each second played. */
+export const MAX_BURN_RATE = 4
+
+/**
+ * How fast play spends the child's time, in seconds of time per second of
+ * play: any number from 0 (free) to `MAX_BURN_RATE`. 1 is normal, 0.5 half
+ * price. A game's manifest names its default class; the host may set any rate
+ * (an adult's choice, an experiment).
+ */
+export type BurnRate = number
 
 export type EndReason = "finished" | "quit"
 export type WarningSeconds = (typeof WARNING_SECONDS)[number]
@@ -87,6 +94,7 @@ export type Settings = {
 export type Clock = {
   /** Seconds of play left as the host last said, or `null` when play is not metered. */
   readonly remaining: number | null
+  /** Seconds of time per second of play, 0 to 4: 1 normal, 0.5 half price, 0 free. */
   readonly rate: BurnRate
   /**
    * True while time has run out and the host is letting the open round finish.
@@ -200,9 +208,17 @@ export type SpendResult =
   | { readonly ok: true; readonly balance: number }
   | { readonly ok: false; readonly code: "declined" | "insufficient" | "unavailable" }
 
+/**
+ * Why the host may refuse an award: `repeat`, already paid under its repeat
+ * rule; `capped`, the server's daily cap on awards is reached; `unavailable`,
+ * no child's wallet here.
+ */
+export const AWARD_REFUSALS = ["repeat", "capped", "unavailable"] as const
+export type AwardRefusal = (typeof AWARD_REFUSALS)[number]
+
 export type AwardResult =
   | { readonly ok: true; readonly amount: number; readonly balance: number }
-  | { readonly ok: false; readonly code: "repeat" | "unavailable" }
+  | { readonly ok: false; readonly code: AwardRefusal }
 
 /** Plain JSON: what a save may hold. */
 export type Json = null | boolean | number | string | readonly Json[] | { readonly [key: string]: Json }
@@ -251,7 +267,7 @@ export function isSettings(value: unknown): value is Settings {
 }
 
 export function isBurnRate(value: unknown): value is BurnRate {
-  return value === 1 || value === 0.5 || value === 0
+  return typeof value === "number" && value >= 0 && value <= MAX_BURN_RATE
 }
 
 export function isClock(value: unknown): value is Clock {
@@ -302,6 +318,12 @@ export function isRoomScope(value: unknown): value is RoomScope {
 
 export function isFeature(value: unknown): value is Feature {
   return FEATURES.includes(value as Feature)
+}
+
+export function isAwardResult(value: unknown): value is AwardResult {
+  if (!isRecord(value)) return false
+  if (value["ok"] === true) return isCount(value["amount"]) && isCount(value["balance"])
+  return value["ok"] === false && AWARD_REFUSALS.includes(value["code"] as AwardRefusal)
 }
 
 export function isConnect(value: unknown): value is Connect {

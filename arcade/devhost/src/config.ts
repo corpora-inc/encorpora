@@ -2,7 +2,7 @@
 // object. A page address can set any of them (`?remaining=30&sound=0`), which
 // is how a Playwright script starts a game exactly where it wants it.
 
-import { ROOM_SCOPES, type RoomScope } from "../../kit/src/contract.ts"
+import { isBurnRate, ROOM_SCOPES, type RoomScope } from "../../kit/src/contract.ts"
 import { VIEWPORTS } from "./viewports.ts"
 
 export type Config = {
@@ -15,8 +15,8 @@ export type Config = {
 
   metered: boolean
   remaining: number
-  /** "manifest" is the game's own burn class. */
-  rate: "manifest" | "1" | "0.5" | "0"
+  /** "manifest" is the game's own burn class; otherwise any rate from 0 to 4. */
+  rate: "manifest" | number
   grace: number
 
   /** No wallet at all: an adult trying the game, a public page. */
@@ -24,6 +24,8 @@ export type Config = {
   balance: number
   /** "ask" shows the confirmation; "yes" and "no" answer it at once. */
   confirm: "ask" | "yes" | "no"
+  /** The server's daily cap on awards is reached: every award is refused as capped. */
+  capped: boolean
 
   problems: boolean
   /** Problems left this session; 0 or less is no cap. */
@@ -55,6 +57,7 @@ export const DEFAULTS: Config = {
   wallet: true,
   balance: 120,
   confirm: "ask",
+  capped: false,
   problems: true,
   cap: 0,
   next: "ask",
@@ -72,7 +75,6 @@ export const DEFAULTS: Config = {
 const CHOICES: Partial<Record<keyof Config, readonly string[]>> = {
   layout: ["panel", "frame"],
   viewport: ["fill", ...VIEWPORTS.map((viewport) => viewport.name)],
-  rate: ["manifest", "1", "0.5", "0"],
   confirm: ["ask", "yes", "no"],
   next: ["ask", "correct", "incorrect", "declined"],
   scheme: ["dark", "light"],
@@ -91,6 +93,11 @@ const LIMITS: Partial<Record<keyof Config, readonly [number, number]>> = {
 /** One value from text, as a page address or a stored panel gives it, or undefined when it does not fit. */
 function read<K extends keyof Config>(key: K, raw: unknown): Config[K] | undefined {
   const fallback = DEFAULTS[key]
+  if (key === "rate") {
+    if (raw === "manifest") return raw as Config[K]
+    const value = typeof raw === "number" ? raw : typeof raw === "string" && raw.trim() !== "" ? Number(raw) : Number.NaN
+    return isBurnRate(value) ? (value as Config[K]) : undefined
+  }
   if (typeof fallback === "boolean") {
     if (raw === true || raw === "1" || raw === "true") return true as Config[K]
     if (raw === false || raw === "0" || raw === "false") return false as Config[K]
@@ -131,4 +138,20 @@ export function configFrom(sources: { stored?: unknown; params?: URLSearchParams
   }
   for (const [key, raw] of sources.params ?? []) take(key, raw, "page address")
   return { config, problems }
+}
+
+/** Dials changed from the panel or a script. A value that does not fit is reported and the dial keeps what it had. */
+export function withDials(config: Config, partial: Partial<Config>): { config: Config; problems: string[] } {
+  const next: Config = { ...config, rooms: [...config.rooms] }
+  const problems: string[] = []
+  for (const [key, raw] of Object.entries(partial)) {
+    if (!(key in DEFAULTS)) {
+      problems.push(`panel: no setting ${key}`)
+      continue
+    }
+    const value = read(key as keyof Config, raw)
+    if (value === undefined) problems.push(`panel: ${key} cannot be ${JSON.stringify(raw)}`)
+    else (next as Record<string, unknown>)[key] = value
+  }
+  return { config: next, problems }
 }

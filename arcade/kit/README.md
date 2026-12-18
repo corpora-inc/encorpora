@@ -33,7 +33,7 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 | `arcade.settings` | `sound`, `reducedMotion`, `scheme` (light, dark), `locale`, `safeArea` insets. Also applied to the document: `--arcade-safe-top/right/bottom/left`, `data-arcade-scheme`, `data-arcade-motion`, `lang`, `color-scheme`. |
 | `arcade.on("settings")` | Settings changed. |
 | `arcade.avatar` | The child's avatar as opaque catalog ids, or `null`. |
-| `arcade.clock` | `remaining` seconds (`null` when unmetered), `rate` (1, 0.5, 0), `grace` (time ran out; the open round may finish). |
+| `arcade.clock` | `remaining` seconds (`null` when unmetered), `rate` (seconds of time per second of play, any number from 0 to 4: 1 normal, 0.5 half price, 0 free), `grace` (time ran out; the open round may finish). |
 | `arcade.on("clock")` | The clock changed: each second while it runs, and on any change of rate or grace. |
 | `arcade.on("warning")` | 60 and 10 seconds left, once each per crossing. |
 | `arcade.on("pause")` / `("resume")` | Stop every motion and sound / carry on. The host pauses for its own problems and confirmations and when the page is hidden. |
@@ -45,14 +45,14 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 | `arcade.wallet.balance` | Display points, or `null` when there is no child's wallet. `on("wallet")` when it changes. |
 | `arcade.wallet.price(sku)` | A declared sku's price in display points. |
 | `arcade.wallet.spend(sku)` | The host asks the child, then spends. `{ ok: true, balance }` or `{ ok: false, code: declined, insufficient or unavailable }`. |
-| `arcade.wallet.award(name)` | Claims a declared award: the host applies its amount and repeat rule. `{ ok: true, balance }` or `{ ok: false, code: repeat or unavailable }`. A game never names an amount. |
+| `arcade.wallet.award(name)` | Claims a declared award: the host applies its amount and repeat rule. `{ ok: true, amount, balance }` or `{ ok: false, code: repeat, capped or unavailable }`: `repeat` when its repeat rule says it was paid, `capped` when the server's daily cap on awards is reached. A game never names an amount. |
 | `arcade.saves.load()` / `.store(data, revision)` | One save per game, plain JSON up to 32 KB. A store over a stale revision is refused with the newer save. `available` is false with no child to keep it for. |
 | `arcade.report(name, fields)` | A declared event: integer, number or one of a declared set of names per field, nothing else. |
 | `arcade.rooms.scopes` | The room scopes the adults allow now (`solo`, `class`, `school`, `everyone`), widest last. |
 | `arcade.rooms.join(scope)` | A `Room`, or `null`. Members are an opaque id, an avatar, and a label only when the host shows one. |
 | `room.send(numbers)` | At most 64 finite numbers, at most 10 a second, to every other member. No text. |
 | `room.onMembers` / `onState` / `onClosed`, `room.leave()` | Who is in the room; their state; the room closing. |
-| `arcade.end(reason)` | `finished` or `quit`: the game is done, the host takes over. |
+| `arcade.end(reason)` | `finished` or `quit`: the game is done, the host takes over. The clock stops and no round begins after it. Said once: a second call answers ok and changes nothing. |
 | `arcade.loop(step)` | A frame loop that stops while paused and when time is up; `dt` in seconds, at most 0.1. |
 | `arcade.audio()` | The game's `AudioContext`, made on first use: suspended while paused, while sound is off and after time-up, started by the first touch, click or key. `null` where there is no Web Audio. |
 
@@ -111,7 +111,7 @@ refused.
 | `awards` | `{ name: { amount, repeat } }`, seconds 1 to 600; `once`, `daily` or `session`. |
 | `events` | `{ name: { field: { type: integer or number, min, max } or { type: enum, values } } }`, at most 8 fields. |
 | `media` | `image` (png, webp, jpg, svg) and an optional short `clip` (webm, mp4), inside the directory. |
-| `burn` | `standard` (1), `half` (0.5) or `free` (0): how fast play time burns by default. |
+| `burn` | `standard` (1), `half` (0.5) or `free` (0): how fast play time burns by default. The host may set any rate from 0 to 4. |
 | `budget` | Optional `{ initial?, total?, reason }` in compressed bytes, above 1.5 MB and 8 MB. |
 
 ## Why not pack capabilities
@@ -144,8 +144,9 @@ inputs:
 3. **Start the session** with: the parsed manifest; settings, safe-area insets
    included (measured from the host's own chrome and the device); the
    avatar's catalog ids or `null`; remaining seconds from the server or
-   `null` when unmetered; the burn rate (the manifest's class unless an adult
-   changed it); the balance in display points or `null` with no child's
+   `null` when unmetered; the burn rate, any number from 0 to 4 (the
+   manifest's class unless an adult or an experiment set another; anything
+   outside 0 to 4 throws); the balance in display points or `null` with no child's
    wallet; saves on or off; problems on or off and the session cap; the room
    scopes adults allow; the grace; `points(seconds)` when display points are
    not one a second.
@@ -153,20 +154,25 @@ inputs:
 5. **Keep the clock honest**: call `setRemaining` when the server's number
    differs (another device spent time), `setRate`, `setBalance`,
    `setProblems`, `setSettings` when they change. Send play-time burn to the
-   server from the session's state; the game is never trusted with it.
+   server from the session's state; the game is never trusted with it. The
+   session charges at most one second for any one reading of its clock, so a
+   stall in the page's timers (a laptop asleep, a throttled background tab)
+   costs the child nothing.
 6. **`askProblem`**: show an AMP problem over the paused game; resolve
    `correct`, `incorrect` or `declined` and the seconds the server added.
 7. **`confirmSpend`**: ask the child, over the paused game, in AMP's own
    dialog. **`spend`**: the server spends the sku's declared seconds and
    checks the balance again.
 8. **`award`**: the server pays the declared amount under its repeat rule,
-   once per child.
+   once per child, and refuses with `capped` when its daily cap on awards is
+   reached. Any other refusal reaches the game as `unavailable`, logged.
 9. **`loadSave`** / **`storeSave`**: one save per child per game, with
    revisions; refuse a stale base with the newer save.
 10. **`report`**: record the declared event; it is already validated.
 11. **`joinRoom`**: a `RoomLink` for the scope, or `null`. Class scope
     labels are the host's to choose; beyond it, avatar only.
 12. **`ended`**: the game finished or the child quit: take the screen back.
+    Called once per session, however often the game says it.
 13. **After `time-up`**: take the screen back once the game has drawn its
     last frame; nothing resumes.
 

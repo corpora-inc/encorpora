@@ -5,6 +5,9 @@
   "license": "BUSL-1.1",
   "type": "module",
   "description": "The arcade's development host: a game mounted as AMP mounts it, with a panel for every dial.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "bin": {
     "arcade-devhost": "./bin/devhost.ts"
   },

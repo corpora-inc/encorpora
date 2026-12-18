@@ -18,6 +18,7 @@
 import type { RequestOf, Response } from "../../../dynawalla/packs/sdk/src/index.ts"
 import { PROTOCOL_VERSION, parseRequestWith } from "../../../dynawalla/packs/sdk/src/index.ts"
 import type {
+  AwardRefusal,
   BurnRate,
   Clock,
   Connect,
@@ -38,6 +39,7 @@ import type {
   WarningSeconds,
 } from "./contract.ts"
 import {
+  AWARD_REFUSALS,
   CONTRACT,
   DEFAULT_GRACE_SECONDS,
   KIT_VERSION,
@@ -46,7 +48,9 @@ import {
   ROOM_SENDS_PER_SECOND,
   SAVE_MAX_BYTES,
   SCORE_MAX,
+  MAX_BURN_RATE,
   WARNING_SECONDS,
+  isBurnRate,
   isMethod,
   isRoomScope,
   isRoomState,
@@ -86,9 +90,13 @@ export type HostServices = {
   spend(input: { sku: string; seconds: number }): Promise<
     { ok: true; balance: number } | { ok: false; code: "insufficient" | "unavailable" }
   >
-  /** Pay a declared award. The server applies its repeat rule. */
+  /**
+   * Pay a declared award. The server applies its repeat rule and its daily cap
+   * on awards: `repeat` when this one was already paid, `capped` when the cap
+   * is reached.
+   */
   award(input: { name: string; seconds: number; repeat: (typeof REPEATS)[number] }): Promise<
-    { ok: true; balance: number } | { ok: false; code: "repeat" | "unavailable" }
+    { ok: true; balance: number } | { ok: false; code: AwardRefusal }
   >
   loadSave(): Promise<Save | null>
   /** Store over revision `base`; refuse with the newer save when `base` is stale. */
@@ -109,7 +117,7 @@ export type SessionOptions = {
   readonly avatar: readonly string[] | null
   /** Seconds of play left, or `null` when play is not metered. */
   readonly remaining: number | null
-  /** Defaults to the manifest's burn class. */
+  /** Any rate from 0 to 4. Defaults to the manifest's burn class. */
   readonly rate?: BurnRate
   /** The child's balance in display points, or `null` with no child's wallet. */
   readonly balance: number | null
@@ -149,6 +157,7 @@ export type ArcadeSession = {
   pause(reason?: PauseReason): void
   resume(reason?: PauseReason): void
   setRemaining(seconds: number | null): void
+  /** Any rate from 0 to 4; anything else throws a `RangeError`. */
   setRate(rate: BurnRate): void
   setBalance(points: number | null): void
   setProblems(problems: { enabled: boolean; cap: number | null }): void
@@ -165,6 +174,14 @@ export type ArcadeSession = {
 /** How often the clock is read while it runs. */
 const TICK_MS = 250
 
+/**
+ * The most one tick may charge, in seconds of play. Ticks come every quarter
+ * second; a longer gap means the page's timers stalled (a suspended laptop, a
+ * throttled background tab the host did not pause for), and a child is not
+ * charged for time nobody played.
+ */
+const MAX_TICK_SECONDS = 1
+
 /** What a game declares in game.json to be granted each feature. */
 const DECLARES: Record<Feature, string> = {
   problems: "the problem reasons it uses (problems)",
@@ -172,6 +189,12 @@ const DECLARES: Record<Feature, string> = {
   saves: "saves: true",
   events: "the events it reports (events)",
   rooms: "multiplayer: optional or required",
+}
+
+/** A rate outside 0 to 4 is the host's bug, not something to burn at. */
+function checkedRate(rate: unknown): BurnRate {
+  if (!isBurnRate(rate)) throw new RangeError(`a burn rate is a number from 0 to ${MAX_BURN_RATE}, not ${String(rate)}`)
+  return rate
 }
 
 // ─── The session ─────────────────────────────────────────────────────────────
@@ -185,7 +208,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
   let port: MessagePort | null = null
   let disposed = false
   let settings = options.settings
-  let rate: BurnRate = options.rate ?? burnRateOf(manifest)
+  let rate: BurnRate = checkedRate(options.rate ?? burnRateOf(manifest))
   /** Exact seconds left; the game is told the whole seconds, rounded up. */
   let remaining: number | null = options.remaining
   let graceSeconds = options.graceSeconds ?? DEFAULT_GRACE_SECONDS
@@ -240,7 +263,8 @@ export function createSession(options: SessionOptions): ArcadeSession {
     changed()
   }
 
-  const running = () => port !== null && !disposed && !over && paused.size === 0
+  /** Whether the clock burns: connected, not over, not ended by the game, not paused. */
+  const running = () => port !== null && !disposed && !over && ended === null && paused.size === 0
 
   /** Send each warning the clock has crossed, and re-arm the ones it rose above. */
   const checkWarnings = () => {
@@ -275,7 +299,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
 
   const tick = () => {
     const at = now()
-    const elapsed = Math.max(0, (at - lastTick) / 1000)
+    const elapsed = Math.min(MAX_TICK_SECONDS, Math.max(0, (at - lastTick) / 1000))
     lastTick = at
     if (!running()) return
     if (graceLeft !== null) {
@@ -333,6 +357,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
     switch (method) {
       case "round.begin": {
         if (over) return err(id, "unavailable", "time is up: no new round")
+        if (ended !== null) return err(id, "unavailable", "the game has ended: no new round")
         if (round.open) return err(id, "invalid_params", "a round is already open: end it first")
         round.open = true
         round.begun += 1
@@ -358,6 +383,10 @@ export function createSession(options: SessionOptions): ArcadeSession {
       case "game.end": {
         const reason = params["reason"]
         if (reason !== "finished" && reason !== "quit") return err(id, "invalid_params", "reason must be finished or quit")
+        // Said once. A second call (a double tap on Quit) changes nothing.
+        if (ended !== null) return ok(id, null)
+        // Charge the play up to now; from here the clock stops.
+        tick()
         ended = reason
         closeRoom()
         services.ended(reason)
@@ -421,7 +450,11 @@ export function createSession(options: SessionOptions): ArcadeSession {
         if (typeof name !== "string" || !declared) return err(id, "invalid_params", "name must be an award game.json declares")
         if (balance === null) return ok(id, { ok: false, code: "unavailable" })
         const result = await services.award({ name, seconds: declared.amount, repeat: declared.repeat })
-        if (!result.ok) return ok(id, result)
+        if (!result.ok) {
+          if (AWARD_REFUSALS.includes(result.code)) return ok(id, { ok: false, code: result.code })
+          console.error(`[arcade] the host's award service refused with ${String(result.code)}, which is not in the contract; the game is told unavailable`)
+          return ok(id, { ok: false, code: "unavailable" })
+        }
         setBalance(result.balance)
         return ok(id, { ok: true, amount: points(declared.amount), balance: result.balance })
       }
@@ -636,8 +669,9 @@ export function createSession(options: SessionOptions): ArcadeSession {
       checkExpiry()
     },
     setRate(next) {
+      const checked = checkedRate(next)
       tick()
-      rate = next
+      rate = checked
       pushClock()
     },
     setBalance,

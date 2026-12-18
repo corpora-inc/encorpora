@@ -32,7 +32,7 @@ import type {
   StoreResult,
   WarningSeconds,
 } from "./contract.ts"
-import { CONTRACT, METHODS, isConnect, parseHostEvent, permits } from "./contract.ts"
+import { CONTRACT, METHODS, isAwardResult, isConnect, parseHostEvent, permits } from "./contract.ts"
 
 /** What a game can listen for. */
 export type ArcadeEvents = {
@@ -153,20 +153,31 @@ export type Arcade = {
 const CONNECT_TIMEOUT_MS = 15_000
 
 /**
+ * Why a call failed, in the arcade's words. The transport is the pack SDK's
+ * (`dynawalla/packs/sdk`), and the words it closes a port with speak of packs.
+ */
+function failure(error: unknown): string {
+  if ((error as { code?: unknown } | null)?.code === "closed") return "the host closed this game"
+  return error instanceof Error ? error.message : String(error)
+}
+
+/**
  * Connect to the host. On failure, draw the "cannot start here" card in `root`
  * and resolve `null`.
  */
 export async function connect(root: HTMLElement | null, options: { timeoutMs?: number } = {}): Promise<Arcade | null> {
+  const timeoutMs = options.timeoutMs ?? CONNECT_TIMEOUT_MS
   try {
     const { message, port } = await awaitPort({
       accept: isConnect,
       ready: { event: "ready", protocol: PROTOCOL_VERSION, contract: CONTRACT },
-      timeoutMs: options.timeoutMs ?? CONNECT_TIMEOUT_MS,
+      timeoutMs,
       noHost: "this game is not framed by an arcade host",
     })
     return makeClient(message, port)
   } catch (error) {
-    console.error("[arcade] could not connect to a host", error)
+    const timedOut = (error as { code?: unknown } | null)?.code === "timeout"
+    console.error(`[arcade] ${timedOut ? `no arcade host connected within ${timeoutMs} ms; the game cannot start` : failure(error)}`)
     if (root) renderCannotStart(root)
     return null
   }
@@ -209,7 +220,7 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
     try {
       return { ok: true, result: await caller.call(method, params, METHODS[method].budgetMs) }
     } catch (error) {
-      console.error(`[arcade] ${method} failed`, error)
+      console.error(`[arcade] ${method} failed: ${failure(error)}`)
       return { ok: false }
     }
   }
@@ -444,7 +455,10 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
       },
       async award(name) {
         const reply = await call("wallet.award", { name })
-        return reply.ok ? (reply.result as AwardResult) : { ok: false, code: "unavailable" }
+        if (!reply.ok) return { ok: false, code: "unavailable" }
+        if (isAwardResult(reply.result)) return reply.result
+        say("award-shape", "the host answered wallet.award outside the contract; the game is told unavailable.")
+        return { ok: false, code: "unavailable" }
       },
     },
 

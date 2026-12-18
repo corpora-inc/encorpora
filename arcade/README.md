@@ -14,6 +14,11 @@ game never learns who the child is.
 
 Start a game: [`games/README.md`](games/README.md).
 
+Node 22.18 or later (`engines` in each `package.json`): every script runs
+TypeScript directly, with the type stripping Node turns on by default from
+22.18. AMP, the host, runs on Node 22. CI runs the arcade on Node 22.23.4;
+the tests pass on Node 24 too.
+
 The wire is the pack SDK's (`dynawalla/packs/sdk`): the same handshake,
 envelope, call book and tap-zoom guard, with the arcade's own method table.
 Why its own table, and not new pack capabilities: [`kit/README.md`](kit/README.md#why-not-pack-capabilities).

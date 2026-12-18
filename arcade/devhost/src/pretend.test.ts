@@ -28,6 +28,15 @@ test("a sample problem grades its own answer and nothing else", () => {
   }
 })
 
+test("with the award cap reached, every award is refused as capped and nothing is paid or remembered", () => {
+  const wallet = createPretendWallet({ storage: memory(), gameId: "g", balance: 10, today: () => "2026-01-01" })
+  wallet.setCapped(true)
+  assert.deepEqual(wallet.award({ name: "a", seconds: 5, repeat: "once" }), { ok: false, code: "capped" })
+  assert.equal(wallet.balance, 10)
+  wallet.setCapped(false)
+  assert.deepEqual(wallet.award({ name: "a", seconds: 5, repeat: "once" }), { ok: true, balance: 15 })
+})
+
 test("the wallet spends only what it has", () => {
   const wallet = createPretendWallet({ storage: memory(), gameId: "g", balance: 40, today: () => "2026-01-01" })
   assert.deepEqual(wallet.spend(30), { ok: true, balance: 10 })

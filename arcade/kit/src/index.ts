@@ -10,6 +10,7 @@
 export { connect } from "./guest.ts"
 export type { Arcade, ArcadeEvents, Room } from "./guest.ts"
 export type {
+  AwardRefusal,
   AwardResult,
   BurnRate,
   Clock,
@@ -29,4 +30,4 @@ export type {
   StoreResult,
   WarningSeconds,
 } from "./contract.ts"
-export { PROBLEM_REASONS, ROOM_SCOPES, ROOM_STATE_MAX, SAVE_MAX_BYTES } from "./contract.ts"
+export { AWARD_REFUSALS, MAX_BURN_RATE, PROBLEM_REASONS, ROOM_SCOPES, ROOM_STATE_MAX, SAVE_MAX_BYTES } from "./contract.ts"
