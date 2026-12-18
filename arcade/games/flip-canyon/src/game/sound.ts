@@ -3,6 +3,8 @@
 // The kit owns the AudioContext: it is suspended while paused, while sound
 // is off and after time is up, so nothing here needs to watch for those.
 
+import { GAS, type Sim, type SimEvent } from "../sim/sim.ts"
+
 type Voice = { osc1: OscillatorNode; osc2: OscillatorNode; filter: BiquadFilterNode; gain: GainNode; putt: OscillatorNode; puttDepth: GainNode }
 
 const PENTATONIC = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
@@ -123,7 +125,7 @@ export class Sound {
     const at = ctx.currentTime
     const e = this.engine
     if (e) {
-      const f = 42 + rpm * 120 + (boosting ? 25 : 0)
+      const f = 40 + rpm * 110 + (boosting ? 25 : 0)
       e.osc1.frequency.setTargetAtTime(f, at, 0.05)
       e.osc2.frequency.setTargetAtTime(f / 2, at, 0.05)
       e.putt.frequency.setTargetAtTime(f / 4, at, 0.05)
@@ -138,6 +140,62 @@ export class Sound {
       const w = Math.min(1, speed / 26)
       this.wind.gain.gain.setTargetAtTime(w * w * (airborne ? 0.22 : 0.09), at, 0.1)
       this.wind.filter.frequency.setTargetAtTime(300 + w * 900, at, 0.1)
+    }
+  }
+
+  /**
+   * The beds for this frame of a run. On the ground the engine follows the
+   * buggy's speed, and revs a little higher when the wheels spin faster than
+   * the ground goes by; in the air it follows the free-spinning wheels.
+   * Tyres hiss with slip, wind rises with speed.
+   */
+  frame(sim: Sim, input: number): void {
+    const v = sim.vehicle
+    const ch = sim.chassis
+    if (sim.status !== "running" && sim.status !== "ready") {
+      this.hush()
+      return
+    }
+    const spin = (Math.abs(sim.wheels[0].w) + Math.abs(sim.wheels[1].w)) / 2
+    const spinRpm = (spin * (v.wheelRadius[0] as number)) / v.topSpeed
+    const speed = Math.sqrt(ch.vx * ch.vx + ch.vy * ch.vy)
+    const groundRpm = speed / v.topSpeed
+    const airborne = sim.wheelAir > 4
+    const rpm = Math.min(1.5, airborne ? spinRpm : groundRpm + 0.3 * Math.max(0, spinRpm - groundRpm))
+    this.drive(rpm, (input & GAS) !== 0 ? 1 : 0, Math.max(sim.slip[0], sim.slip[1]), speed, airborne, sim.boost > 0)
+  }
+
+  /** The one-shot for something that happened in a run. */
+  event(event: SimEvent): void {
+    switch (event.kind) {
+      case "land":
+        if (event.air > 0.25) this.thump(Math.min(1, event.impact / 14))
+        break
+      case "stunt":
+        this.stunt(event.flips + (event.perfect ? 1 : 0))
+        if (event.perfect) this.perfect()
+        break
+      case "crash":
+        this.crash()
+        break
+      case "respawn":
+        this.respawn()
+        break
+      case "spring":
+        this.spring()
+        break
+      case "boost-pad":
+        this.boostPad()
+        break
+      case "plank":
+        this.plank()
+        break
+      case "checkpoint":
+        this.checkpoint()
+        break
+      case "finish":
+        this.finish()
+        break
     }
   }
 
