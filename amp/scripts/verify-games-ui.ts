@@ -1,19 +1,16 @@
 /**
- * The arcade and a game in play (features/games), in a real browser against
- * the real app and API (app-shell-fixture.ts) on a test database.
+ * The arcade (features/games), in a real browser against the real app and
+ * API (app-shell-fixture.ts) on a test database.
  *
- * Rewards on for the learner's class, points earned: practice at a skill
- * opens the arcade (its history entry records practice, as an in-app link
- * does; a refresh keeps it). The arcade starts a visit, buys one minute of
- * a game and opens it at its own address. The game boots in its sandboxed
- * player and the server's clock counts in the bar. The game's time is then
- * shortened on the server, and a refresh restores the same game with the
- * server's time left; at zero the game pauses under an in-app "Time's up"
- * note, and "Return to practice" lands on the same practice address and its
- * problem. Every screen and state is checked for horizontal overflow and
- * layout shift at 320, 390, 768 and 1280 px in light and dark; screenshots
- * go to `--shots` (default artifacts/games). `--port` moves the web server
- * (the API takes the next port); `--widths 390,1280` narrows the run.
+ * Rewards on for the learner's class, time in the bank. No game is listed
+ * yet (src/rewards/games.ts): the arcade opens the market, says kindly that
+ * games are on their way, and offers the way back to the market, with no
+ * dead button. A game's address the server doesn't list is not found.
+ * "Save my time" from the arcade lands on practice. Every state is checked
+ * for horizontal overflow, small targets and layout shift at 320, 390, 768
+ * and 1280 px in light and dark; screenshots go to `--shots` (default
+ * artifacts/games). `--port` moves the web server (the API takes the next
+ * port); `--widths 390,1280` narrows the run.
  */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -22,6 +19,7 @@ import { chromium as rawChromium, type Page } from "playwright";
 import { secureChromium } from "../browser-security.mjs";
 import { startShellFixture } from "./app-shell-fixture";
 import { practicePath } from "../src/web/features/spaces/identity";
+import { GLOBAL_RATE_LIMIT } from "../src/server/app";
 
 const argument = (key: string) => {
   const i = process.argv.indexOf(`--${key}`);
@@ -53,23 +51,18 @@ await fixture.pool.query(
   [classId],
 );
 
-/** A fresh start for each run: nothing open, points enough to open the
- * market and buy a minute, as answers would have paid them. */
+/** A fresh start for each run: no session open, and time enough to open
+ * the market, as answers would have paid it. */
 async function reset() {
   await fixture.pool.query(
-    "UPDATE amp_game_sessions SET ended_at=LEAST(clock_timestamp(),ends_at) WHERE learner_id=$1 AND ended_at IS NULL",
+    "UPDATE amp_reward_sessions SET charged=0,ended_at=clock_timestamp(),end_reason='saved' WHERE learner_id=$1 AND ended_at IS NULL",
     [learner],
   );
   await fixture.pool.query(
-    "UPDATE amp_market_visits SET ended_at=LEAST(clock_timestamp(),ends_at) WHERE learner_id=$1 AND ended_at IS NULL",
-    [learner],
+    `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+     VALUES($1,$2,900,'correct',$3,'time-bank-v1',repeat('0',64))`,
+    [randomUUID(), learner, `fixture:${randomUUID()}`],
   );
-  for (let i = 0; i < 25; i++)
-    await fixture.pool.query(
-      `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version)
-       VALUES($1,$2,1,'correct',$3,'rewards-default-v1')`,
-      [randomUUID(), learner, `fixture:${randomUUID()}`],
-    );
 }
 
 /** Every layout shift since the page loaded, input or not. */
@@ -142,29 +135,14 @@ async function targets(page: Page, scope: string, label: string) {
 }
 const settle = (page: Page, ms = 450) => page.waitForTimeout(ms);
 
-/** One run: practice → arcade → a game → time's up → practice. */
+/** One run: practice → arcade → the market opens → the empty shelf →
+ * an unlisted game → Save my time → practice. */
 async function run(page: Page, name: string) {
   await reset();
-  // Every /games/ document (the player, then the game) arrives with the CSP
-  // sandbox, so it runs on an opaque origin even if opened directly.
-  const gameDocuments: { url: string; csp: string }[] = [];
-  page.on("response", (response) => {
-    if (
-      response.request().resourceType() === "document" &&
-      new URL(response.url()).pathname.startsWith("/games/")
-    )
-      gameDocuments.push({
-        url: response.url(),
-        csp: response.headers()["content-security-policy"] ?? "",
-      });
-  });
   await page.goto(`${fixture.origin}${practice}`);
-  const question = page.locator(".problem-stage .question");
-  await question.waitFor();
-  const problem = (await question.textContent())?.trim();
-  // Opened from practice, as the market's link does: the arcade's entry
-  // records practice, and the refresh shows it survives a full load.
-  await page.evaluate((arcade) => {
+  await page.locator(".question").waitFor();
+  // Opened from practice, as the market's door does.
+  await page.evaluate((to) => {
     const state = (history.state ?? {}) as Record<string, unknown>;
     history.pushState(
       {
@@ -175,149 +153,52 @@ async function run(page: Page, name: string) {
         ampPrevious: location.pathname + location.search,
       },
       "",
-      arcade,
+      to,
     );
   }, arcade);
   await page.reload();
   await page.getByRole("heading", { name: "Arcade", level: 1 }).waitFor();
-  await settle(page);
-  let seen = (await shifts(page)).length;
-  await noOverflow(page, `${name} arcade before a visit`);
-  await targets(page, "main", `${name} arcade before a visit`);
-  await page.screenshot({
-    path: `${shots}/arcade-closed-${name}.png`,
-    fullPage: true,
-  });
-
-  // A visit: the market line becomes the visit's clock in the same box.
-  const status = page.locator("section[aria-label=Market]");
-  const before = await status.boundingBox();
-  await page.getByRole("button", { name: "Start a visit" }).click();
-  await page.getByRole("timer", { name: /^Market visit:/ }).waitFor();
-  await settle(page);
-  const after = await status.boundingBox();
-  assert.ok(before && after, `${name}: the market line is laid out`);
-  assert.ok(
-    Math.abs(before.height - after.height) < 0.5 &&
-      Math.abs(before.y - after.y) < 0.5,
-    `${name}: starting a visit moved the market line ${JSON.stringify(before)} -> ${JSON.stringify(after)}`,
-  );
-  seen = await steady(page, `${name} a visit starts`, seen);
-  await noOverflow(page, `${name} arcade in a visit`);
-  await targets(page, "main", `${name} arcade in a visit`);
-  await page.screenshot({
-    path: `${shots}/arcade-visit-${name}.png`,
-    fullPage: true,
-  });
-
-  // One minute of Colossus.
-  const tile = page.locator("li", {
-    has: page.getByRole("heading", { name: "Colossus" }),
-  });
-  await tile.getByRole("button", { name: "Play" }).click();
-  const sheet = page.getByRole("dialog", { name: "Colossus" });
-  await sheet.waitFor();
-  await settle(page);
-  // Down to one minute: the stepper's least.
-  const fewer = sheet.getByRole("button", { name: "Decrease minutes" });
-  while (await fewer.isEnabled()) await fewer.click();
-  await sheet.getByRole("button", { name: "Play 1 minute" }).waitFor();
-  await noOverflow(page, `${name} choosing minutes`);
-  await targets(page, "[role=dialog]", `${name} choosing minutes`);
-  await page.screenshot({ path: `${shots}/arcade-choose-${name}.png` });
-  await sheet.getByRole("button", { name: "Play 1 minute" }).click();
-  await page.waitForURL(`${fixture.origin}${arcade}/colossus`);
-
-  // The game in its sandboxed player, the server's minute in the bar.
-  const timer = page.getByRole("timer", { name: /^Game time:/ });
-  await timer.waitFor();
-  const frame = page.locator("iframe[title=Colossus]");
-  assert.equal(await frame.getAttribute("sandbox"), "allow-scripts");
-  const pack = page
-    .frameLocator("iframe[title=Colossus]")
-    .frameLocator("iframe");
-  await pack.locator("canvas").first().waitFor({ timeout: 30000 });
-  assert.deepEqual(
-    gameDocuments.map(({ url }) => new URL(url).pathname.split("/").at(-1)),
-    ["index.html", "pack.html"],
-    `${name}: the player and the game were loaded`,
-  );
-  for (const { url, csp } of gameDocuments)
-    assert.ok(
-      csp.split("; ").includes("sandbox allow-scripts"),
-      `${name}: ${url} has the CSP sandbox (${csp})`,
-    );
-  // The game plays under it: its canvas keeps drawing, and takes a tap.
-  const game = page.frames().find((f) => f.url().endsWith("/pack.html"))!;
-  const drawn = () =>
-    game.evaluate(() => document.querySelector("canvas")!.toDataURL());
-  const first = await drawn();
-  await pack.locator("canvas").first().click();
-  await settle(page, 1500);
-  assert.notEqual(await drawn(), first, `${name}: the game is drawing`);
-  const time = (await timer.textContent())?.trim() ?? "";
-  assert.match(
-    time,
-    /^(1:00|0:5\d)$/,
-    `${name}: a minute on the clock (${time})`,
-  );
-  const bar = await page.locator("iframe[title=Colossus]").boundingBox();
-  await noOverflow(page, `${name} game`);
-  const close = await page
-    .getByRole("button", { name: "Close the game" })
-    .boundingBox();
-  assert.ok(
-    close && close.width >= 44 && close.height >= 44,
-    `${name}: 44 px close`,
-  );
-  await page.screenshot({ path: `${shots}/game-${name}.png` });
-
-  // The server ends the minute early; a refresh restores the same game at
-  // the server's time, then time's up.
-  await fixture.pool.query(
-    "UPDATE amp_game_sessions SET ends_at=clock_timestamp()+interval '5 seconds' WHERE learner_id=$1 AND ended_at IS NULL",
-    [learner],
-  );
-  await page.reload();
-  await timer.waitFor();
-  const left = (await timer.textContent())?.trim() ?? "";
-  assert.match(
-    left,
-    /^0:0[0-5]$/,
-    `${name}: the refresh reads the server's time (${left})`,
-  );
-  const restored = await page.locator("iframe[title=Colossus]").boundingBox();
-  assert.ok(
-    bar && restored && Math.abs(bar.y - restored.y) < 0.5,
-    `${name}: the frame keeps its place`,
-  );
-  const note = page.getByRole("dialog", { name: "Time’s up" });
-  await note.waitFor({ timeout: 15000 });
-  await settle(page);
-  // The frame stays where it is under the note: nothing moves.
-  const under = await page.locator("iframe[title=Colossus]").boundingBox();
-  assert.ok(
-    restored &&
-      under &&
-      Math.abs(restored.y - under.y) < 0.5 &&
-      Math.abs(restored.height - under.height) < 0.5,
-    `${name}: time's up moved the game`,
-  );
-  await noOverflow(page, `${name} time's up`);
-  await targets(page, "[role=dialog]", `${name} time's up`);
-  // The visit still has time: the arcade is offered as well.
-  await note.getByRole("button", { name: "Return to the arcade" }).waitFor();
-  await page.screenshot({ path: `${shots}/time-up-${name}.png` });
-
-  await note.getByRole("button", { name: "Return to practice" }).click();
-  await page.waitForURL(`${fixture.origin}${practice}`);
-  await question.waitFor();
+  await page.locator("[data-arcade-empty]").waitFor();
+  await page.getByRole("button", { name: "Open the market" }).click();
+  await page.getByRole("timer", { name: /^Time left:/ }).waitFor();
+  await settle(page, 700);
+  let seen = await steady(page, `${name} arcade`, 0);
+  await page.getByText("New games are on their way.").waitFor();
+  // The way back to the market, and nothing that would be refused.
   assert.equal(
-    (await question.textContent())?.trim(),
-    problem,
-    `${name}: practice is where it was left`,
+    await page.locator("[data-arcade-empty] a[href]").count(),
+    1,
+    `${name}: one way on from the empty shelf`,
   );
+  assert.equal(await page.locator("main [data-game-stage]").count(), 0);
+  await noOverflow(page, `${name} arcade`);
+  await targets(page, "main", `${name} arcade`);
+  await page.screenshot({ path: `${shots}/arcade-empty-${name}.png`, ...still });
+  seen = await steady(page, `${name} arcade settled`, seen);
+
+  // A game the server doesn't list: not found.
+  await page.goto(`${fixture.origin}${arcade}/not-a-game`);
+  await page.getByText(/not found|isn.t here|can.t find/i).first().waitFor();
+  await page.screenshot({ path: `${shots}/game-not-found-${name}.png`, ...still });
+
+  // Back in the arcade, Save my time ends the session and lands on practice.
+  await page.goBack();
+  await page.getByRole("heading", { name: "Arcade", level: 1 }).waitFor();
+  await page.getByRole("button", { name: "Save my time" }).click();
+  await page.waitForURL(`${fixture.origin}${practice}`);
+  await page.locator(".question").waitFor();
+  const open = (
+    await fixture.pool.query(
+      "SELECT count(*)::int AS n FROM amp_reward_sessions WHERE learner_id=$1 AND ended_at IS NULL",
+      [learner],
+    )
+  ).rows[0].n as number;
+  assert.equal(open, 0, `${name}: the session was saved`);
 }
+
+const still = { animations: "disabled", caret: "hide" } as const;
+let nextApiAt = 0;
+const requestSpacing = Math.ceil(60000 / (GLOBAL_RATE_LIMIT * 0.8));
 
 const errors: string[] = [];
 try {
@@ -338,36 +219,35 @@ try {
         colorScheme: theme,
       });
       await context.addInitScript(shiftProbe);
+      // Every view is the same learner's credential, and a view takes about
+      // three seconds: keep the real limiter on and pace the runs below its
+      // one-minute cap, as verify-choice-ui.ts does.
+      await context.route("**/api/**", async (route) => {
+        const now = Date.now();
+        const wait = Math.max(0, nextApiAt - now);
+        nextApiAt = Math.max(now, nextApiAt) + requestSpacing;
+        if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+        await route.continue();
+      });
       const page = await context.newPage();
       page.setDefaultTimeout(30000);
-      page.on("pageerror", (error) => {
-        // The fixture's own init scripts (they choose the learner in
-        // storage) run in every frame, the games' sandboxed frames too,
-        // where storage is out of reach. Not the app's error.
-        if (
-          /lacks the 'allow-same-origin' flag/.test(error.message) &&
-          /^\s*at <anonymous>:\d+:\d+\s*$/m.test(error.stack ?? "")
-        )
-          return;
-        errors.push(`${name}: ${error.message} ${error.stack ?? ""}`);
-      });
+      page.on("pageerror", (error) =>
+        errors.push(`${name}: ${error.message} ${error.stack ?? ""}`),
+      );
       page.on("console", (message) => {
-        if (message.type() !== "error") return;
-        // A game frame has an opaque origin, so its storage is out of reach;
-        // the games guard it, log it and keep a best score in memory.
-        if (
-          message.location().url.includes("/games/") &&
-          /lacks the 'allow-same-origin' flag/.test(message.text())
-        )
-          return;
-        errors.push(`${name}: ${message.text()}`);
+        // The not-found address answers 404 by design.
+        if (message.type() === "error" && !/404/.test(message.text()))
+          errors.push(`${name}: ${message.text()}`);
       });
-      await run(page, name);
+      await run(page, name).catch(async (error: unknown) => {
+        await page.screenshot({ path: `${shots}/failed-${name}.png` }).catch(() => undefined);
+        throw error;
+      });
       await context.close();
       console.log(`ok ${name}`);
     }
   assert.deepEqual(errors, [], "no page errors");
-  console.log(`games UI verified; screenshots in ${shots}`);
+  console.log(`arcade verified; screenshots in ${shots}`);
 } finally {
   await browser.close();
   await fixture.close();

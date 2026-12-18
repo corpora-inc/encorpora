@@ -2,12 +2,13 @@
  * The avatar studio (features/avatar, docs/avatar.md), in a real browser
  * against the real app and API (app-shell-fixture.ts) on a test database.
  *
- * Rewards on for the learner's class, points earned, the studio opened
+ * Rewards on for the learner's class, time in the bank, the studio opened
  * from practice. The avatar draws (its canvas holds a real picture, not a
- * blank or one flat colour). A visit starts; a top is tried on, bought and
- * worn; glasses are worn from the free items; a refresh keeps both, and
- * back and forward move between the slots. The server then ends the visit:
- * "Time's up" returns to the same practice address and its problem. Every
+ * blank or one flat colour). The market opens; a top is tried on, bought
+ * and worn; glasses are worn from the free items; a refresh keeps both, and
+ * back and forward move between the slots. Then the bank runs out in the
+ * studio: "Time's up" returns to the same practice address and its problem.
+ * A press on Buy while the purchase is on its way buys once. Every
  * state is checked for horizontal overflow, small targets and layout shift
  * at 320, 390, 768 and 1280 px in light and dark. Screenshots go to
  * `--shots` (default artifacts/avatar); `--widths 390,1280` narrows the run.
@@ -51,23 +52,30 @@ await fixture.pool.query(
   [classId],
 );
 
-/** Each run starts with no visit, nothing bought or worn, and points
- * enough to open the market and buy a top. */
+/** Each run starts with no session open, nothing bought or worn, and
+ * time enough to open the market and buy a top. */
 async function reset() {
-  for (const table of ["amp_game_sessions", "amp_market_visits"])
-    await fixture.pool.query(
-      `UPDATE ${table} SET ended_at=LEAST(clock_timestamp(),ends_at) WHERE learner_id=$1 AND ended_at IS NULL`,
-      [learner],
-    );
+  await fixture.pool.query(
+    "UPDATE amp_reward_sessions SET charged=0,ended_at=clock_timestamp(),end_reason='saved' WHERE learner_id=$1 AND ended_at IS NULL",
+    [learner],
+  );
   await fixture.pool.query("DELETE FROM amp_reward_equipped WHERE learner_id=$1", [learner]);
   await fixture.pool.query("DELETE FROM amp_reward_inventory WHERE learner_id=$1", [learner]);
-  for (let i = 0; i < 25; i++)
-    await fixture.pool.query(
-      `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version)
-       VALUES($1,$2,1,'correct',$3,'rewards-default-v1')`,
-      [randomUUID(), learner, `fixture:${randomUUID()}`],
-    );
+  await fixture.pool.query(
+    `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+     VALUES($1,$2,1500,'correct',$3,'time-bank-v1',repeat('0',64))`,
+    [randomUUID(), learner, `fixture:${randomUUID()}`],
+  );
 }
+const purchases = async () =>
+  Number(
+    (
+      await fixture.pool.query(
+        "SELECT count(*)::int AS n FROM amp_reward_ledger WHERE learner_id=$1 AND reason='purchase'",
+        [learner],
+      )
+    ).rows[0].n,
+  );
 const equipped = async () =>
   Object.fromEntries(
     (
@@ -179,20 +187,21 @@ async function run(page: Page, name: string) {
   await page.getByRole("heading", { name: "Studio", level: 1 }).waitFor();
   const colours = await drawn(page, `${name} studio`);
   let seen = await steady(page, `${name} the studio paints`, 0);
-  await noOverflow(page, `${name} studio before a visit`);
-  await targets(page, "main", `${name} studio before a visit`);
+  await noOverflow(page, `${name} studio before the market opens`);
+  await targets(page, "main", `${name} studio before the market opens`);
   await page.screenshot({ path: `${shots}/studio-closed-${name}.png`, fullPage: true });
 
-  // A visit: the market line becomes its clock in the same box.
-  await page.getByRole("button", { name: "Start a visit" }).click();
-  await page.getByRole("timer", { name: /^Market visit:/ }).waitFor();
+  // The market opens: the line becomes the time left, in the same box.
+  await page.getByRole("button", { name: "Open the market" }).click();
+  await page.getByRole("timer", { name: /^Time left:/ }).waitFor();
+  await page.getByRole("button", { name: "Save my time" }).waitFor();
   await settle(page);
-  seen = await steady(page, `${name} a visit starts`, seen);
+  seen = await steady(page, `${name} the market opens`, seen);
 
   // Try on a top: free, and the step is the price.
   const stripes = page.getByRole("button", { name: /Stripes/ });
   await stripes.click();
-  const buyButton = action(page).getByRole("button", { name: /^Buy for \d+ points$/ });
+  const buyButton = action(page).getByRole("button", { name: /^Buy for [\d,]+ points$/ });
   await buyButton.waitFor();
   assert.equal(await stripes.getAttribute("aria-pressed"), "true");
   await page.getByRole("button", { name: "Undo try-on" }).waitFor();
@@ -202,10 +211,14 @@ async function run(page: Page, name: string) {
   await targets(page, "main", `${name} trying on`);
   await page.screenshot({ path: `${shots}/studio-try-${name}.png`, fullPage: true });
 
-  // Buy it: the server takes the points and the top goes on.
+  // Buy it, pressed twice: the server takes its price once and the top
+  // goes on.
+  const bought = await purchases();
   await buyButton.click();
+  await buyButton.click({ timeout: 1000 }).catch(() => undefined);
   await action(page).getByText("Wearing now").waitFor();
   assert.equal((await equipped()).top, "top-stripes", `${name}: the top is worn`);
+  assert.equal(await purchases(), bought + 1, `${name}: bought once`);
   await page.getByRole("button", { name: "Undo try-on" }).waitFor({ state: "detached" });
   await settle(page, 1400);
   seen = await steady(page, `${name} buying`, seen);
@@ -238,11 +251,23 @@ async function run(page: Page, name: string) {
   await page.goForward();
   await page.waitForURL(`${fixture.origin}${studio("accessory")}`);
 
-  // The server ends the visit: time's up, back to practice.
-  await fixture.pool.query(
-    "UPDATE amp_market_visits SET ends_at=clock_timestamp()+interval '3 seconds' WHERE learner_id=$1 AND ended_at IS NULL",
-    [learner],
-  );
+  // The bank runs out in the studio: all but a second of it spent (four
+  // seconds at a quarter a second), then time's up, back to practice.
+  // Under the learner's row lock, as the server writes, so a check-in in
+  // flight can't write over it.
+  const client = await fixture.pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT 1 FROM amp_learners WHERE id=$1 FOR UPDATE", [learner]);
+    await client.query(
+      `UPDATE amp_reward_sessions SET charged=(SELECT sum(amount) FROM amp_reward_ledger WHERE learner_id=$1)-1
+       WHERE learner_id=$1 AND ended_at IS NULL`,
+      [learner],
+    );
+    await client.query("COMMIT");
+  } finally {
+    client.release();
+  }
   await page.reload();
   const note = page.getByRole("dialog", { name: "Time’s up" });
   await note.waitFor({ timeout: 20000 });

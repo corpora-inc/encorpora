@@ -210,8 +210,9 @@ function watch(page: Page, tag: string) {
   });
 }
 
-/** Some points, a market visit, game time and practice today, for every
- * learner of a class, so the report has something to read. Made up. */
+/** Some time banked, a market session with game time, and practice today,
+ * for every learner of a class, so the report has something to read. Made
+ * up. */
 async function seedRewards(classId: string) {
   const learners = (
     await db.query(
@@ -221,31 +222,28 @@ async function seedRewards(classId: string) {
     )
   ).rows.map((row) => row.learner_id as string);
   for (const [index, learner] of learners.entries()) {
-    const earned = 12 + ((index * 7) % 30);
-    for (let i = 0; i < earned; i++)
-      await db.query(
-        `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version)
-         VALUES($1,$2,1,'correct',$3,'rewards-default-v1')`,
-        [randomUUID(), learner, `fixture:${randomUUID()}`],
-      );
+    const earned = (12 + ((index * 7) % 30)) * 60;
+    await db.query(
+      `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+       VALUES($1,$2,$3,'correct',$4,'time-bank-v1',repeat('0',64))`,
+      [randomUUID(), learner, earned, `fixture:${randomUUID()}`],
+    );
     if (index % 3 === 2) continue; // Some never visit: a dash, not a zero.
-    const visit = randomUUID();
     const minutes = 4 + (index % 4) * 2;
+    const session = randomUUID();
+    const ledger = randomUUID();
     await db.query(
-      `INSERT INTO amp_market_visits(id,learner_id,policy_version,started_at,ends_at,ended_at)
-       VALUES($1,$2,'rewards-default-v1',now()-make_interval(mins=>$3+1),now()-interval '1 minute',now()-interval '1 minute')`,
-      [visit, learner, minutes],
-    );
-    const purchase = randomUUID();
-    await db.query(
-      `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version)
-       VALUES($1,$2,-3,'game-time',$3,'rewards-default-v1')`,
-      [purchase, learner, purchase],
+      `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+       VALUES($1,$2,-180,'market',$3,'time-bank-v1',repeat('0',64))`,
+      [ledger, learner, session],
     );
     await db.query(
-      `INSERT INTO amp_game_sessions(id,learner_id,visit_id,purchase_id,game_id,minutes,day,started_at,ends_at,ended_at)
-       VALUES($1,$2,$3,$4,'placeholder-game',3,(now() AT TIME ZONE amp_learner_zone($2))::date,now()-interval '5 minutes',now()-interval '2 minutes',now()-interval '2 minutes')`,
-      [randomUUID(), learner, visit, purchase],
+      `INSERT INTO amp_reward_sessions(id,learner_id,terms_id,policy_version,day,started_at,activity,active,
+         last_seen_at,charged,active_seconds,game_seconds,ended_at,end_reason,ledger_id)
+       VALUES($1,$2,repeat('0',64),'time-bank-v1',(now() AT TIME ZONE amp_learner_zone($2))::date,
+         now()-make_interval(mins=>$3+1),'hub',true,now()-interval '1 minute',180,$3*60,180,
+         now()-interval '1 minute','saved',$4)`,
+      [session, learner, minutes, ledger],
     );
   }
 }
@@ -298,7 +296,7 @@ try {
         enabled: false,
         marketOpens: "always",
         marketDays: [],
-        dailyPlayMinutes: null,
+        dials: { "limit.dailySeconds": null },
       },
     });
     assert.ok(sent.ok(), `reset ${klass}: ${sent.status()}`);
@@ -321,7 +319,7 @@ try {
         enabled: boolean;
         marketOpens: string;
         marketDays: number[];
-        dailyPlayMinutes: number | null;
+        dials: Record<string, unknown>;
       };
       students: { id: string; name: string; leftOff: boolean }[];
     };
@@ -340,7 +338,7 @@ try {
   ) {
     await page.goto(`${origin}${target.path}`);
     const section = page.locator("[data-rewards-section]");
-    const toggle = section.getByRole("switch", { name: "Points and market" });
+    const toggle = section.getByRole("switch", { name: "Rewards" });
     await toggle.waitFor();
     await settle(page, 700);
     check(
@@ -411,9 +409,9 @@ try {
     await settle(page, 700);
     await fits(page, "[data-rewards-section]", `${tag} days`);
     await shot("days");
-    // The day's game time, a step up.
+    // The daily limit, a step up from none.
     await section
-      .getByRole("button", { name: "Increase game time a day" })
+      .getByRole("button", { name: "Increase daily limit" })
       .click();
     await settle(page, 700);
     // A child left off.
@@ -431,7 +429,7 @@ try {
     check(
       saved.settings.marketOpens === "days" &&
         saved.settings.marketDays.join() === "1,2,3,4,5,6" &&
-        saved.settings.dailyPlayMinutes === 25 &&
+        saved.settings.dials["limit.dailySeconds"] === 300 &&
         saved.students.filter((s) => s.leftOff).length === 1,
       `${tag}: every choice is saved`,
       saved.settings,
@@ -639,27 +637,27 @@ try {
   await reset(parentContext, parent.headers, familyClass);
   await parentContext.request.post(api(familyClass), {
     headers: parent.headers,
-    data: { enabled: true, dailyPlayMinutes: 30 },
+    data: { enabled: true, dials: { "limit.dailySeconds": 1800 } },
   });
   const second = await signedIn(browser, "second-parent", 390, "light");
   const sPage = await second.newPage();
   watch(sPage, "second parent");
   await sPage.goto(`${origin}/family/${familyId}/settings`);
   const sSection = sPage.locator("[data-rewards-section]");
-  await sSection.getByRole("switch", { name: "Points and market" }).waitFor();
+  await sSection.getByRole("switch", { name: "Rewards" }).waitFor();
   await settle(sPage, 700);
   check(
     (await sSection
-      .getByRole("switch", { name: "Points and market" })
+      .getByRole("switch", { name: "Rewards" })
       .getAttribute("aria-checked")) === "true",
     "second parent: sees what the holder set",
   );
   check(
     (await sSection
-      .getByRole("group", { name: "Game time a day" })
+      .getByRole("group", { name: "Daily limit" })
       .getByRole("spinbutton")
       .textContent()) === "30 min",
-    "second parent: the day's game time as set",
+    "second parent: the daily limit as set",
   );
   await sPage.screenshot({
     path: `${OUT}/second-parent-settings-390-light.png`,

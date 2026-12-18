@@ -1,18 +1,20 @@
 /**
- * Practice's points and the market visit (features/market), in a real
+ * Practice's badge and the market's time bank (features/market), in a real
  * browser against the real app and API (app-shell-fixture.ts) on a test
  * database.
  *
  * Rewards on for the learner's family class, practice held to one skill
- * (its address names the skill): the points badge is in the bar from the
- * first frame and agrees with the server after a wrong answer (no points)
- * and after right ones; when the threshold is met the badge becomes the way
- * in. It opens a visit and lands on the hub; browser Back returns to
- * practice, whose badge is then the way back (no second visit). Hub →
- * studio → hub → arcade, the visit's clock in the same box on each; a
- * refresh mid-visit restores the screen; "End visit" ends the visit
- * and returns to the same practice address and the same problem. A second
- * visit runs out on the hub: "Time's up" returns to the same problem too.
+ * (its address names the skill): the badge is in the bar from the first
+ * frame and agrees with the server's bank after a wrong answer (nothing)
+ * and after right ones (+60 each); when the bank reaches the entry minimum
+ * the badge becomes the way in. It opens a session and lands on the hub;
+ * browser Back returns to practice, which saves the open session at once.
+ * Hub → studio → hub → arcade (its shelf empty, said kindly), the time
+ * left and "Save my time" in the same box on each; a refresh restores the
+ * screen and the same session; "Save my time" ends it, keeps the exact
+ * rest, and returns to the same practice address and problem. A second
+ * session runs the bank out on the hub: "Time's up", kindly, returns to the
+ * same problem too.
  *
  * Rewards off for the class: practice has no badge, asks for no rewards,
  * loads none of the market's code and its practice-state is as before.
@@ -62,7 +64,9 @@ const learner = fixture.paid.jordan.id;
 const SKILL = "multiply-tens";
 const practice = practicePath(learner, { skill: SKILL });
 const market = `/learners/${learner}/market`;
-const THRESHOLD = 20;
+/** The default policy's numbers (src/rewards/variables.ts). */
+const ENTRY = 600;
+const PER_ANSWER = 60;
 
 const { class_id: classId } = (
   await fixture.pool.query<{ class_id: string }>(
@@ -86,57 +90,25 @@ const balance = async () =>
       )
     ).rows[0].b,
   );
-const visits = async () =>
+const sessions = async (open = false) =>
   Number(
     (
       await fixture.pool.query(
-        "SELECT count(*)::int AS n FROM amp_market_visits WHERE learner_id=$1",
-        [learner],
-      )
-    ).rows[0].n,
-  );
-const openVisits = async () =>
-  Number(
-    (
-      await fixture.pool.query(
-        "SELECT count(*)::int AS n FROM amp_market_visits WHERE learner_id=$1 AND ended_at IS NULL AND ends_at>clock_timestamp()",
+        `SELECT count(*)::int AS n FROM amp_reward_sessions WHERE learner_id=$1${open ? " AND ended_at IS NULL" : ""}`,
         [learner],
       )
     ).rows[0].n,
   );
 
-/** A fresh start: no visit open, a closed one just begun (so nothing earned
- * since), then `earned` points as answers would have paid them. */
-async function reset(earned: number) {
-  await fixture.pool.query(
-    "UPDATE amp_game_sessions SET ended_at=LEAST(clock_timestamp(),ends_at) WHERE learner_id=$1 AND ended_at IS NULL",
-    [learner],
-  );
-  await fixture.pool.query(
-    "UPDATE amp_market_visits SET ended_at=LEAST(clock_timestamp(),ends_at) WHERE learner_id=$1 AND ended_at IS NULL",
-    [learner],
-  );
-  await fixture.pool.query(
-    `INSERT INTO amp_market_visits(id,learner_id,policy_version,started_at,ends_at,ended_at)
-     VALUES($1,$2,'rewards-default-v1',clock_timestamp(),clock_timestamp()+interval '10 minutes',clock_timestamp())`,
-    [randomUUID(), learner],
-  );
-  for (let i = 0; i < earned; i++)
-    await fixture.pool.query(
-      `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version)
-       VALUES($1,$2,1,'correct',$3,'rewards-default-v1')`,
-      [randomUUID(), learner, `fixture:${randomUUID()}`],
-    );
-}
-
-/** The learner's balance set to `target` with one ledger row: earned to
- * rise, spent to fall (the ledger is append-only). */
+/** The learner's bank set to `target` with one ledger row: earned to rise,
+ * spent to fall (the ledger is append-only), under the converted rows'
+ * terms. */
 async function setBalance(target: number) {
   const change = target - (await balance());
   if (change === 0) return;
   await fixture.pool.query(
-    `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version)
-     VALUES($1,$2,$3,$4,$5,'rewards-default-v1')`,
+    `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
+     VALUES($1,$2,$3,$4,$5,'time-bank-v1',repeat('0',64))`,
     [
       randomUUID(),
       learner,
@@ -145,6 +117,33 @@ async function setBalance(target: number) {
       `fixture:${randomUUID()}`,
     ],
   );
+}
+
+/** Sets the open session's charge, holding the learner's row lock as the
+ * server's requests do. */
+async function spend(charged: number) {
+  const client = await fixture.pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT 1 FROM amp_learners WHERE id=$1 FOR UPDATE", [learner]);
+    const { rowCount } = await client.query(
+      "UPDATE amp_reward_sessions SET charged=$2 WHERE learner_id=$1 AND ended_at IS NULL",
+      [learner, charged],
+    );
+    await client.query("COMMIT");
+    assert.equal(rowCount, 1, "one session open to spend from");
+  } finally {
+    client.release();
+  }
+}
+
+/** A fresh start: no session open, and `seconds` in the bank. */
+async function reset(seconds: number) {
+  await fixture.pool.query(
+    "UPDATE amp_reward_sessions SET charged=0,ended_at=clock_timestamp(),end_reason='saved' WHERE learner_id=$1 AND ended_at IS NULL",
+    [learner],
+  );
+  await setBalance(seconds);
 }
 
 /** Every layout shift since the page loaded, input or not. */
@@ -288,13 +287,14 @@ async function next(page: Page) {
   await page.locator(".question").waitFor();
 }
 
-/** The visit's status line: its box on this screen. */
+/** The market's status line: its box on this screen. */
 const statusBox = (page: Page) =>
-  page.locator("[data-visit-status]").boundingBox();
+  page.locator("[data-session-status]").boundingBox();
+const timeLeft = (page: Page) => page.getByRole("timer", { name: /^Time left:/ });
 
 async function run(page: Page, name: string) {
-  await reset(THRESHOLD - 2);
-  const before = await visits();
+  await reset(ENTRY - 2 * PER_ANSWER);
+  const before = await sessions();
   await page.goto(`${fixture.origin}${practice}`);
   await page.locator(".question").waitFor();
   await badge(page).waitFor();
@@ -335,19 +335,23 @@ async function run(page: Page, name: string) {
   await agrees(page, `${name} wrong answer`);
   seen = await steady(page, `${name} a wrong answer's verdict`, seen);
   await next(page);
-  // Right: one point, the badge ticks.
+  // Right: a minute in the bank, the badge ticks "+60".
   await answer(page, true);
   seen = (await shifts(page)).length;
   await agrees(page, `${name} right answer`);
+  await page
+    .locator("[data-rewards-badge] [class*=gain]")
+    .filter({ hasText: `+${PER_ANSWER}` })
+    .waitFor({ state: "attached", timeout: 4000 });
   await page.waitForTimeout(250);
   await page.screenshot({ path: `${shots}/practice-tick-${name}.png` });
   await settle(page, 900);
-  seen = await steady(page, `${name} a point`, seen);
+  seen = await steady(page, `${name} a minute banked`, seen);
   await next(page);
-  // Right again: the threshold is met, the badge is the way in.
+  // Right again: the bank holds the entry minimum, the badge is the way in.
   await answer(page, true);
   seen = (await shifts(page)).length;
-  await agrees(page, `${name} threshold met`);
+  await agrees(page, `${name} entry minimum met`);
   await page
     .getByRole("button", { name: /^Open the market/ })
     .waitFor({ timeout: 8000 });
@@ -370,12 +374,14 @@ async function run(page: Page, name: string) {
   });
   const left = await shownProblem(page);
 
-  // In: one visit, the hub.
+  // In: one session, the hub.
   await page.getByRole("button", { name: /^Open the market/ }).click();
   await page.waitForURL(`${fixture.origin}${market}`);
   await page.getByRole("heading", { name: "Market", level: 1 }).waitFor();
-  await page.getByRole("timer", { name: /^Market visit:/ }).waitFor();
-  assert.equal(await visits(), before + 1, `${name}: one visit started`);
+  await timeLeft(page).waitFor();
+  await page.getByRole("button", { name: "Save my time" }).waitFor();
+  await page.getByText(/^Save \S+ points? and go back to math$/).waitFor();
+  assert.equal(await sessions(), before + 1, `${name}: one session started`);
   await settle(page, 700);
   seen = (await shifts(page)).length;
   await noOverflow(page, `${name} hub`);
@@ -384,22 +390,36 @@ async function run(page: Page, name: string) {
   const hubStatus = await statusBox(page);
   await page.screenshot({ path: `${shots}/hub-${name}.png`, ...still });
 
-  // Back: practice offers the way back into the open visit, not a second.
+  // Back: practice saves the open session at once; it spends nothing more.
   await page.goBack();
   await page.locator(".question").waitFor();
-  const back = page.getByRole("link", { name: /^Back to the market/ });
-  await back.waitFor();
   assert.equal(await shownProblem(page), left, `${name}: Back kept the problem`);
+  for (let i = 0; i < 40 && (await sessions(true)) > 0; i++)
+    await page.waitForTimeout(100);
+  assert.equal(await sessions(true), 0, `${name}: Back saved the session`);
+  const kept = (
+    await fixture.pool.query(
+      "SELECT floor(charged)::int AS c,end_reason FROM amp_reward_sessions WHERE learner_id=$1 ORDER BY started_at DESC LIMIT 1",
+      [learner],
+    )
+  ).rows[0] as { c: number; end_reason: string };
+  assert.equal(kept.end_reason, "saved");
+  assert.equal(await balance(), ENTRY - kept.c, `${name}: the exact rest kept`);
+  await agrees(page, `${name} back from the market`);
   await page.screenshot({ path: `${shots}/practice-return-${name}.png`, ...still });
-  await back.click();
+
+  // Plenty in the bank, and in again.
+  await reset(5000);
+  await page.reload();
+  await page.locator(".question").waitFor();
+  await page.getByRole("button", { name: /^Open the market/ }).click();
   await page.waitForURL(`${fixture.origin}${market}`);
-  await page.getByRole("timer", { name: /^Market visit:/ }).waitFor();
-  assert.equal(await visits(), before + 1, `${name}: still one visit`);
+  await timeLeft(page).waitFor();
 
   // Hub → studio → hub → arcade: the clock in the same box on each.
   await page.getByRole("link", { name: "Studio" }).click();
   await page.getByRole("heading", { name: "Studio", level: 1 }).waitFor();
-  await page.getByRole("timer", { name: /^Market visit:/ }).waitFor();
+  await timeLeft(page).waitFor();
   await settle(page, 700);
   const studioStatus = await statusBox(page);
   assert.ok(
@@ -407,7 +427,7 @@ async function run(page: Page, name: string) {
       studioStatus &&
       Math.abs(hubStatus.y - studioStatus.y) < 0.5 &&
       Math.abs(hubStatus.height - studioStatus.height) < 0.5,
-    `${name}: the clock's box is the hub's in the studio`,
+    `${name}: the status line's box is the hub's in the studio`,
   );
   await noOverflow(page, `${name} studio`);
   await page.screenshot({ path: `${shots}/studio-${name}.png`, ...still });
@@ -433,7 +453,10 @@ async function run(page: Page, name: string) {
   await page.waitForURL(`${fixture.origin}${market}`);
   await page.getByRole("link", { name: "Arcade" }).click();
   await page.getByRole("heading", { name: "Arcade", level: 1 }).waitFor();
-  await page.getByRole("timer", { name: /^Market visit:/ }).waitFor();
+  await timeLeft(page).waitFor();
+  // No game listed yet: said kindly, with the way back.
+  await page.locator("[data-arcade-empty]").waitFor();
+  await page.getByText("New games are on their way.").waitFor();
   await settle(page, 700);
   const arcadeStatus = await statusBox(page);
   assert.ok(
@@ -441,48 +464,63 @@ async function run(page: Page, name: string) {
       arcadeStatus &&
       Math.abs(hubStatus.y - arcadeStatus.y) < 0.5 &&
       Math.abs(hubStatus.height - arcadeStatus.height) < 0.5,
-    `${name}: the clock's box is the hub's in the arcade`,
+    `${name}: the status line's box is the hub's in the arcade`,
   );
   await noOverflow(page, `${name} arcade`);
   await targets(page, "main", `${name} arcade`);
   await page.screenshot({ path: `${shots}/arcade-${name}.png`, ...still });
 
-  // A refresh mid-visit restores the screen and its clock.
+  // A refresh restores the screen and the same session.
+  const open = await sessions();
   await page.reload();
   await page.getByRole("heading", { name: "Arcade", level: 1 }).waitFor();
-  await page.getByRole("timer", { name: /^Market visit:/ }).waitFor();
+  await timeLeft(page).waitFor();
+  assert.equal(await sessions(), open, `${name}: a refresh is the same session`);
 
-  // End visit: the visit ends, practice is where it was left.
-  await page.getByRole("button", { name: "End visit" }).click();
+  // Save my time: the session ends, the exact rest is kept, practice is
+  // where it was left.
+  await page.getByRole("button", { name: "Save my time" }).click();
   await page.waitForURL(`${fixture.origin}${practice}`);
   await page.locator(".question").waitFor();
   assert.equal(
     await shownProblem(page),
     left,
-    `${name}: the same problem after the visit`,
+    `${name}: the same problem after the market`,
   );
-  assert.equal(await openVisits(), 0, `${name}: the visit ended`);
+  assert.equal(await sessions(true), 0, `${name}: the session ended`);
+  const saved = (
+    await fixture.pool.query(
+      `SELECT floor(charged)::int AS c,end_reason,
+         (SELECT amount FROM amp_reward_ledger r WHERE r.id=s.ledger_id) AS ledger
+       FROM amp_reward_sessions s WHERE learner_id=$1 ORDER BY started_at DESC LIMIT 1`,
+      [learner],
+    )
+  ).rows[0] as { c: number; end_reason: string; ledger: number };
+  assert.equal(saved.end_reason, "saved");
+  assert.equal(saved.ledger, -saved.c, `${name}: one ledger row, the session's charge`);
+  assert.equal(await balance(), 5000 - saved.c, `${name}: the exact rest kept`);
   await badge(page).waitFor();
   await page.waitForFunction(
     () =>
       document
         .querySelector("[data-rewards-badge]")
-        ?.getAttribute("data-state") === "progress",
+        ?.getAttribute("data-state") === "open",
   );
-  await agrees(page, `${name} after the visit`);
+  await agrees(page, `${name} after the market`);
 
-  // A second visit runs out on the hub: time's up returns to practice.
-  await reset(THRESHOLD);
+  // A second session runs the bank out on the hub: time's up, kindly, and
+  // back to practice.
+  await reset(ENTRY);
   await page.reload();
   await page.locator(".question").waitFor();
   const again = await shownProblem(page);
   await page.getByRole("button", { name: /^Open the market/ }).click();
   await page.waitForURL(`${fixture.origin}${market}`);
-  await page.getByRole("timer", { name: /^Market visit:/ }).waitFor();
-  await fixture.pool.query(
-    "UPDATE amp_market_visits SET ends_at=clock_timestamp()+interval '3 seconds' WHERE learner_id=$1 AND ended_at IS NULL",
-    [learner],
-  );
+  await timeLeft(page).waitFor();
+  // The session has spent all but one second of the bank (a quarter a
+  // second in the hub: four seconds left). Under the learner's lock, as
+  // the server writes, so a check-in in flight can't write over it.
+  await spend(ENTRY - 1);
   await page.reload();
   const note = page.getByRole("dialog", { name: "Time’s up" });
   await note.waitFor({ timeout: 15000 });
@@ -490,6 +528,7 @@ async function run(page: Page, name: string) {
   await noOverflow(page, `${name} time's up`);
   await targets(page, "[role=dialog]", `${name} time's up`);
   await page.screenshot({ path: `${shots}/time-up-${name}.png` });
+  assert.equal(await balance(), 0, `${name}: the bank spent, never below zero`);
   await note.getByRole("button", { name: "Return to practice" }).click();
   await page.waitForURL(`${fixture.origin}${practice}`);
   await page.locator(".question").waitFor();
@@ -704,7 +743,13 @@ try {
       } else {
         await rewardsSwitch(true);
         await balances(page, name);
-        await run(page, name);
+        await run(page, name).catch(async (error: unknown) => {
+          // What the screen showed when a check failed.
+          await page
+            .screenshot({ path: `${shots}/failed-${name}.png` })
+            .catch(() => undefined);
+          throw error;
+        });
         await assertLookOnScreen(page, look, name);
       }
       await context.close();
