@@ -55,32 +55,65 @@ export function useNow(active: boolean): number {
  * bank less what the server's rate has spent since its last answer, over
  * the rate; or the day's limit, if that is nearer. The count is only a
  * view: the server charges, and its next answer wins.
+ *
+ * It falls only while the server's meter runs: in a running session the
+ * learner is in, past what an open problem still holds
+ * (`problemHoldSeconds`). `local.held`: the page has asked the server to
+ * stop the meter and waits for its answer; nothing falls meanwhile.
+ * `counting` says whether it is falling now; `startsIn`, the seconds after
+ * the read at which it falls (null: not before the next answer).
  */
 export function timeLeftOf(
   on: RewardsOn,
   readAt: number,
   now: number,
-): { seconds: number | null; bank: number; grace: number | null } {
+  local: { held?: boolean } = {},
+): {
+  seconds: number | null;
+  bank: number;
+  grace: number | null;
+  counting: boolean;
+  startsIn: number | null;
+} {
   const open = on.session;
   const elapsed = Math.max(0, now - readAt) / MS_PER_SECOND;
-  if (!open) return { seconds: null, bank: on.balance, grace: null };
+  if (!open)
+    return {
+      seconds: null,
+      bank: on.balance,
+      grace: null,
+      counting: false,
+      startsIn: null,
+    };
   if (open.standing === "grace")
     return {
       seconds: 0,
       bank: 0,
       grace: Math.max(0, (open.graceSeconds ?? 0) - elapsed),
+      counting: false,
+      startsIn: null,
     };
-  const spending = open.standing === "running" && open.active;
-  const bank = Math.max(0, on.balance - (spending ? open.rate * elapsed : 0));
-  if (open.rate === 0) return { seconds: null, bank, grace: null };
+  const startsIn =
+    open.standing === "running" && open.active && !local.held
+      ? (open.problemHoldSeconds ?? 0)
+      : null;
+  const charged =
+    startsIn === null ? 0 : open.rate * Math.max(0, elapsed - startsIn);
+  const counting = startsIn !== null && elapsed >= startsIn;
+  const bank = Math.max(0, on.balance - charged);
+  if (open.rate === 0)
+    return { seconds: null, bank, grace: null, counting, startsIn };
   const limit =
     open.limitLeftSeconds === null
       ? Number.POSITIVE_INFINITY
-      : Math.max(
-          0,
-          open.limitLeftSeconds - (spending ? open.rate * elapsed : 0),
-        );
-  return { seconds: Math.min(bank, limit) / open.rate, bank, grace: null };
+      : Math.max(0, open.limitLeftSeconds - charged);
+  return {
+    seconds: Math.min(bank, limit) / open.rate,
+    bank,
+    grace: null,
+    counting,
+    startsIn,
+  };
 }
 
 /**
@@ -94,7 +127,7 @@ export function timeLeftOf(
 export function useMarketSession(
   learnerId: string,
   activity: string,
-  here: { active?: boolean } = {},
+  here: { active?: boolean; held?: boolean } = {},
 ) {
   const router = useRouter();
   const session = useSession();
@@ -160,13 +193,14 @@ export function useMarketSession(
 
   // When this device's count reaches zero, ask the server at once rather
   // than at the next check-in.
-  const left = on ? timeLeftOf(on, readAt, now) : null;
-  const atRead = on ? timeLeftOf(on, readAt, readAt) : null;
+  const local = { held: here.held ?? false };
+  const left = on ? timeLeftOf(on, readAt, now, local) : null;
+  const atRead = on ? timeLeftOf(on, readAt, readAt, local) : null;
   const zeroAt =
     atRead?.grace != null
       ? readAt + Math.ceil(atRead.grace) * MS_PER_SECOND
-      : atRead?.seconds != null && open?.standing === "running" && open.active
-        ? readAt + Math.ceil(atRead.seconds) * MS_PER_SECOND
+      : atRead?.seconds != null && atRead.startsIn !== null
+        ? readAt + Math.ceil(atRead.startsIn + atRead.seconds) * MS_PER_SECOND
         : null;
   useEffect(() => {
     if (zeroAt === null || !sessionId) return;
@@ -356,7 +390,6 @@ export function TimeUpNote({ view }: { view: MarketView }) {
  * where nothing is spent, or the last round's grace. */
 export function TimeLeft({ view }: { view: MarketView }) {
   const left = view.left!;
-  const open = view.open!;
   if (left.grace !== null)
     return <Countdown seconds={left.grace} label="Last round" />;
   if (left.seconds === null)
@@ -369,9 +402,7 @@ export function TimeLeft({ view }: { view: MarketView }) {
   return (
     <Countdown
       seconds={left.seconds}
-      label={
-        open.standing === "running" && open.active ? "Time left" : "Paused"
-      }
+      label={left.counting ? "Time left" : "Paused"}
     />
   );
 }

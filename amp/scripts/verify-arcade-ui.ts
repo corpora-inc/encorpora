@@ -554,6 +554,21 @@ async function problemPass(page: Page, name: string) {
   });
   const opened = (await visit())!;
   assert.equal(opened.open, true, `${name}: the problem is open`);
+  // The bar and the game's own clock hold still while it is open, and the
+  // bar says so.
+  const held = async () => ({
+    bar: await clock(page),
+    label: await page
+      .locator("[data-game-bar] [role=timer]")
+      .getAttribute("aria-label"),
+    game: await game.locator(".hz-clock").textContent(),
+  });
+  const first = await held();
+  await page.waitForTimeout(5_000);
+  const second = await held();
+  assert.equal(second.bar, first.bar, `${name}: the bar's time holds`);
+  assert.match(second.label ?? "", /^Paused:/, `${name}: the bar says paused`);
+  assert.equal(second.game, first.game, `${name}: the game's clock holds`);
   assert.equal(opened.problems_asked, 1, `${name}: one asked`);
 
   // Hint, Lesson and the film: the meter stays stopped through all three.
@@ -646,6 +661,12 @@ async function problemPass(page: Page, name: string) {
     await page.waitForTimeout(250);
     after = await clock(page);
   }
+  // Never more than the pay: the meter was held while the problem was open,
+  // and runs again only for what is played after it.
+  assert.ok(
+    after <= before + pay,
+    `${name}: the clock went from ${before} to ${after}, more than ${pay} added`,
+  );
   // The game goes on: drawing, the meter running.
   await running(page, `${name} deepswarm after the problem`);
   await expectActive(true, `${name} deepswarm after the problem`);

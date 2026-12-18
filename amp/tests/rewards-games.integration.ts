@@ -831,11 +831,18 @@ test(
             [kid.learnerId],
           )
         ).rows[0].id as string;
-        assert.deepEqual(opened.json(), {
+        const { view, ...reply } = opened.json();
+        assert.deepEqual(reply, {
           ok: true,
           sessionId: visit,
           problems: { enabled: true, cap: 9, open: true },
         });
+        // The page's view at once: the meter held for the problem's time.
+        assert.equal(view.session.id, visit);
+        assert.equal(
+          view.session.problemHoldSeconds,
+          DEFAULT_VALUES["games.problemMaxSeconds"],
+        );
         // One at a time.
         assert.deepEqual((await open()).json(), {
           ok: false,
@@ -850,6 +857,14 @@ test(
           assert.equal(still.statusCode, 200, still.body);
           assert.equal(still.json().balance, before, "the meter is stopped");
           assert.ok(still.json().session, "the visit stays");
+          // Whole seconds, as the server's clock reads them a moment on.
+          const hold = still.json().session.problemHoldSeconds as number;
+          const expected =
+            DEFAULT_VALUES["games.problemMaxSeconds"] - 30 * (i + 1);
+          assert.ok(
+            hold <= expected && hold >= expected - 1,
+            `every check-in says how long the problem still holds it: ${hold}`,
+          );
         }
         // Practice pays while it is open: the game is told what was added.
         // Nothing was answered in the game, so the count is given back.
@@ -857,6 +872,9 @@ test(
         const done = await close();
         assert.equal(done.statusCode, 200, done.body);
         assert.equal(done.json().secondsAdded, 60);
+        // The page's view at once: the meter runs again, the pay in the bank.
+        assert.equal(done.json().view.session.problemHoldSeconds, null);
+        assert.equal(done.json().view.balance, done.json().balance);
         assert.deepEqual(done.json().problems, {
           enabled: true,
           cap: 10,

@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Json } from "../../../arcade-kit/contract";
 import type { AuthSession } from "../../auth";
 import { qk } from "../../lib/keys";
-import { rewardsPath, rewardsRequest } from "../market/api";
+import { rewardsPath, rewardsRequest, sessionReply } from "../market/api";
 
 /**
  * The arcade's games as AMP's server hands them over (docs/rewards.md,
@@ -144,6 +144,7 @@ const openReply = z.union([
     ok: z.literal(true),
     sessionId: z.uuid(),
     problems: problemsSchema,
+    view: sessionReply,
   }),
   z.object({ ok: z.literal(false), code: z.literal("unavailable") }),
 ]);
@@ -151,6 +152,7 @@ const closeReply = z.object({
   secondsAdded: z.number().int().min(0),
   balance: z.number().int().min(0),
   problems: problemsSchema,
+  view: sessionReply,
 });
 
 /** The server's side of one game's session, for features/games/host.ts. */

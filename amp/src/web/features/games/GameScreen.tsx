@@ -12,7 +12,7 @@ import { useSession } from "../../lib/session";
 import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
 import { Loading } from "../../ui/Loading";
-import { invalidateRewards, type RewardsOn } from "../market/api";
+import { invalidateRewards, putSession, type RewardsOn } from "../market/api";
 import { arcadePath } from "../market/paths";
 import {
   goWithinMarket,
@@ -84,6 +84,8 @@ function GameStage({
   const manifest = game.manifest as unknown as GameManifest;
   const [phase, setPhase] = useState<Phase>("loading");
   const [held, setHeld] = useState(false);
+  /** The server is opening a problem: the bar holds until its view lands. */
+  const [meterHeld, setMeterHeld] = useState(false);
   const [problem, setProblem] = useState<{
     sessionId: string;
     done: (outcome: PracticeOverlayOutcome) => void;
@@ -96,6 +98,7 @@ function GameStage({
   const visible = usePageVisible();
   const view = useMarketSession(learnerId, `game:${game.id}`, {
     active: phase === "playing" && !held && !asking,
+    held: meterHeld,
   });
   const frame = useRef<HTMLDivElement>(null);
   const kit = useRef<ArcadeSession | null>(null);
@@ -143,6 +146,8 @@ function GameStage({
         confirmSpend: (sku) =>
           new Promise<boolean>((answer) => setAsking({ sku, answer })),
         onBank: () => void invalidateRewards(client, session, learnerId),
+        onView: (view) => putSession(client, session, learnerId, view),
+        holdMeter: setMeterHeld,
         // Finished, or quit from inside the game: the arcade takes the
         // screen back.
         onEnded: () => toArcade(),
@@ -212,7 +217,11 @@ function GameStage({
   useEffect(() => {
     const current = kit.current;
     if (!current || !on) return;
-    if (open) current.setRemaining(open.rate === 0 ? null : bankLeft(on));
+    // While a problem is open the kit holds the game's clock and adds what
+    // practice paid as it closes; the server's number goes to it again
+    // once the problem is closed.
+    if (open && open.problemHoldSeconds === null)
+      current.setRemaining(open.rate === 0 ? null : bankLeft(on));
     current.setBalance(points(on.balance));
     // Time's up on the server (after the round's grace): play ends now.
     if (!open && (on.ended === "bank" || on.ended === "daily-limit"))

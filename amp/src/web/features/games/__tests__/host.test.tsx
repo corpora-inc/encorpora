@@ -9,6 +9,23 @@ import { hostServices, showWhenLoaded, type GameHost } from "../host";
 
 afterEach(cleanup);
 
+const view = (problemHoldSeconds: number | null) => ({
+  session: {
+    id: "8d0c6f7e-2b1f-4f55-9a43-2d9a3c1b7e10",
+    activity: "game:deepswarm",
+    active: true,
+    standing: "running" as const,
+    rate: 1,
+    limitLeftSeconds: null,
+    ranOut: null,
+    graceSeconds: null,
+    checkInSeconds: 15,
+    problemHoldSeconds,
+  },
+  ended: null,
+  balance: 560,
+});
+
 function calls(change: Partial<GameCalls> = {}): GameCalls {
   return {
     spend: vi.fn(async () => ({
@@ -29,11 +46,13 @@ function calls(change: Partial<GameCalls> = {}): GameCalls {
       ok: true as const,
       sessionId: "8d0c6f7e-2b1f-4f55-9a43-2d9a3c1b7e10",
       problems: { enabled: true, cap: 9, open: true },
+      view: view(300),
     })),
     closeProblem: vi.fn(async () => ({
       secondsAdded: 60,
       balance: 560,
       problems: { enabled: true, cap: 9, open: false },
+      view: view(null),
     })),
     ...change,
   };
@@ -46,6 +65,8 @@ function host(change: Partial<GameHost> = {}) {
     askProblem: vi.fn(async (): Promise<PracticeOutcome> => "correct"),
     confirmSpend: vi.fn(async () => true),
     onBank: vi.fn(),
+    onView: vi.fn(),
+    holdMeter: vi.fn(),
     onEnded: vi.fn(),
     ...change,
   };
@@ -64,7 +85,63 @@ test("a problem: the server opens it, the overlay answers, the server closes it 
     "8d0c6f7e-2b1f-4f55-9a43-2d9a3c1b7e10",
   );
   expect(given.calls.closeProblem).toHaveBeenCalledOnce();
-  expect(given.onBank).toHaveBeenCalled();
+});
+
+test("the meter holds from the ask: the page holds the bar until the server's view of the open problem lands; the closed view lands after the game hears", async () => {
+  const order: string[] = [];
+  const { services } = host({
+    holdMeter: vi.fn((held: boolean) => order.push(`hold ${held}`)),
+    onView: vi.fn((reply) =>
+      order.push(`view ${reply.session?.problemHoldSeconds ?? "none"}`),
+    ),
+    askProblem: vi.fn(async (): Promise<PracticeOutcome> => {
+      order.push("overlay");
+      return "correct";
+    }),
+  });
+  const heard = services.askProblem({ reason: "revive" }).then((result) => {
+    order.push(`game hears ${result.secondsAdded}`);
+  });
+  await heard;
+  expect(order).toEqual([
+    "hold true",
+    "view 300",
+    "hold false",
+    "overlay",
+    "game hears 60",
+  ]);
+  // The server's view of the closed problem, after the game has added
+  // what practice paid to its own clock.
+  await new Promise((done) => setTimeout(done));
+  expect(order.at(-1)).toBe("view none");
+});
+
+test("a problem the server will not open releases the page's hold at once", async () => {
+  const holdMeter = vi.fn();
+  const { services } = host({
+    holdMeter,
+    calls: calls({
+      openProblem: vi.fn(async () => ({
+        ok: false as const,
+        code: "unavailable" as const,
+      })),
+    }),
+  });
+  await services.askProblem({ reason: "revive" });
+  expect(holdMeter.mock.calls).toEqual([[true], [false]]);
+  const failing = host({
+    holdMeter,
+    calls: calls({
+      openProblem: vi.fn(async () => {
+        throw new Error("offline");
+      }),
+    }),
+  });
+  holdMeter.mockClear();
+  await expect(
+    failing.services.askProblem({ reason: "revive" }),
+  ).rejects.toThrow("offline");
+  expect(holdMeter.mock.calls).toEqual([[true], [false]]);
 });
 
 test("a problem the server refuses (the adult's switch, the visit's cap) is never shown", async () => {

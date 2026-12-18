@@ -84,6 +84,9 @@ const sessionSchema = z.object({
   ranOut: z.enum(["bank", "daily-limit"]).nullable(),
   graceSeconds: z.number().int().min(0).nullable(),
   checkInSeconds: z.number().int().positive(),
+  /** A problem open over the game: the seconds from the server's answer it
+   * still holds the meter stopped. Null: none open. */
+  problemHoldSeconds: z.number().int().min(0).nullable(),
 });
 export type MarketSession = z.infer<typeof sessionSchema>;
 
@@ -126,7 +129,7 @@ export type RewardsOn = Extract<RewardsState, { enabled: true }>;
 
 /** What a session request answers: the session (null once it closed), how
  * it ended if it just did, and the bank. */
-const sessionReply = z.object({
+export const sessionReply = z.object({
   session: sessionSchema.nullable(),
   ended: endReason.nullable(),
   balance: z.number().int().min(0),

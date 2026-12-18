@@ -1,5 +1,6 @@
 import type { EndReason, Json, Save } from "../../../arcade-kit/contract";
 import type { HostServices } from "../../../arcade-kit/host";
+import type { SessionReply } from "../market/api";
 import type { PracticeOverlayOutcome } from "../practice-overlay";
 import type { GameCalls } from "./api";
 
@@ -21,6 +22,12 @@ export type GameHost = {
   readonly confirmSpend: (sku: string) => Promise<boolean>;
   /** The bank changed: what every screen of the market reads. */
   readonly onBank: () => void;
+  /** The server's view of the session, as a check-in answers it. */
+  readonly onView: (view: SessionReply) => void;
+  /** The page has asked the server to stop the meter for a problem and
+   * waits for its view (`true`), or has it (`false`): the bar's count
+   * holds still meanwhile. */
+  readonly holdMeter: (held: boolean) => void;
   readonly onEnded: (reason: EndReason) => void;
 };
 
@@ -52,8 +59,19 @@ export function hostServices(host: GameHost): HostServices {
   const { calls, points } = host;
   return {
     async askProblem() {
-      const opened = await calls.openProblem();
-      if (!opened.ok) return { outcome: "unavailable", secondsAdded: 0 };
+      // The meter stops from the ask: the bar holds while the server opens
+      // the problem, then shows the server's view, which holds it.
+      host.holdMeter(true);
+      const opened = await calls.openProblem().catch((error: unknown) => {
+        host.holdMeter(false);
+        throw error;
+      });
+      if (!opened.ok) {
+        host.holdMeter(false);
+        return { outcome: "unavailable", secondsAdded: 0 };
+      }
+      host.onView(opened.view);
+      host.holdMeter(false);
       const outcome = await host
         .askProblem(opened.sessionId)
         .catch((error: unknown) => {
@@ -63,7 +81,10 @@ export function hostServices(host: GameHost): HostServices {
       // Whatever happened, the meter runs again; the server gives the
       // count back for a problem that was not answered.
       const closed = await calls.closeProblem();
-      host.onBank();
+      // The kit adds what practice paid to the game's clock as it hears
+      // the result; the server's view, which counts it already, lands
+      // after that, so the game's clock is never told it twice.
+      setTimeout(() => host.onView(closed.view));
       return {
         outcome,
         secondsAdded: outcome === "unavailable" ? 0 : closed.secondsAdded,

@@ -985,6 +985,21 @@ export class RewardStore {
               ),
             ),
       checkInSeconds: session.values["session.checkInSeconds"],
+      /** A problem open over the game: the seconds from now it still holds
+       * the meter stopped (at most `games.problemMaxSeconds` from when it
+       * opened). Null: none open. */
+      problemHoldSeconds:
+        session.problemOpenedAt == null || !isGame(session.activity)
+          ? null
+          : Math.max(
+              0,
+              Math.floor(
+                (session.problemOpenedAt +
+                  session.values["games.problemMaxSeconds"] * MS_PER_SECOND -
+                  now) /
+                  MS_PER_SECOND,
+              ),
+            ),
     };
   }
   /** How the learner's latest session ended, if it ended within the resume
@@ -1748,6 +1763,12 @@ export class RewardStore {
        * asks practice for the problem (rewards/game-problems.ts). */
       sessionId: next.id,
       problems: await this.problemsLeft(context.values),
+      /** The session as the page shows it, the meter now held. */
+      view: await this.view(
+        next,
+        standingOf(next, clock.now, next.values),
+        clock.now,
+      ),
     };
   }
   /**
@@ -1789,6 +1810,9 @@ export class RewardStore {
         secondsAdded: 0,
         balance: await this.balance(),
         problems: await this.problemsLeft(context.values),
+        view: open
+          ? await this.view(open.session, open.standing, clock.now)
+          : await this.closedView(context),
       };
     const answered = !!(
       await this.db.query(
@@ -1801,20 +1825,30 @@ export class RewardStore {
       open.standing === "running"
         ? await this.advance(context, open.session, clock.now, clock)
         : open.session;
-    if (session)
-      await this.persist({
-        ...session,
-        lastSeenAt: Math.max(session.lastSeenAt, clock.now),
-        problemsAsked: answered
-          ? session.problemsAsked
-          : Math.max(0, session.problemsAsked - 1),
-        problemOpenedAt: null,
-        problemEarnedBefore: null,
-      });
+    const next: OpenSession | null = session
+      ? {
+          ...session,
+          lastSeenAt: Math.max(session.lastSeenAt, clock.now),
+          problemsAsked: answered
+            ? session.problemsAsked
+            : Math.max(0, session.problemsAsked - 1),
+          problemOpenedAt: null,
+          problemEarnedBefore: null,
+        }
+      : null;
+    if (next) await this.persist(next);
     return {
       secondsAdded: Math.max(0, (await this.earned()) - before),
       balance: await this.balance(),
       problems: await this.problemsLeft(context.values),
+      /** The session as the page shows it, the meter running again. */
+      view: next
+        ? await this.view(
+            next,
+            standingOf(next, clock.now, next.values),
+            clock.now,
+          )
+        : await this.closedView(context),
     };
   }
 }
