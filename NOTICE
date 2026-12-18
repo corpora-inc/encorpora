@@ -82,8 +82,9 @@ place next to the material.
 
   corpan/corpan-app/src-tauri/vendor/llama-cpp-sys-2/
       Vendored fork of the llama-cpp-sys-2 crate (utilityai/llama-cpp-rs).
-      Crate: MIT OR Apache-2.0 (its Cargo.toml). Bundled llama.cpp and ggml
-      sources: MIT (The ggml authors). Inside llama.cpp/vendor/:
+      Crate: MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE). Bundled
+      llama.cpp and ggml sources: MIT, The ggml authors (llama.cpp/LICENSE).
+      Inside llama.cpp/vendor/:
         cpp-httplib/   MIT (cpp-httplib/LICENSE)
         nlohmann/      MIT (SPDX headers in json.hpp, json_fwd.hpp)
         miniaudio/     public domain (Unlicense) or MIT-0, at your choice

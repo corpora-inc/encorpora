@@ -1,3 +1,8 @@
 # What this repository is in Corpora's workspace (tools/universe).
 name = "encorpora"
 tier = "public"
+# Ignored paths the speech plugin's builds fetch or make again; `uni done` may remove them.
+outputs = [
+    "corpan/plugins/tauri-plugin-stt/ios/whisper.xcframework",
+    "corpan/plugins/tauri-plugin-stt/android/src/main/cpp/whisper.cpp",
+]
